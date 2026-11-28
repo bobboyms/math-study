@@ -1,877 +1,545 @@
 ---
-title: "O teorema fundamental do cálculo: derivar e integrar se desfazem"
+title: O teorema fundamental do cálculo
 ---
 
-import CartesianPlane from '@site/src/components/CartesianPlane';
-import FunctionMachine from '@site/src/components/FunctionMachine';
+import AreaAccumulatorSweeper from '@site/src/components/AreaAccumulatorSweeper';
+import FundamentalEvaluationBar from '@site/src/components/FundamentalEvaluationBar';
 
 # O teorema fundamental do cálculo: derivar e integrar se desfazem
 
-## 1. Problema motivador: nove metros, e o preço que eles custaram
+## Problema motivador: nove metros em uma linha, sem retângulos
 
 A lição [a integral como área](./a-integral-como-area) terminou com um
-resultado exato:
+resultado exato para o carro cuja velocidade era $v(t) = t^2$ metros por
+segundo nos primeiros três segundos:
 
 $$
 \int_0^3 t^2\,dt = 9.
 $$
 
-O carro cuja velocidade era $t^2$ metros por segundo andou nove metros nos
-primeiros três segundos. O número está certo. O que incomoda é o **caminho** até
-ele. Foi preciso escrever a soma de $n$ retângulos e lembrar a fórmula
-$1^2 + 2^2 + \ldots + n^2 = \frac{n(n+1)(2n+1)}{6}$. Depois disso, ainda faltava
-simplificar a fração e calcular um limite no infinito. Uma página inteira, para
-uma das funções mais simples que existem.
+O carro andou nove metros. O número está certo; o que incomoda é o **preço
+algébrico** pago por ele. Foi preciso fatiar o intervalo em $n$ retângulos,
+lembrar a soma $1^2 + 2^2 + \ldots + n^2 = \frac{n(n+1)(2n+1)}{6}$, simplificar
+a expressão e calcular um limite em $+\infty$. Uma página inteira de conta para
+uma das funções mais curtas do curso. Pior: para $\sqrt{t}$ ou $\frac{1}{t}$
+não existe fórmula fechada de soma tão limpa, e o método dos retângulos trava.
 
-E aquela lição foi honesta sobre o limite do método: para $\sqrt{t}$ ou
-$\frac{1}{t}$ não existe fórmula de soma tão limpa. Pelo caminho dos
-retângulos, essas integrais ficariam sem resposta exata.
-
-Agora compare com o que a lição [a integral definida](./a-integral-definida)
-observou de passagem, ao conferir o deslocamento do carro que dá ré. Ela
-calculou $\int_0^5 (6 - 2t)\,dt = 5$ pela área dos dois triângulos. Depois
-verificou o resultado por outro caminho. A posição do carro é
-$s(t) = 6t - t^2$, porque a derivada dessa expressão é $6 - 2t$. E
-$s(5) - s(0) = 30 - 25 = 5$. Os dois números bateram.
-
-Faça a mesma verificação no problema dos nove metros. Qual função tem derivada
-$t^2$? A regra da potência, lida ao contrário, sugere $\frac{t^3}{3}$: sua
-derivada é $\frac{3t^2}{3} = t^2$. E então:
+Compare esse esforço com uma segunda pista. Qual função $s(t)$ tem derivada
+igual a $t^2$? Lendo a regra da potência ao contrário, $s(t) = \frac{t^3}{3}$
+cumpre o papel, pois $s'(t) = \frac{3t^2}{3} = t^2$. Calcule agora quanto essa
+função sobe entre $t = 0$ e $t = 3$:
 
 $$
-\frac{3^3}{3} - \frac{0^3}{3} = \frac{27}{3} - 0 = 9.
+s(3) - s(0) = \frac{3^3}{3} - \frac{0^3}{3} = \frac{27}{3} - 0 = 9.
 $$
 
-Nove. O mesmo nove, em uma linha, sem retângulo nenhum.
+O mesmo nove, numa única subtração, sem empilhar retângulos. Na figura abaixo,
+mova o instante final $b$ e compare a área sombreada sob $v(t) = t^2$ com a
+subida vertical de $s(t) = \frac{t^3}{3}$: os dois valores batem em todos os
+instantes, não apenas em $b = 3$.
 
-> Isso é coincidência, ou a integral de uma função é sempre a variação de
-> alguma outra função cuja derivada é ela?
+<FundamentalEvaluationBar mode="motivator" />
 
-Não é coincidência, e a resposta é o resultado central deste capítulo. Ele
-liga as duas metades do cálculo — a derivada da Parte II e a integral da Parte
-IV — e diz que uma desfaz a outra. O nome dele já anuncia a importância:
-**teorema fundamental do cálculo**.
+> Isso é coincidência da função $t^2$, ou a integral de uma função contínua é
+> sempre a variação de alguma outra função cuja derivada é ela?
 
-## 2. Mapa das ideias
+Não é coincidência. A resposta liga as duas metades do cálculo (a derivada da
+Parte II e a integral da Parte IV) mostrando que uma operação desfaz a outra.
+Na seção **Resolvendo o problema dos nove metros e das integrais pendentes**,
+usaremos esse atalho para fechar em uma linha tanto os nove metros quanto as
+integrais de $\sqrt{x}$ e de $\frac{1}{x}$ que haviam ficado sem valor exato.
 
-- uma **primitiva** de $f$ é qualquer função $F$ com $F'(x) = f(x)$; é a
-  pergunta da derivada, feita ao contrário;
-- se $F$ é uma primitiva de $f$, então $F + C$ também é, para qualquer
-  constante $C$ — e **todas** as primitivas de $f$ têm essa forma;
-- a **função área** $A(x) = \int_a^x f(t)\,dt$ acumula a área desde $a$ até um
-  extremo móvel $x$;
-- **primeira parte do teorema:** $A'(x) = f(x)$. A função área é uma primitiva
-  de $f$: derivar desfaz integrar;
-- **segunda parte do teorema:** $\int_a^b f(x)\,dx = F(b) - F(a)$, para
-  **qualquer** primitiva $F$ de $f$. A notação para essa diferença é
-  $\Big[F(x)\Big]_a^b$;
-- a **tabela de primitivas** é a tabela de derivadas da Parte II lida de trás
-  para a frente.
+## Roteiro da lição
 
-## 3. Para que serve
+1. Descobrir qual função tem uma derivada conhecida e entender por que somar qualquer constante gera uma família inteira de respostas.
+2. Soltar o extremo direito da integral para formar uma função que mede área acumulada e notar que ela cresce no ritmo dado pela altura da curva.
+3. Prender uma faixa fina da área entre dois retângulos para provar que derivar a função área devolve a função original.
+4. Usar qualquer função dessa família para transformar uma integral numa subtração entre o fim e o começo do intervalo, lendo a tabela de derivadas de trás para a frente.
 
-- calcular exatamente integrais que os retângulos só aproximavam: área,
-  distância, volume acumulado, consumo total;
-- recuperar uma grandeza a partir da taxa com que ela varia — posição a partir
-  da velocidade, custo total a partir do custo marginal, população a partir da
-  taxa de crescimento;
-- responder à pergunta que abriu o capítulo, na direção inversa: dada a
-  velocidade, achar a distância;
-- transformar todo o trabalho da Parte II em trabalho de integração, sem
-  aprender uma segunda tabela;
-- e, dentro da matemática, tornar a integral uma ferramenta prática, e não só
-  uma definição. Sem este teorema, cada integral exigiria uma soma nova.
+## Para que isso serve?
 
-## 4. Ideias anteriores que voltam aqui
+- **Calcular distâncias e áreas exatas sem limites de somas:** obter em uma linha que um móvel com velocidade $v(t) = t^2$ m/s percorre $\frac{3^3}{3} - 0 = 9$ m de $0$ s a $3$ s, ou que a área sob $y = \sqrt{x}$ de $x = 1$ até $x = 4$ mede exatamente $\frac{14}{3} \approx 4{,}667$.
+- **Recuperar o aumento de custo a partir do custo marginal:** numa fábrica cujo custo marginal é $C'(x) = 0{,}02x + 5$ reais por peça, integrar de $0$ a $100$ mostra que fabricar esse lote acrescenta exatamente R\$ 600 além do custo fixo mensal.
+- **Medir o saldo de água num reservatório pela vazão:** se uma caixa recebe e perde água à taxa $q(t) = 30 - 6t$ litros por minuto, integrar de $0$ a $8$ minutos informa que o volume subiu $48$ litros no período, passando de $100$ para $148$ litros.
+- **Somar o consumo de energia elétrica quando a potência varia:** um equipamento cuja potência sobe como $P(t) = 0{,}3t^2 + 0{,}2$ quilowatts ao longo de $2$ horas consome $\big[0{,}1t^3 + 0{,}2t\big]_0^2 = 1{,}2$ kWh, o que custa R\$ 0,96 numa tarifa de R\$ 0,80 por kWh.
+- **Destravar integrais onde os retângulos só davam estimativa:** converter $\int_1^2 \frac{1}{x}\,dx$, que quatro retângulos aproximavam por $0{,}6912$, no resultado exato $\ln 2 \approx 0{,}6931$.
 
-**1. De [raízes](../../numeros-e-operacoes/raizes) e de [função
-inversa](../../funcoes/funcao-inversa): o que significa uma operação desfazer
-outra?** Elevar 7 ao quadrado dá 49; a raiz quadrada de 49 devolve o 7. Uma
-operação leva, a outra traz de volta. A lição de função inversa deu a versão
-geral: $f^{-1}$ desfaz $f$ quando $f^{-1}(f(x)) = x$. Aqui o par de operações
-que se desfazem é **derivar e integrar**, e o "desfazer" tem uma ressalva que
-a seção 8 explica.
+## Ideias anteriores que voltam aqui
 
-**2. Da Parte II: quais derivadas já conhecemos?** Estas, e todas foram
-demonstradas:
+**1. De [função inversa](../../funcoes/funcao-inversa), [regras de derivação](./regras-de-derivacao), [derivadas de seno e cosseno](./derivadas-de-seno-e-cosseno) e [derivadas de exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo).** Elevar um positivo ao quadrado e extrair a raiz quadrada se desfazem. Aqui vamos ler a derivação na direção inversa. Antes de avançar, quanto valem as derivadas de $x^3$, de $-\cos x$ e de $\ln x$ (para $x > 0$)?
 
-| Função | Derivada | Onde foi demonstrada |
-|---|---|---|
-| $x^n$ | $n\,x^{n-1}$ | [regras de derivação](./regras-de-derivacao) |
-| $\sen x$ | $\cos x$ | [derivadas de seno e cosseno](./derivadas-de-seno-e-cosseno) |
-| $\cos x$ | $-\sen x$ | idem |
-| $e^x$ | $e^x$ | [exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo) |
-| $\ln x$ | $\frac{1}{x}$ | idem |
+<details>
+<summary>Conferir</summary>
 
-Esta página vai ler essa tabela na direção contrária, e é daí que sai toda a
-capacidade de calcular integrais.
+Pela regra da potência, $(x^3)' = 3x^2$. Pela derivada do cosseno, $(-\cos x)' = -(-\sen x) = \sen x$ (o sinal negativo na frente cancela o menos que sai da derivada do cosseno). E $(\ln x)' = \frac{1}{x}$ para $x > 0$. São essas igualdades, lidas da direita para a esquerda, que vão fornecer o cálculo exato das integrais.
 
-**3. Do [teorema do valor médio](./teorema-do-valor-medio): o que se conclui de
-duas funções que têm a mesma derivada?** Que elas diferem por uma constante.
-Se $f' = g'$ em um intervalo, então $f - g$ tem derivada zero, e uma função de
-derivada zero num intervalo é constante. Aquela lição já avisou: "este
-corolário é o que vai dar sentido ao $+C$ das primitivas". Chegou a hora.
+</details>
 
-**4. De [a integral como área](./a-integral-como-area): o que é
-$\int_a^b f(x)\,dx$?** É o limite das somas de Riemann $\sum f(x_i)\,\Delta x$
-quando o número de retângulos cresce sem parar. Para $f$ positiva, é a área
-entre o gráfico e o eixo.
+**2. Do [teorema do valor médio](./teorema-do-valor-medio).** Aquela lição provou um corolário decisivo sobre funções com derivadas iguais num intervalo. Se duas funções deriváveis $F$ e $G$ cumprem $F'(x) = G'(x)$ em todo um intervalo, o que podemos afirmar sobre $F(x) - G(x)$?
 
-**5. De [a integral definida](./a-integral-definida): quais propriedades da
-integral vamos usar?** Três, principalmente. A **divisão do intervalo**,
-$\int_a^b + \int_b^c = \int_a^c$, que permite falar de "área acumulada até
-aqui" e "o pedaço a mais". As **cotas**, $m(b-a) \le \int_a^b f \le M(b-a)$,
-que prendem uma integral entre dois retângulos. E $\int_a^a f = 0$.
+<details>
+<summary>Conferir</summary>
 
-**6. Do [teorema do confronto](./teorema-do-confronto): o que ele garante?**
-Que uma função presa entre duas outras que se aproximam do mesmo valor se
-aproxima desse valor também. A demonstração da primeira parte do teorema
-fundamental usa exatamente isso, com as cotas do item 5 fazendo o papel das
-duas funções de fora.
+A diferença $F - G$ tem derivada $(F - G)'(x) = F'(x) - G'(x) = 0$ em todo o intervalo. Pelo corolário do teorema do valor médio, uma função com derivada nula num intervalo é constante: existe um número $C$ tal que $F(x) = G(x) + C$. É daqui que nasce o $+C$ de todas as primitivas.
 
-Os itens 3 e 5 são os que fazem a máquina funcionar. Se o corolário do valor
-médio ou a divisão do intervalo estiverem nebulosos, vale reler aquelas
-páginas antes de seguir.
+</details>
 
-## 5. Intuição: a área que cresce enquanto a fronteira avança
+**3. De [a integral como área](./a-integral-como-area) e [a integral definida](./a-integral-definida).** Usaremos duas propriedades estruturais da integral definida. Quanto vale $\int_a^a f(t)\,dt$, e como a propriedade da divisão do intervalo simplifica a diferença $\int_a^{x+h} f(t)\,dt - \int_a^x f(t)\,dt$?
 
-Toda integral que calculamos até agora tinha os dois extremos fixos. A ideia
-que destrava esta página é **soltar o extremo direito** e olhar a área como
-uma função dele.
+<details>
+<summary>Conferir</summary>
 
-Imagine um terreno com uma margem curva, medido a partir de uma cerca fixa à
-esquerda. Você caminha para a direita carregando uma trena, e a cada passo
-anota quanta área já ficou para trás. O que você está construindo é uma
-função: entrada, a posição $x$ em que você está; saída, a área acumulada até
-ali.
+Em um intervalo de largura zero não há área acumulada, logo $\int_a^a f(t)\,dt = 0$. E, como $\int_a^x f(t)\,dt + \int_x^{x+h} f(t)\,dt = \int_a^{x+h} f(t)\,dt$, a diferença entre as duas integrais acumuladas sobra igual a uma única fatia: $\int_x^{x+h} f(t)\,dt$.
 
-Agora a pergunta que interessa: **com que rapidez essa área cresce?**
+</details>
 
-Dê um passo curtinho, de comprimento $h$, a partir da posição $x$. A área
-ganha uma faixa estreita: largura $h$, e altura aproximadamente igual à altura
-da curva em $x$, porque num pedaço curto a curva quase não muda de altura.
-Então
+**4. De [máximos e mínimos](./maximos-e-minimos) e do [teorema do confronto](./teorema-do-confronto).** Uma função contínua num intervalo fechado $[x, x + h]$ atinge ali um menor valor $m$ e um maior valor $M$ (teorema de Weierstrass). Se um quociente satisfaz $m \le Q(h) \le M$ e tanto $m$ quanto $M$ tendem a $4$ quando $h \to 0$, o que acontece com $Q(h)$?
 
-$$
-\text{área ganha} \approx f(x) \times h.
-$$
+<details>
+<summary>Conferir</summary>
 
-Divida pelo comprimento do passo, e obtenha a área ganha **por unidade de
-avanço**:
+Pelo teorema do confronto, preso entre duas quantidades que convergem para o mesmo número $4$, o quociente $Q(h)$ também converge obrigatoriamente para $4$ quando $h \to 0$. Esse sanduíche é o coração da prova da primeira parte do teorema fundamental.
 
-$$
-\frac{\text{área ganha}}{h} \approx f(x).
-$$
+</details>
 
-Esse quociente é exatamente o quociente de diferenças da função área. Quando o
-passo encolhe, ele vira a derivada dela. E o que acabamos de descobrir é que
-essa derivada é a própria $f$:
+## A primitiva inverte a derivada e forma uma família com constante livre
 
-> **A área acumulada cresce a um ritmo igual à altura da curva naquele ponto.**
+Até aqui, a pergunta da derivação sempre seguiu o mesmo sentido: dada $F$, quem é $F'$? Agora invertemos a direção: dada $f$, que função $F$ tem derivada igual a $f$? Para propor e conferir uma candidata sem adivinhação cega, siga três passos:
 
-Faz sentido antes de qualquer conta. Onde a curva é alta, cada passo agrega
-uma faixa alta, e a área dispara. Onde a curva é baixa, cada passo agrega
-pouco. Onde a curva vale zero, a área para de crescer.
+1. olhe o formato de $f(x)$ e escolha a função básica cuja derivada produz aquele tipo de termo (por exemplo, $x^3$ quando você vê $x^2$);
+2. derive a candidata escolhida para ver que fator numérico aparece na frente;
+3. divida a candidata por esse fator numérico e derive outra vez para confirmar a igualdade exata.
 
-Repare no que isso significa para o problema do carro. A área acumulada sob a
-curva da velocidade é a distância percorrida, e a altura da curva é a
-velocidade. A frase acima vira: **a distância cresce a um ritmo igual à
-velocidade** — que é a definição de velocidade, lida ao contrário. O teorema
-está dizendo, em geral, algo que no caso do movimento já era evidente.
+Cuidado com um par fácil de confundir porque usa o mesmo símbolo alongado $\int$: a **integral indefinida** $\int f(x)\,dx$ representa uma família inteira de funções separadas por constantes, enquanto a **integral definida** $\int_a^b f(x)\,dx$ tem extremos fixos e representa um único número real.
 
-<FunctionMachine
-  input="s(t)"
-  steps={[{op: '\\text{derivar}', value: 'v(t)'}]}
-  back="\text{integrar}"
-  caption="Da posição para a velocidade, deriva-se. Da velocidade de volta para a posição, integra-se. As duas setas são o teorema fundamental."
-/>
+Geometricamente, somar uma constante $C$ a uma função $F(x)$ empurra todo o seu gráfico para cima ou para baixo em bloco, sem entortar nada. Na figura abaixo, deslize $C$ e observe o segmento tangente em $x_0$: a altura do ponto muda, mas a inclinação da curva permanece a mesma para toda a pilha.
 
-## 6. Modelo visual: a função área
+<FundamentalEvaluationBar mode="family" />
 
-Fixe $f(t) = t^2$ e comece a acumular a partir de $t = 0$. A **função área** é
+Por que essa pilha esgota todas as respostas possíveis? Por um lado, se $F'(x) = f(x)$, derivar $F(x) + C$ dá $F'(x) + 0 = f(x)$, então toda translação vertical continua funcionando. Por outro lado, se $G$ é qualquer outra função com $G'(x) = f(x)$ no mesmo intervalo, então $(G - F)'(x) = f(x) - f(x) = 0$. Pelo corolário do [teorema do valor médio](./teorema-do-valor-medio), uma função com derivada zero num intervalo inteiro não pode variar: $G(x) - F(x) = C$. Não sobra nenhuma resposta fora da pilha.
 
-$$
-A(x) = \int_0^x t^2\,dt,
-$$
-
-a área da região sombreada abaixo, que cresce conforme $x$ se desloca para a
-direita.
-
-<CartesianPlane
-  xMin={-0.4}
-  xMax={3.4}
-  yMin={-0.8}
-  yMax={9.6}
-  xUnit={78}
-  yUnit={19}
-  xTicks={[{at: 1, label: '1'}, {at: 3, label: '3'}]}
-  polygons={[
-    {points: [...Array.from({length: 41}, (_, i) => { const x = (2 * i) / 40; return [x, x * x]; }), [2, 0]], tone: 2},
-  ]}
-  functions={[{f: (t) => t * t, domain: [-0.3, 3.1], tone: 1}]}
-  lines={[{x: 2, dashed: true, tone: 0}]}
-  points={[{at: [2, 4], tone: 1}]}
-  labels={[
-    {at: [1.65, 0.75], math: 'A(2)', tone: 2},
-    {at: [1.25, 6.5], math: 'f(t) = t^2', tone: 1},
-    {at: [2, -0.45], math: 'x = 2', tone: 0, dy: 4},
-  ]}
-  axisLabels={['t', 'y']}
-  caption="A função área acumula desde 0 até o extremo móvel x. Na figura, x vale 2, e a região sombreada é A(2)."
-/>
-
-Neste caso sabemos calcular $A$ para alguns valores, porque a lição de
-[integral como área](./a-integral-como-area) fez a conta geral para $t^2$, no
-exercício 16: a área de 0 até $x$ vale $\frac{x^3}{3}$. Vamos
-usar isso só para **conferir** o que a intuição prevê, e não como parte do
-argumento.
-
-| $x$ | 0 | 1 | 2 | 3 |
-|---:|---:|---:|---:|---:|
-| $A(x) = \frac{x^3}{3}$ | 0 | $0{,}333$ | $2{,}667$ | 9 |
-| $f(x) = x^2$ | 0 | 1 | 4 | 9 |
-
-Olhe as duas linhas juntas. Em $x = 1$, a área acumulada é pequena e cresce
-devagar. Em $x = 3$, a área é grande e cresce depressa. A afirmação da intuição
-é mais precisa que isso: o **ritmo** de crescimento de $A$ em cada $x$ é o
-valor de $f$ ali. Derivando $A(x) = \frac{x^3}{3}$ pela regra da potência,
-
-$$
-A'(x) = \frac{3x^2}{3} = x^2 = f(x).
-$$
-
-Confere. Falta ver por que isso vale para qualquer $f$, e não só para esta.
-
-## 7. Ponte para a formalização: a faixa é quase um retângulo
-
-Tome a função área $A(x) = \int_a^x f(t)\,dt$ de uma função contínua qualquer,
-e avance o extremo de $x$ para $x + h$, com $h$ pequeno e positivo.
-
-**O que queremos.** Saber quanto $A$ cresce nesse avanço, para depois dividir
-por $h$ e obter o quociente de diferenças.
-
-**Qual propriedade autoriza a conta.** A divisão do intervalo, da lição da
-integral definida: a área de $a$ até $x + h$ é a área de $a$ até $x$ mais a
-área de $x$ até $x + h$. Em símbolos,
-
-$$
-A(x + h) = A(x) + \int_x^{x+h} f(t)\,dt,
-$$
-
-e portanto
-
-$$
-A(x + h) - A(x) = \int_x^{x+h} f(t)\,dt.
-$$
-
-**O que isso significa.** A diferença entre duas áreas acumuladas é a área da
-**faixa** entre $x$ e $x + h$. Não é uma aproximação: é a propriedade da
-divisão do intervalo, escrita com os nomes desta página.
-
-<CartesianPlane
-  xMin={-0.4}
-  xMax={3.4}
-  yMin={-0.8}
-  yMax={9.6}
-  xUnit={78}
-  yUnit={19}
-  xTicks={[{at: 1, label: '1'}, {at: 3, label: '3'}]}
-  polygons={[
-    {points: [...Array.from({length: 41}, (_, i) => { const x = (2 * i) / 40; return [x, x * x]; }), [2, 0]], tone: 2},
-    {points: [[2, 0], ...Array.from({length: 11}, (_, i) => { const x = 2 + (0.3 * i) / 10; return [x, x * x]; }), [2.3, 0]], tone: 3},
-  ]}
-  functions={[{f: (t) => t * t, domain: [-0.3, 3.1], tone: 1}]}
-  points={[{at: [2, 4], tone: 1}, {at: [2.3, 5.29], tone: 1}]}
-  labels={[
-    {at: [1.65, 0.75], math: 'A(x)', tone: 2},
-    {at: [1.45, 6.8], math: 'A(x+h) - A(x)', tone: 3, fontSize: 13},
-    {at: [2, -0.45], math: 'x', tone: 0, dy: 4},
-    {at: [2.3, -0.45], math: 'x+h', tone: 0, dx: 16, dy: 4},
-  ]}
-  axisLabels={['t', 'y']}
-  caption="A faixa entre x e x + h é a diferença entre as duas áreas acumuladas. No desenho ela está exagerada para ficar visível; na conta, h encolhe até zero."
-/>
-
-**A aproximação.** A faixa tem largura $h$ e altura que varia de $f(x)$ até
-$f(x+h)$. Se $f$ é contínua, essas duas alturas ficam próximas quando $h$ é
-pequeno, e a faixa é quase um retângulo de base $h$ e altura $f(x)$:
-
-$$
-A(x + h) - A(x) \approx f(x) \times h.
-$$
-
-Confira com números, na função da figura. Com $f(t) = t^2$, $x = 2$ e
-$A(x) = \frac{x^3}{3}$:
-
-| $h$ | $A(2+h) - A(2)$ | $f(2) \times h$ | quociente $\frac{A(2+h)-A(2)}{h}$ |
-|---:|---:|---:|---:|
-| $0{,}3$ | $1{,}38900$ | $1{,}2$ | $4{,}630$ |
-| $0{,}1$ | $0{,}42033$ | $0{,}4$ | $4{,}203$ |
-| $0{,}01$ | $0{,}04020$ | $0{,}04$ | $4{,}020$ |
-| $0{,}001$ | $0{,}004002$ | $0{,}004$ | $4{,}002$ |
-
-A última coluna se aproxima de 4, que é $f(2)$. Com $h$ grande a aproximação é
-ruim, e ela melhora conforme $h$ encolhe — exatamente o comportamento que o
-quociente de diferenças teve na lição da derivada.
-
-**O que muda e o que permanece.** A escrita muda: a diferença de duas áreas
-virou uma área só, e depois um produto aproximado. A quantidade não muda em
-nenhum dos dois passos — o primeiro é uma igualdade exata, e o segundo é uma
-aproximação cujo erro encolhe com $h$. O que a seção 9 faz é trocar o
-"aproximadamente" por um limite, e aí a igualdade volta a ser exata.
-
-## 8. Primitiva: a pergunta da derivada, invertida
-
-Antes do teorema, o vocabulário. Até aqui o curso sempre perguntou: dada $F$,
-qual é $F'$? A pergunta invertida é:
-
-> Dada $f$, qual função tem $f$ como derivada?
-
-> Uma função $F$ é uma **primitiva** de $f$ num intervalo quando
+> Uma função $F$ é uma **primitiva** (ou **antiderivada**) de $f$ num intervalo quando
 > $$F'(x) = f(x)$$
-> para todo $x$ do intervalo. Também se diz **antiderivada**.
+> para todo $x$ desse intervalo. Se $F$ é uma primitiva de $f$ num intervalo, **todas** as primitivas de $f$ ali têm a forma $F(x) + C$, com $C$ constante real, e escrevemos a **integral indefinida** como
+> $$\int f(x)\,dx = F(x) + C.$$
 
-**Exemplo.** $F(x) = \frac{x^3}{3}$ é uma primitiva de $f(x) = x^2$, porque
-$F'(x) = \frac{3x^2}{3} = x^2$. A verificação de uma primitiva é sempre essa:
-**derive a candidata e veja se dá a função de partida.** Não é preciso saber
-como ela foi encontrada.
+**Exemplo.** $F(x) = \frac{x^3}{3}$ é uma primitiva de $f(x) = x^2$ em $\mathbb{R}$, pois $F'(x) = \frac{3x^2}{3} = x^2$. Pelas mesmas contas, $\frac{x^3}{3} + 5$ e $\frac{x^3}{3} - \pi$ também são primitivas de $x^2$, e a família completa se escreve $\int x^2\,dx = \frac{x^3}{3} + C$.
 
-**Contraexemplo.** $G(x) = \frac{x^3}{2}$ **não** é primitiva de $x^2$, porque
-$G'(x) = \frac{3x^2}{2}$, que é uma vez e meia o $x^2$ pedido. O denominador 3
-não é enfeite: ele existe para cancelar o 3 que a regra da potência traz para
-a frente.
+**Contraexemplo.** Nem $G(x) = x^3$ nem $H(x) = \frac{x^3}{2}$ são primitivas de $x^2$. Derivando para testar, obtemos $G'(x) = 3x^2$ (três vezes o desejado) e $H'(x) = \frac{3}{2}x^2$ (uma vez e meia o desejado). Subir o expoente sem dividir pelo novo expoente $3$ deixa sobrar o fator que a regra da potência traz para a frente.
 
-**Segundo contraexemplo, mais sutil.** $x^3$ não é primitiva de $x^2$, ainda
-que "pareça a operação inversa da potência". A derivada de $x^3$ é $3x^2$.
-Achar uma primitiva não é subir o expoente e parar: é subir o expoente **e
-dividir pelo novo expoente**, para desfazer o fator que a derivação criou.
+<details>
+<summary>Confira: como testar em cinco segundos se uma função proposta é primitiva de 4x ao cubo?</summary>
 
-### Uma família inteira, não uma função
+Derive a função proposta e compare o resultado com $4x^3$. Por exemplo, se a proposta for $x^4 + 9$, derivar entrega $4x^3 + 0 = 4x^3$, confirmando que ela pertence à família. Se a proposta for $\frac{x^4}{4}$, a derivada dá $x^3 \neq 4x^3$, mostrando que desta vez o fator $4$ já estava pronto e não devia ter sido dividido.
 
-Repare que $\frac{x^3}{3} + 5$ também é primitiva de $x^2$: a derivada da
-constante 5 é zero, e some. O mesmo vale para $\frac{x^3}{3} - 1$, para
-$\frac{x^3}{3} + \pi$, para qualquer constante somada. Ou seja, uma função tem
-**infinitas** primitivas.
+</details>
 
-Será que existem outras, fora dessa família? Não, e a razão é o corolário do
-teorema do valor médio. Se $F$ e $G$ são duas primitivas de $f$ no mesmo
-intervalo, então $F' = G' = f$, e duas funções com a mesma derivada num
-intervalo diferem por uma constante. Logo $F(x) = G(x) + C$.
+## A função área cresce num ritmo igual à altura da curva
 
-> Se $F$ é uma primitiva de $f$ num intervalo, então **todas** as primitivas de
-> $f$ nesse intervalo são as funções $F(x) + C$, com $C$ constante.
+Toda integral definida estudada nas duas lições anteriores tinha os dois extremos travados. O gesto que destrava o teorema fundamental consiste em **soltar o extremo direito** e enxergar a área acumulada como uma função dele. Imagine medir um terreno de margem curva a partir de uma cerca fixa na posição $a$, caminhando para a direita com uma trena:
 
-É por isso que se escreve a **primitiva geral** com o $+C$ pendurado:
+1. fixe o ponto inicial da medição em $t = a$;
+2. use uma letra auxiliar $t$ para varrer o eixo horizontal por dentro da região até bater na cortina móvel $x$;
+3. anote, para cada posição $x$ da cortina, a área com sinal acumulada desde $a$ até $x$.
 
-$$
-\int x^2\,dx = \frac{x^3}{3} + C.
-$$
+Separe desde já o papel das duas letras para não misturá-las: $x$ é o extremo móvel do qual o resultado $A(x)$ depende, ao passo que $t$ é uma variável interna muda que só marca a altura $f(t)$ ao longo do percurso de $a$ até $x$.
 
-Essa escrita sem extremos chama-se **integral indefinida**, e não é um número:
-é a família de todas as primitivas. A integral **definida**, com os extremos
-$a$ e $b$, é um número. Duas coisas diferentes com o mesmo símbolo, e a seção
-de erros comuns volta a essa distinção.
+Observe nos dois planos sincronizados abaixo o que acontece quando a cortina $x$ varre o gráfico da esquerda para a direita. Em cima cresce a região sombreada $A(x)$; embaixo vai sendo desenhada a curva de $A(x)$ junto com sua reta tangente. Compare os números do painel em vários pontos: a inclinação da curva de baixo em $x$ coincide sempre com a altura $f(x)$ da curva de cima.
 
-Geometricamente, a família $F + C$ é uma pilha de cópias do mesmo gráfico,
-deslocadas verticalmente — as translações verticais da lição de
-transformações. Todas têm a mesma inclinação em cada $x$, porque deslocar para
-cima não muda a inclinação de nada. Por isso todas têm a mesma derivada.
+<AreaAccumulatorSweeper mode="sweep" />
 
-## 9. Primeira parte: a função área é uma primitiva
+Antes mesmo da prova algébrica, a geometria explica por que essas duas grandezas batem. Onde a curva $f$ é alta, um pequeno avanço da cortina $x$ acrescenta uma tira comprida na vertical, fazendo a área acumulada $A(x)$ subir depressa. Onde $f$ é próxima de zero, o mesmo passo acrescenta um fiapo quase sem área, e o gráfico de $A(x)$ fica quase horizontal. No caso de $f(t) = t^2$ acumulada desde $0$, já sabíamos da lição [a integral como área](./a-integral-como-area) que a área até $x$ vale $\frac{x^3}{3}$:
 
-Com o vocabulário pronto, o primeiro enunciado.
+| $x$ | $0$ | $1$ | $2$ | $3$ |
+|---:|---:|---:|---:|---:|
+| Área acumulada $A(x) = \frac{x^3}{3}$ | $0$ | $0{,}333$ | $2{,}667$ | $9$ |
+| Altura da curva $f(x) = x^2$ | $0$ | $1$ | $4$ | $9$ |
 
-> **Teorema fundamental do cálculo, primeira parte.** Seja $f$ contínua num
-> intervalo, e seja
+Derivando $A(x) = \frac{x^3}{3}$ pela regra da potência, encontramos $A'(x) = \frac{3x^2}{3} = x^2 = f(x)$, em acordo com os valores da tabela em cada coluna. No vocabulário do carro, a área sob a velocidade é a posição percorrida e a altura da curva é a velocidade: dizer que $A$ cresce à taxa $f$ equivale a dizer que a posição varia com taxa igual à velocidade.
+
+> Dada $f$ integrável num intervalo contendo $a$, a **função área** acumulada a partir de $a$ é a função de $x$ definida por
 > $$A(x) = \int_a^x f(t)\,dt.$$
-> Então $A$ é derivável e
-> $$A'(x) = f(x).$$
-> Isto é: a função área é uma primitiva de $f$.
+> Em $x = a$, ela parte de $A(a) = \int_a^a f(t)\,dt = 0$.
 
-**A ideia da prova.** É a seção 7, com o "aproximadamente" trocado por um
-limite. Já sabemos que
+**Exemplo.** Se $f(t) = 2t$ e acumulamos a partir de $a = 0$ para $x \ge 0$, a região sob a reta de $0$ até $x$ é um triângulo retângulo de base $x$ e altura $2x$. Assim, $A(x) = \frac{x \times 2x}{2} = x^2$, cuja taxa instantânea de crescimento em cada ponto é $A'(x) = 2x = f(x)$.
+
+**Contraexemplo.** A integral $\int_0^3 2t\,dt = 9$ **não** é uma função variável de $x$: seus dois extremos são números fixos ($0$ e $3$), de modo que a expressão inteira vale a constante $9$. Se alguém pedir $\frac{d}{dx}\left(\int_0^3 2t\,dt\right)$, o resultado é $0$ (derivada de constante), e nunca $2x$.
+
+<details>
+<summary>Confira: onde a função área para de crescer e começa a diminuir?</summary>
+
+Ela para de crescer e passa a diminuir no instante em que a curva $f$ cruza o eixo horizontal de cima para baixo, ficando negativa. Enquanto $f(x) > 0$, avançar a cortina $x$ para a direita soma área positiva; quando $f(x) < 0$, cada avanço soma área com sinal negativo, fazendo o saldo acumulado $A(x)$ cair.
+
+</details>
+
+## Primeira parte do teorema: derivar a função área devolve a função original
+
+Falta transformar a intuição da trena numa prova que valha para **qualquer** função contínua $f$, inclusive aquelas cuja área não forma triângulo nem parábola conhecida. Para calcular $A'(x)$ pela definição de derivada, avançamos a fronteira de $x$ até $x + h$ (com $h > 0$ pequeno) em três passos:
+
+1. escrever o ganho $A(x + h) - A(x)$ como a integral apenas da faixa estreita entre $x$ e $x + h$;
+2. cercar essa faixa por baixo e por cima com dois retângulos de mesma base $h$, usando a menor altura $m$ e a maior altura $M$ de $f$ ali;
+3. dividir a desigualdade por $h$ e fazer $h \to 0$ para espremer o quociente na altura $f(x)$.
+
+Não confunda as duas quantidades que aparecem na conta: a diferença $A(x + h) - A(x)$ é a área bruta da faixa (que tende a zero quando $h \to 0$), enquanto o quociente $\frac{A(x + h) - A(x)}{h}$ mede a área ganha **por unidade de largura** (que converge para a altura $f(x)$).
+
+Use o deslizante da lupa abaixo para encolher $h$ perto de $x = 2$ na curva $f(t) = t^2$ e repare como o teto $M$ desce até encostar no piso $m = 4$, prendendo o quociente no meio.
+
+<AreaAccumulatorSweeper mode="strip" />
+
+Vejamos por que nenhum passo da dedução tem mágica. Primeiro, pela divisão do intervalo da lição [a integral definida](./a-integral-definida), somar a área de $a$ até $x$ com a área de $x$ até $x + h$ dá a área de $a$ até $x + h$. Subtraindo $A(x)$, ficamos com uma igualdade exata:
 
 $$
 A(x + h) - A(x) = \int_x^{x+h} f(t)\,dt.
 $$
 
-Falta prender essa faixa entre dois retângulos. Chame de $m$ o menor valor de
-$f$ no pedaço $[x, x+h]$ e de $M$ o maior. Esses dois valores existem: $f$ é
-contínua no intervalo fechado $[x, x+h]$, e o teorema de Weierstrass, da lição
-de [máximos e mínimos](./maximos-e-minimos), garante que ela atinge um menor e
-um maior valor ali. As cotas da lição da integral definida dão
+Segundo, como $f$ é contínua no intervalo fechado $[x, x + h]$, o teorema de Weierstrass (de [máximos e mínimos](./maximos-e-minimos)) garante que $f$ atinge um menor valor $m$ e um maior valor $M$ dentro dessa tira. Pelas cotas da integral definida, a área da faixa fica entre os dois retângulos:
 
 $$
-m\,h \le \int_x^{x+h} f(t)\,dt \le M\,h.
+m \times h \le \int_x^{x+h} f(t)\,dt \le M \times h.
 $$
 
-Dividindo tudo por $h$, que é positivo e portanto não inverte as
-desigualdades,
+Como $h > 0$, dividimos toda a linha por $h$ sem inverter os sinais:
 
 $$
 m \le \frac{A(x + h) - A(x)}{h} \le M.
 $$
 
-Agora observe o que acontece quando $h$ se aproxima de zero. O pedaço
-$[x, x+h]$ encolhe até virar o ponto $x$. Como $f$ é **contínua**, seus valores
-nesse pedaço ficam todos próximos de $f(x)$: tanto o menor deles, $m$, quanto o
-maior, $M$, se aproximam de $f(x)$. O quociente do meio está preso entre duas
-quantidades que vão para o mesmo lugar, e o [teorema do
-confronto](./teorema-do-confronto) obriga o quociente a ir junto. (A conta foi
-feita com $h$ positivo. Com $h$ negativo, o pedaço é $[x+h, x]$: a diferença
-$A(x+h) - A(x)$ fica negativa, o $h$ também, e a divisão chega à mesma
-desigualdade entre $m$ e $M$.)
+Veja os números dessa desigualdade para $f(t) = t^2$ em $x = 2$, onde $m = 4$ e $M = (2 + h)^2$:
 
-$$
-A'(x) = \lim_{h \to 0} \frac{A(x+h) - A(x)}{h} = f(x).
-$$
+| $h$ | Faixa exata $A(2+h) - A(2)$ | Retângulo $4 \times h$ | Quociente $\frac{A(2+h)-A(2)}{h}$ | Teto $M = (2+h)^2$ |
+|---:|---:|---:|---:|---:|
+| $0{,}3$ | $1{,}38900$ | $1{,}200$ | $4{,}6300$ | $5{,}2900$ |
+| $0{,}1$ | $0{,}42033$ | $0{,}400$ | $4{,}2033$ | $4{,}4100$ |
+| $0{,}01$ | $0{,}04020$ | $0{,}040$ | $4{,}0200$ | $4{,}0401$ |
+| $0{,}001$ | $0{,}004002$ | $0{,}004$ | $4{,}0020$ | $4{,}0040$ |
 
-Confira na tabela da seção 7: com $f(t) = t^2$ e $x = 2$, os quocientes foram
-4,630; 4,203; 4,020; 4,002 — descendo para $f(2) = 4$.
+Terceiro, fazemos $h \to 0^{+}$. O intervalo $[x, x + h]$ encolhe até o ponto $x$; como $f$ é **contínua** em $x$, tanto o mínimo $m$ quanto o máximo $M$ na tira se aproximam de $f(x)$. (Para $h < 0$, o mesmo raciocínio no intervalo $[x + h, x]$ divide dois números negativos e chega a $m \le \frac{A(x+h)-A(x)}{h} \le M$.) Pelo [teorema do confronto](./teorema-do-confronto), o quociente do meio converge para $f(x)$.
 
-**Onde a continuidade entrou.** No passo em que $m$ e $M$ se aproximam de
-$f(x)$. Se $f$ tivesse um salto em $x$, os valores à direita não se
-aproximariam de $f(x)$, e o quociente poderia ir para outro lugar. Essa é a
-hipótese do teorema, e ela não é enfeite: a lição de
-[continuidade](./continuidade) mostrou que uma função com salto se comporta de
-forma diferente nos dois lados de um ponto.
+> **Teorema fundamental do cálculo (primeira parte).** Se $f$ é contínua num intervalo $I$ que contém $a$, então a função área
+> $$A(x) = \int_a^x f(t)\,dt$$
+> é derivável em todo ponto $x$ de $I$ e satisfaz
+> $$A'(x) = \frac{d}{dx}\int_a^x f(t)\,dt = f(x).$$
+> Em palavras: toda função contínua possui primitiva, e a sua função área é uma delas.
 
-**Exemplo.** $\frac{d}{dx}\int_0^x \sen(t^2)\,dt = \sen(x^2)$. Ninguém sabe
-escrever uma primitiva de $\sen(t^2)$ com as funções deste curso, e mesmo
-assim a derivada da função área sai imediatamente: é a própria função no
-extremo. Conferindo numericamente em $x = 1{,}2$: a derivada da função área
-dá 0,99146, e $\sen(1{,}44) = 0{,}99146$.
+**Exemplo.** $\frac{d}{dx}\int_0^x \sen(t^2)\,dt = \sen(x^2)$. Não existe combinação finita de polinômios, raízes, exponenciais, logaritmos e funções trigonométricas elementares cuja derivada seja $\sen(t^2)$; ainda assim, como $\sen(t^2)$ é contínua, a função área existe e sua derivada em $x$ é $\sen(x^2)$ sem nenhuma conta intermediária. Em $x = 1{,}2$, a taxa de variação de $A$ vale $\sen(1{,}44) \approx 0{,}99146$.
 
-**Contraexemplo, para delimitar.** A primeira parte fala da derivada em
-relação ao **extremo superior**. A expressão $\int_0^3 f(t)\,dt$ é um número
-fixo, e a derivada de um número é zero, não $f$. Só há o que derivar quando o
-extremo é variável.
+**Contraexemplo.** Considere a função em degrau que vale $2$ para $t < 1$ e salta para $5$ quando $t \ge 1$, acumulada desde $a = 0$. Para $x < 1$, $A(x) = 2x$ (inclinação $2$); para $x \ge 1$, $A(x) = 2 + 5(x - 1) = 5x - 3$ (inclinação $5$). Em $x = 1$, o gráfico de $A(x)$ faz uma quina brusca e $A'(1)$ **não existe**: faltou continuidade de $f$ em $x = 1$, então o teto $M = 5$ à direita não se aproximou de $2$.
 
-## 10. Segunda parte: a integral pela variação da primitiva
+<details>
+<summary>Confira: por que a continuidade da função integrada é indispensável nesta prova?</summary>
 
-A primeira parte diz que uma primitiva existe: a função área. A segunda parte
-é a que dá o atalho de cálculo, e vale para **qualquer** primitiva, não só
-para a função área.
+Porque a continuidade em $x$ é o que obriga o menor valor $m$ e o maior valor $M$ da tira $[x, x + h]$ a convergirem juntos para $f(x)$ quando $h \to 0$. Se houver um salto em $x$, os limites laterais do quociente de diferenças discordam e a função área ganha uma quina sem derivada naquele ponto.
 
-> **Teorema fundamental do cálculo, segunda parte.** Se $f$ é contínua em
-> $[a, b]$ e $F$ é **qualquer** primitiva de $f$, então
-> $$\int_a^b f(x)\,dx = F(b) - F(a).$$
+</details>
 
-**A dedução, a partir da primeira parte.** Seja $A(x) = \int_a^x f(t)\,dt$ a
-função área. Pela primeira parte, $A$ é uma primitiva de $f$. Tome agora uma
-primitiva qualquer $F$. Duas primitivas da mesma função diferem por uma
-constante — é o corolário do valor médio da seção 8 —, então existe um número
-$C$ com
+## Segunda parte do teorema e tabela de primitivas: a integral vira uma subtração
 
-$$
-A(x) = F(x) + C.
-$$
+A primeira parte provou que a função área $A(x)$ é uma primitiva de $f$, mas calcular $A(b)$ pela definição ainda pediria retângulos. O grande salto prático vem de trocar $A(x)$ por **qualquer outra primitiva** $F(x)$ tirada da nossa tabela de derivadas. Para calcular $\int_a^b f(x)\,dx$ na prática, siga sempre este roteiro:
 
-Avalie nos dois extremos e subtraia:
+1. verifique se $f$ é contínua no intervalo fechado $[a, b]$ inteiro, sem buracos nem assíntotas verticais no meio;
+2. encontre uma primitiva qualquer $F(x)$ de $f(x)$ e confira no rascunho que $F'(x) = f(x)$;
+3. avalie $\Big[F(x)\Big]_a^b = F(b) - F(a)$, subtraindo o valor no extremo inferior do valor no extremo superior.
+
+Guarde a assimetria entre as duas ordens de operação: integrar $f$ de $a$ até $x$ e depois derivar devolve $f(x)$ por inteiro, mas derivar $F$ e depois integrar $F'$ de $a$ até $b$ devolve apenas a **variação** $F(b) - F(a)$, pois a derivação apagou o nível inicial de $F$.
+
+Na figura abaixo, escolha um dos três exemplos e deslize a constante $C$ entre $-4$ e $4$. Toda a curva $F(x) + C$ sobe ou desce como num elevador, mas a barra vertical verde que mede $(F(b) + C) - (F(a) + C)$ conserva exatamente o mesmo comprimento.
+
+<FundamentalEvaluationBar mode="evaluation" />
+
+A dedução algébrica tem quatro linhas e junta tudo o que construímos até aqui. Seja $A(x) = \int_a^x f(t)\,dt$. Pela primeira parte, $A'(x) = f(x)$. Se $F$ é qualquer primitiva de $f$ em $[a, b]$, então $F'(x) = f(x)$ também. Duas primitivas no mesmo intervalo diferem por uma constante, logo existe $C$ tal que $A(x) = F(x) + C$. Avaliando em $x = b$ e em $x = a$ e subtraindo:
 
 $$
 A(b) - A(a) = \big(F(b) + C\big) - \big(F(a) + C\big) = F(b) - F(a).
 $$
 
-**O $C$ se cancelou na subtração.** É esse cancelamento que torna o teorema
-utilizável: não importa qual primitiva você escolheu, porque a escolha some.
+A constante $C$ cancela com $-C$. Como $A(a) = \int_a^a f(t)\,dt = 0$ e $A(b) = \int_a^b f(t)\,dt$, o lado esquerdo é a própria integral procurada! Para não repetir a fórmula de $F$ duas vezes antes de substituir os números, usamos o colchete de avaliação $\Big[F(x)\Big]_a^b = F(b) - F(a)$.
 
-Falta identificar o lado esquerdo. Por definição, $A(b) = \int_a^b f(t)\,dt$,
-que é a integral procurada. E $A(a) = \int_a^a f(t)\,dt = 0$, porque um
-intervalo de largura zero não tem área. Logo
+> **Teorema fundamental do cálculo (segunda parte).** Se $f$ é contínua no intervalo fechado $[a, b]$ e $F$ é **qualquer** primitiva de $f$ em $[a, b]$, então
+> $$\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a).$$
 
-$$
-\int_a^b f(x)\,dx = A(b) - A(a) = F(b) - F(a).
-$$
+Com isso, a tabela de derivadas da Parte II vira, lida da direita para a esquerda, uma **tabela de primitivas** pronta para uso:
 
-### A notação da subtração
-
-Escrever a primitiva duas vezes cansa. A abreviação padrão é um colchete com
-os extremos:
-
-$$
-\Big[F(x)\Big]_a^b = F(b) - F(a).
-$$
-
-Assim, a conta do motivador fica em três símbolos:
-
-$$
-\int_0^3 t^2\,dt = \Big[\frac{t^3}{3}\Big]_0^3 = \frac{27}{3} - \frac{0}{3} = 9.
-$$
-
-**Por que o $+C$ não aparece aqui.** Ele apareceria, e se cancelaria:
-
-$$
-\Big[\frac{t^3}{3} + C\Big]_0^3 = \left(\frac{27}{3} + C\right) - \left(0 + C\right) = 9.
-$$
-
-Na integral **definida**, escrever o $C$ é trabalho perdido. Na **indefinida**,
-omiti-lo é erro, porque ali a resposta é a família inteira.
-
-### As duas partes, lado a lado
-
-| | O que diz | Para que serve |
+| Função $f(x)$ | Uma primitiva $F(x)$ | Conferência: derivada $F'(x)$ |
 |---|---|---|
-| **Primeira parte** | derivar a função área devolve $f$ | garante que toda função contínua **tem** primitiva |
-| **Segunda parte** | $\int_a^b f = F(b) - F(a)$ | **calcula** a integral a partir de uma primitiva qualquer |
+| $k$ (constante) | $kx$ | $(kx)' = k$ |
+| $x^n$, com $n \neq -1$ | $\frac{x^{n+1}}{n+1}$ | $\left(\frac{x^{n+1}}{n+1}\right)' = \frac{(n+1)x^n}{n+1} = x^n$ |
+| $\frac{1}{x}$ (para $x \neq 0$) | $\ln \lvert x \rvert$ | $(\ln x)' = \frac{1}{x}$ ($x > 0$) e $(\ln(-x))' = \frac{-1}{-x} = \frac{1}{x}$ ($x < 0$) |
+| $e^x$ | $e^x$ | $(e^x)' = e^x$ |
+| $\sen x$ | $-\cos x$ | $(-\cos x)' = -(-\sen x) = \sen x$ |
+| $\cos x$ | $\sen x$ | $(\sen x)' = \cos x$ |
 
-As duas juntas são a frase que dá nome à página: **derivar e integrar se
-desfazem**. A primeira parte desfaz numa ordem (integrar e depois derivar
-devolve a função); a segunda, na outra (derivar e depois integrar devolve a
-variação da função).
+Três cuidados evitam os tropeços clássicos nessa tabela. Primeiro, na potência $x^n$, suba o expoente em $1$ e divida pelo novo expoente $n + 1$. Segundo, essa fórmula falha em $n = -1$ porque dividiria por zero: o caso $\frac{1}{x}$ pertence à linha do logaritmo $\ln \lvert x \rvert$ (com valor absoluto para cobrir intervalos totalmente positivos ou totalmente negativos, jamais cruzando $x = 0$). Terceiro, a primitiva de $\sen x$ carrega sinal de menos ($-\cos x$), enquanto a de $\cos x$ é $+\sen x$. Somas e constantes multiplicando atravessam a primitiva termo a termo; produtos, quocientes e composições não atravessam, e a próxima lição, [primitivas e substituição](./primitivas-e-substituicao), cuidará das composições.
 
-Vale registrar a ressalva do "desfazer", prometida na seção 4. Integrar $f$ e
-depois derivar devolve $f$ exatamente. Derivar $F$ e depois integrar devolve
-$F(b) - F(a)$, e não $F$: a derivada apaga a constante, e a integração não tem
-como adivinhá-la. É a mesma perda de informação que o $+C$ registra.
+**Exemplo.** Para calcular $\int_1^2 \frac{1}{x}\,dx$, notamos que $\frac{1}{x}$ é contínua em $[1, 2]$ (o zero está fora) e escolhemos a primitiva $F(x) = \ln x$. Pelo colchete, $\int_1^2 \frac{1}{x}\,dx = \Big[\ln x\Big]_1^2 = \ln 2 - \ln 1 = \ln 2 - 0 = \ln 2 \approx 0{,}6931$.
 
-## 11. Resolvendo os problemas do motivador
+**Contraexemplo.** Aplicar o colchete sem checar a continuidade em $\int_{-1}^{1} \frac{1}{x^2}\,dx$ com $F(x) = -\frac{1}{x}$ produziria $\Big[-\frac{1}{x}\Big]_{-1}^{1} = -1 - 1 = -2$. O número $-2$ é falso e impossível, pois $\frac{1}{x^2} > 0$ onde existe e área positiva não pode dar negativa. O erro foi ignorar a hipótese: $\frac{1}{x^2}$ não existe em $x = 0$, que corta o intervalo $[-1, 1]$ ao meio.
 
-**Os nove metros.** Uma primitiva de $t^2$ é $\frac{t^3}{3}$:
+<details>
+<summary>Confira: por que somar 100 na primitiva escolhida não altera o valor da integral definida?</summary>
 
-$$
-\int_0^3 t^2\,dt = \Big[\frac{t^3}{3}\Big]_0^3 = 9.
-$$
+Porque o número $100$ entra somado no extremo superior e entra subtraído no extremo inferior: $(F(b) + 100) - (F(a) + 100) = F(b) - F(a) + 100 - 100 = F(b) - F(a)$. Deslocar a primitiva inteira $100$ unidades para cima eleva começo e fim na mesma medida, mantendo o desnível vertical inalterado.
 
-Uma linha. A lição de integral como área gastou uma página, uma fórmula de soma de
-quadrados e um limite no infinito para chegar ao mesmo número. Os dois
-caminhos concordam, o que era obrigatório: o teorema não muda o valor da
-integral, muda o modo de obtê-lo.
+</details>
 
-**As integrais que ficaram sem resposta.** A lição da integral como área disse
-que para $\sqrt{t}$ e $\frac{1}{t}$ não havia fórmula de soma. Agora não faz
-falta:
+## Resolvendo o problema dos nove metros e das integrais pendentes
+
+Voltemos agora às perguntas que abriram a lição.
+
+**Os nove metros do carro.** A velocidade $v(t) = t^2$ é contínua em $[0, 3]$ e admite a primitiva $F(t) = \frac{t^3}{3}$. Pela segunda parte do teorema fundamental:
 
 $$
-\int_1^4 \sqrt{x}\,dx = \Big[\frac{2}{3}x^{3/2}\Big]_1^4 = \frac{2}{3}(8 - 1) = \frac{14}{3} \approx 4{,}667.
+\int_0^3 t^2\,dt = \Big[\frac{t^3}{3}\Big]_0^3 = \frac{27}{3} - \frac{0}{3} = 9\text{ m}.
 $$
 
-A primitiva veio da regra da potência com expoente $\frac{1}{2}$: subir o
-expoente para $\frac{3}{2}$ e dividir por $\frac{3}{2}$, o que equivale a
-multiplicar por $\frac{2}{3}$. Conferindo por soma de Riemann com $2 \times
-10^5$ retângulos: 4,66667.
+Uma linha substituiu a soma de quadrados e o limite em $+\infty$, chegando ao mesmo $9$ porque os dois caminhos medem exatamente a mesma grandeza geométrica.
 
-E a promessa guardada. O exemplo 3 daquela lição estimou
-$\int_1^2 \frac{1}{x}\,dx \approx 0{,}6912$ com quatro retângulos, e pediu para
-guardar o número. Uma primitiva de $\frac{1}{x}$ é $\ln x$, porque
-$(\ln x)' = \frac{1}{x}$:
+**As integrais em que os retângulos travavam.** Para $\sqrt{x} = x^{1/2}$, contínua em $[1, 4]$, subimos o expoente para $\frac{1}{2} + 1 = \frac{3}{2}$ e dividimos por $\frac{3}{2}$ (o mesmo que multiplicar por $\frac{2}{3}$):
 
 $$
-\int_1^2 \frac{1}{x}\,dx = \Big[\ln x\Big]_1^2 = \ln 2 - \ln 1 = \ln 2 \approx 0{,}6931.
+\int_1^4 \sqrt{x}\,dx = \Big[\frac{2}{3}x^{3/2}\Big]_1^4 = \frac{2}{3}(4^{3/2} - 1^{3/2}) = \frac{2}{3}(8 - 1) = \frac{14}{3} \approx 4{,}667.
 $$
 
-O 0,6912 dos quatro retângulos errou por dois milésimos. Agora o valor exato
-tem nome: é o logaritmo natural de 2.
+E para $\int_1^2 \frac{1}{x}\,dx$, que na lição de soma de Riemann havia dado aproximadamente $0{,}6912$ com quatro retângulos, o valor exato apareceu no exemplo da seção anterior: $\Big[\ln x\Big]_1^2 = \ln 2 \approx 0{,}6931$, revelando que aqueles quatro retângulos erraram por menos de dois milésimos.
 
-**O carro que dá ré.** A lição da integral definida calculou o deslocamento
-pela área de dois triângulos e conferiu com a posição. Com o teorema, a conta
-é direta. Uma primitiva de $6 - 2t$ é $6t - t^2$:
+**O carro que dá ré.** Na lição [a integral definida](./a-integral-definida), um carro tinha velocidade $v(t) = 6 - 2t$ entre $t = 0$ e $t = 5$. Uma primitiva de $6 - 2t$ é $6t - t^2$, o que entrega o deslocamento líquido direto:
 
 $$
-\int_0^5 (6 - 2t)\,dt = \Big[6t - t^2\Big]_0^5 = (30 - 25) - 0 = 5 \text{ m}.
+\int_0^5 (6 - 2t)\,dt = \Big[6t - t^2\Big]_0^5 = (30 - 25) - 0 = 5\text{ m}.
 $$
 
-A distância percorrida é $\int_0^5 \lvert 6 - 2t \rvert\,dt$, e ela continua
-pedindo a divisão do intervalo em $t = 3$. O motivo é que o teorema calcula a
-integral de **uma** fórmula, e $\lvert 6 - 2t \rvert$ tem fórmulas diferentes
-nos dois trechos:
+Já a distância total percorrida $\int_0^5 \lvert 6 - 2t \rvert\,dt$ continua exigindo separar o intervalo em $t = 3$ (onde a velocidade troca de sinal), porque $\lvert 6 - 2t \rvert$ muda de fórmula ali:
 
 $$
-\int_0^3 (6 - 2t)\,dt + \int_3^5 (2t - 6)\,dt
-= \Big[6t - t^2\Big]_0^3 + \Big[t^2 - 6t\Big]_3^5
-= 9 + \big(-5 - (-9)\big) = 9 + 4 = 13 \text{ m}.
+\int_0^3 (6 - 2t)\,dt + \int_3^5 (2t - 6)\,dt = \Big[6t - t^2\Big]_0^3 + \Big[t^2 - 6t\Big]_3^5 = 9 + \big((-5) - (-9)\big) = 9 + 4 = 13\text{ m}.
 $$
 
-Os mesmos 5 e 13 de antes, sem desenhar triângulo nenhum.
-
-## 12. A tabela de derivadas lida de trás para a frente
-
-Cada linha da tabela de derivadas da Parte II vira uma linha de primitivas,
-com a divisão que desfaz o fator criado pela derivação.
-
-| $f(x)$ | Uma primitiva $F(x)$ | Vem da derivada de |
-|---|---|---|
-| $k$ (constante) | $kx$ | $kx$ |
-| $x^n$, com $n \neq -1$ | $\frac{x^{n+1}}{n+1}$ | $x^{n+1}$ |
-| $\frac{1}{x}$ | $\ln \lvert x \rvert$ | $\ln x$ |
-| $e^x$ | $e^x$ | $e^x$ |
-| $\sen x$ | $-\cos x$ | $\cos x$ |
-| $\cos x$ | $\sen x$ | $\sen x$ |
-
-Três observações sobre a tabela, e cada uma evita um erro.
-
-**A regra da potência ao contrário.** Para achar uma primitiva de $x^n$,
-**suba o expoente e divida pelo novo expoente**. Conferindo:
-$\left(\frac{x^{n+1}}{n+1}\right)' = \frac{(n+1)x^n}{n+1} = x^n$. O
-denominador existe para cancelar o fator que a derivação traz para a frente.
-
-**Por que $n \neq -1$.** Com $n = -1$ o novo expoente seria zero, e a fórmula
-pediria divisão por zero. Esse é justamente o caso $\frac{1}{x}$, e ele tem
-linha própria: a primitiva é o logaritmo. A tabela de derivadas já avisava
-disso, porque nenhuma potência tem derivada $\frac{1}{x}$ — quem tem é $\ln x$.
-
-**Por que o valor absoluto no logaritmo.** Para $x$ positivo, $(\ln x)' =
-\frac{1}{x}$. Para $x$ negativo, $\ln x$ não existe, mas $\ln(-x)$ existe, e
-pela regra da cadeia sua derivada é $\frac{-1}{-x} = \frac{1}{x}$ também. As
-duas metades se escrevem juntas como $\ln \lvert x \rvert$. Nos exercícios
-desta página os intervalos são positivos, e escrever $\ln x$ dá certo; a
-barra importa quando o intervalo está do lado negativo.
-
-**O sinal do cosseno.** A primitiva de $\sen x$ é $-\cos x$, com menos. Confira
-derivando: $(-\cos x)' = -(-\sen x) = \sen x$. Quem esquece o sinal está
-lendo a linha errada da tabela de derivadas.
-
-Primitivas de somas e de constantes multiplicando saem das regras
-correspondentes das derivadas: a primitiva de uma soma é a soma das
-primitivas, e uma constante multiplicando atravessa. Produtos, quocientes e
-composições **não** têm regra tão simples — a lição de [primitivas e
-substituição](./primitivas-e-substituicao) trata do caso que a regra da cadeia
-resolve, e os demais ficam para um curso posterior.
-
-## 13. Exemplos resolvidos
+## Exemplos resolvidos
 
 ### Exemplo 1: um polinômio
 
 Calcule $\int_0^3 (x^2 + 2x + 1)\,dx$.
 
-Primitiva termo a termo: $\frac{x^3}{3}$ para $x^2$; $x^2$ para $2x$; $x$ para
-1.
+**Previsão:** em $[0, 3]$, a função $x^2 + 2x + 1 = (x + 1)^2$ sobe de $1$ até
+$16$, sempre acima do eixo. Num intervalo de largura $3$, o resultado precisa
+ser positivo e ficar entre os retângulos $3 \times 1 = 3$ e $3 \times 16 = 48$,
+abaixo da média $25{,}5$ porque a curva é côncava para cima.
+
+Achamos uma primitiva termo a termo: $\frac{x^3}{3}$ para $x^2$, $x^2$ para
+$2x$ e $x$ para $1$.
 
 $$
 \int_0^3 (x^2 + 2x + 1)\,dx = \Big[\frac{x^3}{3} + x^2 + x\Big]_0^3
 = (9 + 9 + 3) - 0 = 21.
 $$
 
-Conferindo por soma de Riemann: 21,000. E confere também com a propriedade da
-soma da lição anterior, que dava $9 + 9 + 3$.
+O valor $21$ confirma a previsão e concorda com a soma das três integrais
+separadas ($9 + 9 + 3$).
 
-### Exemplo 2: uma raiz e um inverso
+### Exemplo 2: uma raiz no denominador
 
 *Pause e tente antes de ler.* Calcule $\int_1^4 \frac{1}{\sqrt{x}}\,dx$.
 
-Reescreva a função como potência: $\frac{1}{\sqrt{x}} = x^{-1/2}$. Como o
-expoente não é $-1$, a regra da potência serve. Subindo o expoente:
-$-\frac{1}{2} + 1 = \frac{1}{2}$. Dividindo por $\frac{1}{2}$, que é
-multiplicar por 2:
+**Previsão:** no intervalo $[1, 4]$, de largura $3$, a função
+$\frac{1}{\sqrt{x}}$ é positiva e desce de $1$ até $\frac{1}{2}$. A área deve
+cair estritamente entre $3 \times 0{,}5 = 1{,}5$ e $3 \times 1 = 3$.
+
+Reescreva a raiz como potência: $\frac{1}{\sqrt{x}} = x^{-1/2}$. Como o
+expoente não é $-1$ e a função é contínua em $[1, 4]$, a regra da potência se
+aplica. Subindo o expoente para $-\frac{1}{2} + 1 = \frac{1}{2}$ e dividindo
+por $\frac{1}{2}$ (o que multiplica por $2$):
 
 $$
 \int_1^4 x^{-1/2}\,dx = \Big[2\sqrt{x}\Big]_1^4 = 2 \times 2 - 2 \times 1 = 2.
 $$
 
-Conferindo derivando a primitiva: $(2x^{1/2})' = 2 \times \frac{1}{2}x^{-1/2}
-= x^{-1/2}$. Certo. E por soma de Riemann: 2,000.
+Conferindo a primitiva por derivação: $(2x^{1/2})' = 2 \times \frac{1}{2}x^{-1/2} = x^{-1/2}$. E o resultado $2$ está bem no meio da faixa prevista $[1{,}5;\ 3]$.
 
 ### Exemplo 3: uma integral com resultado negativo
 
 *Pause e tente.* Calcule $\int_0^2 (2x - 4)\,dx$ e interprete o sinal.
 
+**Previsão:** para $0 \le x < 2$, a reta $2x - 4$ sobe de $-4$ até $0$, ficando
+inteira abaixo do eixo horizontal. A integral mede área com sinal, então deve
+dar negativa, valendo metade do retângulo $2 \times (-4) = -8$, isto é, $-4$.
+
 $$
 \int_0^2 (2x - 4)\,dx = \Big[x^2 - 4x\Big]_0^2 = (4 - 8) - 0 = -4.
 $$
 
-O resultado é negativo porque $2x - 4$ é negativa em todo o intervalo $[0, 2[$:
-a região fica abaixo do eixo, e a integral é área com sinal. É o mesmo $-4$ que
-a lição anterior obteve pela área do triângulo, agora sem desenho.
+O sinal negativo confirma que toda a região de $[0, 2]$ está abaixo do eixo,
+reproduzindo sem desenho a área com sinal do triângulo.
 
-### Exemplo 4: seno e cosseno
+### Exemplo 4: meia onda e onda inteira do seno
 
 *Pause e tente.* Calcule $\int_0^{\pi} \sen x\,dx$ e $\int_0^{2\pi} \sen x\,dx$.
 
-A primitiva de $\sen x$ é $-\cos x$.
+**Previsão:** de $0$ a $\pi$, $\sen x \ge 0$ forma um arco de base $\pi \approx 3{,}14$
+e altura máxima $1$, logo a primeira integral é positiva e menor que $3{,}14$.
+De $0$ a $2\pi$, o arco negativo de $\pi$ a $2\pi$ tem o mesmo formato do arco
+positivo de $0$ a $\pi$, então a segunda integral precisa zerar por simetria.
+
+Uma primitiva de $\sen x$ é $-\cos x$. Avaliando nos dois intervalos:
 
 $$
-\int_0^{\pi} \sen x\,dx = \Big[-\cos x\Big]_0^{\pi} = -\cos\pi + \cos 0 = 1 + 1 = 2.
+\int_0^{\pi} \sen x\,dx = \Big[-\cos x\Big]_0^{\pi} = (-\cos\pi) - (-\cos 0) = 1 - (-1) = 2.
 $$
 
 $$
-\int_0^{2\pi} \sen x\,dx = \Big[-\cos x\Big]_0^{2\pi} = -\cos 2\pi + \cos 0 = -1 + 1 = 0.
+\int_0^{2\pi} \sen x\,dx = \Big[-\cos x\Big]_0^{2\pi} = (-\cos 2\pi) - (-\cos 0) = -1 - (-1) = 0.
 $$
 
-O primeiro resultado é a área do arco de seno acima do eixo. O segundo é zero
-porque, na volta completa, o arco de baixo cancela o de cima: o arco de $\pi$
-a $2\pi$ é o arco de 0 a $\pi$ virado para baixo, com a mesma área. Conferindo numericamente: 2,000 e 0,000.
+Os dois resultados ($2$ e $0$) batem com a previsão geométrica.
 
-### Exemplo 5: recuperar o custo a partir do custo marginal
+### Exemplo 5: recuperar a variação do custo pelo custo marginal
 
 *Pause e tente.* Uma fábrica tem custo marginal $C'(x) = 0{,}02x + 5$ reais por
-peça, com $x$ o número de peças. Quanto custa produzir da peça 0 até a peça
-100, além do custo fixo?
+peça, com $x$ representando a quantidade produzida. Quanto custa produzir da
+peça $0$ até a peça $100$, além do custo fixo?
 
-Custo marginal é a derivada do custo total. Pelo teorema, a integral do custo
-marginal é a **variação** do custo total:
+**Previsão:** o custo marginal cresce em linha reta de $5$ reais por peça (em
+$x = 0$) até $7$ reais por peça (em $x = 100$), com valor médio de $6$ reais
+por peça. Em $100$ peças, o acréscimo esperado é $100 \times 6 = 600$ reais.
+
+Como custo marginal é a derivada do custo total, a segunda parte do teorema
+entrega a variação $C(100) - C(0)$:
 
 $$
 C(100) - C(0) = \int_0^{100} (0{,}02x + 5)\,dx
 = \Big[0{,}01x^2 + 5x\Big]_0^{100}
-= 100 + 500 = 600.
+= (100 + 500) - 0 = 600.
 $$
 
-São R\$ 600 além do custo fixo. Repare que o teorema devolve a **variação**, e
-não o custo total: o custo fixo $C(0)$ é a constante que a derivação apagou, e
-nenhuma integral pode recuperá-la. Para saber $C(100)$ é preciso conhecer
-$C(0)$ à parte. É o $+C$ aparecendo num problema concreto.
+São R\$ 600 além do custo fixo. Repare que a integral devolve a **variação**, e
+não o custo total $C(100)$: o custo fixo $C(0)$ foi apagado quando alguém
+derivou $C(x)$, e precisa ser informado à parte. É o papel concreto do $+C$.
 
-### Exemplo 6: derivar uma função área
+### Exemplo 6: derivar uma função área diretamente
 
-*Pause e tente.* Calcule $\frac{d}{dx}\int_1^x \sqrt{1 + t^3}\,dt$.
+*Pause e tente.* Calcule $\frac{d}{dx}\int_1^x \sqrt{1 + t^3}\,dt$ para $x > -1$.
 
-Não tente achar uma primitiva de $\sqrt{1 + t^3}$: ela não se escreve com as
-funções deste curso. A primeira parte do teorema responde sem isso. A derivada
-da função área é a função no extremo superior:
+**Previsão:** o integrando $\sqrt{1 + t^3}$ é contínuo para $t > -1$ e a
+variável $x$ ocupa o extremo superior da integral. Pela primeira parte do
+teorema, a taxa de variação da área acumulada em $x$ deve coincidir com a
+própria altura da curva em $t = x$, dando um resultado positivo que vale $3$
+quando $x = 2$.
+
+Não tente procurar uma primitiva elementar de $\sqrt{1 + t^3}$ (ela não existe
+em termos das funções deste curso). Aplicando a primeira parte do teorema:
 
 $$
 \frac{d}{dx}\int_1^x \sqrt{1 + t^3}\,dt = \sqrt{1 + x^3}.
 $$
 
-Em $x = 2$, isso dá $\sqrt{9} = 3$. Conferindo numericamente com a função área
-calculada por somas de Riemann: 3,000.
+Em $x = 2$, a fórmula entrega $\sqrt{1 + 8} = 3$, de acordo com a previsão.
 
-### Exemplo 7: extremo superior composto
+### Exemplo 7: função área com extremo superior composto
 
 *Pause e tente.* Calcule $\frac{d}{dx}\int_0^{x^2} \sen t\,dt$.
 
-Aqui o extremo superior não é $x$, é $x^2$. Chame $A(u) = \int_0^u \sen t\,dt$.
-A função pedida é $A(x^2)$, uma composição, e a [regra da
-cadeia](./regra-da-cadeia) diz que sua derivada é $A'(x^2)$ vezes a derivada
-de dentro:
+**Previsão:** aqui a cortina superior está em $u = x^2$, e não em $x$. Quando
+$x$ cresce um pouco (para $x > 0$), a fronteira $x^2$ avança $2x$ vezes mais
+rápido, então a taxa de crescimento da área deve combinar a altura $\sen(x^2)$
+no extremo com o fator $2x$ da velocidade da fronteira.
+
+Defina $A(u) = \int_0^u \sen t\,dt$. Pela primeira parte, $A'(u) = \sen u$. A
+função dada é a composta $A(x^2)$, e a [regra da cadeia](./regra-da-cadeia)
+multiplica a derivada de fora pela derivada de dentro:
 
 $$
-\frac{d}{dx}A(x^2) = A'(x^2) \times 2x = \sen(x^2) \times 2x.
+\frac{d}{dx}A(x^2) = A'(x^2) \times (x^2)' = \sen(x^2) \times 2x.
 $$
 
-Conferindo em $x = 1{,}5$: a fórmula dá $\sen(2{,}25) \times 3 = 2{,}3342$, e a
-derivada numérica da função área dá 2,3342.
+Como $\sen t$ tem primitiva elementar, podemos conferir por um segundo caminho:
+$\int_0^{x^2} \sen t\,dt = \Big[-\cos t\Big]_0^{x^2} = 1 - \cos(x^2)$, cuja
+derivada pela regra da cadeia é $+\sen(x^2) \times 2x$. Os dois métodos batem.
 
-Neste caso a primitiva existe, então dá para conferir por um segundo caminho.
-Integrando, $A(u) = \Big[-\cos t\Big]_0^u = 1 - \cos u$. Substituindo $u$ por
-$x^2$, a função é $1 - \cos(x^2)$, e a regra da cadeia dá derivada
-$\sen(x^2) \times 2x$. Os dois caminhos concordam.
+## Erros comuns
 
-## 14. Erros comuns
+> **Erro 1: esquecer o $+C$ na integral indefinida.** $\int 2x\,dx$ vale
+> $x^2 + C$, e não apenas $x^2$, porque $x^2 + 7$ tem derivada $2x$ tanto
+> quanto $x^2$. Na integral **definida**, o $C$ se cancela na subtração e não
+> precisa ser escrito.
 
-> **Erro 1: esquecer o $+C$ na integral indefinida.** $\int 2x\,dx$ é
-> $x^2 + C$, não $x^2$. A resposta é a família inteira de primitivas, e
-> $x^2 + 7$ tem o mesmo direito de estar lá. Na integral **definida** o $C$ se
-> cancela e não precisa ser escrito — a diferença entre os dois casos é onde
-> muita gente escorrega.
+> **Erro 2: inverter a ordem da subtração.** O colchete significa $F(b) - F(a)$:
+> extremo de cima menos extremo de baixo. Em $\int_0^3 t^2\,dt$, calcular
+> $0 - 9 = -9$ troca o sinal da resposta; uma função positiva com integral
+> negativa num intervalo $a < b$ denuncia a inversão.
 
-> **Erro 2: trocar a ordem da subtração.** O teorema diz $F(b) - F(a)$: o
-> extremo de cima menos o de baixo. Em $\int_0^3 t^2\,dt$, escrever
-> $\frac{0}{3} - \frac{27}{3} = -9$ dá o oposto do valor certo. Uma área
-> positiva que sai negativa denuncia a inversão.
+> **Erro 3: forçar a regra da potência em $\frac{1}{x}$.** Subir o expoente de
+> $x^{-1}$ levaria a $x^0$ dividido por $0$. O expoente $n = -1$ fica fora da
+> regra da potência e usa a linha do logaritmo: $\ln \lvert x \rvert$.
 
-> **Erro 3: primitiva de $\frac{1}{x}$ pela regra da potência.** Subir o
-> expoente de $x^{-1}$ daria $x^0$ e divisão por zero. A regra da potência
-> **exclui** $n = -1$, e esse caso tem primitiva $\ln \lvert x \rvert$.
+> **Erro 4: aplicar o colchete atravessando uma descontinuidade.** Escrever
+> $$\int_{-1}^{1} \frac{1}{x^2}\,dx = \Big[-\frac{1}{x}\Big]_{-1}^{1} = -1 - 1 = -2$$
+> produz um número negativo para uma função sempre positiva. O teorema exige
+> continuidade em todo o fechado $[-1, 1]$, mas $\frac{1}{x^2}$ explode em
+> $x = 0$. Confira o domínio antes de usar a primitiva.
 
-> **Erro 4: aplicar o teorema atravessando uma descontinuidade.** A função
-> $\frac{1}{x^2}$ tem primitiva $-\frac{1}{x}$, e a conta descuidada dá
-> $$\int_{-1}^{1} \frac{1}{x^2}\,dx = \Big[-\frac{1}{x}\Big]_{-1}^{1} = -1 - 1 = -2.$$
-> É absurdo: $\frac{1}{x^2}$ é positiva em todo ponto do domínio, e uma
-> integral de função positiva não pode ser negativa. O defeito é a hipótese: o
-> teorema exige $f$ contínua em $[a, b]$, e $\frac{1}{x^2}$ não existe em
-> $x = 0$, que está no meio do intervalo. Sempre confira se a função é contínua
-> no intervalo inteiro antes de aplicar o colchete.
+> **Erro 5: confundir integral definida com indefinida.** $\int_a^b f(x)\,dx$ é
+> um **número**; $\int f(x)\,dx$ é uma **família de funções** de $x$. Entregar
+> uma fórmula com $x$ numa integral de $0$ a $3$, ou entregar um número sem $x$
+> numa indefinida, mistura os dois objetos.
 
-> **Erro 5: confundir a integral definida com a indefinida.**
-> $\int_a^b f(x)\,dx$ é um **número**. $\int f(x)\,dx$ é uma **família de
-> funções**. Uma resposta com $x$ para uma integral definida, ou um número para
-> uma indefinida, mostra que os dois foram trocados.
+> **Erro 6: tratar $F(0)$ como zero sem conferir.** Em polinômios sem termo
+> constante vale $F(0) = 0$, mas em $\int_0^1 e^x\,dx$ ou $\int_0^{\pi} \sen x\,dx$
+> as primitivas valem $e^0 = 1$ e $-\cos 0 = -1$ no extremo inferior. Avalie
+> sempre os dois extremos.
 
-> **Erro 6: derivar $\int_a^b f(t)\,dt$ em relação a $x$ e esperar $f$.** Com
-> os dois extremos fixos, aquilo é um número, e a derivada de um número é zero.
-> A primeira parte do teorema só se aplica quando o extremo superior é a
-> variável.
+> **Erro 7: inventar uma regra do produto na integração.** $\int f(x)g(x)\,dx$
+> **não** é $\left(\int f(x)\,dx\right) \times \left(\int g(x)\,dx\right)$. Com
+> $f(x) = g(x) = x$ em $[0, 1]$, a integral de $x^2$ vale $\frac{1}{3}$,
+> diferente do produto $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$.
 
-> **Erro 7: inventar uma regra do produto para primitivas.** Não existe
-> "$\int f g = \int f \times \int g$". Teste com $f = g = x$ em $[0, 1]$:
-> $\int_0^1 x^2\,dx = \frac{1}{3}$, enquanto o produto das integrais é
-> $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. A regra do produto das
-> derivadas já avisava do mesmo: nem a derivação nem a integração atravessam
-> uma multiplicação de funções.
+> **Erro 8: esquecer o sinal negativo na primitiva do seno.** A primitiva de
+> $\sen x$ é $-\cos x$, enquanto a de $\cos x$ é $+\sen x$. Na dúvida, derive
+> sua candidata no canto da folha: $(-\cos x)' = \sen x$.
 
-> **Erro 8: esquecer o sinal na primitiva do seno.** A primitiva de $\sen x$ é
-> $-\cos x$; a de $\cos x$ é $+\sen x$. Só uma das duas ganha o menos. Em caso
-> de dúvida, derive a candidata: é uma conta de dois segundos e resolve.
+## Perguntas de verificação
 
-## 15. Perguntas de verificação
-
-1. O que é uma primitiva de $f$, e como se verifica se uma candidata é
-   primitiva?
-2. Por que uma função tem infinitas primitivas, e por que todas diferem por
-   uma constante?
-3. O que a primeira parte do teorema afirma, e qual figura resume a ideia da
-   prova dela?
-4. Onde a hipótese de continuidade é usada na prova da primeira parte?
-5. Na segunda parte, por que o resultado não depende de qual primitiva foi
-   escolhida?
-6. Por que $\int_a^a f(x)\,dx = 0$, e onde esse fato entra na dedução da
-   segunda parte?
-7. Qual é a diferença entre $\int_a^b f(x)\,dx$ e $\int f(x)\,dx$?
-8. Por que a regra da potência para primitivas exclui $n = -1$, e o que se usa
-   nesse caso?
-9. Integrar e depois derivar devolve a função de partida. Derivar e depois
-   integrar devolve o quê?
-10. Por que $\int_{-1}^{1} \frac{1}{x^2}\,dx = -2$ está errado, se a primitiva
-    e a subtração foram feitas corretamente?
+1. O que é uma primitiva de $f$ num intervalo e como testar qualquer candidata?
+2. Por que uma função contínua tem infinitas primitivas e por que todas diferem por constante?
+3. O que afirma a primeira parte do teorema fundamental e que figura resume sua prova?
+4. Em que passagem exata da prova da primeira parte entra a hipótese de continuidade de $f$?
+5. Na segunda parte, por que escolher $F(x)$ ou $F(x) + 50$ produz a mesma integral definida?
+6. Quanto vale $\int_a^a f(t)\,dt$ e onde esse fato é usado para deduzir a segunda parte?
+7. Qual é a diferença de natureza entre $\int_a^b f(x)\,dx$, $\int f(x)\,dx$ e $\int_a^x f(t)\,dt$?
+8. Por que a regra da potência para primitivas exclui $n = -1$ e qual primitiva assume esse lugar?
+9. Integrar $f$ e derivar devolve $f(x)$. Derivar $F$ e integrar de $a$ até $b$ devolve o quê?
+10. Por que $\int_{-1}^{1} \frac{1}{x^2}\,dx = -2$ está errado apesar de $(-\frac{1}{x})' = \frac{1}{x^2}$?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. É uma função $F$ com $F'(x) = f(x)$ em todo o intervalo. Para verificar,
-   **derive a candidata** e compare com $f$. Não é preciso saber como ela foi
-   encontrada.
-2. Porque somar uma constante não muda a derivada: $(F + C)' = F' + 0 = F'$.
-   E não há outras, porque duas funções com a mesma derivada num intervalo
-   diferem por uma constante — o corolário do teorema do valor médio.
-3. Afirma que $A(x) = \int_a^x f(t)\,dt$ satisfaz $A'(x) = f(x)$. A figura é a
-   faixa estreita entre $x$ e $x + h$: ela é quase um retângulo de base $h$ e
-   altura $f(x)$, então a área ganha por unidade de avanço é $f(x)$.
-4. No passo em que o menor valor $m$ e o maior valor $M$ de $f$ no pedaço
-   $[x, x+h]$ se aproximam de $f(x)$ quando $h$ encolhe. Com um salto em $x$,
-   isso falharia.
-5. Porque duas primitivas diferem por uma constante, e a constante se cancela
-   na subtração $F(b) - F(a)$.
-6. Porque um intervalo de largura zero não delimita área nenhuma; toda soma de
-   Riemann ali tem $\Delta x = 0$. Entra na dedução ao identificar
-   $A(a) = 0$, o que transforma $A(b) - A(a)$ na integral procurada.
-7. A primeira é um **número**: a área com sinal entre $a$ e $b$. A segunda é
-   uma **família de funções**: todas as primitivas de $f$, escritas como
-   $F(x) + C$.
-8. Porque a fórmula $\frac{x^{n+1}}{n+1}$ pediria divisão por zero quando
-   $n = -1$. Nesse caso a primitiva é $\ln \lvert x \rvert$, que vem da
-   derivada do logaritmo.
-9. A **variação** da função, $F(b) - F(a)$, e não a função. A derivada apaga a
-   constante, e a integração não tem como recuperá-la. É o que o $+C$
-   registra, e o que o exemplo do custo fixo mostrou na prática.
-10. Porque a hipótese do teorema falhou: $\frac{1}{x^2}$ não é contínua em
-    $[-1, 1]$, já que não existe em $x = 0$. Sem a hipótese, a conclusão não
-    vale, e o sinal negativo denuncia o problema — a função é positiva onde
-    existe.
+1. É uma função $F$ que cumpre $F'(x) = f(x)$ em todo o intervalo. Para testar, derive a candidata e compare com $f(x)$.
+2. Porque $(F + C)' = F' + 0 = F'$, gerando infinitas primitivas; e não há outras fora dessa pilha porque, pelo corolário do teorema do valor médio, duas funções com a mesma derivada num intervalo diferem por uma constante.
+3. Afirma que $A(x) = \int_a^x f(t)\,dt$ é derivável e satisfaz $A'(x) = f(x)$. A figura é a faixa estreita entre $x$ e $x + h$, presa entre os retângulos $m \times h$ e $M \times h$.
+4. Na passagem em que $h \to 0$ faz tanto o mínimo $m$ quanto o máximo $M$ de $f$ em $[x, x + h]$ convergirem para $f(x)$. Com um salto em $x$, isso falha.
+5. Porque a constante adicionada aparece nos dois termos de $(F(b) + 50) - (F(a) + 50)$ e se cancela na subtração.
+6. Vale zero, pois um intervalo de largura nula tem $\Delta x = 0$. Entra ao identificar $A(a) = 0$, transformando $A(b) - A(a)$ em $\int_a^b f(t)\,dt$.
+7. $\int_a^b f(x)\,dx$ é um número fixo; $\int f(x)\,dx$ é a família $F(x) + C$ de todas as primitivas; e $\int_a^x f(t)\,dt$ é uma única função de $x$ (aquela primitiva específica que zera em $x = a$).
+8. Porque $\frac{x^{n+1}}{n+1}$ dividiria por zero em $n = -1$. Nesse caso a primitiva é $\ln \lvert x \rvert$.
+9. Devolve a variação $F(b) - F(a)$, e não $F(x)$: a constante inicial foi apagada ao derivar $F$, como ilustrou o custo fixo $C(0)$ no Exemplo 5.
+10. Porque $\frac{1}{x^2}$ não existe em $x = 0$, deixando de ser contínua no intervalo fechado $[-1, 1]$ inteiro. Sem a hipótese do teorema, o colchete não tem validade.
 
 </details>
 
-## 16. Exercícios
+## Exercícios
 
 ### 1. Reconhecimento
 
-1. Verifique, derivando, quais destas são primitivas de $f(x) = 3x^2$:
+1. Verifique, derivando cada expressão, quais são primitivas de $f(x) = 3x^2$:
    a) $x^3$; b) $x^3 - 7$; c) $\frac{x^3}{3}$; d) $6x$; e) $x^3 + \pi$.
-2. Escreva uma primitiva de cada função: a) $x^5$; b) $\frac{1}{x}$;
+2. Escreva uma primitiva de cada função: a) $x^5$; b) $\frac{1}{x}$ ($x > 0$);
    c) $\cos x$; d) $e^x$; e) $4$; f) $\sqrt{x}$.
-3. Diga se cada expressão é um número ou uma família de funções:
+3. Classifique cada expressão como **número**, **função única de $x$** ou **família de funções**:
    a) $\int_1^5 x^2\,dx$; b) $\int x^2\,dx$; c) $\Big[x^3\Big]_0^2$;
    d) $\int_0^x t^2\,dt$.
 
 ### 2. Explicação
 
-4. Explique por que o $+C$ não precisa ser escrito numa integral definida, mas
-   precisa numa indefinida.
-5. Um colega afirma: "a integral de $x^2$ é $x^3$, porque integrar é o
-   contrário de derivar e derivar baixa o expoente". Corrija-o, dizendo onde
-   está o erro e por que o denominador aparece.
-6. Explique, com a figura da faixa, por que a função área de $f$ cresce
-   depressa onde $f$ é alta e devagar onde $f$ é baixa.
+4. Explique por que o $+C$ é dispensável na integral definida, mas obrigatório na integral indefinida.
+5. Um colega diz: "a primitiva de $x^2$ é $x^3$, pois integrar desfaz derivar e derivar baixa o expoente". Corrija o argumento, mostrando com uma derivada onde está a falha e de onde vem o denominador $3$.
+6. Explique, apoiado na figura da faixa estreita, por que a função área $A(x)$ sobe rápido onde $f(x)$ é grande e quase estagna onde $f(x)$ é próxima de zero.
 
 ### 3. Aplicação direta
 
@@ -880,197 +548,79 @@ $\sen(x^2) \times 2x$. Os dois caminhos concordam.
    e) $\int_{-1}^{2} x^2\,dx$; f) $\int_2^5 \frac{1}{x^2}\,dx$.
 8. Calcule: a) $\int_1^{e^2} \frac{1}{x}\,dx$; b) $\int_1^3 (2x + 1)\,dx$;
    c) $\int_0^1 (x^3 + x)\,dx$; d) $\int_0^{2\pi} \cos x\,dx$.
-9. Calcule $\int_0^4 (x^2 - 3x)\,dx$ e explique o sinal do resultado olhando o
-   gráfico de $x^2 - 3x$ no intervalo.
-10. Ache: a) $\frac{d}{dx}\int_0^x \frac{1}{1 + t^4}\,dt$;
+9. Calcule $\int_0^4 (x^2 - 3x)\,dx$ e justifique o sinal do resultado observando onde a parábola $x^2 - 3x$ fica abaixo ou acima do eixo horizontal.
+10. Encontre: a) $\frac{d}{dx}\int_0^x \frac{1}{1 + t^4}\,dt$;
     b) $\frac{d}{dx}\int_2^x \cos(t^2)\,dt$; c) $\frac{d}{dx}\int_0^5 e^{t^2}\,dt$.
 
 ### 4. Variação
 
-11. Calcule $\int_0^4 \lvert x - 2 \rvert\,dx$. (A função tem fórmulas
-    diferentes nos dois trechos.)
-12. Confira que $\int_1^3 x^2\,dx = \frac{26}{3}$ de dois jeitos: pelo teorema
-    fundamental e pela subtração $\int_0^3 x^2\,dx - \int_0^1 x^2\,dx$, usando
-    os valores 9 e $\frac{1}{3}$ da lição anterior.
-13. Calcule $\int_0^2 e^{-x}\,dx$, sabendo que uma primitiva de $e^{-x}$ é
-    $-e^{-x}$. Verifique a primitiva derivando-a.
-14. Ache o valor médio de $f(x) = x^2$ em $[0, 3]$ usando o teorema
-    fundamental, e compare com o valor 3 que a lição anterior obteve.
+11. Calcule $\int_0^4 \lvert x - 2 \rvert\,dx$ separando o intervalo onde a expressão dentro do módulo troca de sinal.
+12. Confirme que $\int_1^3 x^2\,dx = \frac{26}{3}$ por dois caminhos: pelo colchete do teorema fundamental e pela diferença $\int_0^3 x^2\,dx - \int_0^1 x^2\,dx$ usando os valores $9$ e $\frac{1}{3}$.
+13. Verifique derivando que $-e^{-x}$ é primitiva de $e^{-x}$ e calcule $\int_0^2 e^{-x}\,dx$.
+14. Determine o valor médio de $f(x) = x^2$ em $[0, 3]$ usando o teorema fundamental, lembrando que o valor médio em $[a, b]$ é $\frac{1}{b - a}\int_a^b f(x)\,dx$.
 15. Calcule $\frac{d}{dx}\int_0^{x^3} \sen t\,dt$.
 
 ### 5. Problema misto
 
-16. Um móvel tem velocidade $v(t) = 3t^2 - 6t$ m/s, com $t$ em segundos, entre
-    $t = 0$ e $t = 3$. a) Qual é o deslocamento no período? b) Em que instante
-    ele inverte o sentido? c) Qual é a distância percorrida? d) Se a posição
-    inicial era 10 m, onde ele está em $t = 3$?
-17. Um reservatório recebe água a uma vazão $q(t) = 30 - 6t$ litros por minuto,
-    de $t = 0$ a $t = 8$ minutos, com vazão negativa significando saída pelo
-    ralo. a) Quanto o volume variou nos 8 minutos? b) Se o reservatório tinha
-    100 litros no início, quantos tem no fim? c) Por que a integral sozinha não
-    responde à letra (b)?
-18. O custo marginal de uma oficina é $C'(x) = 0{,}6x + 20$ reais por serviço,
-    e o custo fixo mensal é R\$ 800. a) Qual é o custo de passar de 0 para 50
-    serviços? b) Qual é o custo total de 50 serviços? c) E o custo de passar do
-    serviço 50 para o 60?
-19. A área sob a curva $y = \frac{1}{x}$ entre $x = 1$ e $x = b$ vale exatamente
-    1. Encontre $b$.
+16. Um móvel tem velocidade $v(t) = 3t^2 - 6t$ m/s, com $t$ em segundos, entre $t = 0$ e $t = 3$. a) Qual é o deslocamento no período? b) Em que instante positivo ele inverte o sentido? c) Qual é a distância total percorrida? d) Se a posição inicial era $10$ m, onde ele está em $t = 3$?
+17. Um reservatório recebe água à vazão $q(t) = 30 - 6t$ litros por minuto, de $t = 0$ a $t = 8$ minutos (vazão negativa indica saída pelo ralo). a) Qual foi a variação líquida de volume nos $8$ minutos? b) Se havia $100$ litros no início, quantos litros há ao final? c) Por que a integral de $q(t)$ sozinha não responde ao item (b)?
+18. O custo marginal de uma oficina é $C'(x) = 0{,}6x + 20$ reais por serviço, e o custo fixo mensal é R\$ 800. a) Qual é o custo adicional para passar de $0$ a $50$ serviços? b) Qual é o custo total mensal de $50$ serviços? c) Quanto custa passar do serviço $50$ para o serviço $60$?
+19. A área sob a curva $y = \frac{1}{x}$ entre $x = 1$ e $x = b$ (com $b > 1$) vale exatamente $1$. Encontre $b$.
 
 ### 6. Justificativa
 
-20. Mostre que, se $F$ e $G$ são duas primitivas de $f$ num intervalo, então
-    $F(b) - F(a) = G(b) - G(a)$. Que resultado da Parte III você usou?
-21. Explique por que a primeira parte do teorema garante que **toda** função
-    contínua tem primitiva, mesmo quando ninguém consegue escrevê-la com as
-    funções conhecidas. Dê um exemplo dessa situação.
-22. Sem calcular a integral, argumente que $\int_0^1 e^{x^2}\,dx$ está entre 1
-    e $e$. Que propriedade da lição anterior você usou?
+20. Demonstre que, se $F$ e $G$ são duas primitivas de $f$ num intervalo $[a, b]$, então $F(b) - F(a) = G(b) - G(a)$, indicando qual resultado da Parte III sustenta a passagem principal.
+21. Explique por que a primeira parte do teorema fundamental garante que toda função contínua tem primitiva, mesmo quando nenhuma fórmula elementar consegue escrevê-la. Dê um exemplo.
+22. Sem calcular primitiva alguma, mostre que $1 \le \int_0^1 e^{x^2}\,dx \le e$ indicando que propriedade da integral definida foi usada.
 
 <details>
 <summary>Dica para o exercício 11</summary>
 
-Ache primeiro onde $x - 2$ troca de sinal. Antes desse ponto,
-$\lvert x - 2 \rvert = 2 - x$; depois dele, $\lvert x - 2 \rvert = x - 2$.
-Integre cada trecho com a fórmula que vale nele e some.
+Descubra onde $x - 2$ zera. À esquerda de $x = 2$, $\lvert x - 2 \rvert = 2 - x$; à direita de $x = 2$, $\lvert x - 2 \rvert = x - 2$. Some as duas integrais calculadas separadamente.
 
 </details>
 
 <details>
 <summary>Dica para o exercício 19</summary>
 
-Escreva a área como uma integral de 1 até $b$, aplique o teorema fundamental e
-resolva a equação que aparecer. Ela é uma equação logarítmica, do tipo que a
-lição de [equações exponenciais e
-logarítmicas](../../exponenciais-e-logaritmos/equacoes-exponenciais-e-logaritmicas)
-ensinou a resolver.
+Monte a equação $\int_1^b \frac{1}{x}\,dx = 1$, avalie pelo teorema fundamental e resolva a equação logarítmica resultante, como na lição de [equações exponenciais e logarítmicas](../../exponenciais-e-logaritmos/equacoes-exponenciais-e-logaritmicas).
 
 </details>
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. São primitivas **a**, **b** e **e**: as três têm derivada $3x^2$. A (c) tem
-   derivada $x^2$, que é um terço do pedido. A (d) tem derivada 6. Repare que
-   (a), (b) e (e) diferem entre si por constantes, como o corolário prevê.
-2. a) $\frac{x^6}{6}$; b) $\ln \lvert x \rvert$; c) $\sen x$; d) $e^x$;
-   e) $4x$; f) $\frac{2}{3}x^{3/2}$. Qualquer uma delas somada a uma constante
-   também serve.
-3. a) número; b) família de funções; c) número (vale $8 - 0 = 8$); d) função
-   de $x$ — o extremo superior é variável, então o resultado varia com $x$.
-4. Na definida, a resposta é $F(b) - F(a)$, e o $C$ aparece nas duas parcelas
-   e se cancela na subtração. Na indefinida, a resposta é a família de todas as
-   primitivas, e omitir o $C$ seria entregar uma só delas, deixando as outras
-   de fora.
-5. A derivada de $x^3$ é $3x^2$, e não $x^2$: sobrou um fator 3. O denominador
-   existe para cancelá-lo, e a primitiva certa é $\frac{x^3}{3}$. A regra é
-   subir o expoente **e dividir pelo novo expoente**.
-6. A faixa entre $x$ e $x + h$ tem largura $h$ e altura próxima de $f(x)$, e
-   sua área é aproximadamente $f(x) \times h$. Onde $f$ é alta, cada passo
-   agrega uma faixa alta e a área acumulada sobe rápido; onde $f$ é baixa, a
-   faixa é baixa e a área quase não muda. Formalmente, $A'(x) = f(x)$.
-7. a) $\Big[\frac{x^4}{4}\Big]_0^2 = 4$. &nbsp; b)
-   $\Big[x^3 - x^2\Big]_1^2 = (8 - 4) - (1 - 1) = 4$. &nbsp; c)
-   $\Big[\sen x\Big]_0^{\pi/2} = 1$. &nbsp; d) $\Big[e^x\Big]_0^1 = e - 1
-   \approx 1{,}718$. &nbsp; e) $\Big[\frac{x^3}{3}\Big]_{-1}^{2} =
-   \frac{8}{3} + \frac{1}{3} = 3$. &nbsp; f)
-   $\Big[-\frac{1}{x}\Big]_2^5 = -\frac{1}{5} + \frac{1}{2} = \frac{3}{10} = 0{,}3$.
-   Em (f), se você encontrou $-0{,}3$, inverteu a ordem da subtração.
-8. a) $\Big[\ln x\Big]_1^{e^2} = 2 - 0 = 2$. &nbsp; b)
-   $\Big[x^2 + x\Big]_1^3 = 12 - 2 = 10$. &nbsp; c)
-   $\Big[\frac{x^4}{4} + \frac{x^2}{2}\Big]_0^1 = \frac{1}{4} + \frac{1}{2} =
-   \frac{3}{4}$. &nbsp; d) $\Big[\sen x\Big]_0^{2\pi} = 0 - 0 = 0$.
-   Em (b), se você encontrou 12, esqueceu de avaliar a primitiva no extremo
-   inferior: o $F(a) = 2$ precisa ser subtraído.
-9. $\Big[\frac{x^3}{3} - \frac{3x^2}{2}\Big]_0^4 = \frac{64}{3} - 24 =
-   -\frac{8}{3} \approx -2{,}667$. O resultado é negativo porque $x^2 - 3x$ é
-   negativa em $]0, 3[$ e positiva só em $]3, 4]$. Como a região abaixo do eixo
-   é maior que a de cima, a área com sinal fica negativa.
-10. a) $\frac{1}{1 + x^4}$. &nbsp; b) $\cos(x^2)$. &nbsp; c) **zero**: os dois
-    extremos são fixos, então a expressão é um número, e a derivada de um
-    número é zero.
-11. A função troca de fórmula em $x = 2$.
-    $\int_0^2 (2 - x)\,dx = \Big[2x - \frac{x^2}{2}\Big]_0^2 = 4 - 2 = 2$, e
-    $\int_2^4 (x - 2)\,dx = \Big[\frac{x^2}{2} - 2x\Big]_2^4 = (8 - 8) - (2 - 4) = 2$.
-    Total: **4**. Confere com a geometria: dois triângulos de base 2 e altura 2.
-12. Pelo teorema: $\Big[\frac{x^3}{3}\Big]_1^3 = 9 - \frac{1}{3} =
-    \frac{26}{3} \approx 8{,}667$. Pela subtração:
-    $9 - \frac{1}{3} = \frac{26}{3}$. Os dois caminhos dão o mesmo número, como
-    devem.
-13. $(-e^{-x})' = -e^{-x} \times (-1) = e^{-x}$, pela regra da cadeia: a
-    primitiva está certa. Então
-    $\int_0^2 e^{-x}\,dx = \Big[-e^{-x}\Big]_0^2 = -e^{-2} + 1 \approx 0{,}865$.
-14. O valor médio é $\frac{1}{3}\int_0^3 x^2\,dx = \frac{1}{3} \times 9 = 3$.
-    Igual ao da lição anterior, que chegou lá pela soma de Riemann. O teorema
-    trocou a soma por uma subtração.
-15. Com $A(u) = \int_0^u \sen t\,dt$, a função é $A(x^3)$. Pela cadeia, a
-    derivada é $A'(x^3) \times 3x^2 = \sen(x^3) \times 3x^2$. Se você respondeu
-    só $\sen(x^3)$, esqueceu a derivada de dentro.
-16. a) $\int_0^3 (3t^2 - 6t)\,dt = \Big[t^3 - 3t^2\Big]_0^3 = 27 - 27 = 0$ m:
-    deslocamento **zero**, o móvel voltou ao ponto de partida. &nbsp; b) A
-    velocidade zera em $3t(t - 2) = 0$, isto é, em $t = 0$ e $t = 2$; a
-    inversão de sentido acontece em $t = 2$ s (antes disso $v$ é negativa,
-    depois positiva). &nbsp; c) De 0 a 2: $\Big[t^3 - 3t^2\Big]_0^2 = -4$, área
-    4. De 2 a 3: $\Big[t^3 - 3t^2\Big]_2^3 = 0 - (-4) = 4$. Distância
-    $4 + 4 = 8$ m. &nbsp; d) Em 10 m: o deslocamento foi zero, então ele
-    voltou para onde começou, mesmo tendo andado 8 metros.
-17. a) $\int_0^8 (30 - 6t)\,dt = \Big[30t - 3t^2\Big]_0^8 = 240 - 192 = 48$
-    litros de aumento. &nbsp; b) $100 + 48 = 148$ litros. &nbsp; c) Porque a
-    integral da vazão dá a **variação** do volume, não o volume. O volume
-    inicial é a constante que a derivação apagou, e ele precisa ser informado à
-    parte — é o $+C$ do problema.
-18. a) $\int_0^{50} (0{,}6x + 20)\,dx = \Big[0{,}3x^2 + 20x\Big]_0^{50} =
-    750 + 1000 = 1750$ reais. &nbsp; b) $800 + 1750 = 2550$ reais, somando o
-    custo fixo. &nbsp; c) $\int_{50}^{60} (0{,}6x + 20)\,dx =
-    \Big[0{,}3x^2 + 20x\Big]_{50}^{60} = (1080 + 1200) - (750 + 1000) = 530$
-    reais. Dez serviços a mais custam R\$ 530, mais caro que os dez primeiros,
-    porque o custo marginal cresce.
-19. $\int_1^b \frac{1}{x}\,dx = \Big[\ln x\Big]_1^b = \ln b - 0 = \ln b$.
-    Igualando a 1: $\ln b = 1$, logo $b = e \approx 2{,}718$. Esse é um dos
-    modos de **definir** o número $e$: a abscissa em que a área sob a hipérbole
-    completa uma unidade.
-20. Como $F' = G' = f$ no intervalo, as duas diferem por uma constante:
-    $F(x) = G(x) + C$. Então $F(b) - F(a) = (G(b) + C) - (G(a) + C) =
-    G(b) - G(a)$. O resultado usado é o corolário do [teorema do valor
-    médio](./teorema-do-valor-medio): duas funções com a mesma derivada num
-    intervalo diferem por uma constante.
-21. Porque a primeira parte **constrói** uma primitiva a partir da própria
-    função: $A(x) = \int_a^x f(t)\,dt$ existe sempre que $f$ é contínua, e
-    $A' = f$. A existência não depende de a fórmula ser escrevível. Exemplo:
-    $f(t) = e^{-t^2}$ é contínua e tem primitiva, mas nenhuma combinação de
-    polinômios, raízes, exponenciais, logaritmos e funções trigonométricas a
-    expressa. O mesmo vale para $\sen(t^2)$ e $\sqrt{1 + t^3}$ dos exemplos.
-22. Em $[0, 1]$, o expoente $x^2$ vai de 0 a 1, então $e^{x^2}$ vai de
-    $e^0 = 1$ a $e^1 = e$, e a função é crescente. Pelas **cotas** da lição
-    anterior, com $m = 1$, $M = e$ e largura 1:
-    $1 \times 1 \le \int_0^1 e^{x^2}\,dx \le e \times 1$. A integral está entre
-    1 e $e \approx 2{,}718$. (O valor verdadeiro é aproximadamente 1,463.)
+1. São primitivas **a**, **b** e **e**, pois todas têm derivada $3x^2$ (e diferem entre si por constantes). Em (c), $(\frac{x^3}{3})' = x^2 \neq 3x^2$ (dividiu por $3$ sem necessidade); em (d), você derivou $3x^2$ em vez de achar uma primitiva.
+2. a) $\frac{x^6}{6}$; b) $\ln x$ (ou $\ln \lvert x \rvert$); c) $\sen x$ (se escreveu $-\sen x$, trocou a linha do cosseno pela do seno); d) $e^x$; e) $4x$ (se escreveu $0$, derivou a constante $4$ em vez de integrar); f) $\frac{2}{3}x^{3/2}$. Qualquer constante somada também está correta.
+3. a) número; b) família de funções; c) número (vale $8 - 0 = 8$); d) função única de $x$: o extremo superior varia com $x$ e $A(0) = 0$ fixa a constante.
+4. Na definida, $(F(b) + C) - (F(a) + C) = F(b) - F(a)$ cancela $C$. Na indefinida, pede-se o conjunto de todas as primitivas, e omitir $+C$ descarta infinitas soluções válidas como $F(x) + 1$.
+5. Derivando $x^3$ sai $3x^2$, três vezes o valor pedido. Para cancelar esse fator $3$ criado na derivação, precisamos dividir pelo novo expoente, chegando a $\frac{x^3}{3}$.
+6. A faixa entre $x$ e $x + h$ tem largura $h$ e altura próxima de $f(x)$, somando área aproximada $f(x) \times h$. Onde $f(x)$ é alta, o acréscimo por passo é grande; onde $f(x)$ é perto de zero, o acréscimo quase some, refletindo $A'(x) = f(x)$.
+7. a) $\Big[\frac{x^4}{4}\Big]_0^2 = 4$. b) $\Big[x^3 - x^2\Big]_1^2 = (8 - 4) - (1 - 1) = 4$. c) $\Big[\sen x\Big]_0^{\pi/2} = 1 - 0 = 1$. d) $\Big[e^x\Big]_0^1 = e^1 - e^0 = e - 1 \approx 1{,}718$ (se você encontrou $e$, tratou $e^0$ como $0$ em vez de $1$). e) $\Big[\frac{x^3}{3}\Big]_{-1}^{2} = \frac{8}{3} - \left(-\frac{1}{3}\right) = 3$ (se encontrou $\frac{7}{3}$, perdeu o sinal negativo de $(-1)^3$). f) $\Big[-\frac{1}{x}\Big]_2^5 = -\frac{1}{5} - \left(-\frac{1}{2}\right) = \frac{3}{10} = 0{,}3$ (se encontrou $-0{,}3$, esqueceu o menos de $-x^{-1}$ ou inverteu os extremos; e a conta vale porque $x = 0$ está fora de $[2, 5]$).
+8. a) $\Big[\ln x\Big]_1^{e^2} = \ln(e^2) - \ln 1 = 2 - 0 = 2$. b) $\Big[x^2 + x\Big]_1^3 = 12 - 2 = 10$ (se obteve $12$, esqueceu de subtrair $F(1) = 2$). c) $\Big[\frac{x^4}{4} + \frac{x^2}{2}\Big]_0^1 = \frac{1}{4} + \frac{1}{2} = \frac{3}{4}$. d) $\Big[\sen x\Big]_0^{2\pi} = 0 - 0 = 0$.
+9. $\Big[\frac{x^3}{3} - \frac{3x^2}{2}\Big]_0^4 = \frac{64}{3} - 24 = -\frac{8}{3} \approx -2{,}667$. É negativo porque $x^2 - 3x = x(x - 3)$ fica abaixo do eixo em $0 < x < 3$ e acima apenas em $3 < x \le 4$, com o trecho negativo dominando o saldo.
+10. a) $\frac{1}{1 + x^4}$ (se manteve a letra $t$, esqueceu que a função depende do extremo $x$). b) $\cos(x^2)$ (o extremo inferior $2$ em vez de $0$ muda apenas a constante de $A$, que zera ao derivar). c) $0$: ambos os extremos ($0$ e $5$) são constantes, logo a integral é um número fixo e sua derivada em relação a $x$ é zero.
+11. Quebrando em $x = 2$: $\int_0^2 (2 - x)\,dx + \int_2^4 (x - 2)\,dx = \Big[2x - \frac{x^2}{2}\Big]_0^2 + \Big[\frac{x^2}{2} - 2x\Big]_2^4 = 2 + (0 - (-2)) = 4$. Se você integrou $x - 2$ direto de $0$ a $4$ e obteve $0$, esqueceu de abrir o valor absoluto nos dois trechos.
+12. Pelo colchete: $\Big[\frac{x^3}{3}\Big]_1^3 = 9 - \frac{1}{3} = \frac{26}{3} \approx 8{,}667$. Pela propriedade de subdivisão: $9 - \frac{1}{3} = \frac{26}{3}$. Os dois caminhos coincidem.
+13. Pela regra da cadeia, $(-e^{-x})' = -e^{-x} \times (-1) = e^{-x}$. Assim, $\int_0^2 e^{-x}\,dx = \Big[-e^{-x}\Big]_0^2 = -e^{-2} - (-e^0) = 1 - e^{-2} \approx 0{,}865$. Se você encontrou $e^{-2} - 1 \approx -0{,}865$, esqueceu o sinal negativo da primitiva $-e^{-x}$.
+14. Valor médio: $\frac{1}{3 - 0}\int_0^3 x^2\,dx = \frac{1}{3} \times 9 = 3$.
+15. Com $A(u) = \int_0^u \sen t\,dt$, derivamos $A(x^3)$ pela regra da cadeia: $A'(x^3) \times 3x^2 = \sen(x^3) \times 3x^2$. Se respondeu apenas $\sen(x^3)$, faltou multiplicar pela derivada $(x^3)' = 3x^2$ do extremo composto.
+16. a) $\int_0^3 (3t^2 - 6t)\,dt = \Big[t^3 - 3t^2\Big]_0^3 = (27 - 27) - 0 = 0$ m (voltou à posição de partida). b) $3t(t - 2) = 0$ dá inversão em $t = 2$ s ($v < 0$ antes de $2$ e $v > 0$ depois). c) Separando em $t = 2$: $\left\lvert\Big[t^3 - 3t^2\Big]_0^2\right\rvert + \Big[t^3 - 3t^2\Big]_2^3 = \lvert -4 \rvert + (0 - (-4)) = 4 + 4 = 8$ m (se achou $0$ m, confundiu distância total com deslocamento). d) Está em $10 + 0 = 10$ m.
+17. a) $\int_0^8 (30 - 6t)\,dt = \Big[30t - 3t^2\Big]_0^8 = (240 - 192) - 0 = 48$ litros. b) $100 + 48 = 148$ litros. c) Porque a integral da taxa fornece só a variação de volume; o volume inicial de $100$ litros é a constante apagada pela derivação e precisa ser somada à parte.
+18. a) $\int_0^{50} (0{,}6x + 20)\,dx = \Big[0{,}3x^2 + 20x\Big]_0^{50} = 750 + 1000 = 1750$ reais (R\$ 1.750). b) Somando o custo fixo: $800 + 1750 = 2550$ reais (R\$ 2.550; se respondeu R\$ 1.750, esqueceu $C(0) = 800$). c) $\int_{50}^{60} (0{,}6x + 20)\,dx = \Big[0{,}3x^2 + 20x\Big]_{50}^{60} = (1080 + 1200) - 1750 = 530$ reais (R\$ 530).
+19. $\int_1^b \frac{1}{x}\,dx = \Big[\ln x\Big]_1^b = \ln b - 0 = \ln b$. Igualando $\ln b = 1$, obtemos $b = e \approx 2{,}718$.
+20. Como $F'(x) = G'(x) = f(x)$ em $[a, b]$, o corolário do [teorema do valor médio](./teorema-do-valor-medio) garante $F(x) = G(x) + C$. Logo $F(b) - F(a) = (G(b) + C) - (G(a) + C) = G(b) - G(a)$.
+21. Porque $A(x) = \int_a^x f(t)\,dt$ fica bem definida pela área para qualquer $f$ contínua e cumpre $A'(x) = f(x)$, independentemente de existir fórmula fechada com funções elementares. Exemplos: $e^{-t^2}$, $\sen(t^2)$ e $\sqrt{1 + t^3}$.
+22. Em $[0, 1]$, $x^2$ cresce de $0$ a $1$, logo $e^{x^2}$ cresce de $e^0 = 1$ até $e^1 = e$. Pelas **cotas** da integral definida com $m = 1$, $M = e$ e largura $1 - 0 = 1$, vale $1 \times 1 \le \int_0^1 e^{x^2}\,dx \le e \times 1$.
 
 </details>
 
-## 17. Revisão curta
+## Revisão curta
 
-- Uma **primitiva** de $f$ é uma função $F$ com $F' = f$. Para verificar uma
-  candidata, derive-a. Todas as primitivas de $f$ num intervalo são $F + C$,
-  porque duas funções com a mesma derivada diferem por uma constante.
-- **Primeira parte do teorema:** a função área $A(x) = \int_a^x f(t)\,dt$ tem
-  $A'(x) = f(x)$. A ideia é a faixa estreita: ela é quase um retângulo de base
-  $h$ e altura $f(x)$, e o confronto entre as cotas fecha o argumento.
-- **Segunda parte:** $\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a)$,
-  para qualquer primitiva $F$. A constante se cancela na subtração, e por isso
-  a escolha da primitiva não importa.
-- A **tabela de primitivas** é a tabela de derivadas lida ao contrário: suba o
-  expoente e divida pelo novo expoente, com $\frac{1}{x}$ como exceção, que
-  leva a $\ln \lvert x \rvert$.
-- As hipóteses contam: a função precisa ser **contínua** no intervalo inteiro.
-  Aplicar o colchete atravessando uma assíntota produz respostas absurdas.
+- **Primitiva e família $+C$:** $F$ é primitiva de $f$ quando $F'(x) = f(x)$ (confira sempre derivando). Num intervalo, todas as primitivas são $F(x) + C$.
+- **Primeira parte do teorema:** a função área $A(x) = \int_a^x f(t)\,dt$ de uma função contínua satisfaz $A'(x) = f(x)$, pois uma faixa estreita de largura $h$ tem área espremida entre $m \times h$ e $M \times h$.
+- **Segunda parte do teorema:** $\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a)$ para qualquer primitiva $F$ de $f$ contínua em $[a, b]$, já que a constante $C$ se cancela na subtração.
+- **Tabela de primitivas:** suba o expoente e divida pelo novo expoente ($\frac{x^{n+1}}{n+1}$ para $n \neq -1$), use $\ln \lvert x \rvert$ para $\frac{1}{x}$ e lembre o sinal de $-\cos x$ para $\sen x$.
+- **Hipótese essencial:** nunca aplique o colchete atravessando um ponto onde $f$ deixa de ser contínua.
 
-Antes de avançar, verifique se você consegue fazer três coisas: achar uma
-primitiva de um polinômio e conferi-la derivando; calcular $\int_1^4 \sqrt{x}\,dx$
-pelo colchete; e explicar por que a integral do custo marginal dá a variação do
-custo, e não o custo total.
-
-Este teorema resolve as integrais cuja primitiva está na tabela. Fora dela, a
-maioria das funções exige um passo a mais. A próxima lição,
-[primitivas e substituição](./primitivas-e-substituicao), mostra o que fazer
-quando a função integrada é uma composição: a regra da cadeia, lida ao
-contrário, resolve $\int 2x\,e^{x^2}\,dx$, que nenhuma linha da tabela alcança.
+Antes de seguir adiante, teste se você consegue sem consulta: conferir derivando uma primitiva de polinômio, calcular $\int_1^4 \sqrt{x}\,dx$ pelo colchete e explicar por que integrar o custo marginal entrega a variação do custo em vez do custo total. A próxima lição, [primitivas e substituição](./primitivas-e-substituicao), estende essa tabela para funções compostas lendo a regra da cadeia de trás para a frente.

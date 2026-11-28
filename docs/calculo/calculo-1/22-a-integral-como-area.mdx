@@ -1,417 +1,378 @@
 ---
-title: "A integral como área: somar retângulos cada vez mais finos"
+title: A integral como área
 ---
 
-import RiemannSum from '@site/src/components/RiemannSum';
-import CartesianPlane from '@site/src/components/CartesianPlane';
+import ReverseSpeedometerExplorer from '@site/src/components/ReverseSpeedometerExplorer';
+import RiemannRefiner from '@site/src/components/RiemannRefiner';
 
 # A integral como área: somar retângulos cada vez mais finos
 
-## 1. Problema motivador: o velocímetro ao contrário
+## Problema motivador: o velocímetro ao contrário
 
-O capítulo abriu com o veículo de teste e uma pergunta: dada a posição
+Este capítulo abriu com um veículo de teste e uma pergunta: dada a posição
 $s(t) = t^2$, qual é a velocidade num instante? A lição de
-[derivada](./a-derivada) respondeu: a velocidade é $v(t) = 2t$ metros por
-segundo, e aos 2 segundos o painel marca 4 m/s.
+[a derivada](./a-derivada) respondeu: a velocidade é $v(t) = 2t$ metros por
+segundo. Agora o problema vem invertido: o odômetro pifou e sobrou gravado
+apenas o painel da velocidade entre $t = 0$ e $t = 3$ segundos. Teste os três
+perfis de velocidade na pista abaixo:
 
-Agora o problema vem de cabeça para baixo. Desta vez ninguém mediu a posição.
-O que ficou registrado foi **só o painel**: a velocidade era $v(t) = 2t$ m/s,
-segundo a segundo. A pergunta é:
+<ReverseSpeedometerExplorer mode="motivator" initialCase="quad" />
 
-> Quanto o carro andou nos primeiros 3 segundos?
+Quando o painel marca velocidade constante $v(t) = 6\text{ m/s}$, a distância
+em $3$ segundos é a multiplicação $6 \times 3 = 18\text{ metros}$, que no
+gráfico é a área de um **retângulo** de base $3$ e altura $6$. Quando o painel
+sobe em linha reta segundo $v(t) = 2t\text{ m/s}$, a região sob o gráfico é um
+**triângulo** de base $3$ e altura $6$, com área $\frac{3 \times 6}{2} = 9\text{ metros}$,
+batendo com $s(3) - s(0) = 3^2 - 0^2 = 9$.
 
-Se a velocidade fosse constante, a resposta seria uma multiplicação. Um carro a
-6 m/s durante 3 segundos anda $6 \times 3 = 18$ metros. No gráfico da
-velocidade contra o tempo, esse produto é a **área de um retângulo**: base 3
-(o tempo), altura 6 (a velocidade).
-
-Mas a velocidade aqui muda a cada instante. Ela começa em 0 e termina em 6.
-Multiplicar 6 por 3 conta como se o carro estivesse a 6 m/s o tempo todo, e
-ele só chegou a 6 no último instante. A resposta tem que ser **menor** que 18.
-
-O desenho sugere o caminho. O gráfico de $v(t) = 2t$ entre 0 e 3 é uma reta
-que sobe, e a região entre ela e o eixo do tempo é um **triângulo** de base 3 e
-altura 6.
-
-<CartesianPlane
-  xMin={-0.5}
-  xMax={3.8}
-  yMin={-0.8}
-  yMax={7}
-  xUnit={70}
-  yUnit={34}
-  polygons={[{points: [[0, 0], [3, 0], [3, 6]], tone: 2}]}
-  functions={[{f: (t) => 2 * t, domain: [-0.3, 3.6], tone: 1}]}
-  points={[{at: [3, 6], label: '(3, 6)', tone: 1, dx: -28, dy: -6}]}
-  labels={[{at: [2.1, 1.6], math: '\\text{área} = 9', tone: 2}]}
-  axisLabels={['t', 'v']}
-  caption="A velocidade v(t) = 2t entre 0 e 3 segundos. A região sob a reta é um triângulo de base 3 e altura 6."
-/>
-
-A área de um triângulo é metade de base vezes altura:
-
-$$
-\frac{3 \times 6}{2} = 9.
-$$
-
-Nove metros. E dá para conferir: a posição era $s(t) = t^2$, então em 3
-segundos o carro saiu de $s(0) = 0$ e chegou a $s(3) = 9$. Andou exatamente 9
-metros. A área sob o gráfico da velocidade **é** a distância percorrida.
-
-Isso resolve o caso da reta. Mas troque o painel. Suponha que a velocidade
-registrada tenha sido $v(t) = t^2$ m/s. O gráfico agora é um pedaço de
-parábola, e a região sob ele **não é** triângulo, nem trapézio, nem nenhuma
-figura com fórmula de área na lição de
+Mas olhe o terceiro botão: a velocidade registrada foi $v(t) = t^2\text{ m/s}$.
+Aos $3$ segundos o painel marca $9\text{ m/s}$, então o carro andou menos que
+$9 \times 3 = 27\text{ metros}$ porque começou parado. O gráfico agora é um
+arco de parábola, que não cabe em nenhuma fórmula da lição de
 [áreas de polígonos](../../geometria/areas-de-poligonos).
 
-> Como medir a área de uma região que tem um lado curvo?
+> Se o velocímetro marcou $v(t) = t^2$ metros por segundo de $t = 0$ até
+> $t = 3$, qual foi a distância exata percorrida pelo carro, isto é, a área da
+> região sob esse arco de parábola?
 
-Esta página responde com uma ideia que o capítulo já usou uma vez: aproximar
-com o que se sabe medir, e apertar a aproximação até sobrar um número só. O
-nome desse número é **integral**.
+Vamos construir a ferramenta que mede áreas com borda curva e, na seção
+**Resolvendo o problema do velocímetro: a área exata**, cravar quantos metros
+esse carro percorreu sem nenhuma margem de dúvida.
 
-## 2. Mapa das ideias
+## Roteiro da lição
 
-- a **distância percorrida** é a **área** entre o gráfico da velocidade e o
-  eixo do tempo;
-- uma área com lado curvo se aproxima por **retângulos**: base $\Delta x$,
-  altura lida na curva;
-- a **soma de Riemann** é a soma das áreas desses retângulos, escrita com o
-  símbolo $\sum$;
-- soma **pela esquerda**, **pela direita** e **pelo ponto médio** diferem só
-  em onde a altura é lida;
-- a **integral definida** $\int_a^b f(x)\,dx$ é o valor de que as somas se
-  aproximam quando o número de retângulos cresce sem parar;
-- o símbolo $\int$ é um S alongado, de **soma**; $dx$ é o $\Delta x$ que
-  encolheu; $a$ e $b$ são os extremos do intervalo.
+1. Vamos fatiar o intervalo de tempo em trechos curtos e comparar o que muda ao ler a altura de cada retângulo na esquerda, na direita ou no meio.
+2. Vamos aumentar a quantidade de retângulos para prender a área curva entre uma estimativa por baixo e outra por cima cada vez mais próximas.
+3. Vamos abreviar a soma de todas essas fatias numa linha única usando o símbolo de somatório.
+4. Vamos tomar o limite quando as fatias encolhem sem parar para chegar ao número exato chamado integral definida.
 
-## 3. Para que serve
+## Para que isso serve?
 
-- recuperar a **distância** a partir da velocidade, quando o painel foi
-  registrado e o odômetro não;
-- calcular o **consumo total** de água, energia ou combustível a partir de
-  uma vazão que varia ao longo do dia;
-- medir a **área** de um terreno com uma margem curva, de uma peça com bordas
-  arredondadas, de uma região que nenhuma fórmula de polígono cobre;
-- somar uma **receita acumulada** quando a taxa de vendas muda hora a hora;
-- e, dentro da matemática, inverter o problema da derivada: dada a taxa de
-  variação, recuperar a quantidade. A lição do
-  [teorema fundamental do cálculo](./teorema-fundamental-do-calculo) vai
-  mostrar que essa inversão é exata.
+- **Recuperar distância pelo velocímetro:** um caminhão acelera de $0$ a $20\text{ m/s}$ ao longo de $10\text{ s}$ numa subida irregular; somando fatias de $1\text{ s}$ das leituras do painel, descobre-se se ele avançou $118\text{ m}$ ou $132\text{ m}$ mesmo sem odômetro.
+- **Medir volume total a partir de vazão variável:** uma caixa d'água recebe água a taxas que oscilam entre $8\text{ L/min}$ e $20\text{ L/min}$ durante $60\text{ min}$; multiplicar cada leitura por blocos de $10\text{ min}$ estima os cerca de $870\text{ litros}$ acumulados.
+- **Calcular faturamento acumulado ao longo do dia:** uma padaria vende a uma taxa de R\$ 120 por hora às $7\text{h}$, atinge R\$ 480 por hora às $9\text{h}$ e recua para R\$ 200 por hora às $11\text{h}$; a área sob essa curva de taxa horária fornece a receita em reais acumulada nas $4\text{ horas}$.
+- **Medir terrenos com divisa curva:** um lote com $30\text{ m}$ de frente para uma rua reta e fundos acompanhando um córrego sinuoso a profundidades de $40\text{ m}$, $46\text{ m}$ e $52\text{ m}$ tem sua metragem obtida fatiando a frente em faixas retangulares de $5\text{ m}$.
+- **Recuperar o consumo de combustível na engenharia:** um motor que queima etanol à taxa $q(t) = 0{,}6t^2\text{ g/s}$ nos primeiros $5\text{ s}$ de partida consome $25\text{ g}$ ao todo, operação inversa da derivada que a lição do [teorema fundamental do cálculo](./teorema-fundamental-do-calculo) tornará geral.
 
-A unidade da área vem do produto das unidades dos eixos. Velocidade em metros
-por segundo vezes tempo em segundos dá metros. Vazão em litros por minuto vezes
-minutos dá litros. Quando a área sai em "metros por segundo ao quadrado", o
-desenho foi montado com os eixos trocados.
+A unidade da área sai sempre do produto das unidades dos dois eixos: velocidade
+em metros por segundo vezes tempo em segundos dá metros; vazão em litros por
+minuto vezes minutos dá litros. Se a conta resultar em "metros por segundo ao
+quadrado", os eixos ou a operação foram trocados.
 
-## 4. Ideias anteriores que voltam aqui
+## Ideias anteriores que voltam aqui
 
-**1. De [áreas de polígonos](../../geometria/areas-de-poligonos): quais áreas já
-sabemos calcular, e de onde vem a do triângulo?** Retângulo: base vezes
-altura, que é a contagem de quadradinhos em fileiras. Triângulo: metade de
-base vezes altura, porque dois triângulos iguais formam um paralelogramo.
-Trapézio: média das bases vezes altura. O motivador usou a do triângulo. A
-lição inteira vai usar a do retângulo, muitas vezes.
+**1. De [áreas de polígonos](../../geometria/areas-de-poligonos) e [figuras compostas](../../geometria/figuras-compostas):** Qual é a área de um retângulo de base $0{,}3$ e altura $4$, e sob qual condição a área de uma figura cortada em pedaços é igual à soma das áreas dos pedaços?
 
-**2. De [figuras compostas](../../geometria/figuras-compostas): o que acontece
-com a área quando uma figura é cortada em pedaços?** A área do todo é a soma
-das áreas dos pedaços, desde que eles não se sobreponham nem deixem vão. Aqui
-os pedaços vão ser retângulos de pé, lado a lado, cobrindo o intervalo inteiro
-sem sobra.
+<details>
+<summary>Conferir</summary>
 
-**3. De [taxa média de variação](../../funcoes/taxa-media-de-variacao) e de
-[derivada](./a-derivada): qual é a relação entre posição e velocidade?** A
-velocidade é a taxa de variação da posição. Com $s(t) = t^2$, a velocidade em
-$t$ é $s'(t) = 2t$. E, se a velocidade fosse constante em $v$ durante um tempo
-$\Delta t$, a distância seria $v \times \Delta t$. É esse produto que vira a
-área de um retângulo.
+A área do retângulo é base vezes altura: $0{,}3 \times 4 = 1{,}2$. A área total coincide com a soma das áreas dos pedaços quando os pedaços cobrem toda a figura sem deixar vão entre eles e sem se sobrepor. Aqui usaremos retângulos de pé, colados lado a lado ao longo de todo o intervalo.
 
-**4. De [limite de uma função](./limite-de-uma-funcao): o que significa "os
-valores se aproximam de um número sem chegar nele"?** Significa que a distância
-entre os valores e o número fica tão pequena quanto se queira, desde que se vá
-longe o bastante na tabela. Aquela lição fez isso com $4 + h$ e $h$
-encolhendo. Esta vai fazer com somas de retângulos e o número de retângulos
-crescendo.
+</details>
 
-**5. De [limites infinitos e no infinito](./limites-infinitos-e-no-infinito):
-como se lê $\lim_{n \to +\infty}$?** É o comportamento de uma expressão quando
-$n$ cresce sem parar. Aquela lição olhou $\frac{2400}{x} + 18$ com $x$ enorme e
-viu o 18. Aqui a expressão vai ser uma soma que depende de $n$, o número de
-retângulos, e a pergunta é a mesma: para onde ela vai quando $n$ cresce?
+**2. De [taxa média de variação](../../funcoes/taxa-media-de-variacao) e [a derivada](./a-derivada):** Se um carro mantém velocidade constante $v = 5\text{ m/s}$ num intervalo curto $\Delta t = 0{,}2\text{ s}$, quanto ele anda nesse trecho e que figura isso representa no gráfico de velocidade por tempo?
 
-Os itens 3 e 4 são os mais importantes. O primeiro diz por que área é
-distância. O segundo é o mecanismo inteiro da página: aproximar, apertar,
-observar para onde os valores apontam.
+<details>
+<summary>Conferir</summary>
 
-## 5. Intuição: fatiar o tempo em pedaços curtos
+Ele anda $v \times \Delta t = 5 \times 0{,}2 = 1\text{ metro}$. No gráfico com o tempo na horizontal e a velocidade na vertical, esse produto é a área de um retângulo de largura $0{,}2$ e altura $5$.
 
-Volte ao painel com $v(t) = t^2$. O problema é que a velocidade muda o tempo
-todo. Mas ela muda **pouco** num intervalo **curto**.
+</details>
 
-Olhe o que acontece entre $t = 1$ e $t = 1{,}3$ segundos. A velocidade vai de
-$1^2 = 1$ até $1{,}3^2 = 1{,}69$ m/s. Ela não é constante, mas ficou perto de
-1 o tempo todo. Se fingirmos que o carro andou a 1 m/s nesses 0,3 segundos,
-a distância nesse pedaço é $1 \times 0{,}3 = 0{,}3$ metros. Erramos um pouco
-para menos, porque o carro estava um pouco mais rápido que 1. Se fingirmos que
-ele andou a 1,69 m/s, a distância é $1{,}69 \times 0{,}3 = 0{,}507$ metros, e
-erramos um pouco para mais.
+**3. De [limite de uma função](./limite-de-uma-funcao):** O que significa dizer que uma sequência de aproximações se aproxima do número $9$?
 
-A distância verdadeira nesse pedaço está entre 0,3 e 0,507. O erro é pequeno
-porque o pedaço é curto.
+<details>
+<summary>Conferir</summary>
 
-Agora faça isso com o intervalo inteiro. Corte os 3 segundos em 10 pedaços de
-0,3 segundos. Em cada pedaço, finja que a velocidade foi constante e igual à
-velocidade do começo do pedaço. Some as dez distâncias. O resultado é uma
-aproximação da distância total, com erro para menos. Repita fingindo que a
-velocidade foi a do fim de cada pedaço, e a aproximação sai com erro para
-mais.
+Significa que a diferença entre as aproximações e o número $9$ fica menor que qualquer margem escolhida ($0{,}1$, depois $0{,}001$, depois menor ainda), desde que avancemos o suficiente no refinamento. Na derivada o passo $h$ encolhia para zero; aqui a largura $\Delta t$ de cada fatia encolhe enquanto o número de retângulos cresce.
 
-E o passo que decide tudo: **corte em pedaços ainda mais curtos**. Com 100
-pedaços de 0,03 segundos, a velocidade varia ainda menos dentro de cada um, e
-os dois erros encolhem. Com 1000, encolhem mais. A distância verdadeira é o
-número de que as duas aproximações se aproximam.
+</details>
 
-Essa é a mesma jogada da derivada, lida ao contrário. Lá, a taxa média num
-trecho virava a taxa num instante quando o trecho encolhia. Aqui, a soma de
-distâncias em trechos vira a distância total quando os trechos encolhem.
+**4. De [limites infinitos e no infinito](./limites-infinitos-e-no-infinito):** Qual é o valor de $\lim_{n \to +\infty} \left(2 + \frac{3}{n} + \frac{1}{n^2}\right)$?
 
-## 6. Modelo visual: retângulos por baixo e por cima
+<details>
+<summary>Conferir</summary>
 
-No gráfico, "fingir que a velocidade foi constante num pedaço" é trocar o
-pedaço de curva por um segmento horizontal, e a região sob ele vira um
-retângulo. Base 0,3; altura lida na curva.
+Quando $n$ cresce sem parar, as parcelas $\frac{3}{n}$ e $\frac{1}{n^2}$ se aproximam de $0$, sobrando exatamente $2$. Essa mesma expressão vai fechar a conta exata do velocímetro.
 
-A figura abaixo faz isso com $f(t) = t^2$ entre 0 e 3, em 10 retângulos, com a
-altura lida no **começo** de cada pedaço, isto é, **pela esquerda**. A soma das
-dez áreas está escrita na legenda, calculada a partir da figura.
+</details>
 
-<RiemannSum
-  f={(t) => t * t}
-  a={0}
-  b={3}
-  n={10}
-  method="left"
-  axisLabels={['t', 'v']}
-  caption="Dez retângulos de base 0,3 sob a curva v = t², com a altura lida no início de cada pedaço. Cada retângulo fica abaixo da curva, e a faixa sem cor sobre ele é o que ficou de fora."
+## Aproximar a curva por retângulos exige escolher onde ler a altura
+
+Volte ao painel com $v(t) = t^2$. A velocidade muda durante os $3$ segundos
+inteiros, mas muda **pouco** dentro de um trecho **curto**. Entre $t = 1\text{ s}$
+e $t = 1{,}3\text{ s}$, por exemplo, ela vai de $1^2 = 1\text{ m/s}$ até
+$1{,}3^2 = 1{,}69\text{ m/s}$. Fingindo velocidade constante de $1\text{ m/s}$
+nesses $0{,}3\text{ s}$, a distância no trecho dá $1 \times 0{,}3 = 0{,}3\text{ m}$
+(um pouco abaixo do real); fingindo $1{,}69\text{ m/s}$, dá
+$1{,}69 \times 0{,}3 = 0{,}507\text{ m}$ (um pouco acima). A distância
+verdadeira desse trecho está presa entre $0{,}3\text{ m}$ e $0{,}507\text{ m}$.
+
+Repetir essa ideia no intervalo $[a, b]$ inteiro segue três passos:
+
+1. Corte o intervalo $[a, b]$ em $n$ pedaços iguais de largura $\Delta t = \frac{b - a}{n}$.
+2. Escolha uma regra consistente para ler a altura na curva em cada pedaço: no início (esquerda), no fim (direita) ou na metade (ponto médio).
+3. Multiplique cada altura lida pela largura $\Delta t$ e some as áreas dos $n$ retângulos.
+
+Não confunda a **altura** $f(t_i^*)$ lida na curva (que mede a velocidade num
+instante, em $\text{m/s}$) com a **área** $f(t_i^*) \times \Delta t$ do
+retângulo (que mede a distância aproximada naquele trecho, em metros). Compare
+as três escolhas de leitura na figura interativa:
+
+<RiemannRefiner
+  mode="methods"
+  initialN={10}
+  initialMethod="left"
+  caption="Dez pedaços de largura 0,3 sob v(t) = t² entre 0 e 3. Alterne entre esquerda, direita e ponto médio para ver falta, excesso e compensação."
 />
 
-Todo retângulo fica **abaixo** da curva, porque a curva sobe e a altura foi
-lida no ponto mais baixo de cada pedaço. A soma 7,695 é menor que a área
-verdadeira.
+Por que os três métodos entregam números diferentes para o mesmo $n = 10$?
+Porque substituir um arco inclinado por um degrau horizontal deixa uma cunha de
+erro em cada fatia: lendo no início de uma curva crescente, os dez retângulos
+ficam todos abaixo do arco e somam $7{,}695$; lendo no fim, passam todos por
+cima e somam $10{,}395$; lendo no centro de cada fatia, a sobra da metade
+esquerda quase empata com a falta da metade direita, chegando a $8{,}9775$.
 
-Agora a altura lida no **fim** de cada pedaço, **pela direita**:
+> **Somas pela esquerda, pela direita e pelo ponto médio.** Dividido o
+> intervalo $[a, b]$ em $n$ subintervalos $[t_{i-1}, t_i]$ de largura
+> $\Delta t = \frac{b - a}{n}$, aproximamos a área sob $f$ somando $n$
+> retângulos de base $\Delta t$ e altura $f(t_i^*)$, onde:
+>
+> - **pela esquerda:** $t_i^* = t_{i-1}$ (início de cada pedaço);
+> - **pela direita:** $t_i^* = t_i$ (fim de cada pedaço);
+> - **pelo ponto médio:** $t_i^* = \frac{t_{i-1} + t_i}{2}$ (centro de cada pedaço).
 
-<RiemannSum
-  f={(t) => t * t}
-  a={0}
-  b={3}
-  n={10}
-  method="right"
-  axisLabels={['t', 'v']}
-  caption="Os mesmos dez pedaços, com a altura lida no fim de cada um. Cada retângulo passa por cima da curva, e a parte em outro tom é o excesso."
+**Exemplo.** Para $v(t) = t^2$ em $[0, 2]$ com $n = 2$ fatias, a largura é
+$\Delta t = \frac{2 - 0}{2} = 1$, com pedaços $[0, 1]$ e $[1, 2]$. Pela
+esquerda, a soma é $0^2 \times 1 + 1^2 \times 1 = 1$. Pela direita, é
+$1^2 \times 1 + 2^2 \times 1 = 5$. Pelo ponto médio ($t_1^* = 0{,}5$ e
+$t_2^* = 1{,}5$), é $(0{,}25 + 2{,}25) \times 1 = 2{,}5$.
+
+**Contraexemplo.** Calcular $0^2 + 0{,}5^2 + 1^2 + 1{,}5^2 = 3{,}5$ para $x^2$
+em $[0, 2]$ com $n = 4$ fatias de largura $\Delta x = 0{,}5$ **não** fornece a
+soma das áreas: faltou multiplicar pela base $0{,}5$, o que daria
+$3{,}5 \times 0{,}5 = 1{,}75$. Somar apenas alturas ignora a espessura das
+fatias.
+
+<details>
+<summary>Confira: numa função que só desce no intervalo, qual leitura fica abaixo da área verdadeira?</summary>
+
+A leitura **pela direita**. Quando a curva desce da esquerda para a direita, o ponto mais baixo de cada pedaço está no fim dele; ler ali faz todos os retângulos ficarem inscritos abaixo da curva, enquanto a leitura pela esquerda passa por cima.
+
+</details>
+
+## Aumentar o número de retângulos aperta a área entre duas estimativas
+
+Com $10$ retângulos sob $v(t) = t^2$ em $[0, 3]$, sabemos que a área verdadeira
+mora entre $7{,}695$ e $10{,}395$. O intervalo tem largura $2{,}7$, grande
+demais para cravar a resposta. O passo decisivo é **refinar a malha**:
+
+1. Aumente o número $n$ de retângulos para diminuir a largura $\Delta t = \frac{b - a}{n}$ de cada fatia.
+2. Recalcule a estimativa por baixo e a estimativa por cima com essa nova largura.
+3. Observe a janela entre as duas fechar sobre um único valor conforme $n$ cresce.
+
+Não confunda **aumentar $n$** com **aumentar o valor da soma**: numa função
+crescente, aumentar $n$ faz a soma pela esquerda subir e a soma pela direita
+descer, espremendo a área verdadeira pelos dois lados. Experimente os botões
+$n = 4$, $10$, $30$ e $100$ ou acione a animação abaixo:
+
+<RiemannRefiner
+  mode="refine"
+  initialN={10}
+  initialMethod="left"
+  caption="Refinamento sob v(t) = t² em [0, 3]. A barra horizontal mostra a faixa [esquerda; direita] encolhendo em torno do valor exato 9."
 />
 
-Todo retângulo passa **por cima**, e a soma 10,395 é maior que a área
-verdadeira. A área que procuramos está presa entre 7,695 e 10,395.
-
-O intervalo é largo demais para servir de resposta. Mas veja o que acontece
-quando o número de retângulos cresce. A tabela abaixo foi calculada com o
-mesmo procedimento para vários valores de $n$:
+A tabela registra o mesmo aperto indo até dez mil retângulos:
 
 | retângulos $n$ | base $\Delta t = \frac{3}{n}$ | soma pela esquerda | soma pela direita | diferença |
 |---:|---:|---:|---:|---:|
-| 4 | 0,75 | 5,906 | 12,656 | 6,75 |
-| 10 | 0,3 | 7,695 | 10,395 | 2,7 |
-| 100 | 0,03 | 8,865 | 9,135 | 0,27 |
-| 1 000 | 0,003 | 8,987 | 9,014 | 0,027 |
-| 10 000 | 0,0003 | 8,9987 | 9,0014 | 0,0027 |
+| $4$ | $0{,}75$ | $5{,}9063$ | $12{,}6563$ | $6{,}75$ |
+| $10$ | $0{,}3$ | $7{,}695$ | $10{,}395$ | $2{,}7$ |
+| $100$ | $0{,}03$ | $8{,}8655$ | $9{,}1355$ | $0{,}27$ |
+| $1\,000$ | $0{,}003$ | $8{,}9865$ | $9{,}0135$ | $0{,}027$ |
+| $10\,000$ | $0{,}0003$ | $8{,}9987$ | $9{,}0014$ | $0{,}0027$ |
 
-As duas colunas se aproximam de **9**, uma por baixo e outra por cima. E a
-diferença entre elas cai por 10 cada vez que $n$ é multiplicado por 10. Com
-retângulos suficientes, a área verdadeira fica presa num intervalo tão
-estreito quanto se queira.
+Repare na última coluna: multiplicar $n$ por $10$ divide a diferença por $10$,
+sem truque escondido. Quando subtraímos a soma pela esquerda da soma pela
+direita numa curva crescente, todas as alturas intermediárias aparecem nas duas
+somas e se cancelam; sobram apenas a última altura $f(b)$ e a primeira $f(a)$,
+multiplicadas pela largura $\Delta t$. Para $v(t) = t^2$ em $[0, 3]$, essa
+diferença vale $(9 - 0) \times \Delta t = 9\,\Delta t$, que vai a zero quando
+$\Delta t$ encolhe.
 
-Guarde uma observação sobre a última coluna, porque ela volta nos
-exercícios. A soma pela direita menos a soma pela esquerda dá sempre
-$9 \times \Delta t$: com $\Delta t = 0{,}3$ são 2,7; com $0{,}03$ são 0,27. O 9
-é $f(3) - f(0)$, a subida total da curva. Isso não é coincidência, e o
-exercício 18 explica de onde vem.
+> **Cercamento em funções monótonas.** Se $f$ é crescente em $[a, b]$, a área
+> exata $A$ sob o gráfico cumpre $S_{\text{esq}} \le A \le S_{\text{dir}}$ para
+> todo $n$, e a distância entre as duas estimativas é
+>
+> $$
+> S_{\text{dir}} - S_{\text{esq}} = \big(f(b) - f(a)\big)\Delta t = \frac{\big(f(b) - f(a)\big)(b - a)}{n}.
+> $$
+>
+> Se $f$ é decrescente em $[a, b]$, vale $S_{\text{dir}} \le A \le S_{\text{esq}}$
+> e a distância entre as duas é $\big(f(a) - f(b)\big)\Delta t$.
 
-### Uma terceira leitura: o ponto médio
+**Exemplo.** Para $v(t) = t^2$ em $[0, 3]$ com $n = 300$ retângulos, temos
+$\Delta t = \frac{3}{300} = 0{,}01$. Sem somar os $300$ termos um por um, já
+sabemos que $S_{\text{dir}} - S_{\text{esq}} = 9 \times 0{,}01 = 0{,}09$, então
+qualquer uma das duas somas erra por no máximo $0{,}09\text{ m}$.
 
-Nada obriga a ler a altura numa ponta do pedaço. Lendo no **meio** de cada um,
-os retângulos ficam parte abaixo e parte acima da curva, e os dois erros se
-compensam em boa medida:
+**Contraexemplo.** Se a vazão de uma bomba sobe de $12$ para $20\text{ L/min}$
+na primeira meia hora e depois cai para $8\text{ L/min}$ na segunda meia hora,
+a função **não** é apenas crescente nem apenas decrescente no intervalo todo: aí não há
+garantia de que $S_{\text{esq}}$ fique abaixo da área exata, pois ela falta na
+subida e sobra na descida.
 
-<RiemannSum
-  f={(t) => t * t}
-  a={0}
-  b={3}
-  n={10}
-  method="mid"
-  axisLabels={['t', 'v']}
-  caption="Altura lida no meio de cada pedaço. Cada retângulo fica abaixo da curva na metade direita e acima na metade esquerda."
+<details>
+<summary>Confira: para t ao quadrado entre 0 e 3, quantos retângulos deixam a diferença entre direita e esquerda igual a 0,09?</summary>
+
+São necessários **$300$ retângulos**. Como a diferença vale $9 \times \Delta t = \frac{27}{n}$, igualar $\frac{27}{n} = 0{,}09$ entrega $n = \frac{27}{0{,}09} = 300$.
+
+</details>
+
+## A notação sigma escreve a soma de Riemann numa linha só
+
+Somar quatro parcelas cabe no papel; escrever dez mil parcelas abertas não
+cabe, e escrever "para um $n$ qualquer" pede uma notação compacta. A letra
+grega sigma maiúscula, $\sum$, ordena "some uma parcela para cada valor inteiro
+de $i$":
+
+1. Leia embaixo do $\sum$ o primeiro valor do contador $i$ (aqui, $i = 1$).
+2. Leia em cima do $\sum$ o último valor do contador ($n$).
+3. Troque $i$ por $1$, depois por $2$, e assim por diante até $n$ na fórmula à direita, somando todos os resultados.
+
+Por exemplo, $\sum_{i=1}^{3} i^2 = 1^2 + 2^2 + 3^2 = 1 + 4 + 9 = 14$, e
+$\sum_{i=1}^{4} (2i + 1) = 3 + 5 + 7 + 9 = 24$.
+
+Não confunda o **índice** $i$ (um número inteiro $1, 2, \ldots, n$ que numera
+qual fatia estamos olhando) com o **ponto de leitura** $t_i^*$ no eixo do tempo
+(como $t_i^* = i \times \Delta t$, que mede segundos). Use o controle abaixo
+para destacar uma fatia $i$ de cada vez e ver sua parcela dentro do somatório:
+
+<ReverseSpeedometerExplorer
+  mode="sigma"
+  caption="Destaque cada fatia i entre os n retângulos pela direita sob v(t) = t² para ligar sua área individual à soma escrita com sigma."
 />
 
-Com 10 retângulos, o ponto médio já dá 8,9775, a 0,0225 do 9 — pouco mais de
-dois centésimos.
-A esquerda e a direita, com os mesmos 10, erravam por mais de um metro. Esse é
-o método que se usa quando o objetivo é uma estimativa boa com poucos
-retângulos.
-
-## 7. Ponte para a formalização: escrever a soma
-
-A tabela foi feita à mão para $n = 4$ e $n = 10$, e por computador para os
-demais. Para transformar o procedimento numa definição, precisamos escrevê-lo
-de um jeito que valha para **qualquer** $n$ e qualquer função.
-
-### O símbolo de soma
-
-Somar dez parcelas é escrever dez termos com sinais de mais. Somar mil é
-inviável. A matemática tem uma abreviação para "some estas parcelas, uma para
-cada valor de $i$": a letra grega sigma maiúscula, $\sum$.
-
-Um exemplo com três parcelas, antes de qualquer generalização:
+Veja por que a escrita com sigma não muda nenhuma conta do que já fizemos. Com
+$n = 10$ fatias em $[0, 3]$, a base é $\Delta t = 0{,}3$. Pela direita, a fatia
+$i$ termina em $t_i^* = i \times 0{,}3$, então a soma das dez áreas é
 
 $$
-\sum_{i=1}^{3} i^2 = 1^2 + 2^2 + 3^2 = 1 + 4 + 9 = 14.
+f(0{,}3) \times 0{,}3 + f(0{,}6) \times 0{,}3 + \ldots + f(3{,}0) \times 0{,}3 = \sum_{i=1}^{10} f(i \times 0{,}3) \times 0{,}3 = 10{,}395.
 $$
 
-Leia assim: "some $i^2$ para $i$ indo de 1 até 3". O que está embaixo do
-$\sum$ diz onde $i$ começa; o que está em cima diz onde termina; o que está à
-direita é a parcela, escrita com $i$. Para calcular, você troca $i$ por 1, por
-2, por 3, e soma os três resultados.
+Pela esquerda, a fatia $i$ começa em $t_i^* = (i - 1) \times 0{,}3$, dando
+$\sum_{i=1}^{10} f\big((i - 1) \times 0{,}3\big) \times 0{,}3 = 7{,}695$. Ao
+trocar $10$ por $n$ e $[0, 3]$ por $[a, b]$, ganhamos uma única expressão que
+serve para qualquer função e qualquer quantidade de fatias.
 
-Mais um, para fixar a leitura. $\sum_{i=1}^{4} (2i + 1)$ pede quatro parcelas:
-$3 + 5 + 7 + 9 = 24$.
-
-**Contraexemplo, para delimitar.** $\sum_{i=1}^{3} 5$ não é "5 elevado a
-alguma coisa" nem "5 vezes $i$". A parcela é 5 e não depende de $i$; ela é
-somada três vezes: $5 + 5 + 5 = 15$.
-
-### A soma dos retângulos, escrita com sigma
-
-Volte a $f(t) = t^2$ em $[0, 3]$ com $n = 10$ retângulos. A base de cada um é
-$\Delta t = \frac{3}{10} = 0{,}3$. Os pontos de corte são $0$; $0{,}3$;
-$0{,}6$; ...; $3$. Na soma pela esquerda, o retângulo número $i$ tem altura
-$f$ lida no começo do pedaço, que é $t = (i - 1) \times 0{,}3$:
-
-$$
-\text{soma pela esquerda}
-= f(0) \times 0{,}3 + f(0{,}3) \times 0{,}3 + \ldots + f(2{,}7) \times 0{,}3.
-$$
-
-São dez parcelas, todas com o mesmo formato "altura vezes base". Com o sigma:
-
-$$
-\text{soma pela esquerda} = \sum_{i=1}^{10} f\big((i-1) \times 0{,}3\big) \times 0{,}3.
-$$
-
-E a tabela da seção 6 confirma: as dez alturas são $0$; $0{,}09$; $0{,}36$;
-$0{,}81$; $1{,}44$; $2{,}25$; $3{,}24$; $4{,}41$; $5{,}76$; $7{,}29$, que somam
-25,65; vezes a base 0,3 dá **7,695**.
-
-Pela direita, a altura é lida no fim do pedaço, $t = i \times 0{,}3$:
-
-$$
-\text{soma pela direita} = \sum_{i=1}^{10} f(i \times 0{,}3) \times 0{,}3.
-$$
-
-As alturas vão de $0{,}09$ até $9$, somam 34,65, e vezes 0,3 dá **10,395**.
-
-### O que muda e o que permanece
-
-Ao escrever com sigma, o que muda é a **escrita**, e nada mais: dez parcelas
-viraram uma linha. A quantidade é a mesma, e a conferência com a tabela mostra isso. O que
-a escrita compra é a possibilidade de trocar o 10 por $n$:
-
-$$
-\sum_{i=1}^{n} f(x_i)\,\Delta x,
-\qquad
-\Delta x = \frac{b - a}{n}.
-$$
-
-Aqui $a$ e $b$ são os extremos do intervalo, $\Delta x$ é a base comum dos
-retângulos, e $x_i$ é o ponto onde a altura do retângulo $i$ é lida: o começo
-do pedaço, o fim, ou o meio.
-
-Repare no que essa expressão é. Na lição de derivada, o quociente
-$\frac{f(a+h) - f(a)}{h}$ **dividia** uma variação por um $h$ que encolhia.
-Aqui, a soma $\sum f(x_i)\,\Delta x$ **multiplica** valores por um $\Delta x$
-que encolhe, e soma. Uma é a outra lida de trás para a frente. A lição do
-[teorema fundamental do cálculo](./teorema-fundamental-do-calculo) vai
-transformar essa semelhança num resultado exato.
-
-## 8. Formalização: soma de Riemann e integral definida
-
-> **Soma de Riemann.** Dada uma função $f$ num intervalo $[a, b]$, corte o
-> intervalo em $n$ pedaços de largura $\Delta x = \frac{b - a}{n}$, escolha um
-> ponto $x_i$ dentro de cada pedaço, e some as áreas dos retângulos de base
-> $\Delta x$ e altura $f(x_i)$:
+> **Soma de Riemann.** Dada uma função $f$ num intervalo $[a, b]$, divida o
+> intervalo em $n$ subintervalos de largura $\Delta x = \frac{b - a}{n}$,
+> escolha um ponto $x_i^*$ em cada subintervalo e some as áreas retangulares de
+> base $\Delta x$ e altura $f(x_i^*)$:
 >
 > $$
-> S_n = \sum_{i=1}^{n} f(x_i)\,\Delta x.
+> S_n = \sum_{i=1}^{n} f(x_i^*)\,\Delta x.
 > $$
 
-O nome homenageia o matemático que formalizou a ideia no século XIX. As três
-somas da seção 6 são somas de Riemann: a pela esquerda escolhe $x_i$ no começo
-de cada pedaço, a pela direita no fim, a pelo ponto médio no meio.
+Note o espelhamento com a derivada: lá o quociente $\frac{f(a + h) - f(a)}{h}$
+**dividia** uma variação por um passo $h$ pequeno; aqui a soma de Riemann
+**multiplica** valores da função por um passo $\Delta x$ pequeno e acumula tudo.
 
-**Exemplo.** Para $f(x) = x^2$ em $[0, 2]$ com $n = 4$: os pedaços têm largura
-$\Delta x = 0{,}5$, e pela esquerda as alturas são $f(0) = 0$,
-$f(0{,}5) = 0{,}25$, $f(1) = 1$, $f(1{,}5) = 2{,}25$. A soma é
-$(0 + 0{,}25 + 1 + 2{,}25) \times 0{,}5 = 1{,}75$.
+**Exemplo.** Em $[0, 2]$ com $n = 4$ ($\Delta x = 0{,}5$) e $f(x) = x^2$ lida
+pela esquerda, os pontos são $x_1^* = 0$, $x_2^* = 0{,}5$, $x_3^* = 1$ e
+$x_4^* = 1{,}5$:
 
-**Contraexemplo.** Somar $f(0) \times 0{,}5 + f(1) \times 0{,}5$ para a mesma
-função no mesmo intervalo **não** é uma soma de Riemann: dois retângulos de
-base 0,5 cobrem só 1 unidade do intervalo, que tem 2. Faltou o pedaço de 1 a
-2. A soma de Riemann precisa cobrir o intervalo inteiro, sem vão e sem
-sobreposição, exatamente como a lição de figuras compostas exigia.
+$$
+S_4 = \sum_{i=1}^{4} (x_i^*)^2 \times 0{,}5 = (0 + 0{,}25 + 1 + 2{,}25) \times 0{,}5 = 1{,}75.
+$$
 
-### A integral definida
+E quando a parcela não contém $i$, como em $\sum_{i=1}^{3} 5$, ela se repete
+igual em cada passo: $5 + 5 + 5 = 15$.
 
-A tabela da seção 6 mostrou as somas se aproximando de 9 quando $n$ crescia.
-Esse número tem nome e escrita:
+**Contraexemplo.** Somar $f(0) \times 0{,}5 + f(1) \times 0{,}5$ para $f$ em
+$[0, 2]$ **não** forma uma soma de Riemann de $[0, 2]$: dois retângulos de
+base $0{,}5$ somam largura $1$ e deixam metade do intervalo descoberta. Os $n$
+subintervalos precisam cobrir $[a, b]$ de ponta a ponta, sem buracos nem
+sobreposição.
 
-> **Integral definida.** Se as somas de Riemann $S_n$ se aproximam de um mesmo
-> número quando $n$ cresce sem parar, seja qual for a escolha dos pontos
-> $x_i$, esse número é a **integral definida** de $f$ de $a$ até $b$:
+<details>
+<summary>Confira: quanto vale o somatório de 2i para i indo de 1 até 3, e quanto vale o somatório de 4 para i indo de 1 até 3?</summary>
+
+O primeiro vale $2 \times 1 + 2 \times 2 + 2 \times 3 = 2 + 4 + 6 = 12$. O segundo repete a constante $4$ três vezes: $4 + 4 + 4 = 12$ (e não $4^3 = 64$, pois o símbolo $\sum$ manda somar, não multiplicar).
+
+</details>
+
+## A integral definida é o limite das somas de Riemann
+
+Enquanto $n$ for fixo, $S_n$ continua sendo a área de uma escada de retângulos,
+não da região curva. Para eliminar de vez os degraus, fazemos com $S_n$ o que a
+lição de [a derivada](./a-derivada) fez com a reta secante: passamos ao limite
+quando $n \to +\infty$, isto é, quando $\Delta x = \frac{b - a}{n} \to 0$.
+
+Não confunda uma **soma de Riemann** $S_n$ (aproximação obtida com um número
+finito $n$ de retângulos) com a **integral definida** $\int_a^b f(x)\,dx$ (o
+valor limite exato quando $n \to +\infty$). Acione a animação abaixo para ver
+os degraus encolhendo sobre a parábola $v(t) = t^2$:
+
+<ReverseSpeedometerExplorer
+  mode="integral"
+  caption="Quando n cresce sem parar, a largura Δt = 3/n encolhe, o excesso sobre a curva desaparece e a soma de Riemann converge para a integral definida."
+/>
+
+Por que exigimos na definição que todas as escolhas de pontos $x_i^*$ cheguem
+ao mesmo limite? Porque, se ler pela esquerda apontasse para um número e ler
+pela direita apontasse para outro, a região não teria uma área única bem
+definida. Para toda função contínua num intervalo fechado $[a, b]$, esquerda,
+direita, ponto médio e qualquer outra escolha dentro das fatias convergem
+sempre para o mesmo número; o curso aceita esse teorema de existência e o usa
+em todas as funções contínuas do capítulo.
+
+> **Integral definida.** Se as somas de Riemann $S_n = \sum_{i=1}^{n} f(x_i^*)\,\Delta x$
+> convergem para um único número quando $n \to +\infty$, qualquer que seja a
+> escolha de $x_i^*$ em cada subintervalo, esse número é a **integral definida**
+> de $f$ de $a$ até $b$:
 >
 > $$
-> \int_a^b f(x)\,dx = \lim_{n \to +\infty} \sum_{i=1}^{n} f(x_i)\,\Delta x.
+> \int_a^b f(x)\,dx = \lim_{n \to +\infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x.
 > $$
 >
-> Quando $f$ é positiva no intervalo, a integral é a **área** da região entre
-> o gráfico e o eixo, de $x = a$ até $x = b$.
+> Quando $f(x) \ge 0$ em $[a, b]$, a integral definida é a **área** da região
+> entre o gráfico de $f$ e o eixo horizontal, de $x = a$ até $x = b$.
 
-A frase "seja qual for a escolha dos pontos" é o que a tabela mostrou: a
-esquerda e a direita chegam ao mesmo 9. Toda função contínua num intervalo
-fechado tem integral; é um resultado que o curso aceita sem demonstração, e
-que garante que todas as funções deste capítulo podem ser integradas.
+Cada pedaço da escrita $\int_a^b f(x)\,dx$ guarda a memória da soma de onde
+nasceu:
 
-**Exemplo.** $\int_0^3 t^2\,dt = 9$, pela tabela da seção 6 e pela conta exata
-da seção 9.
-
-**Contraexemplo.** A soma 7,695 **não** é $\int_0^3 t^2\,dt$. Ela é $S_{10}$,
-uma soma de Riemann com um $n$ específico. A integral é o limite, não uma
-parada no caminho.
-
-### A notação, símbolo por símbolo
-
-A escrita $\int_a^b f(x)\,dx$ foi desenhada para lembrar a soma de onde veio.
-
-| Símbolo | O que é | De onde veio |
+| Símbolo | O que representa | De onde veio |
 |---|---|---|
-| $\int$ | um S alongado, de **soma** | o $\sum$ da soma de Riemann, esticado para dizer "soma no limite" |
-| $a$ e $b$ | os extremos do intervalo, embaixo e em cima | o $[a, b]$ que foi cortado em pedaços |
-| $f(x)$ | a altura, lida na curva | o $f(x_i)$ de cada retângulo |
-| $dx$ | a largura, agora "infinitamente fina" | o $\Delta x$ que encolheu, como o $\frac{dy}{dx}$ da derivada era o $\frac{\Delta y}{\Delta x}$ que encolheu |
+| $\int$ | um S alongado, inicial de **soma** | o $\sum$ da soma de Riemann, esticado na passagem ao limite |
+| $a$ e $b$ | extremos inferior e superior de integração | o intervalo $[a, b]$ fatiado nos retângulos |
+| $f(x)$ | integrando (altura lida na curva) | a altura $f(x_i^*)$ de cada fatia |
+| $dx$ | diferencial (marca a variável e a base que afinou) | a largura $\Delta x$ que encolheu, análogo ao $\frac{dy}{dx}$ vindo de $\frac{\Delta y}{\Delta x}$ |
 
-Lê-se "integral de $a$ a $b$ de $f$ de $x$, $dx$". O $dx$ também diz **qual é
-a variável**: em $\int_0^3 t^2\,dt$, a variável é $t$. Ele não é um número
-para substituir, e o exercício 4 volta a isso.
+Lê-se "integral de $a$ até $b$ de $f$ de $x$, $dx$". Em $\int_0^3 t^2\,dt$, o
+$dt$ avisa que a variável que percorre $[0, 3]$ se chama $t$.
 
-## 9. Resolvendo o problema do velocímetro: a área exata
+**Exemplo.** Como as somas sob $v(t) = t^2$ em $[0, 3]$ convergem para $9$ (o
+que demonstraremos algebricamente já a seguir), escrevemos
+$\int_0^3 t^2\,dt = 9$. Para uma função constante como $v(t) = 6$ em $[0, 3]$,
+toda soma de Riemann vale $6 \times 3 = 18$, logo $\int_0^3 6\,dt = 18$.
+
+**Contraexemplo.** Afirmar que $\int_0^3 t^2\,dt = 8{,}8655$ porque fizemos
+$n = 100$ retângulos pela esquerda está **errado**: $8{,}8655$ é $S_{100}$, uma
+aproximação excelente, mas a integral definida é o limite exato $9$, assim como
+$f'(2)$ na derivada valia $4$ e não o quociente $4{,}01$ calculado com
+$h = 0{,}01$.
+
+<details>
+<summary>Confira: o símbolo dt em uma integral deve ser trocado por um número pequeno como 0,001 na hora de calcular?</summary>
+
+**Não.** Trocar $dt$ por $0{,}001$ abandona o limite e devolve apenas uma soma de Riemann aproximada com largura fixa $\Delta t = 0{,}001$. Na integral definida, o limite já foi tomado: $dt$ funciona inseparável do símbolo $\int$, indicando a variável de integração e lembrando que cada produto veio de altura vezes largura.
+
+</details>
+
+## Resolvendo o problema do velocímetro: a área exata
 
 A tabela sugere 9, mas tabela sugere e limite afirma, como a lição de limite
 insistiu. Para afirmar, precisamos calcular a soma para um $n$ **qualquer** e
@@ -492,85 +453,95 @@ mostrar um atalho que substitui tudo isso por uma linha, e o atalho passa
 pela derivada. Por enquanto, o que importa é que a integral está **definida**,
 e que sabemos aproximá-la com a precisão que quisermos.
 
-## 10. Exemplos resolvidos
+## Exemplos resolvidos
 
 ### Exemplo 1: uma reta, conferida com o trapézio
 
 Calcule $\int_1^4 (x + 1)\,dx$ de dois jeitos: pela figura e por somas de
 Riemann.
 
-**Pela figura.** Entre $x = 1$ e $x = 4$, a reta $y = x + 1$ vai da altura 2
-até a altura 5. A região sob ela é um trapézio de bases 2 e 5 e altura 3 (a
-largura do intervalo, deitada). Média das bases vezes altura:
+**Previsão:** Em $[1, 4]$, o intervalo tem largura $3$ e a reta $y = x + 1$
+sobe de $2$ até $5$. A área tem que ficar entre o retângulo baixo
+$3 \times 2 = 6$ e o retângulo alto $3 \times 5 = 15$, bem no meio dos dois.
+
+**Pela figura.** Entre $x = 1$ e $x = 4$, a reta $y = x + 1$ vai da altura $2$
+até a altura $5$. A região sob ela é um trapézio de bases $2$ e $5$ e altura $3$
+(a largura do intervalo, deitada). Média das bases vezes altura:
 
 $$
 \frac{(2 + 5) \times 3}{2} = \frac{21}{2} = 10{,}5.
 $$
 
-**Por somas.** Com $n = 3$ pedaços de largura 1, pela esquerda as alturas são
-$f(1) = 2$, $f(2) = 3$, $f(3) = 4$, soma 9. Pela direita, $3 + 4 + 5 = 12$.
-Pelo ponto médio, $f(1{,}5) + f(2{,}5) + f(3{,}5) = 2{,}5 + 3{,}5 + 4{,}5 =
-10{,}5$. O ponto médio acertou com três retângulos.
+**Por somas.** Com $n = 3$ pedaços de largura $1$, pela esquerda as alturas são
+$f(1) = 2$, $f(2) = 3$, $f(3) = 4$, soma $9$. Pela direita, $3 + 4 + 5 = 12$.
+Pelo ponto médio, $f(1{,}5) + f(2{,}5) + f(3{,}5) = 2{,}5 + 3{,}5 + 4{,}5 = 10{,}5$.
+O ponto médio acertou com três retângulos, exatamente no meio entre $6$ e $15$
+como previsto.
 
 Não é sorte. Numa reta, o retângulo do ponto médio tem exatamente a área do
-trapézio que ele substitui: o que falta de um lado sobra do outro, em
-triângulos iguais. Por isso o ponto médio é exato para retas, e muito bom para
+trapézio que ele substitui: o triângulo que falta de um lado coincide com o que
+sobra do outro. Por isso o ponto médio é exato para retas e muito preciso para
 curvas suaves.
 
 ### Exemplo 2: a parábola entre 0 e 1
 
-*Pause e tente antes de ler.* Estime $\int_0^1 x^2\,dx$ com $n = 4$ pela
-esquerda e pela direita, e depois use a fórmula da seção 9 para achar o valor
-exato.
+*Pause e tente:* Estime $\int_0^1 x^2\,dx$ com $n = 4$ pela esquerda e pela
+direita, e depois repita o raciocínio do velocímetro para achar o valor exato.
+
+**Previsão:** No quadrado de base $1$ e altura $1$ (área $1$), a parábola
+$y = x^2$ fica curvada para baixo da diagonal $y = x$ (cujo triângulo tem área
+$0{,}5$). Logo, o resultado exato precisa ser positivo e menor que $0{,}5$.
 
 Com $\Delta x = 0{,}25$, as alturas pela esquerda são $0$; $0{,}0625$;
-$0{,}25$; $0{,}5625$, soma 0,875, vezes 0,25 dá **0,21875**. Pela direita as
-alturas são $0{,}0625$; $0{,}25$; $0{,}5625$; $1$, soma 1,875, vezes 0,25 dá
-**0,46875**. A área está entre 0,219 e 0,469.
+$0{,}25$; $0{,}5625$, soma $0{,}875$, e vezes $0{,}25$ dá **$0{,}21875$**. Pela
+direita as alturas são $0{,}0625$; $0{,}25$; $0{,}5625$; $1$, soma $1{,}875$, e
+vezes $0{,}25$ dá **$0{,}46875$**. A área está cercada entre $0{,}219$ e
+$0{,}469$.
 
-Para o valor exato, repita a seção 9 com o intervalo $[0, 1]$. A base é
-$\frac{1}{n}$, a altura do retângulo $i$ pela direita é
-$\left(\frac{i}{n}\right)^2 = \frac{i^2}{n^2}$, e
+Para o valor exato em $[0, 1]$, a base é $\frac{1}{n}$, a altura do retângulo
+$i$ pela direita é $\left(\frac{i}{n}\right)^2 = \frac{i^2}{n^2}$ e
 
 $$
-S_n = \frac{1}{n^3} \sum_{i=1}^{n} i^2
-= \frac{(n+1)(2n+1)}{6n^2}
-= \frac{1}{6}\left(2 + \frac{3}{n} + \frac{1}{n^2}\right)
-\longrightarrow \frac{2}{6} = \frac{1}{3}.
+S_n = \frac{1}{n^3} \sum_{i=1}^{n} i^2 = \frac{(n+1)(2n+1)}{6n^2} = \frac{1}{6}\left(2 + \frac{3}{n} + \frac{1}{n^2}\right) \longrightarrow \frac{2}{6} = \frac{1}{3}.
 $$
 
 $$
-\int_0^1 x^2\,dx = \frac{1}{3} \approx 0{,}333.
+\int_0^1 x^2\,dx = \frac{1}{3} \approx 0{,}3333.
 $$
 
-O 0,333 está dentro do intervalo estimado, mais perto da esquerda que da
-direita. Conferindo com $n = 1000$ por computador: esquerda 0,33283, direita
-0,33383.
+O valor $\frac{1}{3}$ confirma a previsão (menor que $0{,}5$, porque a parábola
+passa por baixo da diagonal) e cai dentro da faixa estimada.
 
-### Exemplo 3: uma integral que ainda não sabemos calcular
+### Exemplo 3: uma integral sem fórmula fechada de soma
 
-*Pause e tente.* Estime $\int_1^2 \frac{1}{x}\,dx$ com $n = 4$ pelo ponto
+*Pause e tente:* Estime $\int_1^2 \frac{1}{x}\,dx$ com $n = 4$ pelo ponto
 médio.
 
+**Previsão:** Em $[1, 2]$, a largura é $1$ e a curva $y = \frac{1}{x}$ desce de
+$1$ até $0{,}5$. A área tem que ficar entre $1 \times 0{,}5 = 0{,}5$ e
+$1 \times 1 = 1$, um pouco abaixo de $0{,}75$ (área do trapézio ligando as
+pontas, pois a curva é côncava para cima).
+
 A largura é $0{,}25$, e os pontos médios são $1{,}125$; $1{,}375$; $1{,}625$;
-$1{,}875$. As alturas são os inversos: $0{,}8889$; $0{,}7273$; $0{,}6154$;
-$0{,}5333$, que somam 2,7649. Vezes 0,25:
+$1{,}875$. As alturas são os inversos: $\frac{1}{1{,}125} \approx 0{,}8889$;
+$\frac{1}{1{,}375} \approx 0{,}7273$; $\frac{1}{1{,}625} \approx 0{,}6154$;
+$\frac{1}{1{,}875} \approx 0{,}5333$, que somam $2{,}7649$. Multiplicando por
+$0{,}25$:
 
 $$
 S_4 \approx 0{,}6912.
 $$
 
-Não existe fórmula de soma para $\frac{1}{i}$ como existe para $i^2$, então o
-caminho da seção 9 não funciona aqui. O que temos é a estimativa. Guarde o
-número 0,6912: duas lições adiante ele vai reaparecer com nome, porque
-$\int_1^2 \frac{1}{x}\,dx$ é $\ln 2 \approx 0{,}6931$, e a lição do
-[teorema fundamental](./teorema-fundamental-do-calculo) explica por quê. O
-erro do ponto médio com só quatro retângulos foi de dois milésimos.
+Não há fórmula algébrica elementar para $\sum_{i=1}^{n} \frac{1}{n + i}$ como
+havia para $\sum_{i=1}^{n} i^2$. Guarde o número $0{,}6912$: duas lições
+adiante veremos que $\int_1^2 \frac{1}{x}\,dx = \ln 2 \approx 0{,}6931$, e o
+[teorema fundamental do cálculo](./teorema-fundamental-do-calculo) mostrará o
+motivo. Com apenas quatro retângulos, o ponto médio errou por dois milésimos.
 
 ### Exemplo 4: consumo de água a partir da vazão
 
-*Pause e tente.* Um hidrômetro registrou a vazão de entrada de um reservatório
-a cada 10 minutos, durante uma hora:
+*Pause e tente:* Um hidrômetro registrou a vazão de entrada de um reservatório
+a cada $10$ minutos, durante uma hora:
 
 | minuto | 0 | 10 | 20 | 30 | 40 | 50 | 60 |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -578,404 +549,237 @@ a cada 10 minutos, durante uma hora:
 
 Quantos litros entraram na hora?
 
-Não há fórmula, e não faz falta. Cada pedaço de 10 minutos é um retângulo de
-base 10 e altura igual à vazão lida. Pela esquerda, usando a leitura do início
-de cada pedaço:
+**Previsão:** A vazão ficou sempre entre $8\text{ L/min}$ e $20\text{ L/min}$
+ao longo de $60\text{ minutos}$, com valores típicos perto de $14$ ou
+$15\text{ L/min}$. O volume acumulado deve ficar entre $480\text{ L}$ e
+$1\,200\text{ L}$, em torno de $850$ a $900\text{ litros}$.
+
+Não há fórmula algébrica, e ela não faz falta. Cada bloco de $10\text{ minutos}$
+é um retângulo de base $10$ e altura igual à vazão lida. Pela esquerda, usando
+o início de cada bloco:
 
 $$
 (12 + 15 + 20 + 18 + 14 + 10) \times 10 = 89 \times 10 = 890 \text{ litros}.
 $$
 
-Pela direita, usando a leitura do fim:
+Pela direita, usando o fim de cada bloco:
 
 $$
 (15 + 20 + 18 + 14 + 10 + 8) \times 10 = 85 \times 10 = 850 \text{ litros}.
 $$
 
-Entraram entre 850 e 890 litros. A média das duas estimativas, 870 litros, é
-o que se obtém tratando cada pedaço como um trapézio, e costuma ser a melhor
-aposta com dados assim. Repare que aqui a esquerda **não** ficou abaixo da
-direita: a vazão sobe e depois desce, então nenhuma das duas é garantidamente
-maior. Só com função crescente no intervalo inteiro a esquerda fica por baixo.
+Entraram cerca de $850$ a $890$ litros, com média de $870$ litros (equivalente
+a ligar as leituras por trapézios). Repare que aqui a esquerda deu um valor
+maior que a direita: como a vazão sobe até o minuto $20$ e depois cai até $8$,
+a regra da função crescente não se aplica ao intervalo inteiro. A unidade bate:
+litros por minuto vezes minutos dá litros.
 
-A unidade saiu certa: litros por minuto vezes minutos dá litros.
+### Exemplo 5: velocidade constante, conferindo a definição
 
-### Exemplo 5: velocidade constante, para conferir a definição
+*Pause e tente:* Um trem anda a $25\text{ m/s}$ durante $40\text{ segundos}$.
+Escreva a distância como integral e calcule.
 
-*Pause e tente.* Um trem anda a 25 m/s durante 40 segundos. Escreva a
-distância como integral e calcule.
+**Previsão:** Com velocidade fixa, o movimento uniforme já responde
+$25 \times 40 = 1\,000\text{ metros}$; a integral precisa coincidir com esse
+produto exato.
 
 $$
 \int_0^{40} 25\,dt.
 $$
 
-A região sob a função constante 25 é um retângulo de base 40 e altura 25, com
-área $25 \times 40 = 1000$ metros. Por somas de Riemann, com qualquer $n$:
-cada retângulo tem altura 25 e base $\frac{40}{n}$, e a soma dos $n$ é
-$25 \times \frac{40}{n} \times n = 1000$. Todas as somas já dão o valor
-exato, porque não há curva para errar.
+A região sob a função constante $25$ é um retângulo de base $40$ e altura $25$,
+com área $25 \times 40 = 1\,000\text{ metros}$. Por somas de Riemann com
+qualquer $n$, cada fatia tem altura $25$ e base $\frac{40}{n}$, somando
+$n \times 25 \times \frac{40}{n} = 1\,000$. Todas as somas já dão $1\,000$
+porque não há inclinação nem curvatura para gerar sobra ou falta.
 
-É o caso em que a integral coincide com a multiplicação de sempre. A integral
-é a generalização de "velocidade vezes tempo" para quando a velocidade muda.
+### Exemplo 6: traduzir uma frase em integral
 
-### Exemplo 6: ler uma integral numa frase
+*Pause e tente:* A vazão de uma bomba, em litros por minuto, é dada por $q(t)$,
+com $t$ em minutos. Escreva, com a notação de integral, o volume bombeado entre
+o minuto $5$ e o minuto $20$.
 
-A vazão de uma bomba, em litros por minuto, é dada por $q(t)$, com $t$ em
-minutos. Escreva, com a notação de integral, o volume bombeado entre o minuto
-5 e o minuto 20.
+**Previsão:** O intervalo de tempo vai de $5$ a $20$ na variável $t$, e somamos
+produtos de vazão $q(t)$ (em $\text{L/min}$) por fatias $dt$ (em $\text{min}$),
+resultando numa expressão cuja unidade final é litros.
 
 $$
 \int_5^{20} q(t)\,dt.
 $$
 
-Os extremos são 5 e 20, a função é $q$, a variável é $t$. O resultado sai em
-litros. Não é preciso saber a fórmula de $q$ para escrever a integral: a
-escrita diz **o que** se quer, e o cálculo vem depois.
+Os extremos são $5$ e $20$, o integrando é $q(t)$ e o diferencial é $dt$. A
+escrita declara com precisão o volume acumulado antes mesmo de conhecermos uma
+fórmula para $q(t)$.
 
-## 11. Erros comuns
+## Erros comuns
 
 > **Erro 1: achar que a soma pela esquerda "está errada".** Ela não é a área
-> exata, e nunca pretendeu ser. É uma aproximação com erro **controlado**: para
-> $t^2$ em $[0, 3]$, o erro da esquerda com $n$ retângulos nunca passa de
-> $\frac{27}{n}$, e você escolhe o $n$ que dá a precisão que precisa. Uma
-> estimativa com erro conhecido é uma resposta legítima.
+> exata, e nunca pretendeu ser: é uma aproximação com erro **controlado**. Para
+> $t^2$ em $[0, 3]$, o erro com $n$ retângulos nunca passa de $\frac{27}{n}$, e
+> escolhe-se o $n$ conforme a tolerância exigida.
 
-> **Erro 2: esquecer de multiplicar pela largura.** Somar as alturas
-> $0{,}09 + 0{,}36 + \ldots + 9 = 34{,}65$ e parar aí dá um número sem
-> significado. Área é altura vezes base. Sem o $\times 0{,}3$, a "área" de um
-> retângulo de 1 cm de largura e a de um retângulo de 10 cm sairiam iguais.
+> **Erro 2: esquecer de multiplicar pela largura $\Delta x$.** Somar as alturas
+> $0{,}09 + 0{,}36 + \ldots + 9 = 34{,}65$ e parar aí não mede área. Sem
+> multiplicar por $\Delta t = 0{,}3$, fatias de $1\text{ cm}$ e de $10\text{ cm}$
+> dariam o mesmo resultado.
 
-> **Erro 3: achar que mais retângulos dão sempre mais área.** Com a função
-> crescendo, a soma pela **esquerda** sobe quando $n$ cresce (7,695; 8,865;
-> 8,987), mas a soma pela **direita** desce (10,395; 9,135; 9,014). As duas se
-> aproximam do mesmo valor por lados opostos. Mais retângulos dão uma
-> aproximação **melhor**, não maior.
+> **Erro 3: achar que mais retângulos dão sempre um número maior.** Numa função
+> crescente, a soma pela **esquerda** sobe quando $n$ cresce ($7{,}695$;
+> $8{,}8655$; $8{,}9865$), mas a soma pela **direita** desce ($10{,}395$;
+> $9{,}1355$; $9{,}0135$). Mais retângulos trazem uma aproximação mais próxima
+> do limite, não maior.
 
-> **Erro 4: confundir a integral com a soma para um $n$ específico.** A soma
-> $S_{10} = 7{,}695$ é um número da tabela. A integral $\int_0^3 t^2\,dt = 9$
-> é o limite da tabela. Escrever $\int_0^3 t^2\,dt = 7{,}695$ é o mesmo erro
-> que escrever $f'(2) = 4{,}1$ porque o quociente com $h = 0{,}1$ deu 4,1.
+> **Erro 4: confundir a integral com a soma para um $n$ fixo.** O número
+> $S_{10} = 7{,}695$ é uma etapa da tabela; a integral $\int_0^3 t^2\,dt = 9$ é
+> o limite da tabela inteira. Escrever $\int_0^3 t^2\,dt = 7{,}695$ repete o
+> erro de escrever $f'(2) = 4{,}1$ só porque o quociente com $h = 0{,}1$ deu
+> $4{,}1$.
 
-> **Erro 5: tratar $dx$ como um número.** Em $\int_0^3 t^2\,dt$, o $dt$ não
-> vale 0,3 nem 0,003. Ele marca a variável e lembra de onde a integral veio.
-> Substituir $dt$ por um número é voltar para uma soma de Riemann com um $n$
-> escolhido, e perder o limite.
+> **Erro 5: tratar $dx$ como um número fixo.** Em $\int_0^3 t^2\,dt$, o $dt$
+> não vale $0{,}3$ nem $0{,}003$: ele indica a variável de integração e guarda
+> a origem do produto altura vezes largura depois da passagem ao limite.
 
-> **Erro 6: inverter os eixos e obter a unidade errada.** Se a distância é
-> área sob a **velocidade**, o eixo vertical é a velocidade e o horizontal é
-> o tempo. Desenhar a posição contra o tempo e calcular a área sob ela dá
-> "metros vezes segundos", que não mede nada neste problema. A unidade da área
-> é o produto das unidades dos eixos, e ela denuncia o desenho errado.
+> **Erro 6: inverter os eixos ou integrar a grandeza errada.** Distância é área
+> sob a **velocidade** contra o tempo (metros por segundo vezes segundos dá
+> metros). Calcular a área sob o gráfico da posição contra o tempo daria
+> "metros vezes segundos", denunciando o gráfico errado.
 
-## 12. Perguntas de verificação
+## Perguntas de verificação
 
-1. Por que a distância percorrida é uma área, e não um comprimento no gráfico?
-2. O que muda entre a soma pela esquerda e a soma pela direita? O que
-   permanece igual?
-3. Numa função crescente, qual das duas somas fica abaixo da área verdadeira?
-   E numa decrescente?
-4. O que a notação $\sum_{i=1}^{n} f(x_i)\,\Delta x$ diz para fazer, passo a
-   passo?
-5. Por que a definição de integral exige que o limite seja o mesmo "seja qual
-   for a escolha dos pontos $x_i$"?
-6. O que o $\int$ e o $dx$ lembram, cada um?
-7. Qual é a relação entre a soma de Riemann e o quociente de diferenças da
-   derivada?
+1. Por que a distância percorrida é uma área no gráfico de velocidade por tempo, e não o comprimento da curva?
+2. O que muda entre a soma pela esquerda e a soma pela direita, e o que permanece igual?
+3. Numa função crescente, qual das duas somas fica abaixo da área verdadeira? E numa decrescente?
+4. O que a notação $\sum_{i=1}^{n} f(x_i^*)\,\Delta x$ manda fazer, passo a passo?
+5. Por que a definição de integral exige que o limite seja o mesmo qualquer que seja a escolha dos pontos $x_i^*$?
+6. O que os símbolos $\int$ e $dx$ recordam, cada um?
+7. Qual é o paralelo entre a soma de Riemann e o quociente de diferenças da derivada?
 8. Por que o ponto médio acerta a área exata quando a função é uma reta?
-9. Na tabela da seção 6, a diferença entre a direita e a esquerda caía por 10
-   quando $n$ crescia por 10. Isso garante que as duas se aproximam do mesmo
-   número?
-10. Qual foi a ferramenta que permitiu passar de "a tabela sugere 9" para "a
-    integral é 9"?
+9. Na tabela de refinamento de $t^2$, a diferença entre direita e esquerda caía por $10$ quando $n$ era multiplicado por $10$. Por que isso garante que as duas apertam o mesmo número?
+10. Qual ferramenta algébrica permitiu passar de "a tabela aponta para $9$" para "a integral vale exatamente $9$"?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque distância é velocidade **vezes** tempo, e um produto de duas
-   medidas, uma em cada eixo, é uma área no gráfico. Um comprimento no gráfico
-   mediria só uma das duas.
-2. Muda o ponto onde a altura de cada retângulo é lida: começo ou fim do
-   pedaço. Permanecem o intervalo, o número de retângulos, a largura
-   $\Delta x$ e a regra "altura vezes base, somada".
-3. Numa crescente, a esquerda lê a altura no ponto mais baixo de cada pedaço,
-   então fica abaixo; a direita fica acima. Numa decrescente, inverte: a
-   esquerda fica acima e a direita abaixo.
-4. Corte $[a, b]$ em $n$ pedaços de largura $\Delta x$; para cada $i$ de 1 a
-   $n$, escolha o ponto $x_i$ do pedaço, calcule a altura $f(x_i)$,
-   multiplique pela largura; some os $n$ produtos.
-5. Porque, se escolhas diferentes levassem a números diferentes, "a área" não
-   seria um número só, e a integral não estaria definida. Para funções
-   contínuas, todas as escolhas concordam, e é isso que faz o número
-   merecer o nome.
-6. O $\int$ é um S alongado, de soma: lembra o $\sum$. O $dx$ lembra o
-   $\Delta x$, a largura dos retângulos, que encolheu no limite. Ele também
-   diz qual é a variável.
-7. Um é o outro lido ao contrário. O quociente **divide** uma variação por um
-   $h$ que encolhe; a soma **multiplica** alturas por um $\Delta x$ que
-   encolhe e soma. O teorema fundamental vai tornar essa relação exata.
-8. Porque, numa reta, o retângulo do ponto médio e o trapézio que ele
-   substitui têm a mesma área: o triângulo que o retângulo deixa de fora de
-   um lado é igual ao que ele cobre a mais do outro.
-9. Sim. A diferença entre as duas é $\big(f(b) - f(a)\big)\Delta x$, que vai a
-   zero quando $n$ cresce. Duas sequências cuja diferença vai a zero, uma
-   crescendo e outra decrescendo, apertam o mesmo número.
-10. A fórmula da soma dos quadrados, que permitiu escrever $S_n$ para um $n$
-    qualquer, mais o limite no infinito de uma fração de polinômios, que já
-    sabíamos calcular.
+1. Porque distância é velocidade **vezes** tempo, e o produto de duas grandezas representadas nos dois eixos corresponde à área de retângulos no plano cartesiano.
+2. Muda o instante onde a altura de cada retângulo é lida (início ou fim da fatia). Permanecem iguais o intervalo $[a, b]$, o número $n$ de fatias, a largura $\Delta x$ e a soma dos produtos altura vezes base.
+3. Numa crescente, a esquerda lê o menor valor de cada fatia e fica abaixo; a direita lê o maior e fica acima. Numa decrescente, inverte: a direita fica abaixo e a esquerda acima.
+4. Divida $[a, b]$ em $n$ fatias de largura $\Delta x = \frac{b - a}{n}$; em cada fatia $i$ de $1$ até $n$, escolha $x_i^*$, calcule $f(x_i^*) \times \Delta x$ e some os $n$ produtos.
+5. Porque, se escolhas diferentes levassem a limites diferentes, não haveria um único número merecedor do nome "área sob o gráfico". Para funções contínuas, todas as escolhas convergem para o mesmo limite.
+6. O $\int$ é um S alongado de soma, herdado do $\sum$; o $dx$ recorda a largura $\Delta x$ que encolheu no limite e identifica qual é a variável de integração.
+7. Na derivada, divide-se uma variação $\Delta y$ por um passo $\Delta x$ que tende a zero; na integral, multiplicam-se alturas pela largura $\Delta x$ e somam-se as fatias quando $\Delta x$ tende a zero.
+8. Porque, sobre uma reta, o triângulo que falta num lado do topo do retângulo central é congruente ao triângulo que sobra no outro lado, igualando a área do trapézio sob a reta.
+9. Porque a esquerda sobe limitada por cima pela área exata, a direita desce limitada por baixo por ela, e a distância $\big(f(b) - f(a)\big)\Delta t$ entre as duas converge para zero.
+10. A identidade da soma dos quadrados $\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}$, combinada com o cálculo do limite quando $n \to +\infty$.
 
 </details>
 
-## 13. Exercícios
+## Exercícios
 
-### 1. Reconhecimento
+### Reconhecimento
 
-1. Em cada item, diga se a expressão é uma soma de Riemann de alguma função
-   em $[0, 2]$. Se for, diga $n$ e se é pela esquerda, pela direita ou pelo
-   ponto médio.
+1. Em cada item, diga se a expressão é uma soma de Riemann de alguma função em $[0, 2]$. Se for, informe $n$ e diga se é pela esquerda, pela direita ou pelo ponto médio.
    a) $f(0) \times 0{,}5 + f(0{,}5) \times 0{,}5 + f(1) \times 0{,}5 + f(1{,}5) \times 0{,}5$
    b) $f(0{,}5) \times 0{,}5 + f(1{,}5) \times 0{,}5$
    c) $f(0{,}25) \times 0{,}5 + f(0{,}75) \times 0{,}5 + f(1{,}25) \times 0{,}5 + f(1{,}75) \times 0{,}5$
-2. Calcule cada soma: a) $\sum_{i=1}^{4} i$; b) $\sum_{i=1}^{3} 2^i$;
-   c) $\sum_{i=1}^{5} 3$.
-3. Um caminhão anda a 20 m/s durante 15 segundos. Escreva a distância como uma
-   integral e calcule a área correspondente.
+2. Calcule cada somatório: a) $\sum_{i=1}^{4} i$; b) $\sum_{i=1}^{3} 2^i$; c) $\sum_{i=1}^{5} 3$.
+3. Um caminhão anda a $20\text{ m/s}$ durante $15\text{ segundos}$. Escreva a distância como uma integral definida e calcule a área correspondente.
 
-### 2. Explicação
+### Explicação
 
-4. Explique, com as próprias palavras, o que o $dx$ em $\int_0^3 t^2\,dt$
-   **não** é, e o que ele indica. Por que a variável ali é $t$?
-5. Um colega diz: "com 10 retângulos a área deu 7,695, com 100 deu 8,865;
-   então, quanto mais retângulos, maior a área". Onde está o engano?
-6. Por que a soma de Riemann precisa cobrir o intervalo inteiro, sem vão e sem
-   sobreposição? Que lição do curso já tinha dito isso, e sobre o quê?
+4. Explique, com as próprias palavras, o que o $dt$ em $\int_0^3 t^2\,dt$ **não** é, e o que ele indica. Por que a variável ali é $t$?
+5. Um colega diz: "com $10$ retângulos a soma deu $7{,}695$, com $100$ deu $8{,}8655$; então, quanto mais retângulos, maior a área". Onde está o engano?
+6. Por que a soma de Riemann precisa cobrir o intervalo inteiro, sem vão e sem sobreposição? Qual lição anterior já exigia essa condição?
 
-### 3. Aplicação direta
+### Aplicação direta
 
-7. Para $f(x) = x$ em $[0, 2]$ com $n = 4$, calcule a soma pela esquerda e
-   pela direita. Depois calcule a área exata pela figura e diga entre quais
-   valores ela ficou.
-8. Para $f(x) = x^2$ em $[0, 2]$ com $n = 4$, calcule as somas pela esquerda,
-   pela direita e pelo ponto médio.
-9. Escreva a área sob $y = 3x + 1$ entre $x = 0$ e $x = 2$ com a notação de
-   integral, e calcule-a pela fórmula do trapézio.
+7. Para $f(x) = x$ em $[0, 2]$ com $n = 4$, calcule a soma pela esquerda e pela direita. Depois calcule a área exata pela figura e indique entre quais valores ela ficou.
+8. Para $f(x) = x^2$ em $[0, 2]$ com $n = 4$, calcule as somas pela esquerda, pela direita e pelo ponto médio.
+9. Escreva a área sob $y = 3x + 1$ entre $x = 0$ e $x = 2$ com a notação de integral, e calcule-a pela fórmula do trapézio.
 
-### 4. Variação
+### Variação
 
-10. Para $f(x) = 4 - x$ em $[0, 3]$ com $n = 3$, calcule as somas pela esquerda
-    e pela direita, e a área exata pelo trapézio. Qual das duas somas ficou
-    abaixo da área? Compare com o que acontecia em $t^2$.
-11. A expressão $\sum_{i=1}^{4} i^2 \times 0{,}5$ é a soma de Riemann pela
-    direita de qual função, em qual intervalo? Calcule-a.
-12. Estime $\int_1^2 \frac{1}{x}\,dx$ com $n = 4$ pela esquerda e pela
-    direita. Entre quais valores está a integral? O 0,6912 do exemplo 3 está
-    entre eles?
-13. Para $t^2$ em $[0, 3]$, o erro da soma pela esquerda é no máximo
-    $\frac{27}{n}$. Quantos retângulos garantem erro menor que 0,01?
+10. Para $f(x) = 4 - x$ em $[0, 3]$ com $n = 3$, calcule as somas pela esquerda e pela direita, e a área exata pelo trapézio. Qual das duas somas ficou abaixo da área? Compare com o caso de $t^2$.
+11. A expressão $\sum_{i=1}^{4} i^2 \times 0{,}5$ é a soma de Riemann pela direita de qual função, em qual intervalo partindo de $0$? Calcule seu valor.
+12. Estime $\int_1^2 \frac{1}{x}\,dx$ com $n = 4$ pela esquerda e pela direita. Entre quais valores está a integral? O valor $0{,}6912$ do Exemplo 3 cai dentro desse intervalo?
+13. Para $t^2$ em $[0, 3]$, o erro da soma pela esquerda é no máximo $\frac{27}{n}$. Quantos retângulos garantem erro menor ou igual a $0{,}01$?
 
-### 5. Problema misto
+### Problema misto
 
-14. Uma bomba foi ligada e a vazão, em litros por minuto, foi lida a cada 5
-    minutos: 0, 8, 14, 18, 20, 21, 21 (do minuto 0 ao minuto 30). Estime o
-    volume bombeado pela esquerda e pela direita. Por que, neste caso, a
-    esquerda ficou abaixo da direita?
-15. A velocidade de um carro foi lida a cada 2 segundos: 0, 6, 10, 12, 13 m/s
-    (de 0 a 8 s). Estime a distância pela esquerda, pela direita e pela média
-    das duas. Qual das três você entregaria, e com que ressalva?
-16. Refaça a dedução da seção 9 para o intervalo $[0, b]$, com $b$ qualquer, e
-    mostre que $\int_0^b x^2\,dx = \frac{b^3}{3}$. Confira com $b = 3$ e com
-    $b = 1$, que já foram calculados nesta página, e depois use a fórmula para
-    $\int_0^2 x^2\,dx$.
-17. A região sob $y = \sqrt{4 - x^2}$ entre $x = -2$ e $x = 2$ é meio disco de
-    raio 2. Escreva a integral, calcule a área pela fórmula do círculo da lição
-    de [círculo](../../geometria/circulo), e estime pelo ponto médio com $n = 4$.
-    Quanto o ponto médio errou?
+14. Uma bomba foi ligada e a vazão, em litros por minuto, foi lida a cada $5\text{ minutos}$: $0$, $8$, $14$, $18$, $20$, $21$, $21$ (do minuto $0$ ao minuto $30$). Estime o volume bombeado pela esquerda e pela direita. Por que, neste caso, a esquerda ficou abaixo da direita?
+15. A velocidade de um carro foi lida a cada $2\text{ segundos}$: $0$, $6$, $10$, $12$, $13\text{ m/s}$ (de $0$ a $8\text{ s}$). Estime a distância pela esquerda, pela direita e pela média das duas. Qual estimativa você entregaria, e com que ressalva?
+16. Refaça a dedução algébrica do velocímetro para o intervalo $[0, b]$, com $b > 0$ qualquer, e mostre que $\int_0^b x^2\,dx = \frac{b^3}{3}$. Confira com $b = 3$ e com $b = 1$, e aplique a fórmula para achar $\int_0^2 x^2\,dx$.
+17. A região sob $y = \sqrt{4 - x^2}$ entre $x = -2$ e $x = 2$ é meio disco de raio $2$. Escreva a integral, calcule a área exata usando a lição de [círculo](../../geometria/circulo) e estime pelo ponto médio com $n = 4$. Quanto o ponto médio errou?
 
-### 6. Justificativa
+### Justificativa
 
-18. Para uma função **crescente** em $[a, b]$, mostre que a soma pela direita
-    menos a soma pela esquerda vale $\big(f(b) - f(a)\big) \Delta x$.
-    Comece escrevendo as duas somas com $n = 3$ e veja o que cancela.
-    Depois explique por que isso garante que as duas se aproximam do mesmo
-    número quando $n$ cresce.
-19. Explique por que, para uma reta $y = mx + c$, a soma pelo ponto médio dá
-    a área exata para qualquer $n$. Use o retângulo e o trapézio de um pedaço
-    só.
-20. A dedução da seção 9 usou a soma pela direita. Refaça com a soma pela
-    esquerda (a altura do retângulo $i$ passa a ser $f\!\left(\frac{3(i-1)}{n}\right)$)
-    e mostre que o limite também é 9. Que fórmula de soma você precisou?
+18. Para uma função **crescente** em $[a, b]$, mostre que a soma pela direita menos a soma pela esquerda vale $\big(f(b) - f(a)\big)\Delta x$. Comece abrindo as duas somas para $n = 3$ e veja o que cancela; depois explique por que isso garante que as duas convergem para o mesmo número quando $n \to +\infty$.
+19. Explique por que, para uma reta $y = mx + c$, a soma pelo ponto médio entrega a área exata para qualquer $n$, analisando um único subintervalo $[x_0, x_1]$.
+20. A resolução exata do velocímetro usou a soma pela direita. Refaça com a soma pela esquerda, em que a altura do retângulo $i$ é $f\!\left(\frac{3(i-1)}{n}\right)$, e mostre que o limite também dá $9$. Que soma de quadrados apareceu?
 
 <details>
 <summary>Dica para o exercício 16</summary>
 
-Siga a seção 9 trocando o 3 por $b$: a base vira $\frac{b}{n}$, a altura do
-retângulo $i$ vira $\left(\frac{bi}{n}\right)^2$. Ponha em evidência tudo o
-que não depende de $i$ e use a fórmula da soma dos quadrados.
+Repita a dedução do velocímetro trocando o extremo $3$ por $b$: a base vira $\frac{b}{n}$ e a altura do retângulo $i$ pela direita vira $\left(\frac{bi}{n}\right)^2$. Coloque $\frac{b^3}{n^3}$ em evidência fora do somatório e aplique $\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}$.
 
 </details>
 
 <details>
 <summary>Dica para o exercício 18</summary>
 
-Aqui $x_0, x_1, x_2, x_3$ são os **pontos de corte** do intervalo, de
-$x_0 = a$ até $x_3 = b$ — não os pontos de leitura da seção 7. Escreva a soma
-pela esquerda com $n = 3$: $\big(f(x_0) + f(x_1) + f(x_2)\big) \Delta x$. E a pela direita: $\big(f(x_1) + f(x_2) + f(x_3)\big) \Delta x$.
-Subtraia uma da outra e observe quais parcelas aparecem nas duas.
+Chame de $x_0, x_1, x_2, x_3$ as extremidades dos três pedaços, de $x_0 = a$ até $x_3 = b$. Escreva a soma pela esquerda como $\big(f(x_0) + f(x_1) + f(x_2)\big)\Delta x$ e a soma pela direita como $\big(f(x_1) + f(x_2) + f(x_3)\big)\Delta x$. Subtraia uma da outra e veja quais termos somem.
 
 </details>
 
 <details>
 <summary>Dica para o exercício 20</summary>
 
-A soma que aparece é $0^2 + 1^2 + \ldots + (n-1)^2$. Ela é a soma dos quadrados
-até $n - 1$, então a fórmula da seção 9 serve com $n - 1$ no lugar de $n$:
-$\frac{(n-1)\,n\,(2n-1)}{6}$.
+A soma que sobra dentro do parêntese é $0^2 + 1^2 + \ldots + (n-1)^2$, isto é, a soma dos quadrados até $n - 1$. Substitua $n$ por $n - 1$ na identidade conhecida: $\frac{(n-1)\,n\,(2n-1)}{6}$.
 
 </details>
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) Sim: $n = 4$, $\Delta x = 0{,}5$, altura lida no começo de cada pedaço,
-   **pela esquerda**. b) **Não**: dois retângulos de base 0,5 cobrem só 1
-   unidade, e o intervalo tem 2. Faltou pedaço. c) Sim: $n = 4$, alturas lidas
-   em $0{,}25$; $0{,}75$; $1{,}25$; $1{,}75$, que são os meios dos pedaços,
-   **pelo ponto médio**.
-2. a) $1 + 2 + 3 + 4 = 10$. b) $2 + 4 + 8 = 14$. c) $3 + 3 + 3 + 3 + 3 = 15$.
-   Se você encontrou $3^5 = 243$, multiplicou o 3 por ele mesmo cinco vezes. O
-   somatório pede **somar** a parcela 3 cinco vezes, e isso dá
-   $3 \times 5 = 15$.
-3. $\int_0^{15} 20\,dt = 20 \times 15 = 300$ metros: retângulo de base 15 e
-   altura 20.
-4. O $dt$ não é um número para substituir, nem uma largura específica como 0,3.
-   Ele lembra o $\Delta t$ que encolheu no limite e indica que a variável de
-   integração é $t$: é $t$ que percorre o intervalo de 0 a 3, e é $t^2$ que dá
-   a altura.
-5. O engano é ler duas somas pela esquerda como se fossem "a área". As somas
-   pela esquerda **sobem** para 9 porque estão abaixo dele; as pela direita
-   **descem** para 9. Mais retângulos aproximam melhor, e a área verdadeira não
-   muda com $n$.
-6. Porque a área do todo só é a soma das áreas dos pedaços quando os pedaços
-   formam uma divisão de verdade: um vão deixa área de fora, uma sobreposição
-   conta área duas vezes. Foi a lição de figuras compostas que disse isso,
-   sobre cortar uma figura em retângulos e triângulos.
-7. $\Delta x = 0{,}5$. Esquerda: $(0 + 0{,}5 + 1 + 1{,}5) \times 0{,}5 = 1{,}5$.
-   Direita: $(0{,}5 + 1 + 1{,}5 + 2) \times 0{,}5 = 2{,}5$. Exata: triângulo de
-   base 2 e altura 2, área 2, entre 1,5 e 2,5.
-8. Esquerda: $(0 + 0{,}25 + 1 + 2{,}25) \times 0{,}5 = 1{,}75$. Direita:
-   $(0{,}25 + 1 + 2{,}25 + 4) \times 0{,}5 = 3{,}75$. Ponto médio: alturas
-   $0{,}0625$; $0{,}5625$; $1{,}5625$; $3{,}0625$, soma 5,25, vezes 0,5 dá
-   $2{,}625$. O valor exato, pelo exercício 16, é $\frac{8}{3} \approx 2{,}667$;
-   o ponto médio errou por 0,04, a esquerda por 0,92.
-9. $\int_0^2 (3x + 1)\,dx$. As alturas nas pontas são $1$ e $7$; trapézio de
-   bases 1 e 7 e altura 2: $\frac{(1 + 7) \times 2}{2} = 8$.
-10. Esquerda: $(4 + 3 + 2) \times 1 = 9$. Direita: $(3 + 2 + 1) \times 1 = 6$.
-    Exata: trapézio de bases 4 e 1 e altura 3, $\frac{(4 + 1) \times 3}{2} =
-    7{,}5$. Aqui a **direita** ficou abaixo e a esquerda acima, o contrário de
-    $t^2$, porque a função **desce**: o fim de cada pedaço é o ponto mais
-    baixo. Se você encontrou "esquerda abaixo" sem calcular, foi a regra da
-    função crescente aplicada onde ela não vale.
-11. **$f(x) = 4x^2$ em $[0, 2]$, com $n = 4$.** O fator 0,5 que multiplica
-    cada parcela é a base, então $\Delta x = 0{,}5$; com quatro retângulos, o
-    intervalo tem largura $4 \times 0{,}5 = 2$. Pela direita, o ponto de
-    leitura do retângulo $i$ é $x_i = i \times 0{,}5$. Para a parcela ser
-    $i^2 \times 0{,}5$, a altura tem que valer $f(x_i) = i^2$. Como
-    $i = 2x_i$, isso dá $f(x) = (2x)^2 = 4x^2$. O valor da soma é
-    $(1 + 4 + 9 + 16) \times 0{,}5 = 15$.
-    *Se você respondeu $x^2$ em $[0, 2]$, leu $i^2$ como se fosse a altura
-    $(0{,}5i)^2$ — e essa soma dá 3,75, não 15.* A lição do exercício: a base
-    aparece **duas vezes** numa parcela de Riemann, uma dentro da altura, em
-    $f(i\,\Delta x)$, e outra multiplicando fora. Trocar $i$ por $x_i$ dentro
-    da função é o passo que identifica a curva.
-12. $\Delta x = 0{,}25$. Esquerda: alturas $1$; $0{,}8$; $0{,}6667$; $0{,}5714$,
-    soma 3,0381, vezes 0,25 dá **0,7595**. Direita: alturas $0{,}8$;
-    $0{,}6667$; $0{,}5714$; $0{,}5$, soma 2,5381, vezes 0,25 dá **0,6345**. A
-    integral está entre 0,6345 e 0,7595 (a função desce, então a direita é a
-    de baixo). O 0,6912 está dentro, e o valor exato, 0,6931, também.
-13. Precisamos de $\frac{27}{n} \le 0{,}01$, isto é, $n \ge 2700$. Com 2700
-    retângulos, a soma pela esquerda dá 8,9950, que está a 0,005 do 9 —
-    dentro da tolerância pedida. A cota $\frac{27}{n}$ é o pior caso, e o erro
-    de verdade costuma ficar abaixo dela.
-14. Esquerda: $(0 + 8 + 14 + 18 + 20 + 21) \times 5 = 81 \times 5 = 405$ litros.
-    Direita: $(8 + 14 + 18 + 20 + 21 + 21) \times 5 = 102 \times 5 = 510$
-    litros. A esquerda ficou abaixo porque a vazão **nunca desceu** no
-    intervalo: em cada pedaço, a leitura do início é a menor.
-15. Esquerda: $(0 + 6 + 10 + 12) \times 2 = 56$ m. Direita: $(6 + 10 + 12 + 13)
-    \times 2 = 82$ m. Média: 69 m. A média é a melhor aposta, porque trata
-    cada pedaço como trapézio e a velocidade cresceu de forma suave. A ressalva:
-    entre as leituras, não sabemos o que o carro fez; com leituras a cada 2 s,
-    o erro pode ser de vários metros, e a estimativa honesta é "entre 56 e 82,
-    provavelmente perto de 69".
-16. Base $\frac{b}{n}$, altura $\left(\frac{bi}{n}\right)^2 = \frac{b^2 i^2}{n^2}$.
-    $S_n = \frac{b^3}{n^3} \sum i^2 = \frac{b^3}{n^3} \times
-    \frac{n(n+1)(2n+1)}{6} = \frac{b^3}{6}\left(2 + \frac{3}{n} +
-    \frac{1}{n^2}\right) \to \frac{2b^3}{6} = \frac{b^3}{3}$. Com $b = 3$:
-    $\frac{27}{3} = 9$. Com $b = 1$: $\frac{1}{3}$. Com $b = 2$: $\frac{8}{3}
-    \approx 2{,}667$, e a conferência por computador com $n = 1000$ dá
-    esquerda 2,6627 e direita 2,6707.
-17. $\int_{-2}^{2} \sqrt{4 - x^2}\,dx$. Meio disco de raio 2: $\frac{\pi
-    \times 2^2}{2} = 2\pi \approx 6{,}283$. Ponto médio com $n = 4$: $\Delta x
-    = 1$, pontos $-1{,}5$; $-0{,}5$; $0{,}5$; $1{,}5$, alturas $\sqrt{1{,}75}
-    \approx 1{,}3229$ (duas vezes) e $\sqrt{3{,}75} \approx 1{,}9365$ (duas
-    vezes), soma $6{,}519$. Errou por 0,24 para mais, porque perto das pontas
-    a curva cai muito depressa e o retângulo do meio cobre área a mais. Com
-    $n = 100$ o ponto médio dá 6,285.
-18. Com $n = 3$: direita menos esquerda $= \big(f(x_1) + f(x_2) + f(x_3)\big)
-    \Delta x - \big(f(x_0) + f(x_1) + f(x_2)\big) \Delta x$. As parcelas
-    $f(x_1)$ e $f(x_2)$ aparecem nas duas e cancelam; sobra $\big(f(x_3) -
-    f(x_0)\big) \Delta x = \big(f(b) - f(a)\big) \Delta x$. O mesmo
-    cancelamento vale para qualquer $n$: cada altura interna aparece uma vez
-    em cada soma. Como $\Delta x = \frac{b - a}{n}$ vai a zero quando $n$
-    cresce, a diferença entre as duas somas vai a zero. A esquerda está abaixo
-    da área e a direita acima; se a distância entre elas some, as duas apertam
-    o mesmo número, que é a área. Para $t^2$ em $[0, 3]$, a diferença é
-    $9 \times \frac{3}{n} = \frac{27}{n}$, o número da tabela e do erro 1.
-19. Num pedaço de $x_0$ a $x_1$, a área exata sob a reta é o trapézio de bases
-    $f(x_0)$ e $f(x_1)$: $\frac{f(x_0) + f(x_1)}{2} \Delta x$. O retângulo do
-    ponto médio tem altura $f\!\left(\frac{x_0 + x_1}{2}\right)$, e numa reta o
-    valor no meio é a média dos valores nas pontas, porque a reta sobe a mesma
-    quantidade em cada metade. Logo o retângulo tem exatamente a área do
-    trapézio, em cada pedaço, para qualquer $n$.
-20. Altura $\frac{9(i-1)^2}{n^2}$, base $\frac{3}{n}$:
-    $S_n = \frac{27}{n^3} \sum_{i=1}^{n} (i-1)^2 = \frac{27}{n^3}
-    \big(0^2 + 1^2 + \ldots + (n-1)^2\big) = \frac{27}{n^3} \times
-    \frac{(n-1)\,n\,(2n-1)}{6} = \frac{27}{6} \times \frac{(n-1)(2n-1)}{n^2}
-    = \frac{27}{6}\left(2 - \frac{3}{n} + \frac{1}{n^2}\right) \to 9$. Para
-    $n = 10$ isso dá $4{,}5 \times 1{,}71 = 7{,}695$, a soma pela esquerda da
-    tabela. A fórmula necessária foi a soma dos quadrados até $n - 1$.
+1. a) **Sim:** $n = 4$, $\Delta x = 0{,}5$, alturas lidas no início de cada fatia, **pela esquerda**. b) **Não:** dois retângulos de largura $0{,}5$ somam largura $1$ e não cobrem $[0, 2]$ inteiro (*se você respondeu $n = 2$ pela direita, confundiu a quantidade de parcelas com uma cobertura completa: para $n = 2$ em $[0, 2]$, a base teria que ser $\Delta x = 1$, não $0{,}5$*). c) **Sim:** $n = 4$, leituras em $0{,}25$; $0{,}75$; $1{,}25$; $1{,}75$, centros dos pedaços, **pelo ponto médio**.
+2. a) $1 + 2 + 3 + 4 = 10$. b) $2^1 + 2^2 + 2^3 = 2 + 4 + 8 = 14$ (*se deu $12$, calculou $2 \times i$ em vez de $2^i$*). c) $3 + 3 + 3 + 3 + 3 = 15$ (*se você encontrou $3^5 = 243$, multiplicou o $3$ cinco vezes em vez de somar cinco parcelas iguais a $3$*).
+3. $\int_0^{15} 20\,dt = 20 \times 15 = 300\text{ metros}$: retângulo de base $15$ e altura $20$ (*se você escreveu $\int_0^{20} 15\,dt$, trocou o intervalo de tempo pela velocidade*).
+4. O $dt$ não é um número fixo como $0{,}3$ para multiplicar na conta. Ele lembra a largura $\Delta t$ que encolheu no limite e avisa que a variável que varre $[0, 3]$ é $t$.
+5. Ele tratou duas aproximações por baixo ($S_{10}$ e $S_{100}$ pela esquerda) como se fossem a própria área mudando de tamanho. A área exata é fixa ($9$); as somas pela esquerda sobem até $9$ enquanto as pela direita descem até $9$.
+6. Porque a área total só coincide com a soma das partes quando estas particionam a região inteira: um vão omite área, uma sobreposição conta área em dobro. Essa condição veio da lição de figuras compostas.
+7. $\Delta x = 0{,}5$. Esquerda: $(0 + 0{,}5 + 1 + 1{,}5) \times 0{,}5 = 1{,}5$. Direita: $(0{,}5 + 1 + 1{,}5 + 2) \times 0{,}5 = 2{,}5$. Área exata: triângulo $\frac{2 \times 2}{2} = 2$, presa entre $1{,}5$ e $2{,}5$ (*se você obteve $3$ e $5$, esqueceu de multiplicar a soma das alturas por $\Delta x = 0{,}5$*).
+8. $\Delta x = 0{,}5$. Esquerda: $(0 + 0{,}25 + 1 + 2{,}25) \times 0{,}5 = 1{,}75$. Direita: $(0{,}25 + 1 + 2{,}25 + 4) \times 0{,}5 = 3{,}75$. Ponto médio ($0{,}25$; $0{,}75$; $1{,}25$; $1{,}75$): $(0{,}0625 + 0{,}5625 + 1{,}5625 + 3{,}0625) \times 0{,}5 = 5{,}25 \times 0{,}5 = 2{,}625$. O valor exato é $\frac{8}{3} \approx 2{,}6667$ (*se no ponto médio você fez a média de $1{,}75$ e $3{,}75$ obtendo $2{,}75$, calculou trapézios em vez de avaliar $f$ no centro de cada fatia*).
+9. $\int_0^2 (3x + 1)\,dx$. Alturas nas pontas: $f(0) = 1$ e $f(2) = 7$; trapézio $\frac{(1 + 7) \times 2}{2} = 8$ (*se encontrou $7$, usou triângulo esquecendo que em $x = 0$ a reta já parte da altura $1$*).
+10. $\Delta x = 1$. Esquerda: $(4 + 3 + 2) \times 1 = 9$. Direita: $(3 + 2 + 1) \times 1 = 6$. Trapézio exato: $\frac{(4 + 1) \times 3}{2} = 7{,}5$. Aqui a **direita** ficou abaixo ($6 < 7{,}5$) porque $f(x) = 4 - x$ é decrescente (*se você respondeu esquerda abaixo sem conferir, aplicou a regra das crescentes onde a curva desce*).
+11. **$f(x) = 4x^2$ em $[0, 2]$, com $n = 4$.** Como cada parcela multiplica por $0{,}5$, temos $\Delta x = 0{,}5$ e intervalo $[0, 2]$. Pela direita, $x_i^* = 0{,}5i$, logo $i = 2x_i^*$ e $f(x_i^*) = i^2 = (2x_i^*)^2 = 4(x_i^*)^2$. Valor da soma: $(1 + 4 + 9 + 16) \times 0{,}5 = 15$ (*se você respondeu $f(x) = x^2$, esqueceu que $x_i^* = 0{,}5i$ precisaria estar elevado ao quadrado dentro da altura, o que daria $3{,}75$ e não $15$*).
+12. $\Delta x = 0{,}25$. Esquerda: $\left(1 + \frac{1}{1{,}25} + \frac{1}{1{,}5} + \frac{1}{1{,}75}\right) \times 0{,}25 \approx 3{,}0381 \times 0{,}25 = 0{,}7595$. Direita: $\left(\frac{1}{1{,}25} + \frac{1}{1{,}5} + \frac{1}{1{,}75} + 0{,}5\right) \times 0{,}25 \approx 2{,}5381 \times 0{,}25 = 0{,}6345$. Como $\frac{1}{x}$ decresce, a integral fica entre $0{,}6345$ e $0{,}7595$, contendo o $0{,}6912$ do ponto médio (*se inverteu a ordem do intervalo, esqueceu que a direita é menor numa curva decrescente*).
+13. Impomos $\frac{27}{n} \le 0{,}01$, o que exige $n \ge 2\,700$ retângulos. Com $n = 2\,700$, a soma pela esquerda vale aproximadamente $8{,}9950$, a $0{,}005$ do valor exato $9$ (*se encontrou $n = 270$, deslocou uma casa decimal ao dividir por $0{,}01$*).
+14. $\Delta t = 5\text{ min}$. Esquerda (primeiras seis leituras): $(0 + 8 + 14 + 18 + 20 + 21) \times 5 = 81 \times 5 = 405\text{ litros}$. Direita (últimas seis leituras): $(8 + 14 + 18 + 20 + 21 + 21) \times 5 = 102 \times 5 = 510\text{ litros}$. A esquerda ficou abaixo porque os dados nunca diminuíram (*se você somou as sete leituras juntas obtendo $510$ na esquerda, usou $7$ retângulos em vez dos $6$ intervalos entre $7$ marcas de tempo*).
+15. $\Delta t = 2\text{ s}$ ($4$ intervalos). Esquerda: $(0 + 6 + 10 + 12) \times 2 = 56\text{ m}$. Direita: $(6 + 10 + 12 + 13) \times 2 = 82\text{ m}$. Média: $69\text{ m}$. Entrega-se $69\text{ m}$ (regra dos trapézios), ressalvando que com leituras espaçadas em $2\text{ s}$ sabemos com segurança apenas a faixa de $56\text{ m}$ a $82\text{ m}$ caso o movimento tenha sido crescente.
+16. Com base $\frac{b}{n}$ e altura $\left(\frac{bi}{n}\right)^2 = \frac{b^2 i^2}{n^2}$, temos $S_n = \frac{b^3}{n^3} \sum_{i=1}^{n} i^2 = \frac{b^3}{n^3} \times \frac{n(n+1)(2n+1)}{6} = \frac{b^3}{6}\left(2 + \frac{3}{n} + \frac{1}{n^2}\right) \to \frac{2b^3}{6} = \frac{b^3}{3}$. Para $b = 3$: $\frac{27}{3} = 9$; para $b = 1$: $\frac{1}{3}$; para $b = 2$: $\int_0^2 x^2\,dx = \frac{8}{3} \approx 2{,}6667$ (*se sobrou $\frac{b^2}{3}$, faltou multiplicar as alturas pela base $\frac{b}{n}$, que contribui com a terceira potência de $b$*).
+17. $\int_{-2}^{2} \sqrt{4 - x^2}\,dx$. Meio disco de raio $2$: $\frac{\pi \times 2^2}{2} = 2\pi \approx 6{,}2832$. Com $n = 4$, $\Delta x = \frac{2 - (-2)}{4} = 1$ e centros $-1{,}5$; $-0{,}5$; $0{,}5$; $1{,}5$. Alturas: $\sqrt{1{,}75} \approx 1{,}3229$ (duas vezes) e $\sqrt{3{,}75} \approx 1{,}9365$ (duas vezes), soma $6{,}5188 \times 1 \approx 6{,}519$. Errou por cerca de $0{,}236$ para mais (*se achou $\Delta x = 0{,}5$, fez $\frac{2 - 0}{4}$ esquecendo a metade negativa $[-2, 0]$*).
+18. Para $n = 3$: $S_{\text{dir}} - S_{\text{esq}} = \big(f(x_1) + f(x_2) + f(x_3)\big)\Delta x - \big(f(x_0) + f(x_1) + f(x_2)\big)\Delta x = \big(f(x_3) - f(x_0)\big)\Delta x = \big(f(b) - f(a)\big)\Delta x$. Para qualquer $n$, todas as leituras internas $f(x_1), \ldots, f(x_{n-1})$ se cancelam do mesmo modo. Como $\Delta x = \frac{b - a}{n} \to 0$ quando $n \to +\infty$, a folga entre $S_{\text{esq}}$ (abaixo da área) e $S_{\text{dir}}$ (acima da área) zera, obrigando ambas a convergir para o mesmo número.
+19. Em $[x_0, x_1]$, o trapézio sob $y = mx + c$ tem área $\frac{f(x_0) + f(x_1)}{2}\,\Delta x$. Como a função é afim, $f\!\left(\frac{x_0 + x_1}{2}\right) = m\frac{x_0 + x_1}{2} + c = \frac{(mx_0 + c) + (mx_1 + c)}{2} = \frac{f(x_0) + f(x_1)}{2}$. Assim, cada retângulo pelo ponto médio tem exatamente a área do trapézio daquele subintervalo, somando a área exata para qualquer $n$.
+20. Com altura $\frac{9(i-1)^2}{n^2}$ e base $\frac{3}{n}$: $S_n = \frac{27}{n^3}\sum_{i=1}^{n} (i-1)^2 = \frac{27}{n^3}\big(0^2 + 1^2 + \ldots + (n-1)^2\big) = \frac{27}{n^3} \times \frac{(n-1)\,n\,(2n-1)}{6} = \frac{27}{6}\left(2 - \frac{3}{n} + \frac{1}{n^2}\right) \to \frac{27}{6} \times 2 = 9$. Apareceu a soma dos quadrados até $n - 1$ (*se o sinal do termo $\frac{3}{n}$ saiu positivo, você usou a soma até $n$ em vez de $n - 1$, que daria $10{,}395$ para $n = 10$ em vez de $7{,}695$*).
 
 </details>
 
-## 14. Revisão curta
+## Revisão curta
 
-- A **distância** percorrida é a **área** entre o gráfico da velocidade e o
-  eixo do tempo: velocidade vezes tempo, pedaço a pedaço. A unidade da área é
-  o produto das unidades dos eixos.
-- Uma área com lado curvo se aproxima por **retângulos** de base $\Delta x$ e
-  altura lida na curva. Pela esquerda, pela direita ou pelo ponto médio: muda
-  só onde a altura é lida.
-- A **soma de Riemann** é $\sum_{i=1}^{n} f(x_i)\,\Delta x$. O $\sum$ diz
-  "some uma parcela para cada $i$". Multiplicar pela largura faz parte da
-  parcela.
-- A **integral definida** $\int_a^b f(x)\,dx$ é o limite das somas quando $n$
-  cresce sem parar. O $\int$ é um S de soma; o $dx$ é o $\Delta x$ que
-  encolheu. Uma soma com $n$ fixo é aproximação; a integral é o número exato.
-- Numa função crescente, a esquerda fica por baixo e a direita por cima, e a
-  diferença entre elas, $\big(f(b) - f(a)\big)\Delta x$, vai a zero. É isso
-  que garante o limite.
-- Para $t^2$, a fórmula da soma dos quadrados deu o valor exato:
-  $\int_0^3 t^2\,dt = 9$, e em geral $\int_0^b x^2\,dx = \frac{b^3}{3}$. Para
-  a maioria das funções não há fórmula de soma, e o caminho pelo limite fica
-  inviável.
+- A **distância** percorrida num intervalo é a **área** entre o gráfico da velocidade e o eixo do tempo; a unidade da área é sempre o produto das unidades dos dois eixos.
+- Uma região com borda curva se aproxima por **retângulos** de largura $\Delta x = \frac{b - a}{n}$ e altura $f(x_i^*)$ lida na esquerda, na direita ou no ponto médio de cada fatia.
+- A **soma de Riemann** escreve esse acúmulo numa linha: $S_n = \sum_{i=1}^{n} f(x_i^*)\,\Delta x$, em que multiplicar pela largura $\Delta x$ faz parte de toda parcela.
+- A **integral definida** $\int_a^b f(x)\,dx$ é o limite exato de $S_n$ quando $n \to +\infty$. O símbolo $\int$ vem de soma e $dx$ lembra o $\Delta x$ que afinou no limite.
+- Numa função crescente, vale $S_{\text{esq}} \le \int_a^b f(x)\,dx \le S_{\text{dir}}$, com folga $\big(f(b) - f(a)\big)\Delta x$ indo a zero quando $n \to +\infty$.
+- Pela identidade da soma dos quadrados, cravamos $\int_0^3 t^2\,dt = 9$ e, em geral, $\int_0^b x^2\,dx = \frac{b^3}{3}$.
 
-Antes de avançar, verifique se você consegue fazer três coisas: calcular à
-mão as somas pela esquerda e pela direita de $x^2$ em $[0, 2]$ com quatro
-retângulos; escrever com $\int$ a distância percorrida entre 5 s e 20 s por um
-carro de velocidade $v(t)$; e explicar por que $S_{10} = 7{,}695$ não é a
-integral.
+Antes de avançar, confirme se você faz sem consulta três coisas: calcular à mão
+as somas pela esquerda e pela direita de $x^2$ em $[0, 2]$ com $n = 4$; escrever
+com $\int$ o volume bombeado entre os minutos $5$ e $20$ por uma vazão $q(t)$; e
+explicar por que $S_{10} = 7{,}695$ não pode ser igualado a $\int_0^3 t^2\,dt$.
 
-A lição seguinte, [a integral definida](./a-integral-definida), pergunta o que
-acontece quando a função fica **negativa** — o carro dá ré — e mostra que a
-integral é uma área com sinal. Depois dela, o
+A próxima lição, [a integral definida](./a-integral-definida), investiga o que
+acontece quando a velocidade fica **negativa** (quando o carro dá ré) e mostra
+que a integral funciona como uma área com sinal. Em seguida, o
 [teorema fundamental do cálculo](./teorema-fundamental-do-calculo) entrega o
-atalho que esta página deixou em aberto: a área sob $t^2$ se calcula achando
-uma função cuja derivada é $t^2$, em uma linha, sem nenhum retângulo.
+atalho geral que dispensa fórmulas de somatório: calcular a área sob $t^2$ em
+uma linha descobrindo uma função cuja derivada seja $t^2$.

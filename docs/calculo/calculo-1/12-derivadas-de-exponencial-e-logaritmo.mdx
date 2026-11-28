@@ -1,539 +1,249 @@
 ---
-title: "Derivadas de exponencial e logaritmo: por que a base é e"
+title: Derivadas de exponencial e logaritmo
 ---
 
-import CartesianPlane from '@site/src/components/CartesianPlane';
+import BaseESlopeExplorer from '@site/src/components/BaseESlopeExplorer';
+import LogMirrorSlope from '@site/src/components/LogMirrorSlope';
+import ContinuousGrowthAndSigmoid from '@site/src/components/ContinuousGrowthAndSigmoid';
 
 # Derivadas de exponencial e logaritmo: por que a base é $e$
 
-## 1. Problema motivador: a promessa que ficou no capítulo de exponenciais
+## Problema motivador: a que ritmo um saldo contínuo cresce agora?
 
-A lição do [número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)
-deu duas razões para essa base esquisita, 2,71828…, ser a preferida da
-matemática. A primeira ela explicou: $e$ é o que sai de capitalizar juros em
-intervalos cada vez menores. A segunda ela só anunciou:
+A lição sobre [decaimento e o número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e) apresentou duas razões para a base $2{,}71828\ldots$ ser a preferida da matemática. A primeira veio dos juros capitalizados em intervalos cada vez menores. A segunda ficou como promessa para o cálculo: entre todas as curvas exponenciais $a^x$, existe uma única base em que a inclinação da curva coincide, em todo ponto, com a própria altura.
 
-> entre todas as exponenciais, $e^x$ é a única cuja **taxa de variação em cada
-> ponto é igual ao próprio valor da função**. Isso só se explica no cálculo.
+Teste essa promessa no gráfico abaixo antes de qualquer conta: alterne entre $a = 2$, $a = e$ e $a = 3$, e arraste o ponto $x$ para comparar a altura da curva com a subida da reta tangente.
 
-Agora o cálculo chegou. E a pergunta pode ser feita com um número na mão.
+<BaseESlopeExplorer initialBase={2} initialX={0} />
 
-Uma conta de investimento cresce continuamente, com o saldo dado por
-$M(t) = 1000\,e^{0{,}05t}$ reais depois de $t$ anos. Aos 10 anos o saldo é
-$M(10) = 1000\,e^{0{,}5} \approx 1648{,}72$ reais. A pergunta que esta página
-responde é: **nesse instante, a que ritmo o saldo está crescendo, em reais por
-ano?**
+Agora coloque um problema financeiro concreto na mesa. Uma aplicação com capitalização contínua evolui segundo $M(t) = 1000\,e^{0{,}05t}$ reais após $t$ anos. Aos 10 anos, o saldo acumulado é $M(10) = 1000\,e^{0{,}5} \approx 1648{,}72$, ou seja, R\$ 1.648,72.
 
-Não é a pergunta “quanto rendeu no décimo ano”, que se responde com uma
-subtração. É a pergunta do velocímetro, a mesma da lição
-[A derivada](./a-derivada): a taxa **naquele instante**. Para respondê-la,
-precisamos derivar $e^{0{,}05t}$, e nenhuma regra do capítulo até aqui cobre
-uma função com a variável no expoente.
+> Se o saldo $M(t) = 1000\,e^{0{,}05t}$ atinge R\$ 1.648,72 aos 10 anos, **a que ritmo instantâneo, em reais por ano, ele está crescendo exatamente nesse instante**, e por que a base $e$ faz essa conta sair sem nenhuma constante extra?
 
-O caminho passa por uma tabela. Ela mostra o que a exponencial tem de diferente
-de tudo o que já foi derivado, revela por que $e$ é o número certo, e no fim
-entrega a taxa do investimento com uma linha de conta.
+Não estamos perguntando quanto rendeu durante o décimo ano inteiro, conta que se faz por subtração. Estamos fazendo a pergunta do velocímetro da lição [A derivada](./a-derivada): a taxa de variação **naquele instante**. Nenhuma regra estudada até aqui cobre uma função com a variável no expoente. Assim que descobrirmos como derivar $e^{kt}$, voltaremos para responder a essa pergunta em **Resolvendo o problema do investimento**.
 
-## 2. Mapa das ideias
+## Roteiro da lição
 
-- a derivada de $a^x$ é **proporcional a $a^x$**: $(a^x)' = a^x \times L(a)$,
-  em que $L(a)$ é um número que depende só da base;
-- $e$ é a base em que esse número vale **1**: $(e^x)' = e^x$;
-- esse número é o **logaritmo natural da base**: $L(a) = \ln a$, e por isso
-  $(a^x)' = a^x \ln a$;
-- com a cadeia, $(e^{kx})' = k\,e^{kx}$: a taxa é proporcional ao valor, e a
-  constante de proporção é o $k$;
-- o logaritmo natural, sendo a inversa de $e^x$, tem derivada
-  $(\ln x)' = \frac{1}{x}$;
-- as outras bases herdam por mudança de base:
-  $(\log_b x)' = \frac{1}{x \ln b}$;
-- **taxa relativa**: $\frac{f'}{f}$, a taxa por unidade do que já existe, que
-  é $(\ln f)'$.
+1. A inclinação de qualquer exponencial depende da inclinação com que ela cruza o ponto inicial $(0,\ 1)$, e na base $e$ essa inclinação vale um, igualando altura e derivada em toda a curva.
+2. Mudar de base multiplica a derivada pelo logaritmo natural da base, enquanto um número multiplicando a variável no expoente entrega a taxa relativa constante do modelo.
+3. Como o logaritmo natural é o reflexo da exponencial na reta identidade, sua tangente reflete junto e passa a ter inclinação igual ao inverso de $x$.
+4. Quando a exponencial entra no denominador da curva sigmoide, a inclinação depende somente da própria altura da curva e achata perto de zero nas duas pontas.
 
-## 3. Para que serve
+## Para que isso serve?
 
-- juros contínuos, inflação e valorização: a taxa em reais por ano num
-  instante, e não a média de um período;
-- decaimento de um medicamento no sangue, meia-vida e datação por carbono-14:
-  em que ritmo a quantidade cai **agora**;
-- crescimento de população, de audiência ou de uma epidemia no modelo
-  contínuo $P_0 e^{kt}$, e o que o $k$ significa;
-- resfriamento de um corpo e descarga de um capacitor, que a física escreve
-  com $e^{-kt}$;
-- e, dentro da matemática, é aqui que $e$ deixa de ser um número curioso e vira
-  a base natural: com ela, derivar não pendura constante nenhuma.
+- **Juros contínuos e valorização de ativos:** uma aplicação de R\$ 1.000 rendendo 5% ao ano continuamente chega a R\$ 1.648,72 em 10 anos e, exatamente nesse instante, cresce ao ritmo de R\$ 82,44 por ano (5% do saldo daquele momento).
+- **Farmacologia e eliminação no sangue:** uma dose de $200\text{ mg}$ de analgésico com meia-vida de 6 horas começa sendo eliminada a $23{,}10\text{ mg/h}$ em $t = 0$, mas o ritmo desacelera para $11{,}55\text{ mg/h}$ após 6 horas, quando restam $100\text{ mg}$.
+- **Física do resfriamento e datação por carbono-14:** uma peça metálica que sai do forno a $80\text{ °C}$ num galpão a $20\text{ °C}$, seguindo $T(t) = 20 + 60\,e^{-0{,}05t}$, perde calor a $3\text{ °C/min}$ no início e a $1{,}10\text{ °C/min}$ aos 20 minutos.
+- **Redes neurais e aprendizado de máquina:** num neurônio com ativação sigmoide $\sigma(x)$, a entrada $x = 0$ produz saída $0{,}5$ e sensibilidade máxima $0{,}25$, enquanto em $x = 5$ a saída vai a $0{,}9933$ e a derivada cai para $0{,}0066$, quase travando o ajuste dos pesos.
+- **Dentro da própria matemática:** derivar $2^x$ em $x = 3$ obriga a multiplicar $2^3 = 8$ pelo fator corretivo $\ln 2 \approx 0{,}6931$ (resultando em $5{,}5452$), ao passo que derivar $e^x$ em $x = 1$ entrega direto $e^1 \approx 2{,}7183$.
 
-## 4. Ideias anteriores que voltam aqui
+## Ideias anteriores que voltam aqui
 
-**1. De [potências](../../numeros-e-operacoes/potencias): o que é $a^{x+h}$?**
-É $a^x \times a^h$. Multiplicar potências de mesma base soma os expoentes, e
-lida ao contrário a propriedade **separa** um expoente que é soma. Com
-$a = 2$, $x = 3$ e $h = 2$: $2^5 = 32$ e $2^3 \times 2^2 = 8 \times 4 = 32$.
-Esta é a propriedade que faz a exponencial ter uma derivada tão especial.
+**1. De [potências](../../numeros-e-operacoes/potencias) e [fator comum em evidência](../../algebra/fator-comum-em-evidencia): abrir soma no expoente e fatorar.**
+Multiplicar potências de mesma base soma os expoentes; lida ao contrário, a propriedade transforma soma no expoente em produto: $a^{x+h} = a^x \times a^h$. Como reescrever $2^{3+h} - 2^3$ colocando $2^3$ em evidência, e quanto dá a expressão para $h = 2$?
 
-**2. De [A derivada](./a-derivada): o que é $f'(x)$?** O limite de
-$\frac{f(x+h) - f(x)}{h}$ quando $h$ se aproxima de zero. E a ferramenta de
-conferência: o quociente centrado $\frac{f(a+h) - f(a-h)}{2h}$ com
-$h = 0{,}001$. Toda derivada desta página passa por ele.
+<details>
+<summary>Conferir</summary>
 
-**3. De [regra da cadeia](./regra-da-cadeia): qual é a derivada de
-$(3x+1)^5$?** $5(3x+1)^4 \times 3$: derivada de fora, calculada em dentro,
-vezes a derivada de dentro. Aqui a função de fora vai ser $e^u$, e a de
-dentro, $kx$ ou $x \ln a$.
+Abrindo $2^{3+h} = 2^3 \times 2^h$, o numerador fica $2^3 \times 2^h - 2^3 \times 1 = 2^3(2^h - 1)$. Para $h = 2$, $2^5 - 2^3 = 32 - 8 = 24$, e na forma fatorada $8 \times (4 - 1) = 8 \times 3 = 24$.
 
-**4. Do [número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e):
-como $e$ foi definido?** Como o valor de que $\left(1 + \frac{1}{n}\right)^n$
-se aproxima quando $n$ cresce: $2{,}718281828\ldots$ Esta página vai chegar
-ao mesmo número por outro caminho, e vai dizer com honestidade o que isso
-significa.
+</details>
 
-**5. De [propriedades do logaritmo](../../exponenciais-e-logaritmos/propriedades-do-logaritmo):
-o que é $\ln a$, e como se troca a base de um logaritmo?** $\ln a$ é o
-logaritmo de base $e$: o expoente que se dá a $e$ para obter $a$. Logo
-$e^{\ln a} = a$. E $\log_b x = \frac{\ln x}{\ln b}$.
+**2. De [A derivada](./a-derivada): limite do quociente de diferenças e conferência numérica.**
+A derivada $f'(x)$ é o limite de $\frac{f(x+h) - f(x)}{h}$ quando $h \to 0$, e toda fórmula pode ser conferida pelo quociente centrado $\frac{f(a+h) - f(a-h)}{2h}$ com $h = 0{,}001$. Monte o quociente centrado de $f(x) = 2^x$ em $x = 0$ com $h = 0{,}001$.
 
-**6. De [função inversa](../../funcoes/funcao-inversa): o que é o gráfico da
-inversa?** O gráfico da função refletido na reta $y = x$: cada ponto $(a, b)$
-vira $(b, a)$. O logaritmo é a inversa da exponencial, e a tangente refletida
-vai dizer a derivada dele.
+<details>
+<summary>Conferir</summary>
 
-Os itens 1 e 3 fazem o trabalho pesado. O item 1 é o que torna a exponencial
-diferente de $x^n$, e o item 3 é o que leva de $e^x$ a todas as outras
-funções desta página.
+$\frac{2^{0{,}001} - 2^{-0{,}001}}{0{,}002} \approx \frac{1{,}0006934 - 0{,}9993071}{0{,}002} \approx 0{,}6931$. Esse número é a inclinação de $2^x$ ao cruzar $(0,\ 1)$.
 
-## 5. Intuição: uma curva que cresce na proporção do que já tem
+</details>
 
-A lição de exponenciais abriu com dois investimentos: um com acréscimo fixo,
-R\$ 100 por ano, e outro com acréscimo **proporcional ao que já existe**, 10%
-do saldo. O segundo é a exponencial.
+**3. De [regra da cadeia](./regra-da-cadeia): derivar função composta.**
+Na composição $f(g(x))$, derivamos a camada de fora mantendo a de dentro intacta e multiplicamos pela derivada da camada de dentro. Qual é a derivada de $(3x + 1)^5$?
 
-Traduza “acréscimo proporcional ao que já existe” para a linguagem de taxa.
-Se o saldo é R\$ 1.000, ele cresce a um certo ritmo. Se o saldo é R\$ 2.000, o
-ritmo é o **dobro**. Se é R\$ 3.000, o triplo. A taxa de crescimento não é um
-número fixo, como na reta, nem cresce com uma potência de $x$, como nos
-polinômios. Ela cresce **junto com a própria função**, na mesma proporção.
+<details>
+<summary>Conferir</summary>
 
-Então a derivada de uma exponencial deveria ser a própria exponencial
-multiplicada por alguma constante. A pergunta é qual constante — e se existe
-uma base em que a constante vale 1, isto é, uma função cuja taxa é exatamente
-igual ao valor.
+A camada de fora é $u^5$ (derivada $5u^4$) e a de dentro é $3x + 1$ (derivada $3$). Multiplicando as duas, obtemos $5(3x + 1)^4 \times 3 = 15(3x + 1)^4$.
 
-Dá para ver isso numa tabela antes de qualquer fórmula. Tome $f(x) = 2^x$ e
-estime a derivada com o quociente centrado, $h = 0{,}001$, em três pontos:
+</details>
+
+**4. De [decaimento e o número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e) e [propriedades do logaritmo](../../exponenciais-e-logaritmos/propriedades-do-logaritmo): base natural e troca de base.**
+O número $e \approx 2{,}71828\ldots$ surgiu como o valor de que $\left(1 + \frac{1}{n}\right)^n$ se aproxima quando $n$ cresce, e $\ln a$ é o expoente que transforma $e$ em $a$. Quanto vale $e^{\ln 5}$, e como reescrever $\log_{10} x$ usando apenas logaritmos naturais?
+
+<details>
+<summary>Conferir</summary>
+
+Por definição de logaritmo de base $e$, $e^{\ln 5} = 5$. Pela mudança de base para a base $e$, $\log_{10} x = \frac{\ln x}{\ln 10}$.
+
+</details>
+
+**5. De [função inversa](../../funcoes/funcao-inversa): o gráfico refletido na reta $y = x$.**
+Inverter uma função troca entradas por saídas, refletindo cada ponto $(a,\ b)$ no ponto $(b,\ a)$. Se o gráfico de $y = e^x$ passa por $(0,\ 1)$ e $(1,\ e)$, por quais pontos correspondentes passa o gráfico de $y = \ln x$?
+
+<details>
+<summary>Conferir</summary>
+
+Trocando as coordenadas de posição, $(0,\ 1)$ vira $(1,\ 0)$ (pois $\ln 1 = 0$) e $(1,\ e)$ vira $(e,\ 1)$ (pois $\ln e = 1$).
+
+</details>
+
+## Na base e, a inclinação em cada ponto iguala a própria altura da curva
+
+A lição de função exponencial comparou dois crescimentos: somar R\$ 100 fixos todo ano contra render 10% do saldo existente. No segundo caso, dobrar o saldo dobra também o ganho por ano: um saldo de R\$ 2.000 cresce ao dobro do ritmo de um saldo de R\$ 1.000, e um de R\$ 3.000 cresce ao triplo. Em linguagem de derivada, a taxa de variação de uma exponencial cresce na exata proporção da altura da própria função.
+
+Antes de escrever o quociente de diferenças, vale separar dois objetos fáceis de confundir: **na função potência $x^n$, a variável fica na base e o expoente é fixo; na função exponencial $a^x$, a base é fixa e a variável sobe para o expoente.** Por causa dessa troca de posição, a regra $n\,x^{n-1}$ não se aplica a $a^x$.
+
+Veja na prática o que acontece com $f(x) = 2^x$ estimando a derivada pelo quociente centrado ($h = 0{,}001$) em três pontos:
 
 | $x$ | $2^x$ | $f'(x)$ estimada | $\frac{f'(x)}{2^x}$ |
 |---:|---:|---:|---:|
-| 0 | 1 | $0{,}6931$ | $0{,}6931$ |
-| 1 | 2 | $1{,}3863$ | $0{,}6931$ |
-| 3 | 8 | $5{,}5452$ | $0{,}6931$ |
+| $0$ | $1$ | $0{,}6931$ | $0{,}6931$ |
+| $1$ | $2$ | $1{,}3863$ | $0{,}6931$ |
+| $3$ | $8$ | $5{,}5452$ | $0{,}6931$ |
 
-A última coluna é a mesma nas três linhas. A derivada de $2^x$ é $2^x$
-vezes $0{,}6931$, seja qual for o $x$. Guarde esse número: ele vai reaparecer
-com nome.
+A última coluna repete o mesmo número nas três linhas: em todo ponto, a inclinação de $2^x$ é a altura $2^x$ multiplicada por $0{,}6931$. Agora observe no gráfico interativo como, ao escolher a base $e$, o triângulo de inclinação acompanha exatamente a altura da curva em todo ponto:
 
-## 6. Modelo visual: três exponenciais no ponto $(0, 1)$
+<BaseESlopeExplorer initialBase={Math.E} initialX={1} animateOnMount />
 
-Toda exponencial $a^x$ passa por $(0, 1)$, porque $a^0 = 1$. O que muda de uma
-base para outra, nesse ponto, é a **inclinação** com que a curva atravessa
-ele.
+Para entender por que a inclinação em $(0,\ 1)$ governa a curva inteira, monte o quociente de diferenças de $f(x) = a^x$ e separe o ponto $x$ do acréscimo $h$ em três passos algébricos:
 
-<CartesianPlane
-  xMin={-2.2}
-  xMax={2.2}
-  yMin={-0.6}
-  yMax={5.2}
-  xUnit={90}
-  yUnit={60}
-  xStep={1}
-  yStep={1}
-  functions={[
-    {f: (x) => Math.pow(2, x), domain: [-2.2, 2.2], tone: 3},
-    {f: (x) => Math.exp(x), domain: [-2.2, 1.65], tone: 1},
-    {f: (x) => Math.pow(3, x), domain: [-2.2, 1.5], tone: 2},
-  ]}
-  lines={[{m: 1, n: 1, dashed: true, tone: 1}]}
-  points={[{at: [0, 1], label: '(0,\\ 1)', tone: 1, dx: 36, dy: 18}]}
-  labels={[
-    {at: [1.75, 3.55], math: '2^x', tone: 3, dx: 16},
-    {at: [1.35, 4.2], math: 'e^x', tone: 1, dx: -20},
-    {at: [1.15, 4.8], math: '3^x', tone: 2, dx: -32},
-    {at: [1.7, 1.9], math: 'y = x + 1', tone: 1},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="As curvas 2^x, e^x e 3^x passam pelo mesmo ponto (0, 1) com inclinações diferentes: 0,69, 1 e 1,10. A reta tracejada y = x + 1, de inclinação exatamente 1, é a tangente de e^x nesse ponto."
-/>
-
-Leia a figura assim: em $x = 0$, a curva de $2^x$ sobe com inclinação
-$0{,}69$; a de $3^x$, com inclinação $1{,}10$. Entre as duas existe uma base
-cuja curva atravessa $(0, 1)$ com inclinação **exatamente 1**, encostada na
-reta $y = x + 1$. Essa base é $e$. A seção seguinte mostra por que a
-inclinação em $(0, 1)$ decide a derivada em **todos** os pontos.
-
-## 7. Ponte para a formalização: o quociente de diferenças de $a^x$
-
-Monte o quociente de diferenças de $f(x) = a^x$ num ponto $x$ qualquer, como
-a definição manda:
-
-$$
-\frac{f(x+h) - f(x)}{h} = \frac{a^{x+h} - a^x}{h}.
-$$
-
-**O que queremos.** Separar o que depende de $x$ do que depende de $h$, para
-poder fazer $h$ encolher sem mexer no $x$.
-
-**Por que a forma atual não serve.** O $x$ e o $h$ estão presos no mesmo
-expoente, $x + h$. Não dá para deixar $h$ ir a zero sem arrastar o $x$ junto.
-
-**Qual propriedade autoriza a mudança.** A propriedade das potências do item 1:
-$a^{x+h} = a^x \times a^h$. Ela vale para qualquer base positiva e quaisquer
-expoentes.
-
-**O que muda na escrita, e o que permanece.** O numerador vira
-$a^x a^h - a^x$, que tem $a^x$ nas duas parcelas. Colocar $a^x$ em evidência
-é a fatoração por fator comum da lição de álgebra:
-$a^x a^h - a^x = a^x(a^h - 1)$. O **valor** de cada expressão em cada $h$
-não muda; só a forma de escrever. Conferindo com $a = 2$, $x = 3$, $h = 2$:
-$2^5 - 2^3 = 24$, e $2^3(2^2 - 1) = 8 \times 3 = 24$.
-
-Com isso o quociente fica
+1. Abra a potência da soma no numerador usando $a^{x+h} = a^x \times a^h$, obtendo $\frac{a^x \times a^h - a^x}{h}$.
+2. Coloque o fator comum $a^x$ em evidência nas duas parcelas do numerador: $a^x \times a^h - a^x \times 1 = a^x(a^h - 1)$.
+3. Separe o produto para isolar o que tem $x$ do que tem $h$:
 
 $$
 \frac{a^{x+h} - a^x}{h} = \frac{a^x(a^h - 1)}{h} = a^x \times \frac{a^h - 1}{h}.
 $$
 
-Agora repare no que aconteceu. O fator $a^x$ **não tem $h$**: quando $h$
-encolhe, ele fica parado. E a fração $\frac{a^h - 1}{h}$ **não tem $x$**: ela
-é a mesma seja qual for o ponto em que estamos derivando. Ela é, aliás, o
-quociente de diferenças de $a^x$ **em $x = 0$**, porque $a^0 = 1$:
+**O que mudou e o que permaneceu igual.** Reescrevemos a diferença sem alterar o valor numérico em nenhum $h$ (com $a = 2$, $x = 3$ e $h = 2$, tanto $2^5 - 2^3$ quanto $2^3(2^2 - 1)$ valem $24$). Ganho decisivo: o primeiro fator, $a^x$, não depende de $h$ e fica parado quando $h \to 0$. O segundo fator, $\frac{a^h - 1}{h}$, não depende de $x$: como $a^0 = 1$, ele é o próprio quociente de diferenças de $a^x$ calculado em $x = 0$:
 
 $$
 \frac{a^{0+h} - a^0}{h} = \frac{a^h - 1}{h}.
 $$
 
-Ou seja: a derivada de $a^x$ em qualquer ponto é $a^x$ vezes a derivada de
-$a^x$ **na origem**. É exatamente o que a figura mostrava: a inclinação em
-$(0, 1)$ decide tudo.
+A tabela de aproximação na origem mostra de qual número essa fração se aproxima quando $h$ encolhe nas bases $2$, $e$ e $3$:
 
-Falta saber de que valor a fração $\frac{a^h - 1}{h}$ se aproxima. É a
-tabela prometida.
-
-## 8. A tabela que revela o número $e$
-
-Calcule $\frac{a^h - 1}{h}$ para $h$ cada vez menor, com três bases:
-
-| $h$ | base 2 | base $e$ | base 3 |
+| $h$ | base $2$ | base $e$ | base $3$ |
 |---:|---:|---:|---:|
 | $0{,}1$ | $0{,}717735$ | $1{,}051709$ | $1{,}161232$ |
 | $0{,}01$ | $0{,}695555$ | $1{,}005017$ | $1{,}104669$ |
 | $0{,}001$ | $0{,}693387$ | $1{,}000500$ | $1{,}099216$ |
 | $-0{,}001$ | $0{,}692907$ | $0{,}999500$ | $1{,}098009$ |
 
-Três leituras.
+Chamamos esse limite na origem de $L(a) = \lim_{h \to 0} \frac{a^h - 1}{h}$. Na base $2$, $L(2) \approx 0{,}6931$ (menos inclinado que $45^\circ$); na base $3$, $L(3) \approx 1{,}0986$ (mais inclinado que $45^\circ$). Na coluna do meio, a base $e$ aperta os valores entre $0{,}9995$ e $1{,}0005$: ali $L(e) = 1$.
 
-**Cada coluna se acomoda num número.** Base 2 se aproxima de $0{,}6931$, pelos
-dois lados. Base 3, de $1{,}0986$. Esse valor limite é o que a página vai
-chamar de $L(a)$:
+### Por que esse e é o mesmo número dos juros contínuos
 
-$$
-L(a) = \lim_{h \to 0} \frac{a^h - 1}{h}.
-$$
-
-**O $0{,}6931$ da base 2 é o número da seção 5.** Lá ele apareceu como a
-razão $\frac{f'(x)}{2^x}$, a mesma em todos os pontos. Aqui aparece como a
-inclinação de $2^x$ na origem. São a mesma coisa, e a seção 7 explicou por quê.
-
-**A coluna do meio se aproxima de 1.** Com a base $e$, a fração vale
-$1{,}0005$ em $h = 0{,}001$ e $0{,}9995$ em $h = -0{,}001$: está apertada em
-torno de 1. É esse o fato que a lição de exponenciais anunciou.
-
-### De onde vem esse $e$, e por que é o mesmo da lição anterior
-
-A lição do número $e$ o definiu como o valor de que $\left(1 + \frac{1}{n}\right)^n$
-se aproxima. Aqui ele apareceu como a base em que $L = 1$. Vale mostrar que as
-duas descrições apontam para o mesmo número, e dizer o que fica sem
-demonstração.
-
-Se $L(a) = 1$, então para $h$ pequeno a fração $\frac{a^h - 1}{h}$ é quase 1,
-isto é, $a^h - 1 \approx h$, isto é, $a^h \approx 1 + h$. Elevando os dois
-lados a $\frac{1}{h}$ para isolar a base:
+Na lição do número $e$, definimos $e$ como o valor de que $\left(1 + \frac{1}{n}\right)^n$ se aproxima quando $n$ cresce. Se procuramos a base $a$ que faz $\frac{a^h - 1}{h} \approx 1$ para $h$ bem pequeno, temos $a^h - 1 \approx h$, ou seja, $a^h \approx 1 + h$. Elevando os dois lados a $\frac{1}{h}$ para isolar $a$:
 
 $$
 a \approx (1 + h)^{1/h}.
 $$
 
-Agora escolha $h = \frac{1}{n}$. A expressão vira $\left(1 + \frac{1}{n}\right)^n$,
-a mesma da lição anterior. Numericamente: com $h = 0{,}001$,
-$(1{,}001)^{1000} \approx 2{,}7169$; com $h = 0{,}0001$,
-$(1{,}0001)^{10000} \approx 2{,}7181$. É o $2{,}71828\ldots$ chegando.
+Escolhendo $h = \frac{1}{n}$, a expressão vira $\left(1 + \frac{1}{n}\right)^n$. Com $h = 0{,}001$, $(1{,}001)^{1000} \approx 2{,}7169$; com $h = 0{,}0001$, $(1{,}0001)^{10000} \approx 2{,}7181$, convergindo para $2{,}71828\ldots$ O curso aceita sem demonstração neste ponto que os dois processos chegam exatamente ao mesmo número real, e não apenas às mesmas casas iniciais; a prova rigorosa exige uma ferramenta que virá na lição de [regra de L'Hôpital](./regra-de-lhopital).
 
-O que o curso **aceita sem demonstrar** é que os dois processos de aproximação
-chegam exatamente ao mesmo limite, e não a dois números que só coincidem nas
-primeiras casas. Por enquanto, a tabela é a evidência que temos, e ela é a
-mesma evidência que convenceu os matemáticos do século XVII antes que a
-demonstração existisse. A demonstração precisa de uma ferramenta que ainda não
-temos, e vem na lição de [regra de L'Hôpital](./regra-de-lhopital).
+Multiplicando $e^x$ por $L(e) = 1$, obtemos a derivada da exponencial natural:
 
-> O **número $e$** é a base cuja exponencial atravessa o ponto $(0, 1)$ com
-> inclinação 1. Equivalentemente, é a base em que
-> $$
-> \lim_{h \to 0} \frac{e^h - 1}{h} = 1.
-> $$
-
-## 9. A derivada de $e^x$ e de $e^{kx}$
-
-Junte a seção 7 com a tabela. Para a base $e$:
-
-$$
-(e^x)' = \lim_{h \to 0} e^x \times \frac{e^h - 1}{h} = e^x \times 1 = e^x.
-$$
-
+> O **número $e$** é a única base positiva cuja exponencial atravessa $(0,\ 1)$ com inclinação $1$, isto é, $\lim_{h \to 0} \frac{e^h - 1}{h} = 1$. Por consequência, em todo ponto $x$:
 > $$
 > (e^x)' = e^x.
 > $$
-> A função exponencial de base $e$ é igual à própria derivada. Em cada ponto,
-> a inclinação da curva é a altura da curva.
 
-**Exemplo.** Em $x = 1$, a altura é $e^1 \approx 2{,}7183$ e a inclinação
-também. O quociente centrado com $h = 0{,}001$ dá $2{,}7183$. Confere.
+**Exemplo.** Em $x = 1$, a altura de $f(x) = e^x$ vale $e^1 \approx 2{,}7183$ e a derivada vale $f'(1) = e^1 \approx 2{,}7183$. O quociente centrado com $h = 0{,}001$ entrega $2{,}7183$.
 
-**Contraexemplo, para delimitar.** $2^x$ **não** é igual à própria derivada.
-Em $x = 3$ a altura é 8, e a inclinação, pela tabela, é $8 \times 0{,}6931 \approx 5{,}545$. A propriedade é da base $e$, e só dela.
+**Contraexemplo.** A função $g(x) = 2^x$ **não** é igual à própria derivada: em $x = 3$, a altura é $2^3 = 8$, enquanto a inclinação é $8 \times 0{,}6931 \approx 5{,}545$. A coincidência entre altura e inclinação pertence unicamente à base $e$.
 
-### O expoente com um coeficiente
+<details>
+<summary>Confira: na curva de base e, qual é a inclinação da reta tangente no ponto em que a altura da curva vale 5?</summary>
 
-O investimento do motivador tem $e^{0{,}05t}$, com um número multiplicando o
-$t$. É uma composição: a função de dentro é $u = 0{,}05t$, a de fora é $e^u$.
-A regra da cadeia dá a derivada de fora, calculada em dentro, vezes a
-derivada de dentro:
+A inclinação vale exatamente $5$. Como $(e^x)' = e^x$, em qualquer ponto da curva $y = e^x$ a derivada coincide com a própria ordenada $e^x$ daquele ponto, mesmo sem precisarmos calcular qual é o valor de $x$ (que seria $\ln 5$).
 
-$$
-\left(e^{0{,}05t}\right)' = e^{0{,}05t} \times 0{,}05.
-$$
+</details>
 
-Em geral, com $u = kx$ e $\frac{du}{dx} = k$:
+## Outras bases pedem o logaritmo da base e o expoente mede a taxa relativa
 
-> $$
-> \left(e^{kx}\right)' = k\,e^{kx}.
-> $$
+Nos problemas reais, o expoente quase sempre traz um coeficiente multiplicando o tempo, como em $e^{0{,}05t}$ ou $e^{-0{,}12t}$, ou então a função vem escrita noutra base, como $2^x$ ou $1{,}03^t$. Os dois casos saem da derivada de $e^x$ combinada com a regra da cadeia.
 
-O que essa fórmula diz é o que a intuição da seção 5 previu: a derivada é
-**proporcional à própria função**, e a constante de proporção é o $k$. Dividindo
-os dois lados por $e^{kx}$:
+Aqui convém separar de frente duas taxas que aparecem lado a lado: **a taxa absoluta $M'(t)$ mede quantas unidades (reais, miligramas, habitantes) a grandeza ganha por unidade de tempo naquele instante; a taxa relativa $\frac{M'(t)}{M(t)}$ mede que fração da quantidade atual está sendo ganha por unidade de tempo.**
+
+Explore na **Aba 1** abaixo como mudar a constante $k$ ou o instante $t$ afeta a quantidade $M(t)$ e a inclinação $M'(t)$, enquanto a razão $\frac{M'(t)}{M(t)}$ permanece cravada em $k$:
+
+<ContinuousGrowthAndSigmoid initialTab="growth" />
+
+**Ponte para $e^{kx}$ e $e^{g(x)}$.** Em $e^{kx}$, a camada de dentro é $u = kx$ (com derivada $k$) e a de fora é $e^u$ (com derivada $e^u$). Pela [regra da cadeia](./regra-da-cadeia), multiplicamos as duas derivadas: $\left(e^{kx}\right)' = e^{kx} \times k = k\,e^{kx}$. Do mesmo modo, para um expoente derivável qualquer $g(x)$, a derivada da camada de fora mantém $e^{g(x)}$ e a cadeia multiplica por $g'(x)$. Dividindo $(e^{kx})'$ pela própria função $e^{kx}$, vemos o significado do número $k$:
 
 $$
 \frac{\left(e^{kx}\right)'}{e^{kx}} = k.
 $$
 
-Essa razão, derivada dividida pela função, é a **taxa relativa**: quanto a
-grandeza cresce por unidade de tempo, **por unidade do que ela já tem**. Para
-$e^{0{,}05t}$ ela vale $0{,}05$ em todo instante: o saldo cresce 5% de si mesmo
-por ano, sempre. É por isso que os modelos contínuos são escritos como
-$P_0 e^{kt}$: o $k$ é a taxa relativa, e ela é constante.
+O coeficiente $k$ é a **taxa relativa instantânea**, constante ao longo de todo o processo.
 
-## 10. Resolvendo o problema do investimento
-
-$M(t) = 1000\,e^{0{,}05t}$. A constante 1000 sai para fora da derivada, pela
-regra da constante multiplicativa, e o resto é a fórmula da seção anterior:
+**Ponte para outras bases $a^x$.** Queremos derivar $a^x$ ($a > 0$), mas a regra sem constante só vale na base $e$. Da lição de [propriedades do logaritmo](../../exponenciais-e-logaritmos/propriedades-do-logaritmo), todo número positivo $a$ se escreve como $a = e^{\ln a}$, porque $\ln a$ é o expoente que leva $e$ até $a$. Elevando os dois lados a $x$ e aplicando potência de potência, $(b^m)^n = b^{mn}$:
 
 $$
-M'(t) = 1000 \times 0{,}05\,e^{0{,}05t} = 50\,e^{0{,}05t}.
+a^x = \left(e^{\ln a}\right)^x = e^{x \ln a}.
 $$
 
-Em $t = 10$:
+A escrita trocou a base $a$ pela base $e$, compensando no expoente com o fator fixo $\ln a$; o valor numérico permanece idêntico (para $a = 2$ e $x = 3$, $2^3 = 8$ e $e^{3 \ln 2} \approx e^{2{,}07944} \approx 8{,}000$). Agora $e^{x \ln a}$ tem a forma $e^{kx}$ com a constante $k = \ln a$:
 
 $$
-M'(10) = 50\,e^{0{,}5} \approx 50 \times 1{,}6487 \approx 82{,}44
-\ \text{reais por ano}.
+(a^x)' = \left(e^{x \ln a}\right)' = \ln a \times e^{x \ln a} = a^x \ln a.
 $$
 
-**Conferindo com um número.** O quociente centrado de $M$ em $t = 10$ com
-$h = 0{,}001$ dá $82{,}436$. Confere.
+Isso revela a identidade do número $L(a)$ da tabela anterior: **$L(a) = \ln a$**. Conferindo na calculadora, $\ln 2 \approx 0{,}693147$, $\ln 3 \approx 1{,}098612$ e $\ln e = 1$. Num modelo anual como $P(t) = 200 \times 1{,}03^t$ milhares de habitantes (alta de $3\%$ ao ano), a derivada é $P'(t) = 200 \times 1{,}03^t \times \ln 1{,}03$, com taxa relativa instantânea $\ln 1{,}03 \approx 0{,}02956$: os $3\%$ acumulam um ano inteiro, enquanto $0{,}02956$ é o ritmo contínuo que produz esses $3\%$ ao fim do ano.
 
-**Lendo o resultado.** Aos 10 anos o saldo é R\$ 1.648,72 e cresce a R\$ 82,44
-por ano. A razão entre os dois é $\frac{82{,}44}{1648{,}72} = 0{,}05$: o saldo
-cresce 5% de si mesmo por ano, como o $k$ prometia. E como o saldo aumenta, os
-R\$ 82,44 por ano também aumentam: aos 20 anos serão $50\,e^{1} \approx 135{,}91$
-reais por ano. Uma reta daria o mesmo número de reais por ano para sempre; a
-exponencial, não.
-
-Repare que a pergunta “quanto rendeu no décimo ano”, feita por subtração, dá
-$M(10) - M(9) = 1648{,}72 - 1568{,}31 = 80{,}41$ reais: um pouco menos que
-82,44, porque é uma média do ano inteiro, e o ritmo no fim do ano é maior que
-no começo. A diferença é a mesma que a lição de taxa média apontou entre média
-de um trecho e leitura do velocímetro.
-
-## 11. Outras bases: $(a^x)' = a^x \ln a$
-
-Para $2^x$ e $3^x$ a seção 8 só entregou números, $0{,}6931$ e $1{,}0986$. Eles
-têm nome, e o caminho para descobrir é reescrever a base.
-
-**O que queremos.** Derivar $a^x$ usando a única exponencial que já sabemos
-derivar, a de base $e$.
-
-**Por que a forma atual não serve.** $a^x$ tem base $a$, e a regra
-$(e^x)' = e^x$ só vale para base $e$.
-
-**Qual propriedade autoriza a mudança.** Da lição de propriedades do
-logaritmo: $e^{\ln a} = a$, porque $\ln a$ é, por definição, o expoente que
-transforma $e$ em $a$. Então
-
-$$
-a^x = \left(e^{\ln a}\right)^x = e^{x \ln a},
-$$
-
-pela propriedade de potência de potência, $(b^m)^n = b^{mn}$.
-
-**O que muda e o que permanece.** A escrita trocou a base $a$ pela base $e$,
-com o expoente multiplicado por $\ln a$. O valor é o mesmo: com $a = 2$ e
-$x = 3$, $2^3 = 8$ e $e^{3 \ln 2} = e^{2{,}0794} \approx 8{,}000$.
-
-Agora $e^{x \ln a}$ é $e^{kx}$ com $k = \ln a$, e a seção 9 dá a derivada:
-
-$$
-\left(a^x\right)' = \left(e^{x \ln a}\right)' = \ln a \times e^{x \ln a}
-= a^x \ln a.
-$$
-
+> Para qualquer constante $k$, qualquer função derivável $g(x)$ e qualquer base $a > 0$:
 > $$
-> (a^x)' = a^x \ln a.
+> \left(e^{kx}\right)' = k\,e^{kx}, \qquad \left(e^{g(x)}\right)' = g'(x)\,e^{g(x)}, \qquad (a^x)' = a^x \ln a.
 > $$
 
-Então o número $L(a)$ da tabela **é $\ln a$**. Conferindo: $\ln 2 = 0{,}693147$
-e $\ln 3 = 1{,}098612$, exatamente os valores de que as colunas se
-aproximavam. E $\ln e = 1$, que é a coluna do meio.
+**Exemplo.** Em $x = 3$, $(2^x)' = 2^3 \ln 2 = 8 \times 0{,}693147 \approx 5{,}5452$ (quociente centrado: $5{,}5452$). Para $h(x) = e^{2x}$ em $x = 1$, $h'(1) = 2\,e^2 \approx 14{,}778$.
 
-**Exemplo.** $(2^x)'$ em $x = 3$: $2^3 \times \ln 2 = 8 \times 0{,}6931 = 5{,}545$. O quociente centrado dá $5{,}5452$.
+**Contraexemplo.** A derivada de $e^{x^2}$ **não** é $e^{x^2}$: o expoente não é $x$, e sim $g(x) = x^2$. Pela cadeia, $\left(e^{x^2}\right)' = 2x\,e^{x^2}$. Em $x = 1$, omitir a derivada de dentro daria $e \approx 2{,}7183$, metade do valor correto $2e \approx 5{,}4366$ confirmado pelo quociente centrado.
 
-**Exemplo com contexto.** A população da lição de exponenciais,
-$P(t) = 200 \times 1{,}03^t$ milhares, cresce 3% ao ano. A derivada é
+<details>
+<summary>Confira: por que a derivada de 3 elevado a x traz o fator ln 3, enquanto a de base e não traz constante extra?</summary>
 
-$$
-P'(t) = 200 \times 1{,}03^t \times \ln 1{,}03,
-\qquad
-\ln 1{,}03 \approx 0{,}02956.
-$$
+Porque ao reescrever na base natural temos $3^x = e^{x \ln 3}$, e a regra da cadeia multiplica pela derivada do expoente $x \ln 3$, que é $\ln 3 \approx 1{,}0986$. Na base $e$, o fator equivalente seria $\ln e$, que vale exatamente $1$.
 
-Em $t = 10$: $P(10) \approx 268{,}78$ mil e $P'(10) \approx 7{,}94$ mil
-habitantes por ano. Repare que a taxa relativa é $\ln 1{,}03 = 0{,}02956$, e
-não $0{,}03$. O 3% é o acréscimo **de um ano inteiro**; $\ln 1{,}03$ é a taxa
-**instantânea** que, mantida continuamente, produz esses 3% ao fim do ano. As
-duas são próximas porque $\ln(1 + r) \approx r$ para $r$ pequeno, mas não são
-iguais. O motivo da aproximação aparece no Exemplo 4, adiante: perto de 1, o
-gráfico de $\ln x$ quase se confunde com a tangente $y = x - 1$. Trocando $x$
-por $1 + r$, isso dá $\ln(1 + r) \approx (1 + r) - 1 = r$.
+</details>
 
-## 12. A derivada do logaritmo natural
+## O espelho da função inversa transforma a inclinação da exponencial em um sobre x
 
-O logaritmo natural é a inversa de $e^x$: $y = \ln x$ significa $e^y = x$. Essa
-igualdade é uma relação entre $x$ e $y$, e dá para derivar os dois lados dela
-em relação a $x$ **tratando $y$ como uma função de $x$**, que é o que $y$ é.
+O logaritmo natural $y = \ln x$ é a função inversa de $y = e^x$. Na geometria do plano cartesiano, inverter uma função reflete seu gráfico na reta espelho $y = x$, trocando cada par $(a,\ b)$ por $(b,\ a)$. Essa troca de eixos entrega a inclinação do logaritmo antes mesmo das contas algébricas, em três passos visuais:
 
-Do lado direito, $(x)' = 1$. Do lado esquerdo, $e^y$ é uma composição: a
-função de fora é $e^u$, a de dentro é $u = y(x)$. Pela cadeia, a derivada é
-$e^y \times y'$. Então
+1. Escolha um ponto $(a,\ e^a)$ na curva azul $y = e^x$ e desenhe o triângulo da tangente que avança $1$ na horizontal e sobe $e^a$ na vertical (inclinação $\frac{e^a}{1} = e^a$).
+2. Reflita o ponto e o triângulo na reta $y = x$, trocando deslocamentos horizontais por deslocamentos verticais.
+3. No ponto refletido $(e^a,\ a)$ da curva laranja $y = \ln x$, o triângulo agora avança $e^a$ na horizontal para subir $1$ na vertical: chamando a abscissa $e^a$ de $x$, a inclinação vale $\frac{1}{e^a} = \frac{1}{x}$.
+
+Clique em **Ver de novo** ou mova o deslizante de $a$ para acompanhar o triângulo atravessando o espelho:
+
+<LogMirrorSlope initialA={1} />
+
+Separe o comportamento da altura do comportamento da inclinação: **em $y = \ln x$, a altura continua crescendo sem teto quando $x$ aumenta, mas a inclinação $\frac{1}{x}$ diminui rumo a zero, deixando a curva cada vez mais deitada.**
+
+**Ponte algébrica pela relação inversa.** Dizer que $y = \ln x$ (para $x > 0$) equivale a dizer que $e^y = x$. Como os dois lados representam a mesma função de $x$, podemos derivar ambos em relação a $x$ tratando $y$ como $y(x)$ (técnica que a próxima lição, [derivação implícita](./derivacao-implicita), estuda em detalhe). Do lado direito, $(x)' = 1$. Do lado esquerdo, $e^{y(x)}$ é uma composição de $e^u$ com $u = y(x)$, cuja derivada pela cadeia é $e^y \times y'$:
 
 $$
-e^y \, y' = 1
-\quad\Longrightarrow\quad
-y' = \frac{1}{e^y}.
+e^y\,y' = 1 \quad\Longrightarrow\quad y' = \frac{1}{e^y}.
 $$
 
-Mas $e^y = x$, pela própria relação de partida. Substituindo:
+Substituindo $e^y$ de volta por $x$, chegamos a $(\ln x)' = \frac{1}{x}$.
 
+**Outras bases e logaritmo de função.** Para derivar $\log_b x$ ($b > 0$, $b \neq 1$), reescrevemos pela mudança de base $\log_b x = \frac{\ln x}{\ln b}$. Como $\frac{1}{\ln b}$ é constante multiplicativa, ela sai da derivada: $(\log_b x)' = \frac{1}{x \ln b}$. Já para uma composição $\ln(g(x))$ (com $g(x) > 0$), a camada de fora é $\ln u$ (derivada $\frac{1}{u}$) e a de dentro é $g(x)$ (derivada $g'(x)$), resultando em $\frac{g'(x)}{g(x)}$, exatamente a **taxa relativa** de $g$!
+
+> Para $x > 0$, base $b > 0$ ($b \neq 1$) e função derivável $g(x) > 0$:
 > $$
-> (\ln x)' = \frac{1}{x}, \qquad x > 0.
-> $$
-
-Esse passo, “derivar os dois lados de uma relação tratando $y$ como função de
-$x$”, é o método da lição seguinte, [derivação
-implícita](./derivacao-implicita), que o apresenta com nome e o usa em outras
-situações. Aqui ele apareceu antes da hora porque é o caminho mais curto até
-a derivada do logaritmo.
-
-**Exemplo.** Em $x = 4$, $(\ln x)' = \frac{1}{4} = 0{,}25$. O quociente centrado
-de $\ln x$ em 4 dá $0{,}2500$.
-
-**Contraexemplo.** $(\ln x)'$ **não** é $\ln x$. Em $x = 4$, $\ln 4 = 1{,}386$,
-muito longe dos $0{,}25$ que a estimativa numérica dá. A função que é igual à
-própria derivada é $e^x$, não a inversa dela.
-
-### A mesma derivada lida no espelho
-
-<CartesianPlane
-  xMin={-2.5}
-  xMax={5.5}
-  yMin={-2.5}
-  yMax={5.5}
-  xUnit={40}
-  yUnit={40}
-  functions={[
-    {f: (x) => Math.exp(x), domain: [-2.5, 1.7], tone: 1},
-    {f: (x) => Math.log(x), domain: [0.08, 5.5], tone: 2},
-    {f: (x) => x, domain: [-2.5, 5.5], tone: 0, dashed: true},
-  ]}
-  lines={[
-    {m: Math.E, n: 0, dashed: true, tone: 1},
-    {m: 1 / Math.E, n: 0, dashed: true, tone: 2},
-  ]}
-  points={[
-    {at: [1, Math.E], label: '(1,\\ e)', tone: 1, dx: -34, dy: -6},
-    {at: [Math.E, 1], label: '(e,\\ 1)', tone: 2, dx: 30, dy: 22},
-  ]}
-  labels={[
-    {at: [1.2, 4.6], math: 'e^x', tone: 1},
-    {at: [3.6, 1.75], math: '\\ln x', tone: 2},
-    {at: [1.62, 4.3], math: 'y = ex', tone: 1, dx: 40, dy: 10},
-    {at: [4.6, 1.5], math: 'y = x/e', tone: 2, dx: 10, dy: 22},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="A tangente a e^x em (1, e) tem inclinação e; refletida na reta y = x, ela vira a tangente a ln x em (e, 1), de inclinação 1/e. Refletir troca a inclinação pelo inverso dela."
-/>
-
-A figura conta a mesma história sem álgebra. O ponto $(1, e)$ está na curva de
-$e^x$, e a tangente ali tem inclinação $e^1 = e$: sobe $e$ para cada 1 que
-avança. Refletir na reta $y = x$ troca as coordenadas: o ponto vira $(e, 1)$,
-que está na curva de $\ln x$, e a tangente refletida sobe **1 para cada $e$
-que avança**, isto é, tem inclinação $\frac{1}{e}$. E $\frac{1}{e}$ é
-exatamente $\frac{1}{x}$ em $x = e$. A regra “a derivada da inversa é o
-inverso da derivada, no ponto refletido” é geral, e o exercício 22 pede para
-escrevê-la.
-
-## 13. Outras bases e o logaritmo de uma função
-
-**Mudança de base.** Para $\log_b x$, a propriedade da lição de logaritmos
-reescreve tudo em base $e$: $\log_b x = \frac{\ln x}{\ln b}$. O denominador
-$\ln b$ é uma constante, então sai para fora da derivada:
-
-$$
-(\log_b x)' = \frac{1}{\ln b} \times (\ln x)' = \frac{1}{x \ln b}.
-$$
-
-> $$
-> (\log_b x)' = \frac{1}{x \ln b}.
+> (\ln x)' = \frac{1}{x}, \qquad (\log_b x)' = \frac{1}{x \ln b}, \qquad \big(\ln g(x)\big)' = \frac{g'(x)}{g(x)}.
 > $$
 
-**Exemplo.** Para o logaritmo decimal em $x = 100$: $\frac{1}{100 \ln 10} = \frac{1}{230{,}26} \approx 0{,}004343$. O quociente centrado dá $0{,}004343$.
-É uma inclinação minúscula, e é o que a lição de função logarítmica descreveu
-como “cresce sem limite, mas cada vez mais devagar”: em $x = 100$ o logaritmo
-decimal sobe menos de meio centésimo por unidade.
+**Exemplo.** Em $x = 4$, $(\ln x)' = \frac{1}{4} = 0{,}25$ (quociente centrado: $0{,}2500$). Para o logaritmo decimal em $x = 100$, $(\log_{10} x)' = \frac{1}{100 \ln 10} \approx \frac{1}{230{,}26} \approx 0{,}004343$. Para $f(x) = \ln(x^2 + 1)$ em $x = 2$, $f'(x) = \frac{2x}{x^2 + 1}$ dá $\frac{4}{5} = 0{,}8$ (quociente centrado: $0{,}8000$).
 
-**Logaritmo de uma função.** Para $\ln(g(x))$, a função de fora é $\ln u$, com
-derivada $\frac{1}{u}$, e a de dentro é $g$. Pela cadeia:
+**Contraexemplo.** A derivada de $\ln x$ **não** é $\ln x$ (em $x = 4$, $\ln 4 \approx 1{,}386$, bem longe de $0{,}25$), e a derivada de $\ln(x^2 + 1)$ **não** é $\frac{1}{x^2 + 1}$: esquecer o fator $2x$ da regra da cadeia em $x = 2$ daria $0{,}2$ em vez de $0{,}8$.
 
-> $$
-> \big(\ln g(x)\big)' = \frac{g'(x)}{g(x)}.
-> $$
-
-**Exemplo.** $\left(\ln(x^2 + 1)\right)' = \frac{2x}{x^2 + 1}$. Em $x = 2$:
-$\frac{4}{5} = 0{,}8$, e o quociente centrado dá $0{,}8000$.
-
-Essa fórmula tem uma leitura que vale guardar. $\frac{g'}{g}$ é a **taxa
-relativa** da seção 9: a derivada por unidade do que a função já tem. Então
-**derivar o logaritmo de uma grandeza dá a taxa relativa dela**. Para
-$g(t) = P_0 e^{kt}$, $\ln g = \ln P_0 + kt$ tem derivada $k$, que é a taxa
-relativa constante. É outro jeito de ver por que o $k$ é o que é.
-
-### A tabela desta página
+### Resumo das regras de derivação desta lição
 
 | Função | Derivada | Conferência numérica |
 |---|---|---|
@@ -545,541 +255,333 @@ relativa constante. É outro jeito de ver por que o $k$ é o que é.
 | $\ln g(x)$ | $\frac{g'(x)}{g(x)}$ | $\ln(x^2+1)$ em $x = 2$: $0{,}8000$ |
 | $e^{g(x)}$ | $g'(x)\,e^{g(x)}$ | $e^{x^2}$ em $x = 1$: $5{,}4366$ |
 
-A última linha é a cadeia com $e^u$ por fora, e vale registrar em separado
-porque é a que mais aparece: **a derivada de $e^{\text{alguma coisa}}$ é
-$e^{\text{alguma coisa}}$ vezes a derivada da alguma coisa.**
+<details>
+<summary>Confira: se a tangente a e elevado a x num ponto tem inclinação 5, qual é a inclinação de ln x no ponto refletido?</summary>
 
-## 14. Exemplos resolvidos
+A inclinação no ponto refletido é $\frac{1}{5} = 0{,}2$. Na curva $y = e^x$, ter inclinação $5$ significa estar na altura $e^a = 5$; ao refletir na reta $y = x$, esse ponto vai para a abscissa $x = 5$ sobre $y = \ln x$, onde $(\ln x)' = \frac{1}{5}$.
 
-### Exemplo 1: juros contínuos
+</details>
 
-Um capital de R\$ 5.000 rende 7% ao ano com capitalização contínua:
-$M(t) = 5000\,e^{0{,}07t}$. A que taxa o saldo cresce aos 3 anos?
+## Na curva sigmoide, a inclinação depende da própria altura e satura nas pontas
 
-$$
-M'(t) = 5000 \times 0{,}07\,e^{0{,}07t} = 350\,e^{0{,}07t},
-\qquad
-M'(3) = 350\,e^{0{,}21} \approx 350 \times 1{,}2337 \approx 431{,}79
-\ \text{reais por ano}.
-$$
+Nem todo fenômeno exponencial explode para $+\infty$. Na lição de [função logística e funções hiperbólicas](../../exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas), conhecemos a **sigmoide logística**, $\sigma(x) = \frac{1}{1 + e^{-x}}$, a curva em formato de S que converte qualquer entrada real num número estritamente entre $0$ e $1$, muito usada para representar probabilidades e ativações de redes neurais.
 
-Conferindo: o quociente centrado em $t = 3$ dá $431{,}787$. A taxa relativa é
-$\frac{431{,}79}{6168{,}39} = 0{,}07$, os 7% do enunciado.
+Compare-a com a exponencial pura: **em $e^x$, quanto maior a altura, maior a inclinação; na sigmoide $\sigma(x)$, a inclinação atinge seu pico no centro ($\sigma = 0{,}5$) e encolhe perto de zero tanto junto ao piso $0$ quanto junto ao teto $1$.**
 
-### Exemplo 2: o remédio que sai do sangue
+Abra a **Aba 2** abaixo e arraste a entrada $x$ de $-5{,}5$ a $5{,}5$ para ver a curva azul $\sigma(x)$ e sua derivada laranja $\sigma'(x)$:
 
-*Pause e tente antes de ler.* Um analgésico tem meia-vida de 6 horas. Uma dose
-de 200 mg é tomada em $t = 0$. Escreva a quantidade como $N(t) = 200\,e^{-kt}$,
-encontre $k$ e calcule a que ritmo o remédio está sendo eliminado em $t = 0$ e
-em $t = 6$ h.
+<ContinuousGrowthAndSigmoid initialTab="sigmoid" />
 
-A meia-vida diz que $N(6) = 100$: $200\,e^{-6k} = 100$, logo
-$e^{-6k} = \frac{1}{2}$. Aplicando $\ln$ aos dois lados, $-6k = \ln\frac{1}{2} = -\ln 2$, então
+**Ponte algébrica para $\sigma'(x)$.** A sigmoide é um quociente com numerador constante $1$ (derivada $0$) e denominador $1 + e^{-x}$. Como $(1)' = 0$ e $(e^{-x})' = -e^{-x}$ (caso $k = -1$), a derivada do denominador é $-e^{-x}$. Aplicando a [regra do quociente](./regras-do-produto-e-do-quociente):
 
 $$
-k = \frac{\ln 2}{6} \approx 0{,}11552 \ \text{por hora}.
+\sigma'(x) = \frac{0 \times (1 + e^{-x}) - 1 \times (-e^{-x})}{(1 + e^{-x})^2} = \frac{e^{-x}}{(1 + e^{-x})^2}.
 $$
 
-A derivada é $N'(t) = 200 \times (-k)\,e^{-kt} = -200k\,e^{-kt}$:
-
-$$
-N'(0) = -200k \approx -23{,}10 \ \text{mg/h},
-\qquad
-N'(6) = -100k \approx -11{,}55 \ \text{mg/h}.
-$$
-
-O sinal negativo diz que a quantidade cai. E o ritmo de eliminação **cai pela
-metade** entre 0 e 6 h, junto com a quantidade: o corpo elimina uma fração fixa
-do que há, então elimina menos miligramas por hora quando há menos remédio. É
-a taxa relativa, $-k$, que é constante.
-
-Conferindo $N'(6)$ com o quociente centrado: $-11{,}552$.
-
-A lição de exponenciais escreveu a mesma função como
-$N(t) = 200 \times \left(\frac{1}{2}\right)^{t/6}$. As duas escritas são a mesma
-função, e a derivada com a fórmula $(a^x)' = a^x \ln a$ em $t = 0$ dá
-$200 \times \ln\frac{1}{2} \times \frac{1}{6} = -23{,}10$, o mesmo número.
-
-### Exemplo 3: um produto com exponencial
-
-*Pause e tente.* Derive $f(x) = x\,e^x$ e diga onde a tangente é horizontal.
-
-É um produto, e a regra do produto dá
-
-$$
-f'(x) = (x)'\,e^x + x\,(e^x)' = e^x + x\,e^x = e^x(1 + x).
-$$
-
-Conferindo em $x = 1$: $e(1 + 1) = 2e \approx 5{,}4366$; quociente centrado,
-$5{,}4366$.
-
-A tangente é horizontal onde $f'(x) = 0$. Como $e^x$ nunca é zero, sobra
-$1 + x = 0$, isto é, $x = -1$. Ali $f(-1) = -\frac{1}{e} \approx -0{,}368$, e a
-[lição de máximos e mínimos](./maximos-e-minimos) vai dizer o que esse ponto é.
-
-### Exemplo 4: a tangente ao logaritmo
-
-*Pause e tente.* Escreva a equação da reta tangente a $y = \ln x$ no ponto em
-que $x = 1$.
-
-Em $x = 1$, $\ln 1 = 0$: o ponto é $(1, 0)$. A inclinação é $\frac{1}{1} = 1$.
-Pela equação da reta por um ponto e uma inclinação,
-
-$$
-y = 0 + 1 \times (x - 1) = x - 1.
-$$
-
-Essa reta é o reflexo, na reta $y = x$, da tangente $y = x + 1$ a $e^x$ em
-$(0, 1)$. Refletir trocou $x$ com $y$: $x = y + 1$, ou seja, $y = x - 1$.
-
-### Exemplo 5: exponencial com expoente composto
-
-*Pause e tente.* Derive $g(x) = e^{x^2}$ e $h(x) = e^{\sen x}$.
-
-As duas são $e^{\text{alguma coisa}}$. A derivada é a própria função vezes a
-derivada do expoente:
-
-$$
-g'(x) = 2x\,e^{x^2},
-\qquad
-h'(x) = \cos x\,e^{\sen x}.
-$$
-
-Em $x = 1$: $g'(1) = 2e \approx 5{,}4366$ e $h'(1) = \cos 1 \times e^{\sen 1} \approx 0{,}5403 \times 2{,}3198 \approx 1{,}2534$. Os quocientes centrados dão
-$5{,}4366$ e $1{,}2534$.
-
-O erro a evitar é entregar $e^{x^2}$ como derivada de $e^{x^2}$. Isso valeria
-se o expoente fosse o próprio $x$; com $x^2$ lá dentro, a cadeia cobra o fator
-$2x$. Em $x = 1$ a conta errada dá $2{,}718$, e a certa, $5{,}437$.
-
-### Exemplo 6: ler a taxa relativa numa fórmula
-
-*Pause e tente.* Uma cultura de bactérias dobra a cada 3 horas. Qual é a taxa
-relativa de crescimento, em porcentagem por hora?
-
-Dobrar a cada 3 horas é $N(t) = N_0 \times 2^{t/3}$. Reescrevendo em base $e$:
-$2^{t/3} = e^{(t/3)\ln 2} = e^{kt}$ com $k = \frac{\ln 2}{3} \approx 0{,}2310$.
-
-A taxa relativa é $k$: a cultura cresce cerca de **23,1% de si mesma por
-hora**. Repare que isso não é $\frac{100\%}{3} \approx 33\%$, que seria a
-resposta se o crescimento fosse por acréscimo fixo. O crescimento é
-multiplicativo, e 23,1% por hora, compostos continuamente por 3 horas, dão
-$e^{3 \times 0{,}2310} = e^{\ln 2} = 2$: o dobro, como o enunciado pede.
-
-### Exemplo 7: a derivada da sigmoide
-
-*Pause e tente.* A lição de [função logística e funções
-hiperbólicas](../../exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas)
-apresentou a **sigmoide**,
-
-$$
-\sigma(x) = \frac{1}{1 + e^{-x}},
-$$
-
-a curva em forma de S que sobe de 0 a 1. Calcule $\sigma'(x)$ e mostre que ela
-pode ser escrita usando só o próprio valor $\sigma(x)$.
-
-**A derivada.** A sigmoide é um quociente: em cima está a constante 1, e
-embaixo está $1 + e^{-x}$. A derivada de cima é 0. A derivada de baixo é
-$-e^{-x}$, porque o 1 some e $(e^{-x})' = -e^{-x}$ pela fórmula
-$(e^{kx})' = k\,e^{kx}$ com $k = -1$. Pela [regra do
-quociente](./regras-do-produto-e-do-quociente),
-
-$$
-\sigma'(x)
-= \frac{0 \times (1 + e^{-x}) - 1 \times (-e^{-x})}{(1 + e^{-x})^2}
-= \frac{e^{-x}}{(1 + e^{-x})^2}.
-$$
-
-**Escrever com o próprio $\sigma$.** O denominador ao quadrado é um produto de
-dois fatores iguais. Separe a fração em duas, uma para cada fator:
+Queremos escrever essa derivada usando o próprio valor $\sigma(x)$, para não recalcular $e^{-x}$. Separando o quadrado do denominador em dois fatores:
 
 $$
 \sigma'(x) = \frac{1}{1 + e^{-x}} \times \frac{e^{-x}}{1 + e^{-x}}.
 $$
 
-A primeira fração é $\sigma(x)$. A segunda é $1 - \sigma(x)$, como a lição da
-sigmoide mostrou ao estudar a simetria:
-$1 - \frac{1}{1 + e^{-x}} = \frac{1 + e^{-x} - 1}{1 + e^{-x}} = \frac{e^{-x}}{1 + e^{-x}}$.
-Então:
+O primeiro fator é $\sigma(x)$. O segundo fator é exatamente $1 - \sigma(x)$, pois colocando no mesmo denominador temos $1 - \frac{1}{1 + e^{-x}} = \frac{1 + e^{-x} - 1}{1 + e^{-x}} = \frac{e^{-x}}{1 + e^{-x}}$.
 
+> A derivada da **sigmoide logística** $\sigma(x) = \frac{1}{1 + e^{-x}}$ se escreve apenas em função da própria altura $\sigma(x)$:
 > $$
 > \sigma'(x) = \sigma(x)\,\bigl(1 - \sigma(x)\bigr).
 > $$
 
-**Conferindo em $x = 0$.** $\sigma(0) = \frac{1}{1 + 1} = \frac{1}{2}$, e a
-fórmula dá $\sigma'(0) = \frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. O
-quociente centrado com $h = 0{,}001$ dá $0{,}2500$. Confere.
+Essa escrita carrega duas consequências fundamentais no treinamento de redes neurais:
 
-**O que a fórmula diz.** Ela tem duas leituras.
+- **Economia de conta:** depois que a rede calcula a saída $\sigma(x)$ na passagem de ida, a derivada na etapa de ajuste custa uma subtração e uma multiplicação, sem nenhuma exponencial nova.
+- **Saturação nas pontas:** quando $\lvert x \rvert$ é grande, $\sigma(x)$ fica muito próximo de $0$ ou de $1$, fazendo o produto $\sigma(1 - \sigma)$ despencar para perto de zero. Os pesos daquele neurônio quase param de receber ajuste, fenômeno chamado de **saturação da sigmoide**.
 
-- **A inclinação depende só da altura.** Quem já sabe quanto vale $\sigma(x)$
-  calcula a inclinação com uma multiplicação, sem nenhuma exponencial nova. É
-  por isso que essa fórmula aparece no treinamento de redes neurais: a rede já
-  calculou $\sigma(x)$ ao processar a entrada, e a derivada custa só mais uma
-  subtração e uma multiplicação.
-- **A curva é plana nas pontas.** O produto $\sigma(1 - \sigma)$ é grande
-  quando $\sigma$ está perto de $\frac{1}{2}$, e pequeno quando $\sigma$ está
-  perto de 0 ou de 1. Em $x = 5$, $\sigma(5) \approx 0{,}9933$, e a inclinação
-  é $0{,}9933 \times 0{,}0067 \approx 0{,}0066$: quase horizontal. Nas redes
-  neurais, isso tem nome: a sigmoide **satura**. Quando a entrada é grande, a
-  derivada fica tão pequena que o treinamento quase não consegue mais ajustar
-  aquele trecho da rede.
+**Exemplo.** Em $x = 0$, $\sigma(0) = \frac{1}{1 + 1} = \frac{1}{2}$ e $\sigma'(0) = \frac{1}{2} \times \left(1 - \frac{1}{2}\right) = \frac{1}{4} = 0{,}25$, a maior inclinação possível da sigmoide (quociente centrado: $0{,}2500$).
 
-A maior inclinação é a de $x = 0$, onde vale $\frac{1}{4}$. Esse valor
-reaparece no exercício 26.
+**Contraexemplo.** Ter saída alta na sigmoide **não** significa ter derivada alta: em $x = 5$, $\sigma(5) \approx 0{,}9933$ está quase em $1$, mas a inclinação vale $\sigma'(5) \approx 0{,}9933 \times 0{,}0067 \approx 0{,}0066$, deixando a reta tangente quase horizontal.
 
-## 15. Erros comuns
+<details>
+<summary>Confira: se um neurônio sigmoide entregou saída 0,8 para certa entrada, quanto vale sua derivada nesse ponto sem usar exponencial?</summary>
 
-> **Erro 1: derivar $e^x$ pela regra da potência.** $(e^x)'$ **não** é
-> $x\,e^{x-1}$. A regra da potência vale quando a variável está na **base** e o
-> expoente é fixo, como em $x^5$. Em $e^x$ a base é fixa e a variável está no
-> expoente. Teste em $x = 2$: a conta errada dá $2e \approx 5{,}44$; a certa,
-> $e^2 \approx 7{,}39$; o quociente centrado confirma $7{,}389$.
+Aplicando $\sigma'(x) = \sigma(x)(1 - \sigma(x))$ diretamente com $\sigma(x) = 0{,}8$, temos $0{,}8 \times (1 - 0{,}8) = 0{,}8 \times 0{,}2 = 0{,}16$.
 
-> **Erro 2: $(\ln x)' = \ln x$.** A função igual à própria derivada é $e^x$, e
-> o logaritmo é a inversa, não a mesma coisa. Em $x = 4$: $\ln 4 = 1{,}386$,
-> mas a inclinação de $\ln x$ ali é $\frac{1}{4} = 0{,}25$. A curva do
-> logaritmo é quase horizontal para $x$ grande, e uma derivada que crescesse
-> como $\ln x$ diria o contrário.
+</details>
 
-> **Erro 3: $(2^x)' = 2^x$.** Só a base $e$ tem esse privilégio. Para as
-> outras, o $\ln$ da base fica multiplicando: $(2^x)' = 2^x \ln 2$. Em $x = 3$
-> a conta errada dá 8; a certa, $8 \times 0{,}693 = 5{,}545$.
+## Resolvendo o problema do investimento
 
-> **Erro 4: esquecer a derivada de dentro.** $\left(e^{x^2}\right)'$ não é
-> $e^{x^2}$; é $2x\,e^{x^2}$. Do mesmo modo, $\left(e^{3x}\right)' = 3e^{3x}$ e
-> $\left(\ln(x^2 + 1)\right)' = \frac{2x}{x^2 + 1}$, não $\frac{1}{x^2 + 1}$.
-> O expoente ou o argumento do logaritmo é a função de dentro, e a cadeia
-> cobra a derivada dela.
+Voltemos ao saldo $M(t) = 1000\,e^{0{,}05t}$ da abertura. Pela regra da constante multiplicativa, o fator $1000$ permanece na frente, e derivamos $e^{0{,}05t}$ com $k = 0{,}05$:
 
-> **Erro 5: separar o logaritmo de uma soma.** $\ln(x^2 + 1)$ **não** é
-> $\ln x^2 + \ln 1$. A propriedade do logaritmo transforma **produto** em soma,
-> não soma em soma: $\ln(2 \times 3) = \ln 2 + \ln 3$, mas
-> $\ln(2 + 3) = \ln 5 = 1{,}609$, enquanto $\ln 2 + \ln 3 = 1{,}792$. O erro
-> aparece na hora de derivar porque a derivada de $\ln(x^2+1)$ pela cadeia
-> dá um resultado, e a da versão separada daria outro.
+$$
+M'(t) = 1000 \times 0{,}05\,e^{0{,}05t} = 50\,e^{0{,}05t}.
+$$
 
-> **Erro 6: confundir a taxa anual com a taxa relativa contínua.** Uma
-> população que cresce 3% ao ano tem $k = \ln 1{,}03 = 0{,}02956$, não
-> $0{,}03$. Os dois números são próximos e se confundem em modelos com taxa
-> pequena, mas são coisas diferentes: 3% é o acréscimo acumulado num ano;
-> $0{,}02956$ é a taxa instantânea que o produz.
+Substituindo $t = 10$ anos:
 
-## 16. Perguntas de verificação
+$$
+M'(10) = 50\,e^{0{,}5} \approx 50 \times 1{,}64872 \approx 82{,}44 \ \text{reais por ano}.
+$$
 
-1. Por que a derivada de $a^x$ é proporcional a $a^x$? Que propriedade das
-   potências está por trás disso?
-2. O que o número $L(a) = \lim_{h \to 0} \frac{a^h - 1}{h}$ mede no gráfico de
-   $a^x$?
-3. Em que sentido $e$ é “a base em que a constante vale 1”? O que isso diz
-   sobre a curva de $e^x$ no ponto $(0, 1)$?
-4. A lição de exponenciais definiu $e$ por $\left(1 + \frac{1}{n}\right)^n$.
-   Como essa definição se liga à desta página? O que fica sem demonstração?
-5. Por que $(a^x)' = a^x \ln a$? Que reescrita da base torna isso uma
-   aplicação da cadeia?
-6. Para $P(t) = P_0 e^{kt}$, o que o $k$ mede? Por que ele é chamado de taxa
-   relativa?
-7. Como a derivada de $\ln x$ sai da derivada de $e^x$? Que ideia da lição de
-   função inversa está em jogo?
-8. Por que $(\ln x)' = \frac{1}{x}$ faz sentido olhando o gráfico do logaritmo?
-9. Por que $(\log_{10} x)'$ é menor que $(\ln x)'$ em todo ponto?
-10. Uma grandeza dobra a cada $T$ horas. Qual é a taxa relativa dela, e por
-    que não é $\frac{1}{T}$?
+**Conferência numérica.** O quociente centrado de $M(t)$ em $t = 10$ com $h = 0{,}001$ fornece $82{,}436$.
+
+**Leitura do resultado.** Aos 10 anos, o saldo é de R\$ 1.648,72 e está crescendo ao ritmo instantâneo de R\$ 82,44 por ano. Dividindo o ritmo pelo saldo, $\frac{82{,}44}{1648{,}72} = 0{,}05$: o investimento cresce 5% de si mesmo por ano em cada instante. Como o saldo continua subindo, o ritmo em reais por ano também acelera: aos 20 anos, será $M'(20) = 50\,e^1 \approx 135{,}91$, isto é, R\$ 135,91 por ano.
+
+Compare com a pergunta de subtração “quanto rendeu durante o décimo ano”: $M(10) - M(9) \approx 1648{,}72 - 1568{,}31 = 80{,}41$, ou R\$ 80,41. Deu um pouco menos que R\$ 82,44 por ano porque R\$ 80,41 é a média do nono para o décimo ano, e o ritmo na chegada ($t = 10$) já é maior do que era na largada ($t = 9$).
+
+## Exemplos resolvidos
+
+### Exemplo 1: juros contínuos
+
+Um capital de R\$ 5.000 rende 7% ao ano com capitalização contínua: $M(t) = 5000\,e^{0{,}07t}$. A que taxa o saldo cresce aos 3 anos?
+
+**Previsão.** Em $t = 0$, 7% de R\$ 5.000 seriam R\$ 350 por ano. Como durante 3 anos o saldo já cresceu um pouco mais de 20%, a taxa aos 3 anos deve passar de R\$ 400 por ano.
+
+Derivando com $k = 0{,}07$:
+
+$$
+M'(t) = 5000 \times 0{,}07\,e^{0{,}07t} = 350\,e^{0{,}07t}, \qquad M'(3) = 350\,e^{0{,}21} \approx 350 \times 1{,}23368 \approx 431{,}79 \ \text{reais por ano}.
+$$
+
+Conferindo: o quociente centrado em $t = 3$ dá $431{,}787$, e a razão com o saldo $M(3) \approx 6168{,}39$ retorna $\frac{431{,}79}{6168{,}39} = 0{,}07$, confirmando os 7% do enunciado.
+
+### Exemplo 2: o remédio que sai do sangue
+
+*Pause e tente antes de ler.* Um analgésico tem meia-vida de 6 horas. Uma dose de $200\text{ mg}$ é tomada em $t = 0$. Escreva a quantidade como $N(t) = 200\,e^{-kt}$, encontre $k$ e calcule a que ritmo o remédio está sendo eliminado em $t = 0$ e em $t = 6\text{ h}$.
+
+**Previsão.** Como a quantidade cai, $N'(t)$ terá sinal negativo. Além disso, como em $t = 6\text{ h}$ sobra exatamente metade do remédio que havia em $t = 0$, o ritmo de eliminação em $t = 6\text{ h}$ deve ser a metade do ritmo inicial.
+
+A meia-vida informa que $N(6) = 100$, logo $200\,e^{-6k} = 100$ e $e^{-6k} = \frac{1}{2}$. Aplicando $\ln$ aos dois lados, $-6k = \ln\frac{1}{2} = -\ln 2$:
+
+$$
+k = \frac{\ln 2}{6} \approx 0{,}11552 \ \text{por hora}.
+$$
+
+Derivando $N(t)$ pela regra da cadeia, $N'(t) = 200 \times (-k)\,e^{-kt} = -200k\,e^{-kt}$:
+
+$$
+N'(0) = -200k \approx -23{,}10 \ \text{mg/h}, \qquad N'(6) = -100k \approx -11{,}55 \ \text{mg/h}.
+$$
+
+O quociente centrado em $t = 6$ confirma $-11{,}552$. Escrevendo a mesma função na base $\frac{1}{2}$, $N(t) = 200 \times \left(\frac{1}{2}\right)^{t/6}$, a regra $(a^x)' = a^x \ln a$ entrega em $t = 0$ exatamente $200 \times \ln\frac{1}{2} \times \frac{1}{6} \approx -23{,}10\text{ mg/h}$.
+
+### Exemplo 3: um produto com exponencial
+
+*Pause e tente:* derive $f(x) = x\,e^x$ e determine onde a reta tangente é horizontal.
+
+**Previsão.** Para $x > 0$, tanto $x$ quanto $e^x$ são positivos e crescentes, então a curva só pode nivelar num ponto de $x$ negativo, onde a subida de $x$ disputa com o encolhimento de $e^x$. Na derivada, a regra do produto somará duas parcelas com $e^x$, permitindo colocar $e^x$ em evidência.
+
+Aplicando a [regra do produto](./regras-do-produto-e-do-quociente):
+
+$$
+f'(x) = (x)'\,e^x + x\,(e^x)' = 1 \times e^x + x\,e^x = e^x(1 + x).
+$$
+
+Em $x = 1$, $f'(1) = 2e \approx 5{,}4366$ (quociente centrado: $5{,}4366$). A tangente é horizontal quando $f'(x) = 0$. Como $e^x > 0$ para todo $x$ real, o produto só zera quando $1 + x = 0$, isto é, em $x = -1$, onde $f(-1) = -\frac{1}{e} \approx -0{,}368$. A lição de [máximos e mínimos](./maximos-e-minimos) mostrará que ali está o ponto mais baixo do gráfico.
+
+### Exemplo 4: a tangente ao logaritmo
+
+*Pause e tente:* escreva a equação da reta tangente a $y = \ln x$ no ponto em que $x = 1$.
+
+**Previsão.** Em $x = 1$, $\ln 1 = 0$ e a curva está subindo. Como $(1,\ 0)$ é o reflexo de $(0,\ 1)$ da curva $e^x$ (cuja tangente tinha inclinação $1$), a tangente a $\ln x$ em $(1,\ 0)$ também deve ter inclinação $1$.
+
+No ponto $x = 1$, a ordenada é $\ln 1 = 0$ e a derivada vale $\frac{1}{1} = 1$. Pela equação da reta que passa por $(1,\ 0)$ com inclinação $1$:
+
+$$
+y = 0 + 1 \times (x - 1) = x - 1.
+$$
+
+Note duas conexões: refletir $y = x + 1$ (tangente de $e^x$ em $(0,\ 1)$) trocando $x$ por $y$ produz $x = y + 1$, que isolando $y$ é $y = x - 1$; além disso, para $x = 1 + r$ perto de $1$, a aproximação pela tangente diz que $\ln(1 + r) \approx (1 + r) - 1 = r$, explicando por que $\ln 1{,}03 \approx 0{,}02956$ fica tão perto de $0{,}03$.
+
+### Exemplo 5: exponencial com expoente composto
+
+*Pause e tente:* derive $g(x) = e^{x^2}$ e $h(x) = e^{\sen x}$.
+
+**Previsão.** Ambas têm a forma $e^{\text{expoente}}$, então cada derivada repetirá a própria exponencial multiplicada pela derivada do respectivo expoente ($2x$ na primeira e $\cos x$ na segunda).
+
+Aplicando $\left(e^{u(x)}\right)' = u'(x)\,e^{u(x)}$:
+
+$$
+g'(x) = 2x\,e^{x^2}, \qquad h'(x) = \cos x\,e^{\sen x}.
+$$
+
+Conferindo em $x = 1$: $g'(1) = 2e \approx 5{,}4366$ e $h'(1) = \cos 1 \times e^{\sen 1} \approx 0{,}5403 \times 2{,}3198 \approx 1{,}2534$, batendo com os quocientes centrados ($5{,}4366$ e $1{,}2534$).
+
+### Exemplo 6: ler a taxa relativa numa fórmula de dobra
+
+*Pause e tente:* uma cultura de bactérias dobra a cada 3 horas. Qual é a taxa relativa instantânea de crescimento, em porcentagem por hora?
+
+**Previsão.** Se o crescimento fosse linear, dobrar (+100%) em 3 horas pediria $33{,}3\%$ da população inicial por hora. Como na exponencial as novas bactérias já passam a se reproduzir antes de completar as 3 horas, a taxa relativa instantânea precisa ser menor que $33{,}3\%$ por hora.
+
+Dobrar a cada 3 horas significa $N(t) = N_0 \times 2^{t/3}$. Trocando $2$ por $e^{\ln 2}$:
+
+$$
+N(t) = N_0\,e^{(t/3)\ln 2} = N_0\,e^{kt}, \qquad k = \frac{\ln 2}{3} \approx 0{,}2310.
+$$
+
+A cultura cresce cerca de **23,1% de si mesma por hora**. Composta continuamente durante 3 horas, essa taxa multiplica a população por $e^{3 \times (\ln 2 / 3)} = e^{\ln 2} = 2$.
+
+### Exemplo 7: ganho de inclinação na sigmoide $\sigma(2x)$
+
+*Pause e tente:* numa camada de rede neural usa-se a sigmoide mais íngreme $f(x) = \sigma(2x) = \frac{1}{1 + e^{-2x}}$. Expresse $f'(x)$ usando $\sigma(2x)$ e compare a inclinação em $x = 0$ e em $x = 2{,}5$.
+
+**Previsão.** Multiplicar a entrada por $2$ comprime o gráfico horizontalmente pela metade, então pela regra da cadeia a inclinação no centro ($x = 0$) deve dobrar em relação ao $\frac{1}{4}$ da sigmoide padrão, chegando a $\frac{1}{2}$. Já em $x = 2{,}5$, como $2x = 5$, o neurônio estará saturado perto de zero.
+
+A função $f(x) = \sigma(2x)$ compõe a camada externa $\sigma(u)$ com a interna $u = 2x$ (derivada $2$). Pela regra da cadeia e pela identidade $\sigma'(u) = \sigma(u)\bigl(1 - \sigma(u)\bigr)$:
+
+$$
+f'(x) = \sigma'(2x) \times 2 = 2\,\sigma(2x)\,\bigl(1 - \sigma(2x)\bigr).
+$$
+
+Em $x = 0$, $\sigma(0) = \frac{1}{2}$ e $f'(0) = 2 \times \frac{1}{2} \times \frac{1}{2} = \frac{1}{2} = 0{,}5$ (quociente centrado: $0{,}5000$). Em $x = 2{,}5$, temos $\sigma(5) \approx 0{,}9933$ e $f'(2{,}5) \approx 2 \times 0{,}9933 \times 0{,}0067 \approx 0{,}0133$: a transição central ficou duas vezes mais sensível, mas a saturação começa na metade da distância.
+
+## Erros comuns
+
+> **Erro 1: derivar $e^x$ pela regra da potência.** $(e^x)'$ **não** é $x\,e^{x-1}$. A regra da potência vale quando a variável está na base e o expoente é constante ($x^5$). Em $e^x$ a base é fixa e a variável está no expoente. Teste em $x = 2$: a conta errada dá $2e \approx 5{,}44$, enquanto a certa dá $e^2 \approx 7{,}39$ (quociente centrado: $7{,}389$).
+
+> **Erro 2: achar que $(\ln x)' = \ln x$.** A função igual à própria derivada é $e^x$, não a sua inversa. Em $x = 4$, $\ln 4 \approx 1{,}386$, mas a inclinação de $\ln x$ ali vale $\frac{1}{4} = 0{,}25$. Para $x$ grande a curva do logaritmo fica quase horizontal, o oposto de uma derivada crescente.
+
+> **Erro 3: escrever $(2^x)' = 2^x$.** Somente a base $e$ dispensa constante multiplicativa. Nas demais bases entra $\ln a$: $(2^x)' = 2^x \ln 2$. Em $x = 3$, esquecer o logaritmo dá $8$ em vez de $8 \times 0{,}6931 \approx 5{,}545$.
+
+> **Erro 4: esquecer a derivada de dentro na cadeia.** $\left(e^{x^2}\right)'$ é $2x\,e^{x^2}$ (e não $e^{x^2}$), assim como $\big(\ln(x^2 + 1)\big)'$ é $\frac{2x}{x^2 + 1}$ (e não $\frac{1}{x^2 + 1}$). Sempre que o expoente ou o logaritmando não for $x$ puro, a cadeia multiplica pela derivada dele.
+
+> **Erro 5: separar o logaritmo de uma soma.** $\ln(x^2 + 1)$ **não** é $\ln(x^2) + \ln 1$. Logaritmo transforma produto em soma ($\ln(2 \times 3) = \ln 2 + \ln 3$), nunca soma em soma: $\ln(2 + 3) = \ln 5 \approx 1{,}609$, diferente de $\ln 2 + \ln 3 \approx 1{,}792$.
+
+> **Erro 6: confundir taxa anual acumulada com taxa relativa contínua.** Crescer $3\%$ ao ano corresponde a $1{,}03^t = e^{kt}$ com $k = \ln 1{,}03 \approx 0{,}02956$, e não $k = 0{,}03$. Os valores ficam próximos para taxas pequenas, mas $3\%$ é a variação acumulada em 1 ano, enquanto $0{,}02956$ é a taxa instantânea contínua.
+
+## Perguntas de verificação
+
+1. Por que a derivada de $a^x$ é proporcional a $a^x$? Que propriedade das potências sustenta esse resultado?
+2. O que o número $L(a) = \lim_{h \to 0} \frac{a^h - 1}{h}$ mede no gráfico de $a^x$?
+3. Em que sentido $e$ é “a base em que a constante vale 1”? O que isso informa sobre a curva de $e^x$ em $(0,\ 1)$?
+4. A lição do número $e$ o definiu por $\left(1 + \frac{1}{n}\right)^n$. Como essa expressão se conecta com $\lim_{h \to 0} \frac{e^h - 1}{h} = 1$, e o que fica pendente de demonstração?
+5. Por que $(a^x)' = a^x \ln a$? Que reescrita da base transforma essa conta numa aplicação da regra da cadeia?
+6. Para $P(t) = P_0\,e^{kt}$, o que o número $k$ mede e por que recebe o nome de taxa relativa?
+7. Como a derivada de $\ln x$ nasce da derivada de $e^x$? Qual propriedade geométrica da função inversa explica o resultado?
+8. Por que $(\ln x)' = \frac{1}{x}$ condiz com o formato visual do gráfico de $\ln x$ perto de zero e para $x$ grande?
+9. Por que $(\log_{10} x)'$ é menor que $(\ln x)'$ em todo $x > 0$?
+10. Uma grandeza dobra a cada $T$ horas. Qual é sua taxa relativa instantânea, e por que ela difere de $\frac{1}{T}$?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque $a^{x+h} = a^x a^h$: o quociente de diferenças vira
-   $a^x \times \frac{a^h - 1}{h}$, e o fator $a^x$ sai do limite. A derivada em
-   qualquer ponto é $a^x$ vezes um número que não depende do ponto.
-2. A inclinação da curva de $a^x$ no ponto $(0, 1)$: é o quociente de
-   diferenças em $x = 0$, já que $a^0 = 1$.
-3. $L(e) = 1$: a fração $\frac{e^h - 1}{h}$ se aproxima de 1. No gráfico, a
-   curva de $e^x$ atravessa $(0, 1)$ com inclinação exatamente 1, encostada na
-   reta $y = x + 1$.
-4. Se $L(a) = 1$, então $a^h \approx 1 + h$ para $h$ pequeno, logo
-   $a \approx (1 + h)^{1/h}$, que com $h = \frac{1}{n}$ é a expressão da
-   lição anterior. A tabela mostra que os dois processos chegam a 2,71828…; o
-   que fica sem demonstração, até a lição de regra de L'Hôpital, é que o
-   limite é exatamente o mesmo número, e não dois que coincidem nas primeiras
-   casas.
-5. Reescrevendo $a = e^{\ln a}$, temos $a^x = e^{x \ln a}$, que é $e^{kx}$
-   com $k = \ln a$. A cadeia dá $\ln a \times e^{x \ln a} = a^x \ln a$.
-6. $k$ é a derivada dividida pela função: $\frac{P'}{P} = k$. Mede o
-   crescimento por unidade de tempo **por unidade do que já existe**, e por
-   isso é uma taxa relativa. É constante para a exponencial e só para ela.
-7. Escrevendo $e^y = x$ e derivando os dois lados com a cadeia,
-   $e^y y' = 1$, logo $y' = \frac{1}{e^y} = \frac{1}{x}$. A ideia é que a
-   inversa é a mesma relação lida ao contrário: o gráfico refletido, com a
-   inclinação trocada pelo inverso.
-8. O logaritmo cresce sem limite, mas cada vez mais devagar. Uma derivada
-   $\frac{1}{x}$ é sempre positiva (a curva sempre sobe) e se aproxima de zero quando $x$
-   cresce (sobe cada vez menos). Perto de $x = 0$ ela é enorme, e a curva
-   despenca para a assíntota vertical.
-9. Porque $\log_{10} x = \frac{\ln x}{\ln 10}$, e $\ln 10 \approx 2{,}303$ é
-   maior que 1. A curva do logaritmo decimal é a do natural achatada por esse
-   fator, e a inclinação encolhe na mesma proporção.
-10. $N = N_0 \times 2^{t/T} = N_0\,e^{(\ln 2 / T)\,t}$, então a taxa relativa
-    é $\frac{\ln 2}{T} \approx \frac{0{,}693}{T}$. Não é $\frac{1}{T}$ porque
-    o crescimento é multiplicativo e contínuo: uma taxa relativa de
-    $\frac{1}{T}$ mantida por $T$ horas multiplicaria por $e \approx 2{,}72$,
-    e não por 2.
+1. Porque $a^{x+h} = a^x \times a^h$ permite fatorar o quociente de diferenças em $a^x \times \frac{a^h - 1}{h}$. O fator $a^x$ não depende de $h$ e sai do limite, sobrando $a^x$ multiplicado por um número fixo da base.
+2. Mede a inclinação da reta tangente à curva $y = a^x$ ao atravessar o ponto $(0,\ 1)$, pois é o limite do quociente de diferenças em $x = 0$ ($a^0 = 1$).
+3. Significa que $L(e) = 1$, ou seja, $\frac{e^h - 1}{h}$ tende a $1$ quando $h \to 0$. No gráfico, $y = e^x$ cruza $(0,\ 1)$ com inclinação exata $1$, tangenciando a reta $y = x + 1$.
+4. De $\frac{a^h - 1}{h} \approx 1$ sai $a^h \approx 1 + h$, logo $a \approx (1 + h)^{1/h}$, que para $h = \frac{1}{n}$ vira $\left(1 + \frac{1}{n}\right)^n$. A igualdade exata dos dois limites fica pendente até a lição da regra de L'Hôpital.
+5. Escrevendo $a = e^{\ln a}$, temos $a^x = e^{x \ln a}$, que é $e^{kx}$ com $k = \ln a$. A cadeia multiplica por $\ln a$, devolvendo $\ln a \times e^{x \ln a} = a^x \ln a$.
+6. Mede a razão $\frac{P'(t)}{P(t)} = k$: a variação instantânea por unidade de tempo dividida pela quantidade já existente. Chama-se relativa porque está expressa como fração do saldo atual.
+7. De $e^y = x$, derivar os dois lados em relação a $x$ dá $e^y\,y' = 1$, logo $y' = \frac{1}{e^y} = \frac{1}{x}$. Geometricamente, refletir na reta $y = x$ troca avanço horizontal por subida vertical, invertendo a inclinação.
+8. Como $\frac{1}{x} > 0$ para todo $x > 0$, $\ln x$ é sempre crescente; quando $x$ cresce, $\frac{1}{x}$ vai a zero (a subida desacelera), e quando $x \to 0^{+}$, $\frac{1}{x}$ vai a $+\infty$ (a curva fica quase vertical junto ao eixo $y$).
+9. Porque $\log_{10} x = \frac{\ln x}{\ln 10}$ e $\ln 10 \approx 2{,}303 > 1$: o gráfico decimal é o gráfico natural comprimido verticalmente por $2{,}303$, reduzindo a inclinação na mesma proporção.
+10. Como $N(t) = N_0 \times 2^{t/T} = N_0\,e^{(\ln 2 / T)t}$, a taxa relativa vale $\frac{\ln 2}{T} \approx \frac{0{,}693}{T}$. Não é $\frac{1}{T}$ porque o crescimento é composto continuamente: uma taxa relativa $\frac{1}{T}$ mantida por $T$ horas multiplicaria o valor inicial por $e \approx 2{,}72$, não por $2$.
 
 </details>
 
-## 17. Exercícios
+## Exercícios
 
 ### 1. Reconhecimento
 
-1. Em cada função, diga se a variável está na base ou no expoente, e qual
-   regra se aplica: a) $x^e$; b) $e^x$; c) $3^x$; d) $x^3$; e) $e^{3x}$.
-2. Em cada uma, identifique a função de dentro e a de fora: a) $e^{-2x}$;
-   b) $\ln(5x + 2)$; c) $e^{\sqrt{x}}$; d) $\ln(\cos x)$.
-3. Sem calcular, diga qual das duas é maior em $x = 2$: a derivada de $2^x$ ou
-   a de $3^x$? E em $x = 0$?
-4. Olhando a tabela da seção 8, qual coluna se aproxima de um número maior
-   que 1 e qual se aproxima de um menor que 1? O que isso diz sobre a
-   inclinação de cada curva em $(0, 1)$?
+1. Em cada função, diga se a variável está na base ou no expoente, e qual regra se aplica: a) $x^e$; b) $e^x$; c) $3^x$; d) $x^3$; e) $e^{3x}$.
+2. Em cada função composta, identifique a camada de dentro e a de fora: a) $e^{-2x}$; b) $\ln(5x + 2)$; c) $e^{\sqrt{x}}$; d) $\ln(\cos x)$.
+3. Sem calcular casas decimais, diga qual das duas é maior em $x = 2$: a derivada de $2^x$ ou a de $3^x$? E em $x = 0$?
+4. Olhando a tabela de aproximação na origem para $\frac{a^h - 1}{h}$, qual coluna se aproxima de um número maior que $1$ e qual se aproxima de um menor que $1$? O que cada caso diz sobre a inclinação da curva em $(0,\ 1)$?
 
 ### 2. Explicação
 
-5. Explique com as próprias palavras por que a derivada de $e^x$ é a própria
-   $e^x$, sem usar a palavra “regra”.
-6. Um colega diz: “$\ln x$ cresce sem parar, então a derivada dele deve
-   crescer também”. Corrija o raciocínio usando a fórmula da derivada.
-7. Por que a taxa relativa de $e^{kt}$ é constante, e a de $t^2$ não é?
-   Calcule $\frac{f'}{f}$ para as duas.
-8. Explique por que $(2^x)'$ precisa do fator $\ln 2$ e $(e^x)'$ não.
+5. Explique com as próprias palavras por que a derivada de $e^x$ coincide com a própria $e^x$, sem usar a palavra “regra”.
+6. Um colega diz: “$\ln x$ cresce sem parar, então a derivada dele deve crescer também”. Corrija o raciocínio usando a fórmula da derivada e um exemplo numérico.
+7. Por que a taxa relativa de $e^{kt}$ é constante, enquanto a de $t^2$ não é? Calcule $\frac{f'}{f}$ para as duas funções.
+8. Explique por que $(2^x)'$ precisa do fator $\ln 2$ e $(e^x)'$ não precisa de fator extra.
 
 ### 3. Aplicação direta
 
-9. Derive: a) $e^{3x}$; b) $5^x$; c) $\ln(2x)$; d) $e^{-x}$; e) $\log_2 x$;
-   f) $x^2 e^x$; g) $\ln(3x + 1)$; h) $e^{\sen x}$.
-10. Calcule o valor da derivada e confira com o quociente centrado:
-    a) $(5^x)'$ em $x = 1$; b) $(\ln 2x)'$ em $x = 3$; c) $(\log_2 x)'$ em
-    $x = 8$; d) $(x^2 e^x)'$ em $x = 1$; e) $(\ln(3x+1))'$ em $x = 1$.
+9. Derive: a) $e^{3x}$; b) $5^x$; c) $\ln(2x)$; d) $e^{-x}$; e) $\log_2 x$; f) $x^2 e^x$; g) $\ln(3x + 1)$; h) $e^{\sen x}$.
+10. Calcule o valor da derivada e confira com o quociente centrado: a) $(5^x)'$ em $x = 1$; b) $(\ln 2x)'$ em $x = 3$; c) $(\log_2 x)'$ em $x = 8$; d) $(x^2 e^x)'$ em $x = 1$; e) $(\ln(3x+1))'$ em $x = 1$.
 11. Escreva a equação da reta tangente a $y = e^{2x}$ em $x = 0$.
-12. Um saldo é $M(t) = 2000\,e^{0{,}04t}$. Calcule $M'(0)$, $M'(10)$ e a taxa
-    relativa em cada instante.
+12. Um saldo evolui segundo $M(t) = 2000\,e^{0{,}04t}$ reais. Calcule $M'(0)$, $M'(10)$ e a taxa relativa em cada instante.
 
 ### 4. Variação
 
-13. Onde a tangente a $y = x\,e^{-x}$ é horizontal? Qual é a altura da curva
-    nesse ponto?
-14. Onde a tangente a $y = x - \ln x$ é horizontal?
-15. Mostre que $y = e^{-2x}$ satisfaz a relação $y' = -2y$. Depois mostre que
-    $y = 7e^{-2x}$ satisfaz a mesma relação. O que isso diz sobre o papel da
-    constante 7?
-16. Derive $f(x) = \ln(x^2 + 1)$ e diga em que intervalo $f$ é crescente,
-    olhando o sinal da derivada.
-17. Uma população cresce 5% ao ano. Escreva-a como $P_0 \times 1{,}05^t$ e
-    como $P_0\,e^{kt}$, encontre $k$, e compare $k$ com $0{,}05$.
+13. Onde a reta tangente a $y = x\,e^{-x}$ é horizontal? Qual é a altura da curva nesse ponto?
+14. Onde a reta tangente a $y = x - \ln x$ (para $x > 0$) é horizontal?
+15. Mostre que $y = e^{-2x}$ satisfaz a igualdade $y' = -2y$. Depois mostre que $y = 7e^{-2x}$ satisfaz a mesma igualdade. O que isso revela sobre o papel da constante $7$?
+16. Derive $f(x) = \ln(x^2 + 1)$ e determine em qual intervalo $f$ é crescente, analisando o sinal da derivada.
+17. Uma população cresce $5\%$ ao ano. Escreva-a como $P_0 \times 1{,}05^t$ e como $P_0\,e^{kt}$, encontre $k$ e compare $k$ com $0{,}05$.
 
 ### 5. Problema misto
 
-18. Um capital de R\$ 8.000 rende 6% ao ano com capitalização contínua. a) A
-    que taxa cresce aos 5 anos? b) Em que instante a taxa chega a R\$ 1.000 por
-    ano?
-19. A temperatura de uma peça que esfria é $T(t) = 20 + 60\,e^{-0{,}05t}$
-    graus Celsius, com $t$ em minutos. a) Qual é a temperatura inicial e para
-    que valor ela tende? b) A que taxa a temperatura cai em $t = 0$ e em
-    $t = 20$ min? c) Por que a queda desacelera?
-20. O carbono-14 tem meia-vida de 5 730 anos. a) Escreva a fração restante
-    como $e^{-kt}$ e encontre $k$. b) Qual é a taxa relativa de decaimento por
-    ano, em porcentagem? c) Um fóssil tem 25% do carbono-14 original. Que idade
-    ele tem?
-21. Uma cultura de bactérias dobra a cada 3 horas. Escreva a taxa relativa,
-    depois calcule quanto tempo ela leva para **triplicar**, usando a forma
-    $e^{kt}$.
+18. Um capital de R\$ 8.000 rende 6% ao ano com capitalização contínua. a) A que taxa cresce aos 5 anos? b) Em que instante a taxa atinge R\$ 1.000 por ano?
+19. A temperatura de uma peça que esfria é $T(t) = 20 + 60\,e^{-0{,}05t}$ graus Celsius, com $t$ em minutos. a) Qual é a temperatura inicial e de que valor ela se aproxima quando o tempo passa? b) A que taxa a temperatura varia em $t = 0$ e em $t = 20\text{ min}$? c) Por que o resfriamento desacelera?
+20. O carbono-14 tem meia-vida de $5\,730$ anos. a) Escreva a fração restante como $e^{-kt}$ e encontre $k$. b) Qual é a taxa relativa de decaimento por ano, em porcentagem? c) Um fóssil conserva $25\%$ do carbono-14 original. Que idade ele tem?
+21. Uma cultura de bactérias dobra a cada 3 horas. Escreva a taxa relativa e calcule quanto tempo ela leva para **triplicar**, usando a forma $e^{kt}$.
 
 ### 6. Justificativa
 
-22. A seção 12 mostrou que refletir a tangente na reta $y = x$ troca a
-    inclinação $m$ por $\frac{1}{m}$. Use isso para escrever a derivada da
-    inversa em geral: se $f(a) = b$ e $f'(a) = m$, quanto vale
-    $(f^{-1})'(b)$? Confira com $f(x) = e^x$, $a = 1$.
-23. Mostre que $L(a^2) = 2L(a)$ usando a fórmula $L(a) = \ln a$. Depois
-    explique o que isso quer dizer comparando as inclinações de $2^x$ e de
-    $4^x$ no ponto $(0, 1)$.
-24. A seção 7 fatorou $a^{x+h} - a^x = a^x(a^h - 1)$. Explique por que esse
-    passo é a mesma operação de “colocar em evidência” da lição de fator
-    comum, e por que ele é o que faz a derivada de $a^x$ ser proporcional a
-    $a^x$. O que aconteceria se a propriedade $a^{x+h} = a^x a^h$ não valesse?
-25. Use $(\ln g)' = \frac{g'}{g}$ para derivar $g(x) = x^x$ (para $x > 0$).
-    Sugestão: escreva $\ln g = x \ln x$, derive os dois lados com a regra do
-    produto, e isole $g'$. Confira o resultado em $x = 2$ com o quociente
-    centrado.
-26. A lição de [função logística e funções
-    hiperbólicas](../../exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas)
-    definiu $\cosh x = \frac{e^x + e^{-x}}{2}$,
-    $\senh x = \frac{e^x - e^{-x}}{2}$ e
-    $\tgh x = \frac{\senh x}{\cosh x}$. a) Derive $\senh x$ e $\cosh x$.
-    b) Use a regra do quociente e a identidade
-    $\cosh^2 x - \senh^2 x = 1$ para mostrar que
-    $(\tgh x)' = 1 - \tgh^2 x$. c) Calcule $(\tgh)'(0)$ e compare com
-    $\sigma'(0) = \frac{1}{4}$, do exemplo 7. d) Compare com
-    $(\sen x)' = \cos x$ e $(\cos x)' = -\sen x$: em que as derivadas das
-    hiperbólicas diferem das trigonométricas?
+22. A reflexão na reta $y = x$ mostrou que espelhar uma tangente troca a inclinação $m$ por $\frac{1}{m}$. Use essa ideia para escrever a derivada da inversa em geral: se $f(a) = b$ e $f'(a) = m \neq 0$, quanto vale $(f^{-1})'(b)$? Confira com $f(x) = e^x$ em $a = 1$.
+23. Mostre que $L(a^2) = 2L(a)$ usando $L(a) = \ln a$. Depois interprete geometricamente esse resultado comparando as inclinações de $2^x$ e de $4^x$ em $(0,\ 1)$.
+24. No quociente de diferenças da exponencial, reescrevemos $a^{x+h} - a^x = a^x(a^h - 1)$. Explique por que esse passo usa o fator comum em evidência e por que ele torna a derivada de $a^x$ proporcional a $a^x$. O que muda quando tentamos fazer o mesmo com $x^n$?
+25. Use $(\ln g)' = \frac{g'}{g}$ para derivar $g(x) = x^x$ (para $x > 0$). Sugestão: tome $\ln g(x) = x \ln x$, derive ambos os lados com a regra do produto e isole $g'(x)$. Confira em $x = 2$ com o quociente centrado.
+26. A lição de [função logística e funções hiperbólicas](../../exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas) definiu $\cosh x = \frac{e^x + e^{-x}}{2}$, $\senh x = \frac{e^x - e^{-x}}{2}$ e $\tgh x = \frac{\senh x}{\cosh x}$. a) Derive $\senh x$ e $\cosh x$. b) Use a regra do quociente e a identidade $\cosh^2 x - \senh^2 x = 1$ para mostrar que $(\tgh x)' = 1 - \tgh^2 x$. c) Calcule $(\tgh)'(0)$ e compare com $\sigma'(0) = \frac{1}{4}$ e com o Exemplo 7. d) Compare com $(\sen x)' = \cos x$ e $(\cos x)' = -\sen x$: em que as derivadas hiperbólicas diferem das trigonométricas?
 
 <details>
 <summary>Dica para o exercício 18b</summary>
 
-A taxa é $M'(t) = 480\,e^{0{,}06t}$. Iguale a 1000, divida por 480 e aplique
-$\ln$ aos dois lados, como na lição de equações exponenciais.
+A taxa instantânea é $M'(t) = 480\,e^{0{,}06t}$. Iguale essa expressão a $1000$, divida os dois lados por $480$ e aplique $\ln$ dos dois lados para descer o expoente.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 20c</summary>
+
+Restar $25\%$ significa $e^{-kt} = 0{,}25 = \frac{1}{4}$. Você pode resolver aplicando $\ln$ aos dois lados ou reparando quantas vezes precisamos dividir por $2$ para sair de $100\%$ e chegar a $25\%$.
 
 </details>
 
 <details>
 <summary>Dica para o exercício 25</summary>
 
-Do lado esquerdo, $(\ln g)' = \frac{g'}{g}$. Do lado direito, $x \ln x$ é um
-produto: $(x)' \ln x + x (\ln x)' = \ln x + 1$. Então
-$\frac{g'}{g} = \ln x + 1$, e $g' = g \times (\ln x + 1)$. Troque $g$ de volta
-por $x^x$.
+Do lado esquerdo, $(\ln g)' = \frac{g'}{g}$. Do lado direito, $x \ln x$ é um produto: $(x)' \ln x + x(\ln x)' = \ln x + 1$. Igualando os dois lados, multiplique por $g(x)$ e troque $g(x)$ por $x^x$.
 
 </details>
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) base, potência: $e\,x^{e-1}$; b) expoente, exponencial: $e^x$;
-   c) expoente, $3^x \ln 3$; d) base, $3x^2$; e) expoente com cadeia,
-   $3e^{3x}$.
-2. a) dentro $-2x$, fora $e^u$; b) dentro $5x + 2$, fora $\ln u$; c) dentro
-   $\sqrt{x}$, fora $e^u$; d) dentro $\cos x$, fora $\ln u$.
-3. Em $x = 2$: $(3^x)' = 9 \ln 3 \approx 9{,}89$ contra $(2^x)' = 4 \ln 2 \approx 2{,}77$; a de $3^x$. Em $x = 0$: $\ln 3 = 1{,}099$ contra
-   $\ln 2 = 0{,}693$; ainda a de $3^x$. A base maior sobe mais depressa em todo
-   ponto.
-4. Base 3 se aproxima de $1{,}0986$, maior que 1; base 2, de $0{,}6931$, menor.
-   A curva de $3^x$ atravessa $(0, 1)$ mais inclinada que a reta $y = x + 1$, e
-   a de $2^x$, menos. A de $e^x$ atravessa exatamente com essa reta.
-5. Resposta esperada: o quociente de diferenças de $e^x$ se separa em $e^x$
-   vezes $\frac{e^h - 1}{h}$; a segunda parte não depende de $x$ e se aproxima
-   de 1, porque é assim que $e$ foi escolhido. Sobra $e^x$.
-6. A derivada de $\ln x$ é $\frac{1}{x}$, que **diminui** quando $x$ cresce. A
-   função cresce sem parar, mas em passos cada vez menores: $\ln x$ sobe de 0
-   a 1 entre $x = 1$ e $x = e$, e precisa ir até $x = e^2 \approx 7{,}4$ para
-   subir mais 1. Crescer sem limite e crescer cada vez mais devagar não se
-   contradizem.
-7. Para $e^{kt}$: $\frac{f'}{f} = \frac{k e^{kt}}{e^{kt}} = k$, constante. Para
-   $t^2$: $\frac{2t}{t^2} = \frac{2}{t}$, que depende de $t$. Só a exponencial
-   cresce numa fração fixa de si mesma.
-8. Porque $2^x = e^{x \ln 2}$: reescrita em base $e$, ela é $e^{kx}$ com
-   $k = \ln 2$, e a cadeia cobra esse $k$. Para $e^x$ o $k$ vale
-   $\ln e = 1$ e some.
-9. a) $3e^{3x}$; b) $5^x \ln 5$; c) $\frac{2}{2x} = \frac{1}{x}$ (repare que
-   $\ln 2x = \ln 2 + \ln x$, e a constante $\ln 2$ some); d) $-e^{-x}$;
-   e) $\frac{1}{x \ln 2}$; f) $2x\,e^x + x^2 e^x = e^x(x^2 + 2x)$;
-   g) $\frac{3}{3x + 1}$; h) $\cos x\,e^{\sen x}$.
-10. a) $5 \ln 5 \approx 8{,}047$; b) $\frac{1}{3} \approx 0{,}3333$;
-    c) $\frac{1}{8 \ln 2} \approx 0{,}1803$; d) $e(1 + 2) = 3e \approx 8{,}155$;
-    e) $\frac{3}{4} = 0{,}75$. Os quocientes centrados dão $8{,}0472$,
-    $0{,}3333$, $0{,}1803$, $8{,}1548$ e $0{,}7500$. Se em (a) você encontrou 5,
-    esqueceu o $\ln 5$; se em (d) encontrou $2e$, derivou só o $x^2$ e não
-    aplicou a regra do produto.
-11. Em $x = 0$: $y = e^0 = 1$ e $y' = 2e^0 = 2$. Reta: $y = 1 + 2x$.
-12. $M'(t) = 80\,e^{0{,}04t}$: $M'(0) = 80$ reais por ano e
-    $M'(10) = 80\,e^{0{,}4} \approx 119{,}35$ reais por ano. A taxa relativa é
-    $0{,}04$ nos dois instantes: 4% do saldo por ano, sempre.
-13. $y' = e^{-x} - x\,e^{-x} = e^{-x}(1 - x)$, zero em $x = 1$. Altura:
-    $y(1) = e^{-1} \approx 0{,}368$. Se você encontrou $x = -1$, trocou o sinal
-    da derivada de $e^{-x}$.
-14. $y' = 1 - \frac{1}{x} = 0$ em $x = 1$.
-15. $y' = -2e^{-2x} = -2y$. Com a constante, $y' = 7 \times (-2)e^{-2x} = -2 \times 7e^{-2x} = -2y$: a relação continua valendo. A constante é o
-    valor inicial ($y(0) = 7$) e não interfere na taxa relativa, que é $-2$
-    para qualquer múltiplo de $e^{-2x}$.
-16. $f'(x) = \frac{2x}{x^2 + 1}$. O denominador é sempre positivo, então o
-    sinal é o de $2x$: $f$ é crescente para $x > 0$ e decrescente para
-    $x < 0$.
-17. $1{,}05^t = e^{t \ln 1{,}05}$, então $k = \ln 1{,}05 \approx 0{,}04879$,
-    um pouco menor que $0{,}05$. Os 5% são o acréscimo do ano inteiro; $k$ é
-    a taxa instantânea que o produz.
-18. a) $M'(t) = 8000 \times 0{,}06\,e^{0{,}06t} = 480\,e^{0{,}06t}$;
-    $M'(5) = 480\,e^{0{,}3} \approx 647{,}93$ reais por ano. b)
-    $480\,e^{0{,}06t} = 1000$ dá $e^{0{,}06t} = \frac{1000}{480} \approx 2{,}0833$,
-    logo $t = \frac{\ln 2{,}0833}{0{,}06} \approx 12{,}23$ anos.
-19. a) $T(0) = 80$ °C; quando $t$ cresce, $e^{-0{,}05t}$ se aproxima de zero e
-    a temperatura se aproxima de 20 °C, a do ambiente, sem alcançar. b) $T'(t) = -3\,e^{-0{,}05t}$:
-    $T'(0) = -3$ °C/min e $T'(20) = -3e^{-1} \approx -1{,}10$ °C/min. c) A
-    taxa é proporcional à diferença $T - 20$ entre a peça e o ambiente
-    ($T' = -0{,}05\,(T - 20)$); conforme a peça esfria, a diferença encolhe e
-    a queda desacelera.
-20. a) $e^{-5730k} = \frac{1}{2}$ dá $k = \frac{\ln 2}{5730} \approx 1{,}2097 \times 10^{-4}$ por ano. b) Cerca de $0{,}0121\%$ ao ano.
-    c) $e^{-kt} = 0{,}25 = \frac{1}{4}$: duas meias-vidas, $t = 11\,460$ anos.
-    Pela fórmula, $t = \frac{\ln 4}{k} = \frac{1{,}3863}{1{,}2097 \times 10^{-4}} \approx 11\,460$.
-21. $k = \frac{\ln 2}{3} \approx 0{,}2310$ por hora. Triplicar: $e^{kt} = 3$,
-    $t = \frac{\ln 3}{k} = \frac{1{,}0986}{0{,}2310} \approx 4{,}75$ horas.
-    Conferindo pelo caminho da base 2: $2^{t/3} = 3$ dá
-    $t = 3 \log_2 3 = 3 \times 1{,}585 = 4{,}75$.
-22. $(f^{-1})'(b) = \frac{1}{f'(a)} = \frac{1}{m}$: a inversa, no ponto
-    refletido, tem a inclinação inversa. Com $f(x) = e^x$ e $a = 1$: $b = e$,
-    $f'(1) = e$, e $(\ln)'(e) = \frac{1}{e}$, que é $\frac{1}{x}$ em $x = e$.
-23. $L(a^2) = \ln(a^2) = 2 \ln a = 2L(a)$, pela propriedade do logaritmo de
-    potência. A curva de $4^x = (2^2)^x$ atravessa $(0, 1)$ com o dobro da
-    inclinação de $2^x$: $\ln 4 = 1{,}386 = 2 \times 0{,}693$.
-24. Colocar em evidência é escrever uma soma de parcelas que têm um fator
-    comum como esse fator vezes a soma do que sobra: $a^x a^h - a^x \times 1 = a^x(a^h - 1)$. O fator comum $a^x$ é o que sai do limite e faz a derivada
-    ser $a^x$ vezes uma constante. Se a propriedade não valesse, o $x$ ficaria
-    preso no mesmo expoente que o $h$, e a derivada dependeria de $x$ de um
-    jeito que não seria “proporcional a $a^x$” e nada mais. É o que acontece
-    com $x^n$: não existe propriedade que separe $(x+h)^n$ em algo vezes $x^n$,
-    e a derivada sai como $n x^{n-1}$, uma potência **menor**.
-25. $\ln g = x \ln x$. Derivando: $\frac{g'}{g} = \ln x + x \times \frac{1}{x} = \ln x + 1$. Logo $g' = x^x(\ln x + 1)$. Em $x = 2$: $4(\ln 2 + 1) \approx 4 \times 1{,}6931 \approx 6{,}773$; o quociente centrado de $x^x$
-    em 2 dá $6{,}7726$. Nem a regra da potência (que daria $x \times x^{x-1} = x^x$, ou seja, 4) nem a da exponencial (que daria $x^x \ln x \approx 2{,}77$) resolvem sozinhas, porque a variável está na base **e** no
-    expoente.
-26. a) $(e^x)' = e^x$ e $(e^{-x})' = -e^{-x}$. Então
-    $(\senh x)' = \frac{e^x - (-e^{-x})}{2} = \frac{e^x + e^{-x}}{2} = \cosh x$,
-    e $(\cosh x)' = \frac{e^x + (-e^{-x})}{2} = \frac{e^x - e^{-x}}{2} = \senh x$.
-    &nbsp; b) Pela regra do quociente,
-    $(\tgh x)' = \frac{\cosh x \times \cosh x - \senh x \times \senh x}{\cosh^2 x} = \frac{\cosh^2 x - \senh^2 x}{\cosh^2 x}$.
-    Separando a fração em duas,
-    $\frac{\cosh^2 x}{\cosh^2 x} - \frac{\senh^2 x}{\cosh^2 x} = 1 - \tgh^2 x$.
-    (Usando a identidade no numerador, o mesmo resultado também se escreve
-    $\frac{1}{\cosh^2 x}$.) &nbsp; c) $\tgh 0 = 0$, então
-    $(\tgh)'(0) = 1 - 0 = 1$: quatro vezes a inclinação máxima da sigmoide.
-    Faz sentido, porque $\tgh x = 2\sigma(2x) - 1$. O fator 2 de fora dobra a
-    inclinação, e o $2x$ de dentro, pela regra da cadeia, dobra de novo:
-    $2 \times 2 \times \frac{1}{4} = 1$. &nbsp; d) Nas trigonométricas,
-    derivar o cosseno traz um sinal de menos: $(\cos x)' = -\sen x$. Nas
-    hiperbólicas, não há sinal nenhum: $(\cosh x)' = \senh x$. Se você
-    escreveu $(\cosh x)' = -\senh x$, copiou o padrão do cosseno; derive pela
-    definição com $e^x$ para conferir.
+1. a) base, regra da potência: $e\,x^{e-1}$ (se escreveu $x^e \ln x$, tratou o expoente fixo $e$ como se fosse variável); b) expoente, exponencial natural: $e^x$; c) expoente, exponencial de base $3$: $3^x \ln 3$; d) base, potência: $3x^2$; e) expoente composto, exponencial com cadeia: $3e^{3x}$.
+2. a) dentro $-2x$, fora $e^u$; b) dentro $5x + 2$, fora $\ln u$; c) dentro $\sqrt{x}$, fora $e^u$; d) dentro $\cos x$, fora $\ln u$.
+3. Em $x = 2$: $(3^x)' = 9 \ln 3 \approx 9{,}89$ supera $(2^x)' = 4 \ln 2 \approx 2{,}77$; tanto a altura quanto o fator $\ln a$ são maiores na base $3$. Em $x = 0$: $\ln 3 \approx 1{,}099 > \ln 2 \approx 0{,}693$, novamente maior para $3^x$.
+4. A coluna da base $3$ se aproxima de $1{,}0986 > 1$ (cruza $(0,\ 1)$ mais inclinada que a reta $y = x + 1$), enquanto a da base $2$ se aproxima de $0{,}6931 < 1$ (cruza menos inclinada que $y = x + 1$). A curva $e^x$ cruza exatamente tangente a $y = x + 1$.
+5. A variação $\frac{e^{x+h} - e^x}{h}$ se fatora em $e^x \times \frac{e^h - 1}{h}$. O segundo fator mede a inclinação na origem e aproxima-se de $1$ pela própria escolha da base $e$, restando $e^x \times 1 = e^x$.
+6. Como $(\ln x)' = \frac{1}{x}$, a derivada é positiva (logo $\ln x$ sobe sempre), mas **diminui** quando $x$ cresce: em $x = 1$ a inclinação é $1$, e em $x = 100$ já caiu para $0{,}01$. Subir para sempre e desacelerar a subida acontecem juntos.
+7. Para $e^{kt}$, $\frac{f'}{f} = \frac{k\,e^{kt}}{e^{kt}} = k$, constante. Para $t^2$, $\frac{f'}{f} = \frac{2t}{t^2} = \frac{2}{t}$, que encolhe conforme $t$ aumenta. Só na exponencial o ganho instantâneo mantém proporção fixa com o total acumulado.
+8. Reescrevendo $2^x = e^{x \ln 2}$, o expoente tem coeficiente $\ln 2$, que desce multiplicando pela regra da cadeia. Em $e^x$, o fator correspondente é $\ln e = 1$.
+9. a) $3e^{3x}$; b) $5^x \ln 5$; c) $\frac{2}{2x} = \frac{1}{x}$ (pois $\ln(2x) = \ln 2 + \ln x$, e a constante $\ln 2$ tem derivada zero; se deixou $\frac{1}{2x}$, esqueceu a derivada de dentro $2$); d) $-e^{-x}$; e) $\frac{1}{x \ln 2}$; f) $2x\,e^x + x^2 e^x = e^x(x^2 + 2x)$; g) $\frac{3}{3x + 1}$; h) $\cos x\,e^{\sen x}$.
+10. a) $5 \ln 5 \approx 8{,}047$; b) $\frac{1}{3} \approx 0{,}3333$; c) $\frac{1}{8 \ln 2} \approx 0{,}1803$; d) $e(1 + 2) = 3e \approx 8{,}155$; e) $\frac{3}{4} = 0{,}75$. Quocientes centrados: $8{,}0472$, $0{,}3333$, $0{,}1803$, $8{,}1548$ e $0{,}7500$. Se em (a) obteve $5$, omitiu $\ln 5$; se em (d) obteve $2e$, derivou $x^2$ e $e^x$ separados sem somar as duas parcelas da regra do produto.
+11. Em $x = 0$, $y(0) = e^0 = 1$ e $y'(0) = 2e^0 = 2$. Reta tangente: $y = 1 + 2x$. (Se escreveu $y = 1 + x$, esqueceu o fator $2$ da cadeia em $e^{2x}$.)
+12. $M'(t) = 80\,e^{0{,}04t}$: $M'(0) = 80$ reais por ano e $M'(10) = 80\,e^{0{,}4} \approx 119{,}35$ reais por ano. A taxa relativa vale $0{,}04$ (4% ao ano) nos dois instantes.
+13. $y' = e^{-x} + x(-e^{-x}) = e^{-x}(1 - x)$, que zera em $x = 1$. Altura: $y(1) = e^{-1} \approx 0{,}368$. Se encontrou $x = -1$, esqueceu o sinal negativo ao derivar $e^{-x}$.
+14. $y' = 1 - \frac{1}{x} = 0 \Longrightarrow \frac{1}{x} = 1 \Longrightarrow x = 1$ (no ponto $(1,\ 1)$). Se respondeu $x = 0$, confundiu zerar a derivada com o ponto fora do domínio de $\ln x$.
+15. Para $y = e^{-2x}$, $y' = -2e^{-2x} = -2y$. Para $y = 7e^{-2x}$, $y' = 7(-2e^{-2x}) = -2(7e^{-2x}) = -2y$. A constante $7$ fixa apenas o valor inicial $y(0) = 7$, sem alterar a taxa relativa $-2$.
+16. $f'(x) = \frac{2x}{x^2 + 1}$. Como $x^2 + 1 > 0$ sempre, o sinal de $f'(x)$ é o sinal de $2x$: $f$ é crescente em $(0,\ +\infty)$ e decrescente em $(-\infty,\ 0)$.
+17. $1{,}05^t = e^{t \ln 1{,}05}$, logo $k = \ln 1{,}05 \approx 0{,}04879$, ligeiramente menor que $0{,}05$: composta continuamente, uma taxa de $4{,}879\%$ ao ano acumula exatamente $5\%$ ao fim de 1 ano. Se respondeu $k = 0{,}05$, igualou a taxa anual discreta à contínua ($e^{0{,}05} - 1 \approx 5{,}127\%$).
+18. a) $M'(t) = 8000 \times 0{,}06\,e^{0{,}06t} = 480\,e^{0{,}06t}$, logo $M'(5) = 480\,e^{0{,}3} \approx 647{,}93$ reais por ano. b) De $480\,e^{0{,}06t} = 1000$ sai $e^{0{,}06t} = \frac{1000}{480} = \frac{25}{12} \approx 2{,}0833$, dando $t = \frac{\ln(25/12)}{0{,}06} \approx 12{,}23$ anos. (Se igualou $8000\,e^{0{,}06t} = 1000$, igualou o saldo em vez da taxa $M'(t)$.)
+19. a) $T(0) = 20 + 60 = 80\text{ °C}$; quando $t \to +\infty$, $e^{-0{,}05t} \to 0$ e $T(t)$ tende a $20\text{ °C}$ (temperatura ambiente). b) $T'(t) = -3\,e^{-0{,}05t}$ (a constante $20$ tem derivada zero; se manteve o $20$ na derivada, esqueceu que constante some ao derivar): $T'(0) = -3\text{ °C/min}$ e $T'(20) = -3e^{-1} \approx -1{,}10\text{ °C/min}$. c) Porque $T'(t) = -0{,}05\bigl(T(t) - 20\bigr)$: o ritmo de queda é proporcional à diferença térmica até o ambiente, que diminui conforme a peça esfria.
+20. a) $e^{-5730k} = \frac{1}{2} \Longrightarrow k = \frac{\ln 2}{5730} \approx 1{,}2097 \times 10^{-4}$ por ano. b) Cerca de $0{,}0121\%$ ao ano. c) Como $0{,}25 = \left(\frac{1}{2}\right)^2$, passaram-se duas meias-vidas: $t = 2 \times 5730 = 11\,460$ anos (pela fórmula, $t = \frac{\ln 4}{k} = \frac{2 \ln 2}{\ln 2 / 5730} = 11\,460$ anos; se achou metade disso, usou $\ln 2$ no lugar de $\ln 4$).
+21. $k = \frac{\ln 2}{3} \approx 0{,}2310$ por hora. Para triplicar, $e^{kt} = 3 \Longrightarrow t = \frac{\ln 3}{k} = \frac{3 \ln 3}{\ln 2} \approx 4{,}75$ horas.
+22. $(f^{-1})'(b) = \frac{1}{f'(a)} = \frac{1}{m}$. Com $f(x) = e^x$ em $a = 1$, temos $b = e$ e $f'(1) = e$, logo $(\ln)'(e) = \frac{1}{e}$, coincidindo com $\frac{1}{x}$ em $x = e$.
+23. $L(a^2) = \ln(a^2) = 2 \ln a = 2L(a)$. Geometricamente, $4^x = (2^2)^x$ atravessa $(0,\ 1)$ com exatamente o dobro da inclinação de $2^x$: $\ln 4 \approx 1{,}3863 = 2 \times 0{,}69315$.
+24. Em $a^x a^h - a^x \times 1$, o fator $a^x$ aparece nas duas parcelas e sai em evidência como $a^x(a^h - 1)$, ficando fora do limite em $h$. Já em $(x + h)^n - x^n$, a potência soma dentro da base e não existe identidade que separe $(x + h)^n$ em $x^n$ vezes algo só em $h$; por isso a derivada de $x^n$ reduz o grau para $n\,x^{n-1}$ em vez de repetir $x^n$.
+25. De $\ln g(x) = x \ln x$, derivar dá $\frac{g'(x)}{g(x)} = 1 \times \ln x + x \times \frac{1}{x} = \ln x + 1$, logo $g'(x) = x^x(\ln x + 1)$. Em $x = 2$, $g'(2) = 4(\ln 2 + 1) \approx 6{,}7726$ (quociente centrado: $6{,}7726$). Se usou só potência ($4$) ou só exponencial ($4 \ln 2 \approx 2{,}773$), perdeu uma das duas variações simultâneas: a soma $4 + 2{,}7726 = 6{,}7726$ reúne justamente as duas contribuições.
+26. a) $(\senh x)' = \frac{e^x - (-e^{-x})}{2} = \cosh x$ e $(\cosh x)' = \frac{e^x + (-e^{-x})}{2} = \senh x$. b) Pela regra do quociente, $(\tgh x)' = \frac{\cosh^2 x - \senh^2 x}{\cosh^2 x} = 1 - \tgh^2 x$ (ou $\frac{1}{\cosh^2 x}$). c) Como $\tgh 0 = 0$, $(\tgh)'(0) = 1$, quatro vezes $\sigma'(0) = \frac{1}{4}$ e o dobro de $f'(0) = \frac{1}{2}$ do Exemplo 7, porque $\tgh x = 2\sigma(2x) - 1$. d) Nas hiperbólicas não aparece sinal negativo ao derivar $\cosh x$: $(\cosh x)' = +\senh x$, diferente de $(\cos x)' = -\sen x$.
 
 </details>
 
-## 18. Revisão curta
+## Revisão curta
 
-- A derivada de uma exponencial é **proporcional a ela mesma**, porque
-  $a^{x+h} = a^x a^h$ separa o ponto da variação: $(a^x)' = a^x \ln a$.
-- $e$ é a base em que a constante vale 1: $(e^x)' = e^x$. A curva de $e^x$
-  atravessa $(0, 1)$ com inclinação exatamente 1, e essa escolha é o que faz
-  as fórmulas de cálculo saírem sem constantes penduradas. A ligação com
-  $\left(1 + \frac{1}{n}\right)^n$ aqui é numérica; a igualdade exata dos dois
-  limites é demonstrada na lição de regra de L'Hôpital.
-- Com a cadeia, $(e^{kx})' = k e^{kx}$, e $k$ é a **taxa relativa**: o
-  crescimento por unidade de tempo por unidade do que já existe. É constante
-  para a exponencial e só para ela.
-- O logaritmo natural é a inversa de $e^x$, e herda $(\ln x)' = \frac{1}{x}$:
-  a tangente refletida tem a inclinação invertida. As outras bases herdam por
-  mudança de base, $(\log_b x)' = \frac{1}{x \ln b}$.
-- $(\ln g)' = \frac{g'}{g}$ é a taxa relativa de $g$. E
-  $(e^{g})' = g'\,e^{g}$: a derivada de $e^{\text{alguma coisa}}$ é ela mesma
-  vezes a derivada da alguma coisa.
-- Toda derivada desta página se confere com o quociente centrado. Se a
-  fórmula deu $(e^x)' = x e^{x-1}$, a calculadora diz que não.
+- A derivada de qualquer exponencial é proporcional à própria altura porque $a^{x+h} = a^x \times a^h$ separa o ponto $x$ da variação $h$, produzindo $(a^x)' = a^x \ln a$.
+- O número $e$ é a única base em que a inclinação em $(0,\ 1)$ vale $1$, entregando $(e^x)' = e^x$ sem constantes extras; com a cadeia, $(e^{kx})' = k\,e^{kx}$ (em que $k$ é a **taxa relativa**) e $(e^{g(x)})' = g'(x)\,e^{g(x)}$.
+- O logaritmo natural reflete $e^x$ na reta $y = x$ e inverte a inclinação: $(\ln x)' = \frac{1}{x}$, $(\log_b x)' = \frac{1}{x \ln b}$ e $\big(\ln g(x)\big)' = \frac{g'(x)}{g(x)}$.
+- Na sigmoide logística $\sigma(x) = \frac{1}{1 + e^{-x}}$, a derivada vale $\sigma'(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr)$, máxima em $x = 0$ ($\frac{1}{4}$) e próxima de zero nas regiões de saturação.
 
-Antes de avançar, verifique se você consegue fazer três coisas: derivar
-$e^{-0{,}2t}$ e dizer o que o $-0{,}2$ significa; explicar por que $(2^x)'$
-carrega um $\ln 2$ e $(e^x)'$ não; e derivar $\ln(x^2 + 1)$ sem confundir com
-$\frac{1}{x^2 + 1}$.
+Antes de seguir adiante, confira se você sabe responder sem consulta: o que o número $-0{,}2$ mede em $N(t) = N_0\,e^{-0{,}2t}$; por que $(2^x)'$ carrega $\ln 2$ enquanto $(e^x)'$ não carrega; e por que $\big(\ln(x^2 + 1)\big)'$ vale $\frac{2x}{x^2 + 1}$ em vez de $\frac{1}{x^2 + 1}$.
 
-A promessa da lição do número $e$ está paga: $e^x$ é a única exponencial igual à
-própria taxa de variação, e o motivo é a tabela da seção 8. A lição seguinte,
-[derivação implícita](./derivacao-implicita), dá nome ao método que derivou
-$\ln x$ — derivar os dois lados de uma relação — e o usa em curvas que não são
-gráfico de função nenhuma. Mais adiante, a [regra de
-L'Hôpital](./regra-de-lhopital) vai demonstrar o que esta página aceitou: que
-o $e$ definido pela inclinação é o mesmo de $\left(1 + \frac{1}{n}\right)^n$.
-E as [primitivas](./primitivas-e-substituicao)
-vão ler a tabela desta página de trás para a frente.
+A lição seguinte, [derivação implícita](./derivacao-implicita), formaliza o passo usado para derivar $\ln x$ (derivar os dois lados de uma igualdade tratando $y$ como função de $x$) e aplica a ideia a curvas fechadas como circunferências e elipses. Mais à frente, a [regra de L'Hôpital](./regra-de-lhopital) demonstrará que o $e$ definido pela inclinação $1$ coincide exatamente com o limite de $\left(1 + \frac{1}{n}\right)^n$, e a lição de [primitivas e substituição](./primitivas-e-substituicao) lerá a tabela desta página de trás para a frente.

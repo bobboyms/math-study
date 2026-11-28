@@ -1,12 +1,13 @@
 ---
-title: "Primitivas e substituição: a tabela de derivadas lida ao contrário"
+title: Primitivas e substituição
 ---
 
-import CartesianPlane from '@site/src/components/CartesianPlane';
+import AntiderivativeFamilyExplorer from '@site/src/components/AntiderivativeFamilyExplorer';
+import SubstitutionAreaMorph from '@site/src/components/SubstitutionAreaMorph';
 
 # Primitivas e substituição: a tabela de derivadas lida ao contrário
 
-## 1. Problema motivador: a bomba de irrigação
+## Problema motivador: a bomba de irrigação
 
 Uma bomba de irrigação é ligada e a vazão dela, em litros por minuto, foi
 modelada por
@@ -16,568 +17,466 @@ q(t) = \frac{200\,t}{t^2 + 1},
 $$
 
 com $t$ em minutos. A vazão começa em zero, porque o motor está pegando ritmo;
-sobe até 100 L/min em $t = 1$; e depois cai devagar, porque o filtro vai
+sobe até $100\text{ L/min}$ em $t = 1$; e depois cai devagar, porque o filtro vai
 entupindo. A pergunta do operador é direta:
 
 > Quantos litros a bomba entregou nos primeiros 5 minutos?
 
+<AntiderivativeFamilyExplorer
+  mode="pump"
+  caption="Família de curvas de volume acumulado Q(t) no reservatório para diferentes volumes iniciais C. Em cada instante t, todas as curvas têm a mesma inclinação q(t), e a variação Q(5) − Q(0) entre 0 e 5 minutos é a mesma em todas."
+/>
+
 A lição do [teorema fundamental do cálculo](./teorema-fundamental-do-calculo)
-respondeu como fazer isso. O volume é a integral da vazão, e a integral se
-calcula achando uma função cuja derivada seja $q$:
+mostrou o plano geral: o volume entregue é a integral da vazão, e essa integral
+se calcula achando uma função $Q$ cuja derivada seja $q$:
 
 $$
 \text{volume} = \int_0^5 \frac{200\,t}{t^2 + 1}\,dt = Q(5) - Q(0),
 \qquad \text{com } Q'(t) = q(t).
 $$
 
-O método está pronto. Falta a peça central: **achar $Q$**. E aí o teorema
-fundamental fica em silêncio. Ele diz que serve qualquer função com a
-derivada certa — mas não diz como encontrá-la, e nenhuma das derivadas da
-Parte II tem a cara de $\frac{200t}{t^2+1}$.
+Falta a peça central: **encontrar a fórmula de $Q(t)$**. O teorema fundamental
+garante que qualquer função com derivada $q(t)$ serve (como o gráfico acima
+mostra, mudar a reserva inicial $C$ sobe a curva inteira sem alterar a diferença
+$Q(5) - Q(0)$), porém nenhuma linha isolada da tabela da Parte II tem a forma
+$\frac{200t}{t^2+1}$.
 
-Guarde a bomba e olhe a versão mais nua da mesma dificuldade:
-
-$$
-\int 2x\,e^{x^2}\,dx = \ ?
-$$
-
-Nenhuma linha de uma tabela de derivadas produz $2x\,e^{x^2}$. Nem $e^x$, nem
-$x^n$, nem produto de duas dessas.
-
-Mas experimente derivar $e^{x^2}$. A função de dentro é $x^2$, a de fora é
-$e^u$, e a [regra da cadeia](./regra-da-cadeia) dá
+Olhe uma versão enxuta da mesma dificuldade: $\int 2x\,e^{x^2}\,dx$. Nenhuma
+linha básica sozinha produz $2x\,e^{x^2}$. Mas derive $e^{x^2}$ pela
+[regra da cadeia](./regra-da-cadeia):
 
 $$
 \left(e^{x^2}\right)' = e^{x^2} \times 2x = 2x\,e^{x^2}.
 $$
 
-É exatamente o integrando. A primitiva de $2x\,e^{x^2}$ é $e^{x^2}$, e a
-resposta estava guardada na regra da cadeia o tempo todo — só precisava ser
-lida de trás para a frente.
+A resposta estava guardada na regra da cadeia, pronta para ser lida de trás
+para a frente. Ao longo desta lição vamos organizar a tabela de primitivas e a
+técnica da substituição para fechar, na seção **Resolvendo o problema da
+bomba**, o cálculo exato dos litros entregues nos 5 minutos.
 
-Esta página faz duas coisas. Primeiro, escreve a **tabela de primitivas** do
-curso, que é a tabela de derivadas com as colunas trocadas. Depois, ensina a
-**substituição**, que é a regra da cadeia lida ao contrário e resolve, entre
-outras, a integral da bomba.
+## Roteiro da lição
 
-## 2. Mapa das ideias
+1. Entender por que recuperar uma função a partir da derivada dela gera uma
+   família de curvas deslocadas na vertical, separadas por uma constante.
+2. Ler a tabela de derivadas da direita para a esquerda e ver por que a fração
+   um sobre $x$ escapa da regra da potência e exige o logaritmo.
+3. Desfazer a regra da cadeia por substituição de variável sempre que a
+   derivada da expressão interna aparece multiplicando o restante do integrando.
+4. Converter também os extremos do intervalo quando a substituição é feita numa
+   integral definida, evitando misturar valores da variável antiga com a nova.
 
-- **primitiva** de $f$ é qualquer função $F$ com $F' = f$; duas primitivas da
-  mesma função diferem por uma constante, e por isso a resposta é
-  $F(x) + C$;
-- **integral indefinida** $\int f(x)\,dx$ é o nome dessa família inteira: uma
-  família de funções, não um número;
-- a **tabela de primitivas** é a tabela de derivadas lida da direita para a
-  esquerda;
-- **não existe** regra do produto nem do quociente para primitivas; existe
-  regra da soma e da constante;
-- **substituição**: se o integrando é $f(g(x))\,g'(x)$, a primitiva é
-  $F(g(x))$, com $F' = f$. É a regra da cadeia ao contrário;
-- o **teste** que decide se a substituição serve: a derivada de dentro está
-  multiplicando o resto, a menos de uma constante?
-- na **integral definida**, substituir muda também os limites: eles passam de
-  valores de $x$ para valores de $u$.
+## Para que isso serve?
 
-## 3. Para que serve
+- **Hidráulica e abastecimento:** na bomba de irrigação com vazão
+  $q(t) = \frac{200t}{t^2+1}$ L/min, a substituição entrega em cinco linhas o
+  volume exato bombeado nos primeiros $5$ minutos: $100\ln 26 \approx 325{,}8$
+  litros, sem precisar somar milhares de retângulos.
+- **Custos industriais:** numa oficina em que o custo marginal é
+  $C'(q) = \frac{q}{\sqrt{q^2+100}}$ reais por peça, integrar de $0$ a $30$
+  peças mostra que o lote acrescenta R\$ 21,62 ao custo fixo de R\$ 500,
+  fechando o custo total em R\$ 521,62.
+- **Cinemática e frenagem suave:** um veículo leve com velocidade
+  $v(t) = t\,e^{-t^2}$ m/s avança $\int_0^2 t\,e^{-t^2}\,dt = \frac{1 - e^{-4}}{2} \approx 0{,}49$
+  metro nos primeiros $2$ segundos.
+- **Farmacocinética:** quando a taxa de absorção de um fármaco no sangue segue
+  $r(t) = 12\,e^{-0{,}4t}$ mg/h, a quantidade absorvida nas primeiras $5$ horas
+  vale $\int_0^5 12\,e^{-0{,}4t}\,dt = 30(1 - e^{-2}) \approx 25{,}94$ mg.
+- **Áreas em projetos de engenharia:** a seção sob o perfil curvo
+  $y = \frac{x}{\sqrt{x^2+9}}$ metros, de $x = 0$ até $x = 4$ metros, tem área
+  exata $\sqrt{25} - \sqrt{9} = 2\text{ m}^2$.
 
-- recuperar uma quantidade a partir da taxa dela, quando a taxa é uma
-  composição: volume a partir de vazão, custo a partir de custo marginal,
-  posição a partir de velocidade;
-- calcular áreas e integrais definidas sem somas de Riemann, para uma família
-  de funções bem maior que a das potências;
-- resolver integrais com exponencial, logaritmo, raiz e trigonometria, que são
-  as que aparecem em modelos de crescimento, decaimento e oscilação;
-- e, dentro da matemática, fechar a simetria do capítulo: a Parte II montou
-  uma tabela de derivadas, e a Parte IV a usa nos dois sentidos.
+Uma ressalva honesta desde já: derivar é um procedimento mecânico que funciona
+para qualquer fórmula elementar; encontrar primitivas não é. Existem funções
+curtas cuja primitiva **não se escreve** com as funções elementares deste
+curso, como $e^{x^2}$. Você verá adiante por que $\int 2x\,e^{x^2}\,dx$ sai numa
+linha enquanto $\int e^{x^2}\,dx$ não tem fórmula elementar.
 
-Uma ressalva honesta desde já. Derivar é um procedimento: dada a fórmula, as
-regras da Parte II sempre entregam a derivada. Integrar não é. Existem funções
-com fórmula simples cuja primitiva **não se escreve** com as funções deste
-curso, e $e^{x^2}$ é uma delas. A seção 10 mostra a diferença entre
-$\int e^{x^2}\,dx$, que não sai, e $\int 2x\,e^{x^2}\,dx$, que sai numa linha.
+## Ideias anteriores que voltam aqui
 
-## 4. Ideias anteriores que voltam aqui
+**1. Da [regra da cadeia](./regra-da-cadeia):** qual é a derivada da função
+composta $F(g(x))$, em especial de $(3x+1)^5$?
 
-**1. Da [regra da cadeia](./regra-da-cadeia): qual é a derivada de uma
-composição?** Derivada de fora, calculada em dentro, vezes derivada de dentro:
-$(f \circ g)'(x) = f'\big(g(x)\big) \times g'(x)$. Em $(3x+1)^5$, a de dentro é
-$3x+1$, com derivada 3, e o resultado é $15(3x+1)^4$. Na notação de Leibniz,
-$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$. Aquela lição terminou
-dizendo que a Parte IV leria essa regra ao contrário. É esta página.
+<details>
+<summary>Conferir</summary>
 
-**2. Da [composição de funções](../../funcoes/composicao-de-funcoes): como se
-reconhece a função de dentro numa fórmula?** Perguntando o que se calcularia
-primeiro. Em $\sqrt{x^2+1}$, primeiro se calcula $x^2+1$; então essa é a de
-dentro. Toda substituição começa com essa pergunta.
+É a derivada da função de fora, calculada na de dentro, multiplicada pela
+derivada da de dentro: $(F \circ g)'(x) = F'\big(g(x)\big) \times g'(x)$. Em
+$(3x+1)^5$, a camada interna é $3x+1$ (derivada $3$), resultando em
+$5(3x+1)^4 \times 3 = 15(3x+1)^4$.
 
-**3. Da [derivada](./a-derivada) e das lições de regras: qual é a derivada de
-$x^n$, de $\ln x$, de $e^x$, de $\sen x$?** São $n x^{n-1}$, $\frac{1}{x}$,
-$e^x$ e $\cos x$. Cada uma dessas linhas vira uma linha da
-tabela desta página, lida no outro sentido.
+</details>
 
-**4. Do [teorema fundamental do cálculo](./teorema-fundamental-do-calculo): o
-que ele afirma, e o que ele não entrega?** Afirma que
-$\int_a^b f(x)\,dx = F(b) - F(a)$ para qualquer $F$ com $F' = f$. Não entrega
-o $F$: encontrá-lo é o trabalho desta página.
+**2. Da [composição de funções](../../funcoes/composicao-de-funcoes):** como
+identificar quem faz o papel de função de dentro numa fórmula como
+$\sqrt{x^2 + 1}$?
 
-**5. Do [teorema do valor médio](./teorema-do-valor-medio): duas funções com a
-mesma derivada num intervalo são iguais?** Não: elas **diferem por uma
-constante**. Se $F' = G'$ em todo o intervalo, então $(F - G)' = 0$, e uma
-função de derivada zero num intervalo é constante. É esse corolário que
-explica o $+C$ de toda primitiva.
+<details>
+<summary>Conferir</summary>
 
-**6. De [derivação implícita](./derivacao-implicita): quais derivadas novas
-aquela página produziu?** $(\arcsen x)' = \frac{1}{\sqrt{1 - x^2}}$ e
-$(\arctg x)' = \frac{1}{1 + x^2}$. Elas fecham a tabela de primitivas com duas
-linhas que, sem elas, não existiriam.
+Perguntando qual conta você faria primeiro se trocasse $x$ por um número. Em
+$\sqrt{x^2 + 1}$, primeiro se calcula $x^2 + 1$ e depois se extrai a raiz; logo,
+$x^2 + 1$ é a função de dentro.
 
-O item 1 é o que carrega a página. A substituição inteira é a regra da cadeia
-com as duas pontas trocadas de lugar, e quem enxerga bem a camada de dentro
-numa fórmula já sabe metade do método.
+</details>
 
-## 5. Intuição: ler a tabela da direita para a esquerda
+**3. Do [teorema fundamental do cálculo](./teorema-fundamental-do-calculo):** o
+que a Parte 2 do teorema garante para calcular $\int_a^b f(x)\,dx$, e o que ela
+deixa em aberto?
 
-A lição do [teorema fundamental](./teorema-fundamental-do-calculo) já fez este
-movimento uma vez. A Parte II montou, linha por linha, uma tabela de
-derivadas, e cada linha diz: **esta função tem aquela derivada** — “a derivada
-de $\sen x$ é $\cos x$”. Lida ao contrário, a mesma linha diz: **aquela função
-é a derivada desta** — $\sen x$ é uma primitiva de $\cos x$.
+<details>
+<summary>Conferir</summary>
 
-Nada foi calculado. A informação já estava lá; mudou a pergunta que se faz a
-ela. É o mesmo movimento das operações inversas do começo do curso: a tabuada
-que responde "$7 \times 8 = 56$" também responde "$56 \div 8 = 7$".
+Garante que $\int_a^b f(x)\,dx = F(b) - F(a)$ para qualquer função $F$ tal que
+$F'(x) = f(x)$ em $[a, b]$. O que ela deixa em aberto é **como descobrir** essa
+função $F$ quando o integrando não é uma potência elementar.
 
-E a leitura ao contrário não escolhe uma resposta só. A derivada de
-$\sen x + 5$ **também** é $\cos x$, porque a constante 5 tem derivada zero.
-Derivar apaga a constante; ao desfazer a derivada, ela não volta sozinha, e a
-resposta honesta é escrever $+C$.
+</details>
 
-Esta página faz a mesma leitura ao contrário com uma regra inteira: a regra da
-cadeia. As seções 5 a 7 só retomam o que a lição do teorema fundamental
-ensinou, e acrescentam quatro linhas à tabela. A ideia nova começa na seção 8.
+**4. Do [teorema do valor médio](./teorema-do-valor-medio):** se duas funções
+$F$ e $G$ têm exatamente a mesma derivada em todos os pontos de um intervalo,
+qual é a relação entre elas?
 
-## 6. Modelo visual: uma família de curvas paralelas
+<details>
+<summary>Conferir</summary>
 
-Tome $f(x) = 2x$. As funções $x^2$, $x^2 + 3$ e $x^2 - 3$ têm todas a derivada
-$2x$. No gráfico, elas são a mesma curva em três alturas.
+Elas diferem por uma constante: $(F - G)'(x) = F'(x) - G'(x) = 0$ em todo o
+intervalo, e uma função com derivada nula num intervalo inteiro é constante ali.
+Logo, $G(x) = F(x) + C$.
 
-<CartesianPlane
-  xMin={-2.4}
-  xMax={3.4}
-  yMin={-3.6}
-  yMax={7.6}
-  xUnit={52}
-  yUnit={28}
-  yStep={1}
-  yLabelEvery={2}
-  functions={[
-    {f: (x) => x * x + 3, domain: [-2.1, 2.1], tone: 1},
-    {f: (x) => x * x, domain: [-2.4, 2.4], tone: 2},
-    {f: (x) => x * x - 3, domain: [-2.4, 2.6], tone: 3},
-  ]}
-  segments={[
-    {from: [0.3, 2.6], to: [1.7, 5.4], tone: 1, dashed: true},
-    {from: [0.3, -0.4], to: [1.7, 2.4], tone: 2, dashed: true},
-    {from: [0.3, -3.4], to: [1.7, -0.6], tone: 3, dashed: true},
-  ]}
-  points={[
-    {at: [1, 4], tone: 1},
-    {at: [1, 1], tone: 2},
-    {at: [1, -2], tone: 3},
-  ]}
-  labels={[
-    {at: [2.1, 7.41], math: 'x^2 + 3', tone: 1, dx: 28},
-    {at: [2.4, 5.76], math: 'x^2', tone: 2, dx: 24},
-    {at: [2.6, 3.76], math: 'x^2 - 3', tone: 3, dx: 28},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="Três primitivas de 2x. Em x = 1, as três tangentes têm a mesma inclinação, 2: as curvas sobem no mesmo ritmo, em alturas diferentes."
+</details>
+
+**5. Da [derivação implícita](./derivacao-implicita):** quais são as derivadas
+de $\arcsen x$ e de $\arctg x$?
+
+<details>
+<summary>Conferir</summary>
+
+$(\arcsen x)' = \frac{1}{\sqrt{1 - x^2}}$ (para $-1 < x < 1$) e
+$(\arctg x)' = \frac{1}{1 + x^2}$ (para todo $x$ real). Lidas ao contrário,
+essas duas fórmulas resolvem integrais algébricas sem trigonometria aparente no
+enunciado.
+
+</details>
+
+## Duas primitivas da mesma função diferem apenas por uma constante
+
+Tome $f(x) = 2x$. Quais funções têm derivada igual a $2x$? A função $x^2$ tem,
+mas $x^2 + 3$ e $x^2 - 3$ também têm, porque derivar apaga qualquer constante
+somada. Quando fazemos o caminho inverso da derivação, essa constante apagada
+não pode ser adivinhada sem uma informação extra; por isso escrevemos $x^2 + C$.
+
+Para testar qualquer candidata a primitiva, siga dois passos:
+
+1. **Derive a candidata** usando as regras da Parte II.
+2. **Compare com o integrando:** se o resultado bater exatamente com $f(x)$, a
+   candidata é uma primitiva; se sobrar um fator numérico ou um sinal trocado,
+   ajuste a constante multiplicativa e confira de novo.
+
+Não confunda dois objetos que usam o mesmo símbolo alongado $\int$: a
+**integral definida** $\int_a^b f(x)\,dx$ tem extremos e vale um **número** (a
+área com sinal entre $a$ e $b$), ao passo que a **integral indefinida**
+$\int f(x)\,dx$ não tem extremos e representa uma **família inteira de funções**
+$F(x) + C$.
+
+| Escrita | O que entrega | Exemplo |
+|---|---|---|
+| $\int_a^b f(x)\,dx$ | um **número** (variação acumulada ou área com sinal) | $\int_0^3 2x\,dx = 9$ |
+| $\int f(x)\,dx$ | uma **família de funções** separadas por $+C$ | $\int 2x\,dx = x^2 + C$ |
+
+<AntiderivativeFamilyExplorer
+  mode="family"
+  caption="Família de primitivas F(x) = x² + C da função f(x) = 2x. Mova o ponto das tangentes para ver que todas as curvas têm a mesma inclinação 2x em cada x, ou clique numa condição inicial para fixar C."
 />
 
-As três tangentes desenhadas em $x = 1$ são paralelas, e a inclinação comum é
-$2 \times 1 = 2$. Isso vale em qualquer $x$: as curvas têm o mesmo ritmo de
-subida em todo ponto, e o que as separa é uma distância vertical fixa. Por
-isso há infinitas primitivas, uma para cada altura — e só essas, pelo
-argumento do teorema do valor médio que o item 5 da seção 4 relembra.
+Por que escrever $F(x) + C$ captura **todas** as primitivas de $f$ num
+intervalo, sem deixar nenhuma curva exótica de fora? Aqui entra a ponte com o
+[teorema do valor médio](./teorema-do-valor-medio): se $G$ é outra primitiva de
+$f$ no mesmo intervalo, então $(G - F)'(x) = G'(x) - F'(x) = f(x) - f(x) = 0$.
+Uma função cuja derivada é zero em todo um intervalo é constante ali; portanto,
+existe um número $C$ tal que $G(x) = F(x) + C$. Só quando o problema fornece uma
+**condição inicial** do tipo $F(x_0) = y_0$ (como o volume inicial de água no
+reservatório) a constante $C$ fica travada num valor único.
 
-## 7. Primitiva, integral indefinida e a tabela
-
-> **Primitiva.** Uma função $F$ é uma **primitiva** de $f$ num intervalo
-> quando $F'(x) = f(x)$ para todo $x$ do intervalo.
-
-**Exemplo.** $F(x) = x^3$ é uma primitiva de $f(x) = 3x^2$, porque
-$(x^3)' = 3x^2$. E $x^3 + 40$ também é.
-
-**Contraexemplo.** $F(x) = x^3$ **não** é primitiva de $x^2$. Derivando, dá
-$3x^2$, que é o triplo de $x^2$. A primitiva de $x^2$ é $\frac{x^3}{3}$, e o
-teste é sempre o mesmo: **derive a resposta e veja se ela devolve o
-integrando**.
-
-Esse teste é a ferramenta de conferência da página inteira, e ele é mais
-barato que a integral. Toda resposta de primitiva pode ser verificada por
-quem a escreveu, sem gabarito.
-
-> **Integral indefinida.** A família de todas as primitivas de $f$ se escreve
+> **Primitiva e integral indefinida.** Uma função $F$ é uma **primitiva** de
+> $f$ num intervalo quando $F'(x) = f(x)$ para todo $x$ desse intervalo. A
+> família de todas as primitivas de $f$ nesse intervalo é a **integral
+> indefinida**:
 > $$
 > \int f(x)\,dx = F(x) + C,
 > $$
-> em que $F$ é uma primitiva qualquer e $C$ é uma constante arbitrária.
+> em que $C$ é uma constante real arbitrária.
 
-Repare na diferença entre as duas escritas do capítulo:
+**Exemplo.** $F(x) = x^3$ é uma primitiva de $f(x) = 3x^2$, porque
+$(x^3)' = 3x^2$. Assim, $\int 3x^2\,dx = x^3 + C$. Se exigirmos a condição
+inicial $F(1) = 10$, obtemos $1^3 + C = 10$, logo $C = 9$ e a única primitiva é
+$F(x) = x^3 + 9$.
 
-| Escrita | O que é | Exemplo |
-|---|---|---|
-| $\int_a^b f(x)\,dx$ | um **número**: a área com sinal entre $a$ e $b$ | $\int_0^3 t^2\,dt = 9$ |
-| $\int f(x)\,dx$ | uma **família de funções**: todas as primitivas de $f$ | $\int t^2\,dt = \frac{t^3}{3} + C$ |
+**Contraexemplo.** $F(x) = x^3$ **não** é primitiva de $x^2$, pois
+$(x^3)' = 3x^2$, o triplo de $x^2$. Dividindo por $3$, a primitiva correta é
+$\frac{x^3}{3} + C$, já que $\left(\frac{x^3}{3}\right)' = \frac{3x^2}{3} = x^2$.
 
-A primeira tem limites e devolve um número. A segunda não tem limites e
-devolve funções. Elas se encontram no teorema fundamental, que usa uma
-primitiva para calcular o número.
+<details>
+<summary>Confira: se duas primitivas de uma mesma função num intervalo coincidem em um ponto, elas podem se separar mais adiante?</summary>
 
-### A tabela de primitivas do curso
+Não podem. No mesmo intervalo, duas primitivas $F$ e $G$ têm diferença constante
+$G(x) - F(x) = C$. Se num único ponto $x_0$ vale $G(x_0) = F(x_0)$, então
+$C = G(x_0) - F(x_0) = 0$, o que obriga $G(x) = F(x)$ em todos os outros pontos
+do intervalo.
 
-A lição do teorema fundamental montou as seis primeiras linhas. As quatro de
-baixo, marcadas com “nova”, vêm de derivadas que aquela tabela não usou: a de
-$a^x$, da lição de exponencial, e as de $\tg x$, $\arctg x$ e $\arcsen x$, das
-lições de seno e cosseno e de derivação implícita.
+</details>
+
+## A tabela de primitivas lê as derivadas ao contrário e trata um sobre x à parte
+
+Toda linha da tabela de derivadas da Parte II funciona nos dois sentidos, do
+mesmo modo que "$7 \times 8 = 56$" na tabuada responde tanto quanto vale
+$7 \times 8$ quanto quanto vale $56 \div 8$. Saber que $(\sen x)' = \cos x$ diz,
+sem conta nova, que $\int \cos x\,dx = \sen x + C$.
+
+Para integrar combinações de funções da tabela, valem duas propriedades
+herdadas da derivação (soma e constante multiplicativa), mas **não existem**
+regras diretas para produto nem para quociente: a integral de uma soma é a soma
+das integrais, enquanto a integral de um produto **não** é o produto das
+integrais.
+
+<AntiderivativeFamilyExplorer
+  mode="table"
+  caption="Leitura invertida da tabela de derivadas. Alterne os botões para comparar o integrando tracejado f(x) com sua primitiva contínua F(x), incluindo o caso especial n = −1."
+/>
+
+Por que a regra da potência $\int x^n\,dx = \frac{x^{n+1}}{n+1} + C$ traz a
+proibição $n \neq -1$? Tente substituir $n = -1$ na fração: o expoente vira
+$-1 + 1 = 0$ e o denominador vira $-1 + 1 = 0$, gerando $\frac{x^0}{0}$, uma
+divisão por zero sem sentido matemático. Esse buraco não fica vazio: na Parte II
+vimos que $(\ln x)' = \frac{1}{x}$ para $x > 0$, e para $x < 0$ temos
+$\ln\lvert x \rvert = \ln(-x)$, cuja derivada pela regra da cadeia é
+$\frac{1}{-x} \times (-1) = \frac{1}{x}$. Assim, $\ln\lvert x \rvert + C$ tem
+derivada $\frac{1}{x}$ nos dois lados do zero (em cada intervalo separado,
+$(-\infty, 0)$ ou $(0, +\infty)$). Da mesma forma, como $(a^x)' = a^x \ln a$
+multiplica pela constante $\ln a$, a operação inversa divide por $\ln a$.
+
+> **Tabela de primitivas e linearidade.** Para qualquer constante $c$, valem
+> $\int \big(f(x) + g(x)\big)\,dx = \int f(x)\,dx + \int g(x)\,dx$ e
+> $\int c\,f(x)\,dx = c\int f(x)\,dx$, junto com as dez linhas fundamentais:
 
 | $f(x)$ | $\int f(x)\,dx$ | Derivada que confirma |
 |---|---|---|
 | $x^n$, com $n \neq -1$ | $\dfrac{x^{n+1}}{n+1} + C$ | $\left(\dfrac{x^{n+1}}{n+1}\right)' = x^n$ |
-| $\dfrac{1}{x}$ | $\ln \lvert x \rvert + C$ | $(\ln x)' = \dfrac{1}{x}$ |
+| $\dfrac{1}{x}$ | $\ln \lvert x \rvert + C$ | $(\ln \lvert x \rvert)' = \dfrac{1}{x}$ |
 | $e^x$ | $e^x + C$ | $(e^x)' = e^x$ |
 | $\cos x$ | $\sen x + C$ | $(\sen x)' = \cos x$ |
-| $\sen x$ | $-\cos x + C$ | $(\cos x)' = -\sen x$ |
+| $\sen x$ | $-\cos x + C$ | $(-\cos x)' = \sen x$ |
 | constante $k$ | $kx + C$ | $(kx)' = k$ |
-| $a^x$ (nova) | $\dfrac{a^x}{\ln a} + C$ | $(a^x)' = a^x \ln a$ |
-| $\sec^2 x = \dfrac{1}{\cos^2 x}$ (nova) | $\tg x + C$ | $(\tg x)' = \sec^2 x$ |
-| $\dfrac{1}{1 + x^2}$ (nova) | $\arctg x + C$ | $(\arctg x)' = \dfrac{1}{1+x^2}$ |
-| $\dfrac{1}{\sqrt{1 - x^2}}$ (nova) | $\arcsen x + C$ | $(\arcsen x)' = \dfrac{1}{\sqrt{1-x^2}}$ |
+| $a^x$ ($a > 0,\ a \neq 1$) | $\dfrac{a^x}{\ln a} + C$ | $\left(\dfrac{a^x}{\ln a}\right)' = a^x$ |
+| $\sec^2 x = \dfrac{1}{\cos^2 x}$ | $\tg x + C$ | $(\tg x)' = \sec^2 x$ |
+| $\dfrac{1}{1 + x^2}$ | $\arctg x + C$ | $(\arctg x)' = \dfrac{1}{1+x^2}$ |
+| $\dfrac{1}{\sqrt{1 - x^2}}$ | $\arcsen x + C$ | $(\arcsen x)' = \dfrac{1}{\sqrt{1-x^2}}$ |
 
-As três armadilhas das linhas antigas continuam valendo, e a lição do teorema
-fundamental explicou cada uma: a potência exclui $n = -1$ (o denominador
-$n + 1$ zeraria, e é por isso que $\frac{1}{x}$ tem linha própria); o módulo
-em $\ln \lvert x \rvert$ cobre os $x$ negativos; e a primitiva de $\sen x$ tem
-sinal de menos. Na dúvida sobre qualquer linha, o teste é o de sempre:
-derive a resposta e veja se ela devolve o integrando.
-
-Nas linhas novas, repare na de $a^x$: o $\ln a$ vai para o **denominador**,
-porque a derivação o traz para a frente e a primitiva precisa desfazer isso.
-Conferindo com $a = 2$: $\left(\frac{2^x}{\ln 2}\right)' = \frac{2^x \ln 2}{\ln 2}
-= 2^x$.
-
-### Soma e constante, sim; produto e quociente, não
-
-Duas regras valem para primitivas:
+**Exemplo.** Para calcular $\int \left(2^x + \frac{5}{x}\right)\,dx$, separamos
+a soma e tiramos a constante $5$:
 
 $$
-\int \big(f(x) + g(x)\big)\,dx = \int f(x)\,dx + \int g(x)\,dx,
-\qquad
-\int c\,f(x)\,dx = c \int f(x)\,dx.
+\int 2^x\,dx + 5\int \frac{1}{x}\,dx = \frac{2^x}{\ln 2} + 5\ln\lvert x \rvert + C.
 $$
 
-Elas vêm das regras da soma e da constante das derivadas, lidas ao contrário.
-Para produto, não há regra: o Erro 7 da lição do teorema fundamental mostrou
-que a integral do produto não é o produto das integrais. Isso não é uma falha
-do capítulo: é uma diferença real entre derivar e integrar. Um exemplo
-concreto de quanto isso custa é $\int x\,e^x\,dx$: a resposta existe e é
-$(x - 1)e^x + C$ — confira derivando —, mas nenhuma ferramenta
-desta página a encontra. Ela sai por **integração por partes**, técnica de um
-curso de Cálculo 2.
+Conferindo por derivação: $\frac{2^x \ln 2}{\ln 2} + 5 \times \frac{1}{x} = 2^x + \frac{5}{x}$.
 
-O que esta página oferece no lugar não é uma regra do produto. É um caso
-particular de produto, muito frequente, em que a segunda função é a derivada
-do que está dentro da primeira. Esse caso é a substituição.
+**Contraexemplo.** Multiplicar as primitivas de cada fator em $\int x\,e^x\,dx$
+daria $\frac{x^2}{2}\,e^x + C$. Derivando pela regra do produto, porém, sai
+$x\,e^x + \frac{x^2}{2}\,e^x$, que sobra $\frac{x^2}{2}\,e^x$. A primitiva real
+é $(x - 1)e^x + C$ (confira derivando: $1 \times e^x + (x - 1)e^x = x\,e^x$),
+obtida por **integração por partes** num curso de Cálculo 2.
 
-## 8. Ponte para a formalização: a cadeia com as pontas trocadas
+<details>
+<summary>Confira: por que a primitiva de 1 sobre x ao quadrado usa a regra da potência normalmente, enquanto a de 1 sobre x exige logaritmo?</summary>
 
-Escreva a regra da cadeia com $F$ no lugar de $f$, sendo $F$ uma primitiva
-qualquer de $f$, isto é, $F' = f$:
+Porque $\frac{1}{x^2} = x^{-2}$ tem expoente $n = -2 \neq -1$. Somando $1$ ao
+expoente, obtemos $n + 1 = -1 \neq 0$, sem divisão por zero:
+$\int x^{-2}\,dx = \frac{x^{-1}}{-1} + C = -\frac{1}{x} + C$. Somente o expoente
+$n = -1$ zera o denominador $n + 1$.
+
+</details>
+
+## A substituição desfaz a regra da cadeia quando a derivada de dentro multiplica o resto
+
+Quando o integrando traz uma função composta, procuramos enxergar nele o rastro
+deixado pela [regra da cadeia](./regra-da-cadeia). Para organizar essa busca sem
+fazer malabarismo mental, usamos uma variável auxiliar $u$ seguindo sete passos:
+
+1. **Escolha $u = g(x)$:** aponte a função de dentro (ou a parcela cuja derivada
+   aparece no restante do integrando).
+2. **Calcule o diferencial $du = g'(x)\,dx$.**
+3. **Aplique o teste decisivo:** o fator $g'(x)$ aparece multiplicando o resto
+   do integrando, a menos de uma constante numérica?
+4. **Reescreva tudo em $u$:** ajuste eventual constante multiplicativa e troque
+   as peças; **nenhum $x$ pode sobrar** na integral.
+5. **Integre em $u$** consultando a tabela de primitivas.
+6. **Volte para $x$**, substituindo $u$ por $g(x)$ na resposta.
+7. **Confira derivando** o resultado obtido.
+
+Separe com rigor o que pode e o que não pode atravessar o sinal $\int$: uma
+**constante multiplicativa** pode ser compensada fora da integral (multiplicar
+por $\frac{1}{3} \times 3$ é multiplicar por $1$), mas uma **expressão com $x$**
+jamais pode sair da integral, porque seu valor muda de ponto para ponto.
+
+<SubstitutionAreaMorph
+  mode="chain"
+  caption="Comparação entre a integral original e a integral após u = g(x). Mova o deslizante da fatia para ver que a base estica por g′(x) enquanto a altura compensa na mesma razão, preservando a área de cada fatia."
+/>
+
+Por que trocar $g(x)$ por $u$ e $g'(x)\,dx$ por $du$ funciona sem ser um truque
+ilegal com frações? Sabemos desde a Parte II que $\frac{du}{dx}$ é um limite,
+não uma divisão de números. A justificativa exata vem da regra da cadeia aplicada
+a $F\big(g(x)\big)$, em que $F$ é uma primitiva de $f$ ($F' = f$):
 
 $$
 \frac{d}{dx}\,F\big(g(x)\big) = F'\big(g(x)\big) \times g'(x) = f\big(g(x)\big)\,g'(x).
 $$
 
-Essa igualdade é uma linha da tabela de derivadas: à esquerda uma função, à
-direita a derivada dela. Leia ao contrário, como a seção 5 ensinou, e ela vira
-uma linha da tabela de primitivas:
+Lendo essa igualdade da direita para a esquerda, $F\big(g(x)\big) + C$ é a
+integral indefinida de $f\big(g(x)\big)\,g'(x)$. A escrita $du = g'(x)\,dx$ é
+uma **abreviação fiel** dessa igualdade já demonstrada: ela agrupa exatamente o
+bloco $g'(x)\,dx$ que a regra da cadeia fabricou.
 
-$$
-\int f\big(g(x)\big)\,g'(x)\,dx = F\big(g(x)\big) + C.
-$$
-
-Não houve conta nenhuma nessa passagem: houve uma troca de direção de leitura,
-e a igualdade que já estava demonstrada continua valendo. É assim com todas as
-regras: **toda regra de derivação vira uma regra de integração**, e a da
-cadeia vira a substituição.
-
-### O que muda na escrita, e o que permanece
-
-A fórmula acima já é o método, mas ela é desconfortável de usar: exige
-enxergar, no integrando, um $f$ composto com um $g$ **e** o fator $g'$
-multiplicando. A notação de substituição arruma isso.
-
-Chame $u = g(x)$, a função de dentro. Da notação de Leibniz da lição da
-cadeia, $\frac{du}{dx} = g'(x)$, e escrevemos
-
-$$
-du = g'(x)\,dx.
-$$
-
-**O que muda.** O integrando, escrito em $x$, passa a ser escrito em $u$: o
-bloco $g(x)$ vira a letra $u$, e o bloco $g'(x)\,dx$ vira $du$. A integral
-$\int f(g(x))\,g'(x)\,dx$ vira $\int f(u)\,du$, que é uma linha da tabela.
-
-**O que permanece.** A função que está sendo integrada. Nada foi somado,
-multiplicado nem cancelado; só se trocou o nome do que se olha. Por isso, no
-fim, é preciso desfazer a troca e voltar a escrever tudo em $x$.
-
-**Uma honestidade sobre o $du$.** A lição da derivada avisou que
-$\frac{du}{dx}$ **não** é uma fração, e a da cadeia repetiu o aviso. Então
-"multiplicar por $dx$ dos dois lados" não é uma manipulação legítima de
-frações. O que justifica a substituição é a igualdade da cadeia lida ao
-contrário, escrita no começo desta seção — ela não usa $du$ nenhum. A escrita
-$du = g'(x)\,dx$ é uma **abreviação** que registra a troca de variável de um
-jeito que se aplica com pouco esforço, exatamente como
-$\frac{dy}{dx} = \frac{dy}{du}\frac{du}{dx}$ é uma abreviação da cadeia. Ela
-funciona porque o resultado que ela abrevia foi demonstrado antes.
-
-## 9. Formalização: a regra da substituição
-
-> **Substituição.** Se $F$ é uma primitiva de $f$, então
+> **Regra da substituição e teste de aplicabilidade.** Se $F' = f$, então
 > $$
-> \int f\big(g(x)\big)\,g'(x)\,dx = F\big(g(x)\big) + C.
+> \int f\big(g(x)\big)\,g'(x)\,dx = \int f(u)\,du = F(u) + C = F\big(g(x)\big) + C,
 > $$
-> Na prática, com $u = g(x)$ e $du = g'(x)\,dx$:
-> $$
-> \int f\big(g(x)\big)\,g'(x)\,dx = \int f(u)\,du.
-> $$
+> com $u = g(x)$ e $du = g'(x)\,dx$. A técnica resolve a integral quando, após
+> escolher $u = g(x)$, a derivada $g'(x)$ multiplica o restante do integrando a
+> menos de um fator constante.
 
-**Exemplo.** $\int 2x\,e^{x^2}\,dx$, o motivador. Escolha $u = x^2$, a função
-de dentro. Então $du = 2x\,dx$, e o integrando tem exatamente essas duas
-peças: o $e^{x^2}$ vira $e^u$, e o $2x\,dx$ vira $du$.
+Veja o teste em ação em seis integrais (três aprovadas e três reprovadas) e, em
+seguida, nos três lugares mais frequentes onde $u$ se esconde:
 
-$$
-\int e^{x^2}\,\underbrace{2x\,dx}_{du}
-= \int e^u\,du
-= e^u + C
-= e^{x^2} + C.
-$$
-
-Conferindo por derivação: $\left(e^{x^2}\right)' = e^{x^2} \times 2x$, o
-integrando. Confere.
-
-**Contraexemplo, para delimitar o que a regra exige.** Em $\int e^{x^2}\,dx$ a
-escolha $u = x^2$ continua natural, e $du = 2x\,dx$ continua valendo. Mas o
-integrando **não tem** um $x$ multiplicando. Trocando o que dá para trocar,
-sobra
-
-$$
-\int e^u \frac{du}{2x},
-$$
-
-e o $x$ que restou não é nem $u$ nem $du$: a integral não ficou escrita em
-$u$. A substituição não se aplica. Esta integral, aliás, não tem primitiva
-escrita com as funções deste curso — o valor de $\int_0^1 e^{x^2}\,dx$ existe
-e vale aproximadamente $1{,}4627$, mas se obtém por somas de Riemann, não por
-fórmula.
-
-A diferença entre os dois casos é um fator $2x$. Ela é enorme, e é o assunto
-da seção seguinte.
-
-### O roteiro
-
-1. **Escolha $u$**: a função de dentro, aquela que você calcularia primeiro.
-2. **Calcule $du = g'(x)\,dx$.**
-3. **Verifique**: o $g'(x)$ está multiplicando o resto do integrando, a menos
-   de uma constante? Se não estiver, a substituição não serve, e vale tentar
-   outro $u$ antes de desistir.
-4. **Troque tudo**: depois da troca, nenhum $x$ pode sobrar na integral.
-5. **Integre em $u$** pela tabela da seção 7.
-6. **Volte a $x$**, trocando $u$ por $g(x)$ — ou, na integral definida, troque
-   os limites, como a seção 12 mostra.
-7. **Confira derivando** a resposta.
-
-O passo 4 é o que se esquece com mais frequência, e ele tem um sinal claro de
-alarme: se sobrou um $x$ solto depois da troca, a substituição não fechou.
-
-## 10. O teste: a derivada de dentro está multiplicando?
-
-Toda a decisão sobre usar ou não a substituição cabe numa pergunta:
-
-> Depois de escolher a função de dentro, a derivada dela aparece
-> multiplicando o resto do integrando — a menos de uma constante?
-
-A tabela abaixo aplica a pergunta a seis integrais. As três primeiras passam;
-as três últimas, não.
-
-| Integral | $u$ escolhido | $g'(x)$ | Está multiplicando? |
+| Integral | $u$ escolhido | $g'(x)$ | Passa no teste? |
 |---|---|---|---|
-| $\int 2x\,e^{x^2}\,dx$ | $x^2$ | $2x$ | sim, exatamente |
-| $\int x\sqrt{x^2+1}\,dx$ | $x^2+1$ | $2x$ | sim, a menos do fator 2 |
-| $\int \dfrac{3x^2}{x^3+1}\,dx$ | $x^3+1$ | $3x^2$ | sim, exatamente |
-| $\int e^{x^2}\,dx$ | $x^2$ | $2x$ | não, não há $x$ |
-| $\int x^2 e^{x}\,dx$ | $x$ | $1$ | a troca não muda nada |
-| $\int \sqrt{x^2+1}\,dx$ | $x^2+1$ | $2x$ | não, não há $x$ |
+| $\int 2x\,e^{x^2}\,dx$ | $x^2$ | $2x$ | sim, sem ajuste |
+| $\int x\,(x^2+3)^4\,dx$ | $x^2+3$ | $2x$ | sim, falta constante $2$ |
+| $\int \dfrac{2x}{x^2+1}\,dx$ | $x^2+1$ | $2x$ | sim, numerador inteiro é $du$ |
+| $\int e^{x^2}\,dx$ | $x^2$ | $2x$ | não, falta variável $x$ |
+| $\int x^2 e^{x}\,dx$ | $x$ | $1$ | não simplifica o produto |
+| $\int \sqrt{x^2+1}\,dx$ | $x^2+1$ | $2x$ | não, falta variável $x$ |
 
-A última coluna decide. Quando a resposta é "sim, exatamente", a troca é
-imediata. Quando é "sim, a menos de uma constante", falta um ajuste, e é o
-próximo assunto. Quando é "não", esta página não resolve a integral.
+- **Dentro de potência:** em $\int x\,(x^2+3)^4\,dx$, com $u = x^2+3$ e
+  $du = 2x\,dx$, compensamos o fator $2$:
+  $\frac{1}{2}\int u^4\,du = \frac{u^5}{10} + C = \frac{(x^2+3)^5}{10} + C$.
+- **No denominador ($\frac{g'}{g}$):** em $\int \frac{2x}{x^2+1}\,dx$, com
+  $u = x^2+1$ e $du = 2x\,dx$, sai $\int \frac{1}{u}\,du = \ln\lvert u \rvert + C = \ln(x^2+1) + C$
+  (dispensamos o módulo pois $x^2+1 > 0$).
+- **Em função trigonométrica:** em $\int \sen(3x)\,dx$, com $u = 3x$ e
+  $du = 3\,dx$, sai $\frac{1}{3}\int \sen u\,du = -\frac{\cos(3x)}{3} + C$.
 
-### Ajuste por constante, e por que $x$ não sai da integral
+**Exemplo.** Em $\int e^{3x}\,dx$, escolhemos $u = 3x$, de modo que $du = 3\,dx$.
+Multiplicando por $\frac{1}{3} \times 3$, temos
+$\frac{1}{3}\int e^u\,du = \frac{e^{3x}}{3} + C$. Conferindo:
+$\left(\frac{e^{3x}}{3}\right)' = \frac{3e^{3x}}{3} = e^{3x}$.
 
-Tome $\int e^{3x}\,dx$. A função de dentro é $3x$, com $du = 3\,dx$. O
-integrando tem $dx$, e não $3\,dx$: falta um fator 3.
+**Contraexemplo.** Em $\int e^{x^2}\,dx$, escolher $u = x^2$ dá $du = 2x\,dx$,
+mas não há $x$ multiplicando. Escrever $\frac{1}{2x}\int 2x\,e^{x^2}\,dx = \frac{e^{x^2}}{2x} + C$
+é inválido: derivando $\frac{e^{x^2}}{2x}$ pela regra do quociente obtemos
+$e^{x^2} - \frac{e^{x^2}}{2x^2} \neq e^{x^2}$. Em $[0, 1]$, por exemplo,
+$\int_0^1 x\,e^{x^2}\,dx = \frac{e - 1}{2} \approx 0{,}8591$, diferente de
+$1 \times \int_0^1 e^{x^2}\,dx \approx 1{,}4627$.
 
-O conserto usa a regra da constante multiplicativa da seção 7, que permite
-trocar $dx$ por $\frac{1}{3} \times 3\,dx$ — o que é multiplicar por 1:
+<details>
+<summary>Confira: como saber na hora se uma troca de variável por substituição falhou?</summary>
 
-$$
-\int e^{3x}\,dx
-= \frac{1}{3}\int e^{3x}\,\underbrace{3\,dx}_{du}
-= \frac{1}{3}\int e^u\,du
-= \frac{e^u}{3} + C
-= \frac{e^{3x}}{3} + C.
-$$
+Olhando se restou algum $x$ misturado com $u$ e $du$ depois de fazer a troca e
+simplificar. Se sobrar qualquer expressão dependente de $x$ que não possa ser
+reescrita em termos de $u$ (ou que torne a integral em $u$ tão complicada quanto
+a original), aquela escolha de $u$ não fecha a substituição.
 
-Conferindo: $\left(\frac{e^{3x}}{3}\right)' = \frac{1}{3} \times 3e^{3x} = e^{3x}$.
-Confere. E a resposta sem o ajuste, $e^{3x}$, teria derivada $3e^{3x}$: o
-triplo do integrando. Em $x = 0{,}5$, o integrando vale $4{,}482$ e a derivada
-da resposta errada vale $13{,}45$.
+</details>
 
-**Agora o limite dessa manobra.** O ajuste funcionou porque 3 é uma
-**constante**. Com uma variável, a mesma jogada é ilegítima. Em
-$\int e^{x^2}\,dx$ seria tentador escrever
+## Na integral definida a troca de variável exige trocar também os limites
 
-$$
-\int e^{x^2}\,dx \overset{?}{=} \frac{1}{2x}\int e^{x^2}\,2x\,dx
-= \frac{e^{x^2}}{2x} + C.
-$$
+Numa integral definida $\int_a^b f\big(g(x)\big)\,g'(x)\,dx$, os números $a$ e
+$b$ são endereços no eixo $x$ ($x = a$ até $x = b$). Assim que reescrevemos o
+integrando na variável $u$, surgem dois caminhos legítimos para concluir a
+conta:
 
-Isso está errado, e a conferência denuncia: derivando $\frac{e^{x^2}}{2x}$ pela
-regra do quociente sai $e^{x^2} - \frac{e^{x^2}}{2x^2}$, que não é $e^{x^2}$.
+1. **Caminho 1 (voltar para $x$ no final):** resolva primeiro a integral
+   indefinida em $u$, reescreva a primitiva em função de $x$ e só então aplique
+   os limites originais $a$ e $b$.
+2. **Caminho 2 (converter os limites para $u$):** calcule $u_{\text{inf}} = g(a)$
+   e $u_{\text{sup}} = g(b)$ logo na troca, escreva $\int_{g(a)}^{g(b)} f(u)\,du$
+   e avalie $F(g(b)) - F(g(a))$ diretamente em $u$, sem voltar para $x$.
 
-A razão de fundo é a mesma da lição da
-[integral definida](./a-integral-definida): **uma constante sai para fora da
-integral; uma função, não.** Colocar $\frac{1}{2x}$ do lado de fora afirma que
-aquele fator vale o mesmo em todo o intervalo, e ele não vale: muda com $x$.
+Separe bem os dois conjuntos de extremos: $a$ e $b$ pertencem exclusivamente à
+fórmula escrita em $x$, enquanto $g(a)$ e $g(b)$ pertencem à fórmula escrita em
+$u$; misturar integrando em $u$ com extremos de $x$ mede a área do trecho
+errado da curva!
 
-Um teste numérico fecha o argumento. Em $[0, 1]$,
-$\int_0^1 x\,e^{x^2}\,dx = 0{,}8591$, enquanto tirar o $x$ para fora e avaliar
-em $x = 1$ daria $1 \times 1{,}4627 = 1{,}4627$. Números diferentes.
+<SubstitutionAreaMorph
+  mode="limits"
+  caption="Troca de limites na integral definida. Alterne entre os três exemplos e clique no botão de simulação de erro para ver o efeito geométrico e numérico de esquecer de converter os extremos para u."
+/>
 
-## 11. Exemplos com a variável de dentro em cada lugar
-
-Três padrões cobrem quase todos os casos do curso. Em cada um, a função de
-dentro aparece num lugar diferente da fórmula.
-
-**Dentro de uma potência.** $\int x\,(x^2+3)^4\,dx$. Escolha $u = x^2+3$, com
-$du = 2x\,dx$; o integrando tem $x\,dx$, metade disso:
-
-$$
-\int x\,(x^2+3)^4\,dx
-= \frac{1}{2}\int (x^2+3)^4\,2x\,dx
-= \frac{1}{2}\int u^4\,du
-= \frac{u^5}{10} + C
-= \frac{(x^2+3)^5}{10} + C.
-$$
-
-**Dentro de um denominador.** $\int \frac{2x}{x^2+1}\,dx$. Com $u = x^2+1$ e
-$du = 2x\,dx$, o numerador inteiro é o $du$:
+Por que áreas de formatos tão diferentes nos dois gráficos dão exatamente o
+mesmo número? Pela Parte 2 do teorema fundamental do cálculo combinada com a
+regra da cadeia: sendo $F' = f$, a função composta $H(x) = F\big(g(x)\big)$ é
+uma primitiva de $f\big(g(x)\big)\,g'(x)$. Logo,
 
 $$
-\int \frac{2x}{x^2+1}\,dx = \int \frac{du}{u} = \ln \lvert u \rvert + C
-= \ln(x^2+1) + C.
+\int_a^b f\big(g(x)\big)\,g'(x)\,dx = H(b) - H(a) = F\big(g(b)\big) - F\big(g(a)\big) = \int_{g(a)}^{g(b)} f(u)\,du.
 $$
 
-O módulo pôde ser dispensado no fim porque $x^2 + 1$ é sempre positivo. Essa
-forma, "derivada do denominador sobre o denominador", é a mais reconhecível de
-todas, e a lição de exponenciais já a tinha do outro lado:
-$\left(\ln g\right)' = \frac{g'}{g}$.
+As duas integrais deságuam na mesmíssima subtração $F\big(g(b)\big) - F\big(g(a)\big)$.
 
-**Dentro de uma função trigonométrica.** $\int \sen(3x)\,dx$. Com $u = 3x$ e
-$du = 3\,dx$:
+> **Substituição na integral definida.** Se $g'$ é contínua em $[a, b]$ e $f$ é
+> contínua nos valores assumidos por $u = g(x)$, então
+> $$
+> \int_a^b f\big(g(x)\big)\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du.
+> $$
 
-$$
-\int \sen(3x)\,dx = \frac{1}{3}\int \sen u\,du = -\frac{\cos u}{3} + C
-= -\frac{\cos(3x)}{3} + C.
-$$
+**Exemplo.** Calculemos $\int_1^2 x\,e^{x^2}\,dx$ com $u = x^2$ e $du = 2x\,dx$
+pelos dois caminhos:
 
-Conferindo: a derivada de $-\frac{\cos 3x}{3}$ é
-$-\frac{1}{3} \times (-\sen 3x) \times 3 = \sen 3x$. Confere.
+- *Voltando a $x$:* a primitiva em $x$ é $\frac{1}{2}e^{x^2}$, então
+  $\Big[\tfrac{1}{2}e^{x^2}\Big]_1^2 = \frac{e^4 - e}{2} \approx 25{,}94$.
+- *Trocando os limites:* em $x = 1$ temos $u = 1^2 = 1$; em $x = 2$ temos
+  $u = 2^2 = 4$. Daí
+  $\frac{1}{2}\int_1^4 e^u\,du = \Big[\tfrac{1}{2}e^u\Big]_1^4 = \frac{e^4 - e}{2} \approx 25{,}94$
+  (soma de Riemann com $10^5$ retângulos: $25{,}9399$).
 
-## 12. Substituição na integral definida: trocar os limites
+**Contraexemplo.** Se escrevêssemos $\frac{1}{2}\int_1^2 e^u\,du$ mantendo os
+extremos antigos $1$ e $2$ na variável $u$, encontraríamos
+$\frac{e^2 - e}{2} \approx 2{,}34$, um valor quase onze vezes menor que o
+correto porque ignora toda a área acumulada entre $u = 2$ e $u = 4$.
 
-A integral definida traz uma pergunta a mais. Os limites $a$ e $b$ são valores
-de $x$; depois da troca, a integral está escrita em $u$. Os limites ainda
-valem?
+<details>
+<summary>Confira: se ao trocar os limites o novo limite superior ficar menor que o inferior, a substituição deu errado?</summary>
 
-Não valem, e o motivo é direto: eles nomeiam pontos da variável antiga.
-Existem dois caminhos, e vale conhecer os dois.
+Não deu errado! Quando $g(x)$ é decrescente, $g(b)$ fica menor que $g(a)$, mas
+ao mesmo tempo $g'(x)$ é negativa e traz um sinal de menos no $du$. Os dois
+sinais se compensam exatamente. Por exemplo, em $\int_0^2 t\,e^{-t^2}\,dt$ com
+$u = -t^2$ e $du = -2t\,dt$, os limites viram $u = 0$ e $u = -4$, dando
+$-\frac{1}{2}\int_0^{-4} e^u\,du = -\frac{1}{2}(e^{-4} - 1) = \frac{1 - e^{-4}}{2} > 0$.
 
-**Caminho 1: voltar a $x$ no fim.** Faça a substituição como na integral
-indefinida, encontre a primitiva em $x$, e só então aplique os limites
-originais.
+</details>
 
-**Caminho 2: trocar os limites.** Converta os extremos para valores de $u$
-usando a própria relação $u = g(x)$, e termine a conta em $u$, sem voltar.
+## Resolvendo o problema da bomba
 
-Compare os dois em $\int_1^2 x\,e^{x^2}\,dx$, com $u = x^2$ e
-$du = 2x\,dx$.
-
-*Pelo caminho 1.* A primitiva é $\frac{1}{2}e^{x^2}$, e
-
-$$
-\int_1^2 x\,e^{x^2}\,dx
-= \Big[\tfrac{1}{2}e^{x^2}\Big]_1^2
-= \frac{e^4 - e}{2} \approx 25{,}94.
-$$
-
-*Pelo caminho 2.* Quando $x = 1$, $u = 1^2 = 1$; quando $x = 2$, $u = 2^2 = 4$.
-Os limites viram 1 e 4:
-
-$$
-\int_1^2 x\,e^{x^2}\,dx
-= \frac{1}{2}\int_1^4 e^u\,du
-= \Big[\tfrac{1}{2}e^{u}\Big]_1^4
-= \frac{e^4 - e}{2} \approx 25{,}94.
-$$
-
-Mesmo número, e uma soma de Riemann com $10^5$ retângulos confirma: 25,9399.
-
-**Quando cada um é melhor.** O caminho 2 evita desfazer a substituição e
-costuma ser mais curto, principalmente quando a volta a $x$ é feia. O caminho
-1 é preferível quando você quer guardar a primitiva para usá-la em outros
-limites depois.
-
-**O que acontece se os limites não forem trocados.** Terminar em $u$ mas
-manter os extremos 1 e 2 daria $\frac{e^2 - e}{2} \approx 2{,}34$ — cerca de onze vezes
-menor que a resposta certa. O erro é grande porque os limites 1 e 2 descrevem
-um pedaço bem menor do eixo $u$ do que o pedaço de 1 a 4 que a região ocupa
-de fato.
-
-## 13. Resolvendo o problema da bomba
-
-De volta ao motivador, com a substituição pronta.
+De volta ao problema motivador, queremos o volume bombeado nos primeiros $5$
+minutos:
 
 $$
 \int_0^5 \frac{200\,t}{t^2+1}\,dt.
 $$
 
-**Escolha de $u$.** A função de dentro é o denominador, $u = t^2+1$.
+1. **Escolha de $u$:** a função de dentro no denominador é $u = t^2 + 1$.
+2. **Diferencial $du$:** derivando, $du = 2t\,dt$.
+3. **Teste:** o numerador traz $200\,t\,dt = 100 \times (2t\,dt) = 100\,du$. A
+   derivada de dentro multiplica o resto a menos da constante $100$.
+4. **Conversão dos limites:** para $t = 0$, temos $u = 0^2 + 1 = 1$; para
+   $t = 5$, temos $u = 5^2 + 1 = 26$.
 
-**Cálculo de $du$.** $du = 2t\,dt$.
-
-**Verificação.** O numerador é $200\,t\,dt$, que é $100 \times 2t\,dt = 100\,du$.
-A derivada de dentro está multiplicando, a menos da constante 100. A
-substituição serve.
-
-**Troca dos limites.** Quando $t = 0$, $u = 0^2+1 = 1$; quando $t = 5$,
-$u = 5^2+1 = 26$.
+Calculando diretamente em $u$:
 
 $$
 \int_0^5 \frac{200\,t}{t^2+1}\,dt
-= 100\int_1^{26} \frac{du}{u}
+= 100\int_1^{26} \frac{1}{u}\,du
 = 100\,\Big[\ln \lvert u \rvert\Big]_1^{26}
 = 100\,(\ln 26 - \ln 1).
 $$
@@ -588,35 +487,28 @@ $$
 \text{volume} = 100 \ln 26 \approx 325{,}8 \text{ litros}.
 $$
 
-**Conferência.** Uma soma de Riemann com $10^5$ retângulos dá 325,8097 — as
-duas contas concordam nas quatro casas. E a primitiva também se confere
-direto: a derivada de $100\ln(t^2+1)$ é
+**Conferência dupla.** Uma soma de Riemann com $10^5$ subintervalos entrega
+$325{,}8097$ litros, batendo nas quatro casas. E derivando a primitiva
+$Q(t) = 100\ln(t^2+1) + C$ pela regra da cadeia sai
+$100 \times \frac{2t}{t^2+1} = \frac{200t}{t^2+1}$, devolvendo exatamente a vazão $q(t)$.
 
-$$
-100 \times \frac{2t}{t^2+1} = \frac{200t}{t^2+1},
-$$
+**Leitura física.** Em $5$ minutos a bomba entregou cerca de $325{,}8$ litros, o
+que corresponde a uma vazão média de $\frac{325{,}8}{5} \approx 65{,}2\text{ L/min}$.
+Esse valor fica abaixo do pico de $100\text{ L/min}$ atingido em $t = 1$ porque
+o entupimento gradual derruba a vazão até $\frac{200 \times 5}{26} \approx 38{,}5\text{ L/min}$
+no quinto minuto.
 
-o integrando.
-
-**Lendo o resultado.** Em 5 minutos a bomba entregou cerca de 326 litros. A
-vazão média foi $\frac{325{,}8}{5} \approx 65{,}2$ L/min, bem abaixo do pico de
-100 L/min em $t = 1$ — o que era de esperar, já que a bomba passou boa parte
-do tempo com o filtro parcialmente entupido, e a vazão no minuto 5 já tinha
-caído para $\frac{200 \times 5}{26} \approx 38{,}5$ L/min.
-
-Repare no que a página comprou. A lição da
-[integral como área](./a-integral-como-area) precisaria de milhares de
-retângulos para chegar a 325,8 com essa precisão. Aqui foram cinco linhas, e a
-resposta é exata.
-
-## 14. Exemplos resolvidos
+## Exemplos resolvidos
 
 ### Exemplo 1: uma potência de função
 
 Calcule $\int (2x+7)^5\,dx$.
 
-Função de dentro: $u = 2x+7$, com $du = 2\,dx$. Falta o fator 2, que é
-constante:
+**Previsão:** integrar uma potência de grau $5$ deve produzir uma potência de
+grau $6$ da mesma expressão linear $(2x+7)$, dividida tanto pelo novo expoente
+$6$ quanto pela inclinação interna $2$ (logo, denominador $12$).
+
+Função de dentro: $u = 2x+7$, com $du = 2\,dx$. Falta o fator constante $2$:
 
 $$
 \int (2x+7)^5\,dx
@@ -630,7 +522,11 @@ $\frac{6(2x+7)^5 \times 2}{12} = (2x+7)^5$. Confere.
 
 ### Exemplo 2: raiz de uma função
 
-*Pause e tente antes de ler.* Calcule $\int x\sqrt{x^2+1}\,dx$.
+*Pause e tente:* calcule $\int x\sqrt{x^2+1}\,dx$.
+
+**Previsão:** a raiz tem expoente $\frac{1}{2}$ e vem acompanhada de $x$, que é
+metade da derivada de $x^2 + 1$. A primitiva deve ter $(x^2+1)^{3/2}$ com um
+coeficiente positivo menor que $1$.
 
 Escreva a raiz como potência para reconhecer a camada de fora:
 $\sqrt{x^2+1} = (x^2+1)^{1/2}$. Então $u = x^2+1$ e $du = 2x\,dx$; o integrando
@@ -645,23 +541,23 @@ $$
 $$
 
 O passo do meio usou a linha da potência com $n = \frac{1}{2}$: o novo expoente
-é $\frac{3}{2}$, e o denominador é esse mesmo $\frac{3}{2}$. Dividir por
-$\frac{3}{2}$ é multiplicar por $\frac{2}{3}$, e o $\frac{2}{3}$ com o
-$\frac{1}{2}$ de fora dão $\frac{1}{3}$.
+é $\frac{3}{2}$, e dividir por $\frac{3}{2}$ equivale a multiplicar por
+$\frac{2}{3}$, que combinado com $\frac{1}{2}$ dá $\frac{1}{3}$.
 
-Conferindo em $x = 2$: a derivada numérica de $\frac{(x^2+1)^{3/2}}{3}$ dá
-$4{,}4721$, e o integrando $2\sqrt{5} = 4{,}4721$. Confere.
+Conferindo em $x = 2$: a derivada de $\frac{(x^2+1)^{3/2}}{3}$ vale
+$x\sqrt{x^2+1} = 2\sqrt{5} \approx 4{,}4721$. Confere.
 
 ### Exemplo 3: o logaritmo dentro do integrando
 
-*Pause e tente.* Calcule $\int \frac{\ln x}{x}\,dx$, para $x$ positivo.
+*Pause e tente:* calcule $\int \frac{\ln x}{x}\,dx$, para $x > 0$.
 
-Este exemplo engana porque o candidato natural a "função de dentro" parece ser
-o $x$ do denominador. Aplique o teste do jeito certo: existe alguma função no
-integrando cuja derivada também está ali? Sim — a derivada de $\ln x$ é
-$\frac{1}{x}$, e $\frac{1}{x}$ é exatamente o outro fator.
+**Previsão:** a derivada de $\ln x$ é $\frac{1}{x}$, que já multiplica $\ln x$
+no integrando. Trocando $u = \ln x$, integraremos $u^1$, resultando no quadrado
+do logaritmo dividido por $2$.
 
-Com $u = \ln x$ e $du = \frac{1}{x}\,dx$:
+Este exemplo engana se procurarmos parênteses: o candidato produtivo para $u$
+é a função cuja derivada está presente no produto. Como $(\ln x)' = \frac{1}{x}$,
+tomamos $u = \ln x$ e $du = \frac{1}{x}\,dx$:
 
 $$
 \int \ln x \times \frac{1}{x}\,dx
@@ -670,75 +566,73 @@ $$
 = \frac{(\ln x)^2}{2} + C.
 $$
 
-Conferindo em $x = 5$: a derivada numérica de $\frac{(\ln x)^2}{2}$ dá
-$0{,}3219$, e $\frac{\ln 5}{5} = \frac{1{,}6094}{5} = 0{,}3219$. Confere.
-
-A lição do exemplo: **a função de dentro não é sempre a que está entre
-parênteses.** Ela é a que tem a derivada presente no integrando.
+Conferindo em $x = 5$: a derivada de $\frac{(\ln x)^2}{2}$ é
+$\frac{2\ln x}{2} \times \frac{1}{x} = \frac{\ln 5}{5} \approx 0{,}3219$. Confere.
 
 ### Exemplo 4: uma definida com troca de limites
 
-*Pause e tente.* Calcule $\int_0^1 \frac{x}{(x^2+1)^2}\,dx$.
+*Pause e tente:* calcule $\int_0^1 \frac{x}{(x^2+1)^2}\,dx$.
+
+**Previsão:** no intervalo $[0, 1]$, o numerador $x$ vai de $0$ a $1$ e o
+denominador $(x^2+1)^2$ vai de $1$ a $4$, de modo que o integrando é sempre
+positivo e não passa de $0{,}33$. A integral precisa ser um número positivo bem
+abaixo de $0{,}33$.
 
 Com $u = x^2+1$ e $du = 2x\,dx$, o integrando tem $x\,dx = \frac{du}{2}$. Os
 limites: $x = 0$ dá $u = 1$; $x = 1$ dá $u = 2$.
 
 $$
 \int_0^1 \frac{x}{(x^2+1)^2}\,dx
-= \frac{1}{2}\int_1^2 \frac{du}{u^2}
+= \frac{1}{2}\int_1^2 \frac{1}{u^2}\,du
 = \frac{1}{2}\int_1^2 u^{-2}\,du
 = \frac{1}{2}\Big[-u^{-1}\Big]_1^2
 = \frac{1}{2}\left(-\frac{1}{2} + 1\right)
-= \frac{1}{4}.
+= \frac{1}{4} = 0{,}25.
 $$
 
-A soma de Riemann com $10^5$ retângulos dá 0,250000. Confere.
+A soma de Riemann com $10^5$ retângulos dá $0{,}250000$, coerente com a previsão.
+Manter os limites antigos $0$ e $1$ em $u$ jogaria a conta em $u = 0$, onde
+$u^{-2}$ nem existe.
 
-Repare que os limites 0 e 1 sumiram cedo, logo depois da troca. Escrevê-los
-por engano no lugar de 1 e 2 daria uma integral de $u^{-2}$ passando por
-$u = 0$, onde a função nem existe — e o resultado seria um número sem sentido.
+### Exemplo 5: a tangente e um sinal que pede atenção
 
-### Exemplo 5: a tangente, e um sinal que precisa de atenção
+*Pause e tente:* calcule $\int \tg x\,dx$.
 
-*Pause e tente.* Calcule $\int \tg x\,dx$.
+**Previsão:** como $\tg x = \frac{\sen x}{\cos x}$ traz no numerador (a menos do
+sinal) a derivada do denominador $\cos x$, a primitiva será um logaritmo de
+$\lvert \cos x \rvert$ precedido de sinal negativo (pois perto de $x = 0$ a
+tangente é positiva e $\ln(\cos x)$ é decrescente).
 
-A tangente não está na tabela. Escreva-a como quociente:
-$\tg x = \frac{\sen x}{\cos x}$. Agora o denominador é $\cos x$, cuja derivada
-é $-\sen x$ — que aparece no numerador, a menos do sinal.
-
-Com $u = \cos x$ e $du = -\sen x\,dx$, temos $\sen x\,dx = -du$:
+Escrevemos $\tg x = \frac{\sen x}{\cos x}$. Com $u = \cos x$ e
+$du = -\sen x\,dx$, temos $\sen x\,dx = -du$:
 
 $$
 \int \frac{\sen x}{\cos x}\,dx
-= \int \frac{-du}{u}
+= \int \frac{-1}{u}\,du
 = -\ln \lvert u \rvert + C
 = -\ln \lvert \cos x \rvert + C.
 $$
 
-O módulo agora é indispensável: o cosseno é negativo em metade do ciclo.
-
-Conferindo em $x = 1$: a derivada numérica de $-\ln \lvert \cos x \rvert$ dá
-$1{,}5574$, e $\tg 1 = 1{,}5574$. Confere. E, por curiosidade, a área sob a
-tangente entre 0 e 1 vale $-\ln(\cos 1) \approx 0{,}6156$, que a soma de
-Riemann confirma.
+O módulo é indispensável porque $\cos x$ assume valores negativos em metade do
+ciclo. Conferindo em $x = 1$: a derivada vale $-\frac{-\sen 1}{\cos 1} = \tg 1 \approx 1{,}5574$.
 
 ### Exemplo 6: custo marginal e custo acumulado
 
-*Pause e tente.* O custo marginal de uma fábrica, em reais por peça, é
+*Pause e tente:* o custo marginal de uma fábrica, em reais por peça, é
 
 $$
 C'(q) = \frac{q}{\sqrt{q^2 + 100}},
 $$
 
-com $q$ em peças. Quanto custa a mais produzir da peça 0 até a peça 30?
+com $q$ em peças. Quanto custa produzir da peça $0$ até a peça $30$?
 
-O custo acumulado é a integral do custo marginal, pelo teorema fundamental:
+**Previsão:** entre $q = 0$ e $q = 30$, o custo marginal sobe de $0$ até
+$\frac{30}{\sqrt{1000}} \approx 0{,}95$ real por peça, ficando sempre abaixo de
+R\$ 1,00 por peça. Para $30$ peças, o custo acumulado tem que ser positivo e
+menor que R\$ 30,00.
 
-$$
-\int_0^{30} \frac{q}{\sqrt{q^2+100}}\,dq.
-$$
-
-Com $u = q^2+100$, $du = 2q\,dq$, e $q\,dq = \frac{du}{2}$. Limites: $q = 0$ dá
+Pelo teorema fundamental, calculamos $\int_0^{30} \frac{q}{\sqrt{q^2+100}}\,dq$.
+Com $u = q^2+100$, $du = 2q\,dq$ e $q\,dq = \frac{du}{2}$. Limites: $q = 0$ dá
 $u = 100$; $q = 30$ dá $u = 1000$.
 
 $$
@@ -748,386 +642,336 @@ $$
 = 10\sqrt{10} - 10 \approx 21{,}62.
 $$
 
-São cerca de **R\$ 21,62** para produzir as 30 primeiras peças. A soma de
-Riemann confirma: 21,6228.
+O custo acumulado é de cerca de **R\$ 21,62** (média próxima de $72$ centavos
+por peça, dentro da faixa prevista; soma de Riemann: $21{,}6228$).
 
-Repare que o custo marginal cresce de 0 a $\frac{30}{\sqrt{1000}} \approx 0{,}95$
-real por peça ao longo do intervalo, e nunca chega a 1. Um custo total de
-21,62 reais para 30 peças, ou seja, cerca de 72 centavos por peça em média,
-é coerente com uma marginal que passeia entre 0 e 0,95.
+### Exemplo 7: uma que não fecha por substituição
 
-### Exemplo 7: uma que não sai
+*Pause e tente:* examine $\int \sqrt{x^2+1}\,dx$ e aponte onde a substituição
+trava.
 
-*Pause e tente.* Tente calcular $\int \sqrt{x^2+1}\,dx$ e diga onde a
-substituição falha.
+**Previsão:** a função de dentro é $x^2 + 1$, cuja derivada é $2x$, mas fora da
+raiz não aparece fator $x$. Pelo teste da seção de substituição, a troca vai
+deixar um $x$ solto.
 
-Com $u = x^2+1$, $du = 2x\,dx$. O integrando é $\sqrt{u}\,dx$, e não há $x$
-multiplicando para formar o $du$. Trocando o que dá, sobraria
-$\int \sqrt{u}\,\frac{du}{2x}$, com um $x$ solto: a integral não ficou escrita
-em $u$.
+Com $u = x^2+1$, temos $du = 2x\,dx$. Como o integrando traz apenas
+$\sqrt{u}\,dx$, substituindo $dx = \frac{du}{2x}$ sobraria $\int \frac{\sqrt{u}}{2x}\,du$
+(ou, trocando $x = \sqrt{u - 1}$ para $x > 0$, $\int \frac{\sqrt{u}}{2\sqrt{u-1}}\,du$,
+que é ainda mais complicada). Compare com o Exemplo 2, $\int x\sqrt{x^2+1}\,dx$:
+a presença ou ausência de um único fator $x$ separa uma substituição direta de
+uma integral que exige técnicas de Cálculo 2.
 
-Compare com o Exemplo 2, $\int x\sqrt{x^2+1}\,dx$, que saiu numa linha. A
-diferença entre as duas é um único fator $x$, e ele decide se a integral é
-elementar ou não. (Esta em particular tem primitiva, mas ela exige uma técnica
-de Cálculo 2.)
-
-Esse exemplo existe para ajustar a expectativa: encontrar primitivas não é um
-procedimento garantido, como derivar é. Não achar uma não significa que você
-errou.
-
-## 15. Erros comuns
+## Erros comuns
 
 > **Erro 1: esquecer de trocar os limites na integral definida.** Em
-> $\int_1^2 x\,e^{x^2}\,dx$, com $u = x^2$, os limites viram 1 e 4. Terminar em
-> $u$ com os limites antigos dá $\frac{e^2 - e}{2} \approx 2{,}34$, contra a
-> resposta certa $\frac{e^4 - e}{2} \approx 25{,}94$. A regra é simples de
-> lembrar: **trocou a variável, troque os limites** — ou volte a $x$ antes de
-> aplicá-los.
+> $\int_1^2 x\,e^{x^2}\,dx$, com $u = x^2$, os limites viram $1$ e $4$. Terminar
+> em $u$ com os limites antigos dá $\frac{e^2 - e}{2} \approx 2{,}34$, contra a
+> resposta certa $\frac{e^4 - e}{2} \approx 25{,}94$. Regra prática: **trocou a
+> variável, troque os limites**, ou volte para $x$ antes de aplicá-los.
 
-> **Erro 2: substituir quando a derivada de dentro não está presente.** Em
-> $\int e^{x^2}\,dx$ não há $x$ multiplicando, e depois da troca sobraria um
-> $x$ solto. O teste da seção 10 pega isso antes de a conta começar.
+> **Erro 2: forçar a substituição quando a derivada de dentro não aparece.** Em
+> $\int e^{x^2}\,dx$ não há $x$ multiplicando, e depois da troca sobra um $x$
+> solto. Aplique o teste antes de iniciar a conta.
 
-> **Erro 3: tirar $x$ para fora da integral.** Só constantes saem. Escrever
-> $\int e^{x^2}\,dx = \frac{1}{2x}\int 2x\,e^{x^2}\,dx$ produz
-> $\frac{e^{x^2}}{2x}$, cuja derivada não é o integrando. Numericamente:
-> $\int_0^1 x\,e^{x^2}\,dx = 0{,}8591$, e a manobra daria 1,4627.
+> **Erro 3: tirar variável $x$ para fora da integral.** Somente constantes saem.
+> Escrever $\int e^{x^2}\,dx = \frac{1}{2x}\int 2x\,e^{x^2}\,dx$ produz
+> $\frac{e^{x^2}}{2x}$, cuja derivada não devolve o integrando.
 
-> **Erro 4: primitiva de $\frac{1}{x}$ pela regra da potência.** Com $n = -1$,
-> a fórmula $\frac{x^{n+1}}{n+1}$ vira $\frac{x^0}{0}$, e não existe divisão
-> por zero. A primitiva de $\frac{1}{x}$ é $\ln \lvert x \rvert$, e essa é a
-> razão de a linha da potência trazer a ressalva $n \neq -1$.
+> **Erro 4: integrar $\frac{1}{x}$ pela regra da potência.** Com $n = -1$, a
+> fórmula $\frac{x^{n+1}}{n+1}$ vira $\frac{x^0}{0}$, uma divisão por zero. A
+> primitiva de $\frac{1}{x}$ é $\ln \lvert x \rvert + C$.
 
-> **Erro 5: esquecer o $+C$.** Numa integral **definida** o $C$ some na
-> subtração, porque $\big(F(b) + C\big) - \big(F(a) + C\big) = F(b) - F(a)$.
-> Numa integral **indefinida** ele faz parte da resposta: a pergunta é por
-> todas as primitivas, e omitir o $C$ entrega uma só.
+> **Erro 5: omitir o $+C$ na integral indefinida.** Numa integral **definida** o
+> $C$ cancela na subtração $\big(F(b) + C\big) - \big(F(a) + C\big) = F(b) - F(a)$.
+> Numa integral **indefinida** ele descreve a família inteira; omiti-lo entrega
+> uma curva só.
 
-> **Erro 6: sinal trocado na primitiva do seno.** $\int \sen x\,dx$ é
-> $-\cos x + C$, não $\cos x + C$. Derive a resposta: a de $\cos x$ é
-> $-\sen x$, com o sinal errado. O mesmo cuidado vale no Exemplo 5, em que o
-> $du = -\sen x\,dx$ do cosseno carrega o menos para dentro da conta.
+> **Erro 6: trocar o sinal na primitiva do seno.** $\int \sen x\,dx = -\cos x + C$,
+> pois $(\cos x)' = -\sen x$. Confira derivando o resultado ao final de toda
+> integral trigonométrica.
 
-> **Erro 7: procurar uma regra do produto para integrais.** Ela não existe.
-> $\int x\,e^x\,dx$ não é $\frac{x^2}{2}\,e^x$ — derive e veja. A substituição
-> resolve um caso particular de produto, aquele em que o segundo fator é a
-> derivada do que está dentro do primeiro, e nada além disso.
+> **Erro 7: multiplicar as primitivas num produto.** $\int x\,e^x\,dx$ não é
+> $\frac{x^2}{2}\,e^x + C$: derive para comprovar. A substituição só resolve
+> produtos quando um fator é a derivada da função de dentro do outro.
 
-## 16. Perguntas de verificação
+## Perguntas de verificação
 
-1. Por que a resposta de uma integral indefinida termina com $+C$? Que
-   resultado da Parte III garante que a diferença entre duas primitivas é
-   sempre uma constante?
-2. Qual é a diferença entre $\int_a^b f(x)\,dx$ e $\int f(x)\,dx$?
-3. Em que sentido a tabela de primitivas "já existia" antes desta página?
-4. Por que a linha da potência exclui $n = -1$, e o que preenche esse buraco?
-5. Por que a substituição é a regra da cadeia lida ao contrário?
-6. O que a escrita $du = g'(x)\,dx$ abrevia, e por que ela não é uma
-   manipulação de frações?
-7. Qual é o teste que decide se a substituição serve?
-8. Por que uma constante pode ser posta em evidência dentro da integral e uma
-   variável não?
-9. Numa integral definida, por que os limites mudam depois da substituição?
-10. Como conferir, sozinho, se uma primitiva que você escreveu está certa?
+1. Por que toda integral indefinida num intervalo termina com $+C$, e que
+   teorema da Parte III garante que não existem outras primitivas além de
+   $F(x) + C$?
+2. Qual é a diferença de natureza entre $\int_a^b f(x)\,dx$ e $\int f(x)\,dx$?
+3. Em que sentido a tabela de primitivas já estava pronta na Parte II?
+4. Por que a regra da potência exclui $n = -1$, e qual função ocupa esse lugar?
+5. Por que a regra da substituição equivale à regra da cadeia lida ao contrário?
+6. O que a escrita $du = g'(x)\,dx$ abrevia, e por que ela não depende de tratar
+   $\frac{du}{dx}$ como fração?
+7. Qual pergunta decide se uma substituição $u = g(x)$ vai fechar?
+8. Por que constantes multiplicativas saem da integral e funções de $x$ não?
+9. Numa integral definida, por que os limites mudam quando terminamos a conta
+   em $u$?
+10. Como verificar, sem gabarito nem calculadora, se uma primitiva encontrada
+    está correta?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque derivar apaga qualquer constante aditiva, e a leitura ao contrário
-   não consegue recuperá-la: existem infinitas funções com a mesma derivada. O
-   corolário do teorema do valor médio garante que elas diferem por uma
-   constante, e por nada mais: se $F' = G'$ num intervalo, então $(F-G)' = 0$,
-   e uma função de derivada zero num intervalo é constante ali.
-2. A primeira é um **número**, a área com sinal entre $a$ e $b$. A segunda é
-   uma **família de funções**, todas as primitivas de $f$. O teorema
-   fundamental liga as duas: uma primitiva qualquer calcula o número.
-3. Cada linha dela é uma derivada da Parte II com as colunas trocadas. Nada foi
-   calculado de novo; mudou a direção da leitura, como "$7 \times 8 = 56$"
-   também responde "$56 \div 8 = 7$".
-4. Porque a fórmula $\frac{x^{n+1}}{n+1}$ teria denominador zero em $n = -1$.
-   O buraco é preenchido pela linha do logaritmo:
-   $\int \frac{1}{x}\,dx = \ln \lvert x \rvert + C$.
-5. Porque $\frac{d}{dx}F(g(x)) = f(g(x))\,g'(x)$ é uma linha da tabela de
-   derivadas; lida da direita para a esquerda, ela diz que $F(g(x))$ é uma
-   primitiva de $f(g(x))\,g'(x)$, que é exatamente a fórmula da substituição.
-6. Abrevia a troca de variável: o bloco $g(x)$ passa a se chamar $u$, e o
-   bloco $g'(x)\,dx$ passa a se chamar $du$. Não é manipulação de frações
-   porque $\frac{du}{dx}$ é um limite, não um quociente de dois números. O que
-   justifica o método é a igualdade da cadeia lida ao contrário, que não usa
-   $du$ nenhum.
-7. Depois de escolher a função de dentro, verificar se a derivada dela aparece
-   multiplicando o resto do integrando, a menos de uma constante. Se aparecer,
-   a substituição fecha; se não, ela não se aplica.
-8. Porque uma constante vale o mesmo em todos os pontos do intervalo, e por
-   isso pode ser recolhida de todas as parcelas da soma de Riemann de uma vez.
-   Uma variável muda de ponto para ponto, e não há um valor único para pôr do
-   lado de fora. O teste numérico da seção 10 mostra a diferença: 0,8591
-   contra 1,4627.
-9. Porque os limites nomeiam pontos da variável **antiga**. Depois da troca a
-   integral está escrita em $u$, e os extremos precisam ser os valores de $u$
-   correspondentes, obtidos por $u = g(x)$. A alternativa é voltar a $x$ antes
-   de aplicar os limites originais.
-10. Derivando a resposta. Se a derivada devolve o integrando, a primitiva está
-    certa; se não devolve, está errada. É a única conferência do capítulo que
-    não precisa de gabarito nem de calculadora.
+1. Porque derivar zera qualquer constante somada. Pelo corolário do teorema do
+   valor médio, se $F' = G'$ num intervalo, então $(F - G)' = 0$ e $F - G$ é
+   constante ali.
+2. A definida $\int_a^b f(x)\,dx$ é um **número**; a indefinida $\int f(x)\,dx$
+   é uma **família de funções** $F(x) + C$.
+3. Cada linha da tabela de primitivas é uma derivada da Parte II lida da direita
+   para a esquerda, como "$56 \div 8 = 7$" vem de "$7 \times 8 = 56$".
+4. Porque $\frac{x^{n+1}}{n+1}$ dividiria por zero em $n = -1$. Quem preenche a
+   lacuna é $\int \frac{1}{x}\,dx = \ln \lvert x \rvert + C$.
+5. Porque $\frac{d}{dx}F(g(x)) = f(g(x))\,g'(x)$ afirma que $F(g(x))$ tem
+   derivada $f(g(x))\,g'(x)$, o que lido ao contrário dá
+   $\int f(g(x))\,g'(x)\,dx = F(g(x)) + C$.
+6. Abrevia a troca dos blocos $g(x) \mapsto u$ e $g'(x)\,dx \mapsto du$. Sua
+   validade vem da igualdade da regra da cadeia, sem cancelar diferenciais como
+   se fossem números.
+7. Perguntar se a derivada $g'(x)$ aparece multiplicando o restante do
+   integrando, a menos de uma constante numérica.
+8. Porque uma constante tem o mesmo valor em todas as parcelas da soma de
+   Riemann e pode ser posta em evidência; uma expressão com $x$ varia de ponto a
+   ponto.
+9. Porque os limites originais são valores de $x$; quando a integral passa para
+   $u$, os extremos precisam ser $u = g(a)$ e $u = g(b)$ (salvo se voltarmos a
+   $x$ antes de substituir os extremos).
+10. Derivando a resposta encontrada e conferindo se ela reproduz o integrando.
 
 </details>
 
-## 17. Exercícios
+## Exercícios
 
 ### 1. Reconhecimento
 
-1. Para cada integral, diga se uma linha da tabela resolve direto ou se é caso
-   de substituição: a) $\int x^4\,dx$; b) $\int 2x(x^2+5)^3\,dx$;
+1. Para cada integral, diga se sai direto por uma linha da tabela ou se pede
+   substituição: a) $\int x^4\,dx$; b) $\int 2x(x^2+5)^3\,dx$;
    c) $\int \cos x\,dx$; d) $\int \frac{1}{x}\,dx$;
    e) $\int \frac{3x^2}{x^3+1}\,dx$.
-2. Em cada uma, escolha $u$ e calcule $du$: a) $\int (2x+7)^5\,dx$;
+2. Em cada integral, escolha $u$ e escreva $du$: a) $\int (2x+7)^5\,dx$;
    b) $\int x\,e^{x^2}\,dx$; c) $\int \frac{\ln x}{x}\,dx$;
    d) $\int \sen^3 x\,\cos x\,dx$.
-3. Escreva a primitiva, sem consultar a tabela: a) $x^7$; b) $\frac{1}{x}$;
+3. Escreva de memória a integral indefinida de: a) $x^7$; b) $\frac{1}{x}$;
    c) $e^x$; d) $\sen x$; e) $\cos x$.
 
 ### 2. Explicação
 
-4. Explique, com as próprias palavras, por que a substituição é a regra da
-   cadeia lida ao contrário. Use $\int 2x\,e^{x^2}\,dx$ como exemplo.
-5. Por que $\int x\,e^{x^2}\,dx$ sai por substituição e $\int e^{x^2}\,dx$
-   não? A diferença entre as duas é um fator $x$; explique por que ele muda
-   tudo.
-6. Um colega escreveu $\int e^{5x}\,dx = e^{5x} + C$. Mostre, sem tabela e sem
-   substituição, que a resposta está errada. Depois corrija.
-7. Por que existe regra da soma para primitivas e não existe regra do produto?
+4. Explique com suas palavras por que a substituição é a regra da cadeia ao
+   contrário, usando $\int 2x\,e^{x^2}\,dx$ como apoio.
+5. Por que $\int x\,e^{x^2}\,dx$ sai por substituição e $\int e^{x^2}\,dx$ não?
+   Mostre o papel exato do fator $x$.
+6. Um colega escreveu $\int e^{5x}\,dx = e^{5x} + C$. Mostre apenas derivando
+   que a resposta está incorreta e corrija-a.
+7. Por que existe regra da soma para primitivas, mas não existe regra direta do
+   produto?
 
 ### 3. Aplicação direta
 
-8. Calcule, pela tabela: a) $\int (3x^2 - 4x + 5)\,dx$;
+8. Calcule pela tabela: a) $\int (3x^2 - 4x + 5)\,dx$;
    b) $\int \left(\sqrt{x} + \frac{1}{x^2}\right)\,dx$;
    c) $\int (2e^x - 3\sen x)\,dx$; d) $\int \frac{5}{x}\,dx$.
 9. Calcule por substituição: a) $\int (2x+7)^5\,dx$;
    b) $\int 3x^2 e^{x^3}\,dx$; c) $\int \frac{2x}{x^2+4}\,dx$;
    d) $\int \cos(5x)\,dx$.
-10. Calcule as definidas: a) $\int_0^2 (x^3+1)\,dx$; b) $\int_1^e \frac{1}{x}\,dx$;
-    c) $\int_0^{\pi} \sen x\,dx$.
+10. Calcule as integrais definidas: a) $\int_0^2 (x^3+1)\,dx$;
+    b) $\int_1^e \frac{1}{x}\,dx$; c) $\int_0^{\pi} \sen x\,dx$.
 
 ### 4. Variação
 
-11. Calcule $\int x(x^2+3)^4\,dx$ e depois $\int_0^2 x(x^2+3)^4\,dx$.
-12. Calcule $\int_1^e \frac{\ln x}{x}\,dx$ pelos dois caminhos da seção 12:
-    voltando a $x$ e trocando os limites. Os resultados batem?
-13. Calcule $\int \frac{e^x}{e^x+1}\,dx$ e depois $\int_0^1 \frac{e^x}{e^x+1}\,dx$.
+11. Calcule $\int x(x^2+3)^4\,dx$ e em seguida $\int_0^2 x(x^2+3)^4\,dx$.
+12. Calcule $\int_1^e \frac{\ln x}{x}\,dx$ pelos dois caminhos (voltando a $x$
+    e convertendo os limites para $u$). Os resultados coincidem?
+13. Calcule $\int \frac{e^x}{e^x+1}\,dx$ e em seguida $\int_0^1 \frac{e^x}{e^x+1}\,dx$.
 14. Calcule $\int \sen^3 x\,\cos x\,dx$ e $\int_0^{\pi/2} \sen^3 x\,\cos x\,dx$.
 15. Calcule $\int \frac{1}{3x+2}\,dx$ e $\int_0^2 \frac{1}{3x+2}\,dx$.
-16. Calcule $\int_{-3}^{-2} (2x+7)^5\,dx$ trocando os limites.
+16. Calcule $\int_{-3}^{-2} (2x+7)^5\,dx$ convertendo os limites para $u$.
 
 <details>
 <summary>Dica para o exercício 12</summary>
 
-A função de dentro não é o $x$ do denominador. Procure, no integrando, uma
-função cuja derivada também esteja ali: a derivada de $\ln x$ é $\frac{1}{x}$,
-e $\frac{1}{x}$ é o outro fator.
+Procure no integrando uma função cuja derivada também esteja multiplicando ali:
+a derivada de $\ln x$ é $\frac{1}{x}$, que é o outro fator do produto.
 
 </details>
 
 <details>
 <summary>Dica para o exercício 14</summary>
 
-Escreva $\sen^3 x$ como $(\sen x)^3$. A função de dentro é $\sen x$, e a
-derivada dela, $\cos x$, está multiplicando.
+Escreva $\sen^3 x$ como $(\sen x)^3$. A camada interna é $\sen x$, e sua
+derivada $\cos x$ está multiplicando fora da potência.
 
 </details>
 
 ### 5. Problema misto
 
-17. Um reservatório recebe água a uma vazão $q(t) = \frac{60\,t}{t^2+4}$ litros
-    por minuto, com $t$ em minutos. a) Qual é a vazão em $t = 0$ e em
-    $t = 2$? b) Quantos litros entraram nos primeiros 4 minutos?
+17. Um reservatório recebe água à vazão $q(t) = \frac{60\,t}{t^2+4}$ litros por
+    minuto, com $t$ em minutos. a) Qual é a vazão em $t = 0$ e em $t = 2$?
+    b) Quantos litros entraram nos primeiros $4$ minutos?
 18. O custo marginal de uma oficina, em reais por peça, é
     $C'(q) = \frac{q}{\sqrt{q^2 + 100}}$. a) Calcule o custo acumulado da peça
-    0 até a peça 30. b) Se o custo fixo é R\$ 500, qual é o custo total de
-    produzir 30 peças?
-19. Um móvel tem velocidade $v(t) = t\,e^{-t^2}$ metros por segundo. a) Qual é
-    o deslocamento entre $t = 0$ e $t = 2$? b) A velocidade é sempre positiva
-    nesse intervalo? O que isso diz sobre deslocamento e distância percorrida
-    aqui?
-20. Calcule a área da região entre a curva $y = \frac{x}{\sqrt{x^2+9}}$ e o
-    eixo horizontal, de $x = 0$ a $x = 4$.
+    $0$ até a peça $30$. b) Se o custo fixo é de R\$ 500, qual é o custo total
+    de produzir $30$ peças?
+19. Um móvel tem velocidade $v(t) = t\,e^{-t^2}$ metros por segundo. a) Qual é o
+    deslocamento entre $t = 0$ e $t = 2$? b) A velocidade mantém o mesmo sinal
+    nesse intervalo? O que isso informa sobre deslocamento e distância
+    percorrida aqui?
+20. Calcule a área da região entre a curva $y = \frac{x}{\sqrt{x^2+9}}$ e o eixo
+    horizontal, de $x = 0$ até $x = 4$.
 
 <details>
 <summary>Dica para o exercício 19</summary>
 
-Para o deslocamento, use $u = -t^2$, com $du = -2t\,dt$. Para a segunda
-pergunta, olhe o sinal de $t\,e^{-t^2}$ no intervalo: $e^{-t^2}$ é sempre
-positivo, então o sinal é o de $t$.
+Para o deslocamento, escolha $u = -t^2$, com $du = -2t\,dt$. Para o item (b),
+observe que $e^{-t^2} > 0$ sempre, então o sinal de $v(t)$ acompanha o sinal de
+$t$.
 
 </details>
 
 ### 6. Justificativa
 
-21. Deduza a fórmula da substituição a partir da regra da cadeia, dizendo em
-    cada passo qual propriedade autoriza a passagem.
-22. Explique por que os limites de uma integral definida precisam ser trocados
-    depois da substituição. Use $\int_1^2 x\,e^{x^2}\,dx$ e mostre o número que
-    sai se eles não forem trocados.
-23. Mostre que $\int \tg x\,dx = -\ln \lvert \cos x \rvert + C$ e confira o
-    resultado derivando. Por que o módulo é indispensável aqui e dispensável em
+21. Deduza a fórmula da substituição a partir da regra da cadeia, indicando em
+    cada passagem qual definição ou regra autoriza a igualdade.
+22. Explique por que os limites de uma integral definida mudam ao passar para
+    $u$. Use $\int_1^2 x\,e^{x^2}\,dx$ e compare o valor correto com o número
+    obtido se os limites antigos forem mantidos em $u$.
+23. Mostre que $\int \tg x\,dx = -\ln \lvert \cos x \rvert + C$ e confira
+    derivando. Por que o módulo é obrigatório aqui e dispensável em
     $\int \frac{2x}{x^2+1}\,dx$?
 24. A primitiva de $x\,e^x$ é $(x-1)e^x + C$. a) Confira derivando.
-    b) Mostre que a substituição não a encontra, testando $u = x$ e $u = e^x$.
-    c) O que esse exercício diz sobre a diferença entre derivar e integrar?
+    b) Teste $u = x$ e $u = e^x$ para mostrar que a substituição desta lição não
+    a encontra. c) O que isso revela sobre a assimetria entre derivar e integrar?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) Tabela, linha da potência. b) Substituição, $u = x^2+5$. c) Tabela.
-   d) Tabela, linha do logaritmo. e) Substituição, $u = x^3+1$ (repare que
-   $3x^2$ é exatamente a derivada do denominador).
+1. a) Tabela (potência). b) Substituição com $u = x^2+5$. c) Tabela. d) Tabela
+   (logaritmo; diagnóstico: se pensou em $\frac{x^0}{0}$, esqueceu a exceção
+   $n = -1$). e) Substituição com $u = x^3+1$, pois $3x^2$ é a derivada do
+   denominador.
 2. a) $u = 2x+7$, $du = 2\,dx$. b) $u = x^2$, $du = 2x\,dx$. c) $u = \ln x$,
-   $du = \frac{1}{x}\,dx$. d) $u = \sen x$, $du = \cos x\,dx$. Se em (c) você
-   escolheu $u = x$, a troca não muda nada: o $u$ tem que ser a função cuja
-   derivada está presente.
+   $du = \frac{1}{x}\,dx$. d) $u = \sen x$, $du = \cos x\,dx$. Diagnóstico: se
+   em (c) escolheu $u = x$, a troca só renomeia a letra; se em (d) escolheu
+   $u = \cos x$, sobraria $\sen^2 x$ sem par.
 3. a) $\frac{x^8}{8} + C$; b) $\ln \lvert x \rvert + C$; c) $e^x + C$;
-   d) $-\cos x + C$; e) $\sen x + C$. O item (d) é o que mais recebe o sinal
-   errado.
-4. A regra da cadeia diz que a derivada de $e^{x^2}$ é $e^{x^2} \times 2x$.
-   Essa é uma linha de tabela: à esquerda uma função, à direita a derivada
-   dela. Lendo ao contrário, $e^{x^2}$ é uma primitiva de $2x\,e^{x^2}$, que é
-   o que a integral pedia. A substituição só organiza essa leitura invertida
-   num procedimento.
-5. Porque a substituição troca o bloco $g'(x)\,dx$ inteiro por $du$, e sem o
-   fator $x$ esse bloco não se forma. Sem ele, depois da troca sobra um $x$
-   solto, e a integral não ficou escrita em $u$. O fator $x$ é justamente o que
-   a regra da cadeia produziria ao derivar $e^{x^2}$; sem ele, não existe
-   função elementar cuja derivada seja $e^{x^2}$.
-6. Derive a resposta: $\left(e^{5x}\right)' = 5e^{5x}$, que é cinco vezes o
-   integrando. A resposta certa é $\frac{e^{5x}}{5} + C$, cuja derivada é
-   $\frac{5e^{5x}}{5} = e^{5x}$.
-7. Porque a regra da soma das derivadas, $(F+G)' = F' + G'$, lida ao contrário
-   dá a regra da soma das primitivas. Já a regra do produto,
-   $(FG)' = F'G + FG'$, lida ao contrário não isola $\int fg$: ela envolve
-   dois termos, e nenhum deles é o produto das primitivas. É essa leitura
-   invertida que dá origem à integração por partes, técnica de Cálculo 2.
+   d) $-\cos x + C$; e) $\sen x + C$. Diagnóstico: se escreveu $+\cos x + C$ em
+   (d), derivou $\sen x$ em vez de integrá-lo; se omitiu $+C$, entregou uma
+   curva só em vez da família.
+4. Pela regra da cadeia, $\left(e^{x^2}\right)' = e^{x^2} \times 2x$. Lendo da
+   direita para a esquerda, $e^{x^2} + C$ é a família de primitivas de
+   $2x\,e^{x^2}$. A substituição sistematiza essa inversão.
+5. Em $\int x\,e^{x^2}\,dx$, o fator $x$ permite montar $du = 2x\,dx$ como
+   $x\,dx = \frac{du}{2}$, dando $\frac{e^{x^2}}{2} + C$. Sem o fator $x$, sobra
+   $\int \frac{e^u}{2x}\,du$ com $x$ solto, e puxar $\frac{1}{2x}$ para fora da
+   integral é ilegítimo por não ser constante.
+6. Derivando a proposta: $\left(e^{5x}\right)' = 5e^{5x}$, cinco vezes maior que
+   o integrando. Dividindo por $5$, a resposta correta é $\frac{e^{5x}}{5} + C$.
+7. Porque $(F + G)' = F' + G'$ tem apenas duas parcelas separadas e se inverte
+   termo a termo, enquanto $(FG)' = F'G + FG'$ soma dois produtos mistos e não
+   isola $f(x)g(x)$ como derivada do produto das primitivas.
 8. a) $x^3 - 2x^2 + 5x + C$. b) $\frac{2x^{3/2}}{3} - \frac{1}{x} + C$
-   (repare que $\frac{1}{x^2} = x^{-2}$, cuja primitiva é
-   $\frac{x^{-1}}{-1} = -\frac{1}{x}$). c) $2e^x + 3\cos x + C$ — o menos do
-   $\sen$ com o menos da primitiva dão mais. d) $5\ln \lvert x \rvert + C$.
-9. a) $\frac{(2x+7)^6}{12} + C$. b) $e^{x^3} + C$ (o $3x^2$ é exatamente o
-   $du$). c) $\ln(x^2+4) + C$. d) $\frac{\sen(5x)}{5} + C$. Se em (d) você
-   encontrou $5\sen(5x)$, multiplicou pelo fator em vez de dividir: confira
-   derivando.
+   (diagnóstico: se escreveu $\ln(x^2)$ para $\frac{1}{x^2}$, aplicou logaritmo
+   onde vale potência $x^{-2}$, cuja primitiva é $\frac{x^{-1}}{-1} = -\frac{1}{x}$).
+   c) $2e^x + 3\cos x + C$, pois $-3 \times (-\cos x) = +3\cos x$.
+   d) $5\ln \lvert x \rvert + C$.
+9. a) $\frac{(2x+7)^6}{12} + C$ (se achou denominador $6$, esqueceu de dividir
+   por $g'(x) = 2$). b) $e^{x^3} + C$. c) $\ln(x^2+4) + C$.
+   d) $\frac{\sen(5x)}{5} + C$ (se achou $5\sen(5x) + C$, multiplicou por $5$ em
+   vez de dividir; se pôs sinal de menos, confundiu a primitiva de $\cos$ com sua
+   derivada).
 10. a) $\Big[\frac{x^4}{4} + x\Big]_0^2 = 4 + 2 = 6$. b)
     $\Big[\ln \lvert x \rvert\Big]_1^e = 1 - 0 = 1$. c)
-    $\Big[-\cos x\Big]_0^{\pi} = 1 + 1 = 2$. As somas de Riemann com $10^5$
-    retângulos dão 6,000000, 1,000000 e 2,000000.
-11. $u = x^2+3$, $du = 2x\,dx$:
-    $\int x(x^2+3)^4\,dx = \frac{1}{2}\int u^4\,du = \frac{(x^2+3)^5}{10} + C$.
-    Para a definida, os limites viram $u = 3$ e $u = 7$:
-    $\frac{7^5 - 3^5}{10} = \frac{16807 - 243}{10} = 1656{,}4$. A soma de
-    Riemann confirma: 1656,400.
-12. $u = \ln x$, $du = \frac{1}{x}\,dx$. **Voltando a $x$:** a primitiva é
-    $\frac{(\ln x)^2}{2}$, e $\Big[\frac{(\ln x)^2}{2}\Big]_1^e = \frac{1}{2}$.
-    **Trocando os limites:** $x = 1$ dá
-    $u = \ln 1 = 0$; $x = e$ dá $u = \ln e = 1$; então
-    $\int_0^1 u\,du = \Big[\frac{u^2}{2}\Big]_0^1 = \frac{1}{2}$. Batem, e a
-    soma de Riemann dá 0,500000.
-13. $u = e^x + 1$, $du = e^x\,dx$: o numerador é o $du$ inteiro. Logo
-    $\int \frac{e^x}{e^x+1}\,dx = \ln(e^x+1) + C$ (o argumento é sempre
-    positivo, e o módulo pode ser dispensado). Definida:
-    $\ln(e+1) - \ln 2 = \ln\frac{e+1}{2} \approx 0{,}6201$. Riemann: 0,620115.
-14. $u = \sen x$, $du = \cos x\,dx$:
-    $\int (\sen x)^3\cos x\,dx = \frac{\sen^4 x}{4} + C$. Definida: os limites
-    viram $u = 0$ e $u = 1$, e $\int_0^1 u^3\,du = \frac{1}{4}$. Riemann:
-    0,250000.
-15. $u = 3x+2$, $du = 3\,dx$:
-    $\int \frac{1}{3x+2}\,dx = \frac{1}{3}\ln \lvert 3x+2 \rvert + C$.
-    Definida: $\frac{1}{3}(\ln 8 - \ln 2) = \frac{\ln 4}{3} \approx 0{,}4621$.
-    Riemann: 0,462098. Se você esqueceu o $\frac{1}{3}$, a resposta sai três
-    vezes maior; a conferência por derivação pega isso.
-16. $u = 2x+7$, $du = 2\,dx$. Limites: $x = -3$ dá $u = 1$; $x = -2$ dá
-    $u = 3$. Então $\frac{1}{2}\int_1^3 u^5\,du = \frac{729 - 1}{12}$, isto é,
-    $\frac{728}{12} = \frac{182}{3} \approx 60{,}67$. Riemann: 60,666667.
-17. a) $q(0) = 0$ e $q(2) = \frac{120}{8} = 15$ L/min. b) Com $u = t^2+4$,
-    $du = 2t\,dt$, o numerador $60t\,dt$ é $30\,du$. Limites: $t = 0$ dá
-    $u = 4$; $t = 4$ dá $u = 20$. Então
-    $30\Big[\ln u\Big]_4^{20} = 30(\ln 20 - \ln 4) = 30\ln 5 \approx 48{,}28$
-    litros. Riemann: 48,283.
-18. a) Com $u = q^2+100$, a integral vale $\sqrt{1000} - \sqrt{100}$, isto é,
-    $10\sqrt{10} - 10 \approx 21{,}62$ reais. b) O custo total é o fixo mais o
-    acumulado:
-    $500 + 21{,}62 = $ R\$ 521,62. Se você somou o custo marginal em vez de
-    integrá-lo, o erro é o mesmo que somar velocidades em vez de integrá-las
-    para achar a distância.
-19. a) Com $u = -t^2$, $du = -2t\,dt$, temos $t\,dt = -\frac{du}{2}$, e a
-    primitiva é $-\frac{e^{-t^2}}{2}$. Então
-    $\Big[-\frac{e^{-t^2}}{2}\Big]_0^2 = \frac{1 - e^{-4}}{2} \approx 0{,}4908$
-    metro. Riemann: 0,490842.
-    b) Sim: $e^{-t^2}$ é sempre positivo e $t$ é positivo em $]0, 2]$, então a
-    velocidade não muda de sinal. Quando a velocidade não troca de sinal,
-    deslocamento e distância percorrida coincidem — os dois valem 0,4908 m.
-20. Com $u = x^2+9$, $du = 2x\,dx$, a primitiva é $\sqrt{x^2+9}$. Limites:
-    $u = 9$ e $u = 25$. Área $= \sqrt{25} - \sqrt{9} = 5 - 3 = 2$. A função é
-    positiva em $]0, 4]$, então a integral é a própria área. Riemann: 2,000000.
-21. Parte-se da regra da cadeia aplicada a $F \circ g$, com $F' = f$:
-    $\frac{d}{dx}F(g(x)) = F'(g(x)) \times g'(x) = f(g(x))\,g'(x)$ — a
-    igualdade vale porque $F' = f$ por hipótese. Essa é uma afirmação da forma
-    "a derivada desta função é aquela". Pela definição de primitiva, lida ao
-    contrário, $F(g(x))$ é uma primitiva de $f(g(x))\,g'(x)$, isto é,
-    $\int f(g(x))\,g'(x)\,dx = F(g(x)) + C$. O $C$ entra porque toda primitiva
-    é determinada a menos de constante.
-22. Porque os limites nomeiam valores da variável antiga. Em
-    $\int_1^2 x\,e^{x^2}\,dx$ com $u = x^2$, os extremos corretos são
-    $u = 1$ e $u = 4$, e a resposta é $\frac{e^4 - e}{2} \approx 25{,}94$.
-    Mantendo 1 e 2 sairia $\frac{e^2 - e}{2} \approx 2{,}34$, cerca de onze vezes
-    menor: o intervalo de $u$ de 1 a 2 é um pedaço bem menor do que o de 1 a 4
-    que a região realmente ocupa.
-23. $\tg x = \frac{\sen x}{\cos x}$; com $u = \cos x$, $du = -\sen x\,dx$, o
-    numerador $\sen x\,dx$ é $-du$, e
-    $\int \frac{-du}{u} = -\ln \lvert u \rvert + C = -\ln \lvert \cos x \rvert + C$.
-    Conferindo em $x = 1$: a derivada numérica dá 1,5574, e $\tg 1 = 1{,}5574$.
-    O módulo é indispensável porque o cosseno é negativo em metade do ciclo, e
-    o logaritmo de número negativo não existe. Em $\int \frac{2x}{x^2+1}\,dx$
-    ele pode ser dispensado porque $x^2+1$ é positivo para todo $x$.
-24. a) $\big((x-1)e^x\big)' = 1 \times e^x + (x-1)e^x = e^x(1 + x - 1) = x\,e^x$.
-    Confere. b) Com $u = x$, $du = dx$: a integral vira $\int u\,e^u\,du$, que
-    é o mesmo problema com outra letra. Com $u = e^x$, $du = e^x\,dx$: a
-    integral vira $\int x\,du$, e sobra um $x$ que não é $u$ — para eliminá-lo
-    seria preciso escrever $x = \ln u$, e o integrando $\int \ln u\,du$ não
-    está na tabela nem sai por substituição. c) Que derivar é um procedimento
-    e integrar não é. As regras da Parte II sempre entregam a derivada de uma
-    fórmula; nenhuma lista de regras de integração cobre todos os casos, e
-    achar uma primitiva envolve reconhecer padrões e, às vezes, técnicas que
-    este curso não traz.
+    $\Big[-\cos x\Big]_0^{\pi} = (-\cos \pi) - (-\cos 0) = 1 - (-1) = 2$
+    (diagnóstico: se achou $0$ em (c), esqueceu que $\cos 0 = 1$ e $\cos\pi = -1$
+    têm sinais opostos!).
+11. Com $u = x^2+3$ e $du = 2x\,dx$: $\frac{(x^2+3)^5}{10} + C$. Na definida,
+    $x = 0 \Rightarrow u = 3$ e $x = 2 \Rightarrow u = 7$, logo
+    $\frac{7^5 - 3^5}{10} = \frac{16807 - 243}{10} = 1656{,}4$. Diagnóstico: se
+    manteve os extremos $0$ e $2$ em $u$, achou $\frac{32 - 0}{10} = 3{,}2$, erro
+    por esquecer de converter os limites!
+12. Com $u = \ln x$ e $du = \frac{1}{x}\,dx$: voltando a $x$,
+    $\Big[\frac{(\ln x)^2}{2}\Big]_1^e = \frac{1}{2} - 0 = \frac{1}{2}$;
+    convertendo os limites ($u = \ln 1 = 0$ e $u = \ln e = 1$),
+    $\int_0^1 u\,du = \Big[\frac{u^2}{2}\Big]_0^1 = \frac{1}{2}$. Coincidem.
+13. Com $u = e^x + 1$ e $du = e^x\,dx$: $\ln(e^x+1) + C$. Na definida ($u = 2$
+    até $u = e + 1$): $\ln(e+1) - \ln 2 = \ln\frac{e+1}{2} \approx 0{,}6201$
+    (diagnóstico: se avaliou em $x = 0$ como $\ln(0+1) = 0$, esqueceu que
+    $e^0 = 1$, logo $e^0 + 1 = 2$).
+14. Com $u = \sen x$ e $du = \cos x\,dx$: $\frac{\sen^4 x}{4} + C$. Na definida
+    ($u = \sen 0 = 0$ até $u = \sen(\pi/2) = 1$): $\int_0^1 u^3\,du = \frac{1}{4} = 0{,}25$.
+15. Com $u = 3x+2$ e $du = 3\,dx$: $\frac{1}{3}\ln \lvert 3x+2 \rvert + C$. Na
+    definida ($u = 2$ até $u = 8$):
+    $\frac{1}{3}(\ln 8 - \ln 2) = \frac{\ln 4}{3} \approx 0{,}4621$ (se achou
+    $\ln 4 \approx 1{,}3863$, esqueceu o fator $\frac{1}{3}$ do $du = 3\,dx$).
+16. Com $u = 2x+7$ e $du = 2\,dx$, os limites viram $u = 2(-3)+7 = 1$ e
+    $u = 2(-2)+7 = 3$. Então
+    $\frac{1}{2}\int_1^3 u^5\,du = \frac{3^6 - 1^6}{12} = \frac{728}{12} = \frac{182}{3} \approx 60{,}67$.
+17. a) $q(0) = 0$ L/min e $q(2) = \frac{120}{8} = 15$ L/min. b) Com $u = t^2+4$
+    e $du = 2t\,dt$, $60t\,dt = 30\,du$ e os limites vão de $u = 4$ a $u = 20$:
+    $30(\ln 20 - \ln 4) = 30\ln 5 \approx 48{,}28$ litros (se não subtraiu
+    $30\ln 4$, assumiu por engano que $u(0)$ seria $1$ em vez de $4$).
+18. a) Com $u = q^2+100$ ($u = 100$ até $u = 1000$):
+    $\sqrt{1000} - \sqrt{100} = 10\sqrt{10} - 10 \approx 21{,}62$, isto é,
+    R\$ 21,62. b) Custo total $= \text{fixo} + \text{acumulado} =$ R\$ 500 $+$ R\$ 21,62 $=$ R\$ 521,62.
+19. a) Com $u = -t^2$ e $du = -2t\,dt$, temos $t\,dt = -\frac{du}{2}$ e
+    primitiva $-\frac{e^{-t^2}}{2}$. Avaliando de $0$ a $2$:
+    $-\frac{e^{-4}}{2} - \left(-\frac{1}{2}\right) = \frac{1 - e^{-4}}{2} \approx 0{,}4908\text{ m}$
+    (diagnóstico: se achou $-\frac{e^{-4}}{2}$, esqueceu que $e^0 = 1 \neq 0$ no
+    limite inferior!). b) Sim, $v(t) \geq 0$ em $[0, 2]$ (positiva em $(0, 2]$),
+    então deslocamento e distância percorrida coincidem: ambos valem $0{,}4908\text{ m}$.
+20. Com $u = x^2+9$ e $du = 2x\,dx$ ($u = 9$ até $u = 25$):
+    $\frac{1}{2}\int_9^{25} u^{-1/2}\,du = \sqrt{25} - \sqrt{9} = 5 - 3 = 2$.
+21. Sendo $F' = f$ por hipótese, a regra da cadeia aplicada à composta $F \circ g$
+    fornece $\frac{d}{dx}F(g(x)) = F'(g(x)) \times g'(x) = f(g(x))\,g'(x)$. Pela
+    definição de primitiva, $F(g(x))$ é uma primitiva de $f(g(x))\,g'(x)$, e pelo
+    corolário do teorema do valor médio todas as primitivas num intervalo são da
+    forma $\int f(g(x))\,g'(x)\,dx = F(g(x)) + C$.
+22. Os extremos $1$ e $2$ descrevem valores de $x$; com $u = x^2$, o intervalo
+    correspondente em $u$ vai de $1^2 = 1$ até $2^2 = 4$, fornecendo
+    $\frac{e^4 - e}{2} \approx 25{,}94$. Manter $1$ e $2$ em $u$ calcula
+    $\frac{e^2 - e}{2} \approx 2{,}34$, descartando o trecho de $u = 2$ a $u = 4$.
+23. Com $\tg x = \frac{\sen x}{\cos x}$, $u = \cos x$ e $du = -\sen x\,dx$, sai
+    $\int \frac{-1}{u}\,du = -\ln \lvert \cos x \rvert + C$; derivando, recupera-se
+    $-\frac{-\sen x}{\cos x} = \tg x$. O módulo é obrigatório porque $\cos x$ fica
+    negativo em metade do ciclo, enquanto em $\ln(x^2+1)$ o argumento $x^2+1 \geq 1$
+    nunca é negativo nem nulo.
+24. a) Pela regra do produto, $\big((x-1)e^x\big)' = 1 \times e^x + (x-1)e^x = x\,e^x$.
+    b) Com $u = x$, repete-se $\int u\,e^u\,du$; com $u = e^x$ e $du = e^x\,dx$,
+    sobra $\int x\,du = \int \ln u\,du$, que não consta na tabela básica nem sai
+    por substituição. c) Revela que derivar é algorítmico (as regras da Parte II
+    derivam qualquer combinação elementar), ao passo que integrar exige
+    reconhecer estruturas específicas ou recorrer a novas técnicas.
 
 </details>
 
-## 18. Revisão curta
+## Revisão curta
 
 - **Primitiva** de $f$ é qualquer $F$ com $F' = f$. Como derivar apaga
-  constantes, a resposta é uma família: $\int f(x)\,dx = F(x) + C$. O
-  teorema do valor médio garante que não há mais nada além do $C$.
-- A **tabela de primitivas** é a tabela de derivadas lida da direita para a
-  esquerda. A linha da potência vale para $n \neq -1$; o buraco em $n = -1$ é
-  preenchido por $\ln \lvert x \rvert$.
-- Valem as regras da **soma** e da **constante**. Não existe regra do produto
-  nem do quociente para primitivas — e é essa ausência que torna a integração
-  mais difícil que a derivação.
-- A **substituição** é a regra da cadeia lida ao contrário: com $u = g(x)$ e
-  $du = g'(x)\,dx$, a integral $\int f(g(x))\,g'(x)\,dx$ vira $\int f(u)\,du$.
-- O **teste** que decide: depois de escolher a função de dentro, a derivada
-  dela está multiplicando o resto, a menos de uma constante? Constante se
-  ajusta; variável, não.
-- Na integral **definida**, ou se volta a $x$ antes de aplicar os limites, ou
-  se trocam os limites para valores de $u$. Esquecer disso muda a resposta.
-- **Confira sempre derivando.** É a única verificação do capítulo que dispensa
-  gabarito e calculadora.
+  constantes aditivas, a integral indefinida num intervalo é a família
+  $\int f(x)\,dx = F(x) + C$, e o teorema do valor médio garante que nenhuma
+  primitiva fica fora dela.
+- A **tabela de primitivas** lê a tabela de derivadas da direita para a
+  esquerda. A regra da potência vale para $n \neq -1$; o caso $n = -1$
+  ($\frac{1}{x}$) exige $\ln \lvert x \rvert + C$.
+- Valem as regras da **soma** e da **constante multiplicativa**, mas não existem
+  regras diretas do produto nem do quociente para primitivas.
+- A **substituição** lê a regra da cadeia ao contrário: com $u = g(x)$ e
+  $du = g'(x)\,dx$, $\int f(g(x))\,g'(x)\,dx = \int f(u)\,du$, desde que $g'(x)$
+  multiplique o restante do integrando a menos de constante.
+- Na **integral definida**, trocou para $u$ e não vai voltar para $x$, converta
+  obrigatoriamente os limites para $g(a)$ e $g(b)$:
+  $\int_a^b f(g(x))\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du$.
+- **Conferência universal:** derive sempre a primitiva encontrada para confirmar
+  que ela devolve o integrando.
 
-Antes de avançar, verifique se você consegue fazer três coisas: escrever de
-memória as primitivas de $x^n$, $\frac{1}{x}$, $e^x$, $\sen x$ e $\cos x$;
-decidir, olhando um integrando, se a substituição serve; e calcular
-$\int_0^2 \frac{2x}{x^2+4}\,dx$ trocando os limites.
+Antes de avançar, confira se você sabe escrever de memória as primitivas de
+$x^n$, $\frac{1}{x}$, $e^x$, $\sen x$, $\cos x$, $\frac{1}{1+x^2}$ e
+$\frac{1}{\sqrt{1-x^2}}$, aplicar o teste da derivada interna num integrando e
+calcular $\int_0^2 \frac{2x}{x^2+4}\,dx$ trocando os limites.
 
-A última lição do capítulo, [área entre curvas](./area-entre-curvas), usa tudo
-o que a Parte IV construiu numa pergunta só: quando duas curvas se cruzam, a
-região entre elas tem área, e ela é a integral da diferença. É também onde o
-curso termina, com uma palavra sobre o que um Cálculo 2 faria a seguir — a
-começar pela integração por partes, que resolve o $\int x\,e^x\,dx$ que esta
-página deixou em aberto.
+A última lição do capítulo, [área entre curvas](./area-entre-curvas), reúne o
+que a Parte IV construiu numa pergunta geométrica direta: quando duas curvas se
+cruzam, como medir a área da região fechada entre elas pela integral da
+diferença, encerrando este curso de Cálculo 1 e abrindo a porta para técnicas de
+Cálculo 2 como a integração por partes.

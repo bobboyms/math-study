@@ -1,281 +1,125 @@
 ---
-title: "Quando a derivada não existe: bico, tangente vertical e salto"
+title: Quando a derivada não existe
 ---
 
-import CartesianPlane from '@site/src/components/CartesianPlane';
+import StockCornerMotivator from '@site/src/components/StockCornerMotivator';
+import NonDiffThreeCases from '@site/src/components/NonDiffThreeCases';
+import DiffContHierarchy from '@site/src/components/DiffContHierarchy';
 
 # Quando a derivada não existe: bico, tangente vertical e salto
 
-## 1. Problema motivador: o custo de errar a meta de estoque
+## Problema motivador: o custo de errar a meta de estoque
 
-Um depósito trabalha com uma meta de 500 unidades de um produto. Ficar abaixo
-da meta custa venda perdida; ficar acima custa espaço e capital parado. O
-gestor estima que **cada unidade de desvio**, para cima ou para baixo, custa
-R\$ 3 por mês. O custo mensal do desvio, em função do estoque $x$, é
+Um depósito trabalha com uma meta de $500$ unidades de um produto em prateleira. Ficar abaixo da meta gera perda de vendas; ficar acima consome espaço físico e deixa capital parado. O gestor estima que **cada unidade de desvio**, tanto para baixo quanto para cima, custa R\$ 3 por mês. O custo mensal do desvio, em função do estoque $x$, é dado por
 
 $$
 C(x) = 3\,\lvert x - 500 \rvert.
 $$
 
-A lição de [valor absoluto](../../numeros-e-operacoes/valor-absoluto) leu
-$\lvert x - 500 \rvert$ como a **distância** de $x$ até 500. Com 520 unidades, a
-distância é 20 e o custo é R\$ 60; com 470, a distância é 30 e o custo é
-R\$ 90.
+Na lição de [valor absoluto](../../numeros-e-operacoes/valor-absoluto), lemos $\lvert x - 500 \rvert$ como a distância de $x$ até $500$. Com $520$ unidades no depósito, o desvio é de $20$ unidades e o custo mensal é de R\$ 60. Com $470$ unidades, o desvio é de $30$ unidades e o custo é de R\$ 90.
 
-A lição anterior, [A derivada](./a-derivada), ensinou a perguntar: **a que taxa
-o custo muda por unidade de estoque?** Essa taxa é a derivada $C'(x)$. Longe da
-meta a resposta é imediata. Com 520 unidades, acrescentar uma unidade aumenta
-o desvio em 1 e o custo em R\$ 3: a taxa é 3 reais por unidade. Com 470,
-acrescentar uma unidade **diminui** o desvio em 1 e o custo cai R\$ 3: a taxa
-é $-3$.
+<StockCornerMotivator caption="Custo mensal C(x) = 3|x - 500| perto da meta de 500 unidades. À esquerda da meta, acrescentar uma unidade reduz o custo em 3 reais (taxa -3); à direita, acrescentar uma unidade aumenta o custo em 3 reais (taxa +3). Arraste o controle para comparar os dois lados e a meta." />
 
-O problema está exatamente na meta. Com $x = 500$, o quociente de diferenças é
+A lição anterior, [A derivada](./a-derivada), ensinou a medir a taxa instantânea de variação $C'(x)$ em reais por unidade de estoque. Fora da meta, cada lado segue uma reta com inclinação fixa: em $x = 520$, uma unidade a mais aumenta o desvio em $1$ e encarece o custo à taxa de $+3$ reais por unidade; em $x = 470$, uma unidade a mais diminui o desvio em $1$ e reduz o custo à taxa de $-3$ reais por unidade. O impasse surge quando o estoque está cravado em $x = 500$.
 
-$$
-\frac{C(500 + h) - C(500)}{h} = \frac{3\,\lvert h \rvert - 0}{h} = \frac{3\,\lvert h \rvert}{h}.
-$$
+> **Pergunta central:** qual é a taxa instantânea de variação $C'(500)$ exatamente na meta de $500$ unidades, onde o lado da falta aponta para $-3$ reais por unidade e o lado da sobra aponta para $+3$ reais por unidade?
 
-Com $h$ positivo, $\lvert h \rvert = h$ e o quociente vale 3. Com $h$ negativo,
-$\lvert h \rvert = -h$ e o quociente vale $-3$. Os dois lados **não concordam**,
-e a lição de limite foi clara: quando os lados discordam, o limite não existe.
+Vamos resolver esse impasse passo a passo, e traduzir o que ele significa na tomada de decisão do gestor, na seção **Resolvendo o problema da meta de estoque**.
 
-Então qual é a taxa de variação do custo **na meta**? A resposta honesta é que
-não existe um número que a descreva. Esta página explica por que isso acontece,
-em que outras situações acontece, e o que ainda se pode dizer quando a
-derivada falha.
+## Roteiro da lição
 
-## 2. Mapa das ideias
+1. Vamos separar a aproximação das secantes pela esquerda e pela direita para entender como um bico no gráfico impede uma inclinação única.
+2. Vamos acompanhar o que acontece quando a curva fica em pé na vertical, situação em que a reta tangente existe mas a sua inclinação deixa de ser um número real.
+3. Vamos demonstrar por que toda função com derivada num ponto precisa ser contínua ali, ver por que a afirmação contrária falha e aprender a emendar duas fórmulas sem criar quina.
 
-- uma função é **derivável** em $a$ quando o limite do quociente de diferenças
-  existe: os dois lados concordam e o valor comum é um número;
-- as **derivadas laterais** são os limites do quociente por um lado só;
-- um **bico** é um ponto em que as derivadas laterais existem e são
-  diferentes: o gráfico muda de direção bruscamente;
-- uma **tangente vertical** é um ponto em que o quociente cresce sem limite: a
-  direção existe, mas a inclinação não é um número;
-- num **salto** (descontinuidade), a derivada nunca existe;
-- **toda função derivável é contínua**, e o contrário é falso.
+## Para que isso serve?
 
-## 3. Para que serve
+- **Impostos e tarifas por faixas:** num imposto que isenta rendas mensais até R\$ 2.000 e cobra $15\%$ sobre o valor excedente, quem recebe R\$ 1.990 paga R\$ 0 de imposto sobre R\$ 1 extra, enquanto quem recebe R\$ 2.010 paga R\$ 0,15 sobre R\$ 1 extra. Reconhecer o bico em R\$ 2.000 evita falar numa alíquota marginal única na fronteira da faixa.
+- **Gestão de estoque e metas operacionais:** no modelo $C(x) = 3\,\lvert x - 500 \rvert$, sair de $499$ para $500$ unidades economiza R\$ 3, mas passar de $500$ para $501$ unidades acrescenta R\$ 3 de custo. A ausência de derivada em $500$ sinaliza a inversão brusca de regime exatamente no ponto ótimo.
+- **Engenharia de traçados suaves em estradas e trilhos:** ao emendar uma rampa reta com um trecho parabólico $y = x^2$ no ponto $(1,\ 1)$, acertar apenas a altura com a reta $y = 3x - 2$ deixaria uma quina entre inclinação $2$ e inclinação $3$, provocando um tranco nos veículos; para eliminar o tranco, a reta precisa ter inclinação $2$.
+- **Redes neurais e inteligência artificial:** a função de ativação $\operatorname{ReLU}(x) = \max(0,\ x)$ devolve $0$ para $x = -4$ (taxa $0$) e devolve $4$ para $x = 4$ (taxa $1$), criando uma dobra em $x = 0$. Saber onde a derivada falha explica por que os algoritmos de treinamento precisam definir uma regra própria para o zero.
+- **Busca de máximos e mínimos na matemática:** o menor valor de $f(x) = \lvert x - 5 \rvert$ ocorre em $x = 5$ (onde $f(5) = 0$), um ponto onde $f'(5)$ não existe. Na lição de [máximos e mínimos](./maximos-e-minimos), os pontos sem derivada serão candidatos obrigatórios ao lado dos pontos onde $f'(x) = 0$.
 
-- reconhecer, numa tarifa por faixas, num imposto progressivo ou numa multa
-  por desvio, o ponto em que a taxa muda bruscamente — e não fingir que há um
-  número ali;
-- saber onde a fórmula da derivada **falha**, o que a lição de [máximos e
-  mínimos](./maximos-e-minimos) vai transformar em regra: o mínimo de uma
-  função pode estar num ponto em que a derivada não existe, como o bico de
-  $\lvert x \rvert$;
-- emendar duas fórmulas numa função por partes de modo que a junção fique
-  **suave**, sem bico — o que se faz ao projetar uma curva de rodovia, uma
-  peça ou um gráfico de tarifa;
-- e, dentro da matemática, delimitar o conceito: saber quando a derivada
-  existe passa por saber quando ela não existe.
+## Ideias anteriores que voltam aqui
 
-## 4. Ideias anteriores que voltam aqui
+1. Em [Função modular e por partes](../../funcoes/funcao-modular-e-por-partes), estudamos o gráfico de $f(x) = \lvert x \rvert$. Qual é o formato desse gráfico e por que ele não se rompe na origem?
 
-**1. De [função modular e por partes](../../funcoes/funcao-modular-e-por-partes):
-qual é o gráfico de $\lvert x \rvert$, e por que ele é contínuo na origem?**
-Um V com o bico em $(0, 0)$: a reta $y = x$ à direita e a reta $y = -x$ à
-esquerda. Ele é contínuo porque as duas fórmulas dão o mesmo valor na
-fronteira, $0 = 0$, e o traço não se rompe. Aquela lição avisou que bico e
-salto se parecem no desenho, mas são coisas diferentes: o bico não rompe o
-traço, o salto rompe.
+<details>
+<summary>Conferir</summary>
 
-**2. De [limite de uma função](./limite-de-uma-funcao): quando um limite
-existe?** Quando os dois limites laterais existem e são **iguais**. O exemplo
-daquela lição foi $\frac{\lvert x \rvert}{x}$ em 0: pela direita vale 1, pela
-esquerda vale $-1$, e o limite não existe. Esse mesmo quociente é o que aparece
-aqui, com outro nome.
+O gráfico tem formato de V com vértice em $(0,\ 0)$: coincide com a semirreta $y = -x$ para $x < 0$ e com a semirreta $y = x$ para $x \ge 0$. Ele não se rompe na origem porque as duas expressões chegam ao mesmo valor $0$ quando $x = 0$.
 
-**3. De [continuidade](./continuidade): o bico de $\lvert x \rvert$ é uma
-descontinuidade?** Não. As três condições valem em 0: a função existe ali,
-o limite existe e vale 0, e os dois são iguais. Aquela lição classificou as
-descontinuidades em três tipos — buraco, salto e assíntota — e deixou o bico
-de fora de propósito, dizendo que ele é assunto desta página.
+</details>
 
-**4. De [funções potência e radicais](../../funcoes/funcoes-potencia-e-radicais):
-o que $\sqrt[3]{x}$ tem de diferente de $\sqrt{x}$?** A raiz cúbica aceita
-entradas negativas e atravessa a origem: $\sqrt[3]{-8} = -2$. As duas curvas
-sobem cada vez mais devagar quando $x$ cresce; perto da origem, ao contrário,
-sobem muito depressa. Esse “muito depressa” é o que vai virar tangente
-vertical.
+2. Em [Limite de uma função](./limite-de-uma-funcao), vimos o critério que liga os dois lados de uma aproximação. Quando o limite bilateral $\lim_{x \to a} g(x)$ existe?
 
-**5. De [A derivada](./a-derivada): o que é $f'(a)$, e o que o exercício 27
-provou?** $f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}$, quando esse limite
-existe. O exercício 27 mostrou que, se a derivada existe em $a$, então $f$ é
-contínua em $a$. Esta página retoma essa prova e mostra que ela **não** anda
-para trás.
+<details>
+<summary>Conferir</summary>
 
-O item 2 é o mais importante. Toda a página se resume a aplicar uma regra da
-lição de limite ao quociente de diferenças: **sem concordância dos lados, não
-há limite; sem limite, não há derivada.**
+Ele existe quando o limite pela esquerda $\lim_{x \to a^{-}} g(x)$ e o limite pela direita $\lim_{x \to a^{+}} g(x)$ existem como números reais e são iguais. No caso de $\frac{\lvert x \rvert}{x}$ perto de $0$, a esquerda dá $-1$ e a direita dá $+1$, então o limite não existe.
 
-## 5. Intuição: a tangente é uma direção, e nem todo ponto tem uma só
+</details>
 
-Pense na tangente como a **direção** em que a curva está indo ao passar por um
-ponto. Numa curva lisa, como a parábola, há uma direção só em cada ponto: um
-carro percorrendo a curva vira o volante aos poucos, e em cada instante os
-faróis apontam para um lugar definido.
+3. Em [Continuidade](./continuidade), classificamos quebras de gráfico como buraco, salto e explosão infinita. O bico de $\lvert x \rvert$ em $x = 0$ é uma descontinuidade?
 
-Há três maneiras de isso falhar.
+<details>
+<summary>Conferir</summary>
 
-**O bico.** Num V, o carro chega à origem apontando para baixo e para a
-direita, e sai apontando para cima e para a direita. Não existe uma única
-direção “na origem”: há a direção de chegada e a de saída, e elas são
-diferentes. Nenhuma reta merece o nome de tangente.
+Não. Em $x = 0$, a função $\lvert x \rvert$ cumpre as três exigências da continuidade: $f(0) = 0$ está definido, $\lim_{x \to 0} \lvert x \rvert = 0$ existe e os dois valores coincidem. O bico preserva o traço contínuo, mas muda a direção de maneira abrupta.
 
-**A tangente vertical.** Na raiz cúbica, o carro atravessa a origem apontando
-**para cima**, na vertical. A direção existe e é uma só. Mas a inclinação de
-uma reta vertical não é um número: subir sem andar para o lado não tem
-“quanto sobe por unidade andada”. A tangente existe como reta; a derivada, que
-é a inclinação dela, não.
+</details>
 
-**O salto.** Se o traço se rompe, o carro não passa pelo ponto. Ele teria que
-se teletransportar de um pedaço para outro, e não há direção de passagem
-porque não há passagem.
+4. Em [Funções potência e radicais](../../funcoes/funcoes-potencia-e-radicais), comparamos raízes de índice par e ímpar. Por que $f(x) = \sqrt[3]{x}$ atravessa a origem para os dois lados enquanto $\sqrt{x}$ só existe de um lado?
 
-Nos três casos, a definição da derivada registra a falha do mesmo jeito: o
-limite do quociente de diferenças não existe.
+<details>
+<summary>Conferir</summary>
 
-## 6. Modelo visual: as secantes que não se decidem
+Porque todo número negativo tem raiz cúbica real (por exemplo, $\sqrt[3]{-8} = -2$, pois $(-2)^3 = -8$), então o domínio de $\sqrt[3]{x}$ é todo o conjunto $\mathbb{R}$. Já $\sqrt{x}$ exige $x \ge 0$ nos números reais.
 
-A lição anterior mostrou a secante girando até a tangente. Nos três desenhos
-abaixo, as secantes **não** convergem para uma reta com inclinação numérica.
+</details>
 
-<CartesianPlane
-  xMin={-3}
-  xMax={3}
-  yMin={-1}
-  yMax={3.5}
-  xUnit={50}
-  yUnit={50}
-  functions={[{f: (x) => Math.abs(x), domain: [-3, 3], tone: 1}]}
-  segments={[
-    {from: [0, 0], to: [2, 2], tone: 2},
-    {from: [0, 0], to: [-2, 2], tone: 3},
-  ]}
-  points={[
-    {at: [0, 0], label: '(0,\\ 0)', tone: 1, dx: 0, dy: 26},
-    {at: [2, 2], tone: 2},
-    {at: [-2, 2], tone: 3},
-  ]}
-  labels={[
-    {at: [1.6, 0.9], math: '\\text{inclinação } 1', tone: 2, dx: 30},
-    {at: [-1.6, 0.9], math: '\\text{inclinação } {-1}', tone: 3, dx: -36},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="O bico de |x|. Toda secante pela direita tem inclinação 1; toda secante pela esquerda tem inclinação −1. Não importa quanto h encolha: os dois lados nunca concordam."
+5. Em [A derivada](./a-derivada), definimos a taxa instantânea $f'(a)$ a partir das retas secantes. Qual limite define $f'(a)$?
+
+<details>
+<summary>Conferir</summary>
+
+A derivada de $f$ em $a$ é $f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}$, desde que esse limite exista como um número real finito.
+
+</details>
+
+## As derivadas laterais revelam o bico quando os dois lados perseguem inclinações diferentes
+
+Imagine um carro percorrendo uma curva vista de cima à noite. Numa parábola lisa como $y = x^2$, o motorista vira o volante de modo gradual e, ao passar pelo ponto $(0,\ 0)$, os faróis apontam para uma direção única (horizontal). Já num caminho em V como $y = \lvert x \rvert$, o carro desce pela esquerda apontando na inclinação $-1$ até encostar em $(0,\ 0)$ e, no mesmo instante, precisa sair apontando na inclinação $+1$. Há uma direção de chegada e outra de saída, sem nenhuma reta intermediária que represente os dois lados ao mesmo tempo.
+
+Para evitar confusão desde já, separe duas perguntas: a altura $f(a)$ pergunta onde o ponto está no plano (em $\lvert x \rvert$ na origem ela existe e vale $0$), enquanto a derivada $f'(a)$ pergunta qual é a inclinação única da curva ao passar por ali (que em $\lvert x \rvert$ na origem não existe).
+
+Quando uma função muda de lei ou tem módulo num ponto $x = a$, testamos a derivada em quatro passos:
+
+1. Escreva o quociente de diferenças $\frac{f(a+h) - f(a)}{h}$ para $h \neq 0$.
+2. Avalie o limite lateral esquerdo ($h \to 0^{-}$), usando a expressão de $f(a+h)$ válida para entradas menores que $a$.
+3. Avalie o limite lateral direito ($h \to 0^{+}$), usando a expressão de $f(a+h)$ válida para entradas maiores que $a$.
+4. Compare os dois resultados: $f'(a)$ existe se, e somente se, os dois limites laterais forem números reais iguais.
+
+<NonDiffThreeCases
+  initialCase="corner"
+  caption="Explorador das secantes laterais em x = 0 conforme |h| diminui pelos dois lados. Na aba 1 (bico de |x|), a secante esquerda permanece fixa em inclinação -1 e a direita em +1. Alterne os botões para testar também a tangente vertical, o salto e a curva suave."
 />
 
-No V, o segundo ponto pode se aproximar da origem quanto quiser. Pela direita,
-todas as secantes coincidem com a própria semirreta $y = x$: inclinação 1
-sempre. Pela esquerda, coincidem com $y = -x$: inclinação $-1$ sempre. Não há
-giro nem convergência. Os lados estão travados em números diferentes.
+Vamos construir a passagem algébrica sem saltos. Queremos saber quando o limite $\lim_{h \to 0} \frac{f(a+h) - f(a)}{h}$ existe em pontos de transição. Escrito num bloco único, esse limite trava em expressões como $\frac{\lvert h \rvert}{h}$, porque não é possível remover as barras de $\lvert h \rvert$ sem saber o sinal de $h$. A propriedade dos limites laterais resolve esse bloqueio: um limite bilateral existe e vale $L$ exatamente quando os limites para $h \to 0^{-}$ e $h \to 0^{+}$ existem e ambos valem $L$. Na escrita, o quociente $\frac{f(a+h) - f(a)}{h}$ permanece inalterado; o que muda é separá-lo em dois limites de um lado só, nos quais o sinal de $h$ fica decidido ($h < 0$ à esquerda e $h > 0$ à direita).
 
-<CartesianPlane
-  xMin={-2.2}
-  xMax={1.5}
-  yMin={-1.3}
-  yMax={1.3}
-  xUnit={100}
-  yUnit={100}
-  xStep={0.5}
-  yStep={0.5}
-  functions={[{f: (x) => Math.cbrt(x), domain: [-2.2, 1.5], tone: 1}]}
-  segments={[
-    {from: [0, 0], to: [0.125, 0.5], tone: 2},
-    {from: [0, 0], to: [0.001, 0.1], tone: 2},
-    {from: [0, 0], to: [1, 1], tone: 2},
-  ]}
-  lines={[{x: 0, dashed: true, tone: 3}]}
-  points={[
-    {at: [1, 1], label: 'h = 1:\\ 1', tone: 2, dx: 40, dy: 0},
-    {at: [0.125, 0.5], label: 'h = 0{,}125:\\ 4', tone: 2, dx: -82, dy: -25},
-    {at: [0.001, 0.1], label: 'h = 0{,}001:\\ 100', tone: 2, dx: -82, dy: -15},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="A raiz cúbica na origem. Três secantes por (0, 0), com inclinações 1, 4 e 100. Quanto menor o h, mais em pé a secante fica; a posição-limite é o eixo vertical, tracejado, cuja inclinação não é um número."
-/>
-
-Na raiz cúbica as secantes **giram** e convergem para uma posição: a vertical.
-O problema não é falta de concordância, é que a inclinação delas cresce sem
-limite. A tabela da seção 8 mostra os números.
-
-<CartesianPlane
-  xMin={-2.5}
-  xMax={4}
-  yMin={-1}
-  yMax={6}
-  xUnit={60}
-  yUnit={40}
-  functions={[
-    {f: (x) => x, domain: [-1, 1], tone: 1},
-    {f: (x) => x + 2, domain: [1, 4], tone: 1},
-  ]}
-  segments={[
-    {from: [1, 3], to: [0.5, 0.5], tone: 3},
-    {from: [1, 3], to: [0.9, 0.9], tone: 3},
-  ]}
-  points={[
-    {at: [1, 1], open: true, tone: 1},
-    {at: [1, 3], label: '(1,\\ 3)', tone: 1, dx: 30, dy: 16},
-    {at: [0.5, 0.5], tone: 3},
-    {at: [0.9, 0.9], tone: 3},
-  ]}
-  labels={[
-    {at: [-0.95, 2.5], math: '\\text{inclinação } 5', tone: 3},
-    {at: [1.95, 1.4], math: '\\text{inclinação } 21', tone: 3},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="Um salto em x = 1. As secantes pela esquerda ligam (1, 3) a pontos do pedaço de baixo: ficam cada vez mais em pé, porque precisam vencer o degrau de altura 2 num trecho horizontal cada vez menor."
-/>
-
-No salto, a secante pela esquerda liga o ponto $(1, 3)$ a pontos do pedaço de
-baixo. A altura a vencer é sempre quase 2, e a largura encolhe. A inclinação
-explode. Pela direita, ao contrário, as secantes têm inclinação 1. Os lados
-não concordam, e um deles nem sequer é um número.
-
-## 7. Ponte para a formalização: separar os dois lados
-
-A definição da derivada pede o limite de $\frac{f(a+h) - f(a)}{h}$ quando
-$h \to 0$. A lição de limite ensinou a olhar cada lado separadamente, com os
-limites laterais $h \to 0^{+}$ e $h \to 0^{-}$. Aplicar isso ao quociente de
-diferenças dá dois números — ou dois comportamentos — que podem ser comparados.
-
-Isso é o que a intuição da seção 5 chamava de “direção de chegada” e “direção
-de saída”. A direção de saída é a inclinação que as secantes pela direita
-perseguem; a de chegada, a que as secantes pela esquerda perseguem. A derivada
-existe quando as duas são o mesmo número.
-
-Nada de novo entra aqui. A definição de derivada é a mesma da lição anterior;
-o que muda é a lente: em vez de perguntar “o limite existe?”, perguntamos “os
-dois lados existem, e são iguais?”, que é a mesma pergunta em duas partes.
-
-## 8. Formalização: derivadas laterais e os três casos
-
-> As **derivadas laterais** de $f$ em $a$ são
+> **Derivadas laterais e bico.** As **derivadas laterais** de $f$ em $a$, quando os limites abaixo existem como números reais, são:
+>
 > $$
-> f'_{+}(a) = \lim_{h \to 0^{+}} \frac{f(a+h) - f(a)}{h}
+> f'_{-}(a) = \lim_{h \to 0^{-}} \frac{f(a+h) - f(a)}{h}
 > \qquad\text{e}\qquad
-> f'_{-}(a) = \lim_{h \to 0^{-}} \frac{f(a+h) - f(a)}{h}.
+> f'_{+}(a) = \lim_{h \to 0^{+}} \frac{f(a+h) - f(a)}{h}.
 > $$
-> A função é **derivável em $a$** exatamente quando as duas existem, são
-> números, e são iguais. Nesse caso $f'(a)$ é o valor comum.
+>
+> A função $f$ é **derivável em $a$** exatamente quando $f'_{-}(a)$ e $f'_{+}(a)$ existem como números reais e $f'_{-}(a) = f'_{+}(a)$; nesse caso, $f'(a)$ é esse valor comum. Dizemos que $f$ tem um **bico** (ou ponto anguloso) em $a$ quando $f$ é contínua em $a$, mas $f'_{-}(a)$ e $f'_{+}(a)$ são números reais diferentes.
 
-**Exemplo.** $f(x) = x^2$ em $a = 0$. O quociente é $\frac{h^2 - 0}{h} = h$
-para $h \neq 0$. Pela direita, $h \to 0^{+}$ dá 0; pela esquerda, $h \to 0^{-}$
-dá 0. As duas derivadas laterais valem 0, logo $f'(0) = 0$: a parábola tem
-tangente horizontal no vértice.
+Compare na tabela como o quociente de $\lvert x \rvert$ fica travado em dois números distintos perto de $0$, ao passo que o de $x^2$ converge pelos dois lados para o mesmo $0$:
 
-**Contraexemplo.** $f(x) = \lvert x \rvert$ em $a = 0$. O quociente é
-$\frac{\lvert h \rvert}{h}$. Pela direita vale 1, pela esquerda vale $-1$. As
-duas derivadas laterais existem, mas são diferentes. A função **não é
-derivável** em 0.
-
-A tabela abaixo mostra os dois quocientes lado a lado. É a tabela que a lição
-de limite fez para $\frac{\lvert x \rvert}{x}$, agora lida como derivada.
-
-| $h$ | $\frac{\lvert h \rvert}{h}$ (o V) | $\frac{h^2}{h} = h$ (a parábola) |
+| $h$ | $\frac{\lvert h \rvert}{h}$ (em $\lvert x \rvert$) | $\frac{h^2}{h} = h$ (em $x^2$) |
 |---:|---:|---:|
 | $0{,}5$ | $1$ | $0{,}5$ |
 | $0{,}1$ | $1$ | $0{,}1$ |
@@ -284,65 +128,51 @@ de limite fez para $\frac{\lvert x \rvert}{x}$, agora lida como derivada.
 | $-0{,}1$ | $-1$ | $-0{,}1$ |
 | $-0{,}5$ | $-1$ | $-0{,}5$ |
 
-Na parábola os dois lados se aproximam do mesmo 0. No V, os dois lados estão
-parados em 1 e em $-1$: não há aproximação nenhuma a fazer.
-
-### Caso 1: o bico
-
-> Um **bico** (ou ponto anguloso) é um ponto em que $f$ é contínua, as duas
-> derivadas laterais existem e são números, mas são **diferentes**.
-
-O V é o exemplo. Todo gráfico de $\lvert \text{expressão} \rvert$ tem um bico
-onde a expressão de dentro troca de sinal, porque ali o gráfico é refletido
-para cima e a direção muda de repente. O custo de desvio do motivador tem o
-bico em $x = 500$.
-
-**Exemplo com contas.** $f(x) = \lvert x - 3 \rvert$ em $a = 3$. O quociente é
-$\frac{\lvert 3 + h - 3 \rvert - 0}{h} = \frac{\lvert h \rvert}{h}$: derivadas
-laterais 1 e $-1$. Bico em 3.
-
-**Contraexemplo, para delimitar.** Nem todo módulo produz bico. Tome
-$g(x) = x\,\lvert x \rvert$ em $a = 0$. O quociente é
+Fora de $x = 0$, a função $f(x) = \lvert x \rvert$ coincide com a reta $y = x$ (inclinação $1$) para $x > 0$ e com a reta $y = -x$ (inclinação $-1$) para $x < 0$. Podemos reunir esses dois trechos abertos numa única fórmula válida para todo $x \neq 0$:
 
 $$
-\frac{h\,\lvert h \rvert - 0}{h} = \lvert h \rvert, \qquad h \neq 0,
+\left(\lvert x \rvert\right)' = \frac{x}{\lvert x \rvert}, \qquad x \neq 0.
 $$
 
-porque o $h$ do numerador cancela com o do denominador. E $\lvert h \rvert$ vai
-a 0 pelos dois lados. As derivadas laterais valem 0 e 0: $g$ **é** derivável em
-0, com $g'(0) = 0$. O que aconteceu é que $x\,\lvert x \rvert$ é $x^2$ à direita
-e $-x^2$ à esquerda, e as duas parábolas chegam à origem na horizontal. O
-módulo estava lá; o bico, não. O bico não é uma propriedade do símbolo
-$\lvert\ \rvert$, é uma propriedade dos limites laterais.
+Para $x = -2$, a fórmula entrega $\frac{-2}{\lvert -2 \rvert} = \frac{-2}{2} = -1$; para $x = 5$, entrega $\frac{5}{5} = 1$; em $x = 0$, ela produz a indeterminação $\frac{0}{0}$ e a derivada não existe.
 
-### Caso 2: a tangente vertical
+**Exemplo.** Na função $f(x) = \lvert x - 3 \rvert$ em $a = 3$, temos $f(3) = 0$ e o quociente vale $\frac{\lvert (3 + h) - 3 \rvert - 0}{h} = \frac{\lvert h \rvert}{h}$. Para $h > 0$, $\frac{\lvert h \rvert}{h} = \frac{h}{h} = 1$, logo $f'_{+}(3) = 1$. Para $h < 0$, $\frac{\lvert h \rvert}{h} = \frac{-h}{h} = -1$, logo $f'_{-}(3) = -1$. Como $f$ é contínua em $3$ e $-1 \neq 1$, o gráfico tem um bico em $x = 3$ e $f'(3)$ não existe.
 
-> Há uma **tangente vertical** em $a$ quando $f$ é contínua em $a$ e o
-> quociente de diferenças cresce sem limite (para $+\infty$ ou para $-\infty$)
-> pelos dois lados, com o mesmo sinal.
-
-O exemplo é $f(x) = \sqrt[3]{x}$ em $a = 0$. O quociente é
+**Contraexemplo.** Ter barras de módulo na fórmula não obriga a função a ter bico. Considere $g(x) = x\,\lvert x \rvert$ em $a = 0$. Como $g(0) = 0$, o quociente para $h \neq 0$ é
 
 $$
-\frac{\sqrt[3]{h} - 0}{h} = \frac{\sqrt[3]{h}}{h}.
+\frac{h\,\lvert h \rvert - 0}{h} = \lvert h \rvert.
 $$
 
-Para simplificar, não use a regra dos expoentes $\frac{a^m}{a^n} = a^{m-n}$
-com $m = \frac{1}{3}$: a lição de potências só usou expoente fracionário com
-base positiva, e aqui $h$ também é negativo. Use a própria definição da raiz
-cúbica. O cubo de $\sqrt[3]{h}$ é $h$, para qualquer $h$, positivo ou
-negativo: $(\sqrt[3]{h})^3 = h$. Escrevendo o $h$ de baixo dessa forma,
+O fator $h$ cancela com o denominador tanto para $h > 0$ quanto para $h < 0$, e sobra $\lvert h \rvert$. Quando $h \to 0^{-}$, $\lvert h \rvert \to 0$; quando $h \to 0^{+}$, $\lvert h \rvert \to 0$. Assim, $g'_{-}(0) = 0$ e $g'_{+}(0) = 0$: os lados concordam e $g$ **é derivável** em $0$, com $g'(0) = 0$. O motivo geométrico é que $g(x)$ vale $-x^2$ à esquerda e $x^2$ à direita, e ambas as curvas chegam à origem tangenciando a mesma reta horizontal $y = 0$.
+
+<details>
+<summary>Confira: se num ponto contínuo a derivada lateral esquerda vale 4 e a direita também vale 4, existe bico ali?</summary>
+
+Não existe bico. Como as duas derivadas laterais existem como números reais e coincidem no mesmo valor $4$, as secantes dos dois lados se alinham na mesma reta tangente: a função é derivável naquele ponto e sua derivada vale $4$.
+
+</details>
+
+## Na tangente vertical a direção existe, mas a inclinação cresce sem limite
+
+Volte à imagem do carro percorrendo a curva $f(x) = \sqrt[3]{x}$. Vindo da esquerda, a pista sobe cada vez mais rápido conforme se aproxima de $(0,\ 0)$, cruza a origem apontando exatamente para cima (ao longo do eixo $y$) e depois segue subindo de forma cada vez mais suave para a direita. Aqui não existe quina: a curva tem uma única direção de passagem na origem, que é a direção vertical.
+
+O motivo de a derivada falhar neste caso está na diferença entre o objeto geométrico e o número que o mede: **reta tangente** é a reta-limite para a qual as secantes giram (que aqui existe e é a reta vertical $x = 0$), enquanto **derivada** é o coeficiente angular dessa reta, um número real que não existe para retas verticais porque dividir uma subida não nula por deslocamento horizontal zero não produz número.
+
+<NonDiffThreeCases
+  initialCase="vertical"
+  caption="Na aba 2 (raiz cúbica em x = 0), as secantes pela esquerda e pela direita caem sobre a mesma reta e empinam juntas até a vertical tracejada x = 0. Para |h| = 0,01 a inclinação vale 21,544; puxando o controle até |h| = 0,001, ela atinge 100."
+/>
+
+Vejamos como simplificar o quociente de $f(x) = \sqrt[3]{x}$ em $a = 0$ com rigor para os dois sinais de $h$. Queremos estudar $\frac{\sqrt[3]{h} - 0}{h} = \frac{\sqrt[3]{h}}{h}$ quando $h \to 0$. Em $h = 0$ a fração dá $\frac{0}{0}$, e aplicar direto a propriedade $\frac{a^m}{a^n} = a^{m-n}$ com expoente fracionário $\frac{1}{3}$ pede cautela porque a lição de expoentes fracionários restringiu essa regra a bases positivas, enquanto aqui $h$ também é negativo. A propriedade que vale sem restrição de sinal vem da definição de raiz cúbica: elevar $\sqrt[3]{h}$ ao cubo devolve exatamente $h$ para todo $h \in \mathbb{R}$, isto é, $(\sqrt[3]{h})^3 = h$. Trocando o $h$ do denominador por $(\sqrt[3]{h})^3$ e cancelando um fator $\sqrt[3]{h}$ (que é diferente de zero para todo $h \neq 0$), obtemos:
 
 $$
-\frac{\sqrt[3]{h}}{h} = \frac{\sqrt[3]{h}}{(\sqrt[3]{h})^3} = \frac{1}{(\sqrt[3]{h})^2}.
+\frac{\sqrt[3]{h}}{h} = \frac{\sqrt[3]{h}}{(\sqrt[3]{h})^3} = \frac{1}{(\sqrt[3]{h})^2}, \qquad h \neq 0.
 $$
 
-Cancelamos um fator $\sqrt[3]{h}$ em cima e embaixo. Isso é permitido porque
-esse fator não é zero quando $h \neq 0$. O que sobra embaixo é um quadrado, e
-um quadrado de número diferente de zero é positivo. Por isso, o quociente é
-positivo pelos dois lados, e ele cresce conforme $h$ encolhe:
+Na escrita, passamos de uma fração com $h$ nos dois andares para $\frac{1}{\text{quadrado}}$; o valor numérico permanece idêntico para qualquer $h \neq 0$ (por exemplo, em $h = -0{,}008$, temos $\frac{-0{,}2}{-0{,}008} = 25$ e $\frac{1}{(-0{,}2)^2} = \frac{1}{0{,}04} = 25$). Como $(\sqrt[3]{h})^2$ é sempre positivo e se aproxima de $0$ quando $h \to 0$, o quociente cresce para $+\infty$ pelos dois lados:
 
-| $h$ | $\frac{\sqrt[3]{h}}{h}$ |
+| $h$ | $\frac{\sqrt[3]{h}}{h} = \frac{1}{(\sqrt[3]{h})^2}$ |
 |---:|---:|
 | $0{,}1$ | $4{,}642$ |
 | $0{,}01$ | $21{,}544$ |
@@ -351,155 +181,151 @@ positivo pelos dois lados, e ele cresce conforme $h$ encolhe:
 | $-0{,}01$ | $21{,}544$ |
 | $-0{,}1$ | $4{,}642$ |
 
-Os dois lados concordam em **crescer sem limite**. Isso não é um número, então
-a derivada não existe. Mas a curva tem uma direção bem definida na origem: a
-vertical. É a reta tracejada da figura.
+> **Tangente vertical e cúspide.** Dizemos que o gráfico de $f$ tem **reta tangente vertical** $x = a$ quando $f$ é contínua em $a$ e o quociente $\frac{f(a+h) - f(a)}{h}$ tende a $+\infty$ pelos dois lados, ou tende a $-\infty$ pelos dois lados. Em ambos os casos, $f'(a)$ **não existe** porque $+\infty$ e $-\infty$ não são números reais.
+>
+> Quando $f$ é contínua em $a$ e o quociente cresce sem limite com sinais opostos nos dois lados (um lado vai a $-\infty$ e o outro a $+\infty$, como em $g(x) = \sqrt[3]{x^2}$ na origem, cujo quociente $\frac{(\sqrt[3]{h})^2}{(\sqrt[3]{h})^3} = \frac{1}{\sqrt[3]{h}}$ vale $-10$ em $h = -0{,}001$ e $+10$ em $h = +0{,}001$), o gráfico forma uma ponta vertical chamada **cúspide**, e $g'(a)$ também não existe.
 
-**Contraexemplo, para delimitar.** $\sqrt{x}$ em $a = 4$ não tem tangente
-vertical: a lição anterior calculou $f'(4) = \frac{1}{4}$, um número. A raiz
-quadrada só fica vertical em $x = 0$, e ali só o lado direito existe, porque o
-domínio é $[0, +\infty[$. O quociente pela direita é
-$\frac{\sqrt{h}}{h} = \frac{1}{\sqrt{h}}$, que cresce sem limite: com
-$h = 0{,}0001$ vale 100. A raiz quadrada **começa na vertical**, e é por isso
-que a fórmula $\frac{1}{2\sqrt{x}}$ não existe em $x = 0$ — o denominador
-zeraria.
+**Exemplo.** A função $f(x) = -\sqrt[3]{x}$ é contínua em $a = 0$ e tem quociente $\frac{-\sqrt[3]{h}}{h} = -\frac{1}{(\sqrt[3]{h})^2}$ para $h \neq 0$. Quando $h \to 0^{-}$ ou $h \to 0^{+}$, esse quociente vai a $-\infty$ (para $h = \pm 0{,}001$, vale $-100$). Portanto, $f$ possui tangente vertical $x = 0$ na origem (atravessando o ponto de cima para baixo) e não é derivável em $0$.
 
-**Uma variação importante.** Se os dois lados crescem sem limite com **sinais
-opostos**, a curva também fica vertical, mas forma um bico apontando para cima
-ou para baixo. É o caso de $\sqrt[3]{x^2}$ em 0. Com a mesma troca de
-escrita — trocar $h$ por $(\sqrt[3]{h})^3$ e $h^2$ por $(\sqrt[3]{h})^6$ —, o
-quociente $\frac{\sqrt[3]{h^2}}{h}$ vira $\frac{(\sqrt[3]{h})^2}{(\sqrt[3]{h})^3}
-= \frac{1}{\sqrt[3]{h}}$. Ele vale $+10$ com $h = 0{,}001$ e $-10$ com
-$h = -0{,}001$; com $h = \pm 0{,}000001$, vale $\pm 100$. Alguns livros chamam isso de **cúspide**. Para o que interessa
-aqui, o veredito é o mesmo: a derivada não existe.
+**Contraexemplo.** Uma raiz na fórmula não torna a tangente vertical fora do ponto onde o radicando zera. Em $f(x) = \sqrt{x}$ no ponto $a = 4$, o quociente tem limite finito $f'(4) = \frac{1}{2\sqrt{4}} = \frac{1}{4}$, uma reta tangente de inclinação suave. Para $\sqrt{x}$, a inclinação só explode na extremidade esquerda do domínio, $x = 0$, pela direita: $\frac{\sqrt{h} - 0}{h} = \frac{1}{\sqrt{h}} \to +\infty$ quando $h \to 0^{+}$ (em $h = 0{,}0001$, vale $100$), motivo pelo qual $\frac{1}{2\sqrt{x}}$ não existe em $x = 0$.
 
-### Caso 3: o salto
+<details>
+<summary>Confira: na raiz cúbica em zero, os dois lados do quociente fazem a mesma coisa; por que mesmo assim a derivada não existe?</summary>
 
-> Se $f$ é **descontínua** em $a$, então $f$ **não é derivável** em $a$.
+Porque os dois lados concordam em crescer sem limite para $+\infty$, e $+\infty$ descreve um crescimento ilimitado, não um número real. Pela definição, $f'(0)$ só existe quando o limite comum do quociente é um número finito.
 
-Este caso não precisa de conta nova: ele é uma consequência do resultado
-seguinte, e vale enunciá-lo com cuidado.
+</details>
 
-### Derivável implica contínua
+## Toda função derivável num ponto é contínua ali, mas a volta é falsa
 
-O exercício 27 da lição anterior provou isto, e a prova cabe em três linhas.
-Para $h \neq 0$, a diferença $f(a+h) - f(a)$ pode ser escrita como um produto,
-multiplicando e dividindo por $h$:
+Aponte uma lupa de grande aumento para o ponto $(a,\ f(a))$ de um gráfico. Quando a função é derivável em $a$, ampliar a região faz o trecho curvo parecer cada vez mais uma reta passando sem interrupção pelo ponto: para uma inclinação finita existir, a variação de altura $\Delta y$ precisa diminuir proporcionalmente ao passo horizontal $\Delta x$ até sumir. Se houver um degrau (salto) em $x = a$, a diferença de altura $\Delta y$ de pelo menos um dos lados fica travada no tamanho do degrau enquanto $\Delta x$ encolhe para zero, forçando a secante daquele lado a ficar vertical.
+
+Por outro lado, não ter rasgo no gráfico não é suficiente para que a lupa mostre uma reta única: tanto em $\lvert x \rvert$ quanto na função de ativação das redes neurais $\operatorname{ReLU}(x) = \max(0,\ x)$, os dois pedaços se encontram na origem sem salto, mas o cotovelo permanece com o mesmo ângulo em qualquer ampliação. Em uma frase: **continuidade** em $a$ exige apenas que as alturas laterais cheguem a $f(a)$ ($\Delta y \to 0$), enquanto **derivabilidade** em $a$ exige além disso que as inclinações laterais cheguem a um mesmo número finito ($\frac{\Delta y}{\Delta x} \to f'(a)$).
+
+<DiffContHierarchy
+  initialFunc="abs"
+  caption="À esquerda, todo ponto de derivabilidade pertence ao conjunto dos pontos de continuidade. À direita, a lupa centrada em (0, f(0)) mostra o efeito de ampliar a vizinhança: x² endireita numa reta, |x| e ReLU(x) conservam o bico, a raiz cúbica vira parede vertical e o salto mantém o vão."
+/>
+
+Vamos demonstrar essa inclusão algébrica sem nenhum truque oculto. Queremos provar que, se $f'(a)$ existe como número real, então $\lim_{h \to 0} \left(f(a+h) - f(a)\right) = 0$, o que garante $\lim_{h \to 0} f(a+h) = f(a)$ (continuidade em $a$). Olhando apenas para $f(a+h) - f(a)$, a informação conhecida sobre o quociente $\frac{f(a+h) - f(a)}{h}$ não aparece. Como no cálculo do limite $h \to 0$ consideramos apenas valores $h \neq 0$, a razão $\frac{h}{h}$ vale exatamente $1$, e multiplicar por $1$ preserva qualquer quantidade. Reescrevemos então a variação de altura como um produto:
 
 $$
-f(a+h) - f(a) = \frac{f(a+h) - f(a)}{h} \times h.
+f(a+h) - f(a) = \frac{f(a+h) - f(a)}{h} \times h, \qquad h \neq 0.
 $$
 
-**O que mudou na escrita:** a diferença virou um produto de dois fatores. **O
-que permaneceu:** o valor, porque multiplicar por $\frac{h}{h} = 1$ não muda
-nada. Conferindo com $f(x) = x^2$, $a = 2$, $h = 0{,}001$: a diferença é
-$2{,}001^2 - 4 = 0{,}004001$, e o produto é
-$4{,}001 \times 0{,}001 = 0{,}004001$.
+O que mudou na escrita foi fatorar a diferença como $(\text{inclinação da secante}) \times (\text{passo horizontal})$; o valor numérico permanece o mesmo em todo $h \neq 0$ (teste em $f(x) = x^2$ com $a = 2$ e $h = 0{,}001$: a diferença vale $2{,}001^2 - 4 = 0{,}004001$, e o produto vale $4{,}001 \times 0{,}001 = 0{,}004001$). Fazendo $h \to 0$, o primeiro fator tende ao número real $f'(a)$ e o segundo fator tende a $0$. Pela propriedade do limite do produto,
 
-Agora faça $h \to 0$. Se $f$ é derivável em $a$, o primeiro fator tende a
-$f'(a)$, que é um número. O segundo fator tende a 0. Pela propriedade do limite
-do produto, a diferença tende a $f'(a) \times 0 = 0$. Ou seja,
-$f(a+h) \to f(a)$: a função é contínua em $a$.
+$$
+\lim_{h \to 0} \left(f(a+h) - f(a)\right) = f'(a) \times 0 = 0,
+$$
 
-> **Toda função derivável em $a$ é contínua em $a$.**
+logo $\lim_{h \to 0} f(a+h) = f(a)$ e $f$ é contínua em $a$.
 
-Lida de trás para a frente, a frase diz: **se $f$ não é contínua em $a$, então
-não é derivável em $a$**. É o caso 3. Num salto, a diferença $f(a+h) - f(a)$
-não vai a zero por um dos lados; então o quociente, que é essa diferença
-dividida por um $h$ que vai a zero, cresce sem limite por aquele lado. Foi o
-que a terceira figura mostrou: inclinações 5, 21, e crescendo.
+> **Relação entre derivabilidade, continuidade e emendas suaves.**
+>
+> 1. **Teorema:** toda função derivável em $a$ é contínua em $a$.
+> 2. **Caso do salto (descontinuidade):** pela leitura contrapositiva, se $f$ **não é contínua** em $a$ (por salto, buraco ou assíntota), então $f$ **não é derivável** em $a$.
+> 3. **Emenda suave de função por partes em $x = a$:** para que duas fórmulas se juntem em $x = a$ sendo deriváveis ali, precisam cumprir **duas condições independentes**:
+>    - **colar as alturas** (continuidade: os dois ramos assumem o mesmo valor em $x = a$);
+>    - **colar as inclinações** (derivadas laterais iguais: $f'_{-}(a) = f'_{+}(a)$).
 
-**A recíproca é falsa.** Contínua **não** implica derivável. O V é contínuo em 0
-e não é derivável ali; a raiz cúbica também. A tabela resume:
+A tabela resume as combinações possíveis em $x = a$ e destaca que ter derivada sem ser contínua é a única combinação proibida:
 
-| | Contínua em $a$? | Derivável em $a$? |
+| Função no ponto $a$ | Contínua em $a$? | Derivável em $a$? |
 |---|---|---|
-| $x^2$ em 0 | sim | sim |
-| $\lvert x \rvert$ em 0 (bico) | sim | **não** |
-| $\sqrt[3]{x}$ em 0 (vertical) | sim | **não** |
-| salto em $a$ | **não** | **não** |
+| $x^2$ em $a = 0$ (curva suave) | sim | sim |
+| $\lvert x \rvert$ ou $\operatorname{ReLU}(x)$ em $a = 0$ (bico) | sim | **não** |
+| $\sqrt[3]{x}$ em $a = 0$ (tangente vertical) | sim | **não** |
+| função com salto em $a$ | **não** | **não** |
 
-A coluna da direita nunca tem “sim” onde a da esquerda tem “não”. É a única
-combinação proibida.
+**Exemplo.** Considere o frete que cobra R\$ 20 até $5\text{ kg}$ e salta para R\$ 35 acima de $5\text{ kg}$. Em $a = 5$, o limite pela esquerda é $20$ e o limite pela direita é $35$: a função é descontínua em $5$. Pelo teorema acima, concluímos sem precisar de mais nenhuma conta que o custo do frete **não é derivável** em $a = 5$. (Conferindo pela direita com $h = 0{,}01\text{ kg}$: $\frac{35 - 20}{0{,}01} = 1500$ reais por quilo, que explode quando $h \to 0^{+}$.)
 
-## 9. Resolvendo o problema da meta de estoque
+**Contraexemplo.** A recíproca ("toda função contínua em $a$ é derivável em $a$") é **falsa**. Tome a função $\operatorname{ReLU}(x) = \max(0,\ x)$, que vale $0$ para $x < 0$ e $x$ para $x \ge 0$. Em $a = 0$, os dois lados chegam a $0 = \operatorname{ReLU}(0)$, portanto ela é contínua na origem. Contudo, para $h < 0$ o quociente vale $\frac{0 - 0}{h} = 0$, e para $h > 0$ vale $\frac{h - 0}{h} = 1$. Como $0 \neq 1$, $\operatorname{ReLU}$ é contínua em $0$ e não é derivável em $0$.
 
-Volte a $C(x) = 3\,\lvert x - 500 \rvert$. Reescrevendo o módulo sem barras,
-como a lição de função modular ensinou:
+<details>
+<summary>Confira: se você descobre que uma função tem um buraco ou salto em x = 2, ainda precisa calcular o quociente de diferenças para saber se a derivada em 2 existe?</summary>
+
+Não precisa. Como toda função derivável em $x = 2$ é obrigatoriamente contínua em $x = 2$, qualquer descontinuidade em $2$ já garante que $f'(2)$ não existe.
+
+</details>
+
+## Resolvendo o problema da meta de estoque
+
+Retomemos o custo mensal de desvio do depósito, $C(x) = 3\,\lvert x - 500 \rvert$. Abrindo a definição do módulo em dois ramos a partir da fronteira $x = 500$, temos:
 
 $$
 C(x) = \begin{cases}
-3(x - 500), & \text{se } x \ge 500 \\[4pt]
-3(500 - x), & \text{se } x < 500
+3(500 - x) = 1500 - 3x, & \text{se } x < 500 \\[4pt]
+3(x - 500) = 3x - 1500, & \text{se } x \ge 500
 \end{cases}
 $$
 
-Cada parte é uma reta, e a derivada de uma reta é a inclinação dela (exercício
-26 da lição anterior). Então:
+Primeiro verificamos a continuidade em $x = 500$: pela esquerda, $1500 - 3 \times 500 = 0$, que coincide com $C(500) = 0$ pela direita. Não há salto de custo na meta.
 
-- para $x > 500$, $C'(x) = 3$: cada unidade a mais custa R\$ 3 a mais;
-- para $x < 500$, $C'(x) = -3$: cada unidade a mais **reduz** o custo em R\$ 3;
-- em $x = 500$, as derivadas laterais são 3 e $-3$. Não são iguais, e **$C'(500)$
-  não existe**.
+Agora avaliamos a taxa de variação em cada região:
 
-O que isso significa para o gestor? Que não há “taxa de variação do custo na
-meta”. Há duas taxas, uma para cada lado, e a pergunta “quanto muda o custo
-por unidade quando estou na meta?” precisa de um complemento: **para que
-lado?** Para cima, a derivada lateral é 3: cada unidade a **mais** aumenta o
-custo em R\$ 3. Para baixo, a derivada lateral é $-3$: cada unidade a
-**menos** também aumenta o custo em R\$ 3. O bico é a expressão gráfica de que a meta é o
-ponto de custo mínimo — e a lição de máximos e mínimos vai usar exatamente
-isso: um mínimo pode estar onde a derivada não existe.
-
-### A derivada de $\lvert x \rvert$ fora do zero
-
-O raciocínio do motivador vale para o V puro. Para $x > 0$, $\lvert x \rvert = x$
-e a derivada é 1. Para $x < 0$, $\lvert x \rvert = -x$ e a derivada é $-1$. Em
-$x = 0$ ela não existe. As duas linhas cabem numa fórmula só:
+1. **Abaixo da meta ($x < 500$):** o gráfico é um trecho da reta $1500 - 3x$, logo $C'(x) = -3$ reais por unidade. Cada unidade acrescentada ao estoque reduz o prejuízo mensal em R\$ 3.
+2. **Acima da meta ($x > 500$):** o gráfico é um trecho da reta $3x - 1500$, logo $C'(x) = +3$ reais por unidade. Cada unidade acrescentada ao estoque aumenta o custo mensal em R\$ 3.
+3. **Exatamente na meta ($x = 500$):** calculamos as derivadas laterais pelo quociente $\frac{C(500 + h) - C(500)}{h} = \frac{3\,\lvert h \rvert}{h}$:
 
 $$
-\left(\lvert x \rvert\right)' = \frac{x}{\lvert x \rvert}, \qquad x \neq 0.
+C'_{-}(500) = \lim_{h \to 0^{-}} \frac{3(-h)}{h} = -3
+\qquad\text{e}\qquad
+C'_{+}(500) = \lim_{h \to 0^{+}} \frac{3h}{h} = +3.
 $$
 
-Conferindo: em $x = -2$, a fórmula dá $\frac{-2}{2} = -1$, e o quociente
-centrado com $h = 0{,}0001$ dá $-1{,}0000$. Em $x = 5$, dá $\frac{5}{5} = 1$.
-A expressão $\frac{x}{\lvert x \rvert}$ é a função que a lição de limite
-estudou em 0 — ela vale $\pm 1$ e não tem limite na origem, o que é outra forma
-de ver que a derivada de $\lvert x \rvert$ falha ali.
+Como $-3 \neq +3$, concluímos que **$C'(500)$ não existe**: o ponto $(500,\ 0)$ é um **bico** do gráfico.
 
-## 10. Exemplos resolvidos
+Para o gestor do depósito, a conclusão prática é direta: quando o estoque está exatamente em $500$ unidades, a pergunta "qual é a taxa de variação do custo por unidade?" não admite resposta sem especificar o sentido da mudança. Para cima ($h > 0$), a derivada lateral $+3$ informa que estocar $1$ unidade extra custa R\$ 3; para baixo ($h < 0$), a derivada lateral $-3$ multiplicada por $h = -1$ também dá $(-3) \times (-1) = +3$, informando que perder $1$ unidade também custa R\$ 3. O bico retrata o fato de que $x = 500$ é o ponto de custo mínimo, onde qualquer desvio encarece a operação.
 
-### Exemplo 1: um bico fora da origem
+## Exemplos resolvidos
 
-Onde $f(x) = \lvert 2x - 6 \rvert$ não é derivável? Qual é a derivada nos
-outros pontos?
+### Exemplo 1: localizar um bico fora da origem
 
-A expressão de dentro, $2x - 6$, troca de sinal em $x = 3$. À direita de 3,
-$f(x) = 2x - 6$, com derivada 2. À esquerda, $f(x) = 6 - 2x$, com derivada
-$-2$. Em $x = 3$ as derivadas laterais são 2 e $-2$: bico, e a derivada não
-existe. Conferindo pelo quociente com $h = 0{,}001$: à direita dá $2{,}000$, à
-esquerda dá $-2{,}000$.
+Determine em qual ponto $f(x) = \lvert 2x - 6 \rvert$ não é derivável e encontre $f'(x)$ nos demais pontos.
+
+**Previsão:** como o interior do módulo é $2x - 6$, que zera em $x = 3$ com inclinação $2$ de um lado e $-2$ do outro, esperamos um bico em $x = 3$ e derivadas constantes iguais a $-2$ à esquerda e $+2$ à direita.
+
+A expressão $2x - 6$ é negativa para $x < 3$ e não negativa para $x \ge 3$. Reescrevendo $f$ sem barras:
+
+$$
+f(x) = \begin{cases}
+6 - 2x, & \text{se } x < 3 \\[4pt]
+2x - 6, & \text{se } x \ge 3
+\end{cases}
+$$
+
+Para $x < 3$, $f$ coincide com a reta $6 - 2x$, portanto $f'(x) = -2$. Para $x > 3$, coincide com a reta $2x - 6$, portanto $f'(x) = 2$. Na fronteira $x = 3$, como $f(3) = 0$, as derivadas laterais são
+
+$$
+f'_{-}(3) = \lim_{h \to 0^{-}} \frac{6 - 2(3+h) - 0}{h} = \lim_{h \to 0^{-}} \frac{-2h}{h} = -2,
+\qquad
+f'_{+}(3) = \lim_{h \to 0^{+}} \frac{2(3+h) - 6 - 0}{h} = \lim_{h \to 0^{+}} \frac{2h}{h} = 2.
+$$
+
+Como $-2 \neq 2$, $f$ tem um bico em $x = 3$ e não é derivável ali.
+
+**Conferência:** testando o quociente numérico em $a = 3$ com $h = 0{,}001$, obtemos $\frac{\lvert 2(3{,}001) - 6 \rvert - 0}{0{,}001} = \frac{0{,}002}{0{,}001} = 2$ pela direita, e com $h = -0{,}001$ obtemos $\frac{\lvert 2(2{,}999) - 6 \rvert - 0}{-0{,}001} = \frac{0{,}002}{-0{,}001} = -2$ pela esquerda, confirmando a previsão.
 
 ### Exemplo 2: uma tangente vertical deslocada
 
-*Pause e tente antes de ler.* A função $f(x) = \sqrt[3]{x - 2}$ é derivável em
-$x = 2$?
+*Pause e tente:* a função $f(x) = \sqrt[3]{x - 2}$ é derivável em $x = 2$?
 
-É a raiz cúbica movida 2 unidades para a direita, pela lição de transformações
-de gráficos. O quociente em $a = 2$ é
+**Previsão:** o gráfico de $\sqrt[3]{x - 2}$ é o gráfico de $\sqrt[3]{x}$ deslocado $2$ unidades para a direita; logo, a tangente vertical que ficava em $x = 0$ deve aparecer em $x = 2$, tornando $f$ não derivável em $2$.
+
+Em $x = 2$, temos $f(2) = \sqrt[3]{0} = 0$, e $f$ é contínua ali porque $\lim_{x \to 2} \sqrt[3]{x - 2} = 0$. Para $h \neq 0$, o quociente de diferenças em $a = 2$ é
 
 $$
-\frac{\sqrt[3]{2 + h - 2} - \sqrt[3]{0}}{h} = \frac{\sqrt[3]{h}}{h} = \frac{1}{(\sqrt[3]{h})^2},
+\frac{f(2 + h) - f(2)}{h} = \frac{\sqrt[3]{(2 + h) - 2} - 0}{h} = \frac{\sqrt[3]{h}}{h} = \frac{1}{(\sqrt[3]{h})^2},
 $$
 
-o mesmo da seção 8. Com $h = \pm 0{,}001$ ele vale 100 pelos dois lados, e
-cresce sem limite. Tangente vertical em $x = 2$; **não** derivável ali. Em
-qualquer outro ponto ela é derivável — a lição de [regras de
-derivação](./regras-de-derivacao) dá a fórmula.
+pela identidade $h = (\sqrt[3]{h})^3$. Quando $h \to 0^{-}$ ou $h \to 0^{+}$, $(\sqrt[3]{h})^2$ é positivo e tende a $0$, de modo que o quociente tende a $+\infty$ pelos dois lados. Portanto, $f$ tem reta tangente vertical $x = 2$ e **não é derivável** em $x = 2$. (Em qualquer $x \neq 2$, a derivada existe e será calculada por fórmula na próxima lição.)
 
-### Exemplo 3: emendar duas fórmulas sem bico
+**Conferência:** com $h = 0{,}001$, temos $\frac{\sqrt[3]{2{,}001 - 2}}{0{,}001} = \frac{0{,}1}{0{,}001} = 100$; com $h = -0{,}001$, temos $\frac{\sqrt[3]{1{,}999 - 2}}{-0{,}001} = \frac{-0{,}1}{-0{,}001} = 100$, ambos disparando positivamente conforme previsto.
 
-*Pause e tente.* A função
+### Exemplo 3: emendar uma parábola e uma reta sem bico
+
+*Pause e tente:* determine o valor de $k$ para que a função abaixo seja derivável em $x = 1$:
 
 $$
 f(x) = \begin{cases}
@@ -508,31 +334,20 @@ x^2, & \text{se } x \le 1 \\[4pt]
 \end{cases}
 $$
 
-deve ser derivável em $x = 1$. Que valor de $k$ faz isso acontecer?
+**Previsão:** precisamos satisfazer duas condições em $x = 1$ (colar alturas e colar inclinações) dispondo de apenas um parâmetro $k$. Só haverá solução se a inclinação da reta $2x + k$, que vale $2$, já coincidir com a inclinação de $x^2$ em $x = 1$.
 
-Há duas exigências, e a ordem importa.
+Aplicamos as duas exigências da emenda suave na ordem adequada:
 
-**Primeira: continuidade.** Derivável implica contínua, então a função precisa
-antes de tudo não saltar em 1. A fórmula de $x \le 1$ dá $1^2 = 1$. A de
-$x > 1$, levada até 1, dá $2 \times 1 + k = 2 + k$. Igualando, $2 + k = 1$, logo $k = -1$.
+1. **Continuidade (colar alturas em $x = 1$):** pela esquerda e no ponto, $f(1) = 1^2 = 1$. Pela direita, $\lim_{x \to 1^{+}} (2x + k) = 2(1) + k = 2 + k$. Igualando as alturas, $2 + k = 1$, o que exige $k = -1$.
+2. **Derivadas laterais (colar inclinações em $x = 1$):** com $k = -1$, a função é contínua em $1$. Pela esquerda, o ramo é $x^2$, cuja derivada vista na lição anterior é $2x$; em $x = 1$, temos $f'_{-}(1) = 2 \times 1 = 2$. Pela direita, o ramo é $2x - 1$, uma reta de inclinação $f'_{+}(1) = 2$.
 
-**Segunda: as derivadas laterais.** Pela esquerda, a função é $x^2$, e a
-derivada de $x^2$ em 1 é $2 \times 1 = 2$. Pela direita, a função é $2x - 1$,
-uma reta de inclinação 2. As duas derivadas laterais valem 2. Iguais: a função
-é derivável em 1, com $f'(1) = 2$.
+Como $f'_{-}(1) = f'_{+}(1) = 2$, o valor $k = -1$ torna $f$ derivável em $x = 1$, com $f'(1) = 2$. (Se o ramo direito fosse $3x + k$, escolher $k = -2$ colaria as alturas em $1$, mas as derivadas laterais seriam $2$ e $3$, deixando um bico inevitável.)
 
-**Conferindo com um número.** Com $k = -1$ e $h = 0{,}001$: o quociente pela
-direita é $\frac{2(1{,}001) - 1 - 1}{0{,}001} = 2{,}000$; pela esquerda,
-$\frac{0{,}999^2 - 1}{-0{,}001} = 1{,}999$. Concordam em 2.
+**Conferência:** para $k = -1$ e $h = 0{,}001$, o quociente direito vale $\frac{(2(1{,}001) - 1) - 1}{0{,}001} = 2{,}000$; para $h = -0{,}001$, o quociente esquerdo vale $\frac{0{,}999^2 - 1}{-0{,}001} = \frac{-0{,}001999}{-0{,}001} = 1{,}999$, ambos apontando para $2$.
 
-Repare que a continuidade sozinha não garantiria nada. Se a segunda fórmula
-fosse $3x + k$, o mesmo $k$ que cola as partes ($k = -2$) daria derivadas
-laterais 2 e 3: contínua em 1, com bico em 1. **Colar as alturas é uma
-condição; colar as inclinações é outra.** Uma emenda suave exige as duas.
+### Exemplo 4: emenda suave com dois parâmetros
 
-### Exemplo 4: a emenda com dois parâmetros
-
-*Pause e tente.* Encontre $a$ e $b$ para que
+*Pause e tente:* encontre $a$ e $b$ para que a função a seguir seja derivável em $x = 1$:
 
 $$
 f(x) = \begin{cases}
@@ -541,21 +356,18 @@ ax + b, & \text{se } x > 1
 \end{cases}
 $$
 
-seja derivável em $x = 1$.
+**Previsão:** a única reta $y = ax + b$ que prolonga $y = x^3$ a partir de $(1,\ 1)$ com a mesma altura e a mesma inclinação é a própria reta tangente a $x^3$ em $x = 1$; como a derivada de $x^3$ é $3x^2$ (calculada na lição anterior), esperamos inclinação $a = 3$ e altura $1$ em $x = 1$.
 
-A derivada de $x^3$ é $3x^2$ (lição anterior), que em 1 vale 3. A reta
-$ax + b$ tem inclinação $a$. Para as inclinações colarem, $a = 3$. Para as
-alturas colarem, $1^3 = 3 \times 1 + b$, logo $b = -2$. A reta é $y = 3x - 2$:
-ela é a **tangente** a $x^3$ em $(1, 1)$, pela fórmula $y = f(a) + f'(a)(x-a)$
-da lição anterior. Faz sentido: a única reta que continua $x^3$ sem bico a
-partir de $(1, 1)$ é a que tem a mesma altura e a mesma direção da curva ali.
-Conferindo: quocientes $3{,}000$ à direita e $2{,}997$ à esquerda com
-$h = 0{,}001$, os dois em direção a 3.
+1. **Colar as inclinações:** à esquerda de $1$, a derivada de $x^3$ é $3x^2$, logo $f'_{-}(1) = 3 \times 1^2 = 3$. À direita de $1$, a reta $ax + b$ tem inclinação $a$. Portanto, precisamos de $a = 3$.
+2. **Colar as alturas:** para a função ser contínua em $x = 1$, o valor $1^3 = 1$ do ramo esquerdo deve igualar o limite direito $a(1) + b = 3(1) + b$. Assim, $3 + b = 1$, o que fornece $b = -2$.
 
-### Exemplo 5: o imposto progressivo
+Com $a = 3$ e $b = -2$, a reta $y = 3x - 2$ tem altura $1$ e inclinação $3$ em $x = 1$, resultando em $f'(1) = 3$.
 
-*Pause e tente.* Um imposto isenta rendas até R\$ 2.000 e cobra 15% sobre o que
-passa disso:
+**Conferência:** em $x = 1$ com $a = 3$ e $b = -2$, para $h = 0{,}001$ o quociente direito vale $\frac{(3(1{,}001) - 2) - 1}{0{,}001} = 3{,}000$, e para $h = -0{,}001$ o quociente esquerdo vale $\frac{0{,}999^3 - 1}{-0{,}001} \approx 2{,}997$, concordando em $3$.
+
+### Exemplo 5: alíquota marginal num imposto por faixas
+
+*Pause e tente:* um imposto mensal isenta rendas $r$ até R\$ 2.000 e cobra $15\%$ sobre a parcela que ultrapassa R\$ 2.000:
 
 $$
 I(r) = \begin{cases}
@@ -564,347 +376,244 @@ I(r) = \begin{cases}
 \end{cases}
 $$
 
-$I$ é contínua em 2000? É derivável ali?
+Verifique se $I$ é contínua em $r = 2000$ e se existe $I'(2000)$.
 
-**Contínua**: as duas fórmulas dão 0 em 2000. Sim. Não há salto: ganhar um
-real a mais que 2.000 custa 15 centavos, não um degrau inteiro de imposto.
+**Previsão:** na legislação de faixas progressivas não há salto no imposto total ao cruzar R\$ 2.000 (esperamos continuidade), mas a taxa cobrada por real adicional salta de $0\%$ para $15\%$ (esperamos um bico, sem derivada em $2000$).
 
-**Derivável**: pela esquerda a função é constante, derivada 0. Pela direita é
-uma reta de inclinação $0{,}15$. Derivadas laterais 0 e $0{,}15$: diferentes.
-**Não** derivável em 2000; há um bico. É o desenho da lição de função modular
-(o exemplo 4 daquela página era uma faixa de imposto), agora com o nome certo.
+- **Continuidade em $r = 2000$:** pela esquerda e no ponto, $I(2000) = 0$. Pela direita, $\lim_{r \to 2000^{+}} 0{,}15\,(r - 2000) = 0$. Os valores coincidem, então $I$ é **contínua** em $2000$.
+- **Derivabilidade em $r = 2000$:** pela esquerda ($h < 0$), $I(2000 + h) = 0$, logo $I'_{-}(2000) = \lim_{h \to 0^{-}} \frac{0 - 0}{h} = 0$. Pela direita ($h > 0$), $I(2000 + h) = 0{,}15h$, logo $I'_{+}(2000) = \lim_{h \to 0^{+}} \frac{0{,}15h - 0}{h} = 0{,}15$.
 
-A leitura econômica é a mesma do motivador: a taxa marginal de imposto muda
-bruscamente na fronteira da faixa. Abaixo dela, um real a mais não custa nada;
-acima, custa 15 centavos. Não existe “a taxa em R\$ 2.000”.
+Como $0 \neq 0{,}15$, **$I'(2000)$ não existe**: há um bico na fronteira da isenção.
 
-### Exemplo 6: a ReLU das redes neurais
+**Conferência:** quem passa de R\$ 1.999 para R\$ 2.000 ($h = -1$) tem variação $\frac{I(1999) - I(2000)}{-1} = 0$ reais por real ganho; quem passa de R\$ 2.000 para R\$ 2.001 ($h = +1$) paga $I(2001) = 0{,}15$ real, variação de $0{,}15$ real por real ganho, confirmando o bico entre $0$ e $0{,}15$.
 
-*Pause e tente.* A lição de [função modular e por
-partes](../../funcoes/funcao-modular-e-por-partes) apresentou a **ReLU**, a
-função que zera os números negativos e deixa os outros como estão:
+### Exemplo 6: a derivada da ReLU nas redes neurais
+
+*Pause e tente:* determine em quais pontos a função $\operatorname{ReLU}(x) = \max(0,\ x)$ é derivável, escreva a expressão de $\operatorname{ReLU}'(x)$ onde ela existir e compare com o Exemplo 5.
+
+**Previsão:** como $\operatorname{ReLU}(x)$ vale $0$ para $x < 0$ e $x$ para $x \ge 0$, esperamos derivada $0$ à esquerda da origem, derivada $1$ à direita e um bico sem derivada exatamente em $x = 0$.
+
+Nos trechos abertos fora da origem, cada parte é uma reta: para $x < 0$, $\operatorname{ReLU}(x) = 0$ tem derivada $0$; para $x > 0$, $\operatorname{ReLU}(x) = x$ tem derivada $1$. Na origem, onde $\operatorname{ReLU}(0) = 0$, calculamos as derivadas laterais:
 
 $$
-\operatorname{ReLU}(x) = \max(0,\ x) = \begin{cases}
-0, & \text{se } x < 0 \\[4pt]
-x, & \text{se } x \ge 0
-\end{cases}
+\operatorname{ReLU}'_{-}(0) = \lim_{h \to 0^{-}} \frac{0 - 0}{h} = 0
+\qquad\text{e}\qquad
+\operatorname{ReLU}'_{+}(0) = \lim_{h \to 0^{+}} \frac{h - 0}{h} = 1.
 $$
 
-Onde ela é derivável, e quanto vale a derivada em cada ponto?
-
-**Fora da origem**, cada parte é uma reta. À esquerda de 0, a função é a
-constante 0, e a derivada é 0. À direita, a função é $y = x$, uma reta de
-inclinação 1, e a derivada é 1.
-
-**Na origem**, calcule as derivadas laterais pelo quociente. Como
-$\operatorname{ReLU}(0) = 0$, o quociente é
-$\frac{\operatorname{ReLU}(h)}{h}$. Para $h > 0$, ele vale
-$\frac{h}{h} = 1$. Para $h < 0$, vale $\frac{0}{h} = 0$. As derivadas laterais
-são 1 e 0: existem, mas são diferentes. É um bico, e
-$\operatorname{ReLU}'(0)$ **não existe**. Conferindo com $h = \pm 0{,}001$: à
-direita, $\frac{0{,}001}{0{,}001} = 1$; à esquerda, $\frac{0}{-0{,}001} = 0$.
-
-Juntando os três trechos:
+Como $0 \neq 1$, há um bico na origem e $\operatorname{ReLU}'(0)$ não existe. Juntando as informações:
 
 $$
 \operatorname{ReLU}'(x) = \begin{cases}
 0, & \text{se } x < 0 \\[4pt]
 1, & \text{se } x > 0
 \end{cases}
-\qquad \text{e não existe em } x = 0.
+\qquad \text{(não existe em } x = 0\text{).}
 $$
 
-Repare que esta é a mesma situação do imposto do exemplo 5. O imposto é
-$I(r) = 0{,}15 \times \operatorname{ReLU}(r - 2000)$: uma ReLU movida para
-$r = 2000$ e multiplicada por $0{,}15$. Por isso ele tem o bico em 2000, com
-derivadas laterais 0 e $0{,}15$.
+Note que o imposto do Exemplo 5 é $I(r) = 0{,}15 \times \operatorname{ReLU}(r - 2000)$, uma $\operatorname{ReLU}$ deslocada para $2000$ e escalada por $0{,}15$. Nos programas de aprendizado de máquina, quando um neurônio cai exatamente em $x = 0$, a biblioteca escolhe por convenção devolver $0$ no lugar do gradiente para o algoritmo prosseguir; matematicamente, porém, a derivada em $0$ continua não existindo.
 
-**O que os programas fazem com o bico.** Treinar uma rede neural exige a
-derivada de cada função da rede, e a ReLU não tem derivada em 0. Os programas
-de aprendizado de máquina resolvem isso por convenção: escolhem um valor para
-esse único ponto, quase sempre 0, e seguem a conta. Isso não contradiz esta
-lição. A derivada continua não existindo em 0; o programa só decide o que
-fazer quando a entrada cai exatamente ali. E, com números decimais quaisquer,
-cair exatamente em 0 é raro.
+**Conferência:** em $h = -0{,}001$, $\frac{\operatorname{ReLU}(-0{,}001) - 0}{-0{,}001} = 0$; em $h = +0{,}001$, $\frac{\operatorname{ReLU}(0{,}001) - 0}{0{,}001} = 1$, confirmando as inclinações $0$ e $1$ e a discordância na origem.
 
-## 11. Erros comuns
+## Erros comuns
 
-> **Erro 1: “contínua, logo derivável”.** A implicação anda só num sentido.
-> Derivável garante contínua; contínua não garante nada sobre a derivada. O V
-> é o contraexemplo mais simples: contínuo em 0, sem derivada em 0. Se você
-> concluiu que uma função por partes é derivável na fronteira porque as
-> alturas coincidem, faltou conferir as inclinações — veja o exemplo 3.
+> **Erro 1: concluir que toda função contínua num ponto é derivável ali.**
+> Esse erro atrai porque "desenhar sem tirar o lápis do papel" parece garantia de suavidade. Teste em $f(x) = \lvert x \rvert$ perto de $0$: para $x = -0{,}01$ e $x = +0{,}01$, as alturas valem $0{,}01$ e se aproximam de $f(0) = 0$ (é contínua), mas os quocientes de diferenças valem $-1$ e $+1$, que não se aproximam um do outro. A implicação só vale no sentido "derivável implica contínua".
 
-> **Erro 2: “a derivada de $\lvert x \rvert$ em 0 é 0, por simetria”.** A
-> tentação é dizer que, como há inclinação 1 de um lado e $-1$ do outro, a
-> “média” é 0. Mas a derivada não é uma média de lados: é um limite, e o
-> limite exige que os lados **concordem**. Eles não concordam, e o resultado é
-> “não existe”, não “zero”. Compare com $x\,\lvert x \rvert$, cuja derivada em 0
-> **é** zero — porque ali os dois lados dão 0 de fato, sem média nenhuma.
+> **Erro 2: dizer que a derivada de $\lvert x \rvert$ em $0$ vale $0$ fazendo a média entre $-1$ e $+1$.**
+> A simetria do V convida a tomar $\frac{-1 + 1}{2} = 0$. Porém, derivada não é média aritmética de lados: é um limite bilateral. Se $f'(0)$ fosse $0$, o quociente $\frac{\lvert h \rvert}{h}$ teria de ficar perto de $0$ para $h$ pequeno, mas em $h = 0{,}0001$ ele vale $+1$ (a $1$ unidade inteira de distância de $0$) e em $h = -0{,}0001$ vale $-1$.
 
-> **Erro 3: “a tangente vertical é uma derivada infinita, então ela existe”.**
-> A reta tangente existe, sim. A derivada não, porque derivada é um número e
-> “cresce sem limite” não é um número. Escrever $f'(0) = \infty$ para a raiz
-> cúbica é o mesmo abuso que a lição de limites infinitos proibiu: $\infty$
-> descreve um comportamento, não um valor. Diga “o quociente cresce sem
-> limite; a derivada não existe; a tangente é vertical”.
+> **Erro 3: afirmar que na tangente vertical a derivada existe e vale $+\infty$.**
+> Como a reta tangente vertical aparece desenhada no gráfico de $\sqrt[3]{x}$, é fácil de confundir a existência da reta geométrica com a existência do número $f'(0)$. Teste o quociente $\frac{\sqrt[3]{h}}{h}$: em $h = 0{,}001$ ele dá $100$; em $h = 0{,}000001$ dá $10\,000$. Ele não se aproxima de nenhum número real, e $+\infty$ não é número: diga "a tangente é vertical e $f'(0)$ não existe".
 
-> **Erro 4: “tem módulo, logo tem bico”.** O bico aparece onde a expressão de
-> dentro troca de sinal **e** as inclinações dos dois lados diferem.
-> $x\,\lvert x \rvert$ tem módulo e não tem bico, porque as duas metades chegam
-> à origem com inclinação zero. Sempre calcule as derivadas laterais em vez de
-> julgar pelo símbolo.
+> **Erro 4: julgar pelo símbolo e achar que todo módulo cria um bico.**
+> Depois de ver $\lvert x \rvert$ e $\lvert 2x - 6 \rvert$, surge o hábito de marcar "não derivável" sempre que um módulo zera. Desmonte esse hábito testando $g(x) = x\,\lvert x \rvert$ em $0$: para $h = 0{,}01$, o quociente dá $\frac{0{,}01 \times 0{,}01}{0{,}01} = 0{,}01$; para $h = -0{,}01$, dá $\frac{-0{,}01 \times 0{,}01}{-0{,}01} = 0{,}01$. Ambos convergem para $0$, logo $g'(0) = 0$ existe sem bico.
 
-> **Erro 5: confundir bico com salto.** Os dois quebram a derivada, mas por
-> motivos diferentes, e a lição de continuidade já separou os dois: no bico o
-> traço não se rompe (a função é contínua); no salto ele se rompe. A
-> consequência prática é que o bico ainda pode ser um máximo ou mínimo da
-> função, como a meta de estoque; o salto é outro tipo de problema.
+> **Erro 5: igualar as derivadas dos dois pedaços sem checar antes se a função é contínua.**
+> Numa função por partes como $f(x) = x^2$ para $x \le 1$ e $f(x) = 2x + 5$ para $x > 1$, derivar cada fórmula isoladamente dá $2x$ (que vale $2$ em $x = 1$) e $2$, criando a ilusão de que $f'(1) = 2$. Faça o teste do quociente direito com $h = 0{,}001$: como $f(1) = 1$ e $f(1{,}001) = 7{,}002$, o quociente vale $\frac{7{,}002 - 1}{0{,}001} = 6002$, explodindo por causa do salto de altura $6$ em $x = 1$. Confira sempre a continuidade primeiro!
 
-> **Erro 6: derivar cada parte e esquecer a fronteira.** Numa função por
-> partes, derivar as fórmulas dá $f'$ **dentro** de cada trecho. Na fronteira,
-> nenhuma das duas fórmulas responde sozinha: é preciso comparar as derivadas
-> laterais. O exemplo 5 tem $I'(r) = 0$ de um lado e $0{,}15$ do outro, e
-> nenhum dos dois é $I'(2000)$.
+> **Erro 6: derivar cada trecho de uma função por partes e copiar um dos valores para a fronteira.**
+> Dentro de cada intervalo aberto uma única fórmula governa $f$, então atrai repetir a condição $\ge$ na derivada. No imposto $I(r)$ em $r = 2000$, escrever $I'(2000) = 0{,}15$ falha no teste à esquerda: para $h = -1$, o quociente vale $\frac{I(1999) - I(2000)}{-1} = 0 \neq 0{,}15$. Na fronteira entre fórmulas, decida sempre comparando $f'_{-}(a)$ e $f'_{+}(a)$.
 
-## 12. Perguntas de verificação
+## Perguntas de verificação
 
-1. O que precisa acontecer com as derivadas laterais para que $f$ seja
-   derivável em $a$?
-2. Por que o bico de $\lvert x \rvert$ não é uma descontinuidade, se ele quebra a
-   derivada?
-3. Na raiz cúbica, os dois lados do quociente concordam. Por que, mesmo assim,
-   a derivada não existe em 0?
-4. Explique com as próprias palavras por que “derivável implica contínua”.
-   Onde a prova usa que $f'(a)$ é um número?
-5. Dê um exemplo de função contínua e não derivável num ponto, e um de função
-   derivável que tem módulo na fórmula.
-6. Ao emendar $x^2$ com uma reta em $x = 1$, por que igualar as alturas não
-   garante a ausência de bico?
-7. O que a frase “a taxa marginal muda bruscamente na fronteira da faixa”
-   tem a ver com derivada lateral?
-8. A fórmula $\left(\lvert x \rvert\right)' = \frac{x}{\lvert x \rvert}$ está
-   certa em $x = 0$?
+1. O que precisa acontecer com as derivadas laterais $f'_{-}(a)$ e $f'_{+}(a)$ para que $f$ seja derivável em $a$?
+2. Por que o bico de $\lvert x \rvert$ na origem não é uma descontinuidade, se ele impede a existência da derivada?
+3. Em $f(x) = \sqrt[3]{x}$ na origem, os dois lados do quociente de diferenças têm o mesmo comportamento. Por que, ainda assim, $f'(0)$ não existe?
+4. Explique com suas palavras por que toda função derivável em $a$ é contínua em $a$, indicando onde o argumento usa que $f'(a)$ é um número finito.
+5. Dê um exemplo de função contínua e não derivável em $0$, e um exemplo de função com módulo na fórmula que seja derivável em $0$.
+6. Ao emendar $x^2$ com uma reta em $x = 1$, por que igualar as alturas em $x = 1$ não garante ausência de bico, e por que igualar apenas as inclinações também não é suficiente?
+7. O que a frase "a alíquota marginal muda de forma brusca na fronteira da faixa" significa em termos de derivadas laterais?
+8. Por que a fórmula $\left(\lvert x \rvert\right)' = \frac{x}{\lvert x \rvert}$ vem acompanhada da restrição $x \neq 0$?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. As duas precisam existir como números e ser iguais. Se uma delas não é um
-   número, ou se são diferentes, o limite do quociente não existe e a função
-   não é derivável ali.
-2. Continuidade e derivabilidade fazem perguntas diferentes. A continuidade
-   pergunta se os **valores** dos dois lados chegam ao mesmo lugar, e no V
-   chegam: 0 e 0. A derivabilidade pergunta se as **inclinações** dos dois
-   lados chegam ao mesmo lugar, e no V não chegam: 1 e $-1$. O traço não se
-   rompe; a direção, sim.
-3. Porque concordar em “crescer sem limite” não é concordar num número.
-   Derivada é o limite do quociente, e esse limite tem que ser um número real.
-   A curva tem direção definida (vertical), mas inclinação vertical não é um
-   número.
-4. A diferença $f(a+h) - f(a)$ é igual ao quociente vezes $h$. Quando $h$ vai a
-   zero, o quociente vai a $f'(a)$ e o $h$ vai a zero, então o produto vai a
-   $f'(a) \times 0 = 0$. Logo $f(a+h)$ chega a $f(a)$, que é ser contínua. A
-   prova usa que $f'(a)$ é um número no passo “número vezes zero é zero”: se o
-   quociente crescesse sem limite, o produto “infinito vezes zero” não teria
-   valor definido — e é exatamente o que acontece no salto.
-5. Contínua e não derivável: $\lvert x \rvert$ em 0, ou $\sqrt[3]{x}$ em 0.
-   Derivável com módulo na fórmula: $x\,\lvert x \rvert$ em 0, com derivada 0.
-6. Porque a altura é uma condição e a inclinação é outra. Igualar as alturas
-   dá continuidade. As inclinações só coincidem se a reta tiver inclinação
-   igual à derivada de $x^2$ em 1, que é 2. Uma reta de inclinação 3 colaria as
-   alturas e deixaria um bico.
-7. A taxa marginal é a derivada do imposto em relação à renda. “Muda
-   bruscamente na fronteira” quer dizer que a derivada pela esquerda e a pela
-   direita são diferentes — 0 e $0{,}15$ no exemplo 5. É a definição de bico.
-8. Não. Em $x = 0$ a fórmula dá $\frac{0}{0}$, que não existe, e a derivada
-   também não existe ali. A fórmula está certa exatamente onde vale a
-   condição $x \neq 0$ escrita ao lado dela.
+1. As duas precisam existir como números reais finitos e ser iguais entre si. Se pelo menos uma não for um número real, ou se forem números diferentes, o limite bilateral do quociente não existe e $f$ não é derivável em $a$.
+2. Porque continuidade compara **alturas** ($\lim_{x \to 0} \lvert x \rvert = 0 = \lvert 0 \rvert$, o traço não se rompe), ao passo que derivabilidade compara **inclinações** das secantes ($-1$ pela esquerda contra $+1$ pela direita, a direção muda de golpe).
+3. Porque ambos crescem sem limite para $+\infty$, e $+\infty$ não é um número real. A reta tangente existe (é o eixo vertical $x = 0$), mas sua inclinação não é um número, portanto $f'(0)$ não existe.
+4. Para $h \neq 0$, escrevemos $f(a+h) - f(a) = \frac{f(a+h) - f(a)}{h} \times h$. Quando $h \to 0$, o primeiro fator tende a $f'(a)$ e o segundo tende a $0$; o produto tende a $f'(a) \times 0 = 0$, logo $f(a+h) \to f(a)$. O fato de $f'(a)$ ser um número finito é decisivo na etapa $f'(a) \times 0 = 0$: se o primeiro fator explodisse, teríamos uma disputa indeterminada entre um fator que explode e outro que vai a zero (como ocorre num salto).
+5. Contínua e não derivável em $0$: $f(x) = \lvert x \rvert$, $\operatorname{ReLU}(x)$ ou $\sqrt[3]{x}$. Com módulo na fórmula e derivável em $0$: $g(x) = x\,\lvert x \rvert$, que tem $g'(0) = 0$.
+6. Igualar alturas impede o salto (garante continuidade), mas ainda permite uma quina se a reta chegar com inclinação diferente de $2$. Por outro lado, escolher uma reta de inclinação $2$ com altura errada (como $2x + 5$) deixa um salto em $x = 1$, destruindo a continuidade e a derivada. A emenda suave exige as duas condições juntas.
+7. A alíquota marginal é a derivada do imposto em relação à renda. Dizer que ela muda de forma brusca na fronteira significa que a derivada lateral esquerda e a derivada lateral direita naquela renda são números diferentes ($0$ e $0{,}15$ no Exemplo 5), formando um bico.
+8. Porque em $x = 0$ a expressão $\frac{x}{\lvert x \rvert}$ resulta em $\frac{0}{0}$, que não está definida, refletindo o fato de que os limites laterais valem $-1$ e $+1$ e a derivada de $\lvert x \rvert$ não existe na origem.
 
 </details>
 
-## 13. Exercícios
+## Exercícios
 
 ### 1. Reconhecimento
 
-1. Para cada função, diga se ela é derivável em $a$ e, se não for, qual dos
-   três casos ocorre (bico, tangente vertical ou salto):
-   a) $\lvert x + 2 \rvert$ em $a = -2$;
-   b) $x^2$ em $a = -2$;
-   c) $\sqrt[3]{x + 1}$ em $a = -1$;
-   d) o frete da lição de continuidade, que cobra R\$ 20 até 5 kg e R\$ 35
-   acima disso, em $a = 5$.
-2. Em cada gráfico descrito, há derivada no ponto indicado? a) Uma curva lisa
-   que passa pelo vértice de uma parábola. b) Um V invertido no vértice. c)
-   Uma curva que atravessa o ponto subindo na vertical.
+1. Para cada função abaixo, diga se ela é derivável no ponto $a$ indicado e, quando não for, identifique qual dos três casos ocorre (bico, tangente vertical ou salto):
+   - a) $f(x) = \lvert x + 2 \rvert$ em $a = -2$;
+   - b) $f(x) = x^2$ em $a = -2$;
+   - c) $f(x) = \sqrt[3]{x + 1}$ em $a = -1$;
+   - d) o frete da lição de continuidade, que cobra R\$ 20 até $5\text{ kg}$ e R\$ 35 acima de $5\text{ kg}$, em $a = 5$.
+
+2. Em cada situação gráfica descrita, existe a derivada no ponto destacado?
+   - a) Uma curva suave no vértice inferior de uma parábola.
+   - b) O pico superior de um gráfico em formato de V invertido.
+   - c) Um ponto onde uma curva contínua atravessa o gráfico subindo exatamente na vertical.
 
 ### 2. Explicação
 
-3. Explique, sem contas, por que nenhuma reta pode ser chamada de tangente ao
-   V na origem.
-4. Um colega diz: “a raiz quadrada é contínua em 0, então é derivável em 0”.
-   Diga o que está errado e o que a raiz quadrada faz em 0.
-5. Por que, numa função por partes, a derivada na fronteira não pode ser
-   obtida derivando só uma das fórmulas?
+3. Explique, sem usar contas algébricas, por que nenhuma reta pode funcionar como reta tangente ao gráfico de $y = \lvert x \rvert$ na origem.
+
+4. Um colega afirma: "a função $f(x) = \sqrt{x}$ é contínua à direita em $x = 0$, então a derivada lateral direita $f'_{+}(0)$ é um número real". Aponte o erro do argumento e descreva o que acontece com o gráfico de $\sqrt{x}$ na saída de $x = 0$.
+
+5. Explique por que, numa função definida por duas fórmulas em intervalos colados em $x = a$, calcular a derivada de apenas uma das fórmulas não é suficiente para determinar $f'(a)$.
 
 ### 3. Aplicação direta
 
-6. Calcule as derivadas laterais de $f(x) = \lvert x^2 - 4 \rvert$ em $x = 2$ e
-   diga se $f$ é derivável ali.
-7. Escreva a derivada de $g(x) = \lvert x - 5 \rvert$ para $x \neq 5$ como
-   função por partes, e diga o que acontece em 5.
-8. A função $f(x) = \lvert x \rvert^3$ é derivável em 0? Calcule o quociente de
-   diferenças pelos dois lados.
+6. Calcule as derivadas laterais de $f(x) = \lvert x^2 - 4 \rvert$ em $x = 2$ pelo quociente de diferenças e decida se $f$ é derivável em $x = 2$.
+
+7. Escreva a derivada de $g(x) = \lvert x - 5 \rvert$ para $x \neq 5$ tanto na forma de função por partes quanto numa fração única, e explique o que ocorre em $x = 5$.
+
+8. A função $f(x) = \lvert x \rvert^3$ é derivável em $x = 0$? Calcule o quociente de diferenças pelos dois lados para justificar.
 
 ### 4. Variação
 
-9. Encontre $k$ para que
+9. Encontre o valor de $k$ para que a função
    $$
    f(x) = \begin{cases}
    3x + k, & \text{se } x < 2 \\[4pt]
    x^2 + 1, & \text{se } x \ge 2
    \end{cases}
    $$
-   seja contínua em 2. Com esse $k$, ela é derivável em 2?
-10. Encontre $a$ e $b$ para que $f(x) = ax + b$ se $x < 2$, e $f(x) = x^2$ se
-    $x \ge 2$, seja derivável em 2.
-11. A função $h(x) = (x - 1)\,\lvert x - 1 \rvert$ tem módulo na fórmula. Ela é
-    derivável em 1?
+   seja contínua em $x = 2$. Com esse valor de $k$, $f$ passa a ser derivável em $x = 2$?
+
+10. Determine os números reais $a$ e $b$ para que a função definida por $f(x) = ax + b$ se $x < 2$, e $f(x) = x^2$ se $x \ge 2$, seja derivável em $x = 2$.
+
+11. A função $h(x) = (x - 1)\,\lvert x - 1 \rvert$ possui módulo na sua expressão. Verifique pelo quociente de diferenças se existe $h'(1)$ e, caso exista, calcule seu valor.
 
 ### 5. Problema misto
 
-12. Um plano de celular cobra R\$ 40 fixos por até 5 GB e R\$ 8 por cada GB
-    adicional, cobrado proporcionalmente. a) Escreva o custo $C(g)$ em função
-    dos gigabytes usados. b) $C$ é contínua em 5? c) Calcule as derivadas
-    laterais em 5 e interprete cada uma em reais por GB. d) Existe $C'(5)$?
-13. A função $w(x) = \lvert x - 1 \rvert + \lvert x + 1 \rvert$ tem dois módulos.
-    a) Reescreva-a sem barras, em três trechos. b) Onde ela não é derivável?
-    c) Qual é a derivada em cada trecho?
+12. Um plano mensal de celular cobra R\$ 40 fixos pelo uso de até $5\text{ GB}$ de dados e R\$ 8 por cada gigabyte adicional acima de $5\text{ GB}$, cobrado de forma proporcional às frações de gigabyte.
+    - a) Escreva o custo mensal $C(g)$ em reais como função por partes do consumo $g \ge 0$ em gigabytes.
+    - b) Verifique se $C$ é contínua em $g = 5$.
+    - c) Calcule as derivadas laterais $C'_{-}(5)$ e $C'_{+}(5)$ e interprete cada uma em reais por gigabyte.
+    - d) Existe $C'(5)$? Qual feição geométrica aparece no gráfico em $g = 5$?
+
+13. Considere a função com soma de dois módulos $w(x) = \lvert x - 1 \rvert + \lvert x + 1 \rvert$.
+    - a) Reescreva $w(x)$ sem barras de módulo, separando nos três intervalos determinados por $-1$ e $1$.
+    - b) Calcule $w'(x)$ no interior de cada um dos três trechos.
+    - c) Determine todos os pontos em que $w$ não é derivável, indicando as derivadas laterais nesses pontos.
 
 ### 6. Justificativa
 
-14. Mostre que, se $f$ tem um salto em $a$ (os limites laterais de $f$ existem e
-    são diferentes), então pelo menos uma das derivadas laterais não é um
-    número. Use a escrita $f(a+h) - f(a) = \frac{f(a+h) - f(a)}{h} \times h$.
-15. A função $f(x) = \sqrt[5]{x}$ é derivável em 0? Generalize: para que
-    valores de $n$ ímpar a função $\sqrt[n]{x}$ tem tangente vertical na
-    origem?
+14. Suponha que $f$ tenha uma descontinuidade de salto em $x = a$, de modo que pelo menos um dos limites laterais de $f(x)$ em $a$ exista e seja um número $L \neq f(a)$. Usando a relação $\frac{f(a+h) - f(a)}{h}$, justifique por que a derivada lateral correspondente não pode ser um número real finito.
+
+15. Verifique pelo quociente de diferenças se $f(x) = \sqrt[5]{x}$ é derivável em $x = 0$. Em seguida, generalize o argumento para explicar para quais inteiros ímpares positivos $n$ a função $\sqrt[n]{x}$ possui tangente vertical na origem.
 
 <details>
-<summary>Dica</summary>
+<summary>Dica para o 8</summary>
 
-- **Exercício 8:** para $h > 0$, $\lvert h \rvert^3 = h^3$; para $h < 0$,
-  $\lvert h \rvert^3 = -h^3$. Divida por $h$ em cada caso e veja o que sobra.
-- **Exercício 13:** os pontos em que cada módulo troca de sinal são $1$ e $-1$.
-  Nos trechos $x < -1$, $-1 \le x < 1$ e $x \ge 1$, cada módulo tem uma
-  fórmula fixa.
-- **Exercício 14:** num salto, a diferença $f(a+h) - f(a)$ não vai a zero por
-  um dos lados. O que acontece com um quociente cujo numerador fica longe de
-  zero enquanto o denominador vai a zero?
+Para $h > 0$, temos $\lvert h \rvert = h$, logo $\lvert h \rvert^3 = h^3$. Para $h < 0$, temos $\lvert h \rvert = -h$, logo $\lvert h \rvert^3 = (-h)^3 = -h^3$. Monte $\frac{f(0+h) - f(0)}{h}$ em cada caso e simplifique antes de fazer $h \to 0$.
+
+</details>
+
+<details>
+<summary>Dica para o 13</summary>
+
+Os pontos onde cada módulo troca de sinal são $x = -1$ e $x = 1$. Analise o sinal de $(x - 1)$ e de $(x + 1)$ separadamente nos três trechos $x < -1$, $-1 \le x < 1$ e $x \ge 1$ para eliminar as barras em cada trecho.
+
+</details>
+
+<details>
+<summary>Dica para o 14</summary>
+
+Se $\lim_{h \to 0^{+}} f(a+h) = L$ com $L \neq f(a)$, então quando $h \to 0^{+}$ o numerador $f(a+h) - f(a)$ aproxima-se do número não nulo $L - f(a)$, enquanto o denominador $h$ aproxima-se de $0$. O que acontece com uma fração cujo numerador tende a um número diferente de zero e o denominador tende a zero?
+
+</details>
+
+<details>
+<summary>Dica para o 15</summary>
+
+Imite a passagem da raiz cúbica: para qualquer real $h$, vale $(\sqrt[5]{h})^5 = h$. Substitua o $h$ do denominador por $(\sqrt[5]{h})^5$, cancele um fator $\sqrt[5]{h}$ e observe a paridade do expoente que sobra no denominador.
 
 </details>
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) Não derivável: bico (derivadas laterais 1 e $-1$). &nbsp; b) Derivável,
-   $f'(-2) = -4$: a parábola é lisa em todo ponto. &nbsp; c) Não derivável:
-   tangente vertical (é a raiz cúbica movida para a esquerda). &nbsp; d) Não
-   derivável: salto, porque a função é descontínua em 5 e descontínua nunca
-   é derivável.
-2. a) Sim, e vale 0: a tangente é horizontal. &nbsp; b) Não: bico, com
-   derivadas laterais de sinais trocados. &nbsp; c) Não: tangente vertical.
-3. Tangente é a posição-limite das secantes. Pela direita, todas as secantes
-   são a semirreta $y = x$; pela esquerda, todas são $y = -x$. Os dois lados
-   perseguem retas diferentes, então não há uma posição-limite comum. Qualquer
-   reta escolhida seria a tangente de um lado só.
-4. O erro é a implicação invertida: contínua não garante derivável. Em 0, a
-   raiz quadrada só tem o lado direito (o domínio é $[0, +\infty[$), e o
-   quociente $\frac{\sqrt{h}}{h} = \frac{1}{\sqrt{h}}$ cresce sem limite. A
-   curva começa na vertical; a derivada não existe em 0.
-5. Porque cada fórmula descreve a função de um lado só. Na fronteira, o limite
-   do quociente precisa dos dois lados, e cada lado é governado por uma fórmula
-   diferente. A derivada na fronteira existe somente quando as duas fórmulas
-   concordam na inclinação — e isso tem que ser conferido, não suposto.
-6. Para $x$ perto de 2 e maior que 2, $x^2 - 4 > 0$ e $f(x) = x^2 - 4$: o
-   quociente é $\frac{(2+h)^2 - 4}{h} = 4 + h \to 4$. Para $x$ menor que 2,
-   $x^2 - 4 < 0$ e $f(x) = 4 - x^2$: o quociente é $-(4 + h) \to -4$. Derivadas
-   laterais 4 e $-4$: bico, **não** derivável. Se você achou 4 dos dois lados,
-   esqueceu que o módulo reflete o pedaço negativo para cima e troca o sinal
-   da inclinação.
-7. $g'(x) = 1$ se $x > 5$ e $g'(x) = -1$ se $x < 5$; numa fórmula só,
-   $g'(x) = \frac{x - 5}{\lvert x - 5 \rvert}$. Em 5, bico: $g'(5)$ não existe.
-8. Para $h > 0$: $\frac{h^3}{h} = h^2 \to 0$. Para $h < 0$:
-   $\frac{-h^3}{h} = -h^2 \to 0$. Os dois lados dão 0: $f$ **é** derivável em 0,
-   com $f'(0) = 0$. É outro exemplo de módulo sem bico — o cubo achata as duas
-   metades até a horizontal antes de elas se encontrarem.
-9. Continuidade: $3 \times 2 + k = 2^2 + 1$, ou seja, $6 + k = 5$, logo
-   $k = -1$. Derivadas laterais: à esquerda a reta tem inclinação 3; à direita,
-   a derivada de $x^2 + 1$ em 2 é $2 \times 2 = 4$. São 3 e 4: contínua, mas
-   **não** derivável em 2 — bico. Conferindo pelo quociente com $h = 0{,}001$:
-   $4{,}001$ à direita e $3{,}000$ à esquerda.
-10. Inclinação: $a$ deve ser a derivada de $x^2$ em 2, que é 4. Altura:
-    $4 \times 2 + b = 4$, logo $b = -4$. A reta é $y = 4x - 4$, a tangente à
-    parábola em $(2, 4)$. Se você achou só o $b$ igualando alturas e deixou $a$
-    livre, faltou a segunda condição.
-11. Sim. O quociente em 1 é $\frac{h\,\lvert h \rvert}{h} = \lvert h \rvert \to 0$
-    pelos dois lados. $h'(1) = 0$. É o $x\,\lvert x \rvert$ da seção 8 movido
-    para a direita.
-12. a) $C(g) = 40$ se $g \le 5$, e $C(g) = 40 + 8(g - 5)$ se $g > 5$. &nbsp; b)
-    Sim: as duas fórmulas dão 40 em $g = 5$. &nbsp; c) Pela esquerda, 0 reais
-    por GB: dentro da franquia, usar mais não custa nada. Pela direita, 8 reais
-    por GB: cada gigabyte além da franquia custa R\$ 8. &nbsp; d) Não: 0 e 8 são
-    diferentes, e há um bico em 5. O custo é contínuo (não há degrau) e ainda
-    assim a taxa muda de repente.
-13. a) Para $x < -1$: $(1 - x) + (-x - 1) = -2x$. Para $-1 \le x < 1$:
-    $(1 - x) + (x + 1) = 2$. Para $x \ge 1$: $(x - 1) + (x + 1) = 2x$. &nbsp; b)
-    Em $-1$ (derivadas laterais $-2$ e $0$) e em $1$ (derivadas laterais $0$ e
-    $2$). Conferindo em 1 com $h = 0{,}001$: $2{,}000$ à direita e $0{,}000$ à
-    esquerda. &nbsp; c) $-2$, depois $0$, depois $2$. O gráfico é um vale de
-    fundo plano entre $-1$ e $1$, com dois bicos nas bordas do fundo.
-14. Suponha que o limite lateral de $f$ pela direita em $a$ seja $L \neq f(a)$.
-    Então, para $h$ pequeno e positivo, a diferença $f(a+h) - f(a)$ fica perto
-    de $L - f(a)$, que não é zero. O quociente é essa diferença dividida por
-    $h$, e $h$ vai a zero: um número que fica longe de zero, dividido por um
-    número cada vez menor, cresce sem limite. Logo a derivada lateral direita
-    não é um número. O mesmo argumento vale pela esquerda quando é o lado
-    esquerdo que salta. Em qualquer caso, $f$ não é derivável em $a$.
-15. O quociente é $\frac{\sqrt[5]{h}}{h} = \frac{\sqrt[5]{h}}{(\sqrt[5]{h})^5} = \frac{1}{(\sqrt[5]{h})^4}$, positivo
-    pelos dois lados e crescendo sem limite: com $h = 0{,}001$ vale cerca de
-    251. Tangente vertical em 0; não derivável. Em geral, para $n$ ímpar maior
-    que 1, o quociente é $\frac{1}{(\sqrt[n]{h})^{n-1}}$. O expoente $n - 1$ é
-    par, então o denominador é positivo dos dois lados e vai a zero junto com
-    $h$. Por isso o quociente cresce sem limite. Toda raiz de índice ímpar
-    maior que 1 começa a origem na vertical. Com $n = 1$ a “raiz” é o próprio
-    $x$, com derivada 1.
+1.
+   - a) **Não derivável** em $a = -2$: há um **bico**, com $f'_{-}(-2) = -1$ e $f'_{+}(-2) = 1$.
+   - b) **Derivável** em $a = -2$: a parábola é suave em toda parte e $f'(-2) = 2 \times (-2) = -4$.
+   - c) **Não derivável** em $a = -1$: há **tangente vertical** $x = -1$ (é a raiz cúbica deslocada $1$ unidade para a esquerda, com quociente indo a $+\infty$).
+   - d) **Não derivável** em $a = 5$: há um **salto** (de R\$ 20 para R\$ 35), e função descontínua num ponto nunca é derivável ali.
+
+2.
+   - a) **Sim**, existe e vale $0$, pois a reta tangente no vértice de uma parábola vertical é horizontal.
+   - b) **Não** existe: o pico do V invertido é um bico onde a derivada lateral esquerda é positiva e a direita é negativa.
+   - c) **Não** existe: há reta tangente vertical, cuja inclinação não é um número real.
+
+3. A reta tangente em $(0,\ 0)$ precisa ser a posição-limite comum das retas secantes que chegam pelos dois lados. Pela direita ($h > 0$), toda secante por $(0,\ 0)$ e $(h,\ h)$ coincide com a reta $y = x$; pela esquerda ($h < 0$), toda secante por $(0,\ 0)$ e $(h,\ -h)$ coincide com a reta $y = -x$. Como os dois lados apontam para retas distintas, nenhuma reta única representa a direção da curva na origem.
+
+4. O erro está em inverter o teorema: continuidade não garante derivada finita. Para $h > 0$, o quociente de $\sqrt{x}$ em $0$ vale $\frac{\sqrt{h} - 0}{h} = \frac{1}{\sqrt{h}}$, que tende a $+\infty$ quando $h \to 0^{+}$. O gráfico parte de $(0,\ 0)$ subindo na vertical, portanto $f'_{+}(0)$ não existe como número real.
+
+5. Porque cada fórmula descreve $f(x)$ apenas de um lado da fronteira $x = a$. Derivar uma única fórmula informa quando muito uma derivada lateral (e somente se a função já for contínua em $a$). Para $f'(a)$ existir, primeiro as alturas das duas fórmulas precisam coincidir em $a$ e depois as derivadas laterais obtidas dos dois lados precisam dar o mesmo número.
+
+6. Temos $f(2) = \lvert 4 - 4 \rvert = 0$. Para $h > 0$ pequeno, $(2 + h)^2 - 4 = 4h + h^2 > 0$, logo o quociente direito vale $\frac{4h + h^2}{h} = 4 + h \to 4$, dando $f'_{+}(2) = 4$. Para $h < 0$ próximo de $0$ (por exemplo, $-4 < h < 0$), $(2 + h)^2 - 4 = 4h + h^2 < 0$, então o módulo troca o sinal: $\lvert 4h + h^2 \rvert = -(4h + h^2)$, e o quociente esquerdo vale $\frac{-(4h + h^2)}{h} = -4 - h \to -4$, dando $f'_{-}(2) = -4$. Como $-4 \neq 4$, há um bico em $x = 2$ e $f$ **não é derivável** ali. *Diagnóstico de erro:* se você encontrou $4$ nos dois lados, provavelmente removeu as barras de módulo para $h < 0$ sem trocar o sinal de $x^2 - 4$, que é negativo à esquerda de $2$.
+
+7. Por partes: $g'(x) = -1$ se $x < 5$, e $g'(x) = 1$ se $x > 5$. Numa única fração: $g'(x) = \frac{x - 5}{\lvert x - 5 \rvert}$ para $x \neq 5$. Em $x = 5$, como $g'_{-}(5) = -1$ e $g'_{+}(5) = 1$, há um bico e $g'(5)$ não existe.
+
+8. Temos $f(0) = 0$. Para $h > 0$, $\frac{\lvert h \rvert^3 - 0}{h} = \frac{h^3}{h} = h^2 \to 0$. Para $h < 0$, $\lvert h \rvert = -h$, logo $\frac{(-h)^3 - 0}{h} = \frac{-h^3}{h} = -h^2 \to 0$. Como $f'_{-}(0) = 0$ e $f'_{+}(0) = 0$, os dois lados concordam e $f$ **é derivável** em $0$, com $f'(0) = 0$. O expoente $3$ achata os dois ramos até a horizontal na origem, eliminando o bico. *Diagnóstico de erro:* se você respondeu "não derivável por ter módulo", julgou pelo símbolo sem calcular os limites laterais.
+
+9. Para ser contínua em $x = 2$, igualamos $\lim_{x \to 2^{-}} (3x + k) = 6 + k$ ao valor $f(2) = 2^2 + 1 = 5$, obtendo $6 + k = 5$, logo $k = -1$. Com $k = -1$, avaliamos as derivadas laterais em $2$: à esquerda a reta $3x - 1$ tem inclinação $f'_{-}(2) = 3$; à direita a curva $x^2 + 1$ tem derivada $2x$, logo $f'_{+}(2) = 2 \times 2 = 4$. Como $3 \neq 4$, a função é contínua mas **não é derivável** em $2$ (forma um bico).
+
+10. Pela condição das inclinações em $x = 2$, a inclinação $a$ da reta à esquerda deve igualar a derivada de $x^2$ em $2$, que vale $2 \times 2 = 4$; logo $a = 4$. Pela condição de continuidade em $x = 2$, a altura da reta $4(2) + b = 8 + b$ deve igualar $2^2 = 4$, o que dá $b = -4$. Portanto, $a = 4$ e $b = -4$ (a reta $y = 4x - 4$ é a tangente a $y = x^2$ no ponto $(2,\ 4)$). *Diagnóstico de erro:* se você escreveu apenas $2a + b = 4$ e parou por falta de equação, esqueceu a segunda condição independente (igualar as derivadas laterais).
+
+11. Temos $h(1) = 0$. Usando passo $u \neq 0$ (para não confundir com o nome da função $h$), o quociente em $x = 1$ é $\frac{h(1 + u) - h(1)}{u} = \frac{u\,\lvert u \rvert - 0}{u} = \lvert u \rvert$. Tanto para $u \to 0^{-}$ quanto para $u \to 0^{+}$, $\lvert u \rvert \to 0$. Portanto, $h$ **é derivável** em $1$ e $h'(1) = 0$.
+
+12.
+    - a) $C(g) = \begin{cases} 40, & \text{se } 0 \le g \le 5 \\[4pt] 40 + 8(g - 5), & \text{se } g > 5 \end{cases}$
+    - b) **Sim**, é contínua em $g = 5$, pois $\lim_{g \to 5^{-}} C(g) = 40$, $C(5) = 40$ e $\lim_{g \to 5^{+}} \left(40 + 8(g - 5)\right) = 40$.
+    - c) Pela esquerda, $C'_{-}(5) = 0$ reais por GB (dentro da franquia, consumir dados extras não altera a fatura). Pela direita, $C'_{+}(5) = 8$ reais por GB (acima da franquia, cada gigabyte adicional custa R\$ 8).
+    - d) **Não** existe $C'(5)$, porque $0 \neq 8$. No gráfico aparece um **bico** no ponto $(5,\ 40)$.
+
+13.
+    - a) Para $x < -1$, ambos os interiores são negativos: $w(x) = -(x - 1) - (x + 1) = -2x$. Para $-1 \le x < 1$, $(x - 1) < 0$ e $(x + 1) \ge 0$: $w(x) = -(x - 1) + (x + 1) = 2$. Para $x \ge 1$, ambos são não negativos: $w(x) = (x - 1) + (x + 1) = 2x$.
+    - b) Nos trechos abertos: $w'(x) = -2$ para $x < -1$; $w'(x) = 0$ para $-1 < x < 1$; e $w'(x) = 2$ para $x > 1$.
+    - c) A função é contínua em toda parte, mas **não é derivável em $x = -1$ nem em $x = 1$** (dois bicos): em $x = -1$, temos $w'_{-}(-1) = -2$ e $w'_{+}(-1) = 0$; em $x = 1$, temos $w'_{-}(1) = 0$ e $w'_{+}(1) = 2$. *Diagnóstico de erro:* se no trecho central $-1 \le x < 1$ você achou $2x$ ou $-2$, revisite o sinal individual de cada módulo: ali $x - 1$ é negativo enquanto $x + 1$ já é positivo, fazendo os termos em $x$ se cancelarem na constante $2$.
+
+14. Suponha que $\lim_{h \to 0^{+}} f(a+h) = L$ com $L \neq f(a)$, de modo que o salto $\Delta = L - f(a)$ seja diferente de zero. Se a derivada lateral direita $f'_{+}(a)$ existisse como um número finito $M$, poderíamos escrever $f(a+h) - f(a) = \frac{f(a+h) - f(a)}{h} \times h$ para $h > 0$ e tomar o limite quando $h \to 0^{+}$, obtendo $\Delta = M \times 0 = 0$, o que contradiz $\Delta \neq 0$. De modo direto no quociente $\frac{f(a+h) - f(a)}{h}$: o numerador aproxima-se do número não nulo $\Delta$ enquanto $h \to 0^{+}$, fazendo a razão crescer em módulo para $+\infty$ (se $\Delta > 0$) ou $-\infty$ (se $\Delta < 0$). O mesmo raciocínio vale para $h \to 0^{-}$ caso o salto ocorra pela esquerda.
+
+15. Para $f(x) = \sqrt[5]{x}$ em $a = 0$, temos $f(0) = 0$ e, para $h \neq 0$, usando $h = (\sqrt[5]{h})^5$, o quociente fica
+    $$
+    \frac{\sqrt[5]{h}}{h} = \frac{\sqrt[5]{h}}{(\sqrt[5]{h})^5} = \frac{1}{(\sqrt[5]{h})^4}.
+    $$
+    Como o expoente $4$ é par, $(\sqrt[5]{h})^4 > 0$ para todo $h \neq 0$ e tende a $0$ quando $h \to 0$, logo o quociente tende a $+\infty$ pelos dois lados (em $h = \pm 0{,}00001$, vale $10\,000$): $f$ tem tangente vertical em $0$ e **não é derivável** em $0$. Generalizando para $n$ ímpar positivo: se $n = 1$, $\sqrt[1]{x} = x$ é uma reta com $f'(0) = 1$ (sem tangente vertical). Para **todo inteiro ímpar $n \ge 3$**, a função $\sqrt[n]{x}$ está definida e é contínua em todo $\mathbb{R}$, e o quociente em $0$ vale $\frac{1}{(\sqrt[n]{h})^{n-1}}$; como $n$ é ímpar, $n - 1$ é um inteiro par positivo ($\ge 2$), de modo que o denominador é positivo dos dois lados e vai a $0$, produzindo tangente vertical $x = 0$.
 
 </details>
 
-## 14. Revisão curta
+## Revisão curta
 
-- A derivada em $a$ existe quando as **derivadas laterais** existem como
-  números e são iguais. É a regra da lição de limite aplicada ao quociente de
-  diferenças.
-- Três coisas quebram a derivada: o **bico** (laterais diferentes, como
-  $\lvert x \rvert$ em 0), a **tangente vertical** (quociente crescendo sem
-  limite, como $\sqrt[3]{x}$ em 0) e o **salto** (função descontínua).
-- **Derivável implica contínua**, porque $f(a+h) - f(a)$ é o quociente vezes
-  $h$, e “número vezes zero” é zero. A recíproca é falsa: o V é contínuo e não
-  derivável.
-- Módulo não é sinônimo de bico. $x\,\lvert x \rvert$ tem módulo e é derivável
-  em 0. Julgue pelas derivadas laterais, não pelo símbolo.
-- Para emendar duas fórmulas sem bico, cole as **alturas** (continuidade) e
-  cole as **inclinações** (derivadas laterais iguais). Uma condição não
-  substitui a outra.
-- Fora do zero, $\left(\lvert x \rvert\right)' = \frac{x}{\lvert x \rvert}$.
+- **Critério das derivadas laterais:** $f'(a)$ existe exatamente quando $f'_{-}(a)$ e $f'_{+}(a)$ existem como números reais finitos e são iguais.
+- **Os três modos de a derivada falhar num ponto $a$:**
+  1. **Bico:** $f$ é contínua em $a$, mas $f'_{-}(a) \neq f'_{+}(a)$ (como $\lvert x \rvert$ e $\operatorname{ReLU}(x)$ em $0$, ou tarifas e impostos nas fronteiras de faixa).
+  2. **Tangente vertical (ou cúspide):** $f$ é contínua em $a$, mas o quociente $\frac{f(a+h) - f(a)}{h}$ dispara para $+\infty$ ou $-\infty$ (como $\sqrt[3]{x}$ em $0$). A reta tangente vertical existe, mas sua inclinação não é número.
+  3. **Descontinuidade (salto, buraco ou assíntota):** o traço se rompe em $a$, o que impede a existência da derivada.
+- **Hierarquia fundamental:** toda função derivável em $a$ é contínua em $a$ (pois $\Delta y = \frac{\Delta y}{\Delta x} \times \Delta x \to f'(a) \times 0 = 0$), mas ser contínua **não** garante ser derivável.
+- **Quando usar este diagnóstico:** acione as derivadas laterais sempre que encontrar barras de módulo onde o interior zera (sem julgar no automático, lembrando que $x\,\lvert x \rvert$ é derivável em $0$), raízes no ponto em que o radicando zera, ou fronteiras de funções definidas por partes (onde uma emenda suave exige colar tanto as alturas quanto as inclinações).
 
-Antes de avançar, verifique se você consegue fazer três coisas: dizer, sem
-calcular, o que acontece com a derivada de $\lvert x - 7 \rvert$ em 7 e por quê;
-explicar a diferença entre o bico e a tangente vertical em termos de secantes;
-e emendar $x^2$ com uma reta em $x = 3$ sem deixar bico.
-
-A lição seguinte, [regras de derivação](./regras-de-derivacao), volta às
-funções lisas e transforma o padrão $1$, $2x$, $3x^2$ da lição anterior numa
-fórmula geral para $x^n$. Os pontos desta página — bicos, verticais e saltos —
-vão reaparecer na lição de [máximos e mínimos](./maximos-e-minimos), como
-candidatos que a fórmula não enxerga e que o gráfico não deixa esquecer.
+Na próxima lição, [Regras de derivação](./regras-de-derivacao), voltamos aos pontos onde as funções são suaves e transformamos o cálculo pelo limite num conjunto de atalhos diretos para polinômios, potências e combinações de funções. Mais adiante, em [Máximos e mínimos](./maximos-e-minimos), os bicos e pontos sem derivada estudados aqui voltarão ao palco como lugares onde os maiores e menores valores de um problema real costumam se esconder.

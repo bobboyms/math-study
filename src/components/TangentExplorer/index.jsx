@@ -6,16 +6,7 @@ import styles from './styles.module.css';
 
 // Explorador da tangente: um controle deslizante para h desenha a secante
 // entre (a, f(a)) e (a + h, f(a + h)) e escreve a inclinação dela, calculada
-// dos valores da função — a figura não tem como discordar da conta.
-//
-// É interativo porque mexer em h É a ideia da lição de derivada: ver a secante
-// girar e a inclinação se aproximar de um número enquanto h encolhe. Uma figura
-// que só ilustrasse seria um CartesianPlane estático.
-//
-// O desenho reaproveita o CartesianPlane, e por isso herda os três tons, os
-// rótulos em KaTeX e o tema escuro sem código novo. O JSXGraph, usado no
-// FunctionGraph, ficou de fora de propósito: ele desenha com cor fixa e fonte
-// de interface, e a figura destoaria das fórmulas ao redor.
+// dos valores da função, de modo que a figura concorda sempre com a conta.
 
 function Formula({math, display = false}) {
   return (
@@ -32,8 +23,6 @@ function Formula({math, display = false}) {
   );
 }
 
-// Número em português dentro de uma fórmula: vírgula decimal protegida com
-// {,} e sinal de menos do próprio KaTeX.
 function num(value, digits) {
   const fixed = Number(value).toFixed(digits);
   const trimmed = digits > 0 ? fixed.replace(/\.?0+$/, '') : fixed;
@@ -68,8 +57,7 @@ export default function TangentExplorer({
   const fb = f(a + h);
   const slope = isZero ? null : (fb - fa) / h;
 
-  // Inclinação da tangente por diferença central — só para desenhar a reta
-  // tracejada; a lição deduz o valor exato, e os dois têm que bater.
+  // Inclinação da tangente por diferença central para desenhar a reta tracejada.
   const eps = 1e-5;
   const tangentSlope = (f(a + eps) - f(a - eps)) / (2 * eps);
 
@@ -83,7 +71,14 @@ export default function TangentExplorer({
   }
 
   if (!isZero) {
-    points.push({at: [a + h, fb], label: 'B', tone: 2, dx: -16, dy: -14});
+    const close = Math.abs(h) < 0.35;
+    points.push({
+      at: [a + h, fb],
+      label: 'B',
+      tone: 2,
+      dx: close ? 16 : -16,
+      dy: close ? 14 : -14,
+    });
     lines.push({through: [[a, fa], [a + h, fb]], tone: 2});
     segments.push({from: [a, fa], to: [a + h, fa], dashed: true, tone: 2});
     segments.push({from: [a + h, fa], to: [a + h, fb], dashed: true, tone: 2});
@@ -91,7 +86,7 @@ export default function TangentExplorer({
       at: [a + h / 2, fa],
       math: 'h',
       tone: 2,
-      dy: h > 0 ? 16 : 16,
+      dy: 16,
     });
   }
 
@@ -100,7 +95,11 @@ export default function TangentExplorer({
     : `\\frac{f(a+h)-f(a)}{h}=\\frac{${num(fb, digits)}-${num(fa, digits)}}{${num(h, 2)}}=${num(slope, digits)}`;
 
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={styles.wrapper}
+      data-explorer="tangent-explorer"
+      style={{'--mv-paper': 'var(--ifm-background-surface-color)'}}
+    >
       <CartesianPlane
         xMin={xMin}
         xMax={xMax}

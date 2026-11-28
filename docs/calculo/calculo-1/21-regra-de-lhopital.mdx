@@ -1,867 +1,499 @@
 ---
-title: "Regra de L'Hôpital: limites indeterminados pelo quociente das derivadas"
+title: Regra de L'Hôpital
 ---
 
-import CartesianPlane from '@site/src/components/CartesianPlane';
+import LHopitalTangentZoom from '@site/src/components/LHopitalTangentZoom';
+import LHopitalHierarchyAndLogs from '@site/src/components/LHopitalHierarchyAndLogs';
 
 # Regra de L'Hôpital: limites indeterminados pelo quociente das derivadas
 
-## 1. Problema motivador: dois limites que o capítulo aceitou sem calcular
+## Problema motivador: dois limites em aberto e um encontro na origem
 
-Duas contas ficaram em aberto neste capítulo, e as duas foram aceitas com
-base numa tabela.
+<LHopitalTangentZoom
+  mode="zoom"
+  initialCase="sin"
+  caption="Perto de x = 0, sen(3x) e 2x valem zero ao mesmo tempo e a substituição direta trava em 0/0. Clique em Zoom 5x e Zoom 25x: a curva ondulada endireita até coincidir com sua reta tangente 3x, e o quociente aproxima-se de 3/2 = 1,5."
+/>
 
-A primeira é sobre o próprio número $e$. A lição do [número
-$e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e) o definiu como o
-valor de que $\left(1 + \frac{1}{n}\right)^n$ se aproxima. A lição de
-[derivadas de exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo)
-o caracterizou de outro jeito: a base em que $\frac{e^h - 1}{h}$ se aproxima
-de 1. Que as duas descrições dão **o mesmo número** ficou aceito com base numa
-tabela:
+Duas contas fundamentais ficaram em aberto neste capítulo, aceitas até agora somente pelo peso de tabelas numéricas, ao lado de limites trigonométricos e logarítmicos como $\lim_{x \to 0} \frac{\sen(3x)}{2x}$ que a substituição direta trava em $\frac{0}{0}$.
 
-| $n$ | $10$ | $100$ | $1000$ | $10\,000$ |
+A primeira conta pendente é sobre o próprio número $e$. A lição de [decaimento e o número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e) definiu esse número como o valor de que $\left(1 + \frac{1}{n}\right)^n$ se aproxima quando $n$ cresce:
+
+| $n$ | $10$ | $100$ | $1\,000$ | $10\,000$ |
 |---:|---:|---:|---:|---:|
 | $\left(1 + \frac{1}{n}\right)^n$ | $2{,}5937$ | $2{,}7048$ | $2{,}7169$ | $2{,}7181$ |
 
-Nenhuma das três reescritas da lição de [cálculo de
-limites](./calculo-de-limites) alcança essa expressão. A variável está na base
-e no expoente ao mesmo tempo, e não há fator comum, conjugado ou fração dentro
-de fração. A tabela convence, mas não demonstra.
+Mais tarde, a lição de [derivadas de exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo) caracterizou $e$ de um segundo modo: a única base em que a inclinação $\lim_{h \to 0} \frac{e^h - 1}{h}$ vale $1$. Nenhuma das três reescritas algébricas de [cálculo de limites](./calculo-de-limites) (fatorar, multiplicar pelo conjugado ou juntar frações) alcança $\left(1 + \frac{1}{x}\right)^x$, porque $x$ aparece na base e no expoente ao mesmo tempo.
 
-A segunda é da lição de [limites infinitos e no
-infinito](./limites-infinitos-e-no-infinito). Ela enunciou a **hierarquia de
-crescimento** — polinômio dividido por exponencial se aproxima de zero — e
-disse, com as palavras dela: “Esta lição não demonstra essa hierarquia. A
-demonstração fica para a regra de L'Hôpital, que usa derivadas.”
+A segunda promessa veio de [limites infinitos e no infinito](./limites-infinitos-e-no-infinito), que enunciou a hierarquia de crescimento (qualquer potência perde para a exponencial) apoiada em valores numéricos como estes:
 
-| $x$ | 5 | 10 | 20 | 50 |
+| $x$ | $5$ | $10$ | $20$ | $50$ |
 |---:|---:|---:|---:|---:|
-| $\frac{x}{e^x}$ | $0{,}0337$ | $0{,}00045$ | $4{,}1 \times 10^{-8}$ | $9{,}6 \times 10^{-21}$ |
+| $\frac{x^2}{e^x}$ | $0{,}1684$ | $0{,}00454$ | $8{,}2 \times 10^{-7}$ | $4{,}8 \times 10^{-19}$ |
 
-> Esta lição paga as duas promessas com uma única ferramenta. Ela transforma
-> um limite que trava em $\frac{0}{0}$ ou em $\frac{\infty}{\infty}$ em outro
-> limite, feito com as **derivadas** do numerador e do denominador — e o
-> segundo, quase sempre, não trava.
+> Quando um limite trava numa disputa empatada como $\frac{0}{0}$, $\frac{\infty}{\infty}$ ou $1^{\infty}$ e nenhuma fatoração algébrica destrava a conta, como decidir o valor exato do limite usando as taxas de variação das funções envolvidas?
 
-Um aviso antes de começar: esta ferramenta é a quarta, não a primeira. As
-três reescritas da lição de cálculo de limites continuam sendo o caminho
-certo sempre que funcionam. A regra desta página serve para os casos em que
-elas não alcançam.
+Esta lição constrói essa ferramenta, chamada **regra de L'Hôpital**, e paga as duas promessas passo a passo na seção **Resolvendo o problema dos dois limites em aberto**. Um aviso honesto antes de partir: ela é a quarta ferramenta de limites, não a primeira. Sempre que fatorar, usar o conjugado ou somar frações resolver a conta, essas reescritas continuam mais diretas e transparentes.
 
-## 2. Mapa das ideias
+## Roteiro da lição
 
-- **forma indeterminada** — o resultado $\frac{0}{0}$ ou $\frac{\infty}{\infty}$
-  que a substituição direta produz e que não decide o limite;
-- **aproximação linear** — perto de $a$, uma função derivável quase coincide
-  com a própria tangente: $f(x) \approx f(a) + f'(a)(x - a)$;
-- **regra de L'Hôpital** — se $\frac{f}{g}$ é indeterminada em $a$, então
-  $\lim \frac{f(x)}{g(x)} = \lim \frac{f'(x)}{g'(x)}$, desde que o segundo
-  limite exista;
-- **aplicação repetida** — quando o quociente das derivadas ainda é
-  indeterminado, a regra pode ser aplicada de novo;
-- **outras indeterminações** — $0 \times \infty$, $\infty - \infty$ e
-  $1^{\infty}$ não são quocientes, mas podem ser reescritas como um.
+1. Ver por que duas funções que zeram no mesmo ponto podem ser comparadas pelas inclinações de suas retas tangentes naquele ponto.
+2. Aplicar a regra de L'Hôpital em quocientes $\frac{0}{0}$ e $\frac{\infty}{\infty}$ evitando confundir derivadas separadas com a regra do quociente ou aplicá-la sem indeterminação.
+3. Repetir a regra quando o quociente das derivadas continua indeterminado e demonstrar por que a exponencial vence qualquer potência.
+4. Transformar produtos $0 \times \infty$, diferenças $\infty - \infty$ e potências como $0^0$ e $1^{\infty}$ em quocientes por meio de álgebra e do logaritmo natural.
 
-## 3. Para que serve
+## Para que isso serve?
 
-- calcular limites que as três reescritas não alcançam, em especial os que
-  misturam exponencial, logaritmo ou seno com polinômios;
-- **demonstrar** a hierarquia de crescimento: logaritmo, potências,
-  exponencial;
-- achar assíntotas horizontais de funções como $x e^{-x}$ e $\frac{\ln x}{x}$,
-  que a lição de [esboço de gráficos](./esboco-de-graficos) desenha;
-- fechar com uma conta a definição do número $e$ como o limite de
-  $\left(1 + \frac{1}{n}\right)^n$;
-- e, dentro da matemática, entender por que duas funções que zeram no mesmo
-  ponto se comparam pelas **inclinações** ali.
+- **Capitalização contínua em finanças:** aplicar R\$ 1.000 a juros nominais de $100\%$ ao ano divididos em $n$ capitalizações gera R\$ 2.593,74 com $n = 10$, R\$ 2.716,92 com $n = 1\,000$ e converge para R\$ 2.718,28, pois o limite $\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e$ fecha o teto exato dos juros compostos.
+- **Comparação de eficiência de algoritmos:** um programa de busca com custo $100x^2$ operações parece mais lento em entradas pequenas ($x = 10$ exige $10\,000$ passos) do que outro de custo $2^x$ ($1\,024$ passos), mas em $x = 30$ são $90\,000$ contra mais de $1{,}07 \times 10^9$, reflexo concreto de $\lim_{x \to +\infty} \frac{100x^2}{2^x} = 0$.
+- **Eliminação de medicamentos no sangue:** na curva farmacocinética $C(t) = 12t e^{-0{,}5t}$ (em mg/L, com $t$ em horas), a concentração sobe até $8{,}83\text{ mg/L}$ em $t = 2\text{ h}$ e depois cai para $\lim_{t \to +\infty} \frac{12t}{e^{0{,}5t}} = 0\text{ mg/L}$, provando que o organismo zera o fármaco no longo prazo.
+- **Calibração de sensores ópticos e mecânicos:** para pequenos ângulos $x$ em radianos, um sensor responde como $\sen(3x)$ enquanto a haste de referência desloca $2x$; em $x = 0{,}01\text{ rad}$, a leitura relativa $\frac{\sen(0{,}03)}{0{,}02} \approx 1{,}4998$ fica colada no ganho limite $\frac{3}{2} = 1{,}5$.
+- **Entropia da informação em aprendizado de máquina:** a contribuição $-p \ln p$ de um evento raro na fórmula de entropia vale $0{,}0069$ para probabilidade $p = 0{,}001$ e $0{,}00092$ para $p = 0{,}0001$, tendendo a $\lim_{p \to 0^{+}} (-p \ln p) = 0$ para que eventos impossíveis somem zero incerteza.
 
-## 4. Ideias anteriores que voltam aqui
+## Ideias anteriores que voltam aqui
 
-**1. De [cálculo de limites](./calculo-de-limites): o que significa
-$\frac{0}{0}$?** Significa “ainda não determinado”. A tabela daquela lição
-mostrou quatro frações que dão $\frac{0}{0}$ em zero e têm limites 1, 5, 0 e
-nenhum. A forma não decide; a reescrita decide. As três reescritas são fatorar
-e cancelar, multiplicar pelo conjugado e somar as frações do numerador.
+**1. Forma indeterminada $\frac{0}{0}$, de [cálculo de limites](./calculo-de-limites).** Obter $\frac{0}{0}$ por substituição direta avisa que numerador e denominador encolhem juntos, sem revelar a razão entre eles.
+Pergunta rápida: por que encontrar $\frac{0}{0}$ em $x = 2$ para $\frac{x^2 - 4}{x - 2}$ não significa que o limite vale $0$ nem $1$?
 
-**2. De [limites infinitos e no infinito](./limites-infinitos-e-no-infinito):
-$\frac{\infty}{\infty}$ é um resultado?** Não. É um aviso de que numerador e
-denominador crescem os dois sem parar, e a pergunta é quem cresce mais rápido.
-Para quocientes de polinômios, dividir pelo maior grau responde. Para
-$\frac{x}{e^x}$, aquela lição só tinha a tabela.
+<details>
+<summary>Conferir</summary>
 
-**3. De [a derivada](./a-derivada): o que é a reta tangente, e o que ela tem
-a ver com a função perto do ponto?** A tangente em $a$ é
-$y = f(a) + f'(a)(x - a)$. Perto de $a$, reta e curva quase se confundem: para
-$f(x) = x^2$ em $a = 3$, a reta dá 8,4 em $x = 2{,}9$ e a curva dá 8,41. É essa
-proximidade que esta lição usa.
+Porque $\frac{0}{0}$ não é um número: indica que o fator $(x - 2)$ anula os dois lados. Fatorando $x^2 - 4 = (x - 2)(x + 2)$ e cancelando $(x - 2)$ para $x \neq 2$, sobra $x + 2$, que se aproxima de $4$. Outras frações com o mesmo $\frac{0}{0}$ dão limites diferentes.
 
-**4. De [derivadas de exponencial e
-logaritmo](./derivadas-de-exponencial-e-logaritmo) e de [derivadas de seno e
-cosseno](./derivadas-de-seno-e-cosseno): quanto valem $(e^x)'$, $(\ln x)'$ e
-$(\sen x)'$?** Valem $e^x$, $\frac{1}{x}$ e $\cos x$. A regra desta página só
-funciona porque essas derivadas já estão prontas.
+</details>
 
-**5. Do [teorema do valor médio](./teorema-do-valor-medio): o que ele diz?**
-Que entre $a$ e $b$ existe um ponto $c$ em que a taxa instantânea é igual à
-taxa média do trecho. A demonstração completa da regra desta página usa uma
-versão dele para duas funções ao mesmo tempo. A lição apresenta a ideia num
-caso simples e diz onde para.
+**2. Disputa de crescimento $\frac{\infty}{\infty}$, de [limites infinitos e no infinito](./limites-infinitos-e-no-infinito).** Quando numerador e denominador crescem sem parar, vence quem cresce mais rápido.
+Pergunta rápida: qual é o limite de $\frac{3x^2 + 5}{2x^2 - 1}$ quando $x \to +\infty$, e por que a técnica de dividir por $x^2$ não resolve $\frac{x^2}{e^x}$?
 
-## 5. Intuição: duas retas que partem do mesmo ponto
+<details>
+<summary>Conferir</summary>
 
-Pense em dois corredores que largam do mesmo lugar, no mesmo instante, e que
-mantêm cada um a sua velocidade. Depois de um segundo, o primeiro está a 3 m
-da largada e o segundo a 6 m. A razão entre as distâncias é $\frac{3}{6} =
-\frac{1}{2}$. Depois de meio segundo, 1,5 m e 3 m: a razão é a mesma,
-$\frac{1}{2}$. Depois de um centésimo de segundo, 0,03 m e 0,06 m: $\frac{1}{2}$
-de novo.
+Dividindo em cima e embaixo por $x^2$, obtemos $\frac{3 + 5/x^2}{2 - 1/x^2}$, que tende a $\frac{3}{2}$. Em $\frac{x^2}{e^x}$, dividir por $x^2$ deixa $\frac{1}{e^x / x^2}$, transferindo a mesma dúvida de volta para o denominador porque $e^x$ não é polinômio.
 
-A razão entre as distâncias não depende do instante. Ela é a razão entre as
-**velocidades**, $\frac{3}{6}$. E isso só acontece porque os dois **largaram
-do mesmo ponto**: se o primeiro tivesse começado 10 m à frente, a razão entre
-as distâncias mudaria a cada instante e não seria a razão das velocidades.
+</details>
 
-Agora troque “corredor” por “função” e “velocidade” por “derivada”. Duas
-funções que **zeram no mesmo ponto** $a$ são dois corredores largando juntos.
-Perto de $a$, cada uma se afasta do zero no ritmo da própria derivada. A razão
-entre elas, perto de $a$, é a razão entre as derivadas.
+**3. Reta tangente como aproximação local, de [a derivada](./a-derivada).** Perto de $x = a$, uma função derivável quase coincide com sua reta tangente $y = f(a) + f'(a)(x - a)$.
+Pergunta rápida: se $f(x) = x^2$, quanto a reta tangente em $a = 3$ prevê para $x = 3{,}1$, comparada ao valor exato $3{,}1^2 = 9{,}61$?
 
-A analogia diz qual parte corresponde a qual: o instante é a distância
-$x - a$ até o ponto; a distância percorrida é o valor $f(x)$; a velocidade é
-$f'(a)$. E ela diz onde deixa de valer: se os corredores não largam do mesmo
-ponto — se $f(a)$ ou $g(a)$ não é zero —, a razão entre distâncias não tem nada
-a ver com a razão entre velocidades. É a condição da regra, e ela não é
-detalhe.
+<details>
+<summary>Conferir</summary>
 
-## 6. Modelo visual: duas curvas que se confundem com a mesma reta
+Como $f(3) = 9$ e $f'(3) = 2 \times 3 = 6$, a tangente é $y = 9 + 6(x - 3)$. Em $x = 3{,}1$, ela entrega $9 + 6 \times 0{,}1 = 9{,}6$, errando por $0{,}01$. Quanto menor o passo $(x - 3)$, menor a sobra em relação ao termo linear.
 
-O desenho mostra $e^x - 1$ e $x$ perto de zero. As duas zeram em $x = 0$. As
-duas têm tangente de inclinação 1 ali: a de $x$ é a própria reta, e a de
-$e^x - 1$ é $y = x$, porque $(e^x - 1)' = e^x$ vale 1 em zero.
+</details>
 
-<CartesianPlane
-  xMin={-1.6}
-  xMax={1.6}
-  yMin={-1.2}
-  yMax={2.2}
-  xUnit={110}
-  yUnit={80}
-  xStep={0.5}
-  yStep={0.5}
-  xLabelEvery={2}
-  yLabelEvery={2}
-  functions={[
-    {f: (x) => Math.exp(x) - 1, tone: 1},
-    {f: (x) => x, tone: 2},
-  ]}
-  points={[{at: [0, 0], tone: 3}]}
-  labels={[
-    {at: [1.15, 1.95], math: 'e^x - 1', tone: 1, dx: -30},
-    {at: [1.3, 0.95], math: 'y = x', tone: 2, dx: 10, dy: 10},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="Perto da origem, e^x − 1 e a reta y = x quase coincidem: as duas zeram em 0 e as duas sobem com inclinação 1. A razão entre elas se aproxima da razão entre as inclinações, 1/1 = 1."
+**4. Derivadas elementares prontas, de [derivadas de exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo) e [derivadas de seno e cosseno](./derivadas-de-seno-e-cosseno).** A ferramenta nova só anda porque já sabemos derivar as famílias principais.
+Pergunta rápida: quanto valem $(e^x)'$ em $x = 0$, $(\ln x)'$ em $x = 1$ e $(\sen x)'$ em $x = 0$?
+
+<details>
+<summary>Conferir</summary>
+
+Como $(e^x)' = e^x$, em $x = 0$ vale $e^0 = 1$. Como $(\ln x)' = \frac{1}{x}$, em $x = 1$ vale $\frac{1}{1} = 1$. Como $(\sen x)' = \cos x$, em $x = 0$ vale $\cos 0 = 1$.
+
+</details>
+
+**5. Passagem do limite por função contínua, de [continuidade](./continuidade), e [teorema do valor médio](./teorema-do-valor-medio).** A continuidade de $e^u$ permite recuperar uma função a partir do limite de seu logaritmo, e o teorema do valor médio sustenta a prova geral da regra.
+Pergunta rápida: se $\ln y$ se aproxima de $2$ quando $x \to 0^{+}$, de que valor $y = e^{\ln y}$ se aproxima?
+
+<details>
+<summary>Conferir</summary>
+
+Aproxima-se de $e^2 \approx 7{,}389$. Como a função exponencial é contínua em toda a reta, quando o expoente $\ln y$ converge para $2$, a potência $e^{\ln y}$ converge para $e^2$.
+
+</details>
+
+## Duas funções que zeram juntas comparam-se pelas inclinações de suas tangentes
+
+Imagine dois corredores que largam exatamente da mesma faixa no instante zero, mantendo velocidades constantes de $3\text{ m/s}$ e $6\text{ m/s}$. Depois de $1\text{ s}$, eles estão a $3\text{ m}$ e $6\text{ m}$ da largada: a razão das posições é $\frac{3}{6} = \frac{1}{2}$. Depois de $0{,}01\text{ s}$, estão a $0{,}03\text{ m}$ e $0{,}06\text{ m}$: a razão continua $\frac{1}{2}$. Como saíram juntos do zero, a razão entre as distâncias percorridas coincide com a razão entre as velocidades. Se o primeiro tivesse largado $10\text{ m}$ à frente, em $t = 0{,}01\text{ s}$ a razão seria $\frac{10{,}03}{0{,}06} \approx 167{,}2$, sem nenhuma relação com $\frac{3}{6}$.
+
+Troque agora corredor por função e velocidade por derivada. É fácil de confundir a altura da função em $a$ (que precisa ser zero nas duas para haver largada conjunta) com a inclinação da função em $a$ (que mede a rapidez com que cada curva se afasta do eixo horizontal). Para ler $\lim_{x \to a} \frac{f(x)}{g(x)}$ geometricamente perto de um zero comum:
+
+1. Confira se $f(a) = 0$ e $g(a) = 0$, garantindo que as duas curvas cruzam o eixo $x$ no mesmo ponto $(a,\ 0)$.
+2. Dê zoom em torno de $x = a$ até que cada curva fique indistinguível da própria reta tangente $f'(a)(x - a)$ e $g'(a)(x - a)$.
+3. Compare as duas inclinações $f'(a)$ e $g'(a)$: para $x \neq a$ bem próximo de $a$, o deslocamento horizontal $(x - a)$ é o mesmo em cima e embaixo e se cancela.
+
+<LHopitalTangentZoom
+  mode="zoom"
+  initialCase="ln"
+  caption="Em a = 1, ln(x) e x - 1 partem ambas da altura zero. Alterne entre os três exemplos e amplie até 25x: quanto mais fechada a janela, mais o quociente real f(x)/g(x) cola na razão f'(a)/g'(a)."
 />
 
-Longe da origem as curvas se separam: em $x = 1$, uma vale 1,718 e a outra
-vale 1. Mas o limite não olha para longe. Ele olha para a vizinhança de zero,
-e ali as duas curvas são, cada uma, quase a própria tangente. A razão
-$\frac{e^x - 1}{x}$ é, para $x$ pequeno, quase a razão entre as duas tangentes.
-As duas tangentes têm inclinação 1. A razão é 1.
-
-## 7. Ponte para a formalização: trocar cada função pela própria tangente
-
-Vale escrever o que o desenho fez, passo a passo, porque é a justificativa da
-regra.
-
-**O que queremos.** O limite de $\frac{f(x)}{g(x)}$ quando $x$ se aproxima de
-$a$, no caso em que $f(a) = 0$ e $g(a) = 0$.
-
-**Por que a forma atual não serve.** Substituir $x = a$ dá $\frac{0}{0}$, que
-não decide.
-
-**Qual propriedade permite a mudança.** A reta tangente. Perto de $a$, uma
-função derivável quase coincide com a tangente:
-
-$$
-f(x) \approx f(a) + f'(a)(x - a).
-$$
-
-Como $f(a) = 0$, sobra $f(x) \approx f'(a)(x - a)$. Pelo mesmo motivo,
-$g(x) \approx g'(a)(x - a)$.
-
-**O que muda na escrita.** O quociente das funções vira o quociente das
-tangentes:
-
-$$
-\frac{f(x)}{g(x)} \approx \frac{f'(a)(x - a)}{g'(a)(x - a)}.
-$$
-
-**O que permanece.** O fator $(x - a)$ aparece em cima e embaixo. Ele não é
-zero, porque o limite só consulta $x \neq a$ — é o mesmo argumento que
-autorizou cancelar $(x - a)$ na lição de cálculo de limites. Cancelando:
-
-$$
-\frac{f(x)}{g(x)} \approx \frac{f'(a)}{g'(a)}.
-$$
-
-**Por que a condição $f(a) = g(a) = 0$ é indispensável.** Se $f(a)$ não fosse
-zero, a aproximação seria $f(x) \approx f(a) + f'(a)(x - a)$, com uma parcela
-$f(a)$ sobrando. Essa parcela não tem o fator $(x - a)$, e o cancelamento não
-acontece. Os corredores não largaram do mesmo ponto.
-
-**Como conferir com um caso concreto.** Para $\frac{e^x - 1}{x}$ em zero:
-$f(x) = e^x - 1$, $f'(x) = e^x$, $f'(0) = 1$; $g(x) = x$, $g'(0) = 1$. A regra
-prevê $\frac{1}{1} = 1$. A tabela do motivador dava 1,0005 e 0,9995 em
-$h = \pm 0{,}001$. Confere.
-
-Há um “aproximadamente” nessa conta, e ele precisa virar uma igualdade de
-limites para a regra ser um teorema. A seção 9 faz isso no caso mais simples.
-
-## 8. A regra
-
-> **Regra de L'Hôpital.** Suponha que $f$ e $g$ sejam deriváveis perto de $a$
-> (não necessariamente em $a$), com $g'(x) \neq 0$ perto de $a$, e que
-> $\lim_{x \to a} \frac{f(x)}{g(x)}$ seja da forma $\frac{0}{0}$ ou
-> $\frac{\infty}{\infty}$. Se o limite
-> $$
-> \lim_{x \to a} \frac{f'(x)}{g'(x)}
-> $$
-> existe (ou é $+\infty$ ou $-\infty$), então
-> $$
-> \boxed{\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}.}
-> $$
-> O mesmo vale com $x \to +\infty$, $x \to -\infty$ e com limites laterais.
-
-Três observações sobre o enunciado, porque cada uma corresponde a um erro
-comum da seção 12.
-
-**Primeira: a regra não deriva o quociente.** Ela deriva o numerador e deriva
-o denominador, **separadamente**, e monta um quociente novo. A regra do
-quociente da lição de [produto e
-quociente](./regras-do-produto-e-do-quociente) não entra aqui.
-
-**Segunda: a regra só vale para forma indeterminada.** Se a substituição
-direta já dá um número, o número é a resposta, e trocar pelo quociente das
-derivadas produz outra coisa.
-
-**Terceira: “se o limite das derivadas existe”.** A regra é uma implicação de
-mão única. Quando o quociente das derivadas tem limite, o quociente original
-tem o mesmo. Quando o quociente das derivadas **não** tem limite, a regra não
-diz nada — nem que o original existe, nem que não existe.
-
-**Exemplo.** $\lim_{x \to 0} \frac{e^x - 1}{x}$. Substituição direta:
-$\frac{e^0 - 1}{0} = \frac{0}{0}$, indeterminada. Derivadas: $(e^x - 1)' = e^x$
-e $(x)' = 1$. O novo limite é
-
-$$
-\lim_{x \to 0} \frac{e^x}{1} = \frac{e^0}{1} = 1.
-$$
-
-O quociente das derivadas confirma o 1 da tabela. Mas atenção: aqui isso é
-uma **conferência**, não uma demonstração. A derivada $(e^x)' = e^x$ foi
-obtida, na lição de exponencial, justamente a partir deste limite. Usá-la para
-provar o limite seria andar em círculo — o mesmo cuidado que a seção 11 vai
-mostrar com o seno. Como conta, porém, ela mostra bem a mecânica da regra: a
-substituição dá $\frac{0}{0}$, deriva-se em cima e embaixo, e o quociente
-novo não trava.
-
-**Contraexemplo, para delimitar.** $\lim_{x \to 0} \frac{x + 1}{x + 2}$.
-Substituição direta: $\frac{1}{2}$. **Não é indeterminada**, e a resposta é
-$\frac{1}{2}$ — confira: em $x = 0{,}001$ a fração vale $0{,}50025$. Se alguém
-aplicasse a regra mesmo assim, derivaria numerador e denominador e obteria
-$\frac{1}{1} = 1$. Errado. Os corredores não largaram do mesmo ponto, e a razão
-das velocidades não descreve a razão das posições.
-
-## 9. Por que funciona: a demonstração no caso simples
-
-O caso simples é aquele em que $f$ e $g$ são deriváveis **em** $a$, com
-$f(a) = g(a) = 0$ e $g'(a) \neq 0$. Ele cobre o exemplo da seção 8 e a maior
-parte dos exemplos desta página.
-
-Como $f(a) = 0$ e $g(a) = 0$, dá para subtrair zero de cada um sem mudar nada:
+Veja a ponte algébrica completa que transforma esse zoom em igualdade exata no caso em que $f$ e $g$ são deriváveis em $a$, com $f(a) = g(a) = 0$ e $g'(a) \neq 0$. Queremos calcular $\lim_{x \to a} \frac{f(x)}{g(x)}$, mas substituir $x = a$ entrega $\frac{0}{0}$. Como $f(a) = 0$ e $g(a) = 0$, subtrair $f(a)$ em cima e $g(a)$ embaixo não altera nenhum valor da fração:
 
 $$
 \frac{f(x)}{g(x)} = \frac{f(x) - f(a)}{g(x) - g(a)}.
 $$
 
-Agora divida numerador e denominador por $x - a$, que não é zero para
-$x \neq a$. Dividir os dois pela mesma coisa não muda o quociente:
+Para $x \neq a$, o número $(x - a)$ é diferente de zero. Dividir numerador e denominador pelo mesmo número não nulo mantém o quociente intacto e faz surgir dois quocientes de diferenças, exatamente os da definição de derivada:
 
 $$
-\frac{f(x) - f(a)}{g(x) - g(a)}
-=
-\frac{\dfrac{f(x) - f(a)}{x - a}}{\dfrac{g(x) - g(a)}{x - a}}.
+\frac{f(x)}{g(x)} = \frac{\dfrac{f(x) - f(a)}{x - a}}{\dfrac{g(x) - g(a)}{x - a}}.
 $$
 
-Cada uma das duas frações é um **quociente de diferenças**, o da definição de
-derivada. Quando $x$ se aproxima de $a$, o de cima se aproxima de $f'(a)$ e o
-de baixo de $g'(a)$. Pela propriedade do quociente da lição de cálculo de
-limites, que vale porque $g'(a) \neq 0$:
+Quando $x \to a$, a fração de cima tende a $f'(a)$ e a de baixo tende a $g'(a)$. Como $g'(a) \neq 0$, a propriedade do limite do quociente garante o resultado:
+
+> **Leitura local no zero comum.** Se $f$ e $g$ são deriváveis em $a$, com $f(a) = g(a) = 0$ e $g'(a) \neq 0$, então perto de $a$ vale $\frac{f(x)}{g(x)} \approx \frac{f'(a)(x - a)}{g'(a)(x - a)}$ e, no limite,
+> $$
+> \lim_{x \to a} \frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)}.
+> $$
+
+**Exemplo.** Em $\lim_{x \to 1} \frac{\ln x}{x - 1}$, temos $f(1) = \ln 1 = 0$ e $g(1) = 1 - 1 = 0$. As derivadas são $f'(x) = \frac{1}{x}$ e $g'(x) = 1$, logo $f'(1) = 1$ e $g'(1) = 1$. O limite vale $\frac{1}{1} = 1$. Conferência numérica: em $x = 1{,}001$, $\frac{\ln(1{,}001)}{0{,}001} \approx 0{,}9995$.
+
+**Contraexemplo.** Em $\lim_{x \to 1} \frac{\ln x + 2}{x - 1}$, o denominador zera em $x = 1$, mas o numerador vale $\ln 1 + 2 = 2 \neq 0$. Perto de $1$, o numerador comporta-se como $2 + 1(x - 1)$, a parcela $2$ não tem o fator $(x - 1)$ para cancelar e a fração dispara para $+\infty$ à direita e $-\infty$ à esquerda, longe de $\frac{f'(1)}{g'(1)} = 1$.
+
+<details>
+<summary>Confira: o que acontece com o cancelamento de x menos a se o numerador valer 5 no ponto a?</summary>
+
+Se $f(a) = 5$ e $g(a) = 0$, a aproximação linear perto de $a$ fica $\frac{5 + f'(a)(x - a)}{g'(a)(x - a)}$. A parcela fixa $5$ não possui o fator $(x - a)$, portanto o cancelamento falha: um número próximo de $5$ dividido por algo cada vez menor explode em módulo, em vez de se aproximar de $\frac{f'(a)}{g'(a)}$.
+
+</details>
+
+## A regra de L'Hôpital deriva numerador e denominador em separado, mas exige indeterminação
+
+O argumento das tangentes cobre zeros comuns com derivada contínua no ponto, mas o fenômeno é mais amplo: funciona mesmo quando $f$ e $g$ não estão definidas exatamente em $a$, vale para limites laterais, vale quando $x \to +\infty$ ou $x \to -\infty$, e alcança também a disputa $\frac{\infty}{\infty}$ (cuja demonstração completa usa uma extensão do teorema do valor médio para duas funções simultâneas, chamada teorema do valor médio de Cauchy).
+
+Aqui mora a confusão mais frequente de todo o capítulo, então vale separar os dois objetos em uma frase: derivar a fração inteira pela regra do quociente calcula a **inclinação** do gráfico de $\frac{f}{g}$, ao passo que a regra de L'Hôpital divide as derivadas **separadas** $\frac{f'}{g'}$ para descobrir a **altura** de que $\frac{f}{g}$ se aproxima. Siga sempre estes três passos antes de escrever o sinal de igual:
+
+1. Substitua $x$ pelo alvo e confirme que a forma é de fato $\frac{0}{0}$ ou $\frac{\infty}{\infty}$ (com qualquer combinação de sinais em $\pm\infty$); se sair um número ou algo como $\frac{3}{0}$, pare e responda sem usar a regra.
+2. Derive o numerador $f(x)$ sozinho em cima e derive o denominador $g(x)$ sozinho embaixo, montando o novo quociente $\frac{f'(x)}{g'(x)}$.
+3. Calcule $\lim_{x \to a} \frac{f'(x)}{g'(x)}$: se esse novo limite existir (ou for $+\infty$ ou $-\infty$), o limite original tem o mesmo valor; se o novo limite oscilar sem convergir, descarte a tentativa e volte à expressão original por outro método.
+
+<LHopitalTangentZoom
+  mode="traps"
+  caption="Compare no gráfico o caso válido 0/0 com os dois erros clássicos em x = 0: derivar uma fração sem indeterminação erra a altura real 0,5, e aplicar a regra do quociente entrega a inclinação 0,5 em vez da altura 1."
+/>
+
+> **Regra de L'Hôpital.** Suponha que $f$ e $g$ sejam deriváveis num intervalo aberto ao redor de $a$ (exceto possivelmente no próprio $a$), com $g'(x) \neq 0$ ali, e que $\lim_{x \to a} \frac{f(x)}{g(x)}$ produza a forma indeterminada $\frac{0}{0}$ ou $\frac{\infty}{\infty}$. Se o limite
+> $$
+> \lim_{x \to a} \frac{f'(x)}{g'(x)}
+> $$
+> existe como número real, ou é $+\infty$, ou é $-\infty$, então
+> $$
+> \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}.
+> $$
+> A mesma propriedade vale para $x \to a^{+}$, $x \to a^{-}$, $x \to +\infty$ e $x \to -\infty$.
+
+Um cuidado de honestidade lógica acompanha essa regra: ela consome derivadas que já foram provadas antes. Em $\lim_{x \to 0} \frac{\sen x}{x}$ e em $\lim_{x \to 0} \frac{e^x - 1}{x}$, derivar em cima e embaixo entrega $\frac{\cos 0}{1} = 1$ e $\frac{e^0}{1} = 1$ em uma linha. Como conta prática de conferência, isso está ótimo; como **demonstração** daqueles dois limites, porém, seria um raciocínio em círculo, porque as fórmulas $(\sen x)' = \cos x$ e $(e^x)' = e^x$ foram deduzidas nas lições anteriores usando exatamente esses limites. O [teorema do confronto](./teorema-do-confronto) continua sendo a prova legítima de $\frac{\sen x}{x} \to 1$.
+
+**Exemplo.** Calculemos $\lim_{x \to 0} \frac{\sen(3x)}{2x}$. Passo 1: em $x = 0$, temos $\frac{\sen 0}{0} = \frac{0}{0}$, indeterminada. Passo 2: derivando separadamente com a regra da cadeia em cima, $(\sen(3x))' = 3\cos(3x)$ e $(2x)' = 2$. Passo 3: $\lim_{x \to 0} \frac{3\cos(3x)}{2} = \frac{3 \times 1}{2} = \frac{3}{2} = 1{,}5$. Conferência em $x = 0{,}01$: $\frac{\sen(0{,}03)}{0{,}02} \approx 1{,}49978$.
+
+**Contraexemplo.** Em $\lim_{x \to 0} \frac{x + 1}{x + 2}$, a substituição direta dá $\frac{0 + 1}{0 + 2} = \frac{1}{2}$, que já é a resposta final (em $x = 0{,}001$, a fração vale $0{,}50025$). Quem pula o passo 1 e deriva em cima e embaixo obtém $\frac{1}{1} = 1$, errando porque a hipótese $\frac{0}{0}$ não foi cumprida. Outro limite instrutivo é $\lim_{x \to +\infty} \frac{x + \sen x}{x}$: apesar de ser $\frac{+\infty}{+\infty}$, o quociente das derivadas $\frac{1 + \cos x}{1}$ oscila entre $0$ e $2$ sem ter limite; a regra nada conclui, mas dividir o original por $x$ dá $1 + \frac{\sen x}{x} \to 1$.
+
+<details>
+<summary>Confira: por que aplicar a regra em (x + 1) dividido por (x + 2) quando x tende a zero entrega um valor falso?</summary>
+
+Porque em $x = 0$ o numerador vale $1$ e o denominador vale $2$: a fração não é $\frac{0}{0}$ nem $\frac{\infty}{\infty}$. Sem indeterminação, a altura da fração é decidida pelos valores iniciais $1$ e $2$ (dando $\frac{1}{2}$), e não pela razão entre as inclinações $\frac{1}{1} = 1$.
+
+</details>
+
+## Repetir a regra derruba o grau dos polinômios e prova a hierarquia de crescimento
+
+Às vezes o novo quociente $\frac{f'(x)}{g'(x)}$ continua caindo em $\frac{0}{0}$ ou em $\frac{\infty}{\infty}$. Como ele é um limite como qualquer outro, nada impede aplicar a regra de L'Hôpital uma segunda ou terceira vez, tratando $\frac{f'}{g'}$ como uma conta nova. É exatamente essa repetição que decide a disputa entre qualquer potência $x^n$ e a exponencial $e^x$: cada derivação diminui em $1$ o expoente de $x^n$ (descascando o polinômio até sobrar um número fixo), enquanto a derivada de $e^x$ devolve o próprio $e^x$ inteiro a cada rodada.
+
+Separe bem continuar por necessidade de continuar no piloto automático: repetir a regra exige **nova indeterminação** na etapa atual, pois derivar um quociente que já chegou a um limite determinado destrói a resposta certa. Ao encadear aplicações:
+
+1. Avalie a forma do quociente recém-obtido antes de qualquer nova derivada.
+2. Se continuar $\frac{0}{0}$ ou $\frac{\infty}{\infty}$, simplifique primeiro constantes e fatores algébricos visíveis para não complicar a próxima derivada, e então derive em cima e embaixo de novo.
+3. Assim que a substituição (ou a análise de crescimento) produzir um valor decidido, pare e registre o resultado.
+
+<LHopitalHierarchyAndLogs
+  mode="repeated"
+  caption="Acompanhe as três etapas de x²/eˣ quando x cresce: na 1ª aplicação o numerador cai para 2x; na 2ª cai para a constante 2, enquanto eˣ permanece eˣ no denominador e força o quociente para zero."
+/>
+
+Para transformar o desenho na demonstração geral prometida pelo capítulo, considere $\lim_{x \to +\infty} \frac{x^n}{e^x}$ para qualquer inteiro positivo $n$. A forma inicial é $\frac{+\infty}{+\infty}$. Na primeira aplicação, obtemos $\lim_{x \to +\infty} \frac{n x^{n - 1}}{e^x}$, que continua $\frac{+\infty}{+\infty}$ se $n > 1$. Na segunda, surge $\frac{n(n - 1)x^{n - 2}}{e^x}$. Depois de exatamente $n$ aplicações legítimas, todo o expoente de $x$ se esgota e o numerador vira a constante fixa $n! = n \times (n - 1) \times \ldots \times 1$, enquanto o denominador continua sendo $e^x$:
 
 $$
-\lim_{x \to a} \frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)}.
+\lim_{x \to +\infty} \frac{x^n}{e^x} = \lim_{x \to +\infty} \frac{n \times (n - 1) \times \ldots \times 1}{e^x} = 0.
 $$
 
-É a regra, no caso em que as derivadas em $a$ existem e $g'(a) \neq 0$. A
-diferença para o enunciado geral é pequena na escrita e grande na prova: o
-enunciado geral não exige que $f$ e $g$ sejam deriváveis em $a$, aceita
-$\frac{\infty}{\infty}$ e aceita $x \to +\infty$. Esses casos usam uma versão
-do teorema do valor médio para duas funções ao mesmo tempo, chamada teorema
-de Cauchy, e ficam de fora deste curso. O que fica é o argumento acima, que
-mostra de onde a regra vem e por que a condição $f(a) = g(a) = 0$ é a
-primeira coisa a conferir.
+Se a base exponencial for qualquer $b > 1$, escrevemos $b^x = e^{x \ln b}$ com $\ln b > 0$: cada derivação do denominador multiplica por $\ln b$, e após $n$ passos sobra $\frac{n!}{b^x (\ln b)^n} \to 0$. Na ponta de baixo da escala, para qualquer potência positiva $x^p$ ($p > 0$), $\lim_{x \to +\infty} \frac{\ln x}{x^p}$ é $\frac{+\infty}{+\infty}$ e uma única aplicação entrega $\lim_{x \to +\infty} \frac{1/x}{p x^{p - 1}} = \lim_{x \to +\infty} \frac{1}{p x^p} = 0$.
 
-## 10. Aplicar mais de uma vez: a hierarquia de crescimento demonstrada
+> **Hierarquia de crescimento no infinito.** Para todo expoente real $p > 0$ e toda base $b > 1$, valem
+> $$
+> \lim_{x \to +\infty} \frac{\ln x}{x^p} = 0 \qquad \text{e} \qquad \lim_{x \to +\infty} \frac{x^p}{b^x} = 0.
+> $$
+> Quando $x \to +\infty$, o logaritmo cresce mais devagar que qualquer potência positiva, e qualquer potência cresce mais devagar que qualquer exponencial de base maior que $1$.
 
-A regra pode produzir um quociente que ainda é indeterminado. Nesse caso,
-confira a indeterminação de novo e aplique de novo.
+**Exemplo.** Em $\lim_{x \to +\infty} \frac{x^2}{e^x}$, temos $\frac{+\infty}{+\infty}$. Primeira aplicação: $\lim_{x \to +\infty} \frac{2x}{e^x}$, ainda $\frac{+\infty}{+\infty}$. Segunda aplicação: $\lim_{x \to +\infty} \frac{2}{e^x} = 0$, pois $2$ é constante e $e^x \to +\infty$. Conferência em $x = 20$: $\frac{400}{e^{20}} \approx 8{,}24 \times 10^{-7}$.
 
-**Exemplo: $\lim_{x \to +\infty} \frac{x^2}{e^x}$.** Substituição:
-$\frac{\infty}{\infty}$. Derivadas: $2x$ e $e^x$. O novo limite,
-$\lim \frac{2x}{e^x}$, ainda é $\frac{\infty}{\infty}$. Derivadas de novo: 2 e
-$e^x$. Agora
+**Contraexemplo.** Em $\lim_{x \to 0} \frac{1 - \cos x}{x}$, a forma inicial é $\frac{1 - 1}{0} = \frac{0}{0}$. Uma aplicação da regra leva a $\lim_{x \to 0} \frac{\sen x}{1}$, cuja substituição direta dá $\frac{0}{1} = 0$: conta encerrada! Quem aplica a regra uma segunda vez sem checar deriva $\sen x$ para $\cos x$ e $1$ para $0$, inventando $\frac{1}{0}$ (infinito falso) para um limite que vale $0$.
 
-$$
-\lim_{x \to +\infty} \frac{2}{e^x} = 0,
-$$
+<details>
+<summary>Confira: quantas aplicações da regra transformam x elevado a 4 dividido por e elevado a x em constante sobre exponencial?</summary>
 
-porque $e^x$ cresce sem parar e o numerador é fixo. Voltando pela cadeia de
-igualdades: $\lim \frac{x^2}{e^x} = \lim \frac{2x}{e^x} = \lim \frac{2}{e^x} =
-0$. Conferindo: em $x = 20$ a fração original vale $8{,}2 \times 10^{-7}$.
+São necessárias $4$ aplicações seguidas (todas com forma $\frac{+\infty}{+\infty}$): o numerador passa de $x^4$ para $4x^3$, depois $12x^2$, depois $24x$ e finalmente a constante $24$, chegando a $\lim_{x \to +\infty} \frac{24}{e^x} = 0$.
 
-**O caso geral.** Para $\frac{x^n}{e^x}$ com $n$ natural, cada aplicação da
-regra baixa o grau do numerador em uma unidade e deixa o denominador em $e^x$:
-$\frac{x^n}{e^x}$, depois $\frac{n x^{n-1}}{e^x}$, depois
-$\frac{n(n-1) x^{n-2}}{e^x}$, e assim por diante. Depois de $n$ aplicações o
-numerador é a constante $n \times (n-1) \times \ldots \times 1$, e
-$\frac{\text{constante}}{e^x}$ se aproxima de zero. Logo
+</details>
 
-$$
-\lim_{x \to +\infty} \frac{x^n}{e^x} = 0 \quad \text{para todo } n.
-$$
+## Produtos, diferenças e potências indeterminadas viram quocientes por álgebra ou pelo logaritmo
 
-Para outra base $b > 1$, escreva $b^x = e^{x \ln b}$: cada derivada do
-denominador traz um fator $\ln b$, que é uma constante positiva, e o argumento
-é o mesmo. Para $\frac{x^3}{2^x}$, as três aplicações dão
-$\frac{3x^2}{2^x \ln 2}$, depois $\frac{6x}{2^x (\ln 2)^2}$, depois
-$\frac{6}{2^x (\ln 2)^3}$, que se aproxima de zero.
+A regra de L'Hôpital só aceita frações nas formas $\frac{0}{0}$ ou $\frac{\infty}{\infty}$, mas muitas disputas reais aparecem vestidas de produto, subtração ou potência variável. Antes de derivar qualquer coisa, precisamos reescrever a expressão num quociente equivalente sem mudar o valor numérico dela para nenhum $x$ do domínio. Separe desde já potências realmente indeterminadas de potências decididas: somente **$0^0$, $1^{\infty}$ e $\infty^0$** colocam base e expoente em direções opostas, enquanto uma forma como $0^{+\infty}$ (base encolhendo para zero elevada a um expoente enorme) vai direto para $0$ sem disputa.
 
-**O logaritmo.** $\lim_{x \to +\infty} \frac{\ln x}{x}$ é $\frac{\infty}{\infty}$.
-Derivadas: $\frac{1}{x}$ e 1. Então
+Cada formato fora de fração tem uma reescrita própria em três movimentos claros:
 
-$$
-\lim_{x \to +\infty} \frac{\ln x}{x} = \lim_{x \to +\infty} \frac{1/x}{1} = 0.
-$$
+1. **Produto $0 \times \infty$:** passe um dos dois fatores para o denominador como o inverso dele mesmo, escrevendo $u \times v = \frac{u}{1/v}$ (em geral, mande a potência de $x$ para baixo e deixe $\ln x$ em cima, pois derivar $1/x$ é bem mais limpo do que derivar $1/\ln x$).
+2. **Diferença $\infty - \infty$:** reduza as duas parcelas a um denominador comum algébrico, transformando a subtração em uma única fração que costuma cair em $\frac{0}{0}$.
+3. **Potências $0^0$, $1^{\infty}$ e $\infty^0$:** dê o nome $y = f(x)^{g(x)}$ à expressão positiva, tome o logaritmo natural $\ln y = g(x) \ln f(x)$ para transformar o expoente em produto $0 \times \infty$, resolva o limite $L$ de $\ln y$ pelo passo 1 e, no fim, volte pela identidade $y = e^{\ln y} \to e^L$.
 
-Em $x = 10^4$ a fração vale $0{,}00092$, como a tabela da lição de limites no
-infinito já mostrava.
+<LHopitalHierarchyAndLogs
+  mode="power"
+  caption="Para x positivo rumo a zero, y = xˣ assume a forma indeterminada 0⁰. Teste valores no controle deslizante ou anime x rumo a 0⁺: a curva desce até o mínimo em x ≈ 0,368 e depois sobe até o buraco aberto em (0, 1)."
+/>
 
-> A **hierarquia de crescimento** está demonstrada: o logaritmo cresce mais
-> devagar que qualquer potência, e qualquer potência cresce mais devagar que
-> qualquer exponencial de base maior que 1. Em quociente, o de baixo dividido
-> pelo de cima se aproxima de zero. A lição de limites no infinito pediu que
-> isso fosse aceito até aqui; agora é um resultado.
+Veja por que nenhuma etapa dessas reescritas tem truque escondido. Em $\lim_{x \to 0^{+}} x \ln x$, o fator $x$ vai a $0$ enquanto $\ln x$ cai para $-\infty$: forma $0 \times (-\infty)$. Para todo $x > 0$, dividir por $\frac{1}{x}$ é exatamente a mesma operação que multiplicar por $x$, logo $x \ln x = \frac{\ln x}{1/x}$ preserva o valor exato da função ponto a ponto. A escrita nova, porém, tem forma $\frac{-\infty}{+\infty}$, destravando a regra: $(\ln x)' = \frac{1}{x}$ e $(1/x)' = -\frac{1}{x^2}$, cujo quociente $\frac{1/x}{-1/x^2} = -x$ tende a $0$. Na potência $y = x^x$, o logaritmo natural usa a propriedade $\ln(a^b) = b \ln a$ para descer o expoente sem alterar a igualdade $y = e^{\ln y}$; como provamos que $\ln y = x \ln x \to 0$, a continuidade da exponencial garante $y = e^{\ln y} \to e^0 = 1$.
 
-A segunda promessa do motivador está paga.
+> **Redução das demais formas indeterminadas a quociente.**
+> - Se $f \to 0$ e $g \to \pm\infty$, reescreva $f(x)g(x) = \frac{g(x)}{1/f(x)}$ (forma $\frac{\infty}{\infty}$) ou $\frac{f(x)}{1/g(x)}$ (forma $\frac{0}{0}$).
+> - Se $f \to +\infty$ e $g \to +\infty$, junte $f(x) - g(x)$ num denominador comum até obter um único quociente.
+> - Se $y = f(x)^{g(x)}$ cai em $0^0$, $1^{\infty}$ ou $\infty^0$, calcule $L = \lim \ln y = \lim [g(x) \ln f(x)]$ e conclua $\lim y = e^L$.
 
-## 11. O limite do seno, e por que a Parte I não podia usar esta regra
+**Exemplo.** Calculemos $\lim_{x \to 0^{+}} x^x$, forma $0^0$. Chamando $y = x^x$ para $x > 0$, temos $\ln y = x \ln x = \frac{\ln x}{1/x}$, forma $\frac{-\infty}{+\infty}$. Pela regra de L'Hôpital, $\lim_{x \to 0^{+}} \ln y = \lim_{x \to 0^{+}} \frac{1/x}{-1/x^2} = \lim_{x \to 0^{+}} (-x) = 0$. Recuperando a função original, $\lim_{x \to 0^{+}} x^x = e^0 = 1$. Conferência numérica: embora $0{,}4^{0{,}4} \approx 0{,}6931$ pareça baixo por estar perto do mínimo $e^{-1/e} \approx 0{,}6922$, mais perto de zero temos $0{,}001^{0{,}001} \approx 0{,}9931$ e $0{,}0001^{0{,}0001} \approx 0{,}9991$.
 
-$\lim_{x \to 0} \frac{\sen x}{x}$ é $\frac{0}{0}$. Derivadas: $\cos x$ e 1. O
-novo limite é $\cos 0 = 1$. Uma linha, e o resultado que a lição do [teorema
-do confronto](./teorema-do-confronto) levou uma página inteira para
-demonstrar.
+**Contraexemplo.** Considere $\lim_{x \to 0^{+}} x^{1/x}$. Aqui a base tende a $0^{+}$ e o expoente tende a $+\infty$: forma $0^{+\infty}$, que **não** é indeterminada. Tomando $\ln y = \frac{\ln x}{x}$, em $x \to 0^{+}$ o numerador vai a $-\infty$ e o denominador vai a $0^{+}$, o que produz $-\infty$ diretamente (por exemplo, em $x = 0{,}01$, $\frac{\ln(0{,}01)}{0{,}01} \approx -460{,}5$), logo $y = e^{\ln y} \to 0$. Quem confunde $\frac{-\infty}{0^{+}}$ com $\frac{\infty}{\infty}$ e deriva $\frac{\ln x}{x}$ obtém $\frac{1/x}{1} \to +\infty$ e $y \to +\infty$, invertendo por completo o comportamento real ($0{,}1^{10} = 10^{-10}$).
 
-Então por que aquela lição não fez assim? Porque **não podia**. A derivada do
-seno, $(\sen x)' = \cos x$, foi demonstrada na lição de derivadas de seno e
-cosseno **usando** o limite $\frac{\sen x}{x} \to 1$. Usar a derivada do seno
-para calcular esse limite seria usar o resultado para provar a si mesmo — um
-argumento em círculo, que não prova nada. O confronto geométrico era o caminho
-honesto, e continua sendo a demonstração. A regra de L'Hôpital aqui funciona
-como uma conferência, válida porque a derivada do seno já foi estabelecida por outro
-caminho.
+<details>
+<summary>Confira: se o logaritmo natural de y tende a 3 no fim da conta, quanto vale o limite da expressão original y?</summary>
 
-Vale guardar a lição do episódio: a regra de L'Hôpital depende de derivadas
-prontas. Ela nunca é a primeira ferramenta para um limite do qual uma derivada
-depende.
+Vale $e^3 \approx 20{,}0855$, e **não** $3$. O número $3$ é o limite de $\ln y$; para voltar à variável original $y$, é indispensável desmanchar o logaritmo aplicando a exponencial $y = e^{\ln y}$.
 
-## 12. Outras indeterminações levadas a quociente
+</details>
 
-A regra só se aplica a quocientes. Três formas indeterminadas que não são
-quocientes podem ser reescritas como um.
+## Resolvendo o problema dos dois limites em aberto
 
-### Zero vezes infinito
+Com as quatro ideias reunidas, podemos fechar as contas que motivaram a lição sem depender de nenhuma tabela.
 
-$\lim_{x \to 0^{+}} x \ln x$. Quando $x$ se aproxima de zero pela direita, $x$
-se aproxima de zero e $\ln x$ desce sem parar: forma $0 \times (-\infty)$. Não
-é quociente, mas vira um: escreva $x$ como $\frac{1}{1/x}$, e o produto vira
-
-$$
-x \ln x = \frac{\ln x}{1/x},
-$$
-
-que é $\frac{-\infty}{\infty}$, indeterminada e agora um quociente. Derivadas:
-$(\ln x)' = \frac{1}{x}$ e $(1/x)' = -\frac{1}{x^2}$. O novo quociente é
-
-$$
-\frac{1/x}{-1/x^2} = \frac{1}{x} \times \left(-x^2\right) = -x,
-$$
-
-que se aproxima de zero. Logo $\lim_{x \to 0^{+}} x \ln x = 0$. Conferindo:
-em $x = 0{,}001$ o produto vale $-0{,}0069$; em $x = 0{,}0001$, $-0{,}00092$.
-
-Por que mandar o $x$ para baixo, e não o $\ln x$? Mandar o $\ln x$ para baixo
-daria $\frac{x}{1/\ln x}$, e a derivada de $\frac{1}{\ln x}$ é mais feia do que
-a fração original. A escolha certa é a que deixa as derivadas simples, e em
-geral é a que manda a **potência** para o denominador.
-
-### Infinito menos infinito
-
-$\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{e^x - 1}\right)$. Cada parcela
-dispara quando $x$ se aproxima de zero, e a diferença é $\infty - \infty$, que
-não decide. Denominador comum, a terceira reescrita da lição de cálculo de
-limites:
-
-$$
-\frac{1}{x} - \frac{1}{e^x - 1} = \frac{(e^x - 1) - x}{x(e^x - 1)}.
-$$
-
-Agora é $\frac{0}{0}$. Derivadas: numerador $e^x - 1$; denominador, pela regra
-do produto, $(e^x - 1) + x e^x$. O novo quociente,
-$\frac{e^x - 1}{e^x - 1 + x e^x}$, ainda é $\frac{0}{0}$. De novo: numerador
-$e^x$; denominador $e^x + e^x + x e^x = 2e^x + x e^x$. Em zero:
-
-$$
-\frac{e^0}{2e^0 + 0} = \frac{1}{2}.
-$$
-
-Logo o limite é $\frac{1}{2}$. Conferindo: em $x = 0{,}001$ a diferença vale
-$0{,}49992$; em $x = -0{,}001$, $0{,}50008$.
-
-### Um elevado a infinito: o número $e$ fechado por uma conta
-
-$\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x$. A base se aproxima de 1
-e o expoente cresce sem parar: forma $1^{\infty}$. Ela não decide, porque
-“quase 1” elevado a “muito” pode dar qualquer coisa — depende de quem vence,
-a base chegando a 1 ou o expoente crescendo.
-
-O caminho é o logaritmo, que transforma potência em produto. Chame a
-expressão de $y$ e tome o logaritmo natural:
+**1. Primeira promessa paga: $\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e$.**
+Quando $x \to +\infty$, a base $1 + \frac{1}{x}$ aproxima-se de $1$ e o expoente $x$ cresce para $+\infty$: forma indeterminada $1^{\infty}$. Chamamos $y = \left(1 + \frac{1}{x}\right)^x$ e aplicamos o logaritmo natural:
 
 $$
 \ln y = x \ln\left(1 + \frac{1}{x}\right).
 $$
 
-É $\infty \times 0$. Mande a potência para baixo:
+Temos um produto $+\infty \times 0$. Mandamos a potência $x$ para o denominador como $\frac{1}{x}$:
 
 $$
-\ln y = \frac{\ln\left(1 + \frac{1}{x}\right)}{1/x},
+\ln y = \frac{\ln\left(1 + \frac{1}{x}\right)}{1/x}.
 $$
 
-que é $\frac{0}{0}$. Derivadas, com a regra da cadeia no numerador:
-$\left[\ln\left(1 + \frac{1}{x}\right)\right]' = \frac{1}{1 + 1/x} \times
-\left(-\frac{1}{x^2}\right)$ e $(1/x)' = -\frac{1}{x^2}$. O fator
-$-\frac{1}{x^2}$ aparece em cima e embaixo e cancela:
+Agora a forma em $x \to +\infty$ é $\frac{\ln 1}{0} = \frac{0}{0}$. Derivamos numerador e denominador em separado, usando a regra da cadeia em cima:
+
+$$
+\left[\ln\left(1 + \frac{1}{x}\right)\right]' = \frac{1}{1 + 1/x} \times \left(-\frac{1}{x^2}\right) \qquad \text{e} \qquad \left(\frac{1}{x}\right)' = -\frac{1}{x^2}.
+$$
+
+Para todo $x > 0$, o fator $-\frac{1}{x^2}$ aparece idêntico em cima e embaixo e se cancela:
 
 $$
 \lim_{x \to +\infty} \ln y = \lim_{x \to +\infty} \frac{1}{1 + 1/x} = \frac{1}{1 + 0} = 1.
 $$
 
-Se $\ln y$ se aproxima de 1, então $y$ se aproxima de $e^1 = e$. Isso usa que a
-exponencial é contínua, o que a lição de [continuidade](./continuidade)
-garantiu.
+Como $\ln y \to 1$ e a função exponencial é contínua, concluímos que
 
-> $$
-> \lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e.
-> $$
+$$
+\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = \lim_{x \to +\infty} e^{\ln y} = e^1 = e.
+$$
 
-A lição do [número $e$](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)
-definiu $e$ como o valor de que $\left(1 + \frac{1}{n}\right)^n$ se aproxima,
-com uma tabela. A lição de derivadas de exponencial caracterizou $e$ como a
-base em que $\frac{e^h - 1}{h} \to 1$, e disse que a coincidência das duas
-descrições ficava sem demonstração. A conta acima é essa demonstração:
-partindo da segunda caracterização (que é o que faz $(\ln x)' = \frac{1}{x}$
-funcionar), chega-se à primeira. Aqui não há círculo: a conta usa a derivada
-do logaritmo, que veio da caracterização pela inclinação, e chega à expressão
-$\left(1 + \frac{1}{x}\right)^x$, que nenhuma derivada usou. A primeira
-promessa do motivador está paga.
+Repare por que não há circularidade aqui: partimos da derivada $(\ln u)' = \frac{1}{u}$ (que nasceu da caracterização de $e$ pela inclinação $\frac{e^h - 1}{h} \to 1$) e demonstramos que a fórmula dos juros compostos $\left(1 + \frac{1}{x}\right)^x$, que não foi usada para provar derivada alguma, converge para esse exato mesmo número $e \approx 2{,}71828$.
 
-## 13. Exemplos resolvidos
+**2. Segunda promessa paga e o limite da abertura.**
+A tabela de $\frac{x^2}{e^x}$ está demonstrada pela aplicação dupla da seção anterior ($\frac{x^2}{e^x} \to \frac{2x}{e^x} \to \frac{2}{e^x} \to 0$), assim como $\lim_{x \to +\infty} \frac{x}{e^x} = \lim_{x \to +\infty} \frac{1}{e^x} = 0$. E o limite do gráfico de abertura, $\lim_{x \to 0} \frac{\sen(3x)}{2x}$, fecha-se em uma aplicação legítima sobre $\frac{0}{0}$: $\lim_{x \to 0} \frac{3\cos(3x)}{2} = \frac{3}{2} = 1{,}5$.
+
+## Exemplos resolvidos
 
 ### Exemplo 1: uma indeterminação com cosseno
 
-$\lim_{x \to 0} \frac{1 - \cos x}{x^2}$.
+Calcule $\lim_{x \to 0} \frac{1 - \cos x}{x^2}$.
 
-Substituição: $\frac{1 - 1}{0} = \frac{0}{0}$. Derivadas: $\sen x$ e $2x$. O
-novo quociente, $\frac{\sen x}{2x}$, ainda é $\frac{0}{0}$ — mas aqui não é
-preciso derivar de novo: ele é $\frac{1}{2} \times \frac{\sen x}{x}$, e o
-limite fundamental dá $\frac{1}{2} \times 1 = \frac{1}{2}$. Derivar de novo
-também funciona: $\frac{\cos x}{2} \to \frac{1}{2}$. Conferindo: em
-$x = 0{,}01$ a fração vale $0{,}499996$.
+**Previsão:** Para $x = 0{,}1$, temos $1 - \cos(0{,}1) \approx 0{,}004996$ e $x^2 = 0{,}01$, razão próxima de $0{,}5$. Esperamos um limite positivo em torno de $\frac{1}{2}$.
 
-Repare que a lição do teorema do confronto obteve
-$\lim \frac{1 - \cos x}{x} = 0$. Aqui o denominador é $x^2$, e a resposta é
-outra. O expoente do denominador faz diferença.
+Substituição direta: $\frac{1 - 1}{0} = \frac{0}{0}$, indeterminada. Derivando em cima e embaixo separadamente, obtemos $\frac{\sen x}{2x}$. Esse novo quociente ainda é $\frac{0}{0}$ em zero, mas você pode escolher dois fechamentos equivalentes: reconhecer $\frac{1}{2} \times \frac{\sen x}{x} \to \frac{1}{2} \times 1 = \frac{1}{2}$, ou aplicar a regra uma segunda vez para obter $\lim_{x \to 0} \frac{\cos x}{2} = \frac{1}{2}$. Conferindo em $x = 0{,}01$: a fração vale $0{,}499996$.
 
-### Exemplo 2: comparar com a reescrita da Parte I
+Repare no contraste com $\lim_{x \to 0} \frac{1 - \cos x}{x} = 0$, visto na lição do teorema do confronto: trocar $x$ por $x^2$ no denominador equilibra a velocidade com que $1 - \cos x$ se aproxima de zero.
 
-*Pause e tente pelos dois caminhos.* $\lim_{x \to 1} \frac{x^3 - 1}{x^2 - 1}$.
+### Exemplo 2: comparar com a fatoração de polinômios
 
-**Pela regra.** É $\frac{0}{0}$. Derivadas: $3x^2$ e $2x$. Em 1:
-$\frac{3}{2}$.
+*Pause e tente pelos dois caminhos.* Calcule $\lim_{x \to 1} \frac{x^3 - 1}{x^2 - 1}$.
 
-**Por fatoração.** $x^3 - 1 = (x - 1)(x^2 + x + 1)$ e $x^2 - 1 = (x - 1)(x + 1)$.
-Cancelando $(x - 1)$: $\frac{x^2 + x + 1}{x + 1}$, que em 1 vale $\frac{3}{2}$.
+**Previsão:** Em $x = 1{,}01$, o numerador vale $1{,}030301 - 1 = 0{,}030301$ e o denominador vale $1{,}0201 - 1 = 0{,}0201$, razão próxima de $1{,}5075$. Esperamos $\frac{3}{2}$.
 
-Os dois caminhos dão o mesmo número, como deve ser. Qual é melhor? Para
-quocientes de polinômios, a fatoração mostra **o que** está acontecendo — o
-fator $(x - 1)$ escondido em cima e embaixo. A regra é mais rápida e esconde
-isso. Quando as duas servem, a escolha é de gosto; quando o numerador tem
-$e^x$ ou $\ln x$, a fatoração não existe e a regra é o caminho.
+**Pela regra de L'Hôpital.** Em $x = 1$, a forma é $\frac{0}{0}$. Derivadas separadas: $3x^2$ e $2x$. Em $x = 1$, o novo quociente entrega $\frac{3 \times 1^2}{2 \times 1} = \frac{3}{2}$.
 
-### Exemplo 3: logaritmo perto de 1
+**Por fatoração.** Escrevemos $x^3 - 1 = (x - 1)(x^2 + x + 1)$ e $x^2 - 1 = (x - 1)(x + 1)$. Cancelando $(x - 1)$ para $x \neq 1$, sobra $\frac{x^2 + x + 1}{x + 1}$, que em $x = 1$ vale $\frac{1 + 1 + 1}{1 + 1} = \frac{3}{2}$.
 
-*Pause e tente.* $\lim_{x \to 1} \frac{\ln x}{x - 1}$.
+Qual caminho é melhor? Para polinômios, a fatoração mostra o fator $(x - 1)$ escondido que causava o $\frac{0}{0}$; a regra é mais curta nas contas. Quando entra $e^x$ ou $\ln x$, não existe fatoração algébrica e a regra passa a ser indispensável.
 
-$\frac{\ln 1}{0} = \frac{0}{0}$. Derivadas: $\frac{1}{x}$ e 1. Em 1: $1$.
-Conferindo: em $x = 1{,}001$ a fração vale $0{,}9995$.
+### Exemplo 3: diferença infinito menos infinito
 
-Leia o resultado: perto de 1, $\ln x \approx x - 1$. É a tangente ao
-logaritmo em $(1, 0)$, que tem inclinação $\frac{1}{1} = 1$. A regra de
-L'Hôpital, no fundo, comparou a tangente de $\ln x$ com a reta $x - 1$, que é
-a própria tangente.
+*Pause e tente.* Calcule $\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{e^x - 1}\right)$.
 
-### Exemplo 4: três aplicações, ou uma com o limite fundamental
+**Previsão:** Para $x > 0$ pequeno, $e^x - 1$ é um pouco maior do que $x$, logo $\frac{1}{e^x - 1}$ é um pouco menor do que $\frac{1}{x}$. Testando $x = 0{,}01$, obtemos $100 - 99{,}5008 = 0{,}4992$, o que aponta para $\frac{1}{2}$.
 
-*Pause e tente.* $\lim_{x \to 0} \frac{x - \sen x}{x^3}$.
+Cada parcela dispara em zero, gerando a diferença indeterminada $\infty - \infty$. Reduzimos primeiro ao denominador comum:
 
-$\frac{0}{0}$. Derivadas: $1 - \cos x$ e $3x^2$. Ainda $\frac{0}{0}$. De novo:
-$\sen x$ e $6x$. Ainda $\frac{0}{0}$. De novo: $\cos x$ e 6. Em zero:
-$\frac{1}{6}$.
+$$
+\frac{1}{x} - \frac{1}{e^x - 1} = \frac{e^x - 1 - x}{x(e^x - 1)}.
+$$
 
-Alternativa mais curta: depois da segunda aplicação, $\frac{\sen x}{6x} =
-\frac{1}{6} \times \frac{\sen x}{x} \to \frac{1}{6}$. Conferindo: em
-$x = 0{,}001$ a fração original vale $0{,}166667$.
+Em $x = 0$, a fração única tem forma $\frac{0}{0}$. Primeira aplicação (usando a regra do produto no denominador): numerador $e^x - 1$ e denominador $(e^x - 1) + x e^x$. Em $x = 0$, ainda dá $\frac{0}{0}$. Segunda aplicação: numerador $e^x$ e denominador $e^x + e^x + x e^x = 2e^x + x e^x$. Agora a substituição decide:
 
-Antes de cada nova aplicação, confira que a forma continua indeterminada. Se
-depois da segunda derivada o quociente fosse $\frac{\sen x}{6}$, o limite seria
-0, e derivar de novo daria $\frac{\cos x}{0}$ — um absurdo produzido por
-aplicar a regra onde ela não vale.
+$$
+\lim_{x \to 0} \frac{e^x}{2e^x + x e^x} = \frac{1}{2 + 0} = \frac{1}{2}.
+$$
 
-### Exemplo 5: uma potência com a variável na base e no expoente
+Conferindo dos dois lados: em $x = 0{,}001$ a diferença vale $0{,}49992$, e em $x = -0{,}001$ vale $0{,}50008$.
 
-*Pause e tente.* $\lim_{x \to 0^{+}} x^x$.
+### Exemplo 4: três aplicações ou atalho trigonométrico
 
-Forma $0^0$, que também não decide. Logaritmo: $\ln y = x \ln x$, que a seção
-12 já calculou: se aproxima de zero. Logo $y = x^x$ se aproxima de $e^0 = 1$.
-Conferindo: $0{,}001^{0{,}001} \approx 0{,}9931$ e
-$0{,}0001^{0{,}0001} \approx 0{,}9991$.
+*Pause e tente.* Calcule $\lim_{x \to 0} \frac{x - \sen x}{x^3}$.
 
-### Exemplo 6: a assíntota horizontal de uma curva do esboço de gráficos
+**Previsão:** Em $x = 0{,}1\text{ rad}$, $x - \sen x \approx 0{,}0001666$ e $x^3 = 0{,}001$, razão próxima de $0{,}1666$. Esperamos uma fração positiva perto de $\frac{1}{6}$.
 
-A lição de esboço de gráficos desenha $f(x) = x e^{-x}$ e afirma que a curva
-tem assíntota horizontal $y = 0$ à direita. A afirmação é
-$\lim_{x \to +\infty} x e^{-x} = 0$, e agora ela é uma conta:
-$x e^{-x} = \frac{x}{e^x}$, forma $\frac{\infty}{\infty}$, derivadas 1 e $e^x$,
-limite $\frac{1}{e^x} \to 0$. Em $x = 20$ a função vale $4{,}1 \times 10^{-8}$.
+A forma inicial em $x = 0$ é $\frac{0}{0}$. Primeira aplicação: $\frac{1 - \cos x}{3x^2}$, que ainda é $\frac{0}{0}$. Segunda aplicação: $\frac{\sen x}{6x}$, ainda $\frac{0}{0}$. Daqui, ou escrevemos $\frac{1}{6} \times \frac{\sen x}{x} \to \frac{1}{6}$, ou aplicamos a regra a terceira vez para chegar a $\lim_{x \to 0} \frac{\cos x}{6} = \frac{1}{6}$. Conferência em $x = 0{,}001$: $0{,}166667$.
 
-## 14. Erros comuns
+### Exemplo 5: raiz de índice crescente (forma infinito elevado a zero)
 
-> **Erro 1: aplicar sem verificar a indeterminação.** Em
-> $\lim_{x \to 0} \frac{x + 1}{x + 2}$ a substituição direta dá $\frac{1}{2}$, e
-> essa é a resposta. Derivar em cima e embaixo dá 1, que é outro número. A
-> regra só existe para $\frac{0}{0}$ e $\frac{\infty}{\infty}$. A primeira coisa
-> a fazer, sempre, é substituir.
+*Pause e tente.* Calcule $\lim_{x \to +\infty} x^{1/x}$.
 
-> **Erro 2: derivar o quociente inteiro.** A regra deriva numerador e
-> denominador **separadamente**. Para $\frac{e^x - 1}{x}$, a derivada do
-> quociente pela regra do quociente é $\frac{x e^x - (e^x - 1)}{x^2}$, cujo
-> limite em zero é $\frac{1}{2}$ — e o limite certo é 1. Duas contas
-> diferentes, dois resultados diferentes, e só uma é a regra de L'Hôpital.
+**Previsão:** A base cresce para $+\infty$, enquanto o expoente $\frac{1}{x}$ encolhe para $0$ (forma $\infty^0$). Testando $x = 100$, $100^{0{,}01} \approx 1{,}0471$; em $x = 10\,000$, $10\,000^{0{,}0001} \approx 1{,}00092$. Esperamos limite $1$.
 
-> **Erro 3: concluir que o limite não existe quando o quociente das derivadas
-> não tem limite.** Em $\lim_{x \to +\infty} \frac{x + \sen x}{x}$, as
-> derivadas dão $\frac{1 + \cos x}{1}$, que oscila entre 0 e 2 sem se
-> aproximar de nada. A regra não conclui **nada** nesse caso. O limite
-> original existe e vale 1: dividindo por $x$, a fração é $1 + \frac{\sen x}{x}$,
-> e $\frac{\sen x}{x}$ está presa entre $-\frac{1}{x}$ e $\frac{1}{x}$, que vão a
-> zero. Em $x = 10^4$ a fração vale $0{,}99997$.
+Chamando $y = x^{1/x}$ para $x > 0$, tomamos o logaritmo natural: $\ln y = \frac{1}{x} \ln x = \frac{\ln x}{x}$, que já nasceu como quociente de forma $\frac{+\infty}{+\infty}$. Aplicando L'Hôpital uma vez, $\lim_{x \to +\infty} \ln y = \lim_{x \to +\infty} \frac{1/x}{1} = 0$. Voltando pela exponencial, $\lim_{x \to +\infty} x^{1/x} = e^0 = 1$.
 
-> **Erro 4: achar que o denominador zerar já é $\frac{0}{0}$.** Em
-> $\lim_{x \to \pi} \frac{x}{\sen x}$, o denominador zera, mas o numerador vale
-> $\pi$. Não é indeterminação: é um número diferente de zero dividido por algo
-> cada vez menor, e o limite é infinito, com sinal diferente de cada lado
-> (a fração vale $-3143$ em $x = \pi + 0{,}001$ e $3141$ em $x = \pi - 0{,}001$).
-> Aplicar a regra daria $\frac{1}{\cos \pi} = -1$, que não tem nada a ver com a
-> resposta.
+### Exemplo 6: assíntota horizontal no esboço de gráficos
 
-> **Erro 5: aplicar a regra em círculo sem simplificar.** Em
-> $\lim_{x \to +\infty} \frac{e^x + e^{-x}}{e^x - e^{-x}}$, forma
-> $\frac{\infty}{\infty}$, as derivadas dão $\frac{e^x - e^{-x}}{e^x + e^{-x}}$,
-> e derivar de novo devolve a fração original. A regra gira sem sair do lugar.
-> A saída é a técnica da lição de limites no infinito: dividir em cima e
-> embaixo pelo termo dominante, $e^x$, o que dá
-> $\frac{1 + e^{-2x}}{1 - e^{-2x}} \to \frac{1}{1} = 1$.
+*Pause e tente.* Confirme a assíntota horizontal à direita de $f(x) = x e^{-x}$, estudada em [esboço de gráficos](./esboco-de-graficos).
 
-> **Erro 6: usar a regra para o limite de que uma derivada depende.** Calcular
-> $\frac{\sen x}{x} \to 1$ pela regra é usar $(\sen x)' = \cos x$, que foi
-> provada com esse mesmo limite. A seção 11 explica por que isso é um
-> argumento em círculo.
+**Previsão:** Para $x$ grande e positivo, $e^{-x}$ encolhe muito mais depressa do que $x$ cresce (em $x = 10$, $10 e^{-10} \approx 0{,}000454$). Esperamos $\lim_{x \to +\infty} x e^{-x} = 0$, ou seja, assíntota horizontal $y = 0$.
 
-## 15. Perguntas de verificação
+Em forma de produto, $x e^{-x}$ é $+\infty \times 0$. Reescrevendo $e^{-x} = \frac{1}{e^x}$, obtemos o quociente $\frac{x}{e^x}$, de forma $\frac{+\infty}{+\infty}$. Uma aplicação da regra entrega $\lim_{x \to +\infty} \frac{1}{e^x} = 0$, confirmando a assíntota horizontal $y = 0$ quando $x \to +\infty$. Em $x = 20$, $20 e^{-20} \approx 4{,}12 \times 10^{-8}$.
 
-1. Por que a regra exige $f(a) = 0$ e $g(a) = 0$? O que quebra se $f(a) = 5$?
-2. Em que sentido a regra “troca cada função pela própria tangente”?
-3. A regra afirma que $\lim \frac{f}{g}$ e $\lim \frac{f'}{g'}$ são sempre
-   iguais?
-4. Por que $\frac{x^n}{e^x}$ se aproxima de zero para qualquer $n$, e não só
-   para $n = 1$ ou $n = 2$?
-5. Qual é a diferença entre derivar o quociente e aplicar a regra?
-6. Por que a lição do teorema do confronto não usou esta regra para
-   $\frac{\sen x}{x}$?
-7. Como um produto $0 \times \infty$ vira um quociente? E por que a escolha de
-   quem vai para o denominador importa?
-8. Como o logaritmo transforma a forma $1^{\infty}$ em algo que a regra
-   alcança?
-9. Quando é melhor fatorar do que aplicar a regra?
-10. Depois de aplicar a regra uma vez, o que precisa ser conferido antes de
-    aplicar de novo?
+## Erros comuns
+
+> **Erro 1: derivar sem verificar a indeterminação.** Em $\lim_{x \to 0} \frac{x + 1}{x + 2}$, substituir $x = 0$ dá $\frac{1}{2}$ na hora, e essa é a resposta. Quem deriva em cima e embaixo sem checar encontra $\frac{1}{1} = 1$. O primeiro passo obrigatório é substituir.
+
+> **Erro 2: usar a regra do quociente no lugar de derivadas separadas.** Em $\lim_{x \to 0} \frac{e^x - 1}{x}$, a regra de L'Hôpital monta $\frac{(e^x - 1)'}{(x)'} = \frac{e^x}{1} \to 1$. Quem calcula a derivada da fração inteira obtém $\frac{x e^x - (e^x - 1)}{x^2}$, cujo limite em zero vale $\frac{1}{2}$ (a inclinação da curva do quociente, não a altura dela).
+
+> **Erro 3: concluir que o limite original não existe quando $\frac{f'}{g'}$ oscila.** Em $\lim_{x \to +\infty} \frac{x + \sen x}{x}$, as derivadas dão $\frac{1 + \cos x}{1}$, que oscila entre $0$ e $2$. A regra de L'Hôpital é de mão única e fica muda nesse caso; dividindo a fração original por $x$, vemos que $1 + \frac{\sen x}{x} \to 1$ pelo teorema do confronto.
+
+> **Erro 4: tratar denominador zero como sinônimo de $\frac{0}{0}$.** Em $\lim_{x \to \pi} \frac{x}{\sen x}$, o denominador zera, mas o numerador vale $\pi \neq 0$. Não há indeterminação: a fração vale $3\,141$ em $x = \pi - 0{,}001$ e $-3\,143$ em $x = \pi + 0{,}001$ (limites laterais $+\infty$ e $-\infty$). Aplicar L'Hôpital daria o valor falso $\frac{1}{\cos \pi} = -1$.
+
+> **Erro 5: girar em círculo sem preparar a expressão.** Em $\lim_{x \to +\infty} \frac{e^x + e^{-x}}{e^x - e^{-x}}$ (forma $\frac{+\infty}{+\infty}$), derivar produz $\frac{e^x - e^{-x}}{e^x + e^{-x}}$, e derivar de novo devolve o ponto de partida. Colocar o termo dominante $e^x$ em evidência resolve sem derivadas: $\frac{1 + e^{-2x}}{1 - e^{-2x}} \to \frac{1}{1} = 1$.
+
+> **Erro 6: esquecer de voltar do logaritmo nas potências.** Ao calcular $\lim_{x \to +\infty} \left(1 + \frac{2}{x}\right)^x$ via $\ln y \to 2$, parar a conta no número $2$ entrega o limite de $\ln y$, não de $y$. O passo final $y = e^{\ln y} \to e^2$ faz parte da resposta.
+
+## Perguntas de verificação
+
+1. Por que a aproximação pelas tangentes exige $f(a) = 0$ e $g(a) = 0$, e o que falha na conta se $f(a) = 5$?
+2. Qual é a diferença geométrica e algébrica entre derivar $\frac{f}{g}$ pela regra do quociente e aplicar a regra de L'Hôpital?
+3. Se $\lim_{x \to a} \frac{f'(x)}{g'(x)}$ não existe, podemos concluir que $\lim_{x \to a} \frac{f(x)}{g(x)}$ também não existe?
+4. Por que $\lim_{x \to +\infty} \frac{x^n}{e^x} = 0$ vale para qualquer natural $n$, mesmo para $n = 1\,000$?
+5. Por que a lição do teorema do confronto não usou a regra de L'Hôpital para demonstrar $\lim_{x \to 0} \frac{\sen x}{x} = 1$?
+6. Como transformar um produto $0 \times \infty$ num quociente, e por que costumamos mandar a potência de $x$ para o denominador em $x \ln x$?
+7. Como o logaritmo natural destrava as formas $0^0$, $1^{\infty}$ e $\infty^0$, e qual propriedade garante a volta para $y = e^{\ln y}$?
+8. Depois de aplicar a regra de L'Hôpital uma vez, o que você precisa checar antes de aplicá-la pela segunda vez?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque a justificativa troca $f(x)$ por $f'(a)(x - a)$, o que só é a
-   tangente inteira quando $f(a) = 0$. Se $f(a) = 5$, a tangente é
-   $5 + f'(a)(x - a)$, a parcela 5 não tem o fator $(x - a)$, e o cancelamento
-   com o denominador não acontece. Os corredores não largaram do mesmo ponto.
-2. Perto de $a$, uma função derivável quase coincide com a tangente. Como as
-   duas tangentes passam pela origem (deslocada para $a$), o quociente das
-   funções é quase o quociente das inclinações das tangentes, que são as
-   derivadas.
-3. Não. Ela diz: **se** o limite das derivadas existe, então o limite original
-   existe e é igual. Quando o limite das derivadas não existe, a regra não
-   conclui nada, e o limite original pode existir mesmo assim, como
-   $\frac{x + \sen x}{x}$.
-4. Porque cada aplicação baixa o grau do numerador em 1 e mantém $e^x$ no
-   denominador. Depois de $n$ aplicações sobra uma constante sobre $e^x$, que
-   vai a zero. O argumento funciona para qualquer $n$ porque termina depois
-   de $n$ passos.
-5. Derivar o quociente usa a regra do quociente e produz
-   $\frac{f'g - fg'}{g^2}$. A regra de L'Hôpital deriva $f$ e $g$ separadamente
-   e monta $\frac{f'}{g'}$. São expressões diferentes, com limites diferentes;
-   só a segunda tem o mesmo limite que $\frac{f}{g}$.
-6. Porque a derivada do seno foi demonstrada usando esse limite. Usar a
-   derivada para calcular o limite seria provar o resultado com ele mesmo.
-7. Escrevendo um dos fatores como o inverso do inverso: $x \ln x =
-   \frac{\ln x}{1/x}$. A escolha importa porque as derivadas do novo quociente
-   precisam ser mais simples que a expressão original; mandar a potência
-   para baixo costuma ser a escolha que simplifica.
-8. Tomando o logaritmo, a potência vira produto: $\ln y = x \ln(1 + 1/x)$. O
-   produto é $\infty \times 0$, vira quociente, e a regra se aplica. No fim,
-   $y = e^{\ln y}$, e a continuidade da exponencial passa o limite para dentro.
-9. Quando numerador e denominador são polinômios, ou têm raízes que o
-   conjugado resolve: a fatoração mostra o fator escondido e ensina mais. A
-   regra é o caminho quando aparecem $e^x$, $\ln x$, $\sen x$ ou combinações
-   que nenhuma reescrita alcança.
-10. Que a nova forma continua sendo $\frac{0}{0}$ ou $\frac{\infty}{\infty}$.
-    Se ela já dá um número, esse número é a resposta, e derivar de novo
-    produz lixo.
+1. Porque só quando $f(a) = 0$ a reta tangente $f(a) + f'(a)(x - a)$ se reduz a $f'(a)(x - a)$, permitindo cancelar $(x - a)$ com o denominador. Se $f(a) = 5$, sobra $5 + f'(a)(x - a)$, que não cancela $(x - a)$ e faz a fração explodir quando $g(a) = 0$.
+2. A regra do quociente produz $\frac{f'g - fg'}{g^2}$, que mede a inclinação da curva $\frac{f}{g}$. A regra de L'Hôpital forma $\frac{f'}{g'}$ derivando em separado, o que revela a altura limite de $\frac{f}{g}$ quando há indeterminação.
+3. Não. A regra diz que **se** $\lim \frac{f'}{g'}$ existe (ou é $\pm\infty$), o limite original coincide com ele. Quando $\frac{f'}{g'}$ oscila sem limite, como em $\frac{x + \sen x}{x}$ para $x \to +\infty$, o limite original ainda pode existir por outro caminho.
+4. Porque cada aplicação legítima reduz o grau do polinômio em $1$ unidade e preserva $e^x$ embaixo. Mesmo para $n = 1\,000$, após $1\,000$ passos finitos sobra a constante $1\,000!$ dividida por $e^x$, que tende a $0$.
+5. Porque a fórmula $(\sen x)' = \cos x$ foi demonstrada usando o próprio limite $\frac{\sen x}{x} \to 1$. Usar essa derivada para provar o limite deixaria os dois resultados apoiados num círculo lógico.
+6. Reescrevendo um fator como o inverso no denominador: $x \ln x = \frac{\ln x}{1/x}$. Mandar a potência $x$ para baixo gera $(1/x)' = -\frac{1}{x^2}$, que simplifica na hora com $(\ln x)' = \frac{1}{x}$, ao passo que derivar $\frac{1}{\ln x}$ complicaria a fração.
+7. Como $\ln(f^g) = g \ln f$, a potência vira produto $0 \times \infty$ e depois quociente. Encontrado $\lim \ln y = L$, a continuidade da função exponencial autoriza passar o limite para dentro do expoente em $y = e^{\ln y} \to e^L$.
+8. É obrigatório checar se o novo quociente ainda apresenta a forma $\frac{0}{0}$ ou $\frac{\infty}{\infty}$. Se já fornecer um número determinado, derivar mais uma vez estraga a resposta certa.
 
 </details>
 
-## 16. Exercícios
+## Exercícios
 
-### 1. Reconhecimento
+### Reconhecimento
 
-1. Para cada limite, diga se a substituição direta produz uma forma
-   indeterminada ($\frac{0}{0}$ ou $\frac{\infty}{\infty}$) ou já produz a
-   resposta:
-   a) $\lim_{x \to 0} \frac{e^x - 1}{x}$; b) $\lim_{x \to 0} \frac{e^x + 1}{x + 2}$;
-   c) $\lim_{x \to +\infty} \frac{\ln x}{x^2}$; d) $\lim_{x \to 2} \frac{x - 2}{x^2 + 4}$;
-   e) $\lim_{x \to 0} \frac{\cos x}{x}$.
-2. Qual das duas expressões é a que a regra de L'Hôpital manda calcular para
-   $\lim_{x \to 0} \frac{\sen x}{x}$: $\frac{\cos x}{1}$ ou
-   $\frac{x \cos x - \sen x}{x^2}$?
+1. Para cada limite, diga se a substituição direta produz uma forma indeterminada ($\frac{0}{0}$ ou $\frac{\infty}{\infty}$) ou se já decide o comportamento sem a regra:
+   a) $\lim_{x \to 0} \frac{e^x - 1}{x}$; b) $\lim_{x \to 0} \frac{e^x + 1}{x + 2}$; c) $\lim_{x \to +\infty} \frac{\ln x}{x^2}$; d) $\lim_{x \to 2} \frac{x - 2}{x^2 + 4}$; e) $\lim_{x \to 0} \frac{\cos x}{x}$.
+2. Para calcular $\lim_{x \to 0} \frac{\sen x}{x}$ pela regra de L'Hôpital, qual expressão deve ser avaliada: $\frac{\cos x}{1}$ ou $\frac{x \cos x - \sen x}{x^2}$?
 
-### 2. Explicação
+### Explicação
 
-3. Explique com a analogia dos corredores por que
-   $\lim_{x \to 0} \frac{3x}{6x} = \frac{1}{2}$ é a razão entre as derivadas.
-4. Diga em uma frase por que a regra de L'Hôpital não decide
-   $\lim_{x \to +\infty} \frac{x + \sen x}{x}$, e em outra por que o limite
-   existe mesmo assim.
+3. Explique com a analogia dos dois corredores por que $\lim_{x \to 0} \frac{3x}{6x} = \frac{1}{2}$ coincide com a razão das derivadas, mas $\lim_{x \to 0} \frac{3x + 4}{6x + 2}$ não coincide.
+4. Diga em uma frase por que a regra de L'Hôpital não decide $\lim_{x \to +\infty} \frac{x + \sen x}{x}$, e em outra por que o limite existe e vale $1$.
 
-### 3. Aplicação direta
+### Aplicação direta
 
-5. $\lim_{x \to 0} \frac{2^x - 1}{x}$.
-6. $\lim_{x \to 0} \frac{\sen 5x}{\sen 2x}$.
-7. $\lim_{x \to +\infty} \frac{\ln x}{\sqrt{x}}$.
-8. $\lim_{x \to +\infty} \frac{x^3}{2^x}$, aplicando a regra três vezes.
-9. $\lim_{x \to 0} \frac{\ln(1 + x)}{x}$.
+5. Calcule $\lim_{x \to 0} \frac{2^x - 1}{x}$.
+6. Calcule $\lim_{x \to 0} \frac{\sen(5x)}{\sen(2x)}$.
+7. Calcule $\lim_{x \to +\infty} \frac{\ln x}{\sqrt{x}}$.
+8. Calcule $\lim_{x \to +\infty} \frac{x^3}{2^x}$, aplicando a regra três vezes.
+9. Calcule $\lim_{x \to 0} \frac{\ln(1 + x)}{x}$.
 
-### 4. Variação
+### Variação
 
-10. $\lim_{x \to 0} \frac{e^x - 1 - x}{x^2}$ — a regra precisa ser aplicada
-    mais de uma vez.
-11. $\lim_{x \to 0} \frac{\tg x - x}{x^3}$. Depois da primeira aplicação, use
-    $\sec^2 x - 1 = \tg^2 x$ e o limite fundamental para encurtar.
-12. $\lim_{x \to 0^{+}} (1 + 2x)^{1/x}$ — passe pelo logaritmo.
-13. $\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{\ln(1 + x)}\right)$ —
-    denominador comum antes da regra.
+10. Calcule $\lim_{x \to 0} \frac{e^x - 1 - x}{x^2}$ aplicando a regra mais de uma vez.
+11. Calcule $\lim_{x \to 0} \frac{\tg x - x}{x^3}$. Depois da primeira aplicação, use a identidade $\sec^2 x - 1 = \tg^2 x$ e o limite de $\frac{\tg x}{x}$ para encurtar a conta.
+12. Calcule $\lim_{x \to 0^{+}} (1 + 2x)^{1/x}$ passando pelo logaritmo natural.
+13. Calcule $\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{\ln(1 + x)}\right)$ reduzindo ao denominador comum antes da regra.
 
 <details>
 <summary>Dica para o 12</summary>
 
-Chame a expressão de $y$. Então $\ln y = \frac{\ln(1 + 2x)}{x}$, que é
-$\frac{0}{0}$. O limite de $\ln y$ sai com uma aplicação. No fim, lembre que
-$y = e^{\ln y}$.
+Chame a expressão de $y$. Então $\ln y = \frac{\ln(1 + 2x)}{x}$, que já nasce como quociente de forma $\frac{0}{0}$. Calcule o limite de $\ln y$ com uma aplicação e lembre no final que $y = e^{\ln y}$.
 
 </details>
 
-### 5. Problema misto
+<details>
+<summary>Dica para o 13</summary>
 
-14. Calcule $\lim_{x \to 0} \frac{\sqrt{1 + x} - 1}{x}$ de dois jeitos: pelo
-    conjugado, como na lição de cálculo de limites, e pela regra. Diga qual
-    caminho mostra melhor **por que** o resultado é o que é.
-15. Calcule $\lim_{x \to 0} \frac{\cos x - 1}{x \sen x}$ pela regra e
-    confira com $x = 0{,}001$.
-16. Explique por que a regra **não** pode demonstrar que
-    $\frac{e^h - 1}{h} \to 1$, mas **pode** demonstrar que
-    $\left(1 + \frac{1}{x}\right)^x \to e$. As duas contas usam derivadas
-    de exponencial ou de logaritmo.
+Escreva $\frac{\ln(1 + x) - x}{x \ln(1 + x)}$. Após a primeira aplicação, lembre de usar a regra do produto em $x \ln(1 + x)$ e simplifique o resultado antes de derivar pela segunda vez.
 
-### 6. Justificativa
+</details>
 
-17. Mostre, aplicando a regra três vezes, que $\lim_{x \to +\infty}
-    \frac{x^3}{e^x} = 0$, e explique por que o mesmo argumento funciona para
-    $x^{10}$.
-18. Um colega calculou $\lim_{x \to 0} \frac{x^2}{x}$ pela regra: derivou em
-    cima e embaixo, obteve $\frac{2x}{1}$, e disse “forma $\frac{0}{1}$, o
-    limite é 0”. Depois calculou $\lim_{x \to 0} \frac{x}{x^2}$ do mesmo jeito:
-    $\frac{1}{2x}$, “cresce sem limite”. Os dois resultados estão certos? A
-    regra era necessária?
-19. Explique por que a conta $\lim_{x \to 0} \frac{\sen x}{x} = \lim_{x \to 0}
-    \frac{\cos x}{1} = 1$ está correta hoje e estaria errada como demonstração
-    na Parte I.
+### Problema misto
+
+14. Calcule $\lim_{x \to 0} \frac{\sqrt{1 + x} - 1}{x}$ de dois modos: multiplicando pelo conjugado e aplicando a regra de L'Hôpital. Compare o que cada caminho revela.
+15. Calcule $\lim_{x \to 0} \frac{\cos x - 1}{x \sen x}$ pela regra e confira o valor obtido substituindo $x = 0{,}001$.
+16. Explique por que a regra de L'Hôpital **não** pode ser usada para demonstrar do zero que $\lim_{h \to 0} \frac{e^h - 1}{h} = 1$, mas **pode** ser usada para demonstrar que $\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e$.
+
+### Justificativa
+
+17. Mostre em três etapas que $\lim_{x \to +\infty} \frac{x^3}{e^x} = 0$ e explique por que o mesmo raciocínio garante $\lim_{x \to +\infty} \frac{x^{10}}{e^x} = 0$.
+18. Um colega calculou $\lim_{x \to 0} \frac{x^2}{x}$ derivando em cima e embaixo ($\frac{2x}{1} \to 0$) e depois fez o mesmo em $\lim_{x \to 0} \frac{x}{x^2}$ ($\frac{1}{2x}$, sem limite finito). Os resultados finais estão certos? A regra era a ferramenta mais indicada?
+19. Explique por que escrever $\lim_{x \to 0} \frac{\sen x}{x} = \lim_{x \to 0} \frac{\cos x}{1} = 1$ é válido hoje como conferência, mas seria inválido como demonstração lá na Parte I do curso.
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) $\frac{0}{0}$, indeterminada. b) $\frac{2}{2} = 1$: já é a resposta, não
-   aplique a regra. c) $\frac{\infty}{\infty}$, indeterminada. d)
-   $\frac{0}{8} = 0$: resposta direta. e) $\frac{1}{0}$: não é indeterminada,
-   é um limite infinito, com sinais diferentes de cada lado.
-2. $\frac{\cos x}{1}$. A outra é a derivada do quociente inteiro, que é o
-   erro 2 da seção 14.
-3. $3x$ e $6x$ são dois corredores que largam juntos em $x = 0$, com
-   velocidades 3 e 6. A razão das posições em qualquer instante é
-   $\frac{3x}{6x} = \frac{1}{2}$, a razão das velocidades. Aqui a
-   coincidência é exata porque os dois correm em linha reta.
-4. As derivadas dão $1 + \cos x$, que oscila entre 0 e 2 sem se aproximar de
-   nada, e a regra só conclui quando esse limite existe. O limite original
-   existe porque a fração é $1 + \frac{\sen x}{x}$, e $\frac{\sen x}{x}$ está
-   presa entre $-\frac{1}{x}$ e $\frac{1}{x}$, que vão a zero — o teorema do
-   confronto dá 1.
-5. $\frac{0}{0}$; derivadas $2^x \ln 2$ e 1; limite $\ln 2 \approx 0{,}6931$.
-   Conferindo: em $x = 0{,}001$ a fração vale $0{,}69339$.
-6. $\frac{0}{0}$; derivadas $5 \cos 5x$ e $2 \cos 2x$; em zero,
-   $\frac{5}{2}$. Conferindo: $2{,}49999$ em $x = 0{,}001$. A lição do
-   confronto obteve o mesmo número reescrevendo com $\frac{\sen u}{u}$.
-7. $\frac{\infty}{\infty}$; derivadas $\frac{1}{x}$ e $\frac{1}{2\sqrt{x}}$; o
-   quociente é $\frac{1}{x} \times 2\sqrt{x} = \frac{2}{\sqrt{x}}$, que vai a
-   zero. Em $x = 10^6$ a fração vale $0{,}0138$; em $10^8$, $0{,}0018$. O
-   logaritmo perde até para a raiz quadrada.
-8. Três aplicações: $\frac{3x^2}{2^x \ln 2}$, $\frac{6x}{2^x (\ln 2)^2}$,
-   $\frac{6}{2^x (\ln 2)^3}$. A última vai a zero. Em $x = 50$ a fração
-   original vale $1{,}1 \times 10^{-10}$.
-9. $\frac{0}{0}$; derivadas $\frac{1}{1 + x}$ e 1; em zero, 1. Conferindo:
-   $0{,}9995$ em $x = 0{,}001$. Leitura: perto de zero, $\ln(1 + x) \approx x$.
-10. Primeira aplicação: $\frac{e^x - 1}{2x}$, ainda $\frac{0}{0}$. Segunda:
-    $\frac{e^x}{2}$, que em zero vale $\frac{1}{2}$. Conferindo: $0{,}50017$
-    em $x = 0{,}001$. Se você parou na primeira aplicação e respondeu
-    “$\frac{0}{0}$, não existe”, releia a seção 10: forma indeterminada não é
-    resposta.
-11. Primeira aplicação: $\frac{\sec^2 x - 1}{3x^2} = \frac{\tg^2 x}{3x^2} =
-    \frac{1}{3}\left(\frac{\tg x}{x}\right)^2$. Como $\frac{\tg x}{x} \to 1$
-    (exemplo 2 da lição do confronto), o limite é $\frac{1}{3}$. Conferindo:
-    $0{,}333333$ em $x = 0{,}001$.
-12. $\ln y = \frac{\ln(1 + 2x)}{x}$; derivadas $\frac{2}{1 + 2x}$ e 1; em zero,
-    2. Logo $y \to e^2 \approx 7{,}389$. Conferindo pela direita, que é o
-    lado pedido: $7{,}374$ em $x = 0{,}001$ e $7{,}388$ em $x = 0{,}0001$,
-    chegando a 7,389. Se você
-    encontrou 2, esqueceu de voltar do logaritmo: o limite pedido é de $y$,
-    não de $\ln y$.
-13. Denominador comum: $\frac{\ln(1 + x) - x}{x \ln(1 + x)}$, forma
-    $\frac{0}{0}$. Derivadas: $\frac{1}{1 + x} - 1$ em cima; $\ln(1 + x) +
-    \frac{x}{1 + x}$ embaixo. Ainda $\frac{0}{0}$. De novo: $-\frac{1}{(1 + x)^2}$
-    em cima; $\frac{1}{1 + x} + \frac{1}{(1 + x)^2}$ embaixo. Em zero:
-    $\frac{-1}{1 + 1} = -\frac{1}{2}$. Conferindo: $-0{,}49992$ em $x = 0{,}001$.
-14. Conjugado: $\frac{(\sqrt{1 + x} - 1)(\sqrt{1 + x} + 1)}{x(\sqrt{1 + x} + 1)}
-    = \frac{x}{x(\sqrt{1 + x} + 1)} = \frac{1}{\sqrt{1 + x} + 1} \to
-    \frac{1}{2}$. Regra: derivadas $\frac{1}{2\sqrt{1 + x}}$ e 1, em zero
-    $\frac{1}{2}$. O conjugado mostra o fator $x$ escondido em cima e embaixo;
-    a regra mostra que $\frac{1}{2}$ é a inclinação de $\sqrt{1 + x}$ em zero.
-    Cada caminho ensina uma coisa; o resultado é o mesmo.
-15. $\frac{0}{0}$; derivadas $-\sen x$ e $\sen x + x \cos x$; ainda
-    $\frac{0}{0}$; de novo: $-\cos x$ e $2\cos x - x \sen x$; em zero,
-    $\frac{-1}{2}$. Conferindo: $-0{,}5000$ em $x = 0{,}001$.
-16. A primeira conta usaria $(e^x)' = e^x$, e essa derivada foi deduzida do
-    próprio limite $\frac{e^h - 1}{h} \to 1$: seria usar o resultado para
-    provar a si mesmo. A segunda usa $(\ln x)' = \frac{1}{x}$, que também
-    vem daquele limite — mas chega a uma expressão diferente,
-    $\left(1 + \frac{1}{x}\right)^x$, que nenhuma derivada usou. Ela liga
-    uma descrição de $e$ à outra, em vez de provar uma descrição com ela
-    mesma.
-17. $\frac{x^3}{e^x} \to \frac{3x^2}{e^x} \to \frac{6x}{e^x} \to
-    \frac{6}{e^x} \to 0$. Cada aplicação baixa o grau em 1 e o denominador
-    continua $e^x$. Para $x^{10}$, dez aplicações levam a
-    $\frac{10 \times 9 \times \ldots \times 1}{e^x}$, uma constante sobre
-    $e^x$, que vai a zero. O número de passos é finito, então o argumento
-    termina.
-18. Os dois resultados estão certos, e a regra não era necessária: cancelar
-    o $x$ resolve, como a lição de cálculo de limites fez na tabela das
-    quatro frações — $\frac{x^2}{x} = x \to 0$ e $\frac{x}{x^2} = \frac{1}{x}$,
-    que cresce sem limite. A regra funcionou, mas escondeu o cancelamento
-    que explica a resposta. Para quocientes de polinômios, fatorar vem
-    primeiro.
-19. Hoje está correta porque $(\sen x)' = \cos x$ já foi estabelecida na
-    lição de derivadas de seno e cosseno. Na Parte I estaria errada como
-    demonstração porque aquela derivada ainda não existia, e a sua prova
-    **usa** o limite $\frac{\sen x}{x} \to 1$. Provar o limite com a derivada
-    e a derivada com o limite é um círculo: nenhum dos dois fica provado.
+1. a) $\frac{0}{0}$, indeterminada. b) $\frac{2}{2} = 1$: resposta direta, não aplique a regra. c) $\frac{+\infty}{+\infty}$, indeterminada. d) $\frac{0}{8} = 0$: resposta direta (se você pensou em $\frac{0}{0}$, notou o zero em cima mas esqueceu que $2^2 + 4 = 8 \neq 0$). e) $\frac{1}{0}$: não é indeterminada; gera limites laterais $+\infty$ à direita e $-\infty$ à esquerda (olhar somente o zero de baixo é o Erro 4).
+2. Deve ser avaliada $\frac{\cos x}{1}$. A segunda expressão é a derivada do quociente inteiro pela regra do quociente (Erro 2).
+3. Em $\frac{3x}{6x}$, os dois corredores largam juntos da posição $0$ em $x = 0$, então a razão das posições é a razão das velocidades $\frac{3}{6} = \frac{1}{2}$. Em $\frac{3x + 4}{6x + 2}$, eles largam nas posições $4$ e $2$, logo perto de $x = 0$ o quociente vale $\frac{4}{2} = 2$, decidido pelas posições iniciais e não pelas velocidades.
+4. O quociente das derivadas vale $1 + \cos x$, que oscila entre $0$ e $2$ sem limite, e a regra só conclui quando esse segundo limite existe. Dividindo a expressão original por $x$, obtemos $1 + \frac{\sen x}{x} \to 1 + 0 = 1$ pelo teorema do confronto.
+5. Forma $\frac{0}{0}$; derivadas $2^x \ln 2$ e $1$; em zero resulta em $\ln 2 \approx 0{,}6931$ (conferência em $x = 0{,}001$: $0{,}69339$). Se você encontrou $1$, esqueceu o fator $\ln 2$ na derivada de $2^x$; se encontrou $0$, derivou $2^x$ como $x \times 2^{x - 1}$ confundindo exponencial com potência.
+6. Forma $\frac{0}{0}$; derivadas $5\cos(5x)$ e $2\cos(2x)$; em zero resulta em $\frac{5}{2} = 2{,}5$ (conferência em $x = 0{,}001$: $2{,}49999$). Se você encontrou $1$, esqueceu os fatores $5$ e $2$ da regra da cadeia.
+7. Forma $\frac{+\infty}{+\infty}$; derivadas $\frac{1}{x}$ e $\frac{1}{2\sqrt{x}}$; o quociente simplifica para $\frac{1}{x} \times 2\sqrt{x} = \frac{2}{\sqrt{x}} \to 0$ (em $x = 10^6$, vale $0{,}0138$). Se você chegou a $\frac{1}{2\sqrt{x^3}}$, multiplicou pelo denominador em vez de multiplicar pelo inverso dele ao dividir as frações.
+8. Três aplicações sobre $\frac{+\infty}{+\infty}$: $\frac{3x^2}{2^x \ln 2}$, depois $\frac{6x}{2^x (\ln 2)^2}$, depois $\frac{6}{2^x (\ln 2)^3} \to 0$ (em $x = 50$, vale $1{,}1 \times 10^{-10}$). Se faltou $(\ln 2)^3$ embaixo, revise a derivada $(2^x)' = 2^x \ln 2$: cada etapa acumula mais um fator $\ln 2$.
+9. Forma $\frac{0}{0}$; derivadas $\frac{1}{1 + x}$ e $1$; em zero vale $1$ (em $x = 0{,}001$, vale $0{,}9995$). Leitura linear: perto de zero, $\ln(1 + x) \approx x$.
+10. Primeira aplicação: $\frac{e^x - 1}{2x}$, ainda $\frac{0}{0}$. Segunda aplicação: $\frac{e^x}{2} \to \frac{1}{2}$ (em $x = 0{,}001$, vale $0{,}50017$). Se você parou na primeira etapa dizendo que não existe, confundiu forma indeterminada com ausência de limite.
+11. Primeira aplicação sobre $\frac{0}{0}$: $\frac{\sec^2 x - 1}{3x^2} = \frac{\tg^2 x}{3x^2} = \frac{1}{3}\left(\frac{\tg x}{x}\right)^2 \to \frac{1}{3} \times 1^2 = \frac{1}{3}$ (em $x = 0{,}001$, vale $0{,}333333$). Se você tentou derivar $\sec^2 x$ mais duas vezes e se perdeu nos produtos, lembre que simplificar identidades trigonométricas entre etapas poupa trabalho e erros de sinal.
+12. $\ln y = \frac{\ln(1 + 2x)}{x}$ (forma $\frac{0}{0}$); derivadas $\frac{2}{1 + 2x}$ e $1$, que em zero dão $2$. Voltando à função original, $y = e^{\ln y} \to e^2 \approx 7{,}389$ (em $x = 0{,}0001$, vale $7{,}388$). Se você respondeu $2$, parou em $\ln y$ e esqueceu de aplicar a exponencial; se respondeu $e$, esqueceu o fator $2$ da regra da cadeia em $\ln(1 + 2x)$.
+13. Denominador comum: $\frac{\ln(1 + x) - x}{x \ln(1 + x)}$ (forma $\frac{0}{0}$). Primeira aplicação: $\frac{\frac{1}{1 + x} - 1}{\ln(1 + x) + \frac{x}{1 + x}} = \frac{-x}{(1 + x)\ln(1 + x) + x}$, ainda $\frac{0}{0}$. Segunda aplicação: $\frac{-1}{\ln(1 + x) + 1 + 1} \to -\frac{1}{2}$ (em $x = 0{,}001$, vale $-0{,}49992$). Se você obteve $+\frac{1}{2}$, inverteu a ordem da subtração ao juntar $\frac{1}{x} - \frac{1}{\ln(1 + x)}$.
+14. Pelo conjugado: $\frac{(\sqrt{1 + x} - 1)(\sqrt{1 + x} + 1)}{x(\sqrt{1 + x} + 1)} = \frac{x}{x(\sqrt{1 + x} + 1)} = \frac{1}{\sqrt{1 + x} + 1} \to \frac{1}{2}$. Pela regra: $\frac{1/(2\sqrt{1 + x})}{1} \to \frac{1}{2}$. O conjugado exibe o cancelamento exato do fator $x$; a regra mostra que $\frac{1}{2}$ é a inclinação da raiz $\sqrt{1 + x}$ em $x = 0$.
+15. Forma $\frac{0}{0}$; primeira aplicação: $\frac{-\sen x}{\sen x + x \cos x}$ (ainda $\frac{0}{0}$); segunda aplicação: $\frac{-\cos x}{2\cos x - x \sen x} \to -\frac{1}{2}$ (em $x = 0{,}001$, vale $-0{,}5000$). Se você encontrou $-1$ na primeira etapa, derivou $x \sen x$ como $1 \times \cos x$ esquecendo a regra do produto.
+16. Na primeira conta, usar $(e^x)' = e^x$ cria circularidade porque essa derivada foi deduzida justamente de $\frac{e^h - 1}{h} \to 1$. Na segunda, usamos $(\ln u)' = \frac{1}{u}$ (vinda da caracterização pela inclinação) para chegar a uma expressão independente, $\left(1 + \frac{1}{x}\right)^x$, ligando duas definições distintas de $e$ sem usar a tese na hipótese.
+17. $\frac{x^3}{e^x} \to \frac{3x^2}{e^x} \to \frac{6x}{e^x} \to \frac{6}{e^x} \to 0$. Para $x^{10}$, dez aplicações reduzem o numerador à constante $10! = 3\,628\,800$ sobre $e^x$, que vai a $0$ porque qualquer constante fixa dividida por $e^x \to +\infty$ se anula.
+18. Os dois resultados estão corretos, mas a regra era desnecessária: para $x \neq 0$, cancelar o fator comum entrega na hora $\frac{x^2}{x} = x \to 0$ e $\frac{x}{x^2} = \frac{1}{x}$ (que explode para $+\infty$ à direita e $-\infty$ à esquerda). Para polinômios, simplificar fatores vem antes de derivar.
+19. Hoje a conta vale como conferência porque $(\sen x)' = \cos x$ já foi demonstrada geometricamente pelo confronto. Na Parte I, essa derivada ainda não existia e sua futura prova dependeria de $\frac{\sen x}{x} \to 1$; usá-la lá deixaria tanto o limite quanto a derivada sem demonstração.
 
 </details>
 
-## 17. Revisão curta
+## Revisão curta
 
-- A **regra de L'Hôpital** troca $\lim \frac{f}{g}$ por $\lim \frac{f'}{g'}$
-  quando a forma é $\frac{0}{0}$ ou $\frac{\infty}{\infty}$ e o segundo limite
-  existe. As derivadas são de cima e de baixo **separadamente**, nunca do
-  quociente.
-- A razão é a **tangente**: perto do ponto, cada função é quase a própria
-  tangente, e duas tangentes que partem do mesmo zero se comparam pelas
-  inclinações. Sem $f(a) = g(a) = 0$, não há o que comparar.
-- Se o quociente das derivadas ainda é indeterminado, **confira e aplique de
-  novo**. Se ele já dá um número, pare: aplicar mais uma vez produz lixo.
-- Se o quociente das derivadas **não tem limite**, a regra não diz nada; o
-  limite original pode existir por outro caminho.
-- **Hierarquia de crescimento**, agora demonstrada: $\frac{x^n}{e^x} \to 0$
-  para todo $n$, e $\frac{\ln x}{x} \to 0$.
-- $0 \times \infty$ vira quociente mandando a potência para baixo;
-  $\infty - \infty$ vira quociente pelo denominador comum; $1^{\infty}$ e
-  $0^0$ passam pelo logaritmo. Foi assim que
-  $\left(1 + \frac{1}{x}\right)^x \to e$ saiu de uma conta.
-- A regra é a **quarta** ferramenta. Fatorar, conjugado e denominador comum
-  continuam sendo as primeiras, e a regra nunca pode ser usada para o limite
-  de que uma derivada depende.
+- A **regra de L'Hôpital** substitui $\lim \frac{f(x)}{g(x)}$ por $\lim \frac{f'(x)}{g'(x)}$ exclusivamente nas formas indeterminadas $\frac{0}{0}$ e $\frac{\infty}{\infty}$, desde que o limite do novo quociente exista (ou seja $+\infty$ ou $-\infty$). Derivam-se numerador e denominador **em separado**, nunca pela regra do quociente.
+- A razão geométrica é a **aproximação pelas tangentes**: perto de um zero comum $a$, vale $\frac{f(x)}{g(x)} \approx \frac{f'(a)(x - a)}{g'(a)(x - a)} = \frac{f'(a)}{g'(a)}$. Se algum dos dois não zerar em $a$, o deslocamento $(x - a)$ não se cancela.
+- Quando o quociente das derivadas continua indeterminado, **confira a forma e aplique de novo**; assim que a forma deixar de ser indeterminada, pare na hora. Se $\frac{f'}{g'}$ oscilar sem limite, a regra não decide nada e é preciso voltar à expressão original.
+- A **hierarquia de crescimento** em $x \to +\infty$ está demonstrada: $\frac{\ln x}{x^p} \to 0$ e $\frac{x^p}{b^x} \to 0$ para todo $p > 0$ e todo $b > 1$.
+- Outras disputas viram quocientes antes da regra: produtos $0 \times \infty$ mandam um fator invertido para baixo; diferenças $\infty - \infty$ usam denominador comum; potências $0^0$, $1^{\infty}$ e $\infty^0$ passam por $\ln y$ e voltam por $y = e^{\ln y}$, fechando $\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e$.
+- A regra é a **quarta ferramenta** e depende de derivadas já demonstradas: fatoração, conjugado e denominador comum continuam vindo primeiro, e nunca se usa L'Hôpital para provar o limite que define uma derivada.
 
-Antes de avançar, verifique se você consegue fazer três coisas: calcular
-$\lim_{x \to 0} \frac{e^{2x} - 1}{x}$ e conferir com $x = 0{,}001$; explicar
-por que $\lim_{x \to 0} \frac{x + 3}{x + 1}$ **não** é caso para a regra; e
-dizer, sem conta, quem vence entre $x^{100}$ e $1{,}01^x$ quando $x$ cresce
-sem parar.
+Antes de avançar, confira se você sabe fazer três coisas sem consulta: calcular $\lim_{x \to 0} \frac{e^{2x} - 1}{x}$ e testar em $x = 0{,}001$; explicar por que $\lim_{x \to 0} \frac{x + 3}{x + 1}$ não aceita a regra; e dizer quem vence no infinito entre $x^{100}$ e $1{,}01^x$.
 
-Com isto a Parte III está completa. A Parte IV inverte o problema do
-capítulo: em vez de perguntar a taxa dada a função, pergunta a função dada a
-taxa. A lição de [a integral como área](./a-integral-como-area) começa pelo
-velocímetro ao contrário.
+Com esta lição encerramos o estudo das aplicações da derivada. A próxima parte do curso inverte a pergunta central do cálculo: dada a taxa de variação em cada instante, como reconstruir o acúmulo total? A lição de [a integral como área](./a-integral-como-area) abre esse caminho pelo problema do velocímetro lido de trás para a frente.

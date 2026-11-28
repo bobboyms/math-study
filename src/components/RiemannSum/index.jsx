@@ -3,12 +3,12 @@ import CartesianPlane from '../CartesianPlane';
 import styles from './styles.module.css';
 
 // Soma de Riemann: retângulos sobre o gráfico de f em [a, b], com a soma
-// calculada a partir dos parâmetros e escrita na legenda — como o FactorTree
+// calculada a partir dos parâmetros e escrita na legenda: como o FactorTree
 // faz com o número, a figura não tem como discordar da conta.
 //
 // Três tons: a curva (1), a parte de cada retângulo que fica abaixo da curva
 // (2) e o excesso que passa por cima dela (3). Onde o retângulo fica todo sob
-// a curva, sobra à mostra a faixa que ele deixou de cobrir — sem cor, porque
+// a curva, sobra à mostra a faixa que ele deixou de cobrir, sem cor, porque
 // não faz parte da soma.
 //
 // Estático de propósito: a lição compara valores de n em tabela, e o que
@@ -115,7 +115,7 @@ export default function RiemannSum({
   const fullCaption = [caption, sumText].filter(Boolean).join(' ');
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-explorer="riemann-sum">
       <CartesianPlane
         xMin={win.xMin}
         xMax={win.xMax}

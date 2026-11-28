@@ -1,581 +1,466 @@
 ---
-title: "Área entre curvas: a integral da diferença"
+title: Área entre curvas
 ---
 
 import CartesianPlane from '@site/src/components/CartesianPlane';
+import BetweenCurvesExplorer from '@site/src/components/BetweenCurvesExplorer';
+import CrossingAndHorizontalSlices from '@site/src/components/CrossingAndHorizontalSlices';
 
 # Área entre curvas: a integral da diferença
 
-## 1. Problema motivador: até onde vale a pena produzir
+## Problema motivador: até onde vale a pena produzir
 
 Uma oficina de serigrafia estampa camisetas. Duas grandezas mudam conforme a
-produção aumenta, e as duas são medidas **por camiseta**:
+produção aumenta, e ambas são medidas em reais **por camiseta**:
 
-- a **receita marginal** $r(x)$ é quanto entra de dinheiro ao produzir a
-  camiseta de número $x$. Ela cai à medida que a produção cresce, porque
-  vender mais exige baixar o preço: $r(x) = 60 - 2x$ reais por camiseta;
-- o **custo marginal** $c(x)$ é quanto sai de dinheiro para produzir essa mesma
-  camiseta. Ele sobe, porque a partir de certo ponto entram horas extras e
-  material mais caro: $c(x) = 12 + x$ reais por camiseta.
+- a **receita marginal** $r(x) = 60 - 2x$ diz quanto entra de dinheiro ao
+  produzir a camiseta de número $x$ (vender lotes maiores pede desconto no
+  preço unitário);
+- o **custo marginal** $c(x) = 12 + x$ diz quanto custa estampar essa mesma
+  camiseta (a partir de certo volume entram horas extras e insumos mais caros).
 
-Repare que as duas são **taxas**, em reais por camiseta, e não valores totais.
-A lição de [integral como área](./a-integral-como-area) ensinou o que fazer com
-uma taxa: integrar recupera o total acumulado. A integral de $r$ dá a receita
-acumulada; a integral de $c$ dá o custo acumulado.
+Como as duas são **taxas**, integrar recupera o acumulado, exatamente como na
+lição de [integral como área](./a-integral-como-area). Use o explorador abaixo
+para testar diferentes metas de produção e animar o acúmulo camiseta por
+camiseta:
 
-Veja o que acontece com as duas ao longo da produção:
+<BetweenCurvesExplorer mode="profit" initialQ={16} />
+
+Veja alguns valores da produção lado a lado:
 
 | Camiseta $x$ | 0 | 5 | 10 | 16 | 20 |
 |---:|---:|---:|---:|---:|---:|
 | Receita marginal $r(x)$ | 60 | 50 | 40 | 28 | 20 |
 | Custo marginal $c(x)$ | 12 | 17 | 22 | 28 | 32 |
 
-No começo, cada camiseta traz 60 e custa 12: sobram 48 reais. A folga vai
-encolhendo. Na camiseta 16, receita e custo se igualam em 28 reais. Depois
-disso, cada camiseta produzida **custa mais do que rende**.
+No começo, cada camiseta traz R\$ 60 e custa R\$ 12, deixando R\$ 48 de folga.
+Na camiseta 16, receita e custo empatam em R\$ 28. Daí em diante, cada peça nova
+custa mais do que rende.
 
-Duas perguntas:
+> Quanto lucro líquido a oficina acumula produzindo 16 camisetas, e por que
+> estender a produção até 20 camisetas reduz o dinheiro no caixa mesmo
+> aumentando a área total pintada entre as duas curvas?
 
-- **Quanto lucro a oficina acumula produzindo 16 camisetas?**
-- **E se ela produzir 20, ignorando o sinal de alerta da camiseta 16?**
+Ao final das ideias desta lição, voltaremos a esta oficina na seção
+**Resolvendo o problema da produção** para fechar os dois números com precisão
+e separar saldo líquido de área geométrica.
 
-A resposta da primeira é a área da região entre as duas curvas, de 0 a 16.
-A resposta da segunda mostra por que **área** e **integral da diferença** não
-são a mesma coisa quando as curvas se cruzam — e essa distinção é o assunto
-central desta página.
+## Roteiro da lição
 
-## 2. Mapa das ideias
+1. Descobrimos que a altura de cada faixa vertical entre duas curvas é a função
+   de cima menos a de baixo, o que reúne duas áreas numa única integral.
+2. Vemos o que acontece quando as curvas trocam de posição no meio do caminho e
+   separamos o intervalo nos cruzamentos para somar áreas sem cancelamento.
+3. Comprovamos que subir ou descer as duas curvas juntas preserva a altura de
+   cada faixa e mantém a área intacta, mesmo abaixo do eixo horizontal.
+4. Deitamos as faixas na horizontal para resolver, numa única integral em $y$,
+   regiões que obrigariam a partir a conta em duas integrais em $x$.
 
-- a **região entre duas curvas** é o conjunto de pontos que ficam acima de uma
-  e abaixo da outra, dentro de um intervalo de $x$;
-- quando $f(x) \ge g(x)$ em todo o intervalo, a área dessa região é
-  $\int_a^b [f(x) - g(x)]\,dx$: a integral da **altura da faixa**;
-- os **pontos de cruzamento** são as soluções de $f(x) = g(x)$, e é onde a
-  função "de cima" pode trocar com a "de baixo";
-- se as curvas se cruzam dentro do intervalo, a integral de $f - g$ dá a
-  **diferença de áreas**, e a área pede $\lvert f - g \rvert$, calculada trecho
-  a trecho;
-- a área entre duas curvas **não depende** de a região estar acima ou abaixo do
-  eixo horizontal: só a diferença entre as alturas conta;
-- às vezes é mais simples integrar **em $y$**, com faixas horizontais.
+## Para que isso serve?
 
-## 3. Para que serve
+- **Lucro líquido entre receita e custo marginais:** na oficina da abertura, com
+  $r(x) = 60 - 2x$ e $c(x) = 12 + x$, integrar a diferença de $0$ a $16$ revela
+  R\$ 384 de lucro acumulado antes que a produção passe a dar prejuízo por peça.
+- **Chapas recortadas, arcos e terrenos curvos:** uma peça metálica limitada por
+  $y = 8 - x^2$ e $y = x^2$ (com medidas em decímetros, de $x = -2$ a $x = 2$)
+  tem área exata de $\frac{64}{3} \approx 21{,}33\text{ dm}^2$, dado necessário
+  para orçar massa e matéria-prima.
+- **Excedente do consumidor em economia:** se a demanda de uma feira segue
+  $p = 90 - 3q$ reais e o preço cobrado é R\$ 30 para as 20 unidades vendidas,
+  a área entre a demanda e a reta do preço mede R\$ 600 de economia total dos
+  compradores.
+- **Comparação de desempenho entre duas máquinas:** quando a máquina A produz
+  $50 - 5t$ peças por hora e a máquina B produz $20 + t$ peças por hora num
+  turno de 8 horas, a integral da diferença entrega o saldo de 48 peças a favor
+  de A.
+- **Generalização da área sob o gráfico:** calcular a área sob $y = x^2$ em
+  $[0, 2]$, que deu $\frac{8}{3}$ em [a integral como área](./a-integral-como-area),
+  reaparece aqui como o caso particular em que a curva de baixo é o eixo
+  horizontal $g(x) = 0$.
 
-- comparar duas taxas ao longo do tempo e medir o saldo acumulado entre elas:
-  receita contra custo, entrada contra saída, produção de duas máquinas;
-- calcular a área de uma região limitada por duas curvas — uma peça vazada, um
-  terreno entre dois cursos d'água, uma seção de projeto;
-- medir o excedente do consumidor e o excedente do produtor em economia, que
-  são exatamente áreas entre uma curva de demanda e uma reta de preço;
-- comparar dois cenários projetados no tempo: quanto uma alternativa rende a
-  mais que a outra ao longo de um período;
-- e, dentro da matemática, generalizar a integral: a região sob uma curva era o
-  caso particular em que a curva de baixo é o eixo, ou seja, $g(x) = 0$.
+## Ideias anteriores que voltam aqui
 
-## 4. Ideias anteriores que voltam aqui
+**1. Área com sinal em [a integral definida](./a-integral-definida).**
+Por que $\int_{-1}^{1} x\,dx = 0$ mesmo havendo dois triângulos visíveis entre o
+gráfico e o eixo, e o que fazemos quando a pergunta pede a área total?
 
-**1. De [a integral definida](./a-integral-definida): o que a integral faz com
-o que está abaixo do eixo?** Conta como negativo. A integral é área **com
-sinal**, e por isso $\int_{-1}^{1} x\,dx = 0$ mesmo com a região tendo área 1.
-Aquela lição também mostrou a saída: quando a pergunta é sobre a área, integra-se
-o valor absoluto, separando o intervalo nos pontos em que a função troca de
-sinal. Esta página faz a mesma coisa, com $f - g$ no lugar de $f$.
+<details>
+<summary>Conferir</summary>
 
-**2. Do [teorema fundamental do cálculo](./teorema-fundamental-do-calculo):
-como se calcula $\int_a^b f(x)\,dx$ sem retângulos?** Achando uma função $F$ cuja
-derivada seja $f$ e calculando $F(b) - F(a)$, escrito
-$\Big[F(x)\Big]_a^b$. Todas as integrais desta página saem assim, e as
-primitivas de que elas precisam — de $x^n$, de $\sen x$ e de $\cos x$ — estão
-na tabela da lição de [primitivas e substituição](./primitivas-e-substituicao).
+A integral definida atribui sinal negativo ao trecho abaixo do eixo horizontal:
+$-\frac{1}{2} + \frac{1}{2} = 0$. Para obter a área geométrica, integramos
+$\lvert x \rvert$ separando o intervalo onde a função zera ($x = 0$), o que dá
+$\frac{1}{2} + \frac{1}{2} = 1$. Nesta lição faremos o mesmo corte sempre que
+$f(x) - g(x)$ zerar.
 
-**3. De [sistemas de duas equações](../../equacoes/sistemas-de-duas-equacoes) e de
-[função quadrática](../../funcoes/funcao-quadratica): como se acham os pontos em
-que duas curvas se encontram?** Resolvendo $f(x) = g(x)$. Para a reta $y = x+2$
-e a parábola $y = x^2$, isso dá $x^2 = x + 2$, ou seja, $x^2 - x - 2 = 0$, cujas
-raízes são $-1$ e $2$. É a mesma conta do exemplo 5 daquela lição de sistemas,
-e ela vai decidir os limites de integração aqui.
+</details>
 
-**4. De [a integral como área](./a-integral-como-area): o que é a faixa fina de
-largura $\Delta x$?** É o retângulo da soma de Riemann: altura lida na curva,
-largura $\Delta x$, área igual ao produto. Somar as faixas e apertar a largura
-dá a integral. Aqui a única mudança é a altura da faixa: em vez de ir do eixo
-até a curva, ela vai de uma curva até a outra.
+**2. Regra de Barrow no [teorema fundamental do cálculo](./teorema-fundamental-do-calculo) e [primitivas e substituição](./primitivas-e-substituicao).**
+Qual conta substitui a soma de retângulos para calcular $\int_0^2 3x^2\,dx$?
 
-**5. De [máximos e mínimos](./maximos-e-minimos): o que acontece com uma
-grandeza quando a taxa dela troca de sinal?** Ela para de crescer e passa a
-decrescer. No motivador, o lucro acumulado cresce enquanto $r(x)$ é maior que
-$c(x)$ e decresce depois — então a produção de maior lucro é justamente o ponto
-de cruzamento.
+<details>
+<summary>Conferir</summary>
 
-Os itens 1 e 3 são os que mais decidem acertos e erros nesta página. O primeiro
-diz por que a integral pode dar um número menor que a área; o terceiro dá os
-limites de integração, que quase nunca vêm de graça no enunciado.
+Encontramos uma primitiva $F(x) = x^3$ cuja derivada é $3x^2$ e calculamos a
+variação nos extremos: $\Big[x^3\Big]_0^2 = 2^3 - 0^3 = 8$. Todas as áreas entre
+curvas desta lição serão fechadas por esse passo.
 
-## 5. Intuição: a altura da faixa é a diferença
+</details>
 
-Pense na região entre duas curvas como um monte de tiras verticais finas, uma
-ao lado da outra, cobrindo o intervalo de $a$ até $b$.
+**3. Interseção de curvas em [sistemas de duas equações](../../equacoes/sistemas-de-duas-equacoes) e [função quadrática](../../funcoes/funcao-quadratica).**
+Em quais valores de $x$ a reta $y = x + 2$ corta a parábola $y = x^2$?
 
-Escolha uma abscissa $x$ qualquer dentro do intervalo e suba uma reta vertical
-por ela. Essa reta corta a curva de baixo na altura $g(x)$ e a curva de cima na
-altura $f(x)$. O pedaço de reta que fica **dentro** da região vai de uma altura
-até a outra, e o comprimento dele é
+<details>
+<summary>Conferir</summary>
 
-$$
-f(x) - g(x).
-$$
+Igualamos as alturas: $x^2 = x + 2$, ou $x^2 - x - 2 = 0$. Fatorando em
+$(x - 2)(x + 1) = 0$, obtemos $x = -1$ e $x = 2$. Esses pontos onde as curvas se
+encontram serão os limites naturais da integral quando o enunciado pedir a
+região fechada entre elas.
 
-Essa subtração é a ideia inteira da página. Se a faixa tem largura $\Delta x$,
-a área dela é
+</details>
 
-$$
-\big(f(x) - g(x)\big) \times \Delta x,
-$$
+**4. Troca de sinal da taxa em [máximos e mínimos](./maximos-e-minimos).**
+Se a derivada $L'(x)$ de uma grandeza acumulada é positiva antes de $x = 16$ e
+negativa depois de $x = 16$, o que acontece com $L(x)$ em $x = 16$?
 
-que é a área de um retângulo: altura vezes base. Somar as faixas e apertar a
-largura até zero é exatamente o processo da soma de Riemann, e o resultado é
-uma integral — só que da **diferença** das duas funções, em vez de uma função
-só.
+<details>
+<summary>Conferir</summary>
 
-Um caso conhecido cabe aqui dentro. Quando a curva de baixo é o próprio eixo
-horizontal, temos $g(x) = 0$, e a altura da faixa é $f(x) - 0 = f(x)$. A
-integral vira $\int_a^b f(x)\,dx$, que é a área sob a curva das duas lições
-anteriores. A área entre curvas não é um assunto novo: é o mesmo assunto, com o
-eixo trocado por outra curva.
+A grandeza $L(x)$ cresce até $x = 16$ e passa a cair depois dele, atingindo seu
+valor máximo exatamente em $x = 16$. No problema motivador, $L'(x) = r(x) - c(x)$,
+por isso o cruzamento das taxas marca a produção de lucro máximo.
 
-## 6. Modelo visual: a região e uma de suas faixas
+</details>
 
-O desenho abaixo mostra a região entre a reta $y = x + 2$ e a parábola
-$y = x^2$, com uma faixa vertical destacada em $x = 0{,}5$.
+## A altura da faixa vertical é a curva de cima menos a de baixo
 
-<CartesianPlane
-  xMin={-2}
-  xMax={3}
-  yMin={-0.6}
-  yMax={5}
-  xUnit={72}
-  yUnit={44}
-  polygons={[
-    {
-      points: [
-        ...Array.from({length: 61}, (_, i) => {
-          const x = -1 + (3 * i) / 60;
-          return [x, x + 2];
-        }),
-        ...Array.from({length: 61}, (_, i) => {
-          const x = 2 - (3 * i) / 60;
-          return [x, x * x];
-        }),
-      ],
-      tone: 2,
-    },
-    {points: [[0.5, 0.25], [0.65, 0.4225], [0.65, 2.65], [0.5, 2.5]], tone: 3},
-  ]}
-  functions={[
-    {f: (x) => x + 2, domain: [-1.8, 2.8], tone: 1},
-    {f: (x) => x * x, domain: [-1.8, 2.2], tone: 1},
-  ]}
-  points={[
-    {at: [-1, 1], label: '(-1,\\ 1)', tone: 1, dx: -42, dy: -16},
-    {at: [2, 4], label: '(2,\\ 4)', tone: 1, dx: 32, dy: -8},
-  ]}
-  labels={[
-    {at: [0.58, 1.45], math: 'f(x) - g(x)', tone: 3, dx: 62},
-    {at: [0.95, 3.8], math: 'y = x + 2', tone: 1},
-    {at: [-1.05, 2.9], math: 'y = x^2', tone: 1},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="A região entre a reta e a parábola, de x = −1 a x = 2. A faixa vertical destacada tem altura f(x) − g(x); somar todas as faixas dá a área."
-/>
+Imagine cobrir a região entre duas curvas com tiras verticais finas, lado a
+lado, de $x = a$ até $x = b$. Ao fixar uma abscissa $x$, uma reta vertical
+atravessa a curva de baixo na cota $g(x)$ e a curva de cima na cota $f(x)$. O
+comprimento do segmento preso dentro da região é $f(x) - g(x)$, e um retângulo
+fino de largura $\Delta x$ tem área $\big[f(x) - g(x)\big] \times \Delta x$.
 
-Três coisas para observar no desenho, porque cada uma vira um passo do método:
+Cuidado para não confundir $f(x) - g(x)$ com $\lvert f(x) \rvert - \lvert g(x) \rvert$:
+a distância vertical entre duas cotas ordenadas vem de subtrair a menor da
+maior, nunca de tomar o módulo de cada cota antes de subtrair.
 
-**As pontas da região são os cruzamentos.** À esquerda, a reta e a parábola se
-encontram em $(-1, 1)$; à direita, em $(2, 4)$. A região "fecha" nesses dois
-pontos, e eles são os limites da integral. Ninguém precisou informá-los: eles
-saem de resolver $x^2 = x + 2$.
+Mova $x_0$ e aumente o número de faixas abaixo para ver os retângulos suspensos
+entre $f(x) = x + 2$ e $g(x) = x^2$ preencherem a região fechada de $x = -1$ até
+$x = 2$:
 
-**Dentro do intervalo, a reta está sempre por cima.** Em $x = 0{,}5$, a reta
-está em $2{,}5$ e a parábola em $0{,}25$: a faixa tem altura $2{,}25$. Isso vale
-para todo $x$ entre $-1$ e $2$, e é o que autoriza escrever a altura como
-"reta menos parábola" no intervalo inteiro.
+<BetweenCurvesExplorer mode="strips" />
 
-**A altura da faixa varia.** Ela é zero nas pontas, onde as curvas se tocam, e
-máxima em algum ponto do meio. É por isso que a área não sai de uma
-multiplicação: a faixa não tem sempre a mesma altura, e é a integral que soma
-alturas diferentes.
-
-## 7. Ponte para a formalização: de duas integrais para uma
-
-Há um segundo caminho para chegar à mesma fórmula, e vale percorrê-lo porque
-ele mostra que nada aqui é novo.
-
-Suponha, por um momento, que as duas curvas estejam **acima do eixo** no
-intervalo, como acontece com $y = x + 2$ e $y = x^2$ entre 0 e 2. Então:
-
-- a região sob a curva de cima, do eixo até $f$, tem área $\int_a^b f(x)\,dx$;
-- a região sob a curva de baixo, do eixo até $g$, tem área $\int_a^b g(x)\,dx$.
-
-A região **entre** as curvas é o que sobra da primeira quando se retira dela a
-segunda. Foi o que a lição de
-[figuras compostas](../../geometria/figuras-compostas) fez ao vazar um pedaço de
-uma figura: a área que resta é a diferença das duas.
+Há uma ponte algébrica que confirma essa fórmula sem mágica. Quando as duas
+curvas estão acima do eixo (por exemplo, entre $x = 0$ e $x = 2$), a área entre
+elas é o que sobra da região sob $f$ ao retirar a região sob $g$, como em
+[figuras compostas](../../geometria/figuras-compostas):
 
 $$
-\text{área entre as curvas} = \int_a^b f(x)\,dx - \int_a^b g(x)\,dx.
+\int_0^2 (x + 2)\,dx - \int_0^2 x^2\,dx = 6 - \frac{8}{3} = \frac{10}{3}.
 $$
 
-E agora entra uma propriedade da lição de [integral definida](./a-integral-definida):
-a integral de uma diferença é a
-diferença das integrais. Lendo a igualdade de trás para a frente, as duas
-integrais viram uma só:
+Pela linearidade vista em [a integral definida](./a-integral-definida), a
+diferença de duas integrais no mesmo intervalo se junta numa única integral:
 
 $$
-\int_a^b f(x)\,dx - \int_a^b g(x)\,dx = \int_a^b \big[f(x) - g(x)\big]\,dx.
+\int_0^2 \big[(x + 2) - x^2\big]\,dx
+= \Big[\frac{x^2}{2} + 2x - \frac{x^3}{3}\Big]_0^2
+= 2 + 4 - \frac{8}{3} = \frac{10}{3}.
 $$
 
-**O que muda na escrita.** Duas integrais viraram uma, e o que se integra passa
-a ser a diferença das funções.
-
-**O que permanece.** O número. As duas escritas calculam a mesma área, e a
-propriedade da soma garante a igualdade — ela não foi inventada aqui, veio da
-[integral definida](./a-integral-definida).
-
-**Por que vale a pena a troca.** Porque a segunda escrita continua fazendo
-sentido quando as curvas **não** estão acima do eixo, e a primeira não. A
-subtração de áreas exige que as duas curvas estejam acima do eixo; a integral da
-diferença só usa a altura da faixa, e essa altura não muda quando a região sobe
-ou desce. A seção 10 desenvolve esse ponto.
-
-**Como conferir com um caso concreto.** Entre $x = 0$ e $x = 2$:
-$\int_0^2 (x+2)\,dx = 6$ (trapézio de bases 2 e 4, altura 2) e
-$\int_0^2 x^2\,dx = \frac{8}{3}$ (calculada na lição da integral como área).
-A diferença é $6 - \frac{8}{3} = \frac{10}{3}$. Pela integral da diferença:
-
-$$
-\int_0^2 \big[(x+2) - x^2\big]\,dx
-= \Big[\tfrac{x^2}{2} + 2x - \tfrac{x^3}{3}\Big]_0^2
-= 2 + 4 - \tfrac{8}{3} = \tfrac{10}{3}.
-$$
-
-Os dois caminhos dão $\frac{10}{3} \approx 3{,}333$, e uma soma de Riemann com
-$200\,000$ faixas dá 3,3333. Confere.
-
-## 8. A área entre duas curvas
-
-> Se $f$ e $g$ são contínuas em $[a, b]$ e $f(x) \ge g(x)$ para **todo** $x$ do
-> intervalo, a área da região entre os dois gráficos é
+> **Área entre duas curvas sem cruzamento interno.** Se $f$ e $g$ são contínuas
+> em $[a, b]$ e $f(x) \ge g(x)$ para **todo** $x$ de $[a, b]$, a área da região
+> limitada pelos gráficos entre $x = a$ e $x = b$ é
 > $$A = \int_a^b \big[f(x) - g(x)\big]\,dx.$$
-> A função $f$ é a de cima; a $g$, a de baixo.
 
-A hipótese "para todo $x$ do intervalo" não é enfeite, e a seção 9 mostra o que
-acontece quando ela falha.
-
-**Exemplo.** A área entre $y = x + 2$ e $y = x^2$, na região que elas fecham.
-
-Primeiro, os limites. As curvas se encontram onde $x^2 = x + 2$, isto é,
-$x^2 - x - 2 = 0$. Fatorando, $(x - 2)(x + 1) = 0$, e as raízes são $-1$ e $2$.
-
-Segundo, quem está em cima. Teste um ponto do meio, $x = 0$: a reta vale 2 e a
-parábola vale 0. A reta está por cima, e o desenho da seção 6 confirma que isso
-vale no intervalo inteiro.
-
-Terceiro, a integral:
+**Exemplo.** Para achar a área da região inteira fechada entre $y = x + 2$ e
+$y = x^2$, igualamos $x^2 = x + 2$ e obtemos os extremos $x = -1$ e $x = 2$. No
+ponto interno $x = 0$, a reta vale $2$ e a parábola vale $0$, logo a reta está
+por cima em todo o trecho:
 
 $$
 \begin{aligned}
-A &= \int_{-1}^{2} \big[(x + 2) - x^2\big]\,dx \\[4pt]
-&= \Big[\frac{x^2}{2} + 2x - \frac{x^3}{3}\Big]_{-1}^{2} \\[4pt]
-&= \left(2 + 4 - \frac{8}{3}\right) - \left(\frac{1}{2} - 2 + \frac{1}{3}\right) \\[4pt]
-&= \frac{10}{3} - \left(-\frac{7}{6}\right) = \frac{20}{6} + \frac{7}{6} = \frac{27}{6} = \frac{9}{2}.
+A &= \int_{-1}^{2} \big[(x + 2) - x^2\big]\,dx
+= \Big[\frac{x^2}{2} + 2x - \frac{x^3}{3}\Big]_{-1}^{2} \\[4pt]
+&= \left(2 + 4 - \frac{8}{3}\right) - \left(\frac{1}{2} - 2 + \frac{1}{3}\right)
+= \frac{10}{3} - \left(-\frac{7}{6}\right) = \frac{27}{6} = \frac{9}{2} = 4{,}5.
 \end{aligned}
 $$
 
-A área é $\frac{9}{2} = 4{,}5$. Uma soma de Riemann com $200\,000$ faixas dá
-4,5000. Confere.
-
-**Contraexemplo, para delimitar a ideia.** Troque as curvas por
-$f(x) = x$ e $g(x) = x^2$, no intervalo $[0, 2]$, e calcule a integral da
-diferença:
+**Contraexemplo.** Se aplicarmos a fórmula direto a $f(x) = x$ e $g(x) = x^2$ em
+$[0, 2]$, obtemos
 
 $$
-\int_0^2 (x - x^2)\,dx = \Big[\frac{x^2}{2} - \frac{x^3}{3}\Big]_0^2
-= 2 - \frac{8}{3} = -\frac{2}{3}.
+\int_0^2 (x - x^2)\,dx = \Big[\frac{x^2}{2} - \frac{x^3}{3}\Big]_0^2 = 2 - \frac{8}{3} = -\frac{2}{3}.
 $$
 
-O resultado é **negativo**, e área nenhuma é negativa. O problema é que a
-hipótese falhou: $x \ge x^2$ vale em $[0, 1]$, mas em $[1, 2]$ é o contrário —
-em $x = 1{,}5$, temos $x = 1{,}5$ e $x^2 = 2{,}25$. A fórmula foi aplicada onde
-não valia, e o número que ela devolveu não é a área. A próxima seção diz o que
-esse número é e como obter a área.
+Área nenhuma é negativa. A fórmula falhou porque a condição $x \ge x^2$ vale em
+$[0, 1]$, mas se inverte em $[1, 2]$ (em $x = 1{,}5$, $x^2 = 2{,}25$ supera
+$1{,}5$).
 
-## 9. Quando as curvas se cruzam dentro do intervalo
+<details>
+<summary>Confira: qual é a altura da faixa vertical entre a reta de altura 5 e a parábola x ao quadrado na abscissa x igual a 2?</summary>
 
-O contraexemplo acima não é um acidente: ele acontece sempre que as curvas
-trocam de posição no meio do caminho. Vale entender exatamente o que a integral
-devolveu ali.
+Na abscissa $x = 2$, a reta vale $5$ e a parábola vale $2^2 = 4$. A reta está
+por cima, então a altura da faixa é $5 - 4 = 1$.
 
-Separando o intervalo no ponto de cruzamento $x = 1$:
+</details>
 
-$$
-\int_0^1 (x - x^2)\,dx = \Big[\frac{x^2}{2} - \frac{x^3}{3}\Big]_0^1
-= \frac{1}{2} - \frac{1}{3} = \frac{1}{6},
-$$
+## Quando as curvas se cruzam, a área separa os trechos para somar
 
-$$
-\int_1^2 (x - x^2)\,dx = \left(2 - \frac{8}{3}\right) - \left(\frac{1}{2} - \frac{1}{3}\right)
-= -\frac{2}{3} - \frac{1}{6} = -\frac{5}{6}.
-$$
-
-Os dois pedaços somam $\frac{1}{6} - \frac{5}{6} = -\frac{2}{3}$, o número de
-antes. Ou seja: **a integral de $f - g$ conta o primeiro trecho positivo e o
-segundo negativo**, exatamente como a integral de uma função conta como negativa
-a parte abaixo do eixo. Ela deu a diferença entre as duas áreas, $\frac{1}{6}$ e
-$\frac{5}{6}$, e não a soma.
-
-Para a **área**, os dois pedaços entram positivos:
+No contraexemplo anterior, as curvas $y = x$ e $y = x^2$ trocaram de posição em
+$x = 1$. Para enxergar o que o número $-\frac{2}{3}$ mediu, separamos a integral
+exatamente em $x = 1$:
 
 $$
-A = \frac{1}{6} + \frac{5}{6} = 1.
+\int_0^1 (x - x^2)\,dx = \frac{1}{2} - \frac{1}{3} = \frac{1}{6},
+\qquad
+\int_1^2 (x - x^2)\,dx = \left(2 - \frac{8}{3}\right) - \frac{1}{6} = -\frac{5}{6}.
 $$
 
-Uma soma de Riemann de $\lvert x - x^2 \rvert$ em $[0, 2]$ dá 1,0000. Confere.
+Sem separar, a integral somou $\frac{1}{6} - \frac{5}{6} = -\frac{2}{3}$: contou
+o segundo trecho com sinal negativo porque ali $x^2$ passou para cima. Separe
+sempre estas duas perguntas: o **saldo líquido** mantém o sinal de $f - g$ e
+desconta um trecho do outro, enquanto a **área geométrica** exige altura
+positiva $\lvert f(x) - g(x) \rvert$ em cada faixa e soma todos os pedaços.
 
-A forma compacta de escrever isso usa o valor absoluto:
+Para encontrar a área de forma segura em qualquer problema, siga cinco passos:
 
-$$
-A = \int_a^b \big\lvert f(x) - g(x) \big\rvert\,dx,
-$$
+1. **Esboce as curvas** (usando [esboço de gráficos](./esboco-de-graficos) se
+   precisar) para enxergar quantas regiões aparecem.
+2. **Resolva $f(x) = g(x)$** para localizar todos os pontos de cruzamento.
+3. **Guarde apenas os cruzamentos que caem dentro** do intervalo $[a, b]$ pedido
+   (ou use os próprios cruzamentos extremos se o enunciado pedir a região
+   fechada).
+4. **Teste um ponto interno em cada subintervalo** para decidir quem está em
+   cima. Um único teste por trecho resolve porque $d(x) = f(x) - g(x)$ é
+   contínua e, pelo teorema do valor intermediário de [continuidade](./continuidade),
+   não pode trocar de sinal sem passar por zero.
+5. **Integre "curva de cima menos curva de baixo" em cada trecho** e some os
+   valores positivos obtidos.
 
-com o entendimento de que, para calcular, o intervalo é cortado nos pontos de
-cruzamento e cada trecho é integrado com a ordem certa. É o mesmo passo que a
-lição de integral definida usou para separar distância percorrida de deslocamento: lá, o
-corte era onde a velocidade zerava; aqui, é onde a diferença zera.
+Alterne no explorador abaixo entre a área geométrica e a integral direta com
+sinal, tanto para $x$ e $x^2$ quanto para $\cos x$ e $\sen x$:
 
-### O roteiro
+<CrossingAndHorizontalSlices mode="crossing" />
 
-1. **Esboce** as duas curvas, ainda que grosseiramente. Sem o desenho, não há
-   como saber quem está em cima; e, para uma curva que você não reconhece de
-   imediato, o roteiro da lição de [esboço de gráficos](./esboco-de-graficos)
-   resolve.
-2. **Ache os cruzamentos** resolvendo $f(x) = g(x)$. Eles serão os limites, se o
-   enunciado não der outros, ou os pontos de corte, se der.
-3. **Descarte os cruzamentos fora do intervalo** pedido, e mantenha os de
-   dentro.
-4. **Decida quem está em cima em cada trecho**, testando um ponto no interior
-   dele. Um ponto por trecho é suficiente: entre dois cruzamentos consecutivos,
-   a diferença $f - g$ não troca de sinal.
-5. **Integre a diferença em cada trecho**, sempre "de cima menos de baixo", e
-   **some** os resultados. Todos os pedaços saem positivos.
+A escrita compacta da área usa o valor absoluto dentro da integral, que na hora
+da conta vira a soma das integrais separadas nos cruzamentos:
 
-O passo 4 merece uma justificativa. Por que um único ponto de teste decide o
-trecho inteiro? Porque a função $d(x) = f(x) - g(x)$ é contínua, e uma função
-contínua só troca de sinal passando pelo zero — foi o teorema do valor
-intermediário da lição de [continuidade](./continuidade). Os zeros de $d$ são
-justamente os cruzamentos, e entre dois deles não há troca de sinal possível. É
-o mesmo argumento do quadro de sinais das inequações.
+> **Área com cruzamento interno.** Se $f$ e $g$ são contínuas em $[a, b]$ e se
+> cruzam em $c \in (a, b)$, com $f(x) \ge g(x)$ em $[a, c]$ e $g(x) \ge f(x)$ em
+> $[c, b]$, então
+> $$A = \int_a^b \big\lvert f(x) - g(x) \big\rvert\,dx = \int_a^c \big[f(x) - g(x)\big]\,dx + \int_c^b \big[g(x) - f(x)\big]\,dx.$$
 
-## 10. A região não precisa estar acima do eixo
-
-Uma dúvida comum: e se as duas curvas estiverem abaixo do eixo horizontal, ou
-uma de cada lado? A resposta é que **não muda nada**, e vale ver por quê, porque
-o motivo é curto e desfaz a dúvida de vez.
-
-Tome a região entre $y = x + 2$ e $y = x^2$, de área $\frac{9}{2}$, e desça as
-duas curvas cinco unidades. As novas funções são $f_1(x) = x + 2 - 5 = x - 3$ e
-$g_1(x) = x^2 - 5$. Boa parte da região agora está abaixo do eixo. A altura da
-faixa em cada $x$ é
+**Exemplo.** Para $f(x) = x$ e $g(x) = x^2$ em $[0, 2]$, o único cruzamento no
+interior do intervalo é $x = 1$. Em $[0, 1]$ manda $x - x^2$; em $[1, 2]$ manda
+$x^2 - x$:
 
 $$
-f_1(x) - g_1(x) = (x + 2 - 5) - (x^2 - 5) = x + 2 - x^2,
+A = \int_0^1 (x - x^2)\,dx + \int_1^2 (x^2 - x)\,dx = \frac{1}{6} + \frac{5}{6} = 1.
 $$
 
-que é exatamente a altura de antes: os dois $-5$ se cancelaram na subtração.
-Confira num ponto: em $x = 1{,}3$, a altura antiga é $1{,}3 + 2 - 1{,}69 =
-1{,}61$, e a nova é $(1{,}3 - 3) - (1{,}69 - 5) = -1{,}7 + 3{,}31 = 1{,}61$.
-Iguais.
+**Contraexemplo.** Integrar $\int_{-1}^{1} (x^3 - x)\,dx$ direto dá $0$, pois
+$x^3 - x$ é uma função ímpar num intervalo simétrico. Concluir daí que a área
+entre $y = x^3$ e $y = x$ vale zero é falso: elas se cruzam em $x = 0$, formando
+duas folhas simétricas de área $\frac{1}{4}$ cada uma, com área total $\frac{1}{2}$.
 
-Como as alturas são as mesmas ponto a ponto, e os cruzamentos também
-(descer as duas curvas não muda onde elas se encontram), a integral é a mesma:
-a área continua $\frac{9}{2}$. Faz sentido geométrico: transladar uma figura não
-muda o tamanho dela.
+<details>
+<summary>Confira: se duas curvas contínuas se cruzam em dois pontos dentro do intervalo aberto, em quantos trechos a integral da área se divide?</summary>
 
-**O que isso dispensa.** Não é preciso verificar se a região está acima do eixo,
-nem quebrar a conta nos pontos em que as curvas cruzam o eixo. Os cruzamentos
-com o **eixo** são irrelevantes aqui; o que importa são os cruzamentos **entre
-as curvas**.
+Em **três trechos**. Dois cortes internos partem o intervalo $[a, b]$ em três
+subintervalos, e em cada um deles testamos um ponto para escrever a curva de
+cima menos a curva de baixo.
 
-**O que isso não dispensa.** Continua sendo preciso saber quem está em cima. A
-subtração é "de cima menos de baixo", e isso depende da posição relativa das
-curvas, não da posição delas em relação ao eixo.
+</details>
 
-## 11. Faixas horizontais: integrar em y
+## Subir ou descer as duas curvas juntas preserva a área
 
-Algumas regiões são desconfortáveis de descrever com faixas verticais e ficam
-simples com faixas horizontais. O caso típico é uma parábola deitada.
+Quando parte da região mergulha abaixo do eixo horizontal, surge a tentação de
+quebrar a integral onde as curvas cortam o eixo $x$. Não faça isso: cortar o
+**eixo horizontal** importava quando o eixo era uma das fronteiras da figura,
+mas aqui as fronteiras são as duas curvas, e só importam os cruzamentos **entre
+elas**.
 
-Tome a região limitada por $x = y^2$ e $x = y + 2$.
+Arraste o deslizante $k$ abaixo (ou clique em animar a descida para $k = -5$) e
+acompanhe a faixa vertical destacada em $x = 1$:
 
-Com faixas verticais, a região teria de ser cortada em dois pedaços, porque à
-esquerda a faixa vai de um ramo da parábola ao outro, e à direita ela vai da
-parábola até a reta. São duas contas.
+<BetweenCurvesExplorer mode="shift" />
 
-Com faixas **horizontais**, é uma só. Troque os papéis das letras: para cada
-altura $y$, a faixa horizontal vai da curva mais à esquerda até a mais à
-direita, e o comprimento dela é "direita menos esquerda". Os limites saem de
-resolver a equação em $y$:
+A álgebra explica em uma linha o que os olhos veem na tela. Se somarmos a mesma
+constante $k$ às duas funções, passando para $f_k(x) = f(x) + k$ e
+$g_k(x) = g(x) + k$, os dois deslocamentos têm sinais opostos na subtração e se
+anulam em todo $x$:
 
 $$
-y^2 = y + 2 \;\Longrightarrow\; y^2 - y - 2 = 0 \;\Longrightarrow\; (y-2)(y+1) = 0,
+f_k(x) - g_k(x) = \big(f(x) + k\big) - \big(g(x) + k\big) = f(x) - g(x).
 $$
 
-o que dá $y = -1$ e $y = 2$. Testando em $y = 0$: a reta dá $x = 2$ e a parábola
-dá $x = 0$, então a reta está à direita.
+Os cruzamentos também permanecem no mesmo lugar, pois $f(x) + k = g(x) + k$ tem
+as mesmas soluções que $f(x) = g(x)$. Confira num ponto concreto com $k = -5$,
+descendo $y = x + 2$ para $y = x - 3$ e $y = x^2$ para $y = x^2 - 5$: em
+$x = 1{,}3$, a altura antiga era $3{,}3 - 1{,}69 = 1{,}61$, e a nova é
+$(-1{,}7) - (-3{,}31) = -1{,}7 + 3{,}31 = 1{,}61$.
 
-<CartesianPlane
-  xMin={-0.6}
-  xMax={4.8}
-  yMin={-1.8}
-  yMax={2.6}
-  xUnit={58}
-  yUnit={58}
-  polygons={[
-    {
-      points: [
-        ...Array.from({length: 31}, (_, i) => { const y = -1 + (3 * i) / 30; return [y * y, y]; }),
-        ...Array.from({length: 31}, (_, i) => { const y = 2 - (3 * i) / 30; return [y + 2, y]; }),
-      ],
-      tone: 1,
-    },
-    {points: [[0.42 * 0.42, 0.42], [2.42, 0.42], [2.58, 0.58], [0.58 * 0.58, 0.58]], tone: 2},
-  ]}
-  functions={[
-    {f: (x) => Math.sqrt(x), domain: [0, 4.8], tone: 1},
-    {f: (x) => -Math.sqrt(x), domain: [0, 3.2], tone: 1},
-  ]}
-  lines={[{m: 1, n: -2, tone: 3}]}
-  points={[
-    {at: [1, -1], label: '(1, -1)', tone: 0, dx: 62, dy: 0},
-    {at: [4, 2], label: '(4, 2)', tone: 0, dx: -30, dy: -12},
-  ]}
-  labels={[
-    {at: [0.9, 1.6], math: 'x = y^2', tone: 1},
-    {at: [3.35, 0.3], math: 'x = y + 2', tone: 3},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="A região entre a parábola deitada x = y² e a reta x = y + 2. A faixa horizontal laranja, numa altura y qualquer, vai da parábola (à esquerda) até a reta (à direita): comprimento (y + 2) − y². Uma faixa vertical, ao contrário, mudaria de regra em x = 1."
-/>
+> **Invariância por translação vertical.** Para qualquer constante real $k$, a
+> região entre $f(x) + k$ e $g(x) + k$ em $[a, b]$ tem os mesmos cruzamentos e a
+> mesma área que a região entre $f(x)$ e $g(x)$:
+> $$\int_a^b \big\lvert (f(x) + k) - (g(x) + k) \big\rvert\,dx = \int_a^b \big\lvert f(x) - g(x) \big\rvert\,dx.$$
+
+**Exemplo.** A região fechada entre $f_1(x) = x - 3$ e $g_1(x) = x^2 - 5$ está
+quase inteira abaixo do eixo $x$, mas seus cruzamentos seguem sendo $x = -1$ e
+$x = 2$ (pois $x^2 - 5 = x - 3$ dá $x^2 - x - 2 = 0$) e a diferença segue sendo
+$(x - 3) - (x^2 - 5) = x + 2 - x^2$. A área vale os mesmos $\frac{9}{2} = 4{,}5$.
+
+**Contraexemplo.** A área deixa de se conservar se deslocarmos **apenas uma**
+das curvas, ou cada uma por um valor diferente. Entre $y = x + 2$ e
+$y = x^2 - 2$, por exemplo, a distância vertical aumenta em $2$ unidades em cada
+$x$ e os cruzamentos se afastam para as raízes de $x^2 - x - 4 = 0$, gerando uma
+região maior.
+
+<details>
+<summary>Confira: entre y igual a menos x ao quadrado e y igual a menos 4, quem entra primeiro na subtração?</summary>
+
+Entra **$-x^2$ primeiro**, porque em $x = 0$ temos $0 > -4$: a parábola $y = -x^2$
+está acima da reta $y = -4$ entre $x = -2$ e $x = 2$. A altura da faixa é
+$(-x^2) - (-4) = 4 - x^2$, positiva em todo o interior do trecho.
+
+</details>
+
+## Faixas horizontais integram da curva da esquerda até a da direita
+
+Algumas regiões têm fronteiras que trocam de fórmula quando olhadas de baixo
+para cima, mas seguem uma regra única quando olhadas da esquerda para a direita.
+É o caso da região limitada pela parábola deitada $x = y^2$ e pela reta
+$x = y + 2$.
+
+Para calcular áreas com faixas horizontais de espessura $\Delta y$, siga quatro
+passos:
+
+1. **Isole $x$ em função de $y$** nas duas curvas: $x = d(y)$ e $x = e(y)$.
+2. **Ache as alturas de cruzamento** resolvendo $d(y) = e(y)$ para encontrar os
+   limites inferior $c$ e superior $d$ no eixo $y$.
+3. **Identifique quem está à direita** testando um valor de $y$ no meio do
+   intervalo: está mais à direita quem produz o **maior valor de $x$**.
+4. **Integre em $dy$** fazendo sempre "curva da direita menos curva da esquerda".
+
+Não confunda a orientação nos dois modos: em faixas verticais fazemos "cima
+menos baixo" porque $y$ cresce para cima; em faixas horizontais fazemos "direita
+menos esquerda" porque $x$ cresce para a direita.
+
+Compare nos botões abaixo a conta com faixas horizontais (1 integral) e com
+faixas verticais (que obrigam a partir a região em $x = 1$):
+
+<CrossingAndHorizontalSlices mode="horizontal" />
+
+Por que fatiar em $x$ dá o dobro de trabalho aqui? Para $x$ entre $0$ e $1$, a
+faixa vertical vai do ramo inferior $-\sqrt{x}$ ao ramo superior $+\sqrt{x}$,
+com altura $2\sqrt{x}$; já de $x = 1$ até $x = 4$, o piso deixa de ser a
+parábola e passa a ser a reta $y = x - 2$, mudando a altura para
+$\sqrt{x} - (x - 2)$. Somar as duas integrais em $x$ dá
+$\frac{4}{3} + \frac{19}{6} = \frac{9}{2}$, enquanto uma única integral de
+polinômio em $y$ chega ao mesmo $\frac{9}{2}$ sem raízes quadradas.
+
+> **Área por faixas horizontais.** Se $x = d(y)$ e $x = e(y)$ são contínuas para
+> $y \in [c, d]$ e $d(y) \ge e(y)$ (isto é, $d(y)$ está à direita de $e(y)$) em
+> todo o intervalo, a área entre as curvas é
+> $$A = \int_c^d \big[d(y) - e(y)\big]\,dy.$$
+
+**Exemplo.** Para $x = y^2$ e $x = y + 2$, igualar $y^2 = y + 2$ entrega
+$(y - 2)(y + 1) = 0$, logo $y = -1$ e $y = 2$. Em $y = 0$, a reta dá $x = 2$ e a
+parábola dá $x = 0$, portanto a reta está à direita:
 
 $$
 A = \int_{-1}^{2} \big[(y + 2) - y^2\big]\,dy
 = \Big[\frac{y^2}{2} + 2y - \frac{y^3}{3}\Big]_{-1}^{2}
-= \frac{9}{2}.
+= \frac{9}{2} = 4{,}5.
 $$
 
-A conta é idêntica à do exemplo da seção 8, com $y$ no lugar de $x$ — e o
-resultado, $4{,}5$, foi conferido por soma de Riemann.
+**Contraexemplo.** Subtrair na ordem "esquerda menos direita", escrevendo
+$\int_{-1}^{2} \big[y^2 - (y + 2)\big]\,dy = -\frac{9}{2}$, produz resultado
+negativo pela mesma razão de inverter cima e baixo: $y^2$ tem coordenada $x$
+menor que $y + 2$ dentro da região.
 
-A regra prática: se resolver a fronteira para $x$ em função de $y$ for mais
-simples do que o contrário, ou se as faixas verticais exigirem cortar a região,
-experimente integrar em $y$. Tudo o mais permanece: achar cruzamentos, decidir
-quem está de que lado, integrar a diferença.
+<details>
+<summary>Confira: numa faixa horizontal, por que fazemos curva da direita menos curva da esquerda?</summary>
 
-## 12. Resolvendo o problema da produção
+Porque o comprimento horizontal de um segmento entre duas abscissas $x_{\text{esq}}$
+e $x_{\text{dir}}$ precisa ser positivo, e no plano cartesiano os valores de $x$
+crescem da esquerda para a direita ($x_{\text{dir}} \ge x_{\text{esq}}$).
 
-Voltemos à oficina. A receita marginal é $r(x) = 60 - 2x$ e o custo marginal é
-$c(x) = 12 + x$, ambos em reais por camiseta.
+</details>
 
-**Onde as curvas se cruzam.** Resolvendo $r(x) = c(x)$:
+## Resolvendo o problema da produção
+
+Voltamos à oficina de serigrafia, com receita marginal $r(x) = 60 - 2x$ e custo
+marginal $c(x) = 12 + x$, ambos em reais por camiseta.
+
+**Ponto de cruzamento.** Igualando $r(x) = c(x)$:
 
 $$
 60 - 2x = 12 + x \;\Longrightarrow\; 48 = 3x \;\Longrightarrow\; x = 16.
 $$
 
-Na camiseta 16, ambas valem $28$ reais. Antes disso, $r$ está por cima; depois,
-$c$ está por cima. Um ponto de teste confirma: em $x = 10$, $r = 40$ e $c = 22$;
-em $x = 20$, $r = 20$ e $c = 32$.
+Na camiseta 16, ambas valem R\$ 28. Antes de 16, $r(x)$ está por cima (em
+$x = 10$, $40 > 22$); depois de 16, $c(x)$ passa para cima (em $x = 20$,
+$32 > 20$). Confira no explorador ajustado para 20 camisetas:
 
-<CartesianPlane
-  xMin={-1}
-  xMax={22}
-  yMin={-4}
-  yMax={64}
-  xUnit={17}
-  yUnit={5.2}
-  xStep={2}
-  xLabelEvery={2}
-  yStep={10}
-  polygons={[
-    {points: [[0, 60], [16, 28], [0, 12]], tone: 1},
-    {points: [[16, 28], [20, 20], [20, 32]], tone: 2},
-  ]}
-  functions={[
-    {f: (x) => 60 - 2 * x, domain: [0, 21], tone: 1},
-    {f: (x) => 12 + x, domain: [0, 21], tone: 3},
-  ]}
-  points={[{at: [16, 28], label: '(16,\\ 28)', tone: 2, dx: 4, dy: -18}]}
-  labels={[
-    {at: [4.5, 36], math: '+384', tone: 1},
-    {at: [20.5, 26], math: '-24', tone: 2, dx: 14},
-    {at: [3, 57], math: 'r(x) = 60 - 2x', tone: 1, dx: 42},
-    {at: [3.6, 15.6], math: 'c(x) = 12 + x', tone: 3, dx: 40},
-  ]}
-  axisLabels={['x', 'R\\$/\\text{camiseta}']}
-  caption="Receita marginal e custo marginal por camiseta. Até a camiseta 16 a receita está por cima, e a região vale +384 reais de lucro; depois dela o custo está por cima, e a região vale −24 reais."
+<BetweenCurvesExplorer
+  mode="profit"
+  initialQ={20}
+  caption="Produção estendida até 20 camisetas: as 16 primeiras acumulam 384 reais de lucro (azul), e as 4 seguintes descontam 24 reais de prejuízo (laranja)."
 />
 
-**Primeira pergunta: o lucro ao produzir 16 camisetas.** No intervalo $[0, 16]$
-a receita marginal está sempre acima, então o lucro acumulado é a área da
-região:
+**Primeira pergunta: lucro ao produzir 16 camisetas.** Em $[0, 16]$ a receita
+marginal está sempre por cima, então o lucro líquido coincide com a área da
+região azul:
 
 $$
 \begin{aligned}
-L(16) &= \int_0^{16} \big[(60 - 2x) - (12 + x)\big]\,dx \\[4pt]
-&= \int_0^{16} (48 - 3x)\,dx \\[4pt]
-&= \Big[48x - \frac{3x^2}{2}\Big]_0^{16} \\[4pt]
-&= 48 \times 16 - \frac{3 \times 256}{2} = 768 - 384 = 384.
+L(16) &= \int_0^{16} \big[(60 - 2x) - (12 + x)\big]\,dx
+= \int_0^{16} (48 - 3x)\,dx \\[4pt]
+&= \Big[48x - \frac{3x^2}{2}\Big]_0^{16}
+= 768 - 384 = 384.
 \end{aligned}
 $$
 
-O lucro é de **R\$ 384**. Confere pela geometria: a região é um triângulo de
-base 16 e altura 48 (a folga inicial entre 60 e 12), e $\frac{16 \times 48}{2} =
-384$. Uma soma de Riemann com $200\,000$ faixas dá 384,00.
+A oficina acumula **R\$ 384** de lucro. Pela geometria, trata-se de um triângulo
+de base $16$ e altura inicial $60 - 12 = 48$, de área $\frac{16 \times 48}{2} = 384$.
 
-**Segunda pergunta: produzir 20 camisetas.** Da camiseta 16 à 20, o custo
-marginal está por cima, e cada camiseta produzida subtrai do lucro. Aqui a
-distinção da seção 9 decide qual conta fazer, e a resposta depende da pergunta:
-
-Se a pergunta é **quanto lucro sobra**, a conta é a integral da diferença, com
-o segundo trecho entrando negativo:
+**Segunda pergunta: produzir 20 camisetas.** Da camiseta 16 à 20, o custo supera
+a receita. Para saber **quanto dinheiro sobra no caixa**, calculamos o saldo com
+sinal (a integral direta da diferença):
 
 $$
-L(20) = \int_0^{20} \big[r(x) - c(x)\big]\,dx = 384 + \int_{16}^{20} (48 - 3x)\,dx
-= 384 + (-24) = 360.
+L(20) = \int_0^{20} (48 - 3x)\,dx = 384 + \int_{16}^{20} (48 - 3x)\,dx = 384 + (-24) = 360.
 $$
 
-O segundo pedaço vale $-24$: as quatro últimas camisetas destruíram R\$ 24 de
-lucro. Produzir 20 rende **R\$ 360**, menos que os R\$ 384 de produzir 16.
+As quatro últimas camisetas destruíram R\$ 24 do ganho anterior, baixando o
+lucro para **R\$ 360**. Já a **área geométrica** entre as duas curvas em
+$[0, 20]$ soma os dois triângulos: $384 + 24 = 408$. Esse $408$ não é lucro: ele
+soma o que entrou no caixa até a peça 16 com o que vazou depois dela.
 
-Se a pergunta fosse **qual é a área entre as duas curvas em $[0, 20]$**, a
-resposta seria outra: $384 + 24 = 408$. Esse 408 não é lucro nenhum — ele soma
-o que a oficina ganhou com o que ela perdeu, em vez de descontar.
+**Leitura pelo cálculo diferencial.** Como $L'(x) = r(x) - c(x)$ troca de
+positiva para negativa em $x = 16$, o critério de [máximos e mínimos](./maximos-e-minimos)
+confirma que $x = 16$ é o ponto de lucro máximo: produzir a peça 17 significa
+gastar R\$ 29 para receber R\$ 26.
 
-**A leitura econômica.** O lucro acumulado é máximo exatamente onde as curvas se
-cruzam, porque ali a taxa de lucro $r(x) - c(x)$ troca de positiva para
-negativa. É o critério da lição de [máximos e mínimos](./maximos-e-minimos), com
-$L'(x) = r(x) - c(x)$: o ponto crítico é onde a receita marginal iguala o custo
-marginal. Produzir a camiseta 17 é escolher pagar 29 reais para receber 26.
-
-## 13. Exemplos resolvidos
+## Exemplos resolvidos
 
 ### Exemplo 1: duas parábolas
 
-Calcule a área da região entre $y = x^2$ e $y = 8 - x^2$.
+Calcule a área da região fechada entre $y = x^2$ e $y = 8 - x^2$.
+
+**Previsão:** as duas parábolas se abrem em sentidos opostos, encontram-se em
+$x = -2$ e $x = 2$, e em $x = 0$ a distância vertical máxima vale $8$. A região
+cabe dentro de um retângulo de largura $4$ e altura $8$ (área $32$) e preenche
+mais da metade dele, então esperamos um valor positivo em torno de $20$.
 
 **Cruzamentos.** $x^2 = 8 - x^2$ dá $2x^2 = 8$, isto é, $x^2 = 4$ e $x = \pm 2$.
 
-**Quem está em cima.** Em $x = 0$: a primeira vale 0, a segunda vale 8. A curva
-$y = 8 - x^2$ está por cima.
+**Quem está em cima.** Em $x = 0$, a primeira vale $0$ e a segunda vale $8$: a
+curva $y = 8 - x^2$ está por cima.
 
 $$
 A = \int_{-2}^{2} \big[(8 - x^2) - x^2\big]\,dx
@@ -588,26 +473,31 @@ A = \left(16 - \frac{16}{3}\right) - \left(-16 + \frac{16}{3}\right)
 = 32 - \frac{32}{3} = \frac{64}{3} \approx 21{,}33.
 $$
 
-A soma de Riemann dá 21,333. Confere.
-
-Uma abreviação possível: a função $8 - 2x^2$ é **par**, e o intervalo é
-simétrico, então a integral é o dobro da metade direita:
-$2 \int_0^2 (8 - 2x^2)\,dx = 2 \times \frac{32}{3} = \frac{64}{3}$. É a
-propriedade da simetria da lição de integral definida, aplicada à diferença.
+O valor $21{,}33$ bate com a previsão entre $16$ e $32$. Como $8 - 2x^2$ é uma
+função **par** num intervalo simétrico, também poderíamos dobrar a metade
+direita: $2 \int_0^2 (8 - 2x^2)\,dx = 2 \times \frac{32}{3} = \frac{64}{3}$.
 
 ### Exemplo 2: seno e cosseno, com cruzamento no meio
 
-*Pause e tente antes de ler.* Calcule a área da região entre $y = \sen x$ e
-$y = \cos x$, de $x = 0$ a $x = \pi$.
+Calcule a área da região entre $y = \sen x$ e $y = \cos x$, de $x = 0$ a
+$x = \pi$.
 
-Aqui os limites vêm do enunciado, mas é preciso verificar se há cruzamento
-dentro deles. Resolvendo $\sen x = \cos x$ em $[0, \pi]$: dividindo os dois
-lados por $\cos x$ onde ele não zera, $\tg x = 1$, e a solução no intervalo é
-$x = \frac{\pi}{4}$.
+**Pause e tente:** ache onde $\sen x = \cos x$ em $[0, \pi]$ e decida quem está
+por cima antes e depois desse ponto antes de acompanhar a conta.
 
-Testando de cada lado: em $x = 0$, $\sen 0 = 0$ e $\cos 0 = 1$, então o
-**cosseno** está por cima. Em $x = \frac{\pi}{2}$, $\sen = 1$ e $\cos = 0$: o
-**seno** está por cima. Dois trechos, com ordens diferentes.
+**Previsão:** em $[0, \pi/4]$ a diferença começa em $1$ e cai a $0$ (área menor
+que $\frac{\pi}{4} \approx 0{,}79$); de $\pi/4$ até $\pi$, o seno fica positivo
+enquanto o cosseno desce até $-1$, abrindo faixas de altura próxima de $1{,}4$
+num trecho de largura $\approx 2{,}36$. A soma deve ficar perto de $2{,}8$,
+maior que a integral direta sem módulo (que vale $2$).
+
+Resolvendo $\sen x = \cos x$ em $[0, \pi]$: dividindo por $\cos x$ (que só zera
+em $\frac{\pi}{2}$, onde $\sen(\pi/2) = 1 \ne 0$), temos $\tg x = 1$, cuja única
+solução no intervalo é $x = \frac{\pi}{4}$.
+
+Testando de cada lado: em $x = 0$, $\cos 0 = 1 > \sen 0 = 0$ (**cosseno** por
+cima); em $x = \frac{\pi}{2}$, $\sen(\pi/2) = 1 > \cos(\pi/2) = 0$ (**seno** por
+cima).
 
 <CartesianPlane
   xMin={-0.25}
@@ -662,7 +552,7 @@ Testando de cada lado: em $x = 0$, $\sen 0 = 0$ e $\cos 0 = 1$, então o
     {at: [2.75, -0.98], math: '\\cos x', tone: 1, dx: 10},
   ]}
   axisLabels={['x', 'y']}
-  caption="Seno (cheio) e cosseno (tracejado) em [0, π]. Até π/4 o cosseno está por cima; depois, o seno. São dois trechos, e cada um tem sua própria ordem de subtração."
+  caption="Seno (cheio) e cosseno (tracejado) de 0 a pi. Até pi/4 o cosseno fica por cima; depois, o seno assume o topo e inverte a subtração."
 />
 
 $$
@@ -681,86 +571,81 @@ $$
 A = A_1 + A_2 = (\sqrt2 - 1) + (1 + \sqrt2) = 2\sqrt2 \approx 2{,}828.
 $$
 
-As somas de Riemann dão 0,4142 e 2,4142, com total 2,8284. Confere.
+Quem integrasse $\sen x - \cos x$ direto em $[0, \pi]$ acharia $2$, que é a
+diferença $A_2 - A_1 = (1 + \sqrt2) - (\sqrt2 - 1)$ e não a área somada.
 
-**O erro que este exemplo previne.** Quem integrasse $\sen x - \cos x$ no
-intervalo inteiro obteria
+### Exemplo 3: região fechada que desce abaixo do eixo
 
-$$
-\Big[-\cos x - \sen x\Big]_0^{\pi} = (1 - 0) - (-1 - 0) = 2,
-$$
+Calcule a área da região fechada entre $y = x$ e $y = x^2 - 2x$.
 
-que não é a área. O 2 é a diferença $A_2 - A_1 = (1+\sqrt2) - (\sqrt2 - 1)$,
-com o primeiro trecho descontado por estar com a ordem invertida.
+**Pause e tente:** descubra os limites resolvendo $x = x^2 - 2x$ e monte a
+integral sem se distrair com o trecho negativo da parábola.
 
-### Exemplo 3: quando a área é o pedaço fechado pelas curvas
-
-*Pause e tente.* Calcule a área da região fechada entre $y = x$ e
-$y = x^2 - 2x$.
-
-O enunciado não dá intervalo: ele diz "a região fechada", e são as próprias
-curvas que a fecham. Os limites, então, são os cruzamentos.
+**Previsão:** a região vai de $x = 0$ a $x = 3$ (largura $3$), e no meio
+($x = 1{,}5$) a reta vale $1{,}5$ enquanto a parábola vale $-0{,}75$, dando
+altura máxima $2{,}25$. A área deve ficar entre o triângulo inscrito
+($\frac{3 \times 2{,}25}{2} = 3{,}375$) e o retângulo circunscrito
+($3 \times 2{,}25 = 6{,}75$).
 
 $$
 x = x^2 - 2x \;\Longrightarrow\; x^2 - 3x = 0 \;\Longrightarrow\; x(x - 3) = 0,
 $$
 
-com raízes 0 e 3. Em $x = 1$: a reta vale 1, a parábola vale $-1$. A reta está
-por cima.
+com raízes $0$ e $3$. Em $x = 1$, a reta vale $1$ e a parábola vale $-1$, logo a
+reta está por cima:
 
 $$
 A = \int_0^3 \big[x - (x^2 - 2x)\big]\,dx
 = \int_0^3 (3x - x^2)\,dx
 = \Big[\frac{3x^2}{2} - \frac{x^3}{3}\Big]_0^3
-= \frac{27}{2} - 9 = \frac{9}{2}.
+= \frac{27}{2} - 9 = \frac{9}{2} = 4{,}5.
 $$
 
-A área é $4{,}5$, e a soma de Riemann confirma. Repare que boa parte da região
-está **abaixo do eixo horizontal**, onde a parábola é negativa — e isso não
-entrou na conta em momento nenhum, pelo motivo da seção 10.
+O resultado $4{,}5$ cai bem no meio da faixa prevista ($3{,}375$ a $6{,}75$), e
+o fato de $x^2 - 2x$ ser negativa entre $0$ e $2$ não exigiu nenhum corte extra.
 
-### Exemplo 4: duas máquinas
+### Exemplo 4: saldo de produção entre duas máquinas
 
-*Pause e tente.* Duas máquinas produzem peças. A máquina A produz à taxa
-$a(t) = 50 - 5t$ peças por hora, porque vai perdendo rendimento com o
-aquecimento. A máquina B produz à taxa $b(t) = 20 + t$ peças por hora, porque
-vai entrando em regime. As duas trabalham 8 horas. Quantas peças a mais a
-máquina A produz no total?
+Duas máquinas trabalham por 8 horas. A máquina A produz à taxa $a(t) = 50 - 5t$
+peças por hora (perdendo rendimento ao aquecer), e a máquina B produz à taxa
+$b(t) = 20 + t$ peças por hora. Quantas peças a mais a máquina A produz no turno?
 
-A pergunta é sobre o **saldo**, então é a integral da diferença — sem valor
-absoluto.
+**Pause e tente:** decida primeiro se "quantas peças a mais no turno" pede saldo
+com sinal ou área com módulo, e resolva a integral.
 
-Cruzamento: $50 - 5t = 20 + t$ dá $30 = 6t$, ou seja, $t = 5$ horas, quando
-ambas produzem 25 peças por hora.
+**Previsão:** nas primeiras 5 horas A está na frente (começa 30 peças/h acima de
+B, formando um triângulo de ganho $\frac{5 \times 30}{2} = 75$ peças); nas 3
+horas finais B passa à frente por até 18 peças/h (descontando menos que 75). O
+saldo líquido deve ser positivo e menor que $75$.
+
+Como a pergunta pede a **vantagem líquida** no fim das 8 horas, usamos a
+integral direta da diferença, sem valor absoluto:
 
 $$
-\int_0^8 \big[a(t) - b(t)\big]\,dt = \int_0^8 (30 - 6t)\,dt
+\int_0^8 \big[(50 - 5t) - (20 + t)\big]\,dt
+= \int_0^8 (30 - 6t)\,dt
 = \Big[30t - 3t^2\Big]_0^8 = 240 - 192 = 48.
 $$
 
-A máquina A produz **48 peças a mais** nas 8 horas. Conferindo em separado:
-A produz $\int_0^8 (50 - 5t)\,dt = 400 - 160 = 240$ peças, e B produz
-$\int_0^8 (20 + t)\,dt = 160 + 32 = 192$. A diferença é 48. Confere.
-
-E se a pergunta fosse "qual é a área entre as duas curvas"? Seriam
-$\int_0^5 (30 - 6t)\,dt = 150 - 75 = 75$ mais
-$\int_5^8 (6t - 30)\,dt = (192 - 240) - (75 - 150) = 27$, total 102. Esse 102
-mede o **desencontro acumulado** entre as duas máquinas, não a vantagem de
-nenhuma delas.
+A máquina A produz **48 peças a mais** (240 peças de A contra 192 de B), valor
+positivo e menor que $75$, como previsto. Se a pergunta fosse a área entre as
+curvas, separaríamos no cruzamento $t = 5$ para somar $75 + 27 = 102$.
 
 ### Exemplo 5: excedente do consumidor
 
-*Pause e tente.* Numa feira, a curva de demanda por um produto é
-$p = 90 - 3q$, com $p$ em reais e $q$ em unidades. O preço praticado é R\$ 30.
-O **excedente do consumidor** é a área entre a curva de demanda e a reta do
-preço, de $q = 0$ até a quantidade vendida. Calcule-o.
+Numa feira, a curva de demanda é $p = 90 - 3q$ (com $p$ em reais e $q$ em
+unidades) e o preço praticado é R\$ 30. Calcule o **excedente do consumidor**,
+definido como a área entre a curva de demanda e a reta do preço de $q = 0$ até a
+quantidade vendida.
 
-A curva de demanda diz quanto um comprador estaria disposto a pagar pela
-unidade de número $q$. O primeiro comprador pagaria 90 e paga 30: economizou 60.
-O excedente soma essas economias.
+**Pause e tente:** iguale $90 - 3q = 30$ para achar a quantidade vendida e
+calcule a área por integral e por geometria.
 
-Primeiro, a quantidade vendida: $90 - 3q = 30$ dá $q = 20$. É o cruzamento
-entre a curva de demanda e a reta horizontal do preço.
+**Previsão:** o primeiro comprador economiza R\$ 60 (pagaria 90 e paga 30) e o
+último comprador não economiza nada; para 20 unidades e economia média de R\$ 30
+por unidade, o excedente deve dar exatamente R\$ 600.
+
+A venda vai até $90 - 3q = 30$, o que dá $q = 20$ unidades:
 
 $$
 E = \int_0^{20} \big[(90 - 3q) - 30\big]\,dq
@@ -768,322 +653,288 @@ E = \int_0^{20} \big[(90 - 3q) - 30\big]\,dq
 = \Big[60q - \frac{3q^2}{2}\Big]_0^{20} = 1200 - 600 = 600.
 $$
 
-O excedente é **R\$ 600**. Pela geometria: triângulo de base 20 e altura 60,
-área $\frac{20 \times 60}{2} = 600$. Confere.
+O excedente do consumidor é **R\$ 600**, confirmando o triângulo de base $20$ e
+altura $60$: $\frac{20 \times 60}{2} = 600$.
 
-## 14. Erros comuns
+## Erros comuns
 
-> **Erro 1: integrar $f - g$ sem verificar quem está em cima.** Para $x$ e
-> $x^2$ em $[0, 2]$, a integral da diferença dá $-\frac{2}{3}$ e a área é 1. Se
-> a sua conta de área der número negativo, a ordem foi trocada em algum trecho.
-> Um resultado negativo é o aviso; a correção é achar o cruzamento e separar.
+> **Erro 1: integrar $f - g$ sem verificar quem está em cima.** Para $x$ e $x^2$
+> em $[0, 2]$, a integral direta dá $-\frac{2}{3}$ enquanto a área vale $1$. Se
+> uma conta de área deu negativo, a ordem da subtração ficou invertida em parte
+> ou em todo o intervalo.
 
-> **Erro 2: esquecer um cruzamento dentro do intervalo.** Em $[0, \pi]$, seno e
-> cosseno se cruzam em $\frac{\pi}{4}$. Quem integra $\sen x - \cos x$ direto
-> obtém 2 em vez de $2\sqrt2 \approx 2{,}83$. Antes de integrar, resolva
-> $f(x) = g(x)$ e veja quais soluções caem dentro do intervalo.
+> **Erro 2: ignorar um cruzamento dentro do intervalo.** Em $[0, \pi]$, seno e
+> cosseno se cruzam em $\frac{\pi}{4}$. Integrar $\sen x - \cos x$ sem cortar ali
+> devolve $2$ em vez de $2\sqrt2 \approx 2{,}83$. Resolva $f(x) = g(x)$ antes de
+> integrar.
 
-> **Erro 3: achar que a área pode ser negativa.** Área é uma medida de tamanho,
-> e não tem sinal. A **integral** pode ser negativa, e é isso que a lição de
-> integral definida chamou de área com sinal. Se a pergunta é "qual é a área", a resposta
-> é positiva sempre.
+> **Erro 3: aceitar área negativa.** A integral definida pode ser negativa
+> (saldo com sinal), mas a área geométrica de uma região é positiva ou nula
+> sempre.
 
-> **Erro 4: usar $\lvert f \rvert - \lvert g \rvert$ em vez de
-> $\lvert f - g \rvert$.** São coisas diferentes. Em $x = 1{,}5$, com
-> $f(x) = x$ e $g(x) = -x$, temos $\lvert f - g \rvert = 3$, que é a altura
-> correta da faixa, enquanto $\lvert f \rvert - \lvert g \rvert = 0$. O valor
-> absoluto entra **depois** da subtração, nunca antes.
+> **Erro 4: escrever $\lvert f(x) \rvert - \lvert g(x) \rvert$ no lugar de
+> $\lvert f(x) - g(x) \rvert$.** Em $x = 1{,}5$, com $f(x) = x$ e $g(x) = -x$, a
+> faixa vertical mede $\lvert 1{,}5 - (-1{,}5) \rvert = 3$, enquanto
+> $\lvert 1{,}5 \rvert - \lvert -1{,}5 \rvert = 0$. O módulo envolve a diferença
+> inteira.
 
-> **Erro 5: chutar os limites de integração.** Quando o enunciado fala em
-> "região fechada pelas curvas", os limites são os cruzamentos, e é preciso
-> resolver $f(x) = g(x)$ para achá-los. Escolher 0 e 1 porque parecem
-> razoáveis dá a área de outra região.
+> **Erro 5: chutar limites como $0$ e $1$ sem igualar as curvas.** Quando o
+> enunciado pede a "região fechada pelas curvas", os limites saem das raízes de
+> $f(x) = g(x)$.
 
-> **Erro 6: quebrar a conta onde as curvas cruzam o eixo.** O que importa são os
-> cruzamentos **entre as curvas**, não os cruzamentos delas com o eixo
-> horizontal. No exemplo 3, a parábola cruza o eixo em 0 e 2, e nenhum desses
-> pontos aparece na conta.
+> **Erro 6: quebrar a integral onde uma curva cruza o eixo $x$.** Cruzamentos com
+> o eixo horizontal não trocam quem está em cima entre as duas curvas; apenas
+> raízes de $f(x) = g(x)$ exigem partir o intervalo.
 
-> **Erro 7: responder a pergunta errada nos problemas aplicados.** "Quanto
-> lucro sobrou" pede a integral da diferença, com o trecho de prejuízo
-> descontando. "Qual é a área entre as curvas" soma os dois trechos. No
-> motivador, 360 e 408 são as duas respostas, e só uma delas é dinheiro no
-> caixa.
+> **Erro 7: confundir saldo líquido com área nos problemas de taxas.** Dinheiro
+> restante no caixa ou vantagem de peças pede $\int_a^b [f(x) - g(x)]\,dx$ (com
+> desconto dos trechos negativos); área pintada no papel pede a soma dos módulos.
 
-## 15. Perguntas de verificação
+## Perguntas de verificação
 
-1. Por que a altura da faixa vertical é $f(x) - g(x)$, e não $f(x) + g(x)$ ou
+1. Por que a altura da faixa vertical é $f(x) - g(x)$, e não $f(x) + g(x)$ nem
    $\lvert f(x) \rvert - \lvert g(x) \rvert$?
-2. Como a área sob uma curva, das lições anteriores, é um caso particular da
-   área entre curvas?
-3. De onde vêm os limites de integração quando o enunciado pede "a região
+2. Como a área sob uma curva não negativa aparece dentro da fórmula da área
+   entre curvas?
+3. De onde saem os limites de integração quando o enunciado pede "a região
    fechada pelas duas curvas"?
-4. Por que um único ponto de teste revela quem está em cima em todo o trecho
-   entre dois cruzamentos consecutivos? Que teorema garante isso?
-5. A região está inteiramente abaixo do eixo horizontal. Isso muda a conta da
-   área entre as curvas? Por quê?
-6. Qual é a diferença entre $\int_a^b (f - g)\,dx$ e
-   $\int_a^b \lvert f - g \rvert\,dx$, e quando cada uma responde à pergunta?
-7. No motivador, por que o lucro é máximo justamente onde as curvas se cruzam?
-8. Quando vale a pena integrar em $y$ em vez de em $x$?
-9. Se a integral da diferença de duas funções em $[a, b]$ deu zero, o que se
-   pode concluir sobre as curvas nesse intervalo?
-10. Por que a integral de $\sen x - \cos x$ em $[0, \pi]$ dá 2, e não a área
-    $2\sqrt2$? O que o 2 mede?
+4. Por que testar um único ponto interno revela quem está em cima em todo o
+   trecho entre dois cruzamentos consecutivos?
+5. Se toda a região estiver abaixo do eixo horizontal, a conta da área entre as
+   curvas muda? Por quê?
+6. Qual é a diferença de significado entre $\int_a^b [f(x) - g(x)]\,dx$ e
+   $\int_a^b \lvert f(x) - g(x) \rvert\,dx$?
+7. No problema da oficina, por que o lucro acumulado é máximo exatamente no
+   cruzamento $x = 16$?
+8. Quando compensa trocar faixas verticais em $dx$ por faixas horizontais em
+   $dy$?
+9. Se $\int_a^b [f(x) - g(x)]\,dx = 0$, podemos concluir que os gráficos de $f$
+   e $g$ coincidem em $[a, b]$?
+10. O que mede o número $2$ obtido em $\int_0^{\pi} (\sen x - \cos x)\,dx$, já
+    que a área vale $2\sqrt2$?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque a faixa vai da curva de baixo até a de cima, e o comprimento de um
-   segmento vertical entre as alturas $g(x)$ e $f(x)$ é a diferença delas. A
-   soma mediria outra coisa, e os valores absolutos separados destruiriam a
-   subtração: com $f = x$ e $g = -x$ em $x = 1{,}5$, a altura é 3, mas
-   $\lvert f \rvert - \lvert g \rvert$ dá 0.
-2. Tome $g(x) = 0$: a curva de baixo passa a ser o próprio eixo horizontal, a
-   altura da faixa vira $f(x)$, e a integral vira $\int_a^b f(x)\,dx$.
-3. Dos **cruzamentos**, resolvendo $f(x) = g(x)$. São as próprias curvas que
-   fecham a região, e elas se encontram exatamente onde os valores coincidem.
-4. Porque $d(x) = f(x) - g(x)$ é contínua e se anula só nos cruzamentos. Pelo
-   teorema do valor intermediário, para trocar de sinal ela teria de passar por
-   zero, e não há zero dentro do trecho. É o mesmo argumento do quadro de sinais.
-5. Não muda nada. Descer as duas curvas pela mesma quantidade não altera a
-   diferença $f - g$, porque as duas parcelas iguais se cancelam na subtração —
-   e transladar uma figura não muda a área dela.
-6. A primeira conta os trechos com sinal: onde $g$ está por cima, a contribuição
-   é negativa. Ela responde a perguntas de **saldo** (lucro, vantagem líquida).
-   A segunda conta tudo positivo e responde a perguntas de **área** ou de total
-   acumulado sem cancelamento.
-7. Porque a taxa de crescimento do lucro é $r(x) - c(x)$, que é positiva antes
-   do cruzamento e negativa depois. Uma função que sobe e passa a descer tem
-   máximo onde a derivada troca de sinal.
-8. Quando descrever a fronteira como $x$ em função de $y$ for mais simples, ou
-   quando as faixas verticais obrigarem a cortar a região em vários pedaços. A
-   região entre $x = y^2$ e $x = y + 2$ é o caso típico.
-9. Que as áreas acima e abaixo se compensaram: as curvas se cruzam no intervalo
-   e a região de um lado tem a mesma área que a do outro. Não significa que as
-   curvas coincidem.
-10. Porque as curvas se cruzam em $\frac{\pi}{4}$, e no primeiro trecho o
-    cosseno está por cima. Ao integrar $\sen x - \cos x$ no intervalo inteiro, o
-    primeiro trecho entra com sinal trocado. O 2 é a diferença entre as duas
-    áreas, $(1+\sqrt2) - (\sqrt2 - 1)$, e não a soma.
+1. Porque o segmento vertical vai da cota menor $g(x)$ até a cota maior $f(x)$,
+   cujo comprimento é a diferença $f(x) - g(x)$. Tomar módulos antes da
+   subtração destrói a distância quando as curvas têm sinais opostos (como $x$ e
+   $-x$ em $x = 1{,}5$, cuja distância é $3$ e não $0$).
+2. Tomando $g(x) = 0$: a curva de baixo passa a ser o eixo horizontal e
+   $\int_a^b [f(x) - 0]\,dx$ vira $\int_a^b f(x)\,dx$.
+3. Das soluções da equação $f(x) = g(x)$, que marcam onde as duas fronteiras se
+   encontram e fecham a figura.
+4. Porque $d(x) = f(x) - g(x)$ é contínua e só se anula nos cruzamentos. Pelo
+   teorema do valor intermediário, ela não pode mudar de sinal dentro do trecho
+   aberto entre dois zeros consecutivos.
+5. Não muda nada: descer ambas as curvas por $k$ unidades cancela o deslocamento
+   na subtração $(f(x) - k) - (g(x) - k) = f(x) - g(x)$ e preserva os
+   cruzamentos.
+6. A primeira calcula o **saldo líquido** (trechos em que $g > f$ descontam do
+   total); a segunda soma todos os trechos positivamente e entrega a **área
+   geométrica**.
+7. Porque a derivada do lucro acumulado é $L'(x) = r(x) - c(x)$, positiva antes
+   de $16$ e negativa depois de $16$.
+8. Quando isolar $x$ em função de $y$ evita raízes complicadas ou evita partir a
+   região em duas integrais verticais, como em $x = y^2$ e $x = y + 2$.
+9. Não: significa apenas que a área onde $f > g$ empatou com a área onde $g > f$,
+   como ocorre com $x^3$ e $x$ em $[-1, 1]$.
+10. Mede a diferença de áreas $A_2 - A_1 = (1 + \sqrt2) - (\sqrt2 - 1) = 2$,
+    descontando o trecho $[0, \pi/4]$ onde o cosseno estava por cima.
 
 </details>
 
-## 16. Exercícios
+## Exercícios
 
-### 1. Reconhecimento
+### Reconhecimento
 
 1. Em cada par, diga qual função está por cima no intervalo indicado, testando
-   um ponto: a) $y = 4$ e $y = x^2$ em $[-1, 1]$; b) $y = x$ e $y = x^3$ em
-   $[0{,}5;\ 0{,}9]$; c) $y = -x^2$ e $y = -4$ em $[-1, 1]$.
+   um ponto interno: a) $y = 4$ e $y = x^2$ em $[-1, 1]$; b) $y = x$ e $y = x^3$
+   em $[0{,}5;\ 0{,}9]$; c) $y = -x^2$ e $y = -4$ em $[-1, 1]$.
 2. Escreva, sem calcular, a integral que dá a área da região entre $y = x^2$ e
    $y = 2x$, sabendo que elas se cruzam em $x = 0$ e $x = 2$ e que a reta está
    por cima entre esses pontos.
-3. Duas curvas se cruzam em $x = 1$ e $x = 4$, e a região pedida é a que elas
-   fecham. Quais são os limites de integração?
+3. Duas curvas se cruzam apenas em $x = 1$ e $x = 4$, e o enunciado pede a área
+   da região fechada por elas. Quais são os limites de integração?
 
-### 2. Explicação
+### Explicação
 
-4. Explique por que a área da região entre duas curvas não muda quando as duas
-   são deslocadas 10 unidades para baixo.
+4. Explique por que a área da região entre duas curvas não se altera quando as
+   duas são deslocadas 10 unidades para baixo.
 5. Um colega calculou a área entre $y = x$ e $y = x^2$ em $[0, 2]$ integrando
-   $x - x^2$ e obteve $-\frac{2}{3}$. Diga onde está o erro e qual é a área.
-6. Por que a área sob uma curva é um caso particular da área entre curvas?
-   Escreva as duas fórmulas e mostre a passagem.
+   $x - x^2$ direto e encontrou $-\frac{2}{3}$. Aponte a causa do erro e dê a
+   área correta.
+6. Mostre como a fórmula da área sob uma curva positiva sai como caso particular
+   da fórmula da área entre duas curvas.
 
-### 3. Aplicação direta
+### Aplicação direta
 
-7. Calcule a área da região entre cada par de curvas, achando primeiro os
-   cruzamentos: a) $y = x$ e $y = x^2$ na região que elas fecham; b) $y = x + 6$
-   e $y = x^2$; c) $y = 2x$ e $y = x^2$; d) $y = \sqrt{x}$ e $y = x^2$.
-8. Calcule a área da região entre $y = 4 - x^2$ e o eixo horizontal.
-9. Calcule a área da região fechada entre $y = x$ e $y = x^2 - 2x$, refazendo o
-   exemplo 3 por conta própria e conferindo o resultado.
+7. Calcule a área da região fechada por cada par de curvas, achando antes os
+   cruzamentos: a) $y = x$ e $y = x^2$; b) $y = x + 6$ e $y = x^2$; c) $y = 2x$
+   e $y = x^2$; d) $y = \sqrt{x}$ e $y = x^2$.
+8. Calcule a área da região fechada entre $y = 4 - x^2$ e o eixo horizontal.
+9. Calcule a área da região fechada entre $y = x$ e $y = x^2 - 2x$ sem olhar o
+   Exemplo 3 e confira o valor obtido.
 
-### 4. Variação
+### Variação
 
-10. Calcule a área da região entre $y = x^3$ e $y = x$ no intervalo $[-1, 1]$.
-    Atenção: há um cruzamento no meio.
-11. Calcule a área da região limitada por $x = 4 - y^2$ e o eixo vertical,
-    integrando em $y$.
+10. Calcule a área da região entre $y = x^3$ e $y = x$ no intervalo $[-1, 1]$,
+    atentando para o cruzamento interno.
+11. Calcule a área da região limitada por $x = 4 - y^2$ e o eixo vertical
+    ($x = 0$), integrando em $y$.
 12. Para as curvas do exercício 10, calcule também $\int_{-1}^{1} (x^3 - x)\,dx$
-    e explique por que o resultado difere da área.
-13. A região entre $y = x + 2$ e $y = x^2$ tem área $\frac{9}{2}$. Sem refazer a
-    integral, diga a área da região entre $y = x + 7$ e $y = x^2 + 5$, e
-    justifique.
+    e explique por que o valor difere da área.
+13. Sabendo que a região fechada entre $y = x + 2$ e $y = x^2$ tem área
+    $\frac{9}{2}$, determine sem refazer a integral a área da região fechada
+    entre $y = x + 7$ e $y = x^2 + 5$, justificando.
 
-### 5. Problema misto
+### Problema misto
 
-14. Duas máquinas produzem peças. A máquina A tem taxa $a(t) = 50 - 5t$ peças
-    por hora e a B tem taxa $b(t) = 20 + t$, com $t$ em horas, num turno de 8
-    horas. a) Em que instante as taxas se igualam? b) Quantas peças cada uma
-    produz no turno? c) Quantas peças A produz a mais que B? d) Qual é a área
-    entre as duas curvas, e o que ela mede?
-15. Numa feira, a demanda por um produto é $p = 90 - 3q$ reais e o preço
-    praticado é R\$ 30. a) Quantas unidades são vendidas? b) Calcule o excedente
-    do consumidor. c) Se o preço subisse para R\$ 45, o que aconteceria com o
+14. Duas máquinas operam num turno de 8 horas: A à taxa $a(t) = 50 - 5t$ peças
+    por hora e B à taxa $b(t) = 20 + t$ peças por hora, com $t$ em horas.
+    a) Em que instante as taxas empatam? b) Quantas peças cada máquina produz no
+    turno? c) Quantas peças A produz a mais que B? d) Qual é a área entre as
+    duas curvas em $[0, 8]$ e o que ela representa?
+15. Numa feira, a demanda por um produto é $p = 90 - 3q$ reais e o preço cobrado
+    é R\$ 30. a) Quantas unidades são vendidas? b) Calcule o excedente do
+    consumidor. c) Se o preço subisse para R\$ 45, qual passaria a ser o
     excedente?
 16. A receita marginal de uma oficina é $r(x) = 60 - 2x$ e o custo marginal é
-    $c(x) = 12 + x$, ambos em reais por unidade. a) Qual é o lucro acumulado ao
-    produzir 10 unidades? b) E ao produzir 16? c) E ao produzir 24? d) Explique
-    por que a resposta de (c) é menor que a de (b).
-17. Um terreno é limitado ao norte pela curva $y = 8 - x^2$ e ao sul pela curva
-    $y = x^2$, com $x$ e $y$ em centenas de metros. Calcule a área do terreno em
+    $c(x) = 12 + x$, ambos em reais por unidade. Calcule o lucro líquido
+    acumulado ao produzir: a) 10 unidades; b) 16 unidades; c) 24 unidades.
+    d) Explique por que o lucro em (c) é menor que em (b).
+17. Um terreno é limitado ao norte por $y = 8 - x^2$ e ao sul por $y = x^2$, com
+    $x$ e $y$ medidos em centenas de metros. Calcule a área do terreno em
     quilômetros quadrados.
 
-### 6. Justificativa
+### Justificativa
 
-18. Mostre, a partir da propriedade da soma de integrais, que
-    $\int_a^b f\,dx - \int_a^b g\,dx = \int_a^b (f - g)\,dx$, e explique por que
-    a segunda escrita continua valendo quando as curvas estão abaixo do eixo e a
-    primeira leitura como "subtração de áreas" não.
-19. Explique por que um único ponto de teste decide quem está em cima em todo o
-    trecho entre dois cruzamentos consecutivos. Qual teorema do capítulo
-    sustenta o argumento?
-20. Duas funções contínuas têm $\int_a^b (f - g)\,dx = 0$. Isso obriga $f$ e $g$
-    a coincidirem em $[a, b]$? Justifique com um exemplo.
+18. A partir da aditividade da integral definida, deduza que
+    $\int_a^b f(x)\,dx - \int_a^b g(x)\,dx = \int_a^b [f(x) - g(x)]\,dx$ e
+    explique por que a interpretação como altura da faixa continua válida abaixo
+    do eixo horizontal, enquanto a leitura "área sob $f$ menos área sob $g$" não.
+19. Justifique por que testar um único ponto entre dois cruzamentos consecutivos
+    decide quem está por cima no trecho inteiro, nomeando o teorema utilizado.
+20. Duas funções contínuas satisfazem $\int_a^b [f(x) - g(x)]\,dx = 0$. Isso
+    obriga $f$ e $g$ a serem iguais em todo $[a, b]$? Prove ou dê um
+    contraexemplo.
 
 <details>
 <summary>Dica para o exercício 10</summary>
 
-Ache primeiro os pontos em que $x^3 = x$. São três, e um deles está no meio do
-intervalo. Em cada trecho, teste um ponto para descobrir quem está por cima:
-para $x$ negativo entre $-1$ e 0, compare $(-0{,}5)^3$ com $-0{,}5$.
+Resolva $x^3 = x$ para achar as três raízes em $[-1, 1]$. No trecho $[-1, 0]$,
+teste $x = -0{,}5$ comparando $(-0{,}5)^3 = -0{,}125$ com $-0{,}5$ (lembre que
+$-0{,}125$ é maior que $-0{,}5$).
 
 </details>
 
 <details>
 <summary>Dica para o exercício 17</summary>
 
-As curvas se cruzam onde $8 - x^2 = x^2$. Depois de calcular a área nas unidades
-do enunciado, lembre que cada unidade de $x$ e de $y$ vale 100 metros, então
-uma unidade de área vale $100 \times 100 = 10\,000$ m².
+Ache os cruzamentos de $8 - x^2 = x^2$. Ao converter a resposta final, note que
+$1$ unidade nos eixos vale $100\text{ m} = 0{,}1\text{ km}$, portanto $1$
+unidade quadrada do gráfico equivale a $0{,}1 \times 0{,}1 = 0{,}01\text{ km}^2$.
 
 </details>
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) $y = 4$: em $x = 0$, vale 4 contra 0. b) $y = x$: em $x = 0{,}7$, vale 0,7
-   contra $0{,}343$. c) $y = -x^2$: em $x = 0$, vale 0 contra $-4$. Em (c), as
-   duas curvas estão abaixo do eixo em boa parte do intervalo, e isso não
-   interfere: quem está "em cima" é quem tem o valor maior.
-2. $\int_0^2 (2x - x^2)\,dx$. (O valor é $\frac{4}{3}$, mas o exercício pedia só
-   a escrita.)
-3. Os limites são 1 e 4, os próprios cruzamentos. Quando a região é a que as
-   curvas fecham, não há intervalo externo a respeitar.
-4. Porque a altura da faixa em cada $x$ é $\big(f(x) - 10\big) - \big(g(x) -
-   10\big) = f(x) - g(x)$: os dois deslocamentos se cancelam na subtração. Como
-   os cruzamentos também não mudam, a integral é a mesma. Geometricamente,
-   transladar uma figura não muda a área.
-5. O erro foi supor que $x \ge x^2$ no intervalo inteiro. Isso vale só em
-   $[0, 1]$; em $[1, 2]$ a parábola passa por cima (em $x = 1{,}5$, $2{,}25$
-   contra $1{,}5$). Separando: $\int_0^1 (x - x^2)\,dx = \frac{1}{6}$ e
-   $\int_1^2 (x^2 - x)\,dx = \frac{5}{6}$, e a área é $\frac{1}{6} + \frac{5}{6}
-   = 1$. O $-\frac{2}{3}$ é a diferença entre as duas áreas.
-6. Com $g(x) = 0$, a fórmula $A = \int_a^b [f(x) - g(x)]\,dx$ vira
-   $A = \int_a^b f(x)\,dx$. A curva de baixo passa a ser o eixo horizontal, e a
-   altura da faixa, que ia de $g$ até $f$, passa a ir do eixo até $f$.
-7. a) Cruzam em 0 e 1; a reta está por cima ($x = 0{,}5$ dá 0,5 contra 0,25);
-   $\int_0^1 (x - x^2)\,dx = \frac{1}{2} - \frac{1}{3} = \frac{1}{6} \approx
-   0{,}167$. &nbsp; b) $x^2 = x + 6$ dá $x^2 - x - 6 = 0$, raízes $-2$ e 3; a
-   reta está por cima; $\int_{-2}^{3} (x + 6 - x^2)\,dx = \frac{125}{6} \approx
-   20{,}83$. &nbsp; c) Cruzam em 0 e 2; a reta está por cima;
-   $\int_0^2 (2x - x^2)\,dx = 4 - \frac{8}{3} = \frac{4}{3} \approx 1{,}33$.
-   &nbsp; d) Cruzam em 0 e 1; a raiz está por cima ($x = 0{,}25$ dá 0,5 contra
-   0,0625); $\int_0^1 (\sqrt{x} - x^2)\,dx = \frac{2}{3} - \frac{1}{3} =
-   \frac{1}{3}$.
-8. A parábola cruza o eixo em $x = \pm 2$ e está acima dele entre eles.
-   $\int_{-2}^{2} (4 - x^2)\,dx = \Big[4x - \frac{x^3}{3}\Big]_{-2}^{2} =
-   \frac{32}{3} \approx 10{,}67$.
-9. Cruzam em 0 e 3; a reta está por cima; $\int_0^3 (3x - x^2)\,dx =
-   \frac{27}{2} - 9 = \frac{9}{2} = 4{,}5$.
-10. $x^3 = x$ dá $x(x^2 - 1) = 0$, com raízes $-1$, 0 e 1. Em $[-1, 0]$, teste
-    $x = -0{,}5$: $x^3 = -0{,}125$ e $x = -0{,}5$, então **$x^3$ está por
-    cima**. Em $[0, 1]$, teste $x = 0{,}5$: $0{,}5$ contra $0{,}125$, e **$x$
-    está por cima**.
-    $\int_{-1}^{0} (x^3 - x)\,dx = \frac{1}{4}$ e
-    $\int_0^1 (x - x^3)\,dx = \frac{1}{4}$. Área total $\frac{1}{2}$. Se você
-    encontrou zero, integrou $x^3 - x$ no intervalo inteiro sem separar.
-11. As fronteiras se encontram onde $4 - y^2 = 0$, isto é, $y = \pm 2$. A faixa
-    horizontal vai de $x = 0$ até $x = 4 - y^2$.
-    $\int_{-2}^{2} (4 - y^2)\,dy = \frac{32}{3} \approx 10{,}67$ — a mesma conta
-    do exercício 8, deitada.
-12. $\int_{-1}^{1} (x^3 - x)\,dx = 0$, porque $x^3 - x$ é ímpar e o intervalo é
-    simétrico. O resultado difere da área $\frac{1}{2}$ porque a integral conta
-    o trecho $[0, 1]$ com sinal negativo, já que ali a ordem "de cima menos de
-    baixo" é a inversa. Zero significa que as duas metades se compensaram.
-13. A área é a mesma, $\frac{9}{2}$. A altura da faixa é
-    $(x + 7) - (x^2 + 5) = x + 2 - x^2$, idêntica à de antes; e os cruzamentos
-    também não mudam, porque somar 5 aos dois lados de $x + 2 = x^2$ não altera
-    as soluções. Conferindo em $x = 1{,}3$: $8{,}3 - 6{,}69 = 1{,}61$, e
-    $3{,}3 - 1{,}69 = 1{,}61$.
-14. a) $50 - 5t = 20 + t$ dá $t = 5$ h, com ambas a 25 peças por hora. &nbsp;
-    b) $\int_0^8 (50 - 5t)\,dt = 400 - 160 = 240$ peças para A;
-    $\int_0^8 (20 + t)\,dt = 160 + 32 = 192$ para B. &nbsp; c)
-    $\int_0^8 (30 - 6t)\,dt = 240 - 192 = 48$ peças a mais. &nbsp; d) A área é
-    $75 + 27 = 102$. Ela mede o desencontro acumulado entre as duas taxas —
-    quanto uma esteve à frente da outra, somando os dois períodos —, e **não** a
-    vantagem de A, que é 48.
-15. a) $90 - 3q = 30$ dá $q = 20$ unidades. &nbsp; b)
-    $\int_0^{20} (60 - 3q)\,dq = 1200 - 600 = 600$ reais; pela geometria,
-    triângulo de base 20 e altura 60. &nbsp; c) Com preço 45, a quantidade cai
-    para $q = 15$ e o excedente vira $\int_0^{15} (45 - 3q)\,dq = 675 - 337{,}5
-    = 337{,}5$ reais. O excedente **cai**, porque o triângulo fica menor nas
-    duas dimensões.
-16. a) $\int_0^{10} (48 - 3x)\,dx = 480 - 150 = 330$ reais. &nbsp; b)
-    $\int_0^{16} (48 - 3x)\,dx = 768 - 384 = 384$ reais. &nbsp; c)
-    $\int_0^{24} (48 - 3x)\,dx = 1152 - 864 = 288$ reais. &nbsp; d) Porque a
-    partir da unidade 16 o custo marginal ultrapassa a receita marginal, e cada
-    unidade a mais **subtrai** do lucro acumulado. De 16 a 24 o prejuízo
-    acumulado é $384 - 288 = 96$ reais.
-17. $8 - x^2 = x^2$ dá $x = \pm 2$, e a curva $8 - x^2$ está por cima.
-    $\int_{-2}^{2} (8 - 2x^2)\,dx = \frac{64}{3} \approx 21{,}33$ unidades de
-    área. Cada unidade vale $10\,000$ m², então são $213\,333$ m², ou seja,
-    **0,213 km²** — cerca de 21,3 hectares.
-18. A propriedade da soma diz $\int (u + v) = \int u + \int v$. Tomando
-    $u = f - g$ e $v = g$, temos $u + v = f$, logo
-    $\int f = \int (f - g) + \int g$, e isolando,
-    $\int (f - g) = \int f - \int g$. A primeira escrita, lida como "área sob
-    $f$ menos área sob $g$", pressupõe que as duas regiões estejam acima do
-    eixo; se $g$ for negativa, $\int g$ é negativa e não é a área de região
-    nenhuma. A integral da diferença não tem esse problema, porque ela só usa a
-    altura da faixa, que é a mesma em qualquer posição.
-19. Porque $d(x) = f(x) - g(x)$ é contínua e seus zeros são exatamente os
-    cruzamentos. Pelo **teorema do valor intermediário**, para passar de
-    positiva a negativa ela teria de valer zero em algum ponto do trecho, e não
-    há nenhum ali. Logo o sinal é constante no trecho, e um ponto revela esse
-    sinal.
-20. **Não obriga.** É suficiente que as áreas acima e abaixo se compensem.
-    Exemplo:
-    $f(x) = x^3$ e $g(x) = x$ em $[-1, 1]$ têm integral da diferença igual a
-    zero, e as curvas só coincidem em três pontos. A área entre elas é
-    $\frac{1}{2}$, bem diferente de zero.
+1. a) $y = 4$ ($4 > 0$ em $x = 0$). b) $y = x$ ($0{,}7 > 0{,}343$ em $x = 0{,}7$).
+   c) $y = -x^2$ ($0 > -4$ em $x = 0$). *Diagnóstico:* se em (c) você escolheu
+   $-4$ por ter módulo maior, confundiu distância ao eixo com altura maior no
+   eixo vertical ($0$ está acima de $-4$).
+2. $\int_0^2 (2x - x^2)\,dx$. *Diagnóstico:* se você escreveu
+   $\int_0^2 (x^2 - 2x)\,dx$, colocou a curva de baixo na frente e obteria
+   $-\frac{4}{3}$ em vez de $\frac{4}{3}$.
+3. Os próprios cruzamentos $a = 1$ e $b = 4$.
+4. Porque a nova altura da faixa em cada $x$ é
+   $\big(f(x) - 10\big) - \big(g(x) - 10\big) = f(x) - g(x)$, cancelando o $-10$,
+   e os cruzamentos não se movem.
+5. A desigualdade $x \ge x^2$ vale em $[0, 1]$, mas inverte para $x^2 \ge x$ em
+   $[1, 2]$. Cortando em $x = 1$: $\int_0^1 (x - x^2)\,dx = \frac{1}{6}$ e
+   $\int_1^2 (x^2 - x)\,dx = \frac{5}{6}$, dando área total
+   $\frac{1}{6} + \frac{5}{6} = 1$.
+6. Fazendo $g(x) = 0$ em $A = \int_a^b [f(x) - g(x)]\,dx$, obtemos
+   $A = \int_a^b f(x)\,dx$, onde o eixo horizontal faz o papel da fronteira
+   inferior.
+7. a) Limites $0$ e $1$, reta por cima: $\int_0^1 (x - x^2)\,dx = \frac{1}{6}$.
+   b) $x^2 - x - 6 = 0$ dá $-2$ e $3$, reta por cima:
+   $\int_{-2}^{3} (x + 6 - x^2)\,dx = \frac{125}{6} \approx 20{,}83$.
+   (*Diagnóstico:* se achou $\frac{65}{6}$ ou errou o sinal final, revise os
+   parênteses ao subtrair a primitiva avaliada em $x = -2$, onde $(-2)^3 = -8$.)
+   c) Limites $0$ e $2$, reta por cima: $\int_0^2 (2x - x^2)\,dx = \frac{4}{3}$.
+   d) Limites $0$ e $1$, $\sqrt{x}$ por cima ($0{,}5 > 0{,}0625$ em $x = 0{,}25$):
+   $\int_0^1 (\sqrt{x} - x^2)\,dx = \frac{2}{3} - \frac{1}{3} = \frac{1}{3}$.
+8. Raízes $x = \pm 2$, parábola acima do eixo:
+   $\int_{-2}^{2} (4 - x^2)\,dx = \Big[4x - \frac{x^3}{3}\Big]_{-2}^{2} = \frac{32}{3} \approx 10{,}67$.
+9. Limites $0$ e $3$, reta por cima:
+   $\int_0^3 (3x - x^2)\,dx = \frac{27}{2} - 9 = \frac{9}{2} = 4{,}5$.
+   *Diagnóstico:* se você quebrou a integral em $x = 2$ (onde $x^2 - 2x$ corta o
+   eixo), fez trabalho desnecessário ou trocou sinais sem motivo.
+10. Raízes $-1$, $0$ e $1$. Em $[-1, 0]$, $x^3 \ge x$ ($-0{,}125 > -0{,}5$); em
+    $[0, 1]$, $x \ge x^3$. Logo
+    $A = \int_{-1}^{0} (x^3 - x)\,dx + \int_0^1 (x - x^3)\,dx = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}$.
+    *Diagnóstico:* se você encontrou $0$, esqueceu de cortar no cruzamento
+    $x = 0$; se encontrou $-\frac{1}{2}$, inverteu quem está em cima nos dois
+    trechos.
+11. Cruzamentos $4 - y^2 = 0 \Rightarrow y = \pm 2$, parábola à direita de
+    $x = 0$: $\int_{-2}^{2} (4 - y^2)\,dy = \frac{32}{3} \approx 10{,}67$ (mesma
+    integral do item 8, escrita em $y$).
+12. $\int_{-1}^{1} (x^3 - x)\,dx = 0$ por simetria de função ímpar: o trecho
+    $[0, 1]$ entra como $-\frac{1}{4}$ e cancela o $+\frac{1}{4}$ de $[-1, 0]$.
+13. Continua valendo $\frac{9}{2}$, pois as duas curvas subiram juntas $5$
+    unidades: $(x + 7) - (x^2 + 5) = x + 2 - x^2$, com os mesmos cruzamentos
+    $-1$ e $2$.
+14. a) $50 - 5t = 20 + t \Rightarrow t = 5\text{ h}$ (ambas em $25$ peças/h).
+    b) A produz $\int_0^8 (50 - 5t)\,dt = 240$ peças; B produz
+    $\int_0^8 (20 + t)\,dt = 192$ peças. c) Saldo de $240 - 192 = 48$ peças a
+    mais para A. d) Área $75 + 27 = 102$, que mede a defasagem acumulada entre
+    os ritmos nos dois períodos somados, não o saldo líquido (*diagnóstico:*
+    responder $102$ no item c confunde área com saldo).
+15. a) $90 - 3q = 30 \Rightarrow q = 20$ unidades. b)
+    $\int_0^{20} (60 - 3q)\,dq = 600$, ou R\$ 600. c) Para R\$ 45, vende-se até
+    $q = 15$ e o excedente cai para $\int_0^{15} (45 - 3q)\,dq = 337{,}5$, ou
+    R\$ 337,50.
+16. a) $\int_0^{10} (48 - 3x)\,dx = 330$ (R\$ 330). b)
+    $\int_0^{16} (48 - 3x)\,dx = 384$ (R\$ 384). c)
+    $\int_0^{24} (48 - 3x)\,dx = 1152 - 864 = 288$ (R\$ 288). d) Acima da 16ª
+    unidade o custo marginal supera a receita marginal, acumulando R\$ 96 de
+    prejuízo entre $16$ e $24$ ($384 - 96 = 288$). *Diagnóstico:* se em (c) você
+    achou $480$ ($384 + 96$), somou o prejuízo ao lucro como se fosse área.
+17. Cruzamentos $x = \pm 2$, com $8 - x^2$ por cima:
+    $\int_{-2}^{2} (8 - 2x^2)\,dx = \frac{64}{3}$ unidades de área. Multiplicando
+    por $0{,}01\text{ km}^2$, obtemos $\frac{64}{300} = \frac{16}{75} \approx 0{,}213\text{ km}^2$
+    (cerca de $21{,}3$ hectares). *Diagnóstico:* se você dividiu por $10$ em vez
+    de $100$ e achou $2{,}13\text{ km}^2$, aplicou escala linear numa medida de
+    área.
+18. Pela linearidade, $\int_a^b [(f(x) - g(x)) + g(x)]\,dx = \int_a^b [f(x) - g(x)]\,dx + \int_a^b g(x)\,dx = \int_a^b f(x)\,dx$,
+    donde sai a igualdade. Quando $g(x) < 0$, $\int_a^b g(x)\,dx$ é negativa e
+    deixa de representar área sob $g$, mas $f(x) - g(x) \ge 0$ continua sendo o
+    comprimento positivo de cada faixa vertical.
+19. Como $d(x) = f(x) - g(x)$ é contínua e não possui raízes no interior do
+    trecho entre dois cruzamentos vizinhos, o **teorema do valor intermediário**
+    impede a troca de sinal ali dentro.
+20. **Não obriga.** Para $f(x) = x^3$ e $g(x) = x$ em $[-1, 1]$,
+    $\int_{-1}^{1} (x^3 - x)\,dx = 0$, embora as funções difiram em quase todo o
+    intervalo e fechem área $\frac{1}{2}$.
 
 </details>
 
-## 17. Revisão curta
+## Revisão curta
 
-- A **altura da faixa** entre duas curvas é $f(x) - g(x)$, "de cima menos de
-  baixo". Somar as faixas dá $A = \int_a^b [f(x) - g(x)]\,dx$, válida quando
-  $f \ge g$ no intervalo inteiro.
-- Os **limites** vêm dos cruzamentos, achados resolvendo $f(x) = g(x)$ — a mesma
-  equação que o curso resolve desde o capítulo de equações.
-- Se as curvas **se cruzam dentro** do intervalo, a integral de $f - g$ dá a
-  diferença de áreas. Para a área, corte nos cruzamentos, integre cada trecho na
-  ordem certa e some.
-- A posição em relação ao **eixo horizontal é irrelevante**: descer as duas
-  curvas não muda a diferença nem os cruzamentos.
-- **Integrar em $y$** é a mesma ideia com faixas horizontais, e simplifica as
-  regiões deitadas.
-- Nos problemas aplicados, decida antes qual pergunta está sendo feita: saldo
-  pede a integral da diferença; total sem cancelamento pede a área.
-
-Antes de encerrar, verifique se você consegue fazer três coisas: achar os
-cruzamentos de uma reta com uma parábola e escrever a integral da área que elas
-fecham; explicar por que a área não muda quando as duas curvas descem juntas; e
-dizer, num problema de receita e custo marginais, quando a resposta é 360 e
-quando é 408.
+- A **altura da faixa vertical** entre duas curvas é $f(x) - g(x)$ ("cima menos
+  baixo"), o que leva à área $A = \int_a^b [f(x) - g(x)]\,dx$ sempre que
+  $f(x) \ge g(x)$ em todo $[a, b]$.
+- Os **limites de uma região fechada** saem dos cruzamentos, obtidos resolvendo
+  $f(x) = g(x)$.
+- Quando há **cruzamento interno**, $\int_a^b [f(x) - g(x)]\,dx$ calcula o saldo
+  líquido; para a área geométrica $\int_a^b \lvert f(x) - g(x) \rvert\,dx$,
+  separamos nos cruzamentos e somamos cada trecho na ordem positiva.
+- **Estar abaixo do eixo horizontal não altera nada:** deslocar as duas curvas
+  juntas cancela a constante na subtração e preserva a área.
+- **Faixas horizontais em $dy$** integram $\text{direita}(y) - \text{esquerda}(y)$
+  e evitam partir regiões deitadas.
 
 ### O fim do capítulo, e o fim do curso
 
@@ -1092,42 +943,44 @@ opostas. Dada a posição, qual é a velocidade **agora**? A Parte I construiu o
 limite para dar sentido a "agora", e a Parte II transformou isso na derivada,
 com regras que derivam qualquer combinação de polinômios, raízes, senos,
 exponenciais e logaritmos. A Parte III usou a derivada para responder onde uma
-curva sobe, onde ela é máxima e como ela é desenhada — e pagou, uma a uma, as
+curva sobe, onde ela é máxima e como ela é desenhada, pagando uma a uma as
 promessas que o curso vinha acumulando: o corte ótimo da caixa, o limite de
-$\frac{\sen x}{x}$, a razão de $e$ ser a base preferida.
+$\frac{\sen x}{x}$ e a razão de $e$ ser a base preferida.
 
-A Parte IV inverteu tudo. Dada a velocidade, qual é a distância? A resposta veio
-por retângulos cada vez mais finos, e a conta era penosa até o **teorema
-fundamental** mostrar que derivar e integrar se desfazem. Depois dele, mil
-retângulos viraram uma subtração, e esta última página estendeu a ideia: a
-região entre duas curvas é a integral da diferença entre elas.
+A Parte IV inverteu o caminho. Dada a velocidade, qual é a distância acumulada?
+A resposta começou com retângulos cada vez mais finos, até o **teorema
+fundamental do cálculo** mostrar que derivar e integrar desfazem um ao outro.
+Depois dele, somas de retângulos viraram uma subtração de primitivas, e esta
+última lição fechou o arco: a região entre duas curvas é a integral da diferença
+entre elas.
 
-O que um curso de **Cálculo 2** faria a seguir, com as mesmas ferramentas:
+O que um curso de **Cálculo 2** constrói a seguir, apoiado nas mesmas ideias:
 
-- **técnicas de integração** além da substituição — integração por partes, que
-  lê a regra do produto ao contrário, e frações parciais, que decompõe uma
-  função racional em pedaços que a tabela já sabe integrar;
-- **integrais impróprias**, em que um dos limites é $+\infty$ ou a função
-  dispara numa ponta. É a integral encontrando os limites no infinito da Parte I;
-- **volumes por integração**, fatiando um sólido em discos ou cascas finas — a
-  mesma soma de Riemann, com áreas no lugar de comprimentos;
-- **sequências e séries**, que somam infinitas parcelas e permitem escrever
-  $\sen x$, $\cos x$ e $e^x$ como somas infinitas de potências de $x$. É onde
-  a tabela de derivadas da Parte II reaparece com outro papel.
+- **técnicas de integração** além da substituição: integração por partes (que lê
+  a regra do produto ao contrário) e frações parciais (que decompõem funções
+  racionais em parcelas que a tabela já integra);
+- **integrais impróprias**, nas quais um limite vai para $+\infty$ ou $-\infty$,
+  ou a função dispara numa extremidade, unindo a integral aos limites no
+  infinito da Parte I;
+- **volumes por integração**, fatiando sólidos em discos ou cascas cilíndricas
+  finas: a mesma soma de Riemann, trocando comprimentos de faixas por áreas de
+  fatias;
+- **sequências e séries infinitas**, que somam infinitas parcelas e escrevem
+  $\sen x$, $\cos x$ e $e^x$ como somas de potências de $x$, dando novo alcance
+  à tabela de derivadas da Parte II.
 
-Nada disso exige uma ideia nova de fundo. Exige as mesmas duas que este capítulo
-construiu: aproximar por algo que se sabe medir e apertar a aproximação até
-sobrar um número só.
+Nenhuma dessas frentes pede outra filosofia: todas aproximam o desconhecido por
+fatias que sabemos medir e apertam a aproximação no limite até restar o valor
+exato.
 
-E vale registrar o que atravessou o curso inteiro, do primeiro capítulo até
+E vale guardar o gesto que atravessou o curso inteiro, do primeiro capítulo até
 aqui: **reescrever sem mudar o valor**. Frações equivalentes, fatoração, forma
-canônica, racionalização, logaritmo de um produto — e, no cálculo, o
-cancelamento que destrava um limite, a substituição que reconhece a cadeia ao
-contrário, a primitiva que troca uma soma infinita por uma subtração. Em nenhum
-desses passos a quantidade mudou. Mudou o que a escrita deixa visível, e essa
-escolha é o que torna uma pergunta respondível.
+canônica, racionalização, propriedades de logaritmo e, no cálculo, a álgebra que
+destrava um limite, a substituição que reconhece a regra da cadeia ao contrário
+e a primitiva que resume uma soma contínua numa subtração. Em nenhum desses
+passos a quantidade mudou; mudou apenas o que a escrita tornou visível.
 
-Se você chegou até aqui entendendo, e não decorando, a
-[Revisão geral](../../revisao-geral) continua sendo o melhor lugar para testar o
-conjunto: os exercícios de lá não dizem qual técnica usar, e agora o limite, a
-derivada e a integral entraram na lista de técnicas disponíveis.
+Se você chegou até aqui compreendendo cada passagem, a
+[Revisão geral](../../revisao-geral) continua aberta para pôr o conjunto à
+prova: lá os problemas não avisam qual ferramenta usar, e agora o limite, a
+derivada e a integral fazem parte da sua caixa de ferramentas.

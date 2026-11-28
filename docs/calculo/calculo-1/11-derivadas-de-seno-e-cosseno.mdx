@@ -1,895 +1,580 @@
 ---
-title: "Derivadas de seno e cosseno: o ritmo de uma onda"
+title: Derivadas de seno e cosseno
 ---
 
 import CartesianPlane from '@site/src/components/CartesianPlane';
+import TideRateExplorer from '@site/src/components/TideRateExplorer';
+import SineCosineSlopeTracer from '@site/src/components/SineCosineSlopeTracer';
+import TangentSecantDerivExplorer from '@site/src/components/TangentSecantDerivExplorer';
 
 # Derivadas de seno e cosseno: o ritmo de uma onda
 
-## 1. Problema motivador: em que ritmo a maré sobe?
+## Problema motivador: em que ritmo a maré sobe?
 
-A [Revisão geral](../../revisao-geral) trouxe a altura da maré num porto:
+A [Revisão geral](../../revisao-geral) trouxe o modelo da altura da água num porto ao longo do dia:
 
 $$
 h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)
 $$
 
-metros, com $t$ em horas. O exercício 12 pediu o período, a altura máxima e a
-mínima, e o gabarito respondeu: período de 12 horas, máximo de 3,5 m às 3 h e
-às 15 h, mínimo de 0,5 m às 9 h e às 21 h.
+metros, com $t$ medido em horas. Lá encontramos o período de $12$ horas, a maré cheia de $3{,}5$ m às $3$ h e a maré baixa de $0{,}5$ m às $9$ h.
 
-Um operador de porto precisa de outra informação. Um navio só pode atracar
-enquanto a água estiver subindo a menos de 0,5 metro por hora. A pergunta dele
-não é “qual é a altura”, e sim:
+Um operador portuário precisa de outra informação para liberar uma manobra. Um navio carregado só pode encostar no píer enquanto a água estiver subindo a menos de $0{,}5$ metro por hora. Arraste o instante $t$ abaixo e observe a inclinação da reta tangente mudando ao longo do ciclo:
 
-> Em que ritmo a água está subindo **agora**? Em metros por hora, à 0 h e às
-> 3 h?
+<TideRateExplorer />
 
-Isso é uma taxa instantânea, ou seja, uma **derivada**, como a lição
-[A derivada](./a-derivada) definiu. Mas todas as derivadas que o curso conhece
-são de potências: $x^2$, $\frac{1}{x}$, $\sqrt{x}$. Nenhuma regra estudada até
-aqui diz o que fazer com um seno. Uma estimativa numérica, com $h = 0{,}001$
-hora, já responde ao operador — mas responde para **um** instante, e ele quer
-o painel inteiro: a taxa a qualquer hora do dia.
+A dúvida do operador não é qual altura a régua do cais marca, e sim a rapidez da subida naquele exato momento:
 
-Esta página deduz a derivada do seno e a do cosseno a partir da definição, e
-volta à maré no final com uma fórmula para a taxa em qualquer instante.
+> Em que ritmo a água está subindo **agora**, em metros por hora, à $0$ h e às $3$ h, e qual fórmula entrega essa taxa em qualquer instante $t$ do dia?
 
-## 2. Mapa das ideias
+Taxa instantânea é uma **derivada**, como estudamos em [A derivada](./a-derivada). Até aqui, porém, só derivamos potências e raízes como $x^2$, $\frac{1}{x}$ e $\sqrt{x}$. Nenhuma regra anterior diz como derivar um seno. Vamos construir as derivadas trigonométricas a partir da definição e voltar a este cais na seção **Resolvendo o problema da maré** com a fórmula completa do painel.
 
-- **derivada do seno** — $(\sen x)' = \cos x$: a inclinação da senoide em cada
-  ponto é o cosseno daquele ponto;
-- **derivada do cosseno** — $(\cos x)' = -\sen x$, com o sinal de menos;
-- **fórmula da soma** — $\sen(x+h) = \sen x \cos h + \cos x \sen h$, a
-  reescrita que destrava o quociente de diferenças;
-- **os dois limites da Parte I** — $\lim_{h \to 0}\frac{\sen h}{h} = 1$ e
-  $\lim_{h \to 0}\frac{1 - \cos h}{h} = 0$, os dois números que a
-  demonstração precisa;
-- **derivada da tangente** — $(\tg x)' = \frac{1}{\cos^2 x} = \sec^2 x$, que sai
-  da regra do quociente;
-- **o fator $k$** — $(\sen kx)' = k\cos kx$, pela regra da cadeia.
+## Roteiro da lição
 
-Exemplo: em $x = \pi$, a senoide desce com inclinação $\cos \pi = -1$.
-Contraexemplo: $(\cos x)'$ **não** é $\sen x$. Em $x = 1$ a estimativa numérica
-dá $-0{,}8415$, e $\sen 1 = +0{,}8415$: mesmo tamanho, sinal trocado.
+1. Medir a inclinação da curva do seno em radianos ponto a ponto desenha a curva do cosseno, resultado garantido pela soma de arcos e pelos limites do confronto.
+2. A curva do cosseno começa no topo e logo desce, por isso a derivada dela vale o seno com o sinal trocado.
+3. Escrever a tangente e as outras três razões como frações de seno e cosseno entrega quatro novas derivadas pela regra do quociente.
+4. Multiplicar a variável dentro do seno aperta a onda na horizontal e faz esse mesmo fator multiplicar a derivada pela regra da cadeia.
 
-## 3. Para que serve
+## Para que isso serve?
 
-- marés, respiração, batimento cardíaco, corrente alternada: em tudo o que
-  oscila, a derivada do seno é a velocidade da oscilação;
-- um ponto que gira: a velocidade vertical de uma cadeira de roda-gigante é a
-  derivada de uma senoide;
-- som e luz: a intensidade de uma onda varia como seno, e a rapidez dessa
-  variação é a derivada;
-- máximos e mínimos de qualquer grandeza periódica, que a Parte III vai achar
-  igualando a derivada a zero;
-- e, dentro da matemática, fechar a lista de derivadas das funções que o curso
-  conhece. Depois desta página, faltam só exponencial e logaritmo.
+- **Operação portuária e tábuas de maré:** No porto com $h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)$ metros, a derivada revela subida de $\frac{\pi}{4} \approx 0{,}785$ m/h à $0$ h (rápida demais para atracar) e de $\frac{\pi}{8} \approx 0{,}393$ m/h às $2$ h (dentro do limite seguro de $0{,}5$ m/h).
+- **Rede elétrica em corrente alternada:** Uma tomada residencial de $60$ Hz com tensão de pico de $180$ V segue $V(t) = 180\,\sen(120\pi t)$ volts; em $t = 0$, a tensão cresce à taxa máxima de $180 \times 120\pi \approx 67\,858$ V/s, valor que dimensiona filtros e disjuntores.
+- **Velocidade de pistões e eixos mecânicos:** Um pistão na posição $s(t) = 4\cos(10t)$ centímetros passa pelo centro em $t = \frac{\pi}{20} \approx 0{,}157$ s com velocidade $s'(t) = -40\sen(10t) = -40$ cm/s, e para nos extremos com velocidade $0$ cm/s.
+- **Sazonalidade de custos de climatização:** Se o gasto diário de refrigeração de um galpão varia ao longo do ano como $C(d) = 400 + 150\,\sen\!\left(\frac{2\pi d}{365}\right)$ reais no dia $d$, o ritmo máximo de aumento diário do gasto na primavera é $150 \times \frac{2\pi}{365} \approx$ R\$ $2{,}58$ por dia.
+- **Catálogo completo de derivadas na matemática:** Em $x = \frac{\pi}{4}$, a regra $(\sen x)' = \cos x$ fornece a inclinação exata $\frac{\sqrt{2}}{2} \approx 0{,}7071$ sem refazer limites; depois desta página, restam só exponencial e logaritmo para fechar todas as funções elementares do curso.
 
-Dentro do curso, esta lição também paga uma dívida antiga. A lição de
-[radianos](../../geometria/radianos) disse que o cálculo insiste em radianos
-porque só nessa unidade as fórmulas $(\sen x)' = \cos x$ e
-$(\cos x)' = -\sen x$ saem sem constantes penduradas. Aqui isso deixa de ser
-promessa.
+Esta lição também quita uma promessa antiga de [Radianos](../../geometria/radianos): lá dissemos que o cálculo exige radianos para que as derivadas do seno e do cosseno saiam limpas, sem constantes extras multiplicando. Hoje veremos o ponto exato onde essa escolha de unidade entra na conta.
 
-## 4. Ideias anteriores que voltam aqui
+## Ideias anteriores que voltam aqui
 
-**1. De [Soma, diferença e arco duplo](../../geometria/soma-diferenca-e-arco-duplo):
-como se escreve o seno de uma soma?** O seno mistura os dois tipos e soma:
-$\sen(a+b) = \sen a\cos b + \cos a\sen b$. O cosseno usa os iguais e subtrai:
-$\cos(a+b) = \cos a\cos b - \sen a\sen b$. Teste rápido: com $a = b = 30^\circ$,
-$\sen 60^\circ = 0{,}866$, e a fórmula dá
-$0{,}5 \times 0{,}866 + 0{,}866 \times 0{,}5 = 0{,}866$. Confere.
+**1. Soma e diferença de arcos ([Soma, diferença e arco duplo](../../geometria/soma-diferenca-e-arco-duplo)).** Para abrir $\sen(x+h)$ e $\cos(x+h)$, precisaremos separar o que depende de $x$ do que depende de $h$. Qual é a expansão de $\sen(a+b)$ e a de $\cos(a+b)$?
 
-**2. De [Gráficos do seno e do cosseno](../../geometria/graficos-seno-e-cosseno):
-qual é a relação entre as duas curvas?** O cosseno é o seno adiantado em
-$\frac{\pi}{2}$: $\cos x = \sen\!\left(x + \frac{\pi}{2}\right)$. As duas curvas
-têm o mesmo formato, e uma está deslocada em relação à outra. Guarde essa
-figura, porque a derivada do seno vai desenhá-la de novo.
+<details>
+<summary>Conferir</summary>
 
-**3. De [Radianos](../../geometria/radianos): por que o cálculo usa radianos?**
-Porque só em radianos $\sen x \approx x$ para $x$ pequeno. Em graus,
-$\sen 0{,}01^\circ \approx 0{,}000175$, e a razão $\frac{\sen x}{x}$ dá 0,0175,
-não 1. Esta página mostra onde exatamente esse fato entra.
+O seno mistura seno com cosseno e conserva o sinal: $\sen(a+b) = \sen a\cos b + \cos a\sen b$. O cosseno junta os do mesmo tipo e inverte o sinal: $\cos(a+b) = \cos a\cos b - \sen a\sen b$. Teste em $a = b = 30^\circ$: $\sen 60^\circ \approx 0{,}866$, e $0{,}5 \times 0{,}866 + 0{,}866 \times 0{,}5 = 0{,}866$.
 
-**4. De [Teorema do confronto](./teorema-do-confronto): quais são os dois
-limites demonstrados lá?** O limite fundamental,
-$\lim_{x \to 0}\frac{\sen x}{x} = 1$, e o corolário,
-$\lim_{x \to 0}\frac{1 - \cos x}{x} = 0$. Aquela lição avisou que a
-demonstração da derivada do seno ia precisar dos dois. É agora.
+</details>
 
-**5. De [A derivada](./a-derivada): qual é a definição, e como se confere uma
-derivada com um número?** $f'(a) = \lim_{h \to 0}\frac{f(a+h) - f(a)}{h}$. A
-conferência usa o quociente centrado $\frac{f(a+h) - f(a-h)}{2h}$ com
-$h = 0{,}001$: a fórmula deduzida e esse número precisam concordar nas
-primeiras casas. Aqui a calculadora tem que estar **em radianos**.
+**2. Radianos e o formato das ondas ([Radianos](../../geometria/radianos) e [Gráficos do seno e do cosseno](../../geometria/graficos-seno-e-cosseno)).** O cosseno é a curva do seno deslocada $\frac{\pi}{2}$ para a esquerda: $\cos x = \sen\!\left(x + \frac{\pi}{2}\right)$. E por que $\frac{\sen x}{x}$ só fica perto de $1$ para $x$ pequeno quando $x$ está em radianos?
 
-**6. De [Regra da cadeia](./regra-da-cadeia) e [Produto e
-quociente](./regras-do-produto-e-do-quociente): o que fazer com $f(3x)$ e com
-$\frac{f}{g}$?** A cadeia diz que $(f(3x))' = f'(3x) \times 3$: a derivada de
-dentro multiplica. O quociente diz que
-$\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$. As duas regras vão
-transformar as duas derivadas desta página em seis.
+<details>
+<summary>Conferir</summary>
 
-O item 4 é o mais importante. Sem os dois limites do confronto, a demonstração
-desta página trava no mesmo $\frac{0}{0}$ em que a lição de radianos travou.
+Porque em radianos o arco na circunferência unitária tem o mesmo comprimento numérico que o ângulo $x$. Em graus, $\sen 0{,}01^\circ \approx 0{,}0001745$, então a divisão $\frac{\sen 0{,}01^\circ}{0{,}01}$ dá cerca de $0{,}01745 = \frac{\pi}{180}$, e não $1$.
 
-## 5. Intuição: a onda tem um ritmo que muda a cada ponto
+</details>
 
-Olhe a senoide como o registro de uma cadeira de roda-gigante: altura em função
-do ângulo girado. Em vez de perguntar “qual é a altura”, pergunte “com que
-rapidez a altura está mudando”.
+**3. Os dois limites trigonométricos ([Teorema do confronto](./teorema-do-confronto)).** A demonstração da derivada do seno vai chegar a duas frações envolvendo $h$ quando $h \to 0$. Quanto valem $\lim_{h \to 0}\frac{\sen h}{h}$ e $\lim_{h \to 0}\frac{1 - \cos h}{h}$?
 
-No começo, em $x = 0$, a cadeira está na altura do centro e **subindo depressa**.
-Em $x = \frac{\pi}{2}$, no topo, ela **para de subir** por um instante: a
-inclinação da curva ali é zero. Em $x = \pi$, de volta à altura do centro, ela
-**desce depressa**. Em $x = \frac{3\pi}{2}$, no ponto mais baixo, para de novo.
-E em $x = 2\pi$ tudo recomeça.
+<details>
+<summary>Conferir</summary>
 
-Anote os ritmos: forte para cima, zero, forte para baixo, zero, forte para
-cima. Isso também é uma onda. Ela começa no alto, em vez de começar no meio —
-e uma onda que começa no alto é o **cosseno**.
+Pelo teorema do confronto com áreas no ciclo unitário (em radianos), o limite fundamental vale $\lim_{h \to 0}\frac{\sen h}{h} = 1$. Multiplicando pelo conjugado $1 + \cos h$, o corolário entrega $\lim_{h \to 0}\frac{1 - \cos h}{h} = 0$.
 
-A intuição diz, então, que a derivada do seno deve ser o cosseno. A página
-confirma isso de três formas: com números, com a figura, e com a demonstração.
+</details>
 
-## 6. Modelo visual: ler a inclinação e desenhá-la embaixo
+**4. Definição de derivada e teste numérico ([A derivada](./a-derivada)).** Como escrevemos $f'(x)$ pelo limite do quociente de diferenças, e como conferimos qualquer fórmula de derivada usando $h = 0{,}001$?
 
-Meça a inclinação da senoide em alguns pontos, com o quociente centrado e
-$h = 0{,}001$, em radianos:
+<details>
+<summary>Conferir</summary>
 
-| $x$ | $0$ | $\frac{\pi}{4}$ | $\frac{\pi}{2}$ | $\frac{3\pi}{4}$ | $\pi$ | $\frac{5\pi}{4}$ | $\frac{3\pi}{2}$ | $\frac{7\pi}{4}$ | $2\pi$ |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| inclinação de $\sen x$ | $1$ | $0{,}7071$ | $0$ | $-0{,}7071$ | $-1$ | $-0{,}7071$ | $0$ | $0{,}7071$ | $1$ |
-| $\cos x$ | $1$ | $0{,}7071$ | $0$ | $-0{,}7071$ | $-1$ | $-0{,}7071$ | $0$ | $0{,}7071$ | $1$ |
+Pela definição, $f'(x) = \lim_{h \to 0}\frac{f(x+h) - f(x)}{h}$. Para conferir no papel ou na calculadora (ajustada em radianos), calculamos o quociente centrado $\frac{f(x+0{,}001) - f(x-0{,}001)}{0{,}002}$, que precisa bater com a fórmula nas primeiras casas decimais.
 
-As duas linhas são iguais em todos os nove pontos. A figura de cima marca
-quatro tangentes sobre a senoide; a de baixo desenha as inclinações lidas, e o
-que aparece é a curva do cosseno.
+</details>
 
-<CartesianPlane
-  xMin={-0.6} xMax={6.9} yMin={-1.6} yMax={1.6}
-  xUnit={50} yUnit={54}
-  xStep={1.5707963} yStep={0.5}
-  xTicks={[
-    {at: 1.5707963, label: '\\frac{\\pi}{2}'},
-    {at: 3.1415927, label: '\\pi'},
-    {at: 4.712389, label: '\\frac{3\\pi}{2}'},
-    {at: 6.2831853, label: '2\\pi'},
-  ]}
-  yTicks={[{at: 1, label: '1'}, {at: -1, label: '-1'}]}
-  functions={[{f: (x) => Math.sin(x), tone: 1}]}
-  segments={[
-    {from: [-0.55, -0.55], to: [0.55, 0.55], tone: 2},
-    {from: [1.0207963, 1], to: [2.1207963, 1], tone: 2},
-    {from: [2.5915927, 0.55], to: [3.6915927, -0.55], tone: 2},
-    {from: [4.162389, -1], to: [5.262389, -1], tone: 2},
-  ]}
-  points={[
-    {at: [0, 0], tone: 2},
-    {at: [1.5707963, 1], tone: 2},
-    {at: [3.1415927, 0], tone: 2},
-    {at: [4.712389, -1], tone: 2},
-  ]}
-  labels={[
-    {at: [0.55, 0.55], math: '1', tone: 2, dx: 14, dy: 14},
-    {at: [2.1207963, 1], math: '0', tone: 2, dx: 14, dy: -6},
-    {at: [3.6915927, -0.55], math: '-1', tone: 2, dx: -18, dy: 12},
-    {at: [5.262389, -1], math: '0', tone: 2, dx: 14, dy: 6},
-  ]}
-  axisLabels={['x', 'y']}
-  caption="Em cima: a senoide com quatro tangentes, de inclinações 1, 0, −1 e 0."
-/>
+**5. Regras do quociente e da cadeia ([Produto e quociente](./regras-do-produto-e-do-quociente) e [Regra da cadeia](./regra-da-cadeia)).** Como derivamos uma divisão $\frac{f(x)}{g(x)}$ e uma composição $f(3x)$?
 
-<CartesianPlane
-  xMin={-0.6} xMax={6.9} yMin={-1.6} yMax={1.6}
-  xUnit={50} yUnit={54}
-  xStep={1.5707963} yStep={0.5}
-  xTicks={[
-    {at: 1.5707963, label: '\\frac{\\pi}{2}'},
-    {at: 3.1415927, label: '\\pi'},
-    {at: 4.712389, label: '\\frac{3\\pi}{2}'},
-    {at: 6.2831853, label: '2\\pi'},
-  ]}
-  yTicks={[{at: 1, label: '1'}, {at: -1, label: '-1'}]}
-  functions={[{f: (x) => Math.cos(x), tone: 3, dashed: true}]}
-  points={[
-    {at: [0, 1], tone: 2},
-    {at: [0.7853982, 0.7071], tone: 2},
-    {at: [1.5707963, 0], tone: 2},
-    {at: [2.3561945, -0.7071], tone: 2},
-    {at: [3.1415927, -1], tone: 2},
-    {at: [3.9269908, -0.7071], tone: 2},
-    {at: [4.712389, 0], tone: 2},
-    {at: [5.4977871, 0.7071], tone: 2},
-    {at: [6.2831853, 1], tone: 2},
-  ]}
-  labels={[{at: [5.9, 1.25], math: '\\cos x', tone: 3}]}
-  axisLabels={['x', "y'"]}
-  caption="Embaixo: as nove inclinações da tabela, marcadas como pontos. A curva tracejada que passa por todos eles é o cosseno."
-/>
+<details>
+<summary>Conferir</summary>
 
-O desenho é convincente, mas nove pontos não são uma prova. Entre $\frac{\pi}{4}$
-e $\frac{\pi}{2}$ há infinitos pontos que a tabela não mediu. A demonstração da
-seção 8 cobre todos de uma vez.
+No quociente, $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$. Na composição, derivamos a função de fora mantendo o miolo $3x$ e multiplicamos pela derivada de dentro: $(f(3x))' = f'(3x) \times 3$.
 
-## 7. Ponte para a formalização: o quociente que trava e a reescrita que serve
+</details>
 
-Pela definição, a derivada do seno em $x$ é
+## A inclinação do seno em cada ponto vale o cosseno desse ponto
+
+Imagine a senoide como a altura de uma cadeira de roda-gigante em função do ângulo girado $x$. Em vez de olhar para a altura da cadeira, acompanhe a rapidez com que ela sobe ou desce em cada trecho da volta:
+
+1. Posicione um ponto sobre a curva $y = \sen x$ em uma abscissa $x$.
+2. Encoste a reta tangente à curva nesse ponto.
+3. Meça a inclinação $m$ dessa reta tangente (positiva se sobe, zero no topo ou no fundo, negativa se desce).
+4. Desça em linha reta até um segundo gráfico e marque o ponto $(x,\ m)$.
+
+É fácil de confundir as duas leituras do mesmo ponto, então guarde a diferença: a altura $\sen x$ diz onde a curva está na vertical, enquanto a derivada $(\sen x)'$ diz a inclinação com que a curva atravessa aquele ponto.
+
+Em $x = 0$, o seno cruza o eixo subindo com inclinação máxima ($1$). Em $x = \frac{\pi}{2}$, no topo da onda, a curva para de subir por um instante e a tangente fica horizontal ($0$). Em $x = \pi$, cruza o eixo descendo no ritmo máximo ($-1$). Em $x = \frac{3\pi}{2}$, no fundo, a inclinação volta a ser $0$. Uma onda que começa em $1$, zera em $\frac{\pi}{2}$, chega a $-1$ em $\pi$ e volta a $0$ em $\frac{3\pi}{2}$ tem exatamente o desenho de $\cos x$. Experimente no traçador abaixo e clique também em **Em graus** para ver o que muda se trocarmos a régua do eixo horizontal:
+
+<SineCosineSlopeTracer initialFn="sin" />
+
+Medir vários pontos no gráfico mostra o padrão, mas entre dois pontos medidos existem infinitos outros. Para ter certeza em **todo** número real $x$, aplicamos a definição de derivada ao seno:
 
 $$
 (\sen x)' = \lim_{h \to 0} \frac{\sen(x+h) - \sen x}{h}.
 $$
 
-Substituir $h = 0$ dá $\frac{\sen x - \sen x}{0} = \frac{0}{0}$, a mesma
-indeterminação de toda derivada pela definição. Na lição
-[Calculando limites](./calculo-de-limites), a saída para o $\frac{0}{0}$ foi
-sempre a mesma: **reescrever a fração sem mudar o valor dela** até o $h$ do
-denominador cancelar. Nas potências, as reescritas foram pôr $h$ em
-evidência, somar frações e multiplicar pelo conjugado.
-
-Aqui nenhuma das três serve, porque $\sen(x+h)$ não é uma potência de
-$(x+h)$. O que existe para abrir $\sen(x+h)$ é a **fórmula da soma**. É a
-propriedade já estudada que permite a mudança, e é por isso que a lição de
-soma de arcos volta aqui.
-
-Antes da conta com letras, uma tabela em $x = 1$ diz o que esperar:
-
-| $h$ | $\frac{\sen(1+h) - \sen 1}{h}$ |
-|---:|---:|
-| $0{,}1$ | $0{,}49736$ |
-| $0{,}01$ | $0{,}53609$ |
-| $0{,}001$ | $0{,}53988$ |
-
-Os valores se acumulam perto de $0{,}5403$, e $\cos 1 = 0{,}5403$. A
-demonstração precisa entregar exatamente isso.
-
-## 8. A derivada do seno, pela definição
-
-### 8.1 Abrir o seno da soma
-
-O que queremos: cancelar o $h$ do denominador. Por que a forma atual não
-serve: $\sen(x+h)$ é um bloco fechado, e não dá para subtrair $\sen x$ dele.
-Qual propriedade permite a mudança: a fórmula da soma,
-$\sen(x+h) = \sen x\cos h + \cos x\sen h$. O que muda na escrita: um seno vira
-uma soma de dois produtos. O que permanece: o valor, para todo $x$ e todo $h$,
-porque a fórmula é uma identidade.
+Substituir $h = 0$ produz $\frac{0}{0}$. Queremos cancelar ou isolar o efeito do $h$ do denominador, mas a escrita $\sen(x+h)$ prende $x$ e $h$ dentro do mesmo parêntese. A propriedade já estudada que abre esse bloco sem alterar o seu valor numérico é a identidade do seno da soma, $\sen(x+h) = \sen x\cos h + \cos x\sen h$:
 
 $$
-\frac{\sen(x+h) - \sen x}{h}
-= \frac{\sen x\cos h + \cos x\sen h - \sen x}{h}.
+\frac{\sen(x+h) - \sen x}{h} = \frac{\sen x\cos h + \cos x\sen h - \sen x}{h}.
 $$
 
-### 8.2 Separar o que tem $\sen x$ do que tem $\cos x$
-
-No numerador há dois termos com $\sen x$ — o $\sen x\cos h$ e o $-\sen x$ — e
-um com $\cos x$. Agrupe os dois primeiros e ponha $\sen x$ em evidência:
-$\sen x\cos h - \sen x = \sen x\,(\cos h - 1)$. Isso é a distributiva lida ao
-contrário, a mesma do [fator comum](../../algebra/fator-comum-em-evidencia).
+Agora há duas parcelas no numerador que contêm o fator $\sen x$: a primeira ($\sen x\cos h$) e a última ($-\sen x$). Pela propriedade distributiva lida ao contrário, como em [Fator comum em evidência](../../algebra/fator-comum-em-evidencia), agrupamos essas duas parcelas em $\sen x(\cos h - 1)$ e separamos a fração em duas partes:
 
 $$
-\frac{\sen x\,(\cos h - 1) + \cos x\,\sen h}{h}
-= \sen x \times \frac{\cos h - 1}{h} + \cos x \times \frac{\sen h}{h}.
+\frac{\sen x(\cos h - 1) + \cos x\sen h}{h} = \sen x \times \frac{\cos h - 1}{h} + \cos x \times \frac{\sen h}{h}.
 $$
 
-O que mudou: uma fração virou duas parcelas, cada uma com um fator que **não
-depende de $h$** ($\sen x$ e $\cos x$) multiplicando uma fração que **só
-depende de $h$**. O que permaneceu: o valor, porque dividir uma soma por $h$ é
-dividir cada parcela por $h$.
-
-Repare no que aconteceu com a variável. O $x$ ficou fora das frações. Tudo o
-que tende a alguma coisa quando $h \to 0$ está dentro de duas frações que só
-envolvem $h$, e são exatamente as duas frações da lição do confronto.
-
-### 8.3 Os dois limites
-
-Quando $h \to 0$:
-
-- $\frac{\sen h}{h} \to 1$, pelo limite fundamental;
-- $\frac{\cos h - 1}{h} = -\frac{1 - \cos h}{h} \to -0 = 0$, pelo corolário.
-
-Os fatores $\sen x$ e $\cos x$ são constantes em relação a $h$, então o limite
-da soma é a soma dos limites, e o limite de cada produto é o produto dos
-limites:
+Repare no que mudou na escrita mantendo o mesmo valor: $x$ saiu completamente das frações que dependem de $h$. Quando $h \to 0$, os fatores $\sen x$ e $\cos x$ ficam parados, enquanto as duas frações em $h$ convergem pelos limites do [Teorema do confronto](./teorema-do-confronto): $\frac{\sen h}{h} \to 1$ e $\frac{\cos h - 1}{h} = -\frac{1 - \cos h}{h} \to 0$. Portanto:
 
 $$
 (\sen x)' = \sen x \times 0 + \cos x \times 1 = \cos x.
 $$
 
-> $$\boxed{(\sen x)' = \cos x}$$
+Note onde a unidade entrou: o passo $\frac{\sen h}{h} \to 1$ veio da área do setor circular $\frac{h}{2}$, válida exclusivamente em **radianos**. Em graus, essa fração tende a $\frac{\pi}{180} \approx 0{,}01745$, que achata a derivada inteira como mostrou o botão **Em graus** da figura.
 
-**Conferindo com um número.** Em $x = 1$, a fórmula dá $\cos 1 = 0{,}5403$. O
-quociente centrado com $h = 0{,}001$ dá $0{,}540302$. Confere. Em $x = \pi$, a
-fórmula dá $\cos \pi = -1$, o valor da terceira tangente da figura.
+> **Derivada do seno (com $x$ em radianos):**
+>
+> $$(\sen x)' = \cos x$$
+>
+> Se a entrada estiver em graus, cada grau equivale a $\frac{\pi}{180}$ radiano, e a derivada ganha esse fator: $(\sen(x^\circ))' = \frac{\pi}{180}\cos(x^\circ)$.
 
-**Contraexemplo, para delimitar.** A fórmula não diz que a derivada é o
-cosseno **do mesmo número que o seno vale**. Em $x = \frac{\pi}{2}$,
-$\sen x = 1$ e a derivada é $\cos\frac{\pi}{2} = 0$: a curva está no topo, e no
-topo a inclinação é zero. A derivada é o cosseno **da entrada** $x$, não do
-valor $\sen x$.
+**Exemplo.** Em $x = 1$ radiano, a regra entrega $(\sen x)' = \cos 1 \approx 0{,}5403$. Calculando o quociente centrado $\frac{\sen(1{,}001) - \sen(0{,}999)}{0{,}002}$ com a calculadora em radianos, obtemos $0{,}540302$, confirmando a fórmula.
 
-### 8.4 Onde a unidade entrou
+**Contraexemplo.** Em $x = \frac{\pi}{2}$, o seno vale $\sen\frac{\pi}{2} = 1$, mas a derivada ali **não** é $1$ nem é $\cos 1$: a derivada avalia o cosseno na mesma entrada $x = \frac{\pi}{2}$, dando $\cos\frac{\pi}{2} = 0$ (tangente horizontal no topo). Outro contraexemplo é usar graus sem converter: para $g(x) = \sen(x^\circ)$ em $x = 60$, a derivada **não** vale $\cos 60^\circ = 0{,}5$, e sim $\frac{\pi}{180}\cos 60^\circ \approx 0{,}00873$.
 
-O passo 8.3 usou $\frac{\sen h}{h} \to 1$. A lição do confronto provou isso
-comparando a área do setor, que vale $\frac{h}{2}$ **só em radianos**. Em
-graus, aquela razão tende a $\frac{\pi}{180}$, e a derivada sairia
-$\frac{\pi}{180}\cos x$. É aqui, e só aqui, que a unidade entra. A seção 12
-mostra isso com um número.
+<details>
+<summary>Confira: qual é a inclinação da curva do seno quando ela cruza o eixo horizontal descendo em pi?</summary>
 
-## 9. A derivada do cosseno, por dois caminhos
+Em $x = \pi$, a derivada de $\sen x$ vale $\cos\pi = -1$. O sinal negativo confirma que a curva está descendo, e o módulo $1$ mostra que ali ela desce na inclinação mais íngreme do ciclo, a $45^\circ$ para baixo.
 
-### 9.1 Pela definição
+</details>
 
-O roteiro é o mesmo, com a fórmula do cosseno da soma,
-$\cos(x+h) = \cos x\cos h - \sen x\sen h$:
+## A derivada do cosseno é menos o seno
+
+Olhe agora para o gráfico de $y = \cos x$ saindo de $x = 0$. Logo na partida, em $x = 0$, a curva já está no topo de altura $1$, onde a reta tangente é horizontal (inclinação $0$). Assim que $x$ avança de $0$ até $\pi$, o cosseno **desce** sem parar, atingindo a descida mais forte em $x = \frac{\pi}{2}$ (inclinação $-1$). Nesse mesmo trecho de $0$ a $\pi$, porém, os valores de $\sen x$ são positivos. Para representar uma curva que desce onde o seno é positivo, a derivada do cosseno precisa carregar um sinal de menos na frente.
+
+Cuidado com a troca de sinais entre o par: derivar $\sen x$ produz $+\cos x$ sem trocar o sinal, mas derivar $\cos x$ produz $-\sen x$ com sinal negativo obrigatório. Acompanhe o rastro de $(\cos x)'$ se formando abaixo:
+
+<SineCosineSlopeTracer initialFn="cos" />
+
+Podemos demonstrar esse resultado por dois caminhos independentes, e ver os dois chegarem ao mesmo lugar esclarece de onde nasce o sinal negativo.
+
+**Caminho 1: pela definição.** Abrimos $\cos(x+h)$ usando a identidade do cosseno da soma, $\cos(x+h) = \cos x\cos h - \sen x\sen h$, que já traz um sinal de menos entre os produtos:
 
 $$
 \begin{aligned}
 \frac{\cos(x+h) - \cos x}{h}
 &= \frac{\cos x\cos h - \sen x\sen h - \cos x}{h}\\[4pt]
-&= \frac{\cos x\,(\cos h - 1) - \sen x\,\sen h}{h}\\[4pt]
 &= \cos x \times \frac{\cos h - 1}{h} - \sen x \times \frac{\sen h}{h}.
 \end{aligned}
 $$
 
-Na segunda linha, o fator comum $\cos x$ saiu dos dois termos que o tinham. Na
-terceira, a fração virou duas parcelas. Fazendo $h \to 0$, a primeira fração
-vai para 0 e a segunda para 1:
+Agrupamos $\cos x\cos h - \cos x = \cos x(\cos h - 1)$ pela distributiva e separamos as duas parcelas. Fazendo $h \to 0$, a primeira fração tende a $0$ e a segunda tende a $1$, sobrando $\cos x \times 0 - \sen x \times 1 = -\sen x$.
+
+**Caminho 2: pela regra da cadeia.** Pelos ângulos complementares estudados em [Seno, cosseno e tangente](../../geometria/razoes-trigonometricas) e confirmados pela fórmula da diferença em radianos, vale a igualdade $\cos x = \sen\!\left(\frac{\pi}{2} - x\right)$ para todo $x$. Derivando essa composição com a função externa $\sen u$ e a interna $u(x) = \frac{\pi}{2} - x$, cuja derivada é $u'(x) = -1$, a [Regra da cadeia](./regra-da-cadeia) fornece:
 
 $$
-(\cos x)' = \cos x \times 0 - \sen x \times 1 = -\sen x.
+(\cos x)' = \cos\!\left(\frac{\pi}{2} - x\right) \times (-1) = -\sen x,
 $$
 
-> $$\boxed{(\cos x)' = -\sen x}$$
+pois o cosseno do complementar $\frac{\pi}{2} - x$ volta a ser $\sen x$. O fator $-1$ da derivada interna $\left(\frac{\pi}{2} - x\right)'$ é o mesmo sinal negativo que veio da fórmula da soma no primeiro caminho.
 
-O sinal de menos veio do sinal de menos da fórmula $\cos(a+b)$. Ele não é um
-detalhe de convenção: é a diferença entre subir e descer. Em $x = 1$, a
-tabela do quociente dá $-0{,}86706$; $-0{,}84416$; $-0{,}84174$ para
-$h = 0{,}1$; $0{,}01$; $0{,}001$, acumulando perto de $-0{,}8415 = -\sen 1$.
+> **Derivada do cosseno (com $x$ em radianos):**
+>
+> $$(\cos x)' = -\sen x$$
 
-### 9.2 Pela cadeia, e por que os dois caminhos concordam
+**Exemplo.** Em $x = 1$ radiano, $(\cos x)' = -\sen 1 \approx -0{,}8415$. No quociente centrado com $h = 0{,}001$, $\frac{\cos(1{,}001) - \cos(0{,}999)}{0{,}002} \approx -0{,}84147$, batendo com quatro casas decimais.
 
-Há um segundo caminho, mais curto, que usa uma relação entre as duas curvas:
+**Contraexemplo.** $(\cos x)'$ **não** é $+\sen x$. Em $x = \frac{\pi}{2}$, a curva do cosseno atravessa o eixo horizontal descendo; $+\sen\frac{\pi}{2} = +1$ diria que a curva está subindo a $45^\circ$, contradizendo o desenho e o quociente numérico $-1{,}0000$.
 
-$$
-\cos x = \sen\!\left(\frac{\pi}{2} - x\right).
-$$
+<details>
+<summary>Confira: entre pi e dois pi a curva do cosseno sobe ou desce, e qual sinal tem menos seno nesse intervalo?</summary>
 
-Ela sai da fórmula do seno da diferença, da lição de [soma, diferença e arco
-duplo](../../geometria/soma-diferenca-e-arco-duplo):
-$\sen(a - b) = \sen a \cos b - \cos a \sen b$. Com $a = \frac{\pi}{2}$ e
-$b = x$, e usando $\sen\frac{\pi}{2} = 1$ e $\cos\frac{\pi}{2} = 0$, ela dá
-$\sen\!\left(\frac{\pi}{2} - x\right) = 1 \times \cos x - 0 \times \sen x
-= \cos x$. É a mesma relação da lição de [razões
-trigonométricas](../../geometria/razoes-trigonometricas) — o seno de um ângulo é
-o cosseno do complementar —, agora em radianos, em que $90^\circ$ vira
-$\frac{\pi}{2}$. (Teste: em $x = 0$, $\sen\frac{\pi}{2} = 1 = \cos 0$.) O lado direito é uma
-composição: a função de fora é o seno, a de dentro é $u = \frac{\pi}{2} - x$,
-cuja derivada é $-1$. A [regra da cadeia](./regra-da-cadeia) dá
+Entre $\pi$ e $2\pi$, o cosseno sai do fundo $-1$ e sobe de volta até $+1$. Nesse intervalo (3º e 4º quadrantes), $\sen x$ é negativo, então $-\sen x$ fica **positivo**, concordando com a subida do cosseno.
 
-$$
-(\cos x)' = \cos\!\left(\frac{\pi}{2} - x\right) \times (-1)
-= -\cos\!\left(\frac{\pi}{2} - x\right) = -\sen x,
-$$
+</details>
 
-usando de novo a relação entre as curvas, agora ao contrário:
-$\cos\!\left(\frac{\pi}{2} - x\right) = \sen x$.
+## A derivada da tangente é o quadrado da secante, e as outras três saem da mesma divisão
 
-Os dois caminhos dão $-\sen x$. O primeiro é a definição; o segundo reaproveita
-$(\sen x)' = \cos x$. Quando duas contas independentes concordam, cada uma
-confere a outra — e o $-1$ da derivada de dentro é o mesmo sinal de menos que
-apareceu na fórmula da soma.
+Depois de obter as derivadas de $\sen x$ e $\cos x$, não precisamos voltar ao limite com $h \to 0$ para derivar $\tg x$, $\cotg x$, $\sec x$ e $\cossec x$. Cada uma dessas quatro funções já é definida como uma divisão envolvendo seno e cosseno.
 
-## 10. A tangente e as outras três
+Observe primeiro o formato de $y = \tg x$ no ramo central entre $-\frac{\pi}{2}$ e $\frac{\pi}{2}$, visto em [Gráfico da tangente](../../geometria/grafico-da-tangente). A curva sobe em todos os pontos do ramo: cruza a origem com inclinação moderada ($1$) e fica cada vez mais íngreme à medida que $x$ se aproxima das retas verticais $x = -\frac{\pi}{2}$ e $x = \frac{\pi}{2}$.
 
-A tangente é o quociente $\frac{\sen x}{\cos x}$. A regra do quociente, com
-$f = \sen x$ e $g = \cos x$:
+Não confunda a secante com o quadrado dela: $\sec x = \frac{1}{\cos x}$ troca de sinal conforme o quadrante, enquanto $\sec^2 x = \frac{1}{\cos^2 x}$ eleva ao quadrado e resulta sempre num número positivo, maior ou igual a $1$. Explore a derivada da tangente e alterne nos botões para inspecionar a cotangente, a secante e a cossecante:
+
+<TangentSecantDerivExplorer />
+
+Para deduzir $(\tg x)'$, escrevemos $\tg x = \frac{\sen x}{\cos x}$ (para todo $x$ com $\cos x \neq 0$) e aplicamos a regra do quociente $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$ com $f(x) = \sen x$ e $g(x) = \cos x$:
 
 $$
-(\tg x)' = \frac{(\sen x)'\cos x - \sen x\,(\cos x)'}{\cos^2 x}
-= \frac{\cos x \cos x - \sen x\,(-\sen x)}{\cos^2 x}
-= \frac{\cos^2 x + \sen^2 x}{\cos^2 x}.
+(\tg x)' = \frac{(\sen x)'\cos x - \sen x(\cos x)'}{\cos^2 x} = \frac{\cos x\cos x - \sen x(-\sen x)}{\cos^2 x} = \frac{\cos^2 x + \sen^2 x}{\cos^2 x}.
 $$
 
-O numerador é a relação fundamental $\sen^2 x + \cos^2 x = 1$, das
-[relações fundamentais](../../geometria/relacoes-fundamentais). Logo:
+Queremos simplificar o numerador, e a soma $\cos^2 x + \sen^2 x$ vale exatamente $1$ para qualquer $x$, pela identidade pitagórica de [Relações fundamentais](../../geometria/relacoes-fundamentais). Trocando o numerador por $1$ e lembrando que $\frac{1}{\cos x} = \sec x$, chegamos a $\frac{1}{\cos^2 x} = \sec^2 x$. Aplicando a mesma regra do quociente às outras três razões, fechamos as seis derivadas trigonométricas:
 
-> $$\boxed{(\tg x)' = \frac{1}{\cos^2 x} = \sec^2 x}$$
+| Função | Escrita com $\sen$ e $\cos$ | Derivada | Onde existe |
+|---|---|---|---|
+| $\sen x$ | $\sen x$ | $\cos x$ | todo $x$ real |
+| $\cos x$ | $\cos x$ | $-\sen x$ | todo $x$ real |
+| $\tg x$ | $\frac{\sen x}{\cos x}$ | $\sec^2 x = \frac{1}{\cos^2 x}$ | $\cos x \neq 0$ |
+| $\cotg x$ | $\frac{\cos x}{\sen x}$ | $-\cossec^2 x = -\frac{1}{\sen^2 x}$ | $\sen x \neq 0$ |
+| $\sec x$ | $\frac{1}{\cos x}$ | $\sec x\,\tg x$ | $\cos x \neq 0$ |
+| $\cossec x$ | $\frac{1}{\sen x}$ | $-\cossec x\,\cotg x$ | $\sen x \neq 0$ |
 
-Os dois nomes são a mesma coisa: $\sec x = \frac{1}{\cos x}$, então
-$\sec^2 x = \frac{1}{\cos^2 x}$. Conferindo em $x = \frac{\pi}{4}$:
-$\cos\frac{\pi}{4} = \frac{\sqrt2}{2}$, o quadrado é $\frac12$, e a derivada
-vale 2. O quociente centrado dá $2{,}0000$.
+> **Derivada da tangente e das razões recíprocas:**
+>
+> $$(\tg x)' = \sec^2 x = \frac{1}{\cos^2 x}, \qquad (\cotg x)' = -\cossec^2 x = -\frac{1}{\sen^2 x}$$
+>
+> $$(\sec x)' = \sec x\,\tg x, \qquad (\cossec x)' = -\cossec x\,\cotg x$$
 
-A derivada da tangente é sempre positiva, o que combina com o gráfico da
-lição [gráfico da tangente](../../geometria/grafico-da-tangente): a curva só sobe,
-em cada ramo.
+**Exemplo.** Em $x = \frac{\pi}{4}$, temos $\cos\frac{\pi}{4} = \frac{\sqrt{2}}{2}$, cujo quadrado é $\frac{1}{2}$. Logo, $(\tg x)'$ em $\frac{\pi}{4}$ vale $\frac{1}{1/2} = 2$ (e o quociente centrado com $h = 0{,}001$ dá $2{,}0000$).
 
-As outras três saem do mesmo modo. Estão aqui para consulta; o exercício 20
-pede uma delas.
+**Contraexemplo.** $(\tg x)'$ **não** é $\sec x$ sem o expoente $2$: em $x = \frac{\pi}{4}$, $\sec\frac{\pi}{4} = \sqrt{2} \approx 1{,}414$, errando a inclinação real $2$. Outro contraexemplo é tentar calcular $(\tg x)'$ em $x = \frac{\pi}{2}$: como $\cos\frac{\pi}{2} = 0$, nem a função tangente nem sua derivada existem nas assíntotas verticais.
 
-| Função | Derivada | Como sai |
-|---|---|---|
-| $\sen x$ | $\cos x$ | definição, seção 8 |
-| $\cos x$ | $-\sen x$ | definição, seção 9 |
-| $\tg x = \frac{\sen x}{\cos x}$ | $\sec^2 x$ | quociente |
-| $\sec x = \frac{1}{\cos x}$ | $\sec x\,\tg x$ | quociente, ou $(1/g)' = -g'/g^2$ |
-| $\cossec x = \frac{1}{\sen x}$ | $-\cossec x\,\cotg x$ | idem |
-| $\cotg x = \frac{\cos x}{\sen x}$ | $-\cossec^2 x$ | quociente |
+<details>
+<summary>Confira: existe algum valor real de x onde a reta tangente ao gráfico da tangente fique horizontal?</summary>
 
-## 11. O fator dentro do seno: a regra da cadeia
+Não existe. Para a reta tangente ficar horizontal, precisaríamos ter $(\tg x)' = \sec^2 x = \frac{1}{\cos^2 x} = 0$. Mas uma fração de numerador $1$ nunca zera, e como $\lvert \cos x \rvert \le 1$, vale $\cos^2 x \le 1$, o que obriga $\sec^2 x \ge 1$ em todo ponto onde existe. A menor inclinação possível da tangente é $1$ (em $x = 0$, $\pi$, $2\pi$, $\ldots$).
 
-A maré tem $\sen\!\left(\frac{\pi t}{6}\right)$, e não $\sen t$. Em geral, o
-que aparece nos modelos é $\sen(kx)$, com um número $k$ multiplicando a
-variável — o parâmetro que a lição de [parâmetros da
-onda](../../geometria/parametros-das-funcoes-trigonometricas) chamou de ajuste do
-período.
+</details>
 
-$\sen(kx)$ é uma composição: de dentro, $u = kx$, com $u' = k$; de fora, o
-seno. A cadeia dá
+## Um fator dentro do seno acelera a onda e multiplica a derivada pela regra da cadeia
 
-$$
-(\sen kx)' = \cos(kx) \times k = k\cos(kx).
-$$
+Nos problemas reais, quase nunca aparece $\sen t$ puro: a maré do porto traz $\sen\!\left(\frac{\pi t}{6}\right)$ e a rede elétrica traz $\sen(120\pi t)$. Como vimos em [Os parâmetros da onda](../../geometria/parametros-das-funcoes-trigonometricas), colocar um número $k$ multiplicando a variável em $\sen(kx)$ aperta ou alarga o período da onda.
 
-> $$\boxed{(\sen kx)' = k\cos kx \qquad (\cos kx)' = -k\sen kx}$$
+Compare $\sen x$ com $\sen(2x)$ saindo da origem. Enquanto $\sen x$ precisa caminhar de $0$ até $\frac{\pi}{2}$ na horizontal para subir da altura $0$ até a altura $1$, a curva $\sen(2x)$ vence essa mesma subida de $1$ unidade na metade do caminho, de $0$ até $\frac{\pi}{4}$. Subir a mesma altura na metade da largura dobra a inclinação da rampa inicial:
 
-**Por que o $k$ aparece na frente.** $\sen 2x$ completa uma onda inteira em
-metade do intervalo de $\sen x$: sobe de 0 a 1 enquanto $x$ vai de 0 a
-$\frac{\pi}{4}$, e não até $\frac{\pi}{2}$. Mesma subida em metade do caminho
-é o dobro da inclinação. O $k$ mede exatamente isso.
+<CartesianPlane
+  xMin={-0.4} xMax={3.4} yMin={-1.35} yMax={1.55}
+  xUnit={95} yUnit={64}
+  xStep={0.7853982} yStep={0.5}
+  xTicks={[
+    {at: 0.7853982, label: '\\frac{\\pi}{4}'},
+    {at: 1.5707963, label: '\\frac{\\pi}{2}'},
+    {at: 2.3561945, label: '\\frac{3\\pi}{4}'},
+    {at: 3.1415927, label: '\\pi'},
+  ]}
+  yTicks={[{at: -1, label: '-1'}, {at: 1, label: '1'}]}
+  functions={[
+    {f: (x) => Math.sin(x), domain: [0, Math.PI], tone: 1},
+    {f: (x) => Math.sin(2 * x), domain: [0, Math.PI], tone: 3},
+  ]}
+  segments={[
+    {from: [-0.25, -0.25], to: [0.65, 0.65], tone: 1, dashed: true},
+    {from: [-0.2, -0.4], to: [0.55, 1.1], tone: 2},
+  ]}
+  points={[{at: [0, 0], tone: 2, r: 5}]}
+  labels={[
+    {at: [2.15, 0.98], math: '\\sen x', tone: 1},
+    {at: [1.1, 1.15], math: '\\sen(2x)', tone: 3},
+    {at: [0.55, 1.25], math: 'm = 2', tone: 2},
+    {at: [0.78, 0.52], math: 'm = 1', tone: 1},
+  ]}
+  axisLabels={['x', 'y']}
+  caption="Em verde, sen(2x) completa a subida até 1 na metade do intervalo de sen x em azul: na origem, a inclinação dobra de m = 1 para m = 2."
+/>
 
-**Conferindo.** $(\sen 3x)'$ em $x = 0{,}5$: a fórmula dá $3\cos 1{,}5 = 0{,}2122$;
-o quociente centrado dá $0{,}2122$. Sem o 3, sairia $\cos 1{,}5 = 0{,}0707$,
-três vezes menor — e o número denuncia o esquecimento.
+Aqui também mora uma armadilha clássica de notação, fácil de confundir quando o expoente aparece sem parênteses: em $\sen(x^2)$, o quadrado está **dentro** e eleva somente a entrada $x$; em $\sen^2 x$, que abrevia $(\sen x)^2$, o seno é calculado primeiro e o quadrado fica **fora**, elevando o resultado inteiro.
 
-O mesmo vale para qualquer coisa dentro do seno, não só $kx$. Para
-$\sen(x^2)$, a função de dentro é $x^2$ e a derivada dela é $2x$:
-
-$$
-(\sen(x^2))' = \cos(x^2) \times 2x = 2x\cos(x^2).
-$$
-
-Compare com $(\sen x)^2$, que se escreve $\sen^2 x$. Ali a função de fora é o
-quadrado e a de dentro é o seno:
-
-$$
-(\sen^2 x)' = 2\sen x \times \cos x.
-$$
-
-Em $x = 1$: a primeira vale $2\cos 1 = 1{,}0806$; a segunda,
-$2\sen 1\cos 1 = 0{,}9093$. Duas funções diferentes, duas derivadas diferentes.
-A lição da cadeia anunciou esta armadilha com potências; aqui ela aparece com o
-seno, que é onde mais engana, porque $\sen^2 x$ esconde os parênteses.
-
-## 12. Resolvendo o problema da maré
-
-Com $h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)$, derive termo a
-termo. A constante 2 tem derivada 0. O termo com seno é uma constante
-multiplicando $\sen(kt)$, com $k = \frac{\pi}{6}$:
+A [Regra da cadeia](./regra-da-cadeia) transforma essa intuição em cálculo exato. Em $y = \sen(kx)$, a função de fora é $\sen u$ (derivada $\cos u$) e a de dentro é $u = kx$ (derivada $k$). Multiplicando a derivada de fora pela de dentro:
 
 $$
-h'(t) = 1{,}5 \times \frac{\pi}{6}\cos\!\left(\frac{\pi t}{6}\right)
-= \frac{\pi}{4}\cos\!\left(\frac{\pi t}{6}\right).
+(\sen(kx))' = \cos(kx) \times k = k\cos(kx), \qquad (\cos(kx))' = -\sen(kx) \times k = -k\sen(kx).
 $$
 
-A unidade é metros por hora: a saída $h$ está em metros, a entrada $t$ em
-horas.
+Para uma função interna qualquer $u(x)$, a mesma cadeia vale sem tirar nem pôr:
 
-**À 0 h:** $h'(0) = \frac{\pi}{4}\cos 0 = \frac{\pi}{4} \approx 0{,}785$ m/h. A
-água sobe a 78,5 centímetros por hora, o ritmo mais rápido do ciclo. Está
-**acima** do limite de 0,5 m/h do navio.
+- Em $\sen(x^2)$, fora está o seno e dentro está $u = x^2$ ($u' = 2x$), resultando em $(\sen(x^2))' = \cos(x^2) \times 2x = 2x\cos(x^2)$.
+- Em $\sen^2 x = (\sen x)^2$, fora está o quadrado $u^2$ ($2u$) e dentro está $u = \sen x$ ($u' = \cos x$), resultando em $(\sen^2 x)' = 2\sen x\cos x$.
 
-**Às 3 h:** $h'(3) = \frac{\pi}{4}\cos\frac{\pi}{2} = 0$. A maré não está
-subindo nem descendo. É o instante de altura máxima, 3,5 m — o que bate com a
-resposta 12b da Revisão geral. A derivada zero no topo é a mesma tangente
-horizontal da figura da seção 6.
+> **Regra da cadeia com seno e cosseno:**
+>
+> $$(\sen(kx))' = k\cos(kx), \qquad (\cos(kx))' = -k\sen(kx)$$
+>
+> Para qualquer função derivável $u(x)$: $(\sen(u(x)))' = \cos(u(x)) \times u'(x)$ e $(\cos(u(x)))' = -\sen(u(x)) \times u'(x)$.
 
-**Às 6 h:** $h'(6) = \frac{\pi}{4}\cos\pi = -0{,}785$ m/h. A água desce no ritmo
-máximo. E às 9 h a derivada é zero de novo, no ponto mais baixo.
+**Exemplo.** Para $f(x) = \sen(3x)$ em $x = 0{,}5$, a regra entrega $f'(0{,}5) = 3\cos(1{,}5) \approx 3 \times 0{,}07074 = 0{,}2122$, valor que coincide com o quociente centrado.
 
-Conferindo à 0 h com o quociente centrado e $h = 0{,}001$: $0{,}7854$. Confere.
+**Contraexemplo.** $(\sen(3x))'$ **não** é $\cos(3x)$: esquecer o fator $3$ daria $0{,}0707$ em $x = 0{,}5$, errando por um fator de três. E $(\sen(x^2))'$ **não** coincide com $(\sen^2 x)'$: em $x = 1$, a primeira vale $2\cos 1 \approx 1{,}0806$, enquanto a segunda vale $2\sen 1\cos 1 \approx 0{,}9093$.
 
-O painel inteiro do operador é a fórmula $h'(t) = \frac{\pi}{4}\cos\frac{\pi t}{6}$.
-O exercício 13 pergunta em que horas o navio pode atracar.
+<details>
+<summary>Confira: qual é a derivada de cosseno de cinco x em relação a x?</summary>
 
-## 13. Exemplos resolvidos
+A função de fora é $\cos u$ (derivada $-\sen u$) e a função de dentro é $u = 5x$ (derivada $5$). Multiplicando as duas, obtemos $(\cos(5x))' = -5\sen(5x)$.
+
+</details>
+
+## Resolvendo o problema da maré
+
+Agora temos todas as peças para entregar o painel completo ao operador do porto. A altura da água é:
+
+$$
+h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right).
+$$
+
+Derivamos termo a termo pelas [Regras de derivação](./regras-de-derivacao). A derivada da constante $2$ é $0$. Na parcela $1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)$, mantemos a constante multiplicativa $1{,}5$ e aplicamos $(\sen(kt))' = k\cos(kt)$ com $k = \frac{\pi}{6}$:
+
+$$
+h'(t) = 0 + 1{,}5 \times \frac{\pi}{6}\cos\!\left(\frac{\pi t}{6}\right) = \frac{1{,}5}{6}\pi\cos\!\left(\frac{\pi t}{6}\right) = \frac{\pi}{4}\cos\!\left(\frac{\pi t}{6}\right).
+$$
+
+Como $h$ está em metros e $t$ está em horas, $h'(t)$ sai em **metros por hora** (m/h):
+
+- **À 0 h:** $h'(0) = \frac{\pi}{4}\cos 0 = \frac{\pi}{4} \approx 0{,}785$ m/h. A maré sobe a $78{,}5$ cm/h, o ritmo máximo de todo o ciclo, **acima** do teto de $0{,}5$ m/h permitido para o navio atracar. (O quociente centrado com passo $0{,}001$ h dá $0{,}7854$ m/h.)
+- **Às 3 h:** $h'(3) = \frac{\pi}{4}\cos\!\left(\frac{\pi}{2}\right) = 0$ m/h. A água para momentaneamente de subir no topo da maré cheia ($3{,}5$ m), exatamente onde a reta tangente fica horizontal.
+- **Às 6 h:** $h'(6) = \frac{\pi}{4}\cos\pi = -\frac{\pi}{4} \approx -0{,}785$ m/h, instante de descida mais rápida. Às $9$ h, $h'(9) = \frac{\pi}{4}\cos\!\left(\frac{3\pi}{2}\right) = 0$ m/h na maré baixa ($0{,}5$ m).
+
+Confira esses valores diretamente com a fórmula aberta no explorador abaixo (no exercício 13 descobriremos o minuto exato entre $0$ h e $3$ h em que a subida cai abaixo de $0{,}5$ m/h):
+
+<TideRateExplorer showFormula endHour={3} />
+
+## Exemplos resolvidos
 
 ### Exemplo 1: soma de seno e cosseno
 
 Calcule $f'\!\left(\frac{\pi}{6}\right)$ para $f(x) = 3\sen x - 2\cos x$.
 
-A regra da soma e da constante multiplicativa, da lição de
-[regras de derivação](./regras-de-derivacao), valem para qualquer função:
+**Previsão:** Em $x = \frac{\pi}{6}$ ($30^\circ$), $\sen x$ está subindo e $\cos x$ está descendo; como o cosseno aparece multiplicado por $-2$, as duas parcelas empurram $f(x)$ para cima, então esperamos uma derivada positiva e maior que $3$.
+
+Aplicando a regra da soma e da constante multiplicativa:
 
 $$
-f'(x) = 3\cos x - 2(-\sen x) = 3\cos x + 2\sen x.
+f'(x) = 3(\sen x)' - 2(\cos x)' = 3\cos x - 2(-\sen x) = 3\cos x + 2\sen x.
 $$
 
-O sinal de menos do cosseno virou mais. Em $x = \frac{\pi}{6}$:
-$3 \times \frac{\sqrt3}{2} + 2 \times \frac12 = \frac{3\sqrt3}{2} + 1 \approx 3{,}598$.
-Quociente centrado: $3{,}598$.
+Repare que o menos da derivada do cosseno multiplicou o $-2$ e virou soma. Avaliando em $x = \frac{\pi}{6}$:
+
+$$
+f'\!\left(\frac{\pi}{6}\right) = 3 \times \frac{\sqrt{3}}{2} + 2 \times \frac{1}{2} = \frac{3\sqrt{3}}{2} + 1 \approx 3{,}598.
+$$
+
+O quociente centrado com $h = 0{,}001$ dá $3{,}5981$, batendo com a previsão e com a conta.
 
 ### Exemplo 2: produto com $x$
 
-*Pause e tente antes de ler.* Derive $g(x) = x\sen x$ e calcule $g'(\pi)$.
+**Pause e tente:** Derive $g(x) = x\sen x$ e calcule $g'(\pi)$ antes de ler a resolução.
 
-Regra do produto, com $f = x$ e $g = \sen x$:
+**Previsão:** Em $x = \pi \approx 3{,}14$, o fator $\sen x$ cruza o zero descendo com inclinação $-1$, enquanto o fator $x$ vale cerca de $3{,}14$. Logo, o produto deve descer perto de $-3{,}14$.
+
+Como $g(x)$ multiplica duas funções que dependem de $x$, usamos a regra do produto $(uv)' = u'v + uv'$ com $u = x$ e $v = \sen x$:
 
 $$
-g'(x) = 1 \times \sen x + x\cos x = \sen x + x\cos x.
+g'(x) = 1 \times \sen x + x \times \cos x = \sen x + x\cos x.
 $$
 
-Em $x = \pi$: $\sen\pi + \pi\cos\pi = 0 + \pi \times (-1) = -\pi \approx -3{,}1416$.
-Quociente centrado: $-3{,}1416$.
+Substituindo $x = \pi$, onde $\sen\pi = 0$ e $\cos\pi = -1$:
 
-### Exemplo 3: um quociente
+$$
+g'(\pi) = 0 + \pi \times (-1) = -\pi \approx -3{,}1416.
+$$
 
-*Pause e tente.* Derive $q(x) = \frac{\sen x}{x}$ e calcule
-$q'\!\left(\frac{\pi}{2}\right)$.
+O quociente centrado resulta em $-3{,}1416$, confirmando o cálculo.
 
-É a função da lição do confronto, agora derivada. Regra do quociente:
+### Exemplo 3: derivada do quociente do limite fundamental
+
+**Pause e tente:** Derive $q(x) = \frac{\sen x}{x}$ (para $x \neq 0$) e calcule $q'\!\left(\frac{\pi}{2}\right)$.
+
+**Previsão:** Na lição do confronto vimos que $\frac{\sen x}{x}$ sai de perto de $1$ (quando $x \to 0$) e desce até $0$ em $x = \pi$. Portanto, no meio do caminho em $x = \frac{\pi}{2}$, a inclinação $q'\!\left(\frac{\pi}{2}\right)$ precisa ser negativa, com tamanho moderado entre $-1$ e $0$.
+
+Pela regra do quociente com numerador $\sen x$ e denominador $x$:
 
 $$
 q'(x) = \frac{\cos x \times x - \sen x \times 1}{x^2} = \frac{x\cos x - \sen x}{x^2}.
 $$
 
-Em $x = \frac{\pi}{2}$: o cosseno é 0 e o seno é 1, então
-$q' = \frac{0 - 1}{(\pi/2)^2} = -\frac{4}{\pi^2} \approx -0{,}405$. A função
-está descendo ali, o que combina com a figura daquela lição: $\frac{\sen x}{x}$
-começa em 1 e cai.
+Em $x = \frac{\pi}{2}$, temos $\cos\frac{\pi}{2} = 0$ e $\sen\frac{\pi}{2} = 1$:
+
+$$
+q'\!\left(\frac{\pi}{2}\right) = \frac{\frac{\pi}{2} \times 0 - 1}{\left(\frac{\pi}{2}\right)^2} = -\frac{1}{\frac{\pi^2}{4}} = -\frac{4}{\pi^2} \approx -0{,}4053.
+$$
+
+Negativa e entre $-1$ e $0$, exatamente como previmos pelo gráfico.
 
 ### Exemplo 4: a reta tangente ao cosseno
 
-*Pause e tente.* Escreva a reta tangente a $y = \cos x$ no ponto de abscissa
-$\frac{\pi}{3}$.
+**Pause e tente:** Escreva a equação da reta tangente a $y = \cos x$ no ponto de abscissa $a = \frac{\pi}{3}$.
 
-A tangente é $y = f(a) + f'(a)(x - a)$. Aqui $f(a) = \cos\frac{\pi}{3} = \frac12$
-e $f'(a) = -\sen\frac{\pi}{3} = -\frac{\sqrt3}{2}$:
+**Previsão:** Em $a = \frac{\pi}{3}$ ($60^\circ$), o cosseno vale $\frac{1}{2}$ e está descendo rumo ao zero em $\frac{\pi}{2}$; logo, a reta tangente passará por $\left(\frac{\pi}{3},\ \frac{1}{2}\right)$ com inclinação negativa.
+
+A equação da reta tangente em $x = a$ é $y = f(a) + f'(a)(x - a)$. Aqui $f\!\left(\frac{\pi}{3}\right) = \cos\frac{\pi}{3} = \frac{1}{2}$ e a inclinação é $f'\!\left(\frac{\pi}{3}\right) = -\sen\frac{\pi}{3} = -\frac{\sqrt{3}}{2}$:
 
 $$
-y = \frac12 - \frac{\sqrt3}{2}\left(x - \frac{\pi}{3}\right).
+y = \frac{1}{2} - \frac{\sqrt{3}}{2}\left(x - \frac{\pi}{3}\right).
 $$
 
-A inclinação é negativa: em $\frac{\pi}{3}$ o cosseno está descendo, entre o
-topo em 0 e o zero em $\frac{\pi}{2}$.
+### Exemplo 5: quadrado dentro ou quadrado fora
 
-### Exemplo 5: dentro ou fora
+**Pause e tente:** Derive $a(x) = \sen(x^2)$ e $b(x) = \sen^2 x$, e compare os valores numéricos das duas derivadas em $x = 1$.
 
-*Pause e tente.* Derive $a(x) = \sen(x^2)$ e $b(x) = \sen^2 x$, e calcule as
-duas em $x = 1$.
+**Previsão:** Em $x = 1$ rad ($\approx 57{,}3^\circ$), tanto $x^2 = 1$ quanto $\sen 1 \approx 0{,}84$ estão crescendo no 1º quadrante, então $a'(1)$ e $b'(1)$ serão positivas, mas distintas porque a ordem da composição mudou.
 
-Foi feito na seção 11: $a'(x) = 2x\cos(x^2)$ e $b'(x) = 2\sen x\cos x$. Em
-$x = 1$: $a'(1) = 2\cos 1 = 1{,}0806$ e $b'(1) = 2\sen 1\cos 1 = 0{,}9093$.
+Pela regra da cadeia aplicada a cada ordem de composição:
 
-Repare que $b'(x) = 2\sen x\cos x = \sen 2x$, pela fórmula do arco duplo. É
-uma forma mais curta da mesma derivada, e $\sen 2 = 0{,}9093$ confere.
+$$
+a'(x) = \cos(x^2) \times 2x = 2x\cos(x^2), \qquad b'(x) = 2\sen x \times \cos x.
+$$
 
-### Exemplo 6: o que acontece em graus
+Em $x = 1$: $a'(1) = 2 \times 1 \times \cos 1 \approx 1{,}0806$, enquanto $b'(1) = 2\sen 1\cos 1 \approx 0{,}9093$. Repare ainda que $2\sen x\cos x = \sen(2x)$ pela fórmula do arco duplo, e $\sen 2 \approx 0{,}9093$ confirma a igualdade.
 
-*Pause e tente.* Uma planilha calcula o seno com o ângulo em graus. Qual é a
-derivada de $g(x) = \sen(x^\circ)$ em $x = 60$?
+### Exemplo 6: o que acontece quando o ângulo está em graus
 
-Seno de $x$ graus é seno de $\frac{\pi x}{180}$ radianos. Então
-$g(x) = \sen\!\left(\frac{\pi}{180}x\right)$, que é $\sen(kx)$ com
-$k = \frac{\pi}{180}$:
+**Pause e tente:** Uma planilha recebe o ângulo $x$ em graus e calcula $g(x) = \sen(x^\circ)$. Qual é a derivada $g'(60)$?
+
+**Previsão:** Aumentar $x$ de $60^\circ$ para $61^\circ$ faz o seno subir bem pouquinho, pois $1^\circ$ é menos de $0{,}02$ radiano. Logo, $g'(60)$ será positiva, porém cerca de $57$ vezes menor que $\cos 60^\circ = 0{,}5$ (algo em torno de $0{,}009$).
+
+Como $x$ graus correspondem a $\frac{\pi}{180}x$ radianos, reescrevemos $g$ na unidade em que a fórmula do cálculo vale:
+
+$$
+g(x) = \sen\!\left(\frac{\pi}{180}x\right).
+$$
+
+Aplicando $(\sen(kx))' = k\cos(kx)$ com $k = \frac{\pi}{180}$:
 
 $$
 g'(x) = \frac{\pi}{180}\cos\!\left(\frac{\pi}{180}x\right).
 $$
 
-Em $x = 60$: $\frac{\pi}{180} \times \cos 60^\circ = \frac{\pi}{180} \times \frac12
-\approx 0{,}008727$. O quociente centrado, com $h = 0{,}001$ grau, dá
-$0{,}008727$. É o fator $\frac{\pi}{180}$ pendurado que a lição de radianos
-anunciou: em graus, a derivada do seno **não** é o cosseno, é o cosseno vezes
-0,01745.
+Em $x = 60$, onde $\frac{\pi}{180} \times 60 = \frac{\pi}{3}$ rad ($60^\circ$):
 
-## 14. Erros comuns
+$$
+g'(60) = \frac{\pi}{180} \times \cos\frac{\pi}{3} = \frac{\pi}{180} \times \frac{1}{2} = \frac{\pi}{360} \approx 0{,}008727.
+$$
 
-> **Erro 1: $(\cos x)' = \sen x$, sem o sinal.** Teste em $x = 1$: o quociente
-> centrado dá $-0{,}8415$, e $\sen 1 = +0{,}8415$. O sinal está trocado. O menos
-> vem da fórmula $\cos(a+b) = \cos a\cos b - \sen a\sen b$, e o gráfico
-> confirma: logo depois de $x = 0$ o cosseno **desce**, então a derivada ali
-> tem que ser negativa.
+O quociente centrado em graus com passo $0{,}001^\circ$, dado por $\frac{\sen(60{,}001^\circ) - \sen(59{,}999^\circ)}{0{,}002}$, fornece os mesmos $0{,}008727$.
 
-> **Erro 2: usar graus.** Com a calculadora em graus, o quociente centrado de
-> $\sen x$ em $x = 60$ dá $0{,}0087$, e não $\cos 60^\circ = 0{,}5$. Em graus a
-> derivada vem multiplicada por $\frac{\pi}{180}$, como o Exemplo 6 mostrou.
-> As fórmulas desta página valem em radianos, porque o limite
-> $\frac{\sen h}{h} \to 1$ só vale em radianos.
+## Erros comuns
 
-> **Erro 3: tratar $\sen(x^2)$ como $\sen^2 x$.** São funções diferentes. Em
-> $x = 1$, as derivadas valem $1{,}0806$ e $0{,}9093$. Antes de derivar,
-> pergunte: o quadrado está **dentro** do seno ou **no** seno? Dentro, a
-> derivada de dentro é $2x$; no seno, a de fora é a do quadrado.
+> **Erro 1: escrever $(\cos x)' = \sen x$, esquecendo o sinal negativo.** Teste em $x = 1$: o quociente centrado entrega $-0{,}8415$, enquanto $+\sen 1 = +0{,}8415$ erra o sentido do movimento. Logo à direita de $x = 0$, o cosseno sai do topo $1$ e **desce**, exigindo derivada negativa.
 
-> **Erro 4: $(\tg x)' = \sec x$.** Falta o quadrado. Em $x = \frac{\pi}{4}$,
-> $\sec x = \sqrt2 = 1{,}414$ e $\sec^2 x = 2$; o quociente centrado dá
-> $2{,}000$. O quadrado vem do $\cos^2 x$ no denominador da regra do quociente.
+> **Erro 2: aplicar $(\sen x)' = \cos x$ com o ângulo em graus.** Em $x = 60^\circ$, a taxa real por grau é $0{,}008727$, muito diferente de $\cos 60^\circ = 0{,}5$. As fórmulas limpas desta lição exigem radianos porque o limite fundamental $\lim_{h \to 0}\frac{\sen h}{h} = 1$ só vale em radianos.
 
-> **Erro 5: esquecer o $k$.** $(\sen 3x)'$ não é $\cos 3x$. Em $x = 0{,}5$, a
-> derivada certa é $3\cos 1{,}5 = 0{,}2122$; sem o 3, sairia $0{,}0707$. A
-> curva $\sen 3x$ oscila três vezes mais depressa, e a inclinação triplica.
+> **Erro 3: tratar $\sen(x^2)$ como se fosse $\sen^2 x$.** Em $x = 1$, suas derivadas dão $1{,}0806$ e $0{,}9093$. Pergunte antes de derivar qual conta é feita por último: em $\sen(x^2)$ o seno é a última conta; em $\sen^2 x = (\sen x)^2$ a última conta é elevar ao quadrado.
 
-> **Erro 6: confundir a derivada com a função.** $(\sen x)' = \cos x$ não diz
-> que o seno e o cosseno são iguais. Diz que a **inclinação** do seno em cada
-> ponto é o valor do cosseno naquele ponto. Em $x = \frac{\pi}{2}$, $\sen x = 1$
-> e a inclinação é $\cos\frac{\pi}{2} = 0$.
+> **Erro 4: escrever $(\tg x)' = \sec x$, sem o quadrado.** Em $x = \frac{\pi}{4}$, $\sec\frac{\pi}{4} \approx 1{,}414$, mas a inclinação medida da tangente é $\sec^2\frac{\pi}{4} = 2$. O expoente $2$ vem obrigatoriamente do denominador $g^2 = \cos^2 x$ da regra do quociente.
 
-> **Erro 7: derivar a fórmula da soma pela metade.** Ao abrir
-> $\sen(x+h)$, o termo $\sen x\cos h$ não some. Ele se junta ao $-\sen x$ e
-> forma $\sen x(\cos h - 1)$, que vai para zero **porque** o corolário diz
-> que $\frac{1 - \cos h}{h} \to 0$, não porque foi apagado.
+> **Erro 5: esquecer o fator $k$ em $(\sen(kx))'$.** Derivar $\sen(3x)$ como $\cos(3x)$ dá $0{,}0707$ em $x = 0{,}5$, três vezes menor que a inclinação correta $3\cos(1{,}5) \approx 0{,}2122$. Uma onda três vezes mais comprimida sobe três vezes mais inclinada.
 
-## 15. Perguntas de verificação
+> **Erro 6: confundir o valor da função com o valor da derivada.** $(\sen x)' = \cos x$ não afirma que seno e cosseno têm a mesma altura, e sim que a **inclinação** do seno em $x$ coincide com a **altura** do cosseno nesse mesmo $x$. Em $x = \frac{\pi}{2}$, a altura do seno é $1$ e sua inclinação é $\cos\frac{\pi}{2} = 0$.
 
-1. Por que a derivada do seno pela definição precisa da fórmula da soma, e
-   não das reescritas das potências (fator comum, conjugado, soma de frações)?
-2. Quais são os dois limites que a demonstração usa, e de onde vem cada um?
-3. Onde, na demonstração, entra a exigência de radianos?
-4. Como o gráfico do seno já mostrava, antes de qualquer conta, que a derivada
-   dele devia ser o cosseno?
-5. Por que $(\cos x)'$ tem sinal negativo? Dê uma razão pela fórmula e uma pelo
-   gráfico.
-6. O que a regra do quociente faz com $\frac{\sen x}{\cos x}$, e por que o
-   resultado é sempre positivo?
-7. Por que $(\sen 2x)'$ tem um 2 na frente? Explique com a forma da curva.
-8. Qual é a diferença entre $\sen(x^2)$ e $\sen^2 x$ na hora de derivar?
-9. A maré tem derivada zero às 3 h. O que isso diz sobre a altura naquele
-   instante?
-10. Se alguém disser que $(\sen x)' = \cos x$ e mostrar como prova a tabela de
-    nove pontos da seção 6, o que falta para ser uma demonstração?
+> **Erro 7: cortar $\sen x\cos h$ com $-\sen x$ na demonstração.** Como $\cos h$ multiplica somente o primeiro $\sen x$, as duas parcelas não se anulam antes do limite; elas formam $\sen x(\cos h - 1)$, e a parcela $\sen x \times \frac{\cos h - 1}{h}$ só zera no final porque $\lim_{h \to 0}\frac{\cos h - 1}{h} = 0$.
+
+## Perguntas de verificação
+
+1. Por que a demonstração de $(\sen x)'$ pela definição precisa da fórmula do seno da soma, em vez das técnicas usadas nas potências (fatorar $h$, somar frações ou racionalizar)?
+2. Quais são os dois limites em $h$ que aparecem no fim da demonstração de $(\sen x)'$, e de onde vem cada um?
+3. Em qual passagem exata da demonstração entra a exigência de medir o ângulo em radianos?
+4. Como a leitura das inclinações do gráfico do seno em $0$, $\frac{\pi}{2}$, $\pi$ e $\frac{3\pi}{2}$ já apontava para o cosseno antes de qualquer álgebra?
+5. Dê duas justificativas para o sinal negativo em $(\cos x)' = -\sen x$: uma olhando para o gráfico perto de $x = 0$ e outra olhando para a fórmula de $\cos(x+h)$.
+6. O que acontece no numerador quando aplicamos a regra do quociente a $\frac{\sen x}{\cos x}$, e por que o resultado garante que a tangente sobe em cada ramo?
+7. Por que $(\sen(2x))'$ tem um fator $2$ multiplicando na frente? Explique comparando a largura da subida no gráfico.
+8. Qual é a diferença na ordem das operações e na regra da cadeia entre derivar $\sen(x^2)$ e derivar $\sen^2 x$?
+9. A maré do porto tem $h'(3) = 0$. O que esse número informa sobre a água e sobre a reta tangente às $3$ h?
+10. Se alguém medir a inclinação de $\sen x$ em nove pontos de $[0,\ 2\pi]$ e encontrar $\cos x$ nos nove, por que esses nove testes ainda não provam a igualdade para toda a curva?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque $\sen(x+h)$ não é uma potência de $(x+h)$: não há $h$ para pôr em
-   evidência nem raiz para racionalizar. A única ferramenta do curso que abre
-   $\sen(x+h)$ em termos de $\sen x$ e $\cos x$ é a fórmula da soma.
-2. $\lim_{h \to 0}\frac{\sen h}{h} = 1$, demonstrado pelo teorema do confronto
-   com a cadeia de áreas no ciclo, e $\lim_{h \to 0}\frac{1 - \cos h}{h} = 0$,
-   o corolário, obtido multiplicando pelo conjugado $1 + \cos h$.
-3. No limite $\frac{\sen h}{h} \to 1$. A demonstração dele usou a área do setor
-   como $\frac{h}{2}$, e essa fórmula só vale com $h$ em radianos. Em graus, o
-   limite é $\frac{\pi}{180}$ e a derivada vem multiplicada por esse fator.
-4. Lendo a inclinação: forte para cima em 0, zero no topo em $\frac{\pi}{2}$,
-   forte para baixo em $\pi$, zero embaixo em $\frac{3\pi}{2}$. Esse padrão é
-   uma onda que começa no alto — o cosseno.
-5. Pela fórmula: $\cos(a+b)$ tem um sinal de menos entre os dois produtos, e
-   ele acompanha o termo $\sen x\sen h$, que sobrevive no limite. Pelo gráfico:
-   logo depois de $x = 0$ o cosseno desce, então a derivada ali é negativa, e
-   $-\sen x$ é negativa para $x$ pequeno positivo.
-6. Produz $\frac{\cos^2 x + \sen^2 x}{\cos^2 x}$, e a relação fundamental
-   transforma o numerador em 1. O resultado $\frac{1}{\cos^2 x}$ é um quadrado
-   no denominador de uma fração com numerador 1: sempre positivo. A tangente só
-   sobe, em cada ramo.
-7. $\sen 2x$ completa a mesma subida, de 0 a 1, em metade do intervalo. Mesma
-   variação de saída num intervalo de entrada duas vezes menor é o dobro da
-   taxa. A cadeia registra isso como a derivada de dentro, $(2x)' = 2$.
-8. Em $\sen(x^2)$, o quadrado está dentro: a função de fora é o seno e a
-   derivada de dentro é $2x$, dando $2x\cos(x^2)$. Em $\sen^2 x$, o quadrado é
-   a função de fora: $2\sen x$ vezes a derivada de dentro, $\cos x$.
-9. Que a altura não está mudando naquele instante: a tangente é horizontal.
-   Como a água subia antes e desce depois, é o instante de altura máxima, 3,5
-   m, como a Revisão geral calculou de outro modo.
-10. Falta cobrir os infinitos pontos entre os nove medidos. A tabela mostra
-    que a igualdade vale em nove entradas; a demonstração da seção 8 vale para
-    **todo** $x$, porque trabalha com a letra $x$ e não com valores.
+1. Porque $\sen(x+h)$ não é um polinômio nem uma raiz de $(x+h)$, então não há fator $h$ solto para pôr em evidência nem radical para multiplicar pelo conjugado. A identidade $\sen(x+h) = \sen x\cos h + \cos x\sen h$ é a ferramenta que separa a variável fixa $x$ do acréscimo $h$.
+2. Aparecem $\lim_{h \to 0}\frac{\sen h}{h} = 1$ (o limite fundamental obtido pelo teorema do confronto com áreas no ciclo) e $\lim_{h \to 0}\frac{\cos h - 1}{h} = 0$ (o corolário com sinal trocado, obtido multiplicando por $1 + \cos h$).
+3. Entra na igualdade $\lim_{h \to 0}\frac{\sen h}{h} = 1$, cuja prova usa que a área do setor circular unitário vale $\frac{h}{2}$, fórmula restrita a radianos. Em graus, esse limite vale $\frac{\pi}{180}$.
+4. As inclinações lidas nesses quatro marcos valem $1$, $0$, $-1$ e $0$, formando uma onda periódica que começa no valor máximo $1$ em $x = 0$, característica própria da curva $\cos x$.
+5. Pelo gráfico: logo após $x = 0$, o cosseno desce a partir do topo $1$, logo a derivada tem que ser negativa onde $\sen x$ é positivo. Pela fórmula: $\cos(x+h) = \cos x\cos h - \sen x\sen h$ já traz um menos na parcela $-\sen x\sen h$, que sobrevive dividida por $h$ no limite.
+6. O numerador fica $\cos^2 x - \sen x(-\sen x) = \cos^2 x + \sen^2 x$, que vale $1$ pela relação fundamental. O quociente resultante $\frac{1}{\cos^2 x} = \sec^2 x$ divide $1$ por um quadrado positivo, dando sempre resultado maior ou igual a $1$.
+7. Porque $\sen(2x)$ sobe de $0$ até $1$ enquanto $x$ varia de $0$ a $\frac{\pi}{4}$, metade do intervalo $[0,\ \frac{\pi}{2}]$ gasto por $\sen x$. Mesma variação vertical na metade da variação horizontal dobra a inclinação, o que a cadeia registra como $(2x)' = 2$.
+8. Em $\sen(x^2)$, eleva-se $x$ ao quadrado primeiro e aplica-se o seno por fora, gerando $\cos(x^2) \times 2x$. Em $\sen^2 x = (\sen x)^2$, calcula-se o seno primeiro e eleva-se ao quadrado por fora, gerando $2\sen x \times \cos x$.
+9. Informa que às $3$ h a taxa instantânea de variação do nível é nula (a água parou momentaneamente entre a subida e a descida, atingindo o máximo de $3{,}5$ m) e que a reta tangente ao gráfico naquele ponto é horizontal.
+10. Porque uma tabela finita testa somente nove entradas e deixa de fora os infinitos números reais entre elas. A dedução algébrica com a letra $x$ vale simultaneamente para todo número real.
 
 </details>
 
-## 16. Exercícios
+## Exercícios
 
 ### 1. Reconhecimento
 
 1. Escreva a derivada de: a) $\sen x$; b) $\cos x$; c) $\tg x$; d) $5\sen x$.
-2. Olhando só o gráfico do seno, diga em quais pontos de $[0, 2\pi]$ a derivada
-   é zero, onde ela vale 1 e onde vale $-1$.
-3. Qual das duas está certa: $(\cos x)' = \sen x$ ou $(\cos x)' = -\sen x$?
-   Decida com o quociente centrado em $x = \frac{\pi}{2}$, $h = 0{,}001$.
+2. Olhando pelo formato da curva $y = \sen x$ em $[0,\ 2\pi]$, indique em quais valores de $x$ a derivada vale $0$, onde vale $1$ e onde vale $-1$.
+3. Qual igualdade está correta: $(\cos x)' = \sen x$ ou $(\cos x)' = -\sen x$? Decida calculando o quociente centrado em $x = \frac{\pi}{2}$ com $h = 0{,}001$.
 
 ### 2. Explicação
 
-4. Explique, com as próprias palavras, por que a demonstração de $(\sen x)'$
-   termina com $\sen x \times 0 + \cos x \times 1$. De onde vêm o 0 e o 1?
-5. Explique por que a derivada do seno só é o cosseno quando o ângulo está em
-   radianos.
-6. A lição de gráficos disse que o cosseno é o seno adiantado em
-   $\frac{\pi}{2}$. Como essa frase se conecta com $(\sen x)' = \cos x$?
+4. Explique com suas próprias palavras por que a demonstração de $(\sen x)'$ chega à soma $\sen x \times 0 + \cos x \times 1$. De onde vêm o $0$ e o $1$?
+5. Explique por que $(\sen x)' = \cos x$ deixa de valer sem fator de correção quando o ângulo $x$ é medido em graus.
+6. Em [Gráficos do seno e do cosseno](../../geometria/graficos-seno-e-cosseno), vimos que o cosseno é o seno adiantado em $\frac{\pi}{2}$. Como esse deslocamento aparece quando medimos as inclinações de $\sen x$?
 
 ### 3. Aplicação direta
 
-7. Derive: a) $f(x) = 4\sen x + \cos x$; b) $g(x) = x^2\cos x$;
-   c) $h(x) = \dfrac{\sen x}{1 + \cos x}$; d) $k(x) = \cos 5x$.
-8. Para $f(x) = \sen x\cos x$, calcule $f'\!\left(\frac{\pi}{3}\right)$.
-9. Escreva a reta tangente a $y = \sen x$ em $x = \frac{\pi}{6}$.
+7. Derive em relação a $x$: a) $f(x) = 4\sen x + \cos x$; b) $g(x) = x^2\cos x$; c) $h(x) = \dfrac{\sen x}{1 + \cos x}$; d) $k(x) = \cos(5x)$.
+8. Para $f(x) = \sen x\cos x$, encontre $f'(x)$ e calcule $f'\!\left(\frac{\pi}{3}\right)$.
+9. Escreva a equação da reta tangente a $y = \sen x$ no ponto de abscissa $x = \frac{\pi}{6}$.
 
 ### 4. Variação
 
 10. Derive: a) $\sen(x^2)$; b) $\sen^2 x$; c) $\cos\sqrt{x}$; d) $\sqrt{\sen x}$.
-11. Um pistão oscila com posição $s(t) = 3\cos 2t$ centímetros, $t$ em
-    segundos. a) Qual é a velocidade em $t = \frac{\pi}{4}$? b) Em que
-    instantes a velocidade é zero?
-12. Derive $y = \sen x$, depois derive o resultado mais uma vez, e compare o
-    que sair com a própria função. O que você observa?
+11. Um pistão oscila com posição $s(t) = 3\cos(2t)$ centímetros, com $t$ em segundos. a) Qual é a velocidade instantânea em $t = \frac{\pi}{4}$ s? b) Em quais instantes $t \ge 0$ a velocidade é zero?
+12. Derive $y = \sen x$, depois derive o resultado obtido mais uma vez, e compare a expressão final com a função original $y$. O que acontece com o sinal?
 
 <details>
 <summary>Dica para o exercício 11</summary>
 
-Velocidade é a derivada da posição. A posição é $3\cos(2t)$: constante
-multiplicando $\cos(kt)$ com $k = 2$. A velocidade zera quando o seno que
-aparece na derivada zera.
+A velocidade instantânea é a derivada $s'(t)$ da posição. Aqui temos a constante $3$ multiplicando $\cos(kt)$ com $k = 2$. Para o item b, lembre que um produto com seno zera nos ângulos múltiplos inteiros de $\pi$.
 
 </details>
 
 ### 5. Problema misto
 
-13. A maré do motivador, $h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)$.
-    a) Calcule a taxa de subida em $t = 1$ h e em $t = 2$ h. b) O navio só pode
-    atracar com a água subindo a menos de 0,5 m/h. Entre 0 h e 3 h, a partir de
-    que instante isso acontece? c) Em que instantes do dia a água sobe mais
-    depressa?
-14. A cadeira da roda-gigante de [gráficos do seno e do
-    cosseno](../../geometria/graficos-seno-e-cosseno) tem altura
-    $h = 22 + 20\sen\theta$ metros. A roda dá uma volta a cada 120 segundos,
-    então $\theta = \frac{2\pi}{120}t = \frac{\pi}{60}t$ radianos, com $t$ em
-    segundos. a) Escreva $h$ em função de $t$. b) Com que velocidade vertical,
-    em metros por segundo, a cadeira sobe no instante em que
-    $\theta = \frac{\pi}{6}$?
-15. A lição do confronto usou a aproximação $\sen x \approx x$ para $x$
-    pequeno. Escreva a reta tangente a $y = \sen x$ em $x = 0$ e explique o
-    que essa aproximação tem a ver com a tangente.
-16. Uma planilha calcula $\sen$ com o ângulo em graus. Qual é a derivada de
-    $g(x) = \sen(x^\circ)$ em $x = 30$? Confira com o quociente centrado.
+13. Retome a maré do motivador, $h(t) = 2 + 1{,}5\,\sen\!\left(\frac{\pi t}{6}\right)$, com $h$ em metros e $t$ em horas. a) Calcule a taxa de subida em $t = 1$ h e em $t = 2$ h. b) O navio só pode atracar enquanto a água sobe a menos de $0{,}5$ m/h; entre $0$ h e $3$ h, a partir de qual instante isso ocorre? c) Em quais horas de um dia de $24$ h a água sobe no ritmo máximo?
+14. A cadeira da roda-gigante de [Gráficos do seno e do cosseno](../../geometria/graficos-seno-e-cosseno) tem altura $h = 22 + 20\sen\theta$ metros. A roda completa uma volta a cada $120$ segundos, de modo que $\theta = \frac{2\pi}{120}t = \frac{\pi}{60}t$ radianos, com $t$ em segundos. a) Escreva $h$ em função de $t$. b) Com qual velocidade vertical, em metros por segundo, a cadeira sobe no instante em que $\theta = \frac{\pi}{6}$?
+15. A lição do confronto destacou que $\sen x \approx x$ para $x$ pequeno em radianos. Escreva a reta tangente a $y = \sen x$ em $x = 0$ e relacione essa reta com a aproximação.
+16. Uma planilha calcula a função seno com o ângulo em graus. Qual é a derivada de $g(x) = \sen(x^\circ)$ em $x = 30$? Confira o resultado com o quociente centrado usando passo $0{,}001^\circ$.
 
 <details>
 <summary>Dica para o exercício 13b</summary>
 
-A taxa é $h'(t) = \frac{\pi}{4}\cos\frac{\pi t}{6}$. Você quer
-$\frac{\pi}{4}\cos\frac{\pi t}{6} < 0{,}5$, isto é,
-$\cos\frac{\pi t}{6} < \frac{0{,}5}{\pi/4} = \frac{2}{\pi} \approx 0{,}6366$.
-Resolva com $\arccos$, como na lição de [equações
-trigonométricas](../../geometria/equacoes-trigonometricas), lembrando que entre
-0 h e 3 h o ângulo $\frac{\pi t}{6}$ vai de 0 a $\frac{\pi}{2}$.
+Como $h'(t) = \frac{\pi}{4}\cos\!\left(\frac{\pi t}{6}\right)$, imponha $\frac{\pi}{4}\cos\!\left(\frac{\pi t}{6}\right) < 0{,}5$, o que equivale a $\cos\!\left(\frac{\pi t}{6}\right) < \frac{2}{\pi} \approx 0{,}6366$. Use $\arccos$ como em [Equações trigonométricas](../../geometria/equacoes-trigonometricas), observando que de $0$ h a $3$ h o arco $\frac{\pi t}{6}$ percorre de $0$ a $\frac{\pi}{2}$, onde o cosseno é decrescente.
 
 </details>
 
 ### 6. Justificativa
 
-17. Demonstre $(\cos x)' = -\sen x$ pela definição, escrevendo cada passo e
-    dizendo qual propriedade o autoriza.
-18. Mostre que $(\sen(x + c))' = \cos(x + c)$ para qualquer constante $c$, e
-    explique o que isso diz sobre deslocar uma onda.
-19. A derivada de $\sen^2 x$ pode ser escrita como $2\sen x\cos x$ ou como
-    $\sen 2x$. Mostre que as duas formas são iguais e diga qual propriedade
-    liga uma à outra.
-20. Deduza $(\sec x)' = \sec x\,\tg x$ a partir de $\sec x = \frac{1}{\cos x}$.
+17. Demonstre $(\cos x)' = -\sen x$ pela definição de derivada, indicando em cada passagem qual propriedade algébrica ou limite justifica a igualdade.
+18. Mostre pela regra da cadeia que $(\sen(x + c))' = \cos(x + c)$ para qualquer constante fixa $c$, e interprete geometricamente o que esse resultado diz sobre ondas deslocadas na horizontal.
+19. A derivada de $\sen^2 x$ pode aparecer escrita como $2\sen x\cos x$ num livro e como $\sen(2x)$ em outro. Justifique por que ambas estão corretas e confira em $x = 1$.
+20. Deduza $(\sec x)' = \sec x\,\tg x$ escrevendo $\sec x = \frac{1}{\cos x}$ e aplicando a regra do quociente.
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. a) $\cos x$; b) $-\sen x$; c) $\sec^2 x = \frac{1}{\cos^2 x}$; d) $5\cos x$.
-2. Derivada zero no topo e no fundo: $\frac{\pi}{2}$ e $\frac{3\pi}{2}$.
-   Derivada 1 onde a curva cruza o eixo subindo: $0$ e $2\pi$. Derivada $-1$
-   onde cruza descendo: $\pi$. São os valores de $\cos x$ nesses pontos.
-3. A segunda. Em $x = \frac{\pi}{2}$ o quociente centrado dá $-1{,}0000$;
-   $-\sen\frac{\pi}{2} = -1$ confere, e $\sen\frac{\pi}{2} = +1$ tem o sinal
-   errado.
-4. Depois de abrir $\sen(x+h)$ e separar, sobram
-   $\sen x \times \frac{\cos h - 1}{h}$ e $\cos x \times \frac{\sen h}{h}$. O 0
-   é o limite de $\frac{\cos h - 1}{h}$, o corolário do confronto com o sinal
-   trocado. O 1 é o limite fundamental $\frac{\sen h}{h}$. Os fatores $\sen x$
-   e $\cos x$ não dependem de $h$ e ficam como estão.
-5. Porque o passo $\frac{\sen h}{h} \to 1$ foi demonstrado com a área do setor
-   igual a $\frac{h}{2}$, que só vale em radianos. Em graus a razão tende a
-   $\frac{\pi}{180}$, e a derivada de $\sen(x^\circ)$ sai
-   $\frac{\pi}{180}\cos(x^\circ)$, como o Exemplo 6 e o exercício 16 mostram.
-6. A derivada do seno é a curva das inclinações dele. Essa curva tem a forma
-   do seno, mas começa no alto, porque a inclinação é máxima em 0. Começar no
-   alto é estar adiantada em um quarto de volta, $\frac{\pi}{2}$. Então a
-   derivada do seno é o seno adiantado em $\frac{\pi}{2}$, que é o cosseno.
-7. a) $4\cos x - \sen x$. b) Produto: $2x\cos x - x^2\sen x$. c) Quociente:
-   $\frac{\cos x(1 + \cos x) - \sen x(-\sen x)}{(1 + \cos x)^2}
-   = \frac{\cos x + \cos^2 x + \sen^2 x}{(1 + \cos x)^2}
-   = \frac{1 + \cos x}{(1 + \cos x)^2} = \frac{1}{1 + \cos x}$. Em $x = 1$,
-   vale $0{,}6492$, e o quociente centrado confirma. d) $-5\sen 5x$. Se você
-   encontrou $-\sen 5x$, esqueceu a derivada de dentro.
-8. Produto: $f'(x) = \cos x\cos x + \sen x(-\sen x) = \cos^2 x - \sen^2 x$,
-   que pelo arco duplo é $\cos 2x$. Em $\frac{\pi}{3}$:
-   $\cos\frac{2\pi}{3} = -\frac12$.
-9. $f\!\left(\frac{\pi}{6}\right) = \frac12$ e
-   $f'\!\left(\frac{\pi}{6}\right) = \cos\frac{\pi}{6} = \frac{\sqrt3}{2}$. Reta:
-   $y = \frac12 + \frac{\sqrt3}{2}\left(x - \frac{\pi}{6}\right)$.
-10. a) $2x\cos(x^2)$. b) $2\sen x\cos x$. c) Dentro é $\sqrt{x}$, com derivada
-    $\frac{1}{2\sqrt{x}}$: $-\sen\sqrt{x} \times \frac{1}{2\sqrt{x}}
-    = -\frac{\sen\sqrt{x}}{2\sqrt{x}}$. Em $x = 2$: $-0{,}3492$. d) Fora é a
-    raiz, dentro é o seno: $\frac{\cos x}{2\sqrt{\sen x}}$. Em $x = 1$:
-    $0{,}2945$.
-11. a) $s'(t) = 3 \times (-2\sen 2t) = -6\sen 2t$. Em $t = \frac{\pi}{4}$:
-    $-6\sen\frac{\pi}{2} = -6$ cm/s. O pistão passa pela posição central
-    descendo, na velocidade máxima. b) $\sen 2t = 0$ quando $2t = k\pi$, isto
-    é, $t = \frac{k\pi}{2}$: nos extremos do movimento, $s = \pm 3$ cm.
-12. $(\sen x)' = \cos x$ e, derivando de novo, $(\cos x)' = -\sen x$. A
-    derivada da derivada do seno é o seno com o sinal trocado. A lição de
-    [segunda derivada](./segunda-derivada-e-concavidade) dá nome a essa
-    derivada da derivada e a escreve $y'' = -y$. É essa propriedade que faz o
-    seno descrever tudo o que oscila.
-13. a) $h'(1) = \frac{\pi}{4}\cos\frac{\pi}{6} = \frac{\pi}{4} \times \frac{\sqrt3}{2}
-    \approx 0{,}680$ m/h; $h'(2) = \frac{\pi}{4}\cos\frac{\pi}{3} = \frac{\pi}{8}
-    \approx 0{,}393$ m/h. b) Precisa de $\cos\frac{\pi t}{6} < \frac{2}{\pi}
-    \approx 0{,}6366$. Entre 0 e $\frac{\pi}{2}$ o cosseno desce, então isso
-    vale para $\frac{\pi t}{6} > \arccos 0{,}6366 \approx 0{,}8807$, ou seja,
-    $t > \frac{6 \times 0{,}8807}{\pi} \approx 1{,}68$ h. A partir de cerca de
-    1 h 41 min a subida fica abaixo de 0,5 m/h — coerente com o item a, que deu
-    0,680 em 1 h e 0,393 em 2 h. c) Quando $\cos\frac{\pi t}{6} = 1$: em
-    $t = 0$, $12$, $24$ h, com $0{,}785$ m/h. Nas horas de maré média, subindo.
-14. a) $h(t) = 22 + 20\sen\!\left(\frac{\pi}{60}t\right)$. b)
-    $h'(t) = 20 \times \frac{\pi}{60}\cos\!\left(\frac{\pi}{60}t\right)
-    = \frac{\pi}{3}\cos\theta$. Com $\theta = \frac{\pi}{6}$:
-    $\frac{\pi}{3} \times \frac{\sqrt3}{2} \approx 0{,}907$ m/s. Se você
-    encontrou $20\cos\frac{\pi}{6} \approx 17{,}3$, derivou em relação a
-    $\theta$ e esqueceu o fator $\frac{\pi}{60}$ da cadeia — a unidade denuncia:
-    isso seria metros por radiano, não por segundo.
-15. $f(0) = 0$ e $f'(0) = \cos 0 = 1$, então a tangente é $y = x$. A
-    aproximação $\sen x \approx x$ para $x$ pequeno é substituir a curva pela
-    tangente dela em 0. Perto do ponto de tangência as duas quase coincidem,
-    que é o que a lição do confronto mediu com o erro $1 - \cos x$.
-16. $g(x) = \sen\!\left(\frac{\pi}{180}x\right)$, então
-    $g'(x) = \frac{\pi}{180}\cos\!\left(\frac{\pi}{180}x\right)$. Em $x = 30$:
-    $\frac{\pi}{180} \times \frac{\sqrt3}{2} \approx 0{,}01511$. O quociente
-    centrado, com $h = 0{,}001$ grau, dá $0{,}01511$. Se você encontrou
-    $0{,}866$, esqueceu o fator de conversão: isso é $\cos 30^\circ$, a
-    resposta em radianos.
-17. $\frac{\cos(x+h) - \cos x}{h}$; abrir com a fórmula do cosseno da soma
-    (identidade, não muda o valor):
-    $\frac{\cos x\cos h - \sen x\sen h - \cos x}{h}$; pôr $\cos x$ em
-    evidência nos dois termos que o têm (distributiva):
-    $\frac{\cos x(\cos h - 1) - \sen x\sen h}{h}$; dividir cada parcela por
-    $h$: $\cos x \times \frac{\cos h - 1}{h} - \sen x \times \frac{\sen h}{h}$;
-    fazer $h \to 0$ com o corolário (0) e o limite fundamental (1):
-    $\cos x \times 0 - \sen x \times 1 = -\sen x$.
-18. A função de dentro é $x + c$, com derivada 1. Pela cadeia,
-    $(\sen(x + c))' = \cos(x + c) \times 1 = \cos(x + c)$. Deslocar a onda
-    para a esquerda em $c$ desloca a curva das inclinações pela mesma
-    quantidade: a derivada de uma onda deslocada é a derivada deslocada. Com
-    $c = \frac{\pi}{2}$, isso é a seção 9.2 lida ao contrário.
-19. Pela cadeia, $(\sen^2 x)' = 2\sen x\cos x$. A fórmula do arco duplo, da
-    lição de soma e diferença, diz que $\sen 2x = 2\sen x\cos x$. Logo as duas
-    formas são o mesmo número em todo $x$; em $x = 1$, ambas dão $0{,}9093$.
-20. $\sec x = \frac{1}{\cos x}$ é $\frac{1}{g}$ com $g = \cos x$. Pela regra
-    $\left(\frac{1}{g}\right)' = -\frac{g'}{g^2}$:
-    $(\sec x)' = -\frac{-\sen x}{\cos^2 x} = \frac{\sen x}{\cos^2 x}
-    = \frac{1}{\cos x} \times \frac{\sen x}{\cos x} = \sec x\,\tg x$. Em
-    $x = 1$: $2{,}8825$, que o quociente centrado confirma.
+1. a) $\cos x$. b) $-\sen x$ (se você escreveu $+\sen x$, esqueceu que o cosseno desce após $x = 0$). c) $\sec^2 x = \frac{1}{\cos^2 x}$ (se você escreveu $\sec x$, faltou o quadrado do denominador). d) $5\cos x$.
+2. Derivada $0$ no topo e no fundo: $x = \frac{\pi}{2}$ e $x = \frac{3\pi}{2}$. Derivada $1$ onde cruza o eixo subindo: $x = 0$ e $x = 2\pi$. Derivada $-1$ onde cruza o eixo descendo: $x = \pi$. Todos coincidem com $\cos x$.
+3. A correta é $(\cos x)' = -\sen x$. Em $x = \frac{\pi}{2}$, o quociente centrado $\frac{\cos(\frac{\pi}{2}+0{,}001) - \cos(\frac{\pi}{2}-0{,}001)}{0{,}002}$ vale $-1{,}0000$, que bate com $-\sen\frac{\pi}{2} = -1$ (enquanto $+\sen\frac{\pi}{2} = +1$ erra o sinal).
+4. Ao abrir $\sen(x+h)$ e fatorar $\sen x$, o quociente vira $\sen x \times \frac{\cos h - 1}{h} + \cos x \times \frac{\sen h}{h}$. Quando $h \to 0$, o $0$ é o limite da fração $\frac{\cos h - 1}{h}$ (corolário do confronto) e o $1$ é o limite fundamental $\frac{\sen h}{h}$, enquanto $\sen x$ e $\cos x$ não dependem de $h$.
+5. Porque $\lim_{h \to 0}\frac{\sen h}{h} = 1$ apoia-se na área do setor unitário $\frac{h}{2}$, válida unicamente em radianos. Em graus, a razão tende a $\frac{\pi}{180}$, multiplicando toda a derivada por $\frac{\pi}{180} \approx 0{,}01745$.
+6. A curva do seno tem sua maior subida logo em $x = 0$ (inclinação $1$) e zera um quarto de volta depois, em $x = \frac{\pi}{2}$. Por isso, o gráfico das inclinações tem a mesma forma de onda, porém começa no pico em $x = 0$, ou seja, adiantado em $\frac{\pi}{2}$: exatamente $\cos x$.
+7. a) $4\cos x - \sen x$. b) Regra do produto: $2x\cos x + x^2(-\sen x) = 2x\cos x - x^2\sen x$ (se você encontrou $-2x\sen x$, derivou cada fator separadamente sem aplicar a regra do produto). c) Regra do quociente: $\frac{\cos x(1 + \cos x) - \sen x(-\sen x)}{(1 + \cos x)^2} = \frac{\cos x + \cos^2 x + \sen^2 x}{(1 + \cos x)^2} = \frac{1 + \cos x}{(1 + \cos x)^2} = \frac{1}{1 + \cos x}$ (em $x = 1$ vale $0{,}6492$, confirmado pelo quociente centrado; se o numerador deu $\cos x - 1$, você trocou o sinal em $-\sen x(-\sen x)$). d) $-5\sen(5x)$ (se você escreveu $-\sen(5x)$, esqueceu de multiplicar pela derivada interna $5$).
+8. Pela regra do produto, $f'(x) = \cos x\cos x + \sen x(-\sen x) = \cos^2 x - \sen^2 x = \cos(2x)$. Em $x = \frac{\pi}{3}$: $\cos\!\left(\frac{2\pi}{3}\right) = -\frac{1}{2}$ (se você obteve $-\cos\frac{\pi}{3}\sen\frac{\pi}{3} = -\frac{\sqrt{3}}{4}$, multiplicou as derivadas dos fatores em vez de usar $u'v + uv'$).
+9. Temos $f\!\left(\frac{\pi}{6}\right) = \sen\frac{\pi}{6} = \frac{1}{2}$ e $f'\!\left(\frac{\pi}{6}\right) = \cos\frac{\pi}{6} = \frac{\sqrt{3}}{2}$. Reta tangente: $y = \frac{1}{2} + \frac{\sqrt{3}}{2}\left(x - \frac{\pi}{6}\right)$ (se você escreveu $x - 30$ no parêntese, misturou graus com radianos na mesma equação).
+10. a) $2x\cos(x^2)$. b) $2\sen x\cos x$ (se você inverteu as respostas de a e b, trocou a função interna pela externa). c) Externa $\cos u$ e interna $u = \sqrt{x}$ ($u' = \frac{1}{2\sqrt{x}}$): $-\frac{\sen\sqrt{x}}{2\sqrt{x}}$ (em $x = 2$, vale $-0{,}3492$). d) Externa $\sqrt{u}$ e interna $u = \sen x$: $\frac{\cos x}{2\sqrt{\sen x}}$ (em $x = 1$, vale $0{,}2945$).
+11. a) $s'(t) = 3 \times (-2\sen(2t)) = -6\sen(2t)$. Em $t = \frac{\pi}{4}$: $s'\!\left(\frac{\pi}{4}\right) = -6\sen\!\left(\frac{\pi}{2}\right) = -6$ cm/s (se você achou $-3$ cm/s, esqueceu o fator $2$ da cadeia; se achou $+6$ cm/s, esqueceu o menos da derivada do cosseno). b) $-6\sen(2t) = 0$ quando $2t = k\pi$, isto é, $t = \frac{k\pi}{2}$ para $k = 0, 1, 2, \ldots$ (nos extremos $s = \pm 3$ cm).
+12. Primeira derivada: $y' = \cos x$. Derivando outra vez: $y'' = (\cos x)' = -\sen x = -y$. A derivada segunda do seno devolve a própria função com o sinal oposto, propriedade estudada adiante em [Segunda derivada e concavidade](./segunda-derivada-e-concavidade) que governa os movimentos oscilatórios.
+13. a) $h'(1) = \frac{\pi}{4}\cos\!\left(\frac{\pi}{6}\right) = \frac{\pi\sqrt{3}}{8} \approx 0{,}680$ m/h; $h'(2) = \frac{\pi}{4}\cos\!\left(\frac{\pi}{3}\right) = \frac{\pi}{8} \approx 0{,}393$ m/h. b) Queremos $\frac{\pi}{4}\cos\!\left(\frac{\pi t}{6}\right) < 0{,}5$, ou seja, $\cos\!\left(\frac{\pi t}{6}\right) < \frac{2}{\pi} \approx 0{,}6366$. Como o cosseno decresce em $\left[0,\ \frac{\pi}{2}\right]$, isso ocorre para $\frac{\pi t}{6} > \arccos\!\left(\frac{2}{\pi}\right) \approx 0{,}8807$, logo $t > \frac{6 \times 0{,}8807}{\pi} \approx 1{,}68$ h (cerca de $1$ h $41$ min, coerente com os itens em $1$ h e $2$ h). c) A subida máxima $\frac{\pi}{4} \approx 0{,}785$ m/h ocorre quando $\cos\!\left(\frac{\pi t}{6}\right) = 1$, isto é, em $t = 0$ h, $12$ h e $24$ h.
+14. a) $h(t) = 22 + 20\sen\!\left(\frac{\pi}{60}t\right)$. b) Pela regra da cadeia, $h'(t) = 20 \times \frac{\pi}{60}\cos\!\left(\frac{\pi}{60}t\right) = \frac{\pi}{3}\cos\theta$. No instante em que $\theta = \frac{\pi}{6}$: $h' = \frac{\pi}{3} \times \frac{\sqrt{3}}{2} = \frac{\pi\sqrt{3}}{6} \approx 0{,}907$ m/s. Se você encontrou $20\cos\!\left(\frac{\pi}{6}\right) \approx 17{,}3$, derivou em relação a $\theta$ e esqueceu o fator $\frac{\pi}{60}$ rad/s da cadeia (isso daria metros por radiano, não metros por segundo).
+15. Como $\sen 0 = 0$ e $(\sen)'(0) = \cos 0 = 1$, a reta tangente em $x = 0$ é $y = 0 + 1(x - 0) = x$. Dizer que $\sen x \approx x$ perto de $0$ significa aproximar a curva do seno pela sua própria reta tangente na origem.
+16. Reescrevendo em radianos, $g(x) = \sen\!\left(\frac{\pi}{180}x\right)$, logo $g'(x) = \frac{\pi}{180}\cos\!\left(\frac{\pi}{180}x\right)$. Em $x = 30$: $g'(30) = \frac{\pi}{180} \times \frac{\sqrt{3}}{2} = \frac{\pi\sqrt{3}}{360} \approx 0{,}01511$. O quociente centrado com passo $0{,}001^\circ$ dá $0{,}01511$. Se você obteve $0{,}8660$, calculou $\cos 30^\circ$ sem multiplicar por $\frac{\pi}{180}$.
+17. Partimos de $\lim_{h \to 0}\frac{\cos(x+h) - \cos x}{h}$. Pela identidade do cosseno da soma, o numerador vira $\cos x\cos h - \sen x\sen h - \cos x$. Pela distributiva, colocamos $\cos x$ em evidência nos dois termos que o possuem: $\frac{\cos x(\cos h - 1) - \sen x\sen h}{h} = \cos x \times \frac{\cos h - 1}{h} - \sen x \times \frac{\sen h}{h}$. Aplicando as propriedades de limites com $\lim_{h \to 0}\frac{\cos h - 1}{h} = 0$ e $\lim_{h \to 0}\frac{\sen h}{h} = 1$, obtemos $\cos x \times 0 - \sen x \times 1 = -\sen x$.
+18. Com externa $\sen u$ e interna $u = x + c$ (cuja derivada em relação a $x$ é $1 + 0 = 1$), a cadeia dá $(\sen(x + c))' = \cos(x + c) \times 1 = \cos(x + c)$. Deslizar o gráfico horizontalmente por uma constante $c$ desliza todas as retas tangentes exatamente pela mesma distância, sem esticar nem inclinar mais a onda.
+19. Pela regra da cadeia em $(\sen x)^2$, obtemos $2\sen x\cos x$. Pela identidade do seno do arco duplo, $2\sen x\cos x = \sen(2x)$ para todo $x$. Em $x = 1$, tanto $2\sen 1\cos 1$ quanto $\sen 2$ valem aproximadamente $0{,}9093$.
+20. Escrevendo $\sec x = \frac{1}{\cos x}$ e aplicando a regra do quociente com numerador $1$ (derivada $0$) e denominador $\cos x$ (derivada $-\sen x$): $(\sec x)' = \frac{0 \times \cos x - 1 \times (-\sen x)}{\cos^2 x} = \frac{\sen x}{\cos^2 x} = \frac{1}{\cos x} \times \frac{\sen x}{\cos x} = \sec x\,\tg x$ (em $x = 1$, vale $\approx 2{,}8825$, confirmado pelo quociente centrado).
 
 </details>
 
-## 17. Revisão curta
+## Revisão curta
 
-- $(\sen x)' = \cos x$ e $(\cos x)' = -\sen x$. A inclinação da senoide em
-  cada ponto é o cosseno daquele ponto; a do cosseno é o seno com o sinal
-  trocado.
-- A demonstração abre $\sen(x+h)$ com a **fórmula da soma**, separa em duas
-  frações que só dependem de $h$, e usa os **dois limites** da lição do
-  confronto: $\frac{\sen h}{h} \to 1$ e $\frac{1 - \cos h}{h} \to 0$.
-- As fórmulas valem **em radianos**. Em graus, cada derivada ganha um fator
-  $\frac{\pi}{180}$, porque o limite fundamental muda.
-- $(\tg x)' = \sec^2 x = \frac{1}{\cos^2 x}$, pela regra do quociente e pela
-  relação fundamental. As outras três saem do mesmo jeito.
-- Com a cadeia, $(\sen kx)' = k\cos kx$: o $k$ na frente é a curva oscilando
-  $k$ vezes mais depressa. E $\sen(x^2)$ e $\sen^2 x$ são funções diferentes,
-  com derivadas diferentes.
-- **Confira com um número**, com a calculadora em radianos: a fórmula e o
-  quociente centrado com $h = 0{,}001$ precisam concordar.
+- **Seno e cosseno em radianos:** $(\sen x)' = \cos x$ e $(\cos x)' = -\sen x$. A inclinação da senoide em cada entrada $x$ vale o cosseno daquela entrada; a do cosseno vale o seno com o sinal invertido.
+- **De onde vêm as fórmulas:** abrimos $\sen(x+h)$ e $\cos(x+h)$ com as fórmulas de soma de arcos, isolamos $x$ fora das frações em $h$ e aplicamos os dois limites do confronto: $\lim_{h \to 0}\frac{\sen h}{h} = 1$ e $\lim_{h \to 0}\frac{1 - \cos h}{h} = 0$.
+- **Unidade obrigatória:** todas essas regras exigem $x$ em **radianos**. Em graus, cada derivada fica multiplicada por $\frac{\pi}{180} \approx 0{,}01745$.
+- **Tangente e recíprocas:** pela regra do quociente e por $\sen^2 x + \cos^2 x = 1$, saem $(\tg x)' = \sec^2 x$, $(\cotg x)' = -\cossec^2 x$, $(\sec x)' = \sec x\,\tg x$ e $(\cossec x)' = -\cossec x\,\cotg x$.
+- **Composição pela cadeia:** $(\sen(kx))' = k\cos(kx)$ e $(\cos(kx))' = -k\sen(kx)$. Confira sempre a ordem das operações para distinguir $\sen(x^2)$ de $\sen^2 x$.
 
-Antes de avançar, verifique se você consegue fazer três coisas: derivar
-$\cos x$ pela definição sem consultar; explicar onde a demonstração usa
-radianos; e derivar $2\sen 3x$ e $\sen^2 x$ sem confundir o que está dentro
-com o que está fora.
-
-A próxima lição, [derivadas de exponencial e
-logaritmo](./derivadas-de-exponencial-e-logaritmo), fecha a lista de derivadas
-do curso e paga a última promessa antiga: por que $e^x$ é igual à própria taxa
-de variação. Depois, a Parte III usa todas essas derivadas para achar máximos,
-mínimos e a forma de qualquer gráfico — inclusive o instante exato em que a
-maré para de subir.
+A próxima lição, [Exponencial e logaritmo](./derivadas-de-exponencial-e-logaritmo), fecha o quadro de derivadas das funções elementares mostrando por que $e^x$ coincide com a própria derivada. Em seguida, usaremos todo esse repertório para localizar máximos, mínimos e o comportamento completo de gráficos.

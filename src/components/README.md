@@ -116,6 +116,80 @@ import AreaModel from '@site/src/components/AreaModel';
 | volume do cilindro e do cone, efeito do $r^2$ contra o da altura | `CylinderConeExplorer` (interativo) |
 | secante girando na direção da tangente, derivada como limite | `TangentExplorer` (interativo) |
 | área sob a curva por retângulos, soma de Riemann, integral | `RiemannSum` |
+| velocímetro em $s(t) = t^2$: pista, secante e velocidade média $4 + h$ com buraco em $h = 0$ | `LimitSpeedometer` (interativo e animado) |
+| o limite olha os vizinhos e ignora $f(a)$: buraco vazio, ponto deslocado e ponto tapado | `LimitHoleExplorer` (interativo e animado) |
+| limites laterais chegando juntos: acordo, salto de $\lvert x \rvert / x$ e degrau do frete | `LimitSidesCompare` (interativo e animado) |
+| tolerâncias $\varepsilon$ e $\delta$ na máquina $3x - 1$: faixa exigida na saída e folga na entrada | `EpsilonDeltaExplorer` (interativo e animado) |
+| três limites que travam em $0/0$: polinômio, raiz e fração composta | `LimitThreeCases` (animado, com botões) |
+| funções iguais fora de $a$ têm o mesmo limite: $(x^2 - 4)/(x - 2)$ contra $x + 2$ | `LimitTwinFunctions` (interativo e animado) |
+| substituição direta, leis do limite e falha quando o denominador zera | `LimitDirectAndLaws` (interativo e animado) |
+| as três reescritas que destravam $0/0$ (fatorar, conjugado, frações internas) com teste numérico | `LimitRewriteAnimator` (interativo e animado) |
+| custo médio da fábrica $2400/x + 18$: gráfico e barras com o piso fixo de R\$ 18 | `FactoryCostFloor` (interativo e animado) |
+| zoom vertical perto da assíntota: sinais opostos em $1/(x - 2)$ e mesmo sinal em $1/(x - 2)^2$ | `VerticalAsymptoteZoom` (animado, com botões) |
+| balanço de graus no infinito e curva que cruza a assíntota horizontal | `RationalInfinityBalance` (interativo e animado) |
+| corrida no infinito entre $\ln x$, potência e exponencial em janelas crescentes | `InfinityGrowthRace` (animado, com botões) |
+| frete com salto contra forno contínuo, e polinômio mudando de sinal | `ContinuityMotivator` (interativo e animado) |
+| placar das 3 condições da continuidade, tipos de descontinuidade, ponta $\sqrt{x}$ e bico $\lvert x \rvert$ | `ContinuityThreeChecks` (animado, com botões) |
+| Teorema do Valor Intermediário com reta $y = N$ deslizante e contraexemplo com salto | `IntermediateValueExplorer` (interativo) |
+| método da bisseção passo a passo com lupa no corte e tabela do erro | `BisectionExplorer` (animado, passo a passo) |
+| $(\sen x)/x$ perto de zero em radianos (vai a 1) contra graus (achata em $\pi/180$) | `SincPromiseMotivator` (interativo e animado) |
+| teorema do confronto: zoom em $x^2 \sen(1/x)$ presa entre $\pm x^2$ e contraexemplo | `SqueezeTheoremTrap` (interativo e animado) |
+| triângulo interno, setor e triângulo da tangente no ciclo espremendo $(\sen x)/x$ até 1 | `SectorSqueezeGeometry` (interativo e animado) |
+| folga $1 - \cos x$ encolhendo mais depressa que o arco $x$: $(1 - \cos x)/x \to 0$ | `OneMinusCosLimit` (interativo e animado) |
+| velocímetro instantâneo em $t = 2$: pista, secante e limite do quociente de diferenças | `SpeedometerInstantMotivator` (interativo e animado) |
+| a inclinação da tangente em $f(x)$ traçando ponto a ponto o gráfico de $f'(x)$ | `DerivativeFunctionTracer` (interativo e animado) |
+| zoom na reta tangente mostrando a curva colar na aproximação linear perto do ponto | `LinearTangentZoom` (animado, com botões) |
+| custo de estoque com bico na meta: taxas marginais diferentes à esquerda e à direita | `StockCornerMotivator` (interativo e animado) |
+| secantes laterais no bico, na tangente vertical, no salto e na curva suave | `NonDiffThreeCases` (interativo e animado) |
+| derivável implica contínua, mas contínua não implica derivável | `DiffContHierarchy` (interativo e animado) |
+| volume da caixa dobrada $V(x)$ e sua taxa de variação em cada corte $x$ | `BoxPolynomialMotivator` (interativo e animado) |
+| crescimento geométrico de $x^2$, $x^3$ e $(x + h)^n$: só a parcela com um $h$ sobrevive | `PowerGeometryGrowth` (interativo e animado) |
+| derivada de constante multiplicativa $c f(x)$ e da soma $f(x) + g(x)$ | `ConstantAndSumRules` (interativo e animado) |
+| faturamento $p \times q$ crescendo nos dois lados contra o erro $p' \times q'$ | `SubscriptionRevenueMotivator` (interativo e animado) |
+| regra do produto como o L de área $f \Delta g + g \Delta f + \Delta f \Delta g$ | `ProductAreaL` (interativo e animado) |
+| derivada de $1/g$ e regra do quociente, com o erro de inverter a subtração no numerador | `QuotientAndReciprocalExplorer` (interativo e animado) |
+| balão inflando e consumo por km: taxas encadeadas que se multiplicam | `BalloonChainMotivator` (interativo e animado) |
+| três escalas encadeadas $x \to u \to y$ mostrando $\Delta y/\Delta x = (\Delta y/\Delta u)(\Delta u/\Delta x)$ | `ChainThreeScales` (interativo) |
+| separar camada de fora e recheio na cadeia: $\sen(x^2)$ contra $(\sen x)^2$ | `OuterInnerLayerPicker` (interativo) |
+| maré $h(t)$ no píer e no gráfico: ritmo de subida e parada na maré cheia | `TideRateExplorer` (interativo e animado) |
+| inclinação de $\sen x$ desenhando $\cos x$ e de $\cos x$ desenhando $-\sen x$ | `SineCosineSlopeTracer` (interativo e animado) |
+| derivada de $\tg x$ como $\sec^2 x \ge 1$ e demais derivadas trigonométricas | `TangentSecantDerivExplorer` (interativo e animado) |
+| família $a^x$ em $(0, 1)$: a base $e$ como a única de inclinação 1 e $f'(x) = f(x)$ | `BaseESlopeExplorer` (interativo e animado) |
+| espelho $y = x$ trocando os catetos da tangente de $e^x$ para $(\ln x)' = 1/x$ | `LogMirrorSlope` (interativo e animado) |
+| crescimento contínuo $M_0 e^{kt}$ e sigmoide logística $\sigma(x)$ com sua derivada | `ContinuousGrowthAndSigmoid` (interativo) |
+| carrinho escapando pela tangente na pista circular $x^2 + y^2 = 25$ e par com mesmo $x$ | `CircleEscapeTangent` (interativo e animado) |
+| tangente a curva implícita $x^2 + xy + y^2 = 7$ sem isolar $y$ | `ImplicitCurveExplorer` (interativo e animado) |
+| derivação implícita de $\arcsen x$, $\arctg x$ e potências racionais $x^{p/q}$ | `InverseTrigImplicit` (interativo e animado) |
+| escada de 5 m escorregando: base a velocidade constante e topo acelerando | `SlidingLadderExplorer` (interativo e animado) |
+| tanque cônico enchendo a vazão constante: subida rápida no fundo e lenta no topo | `ConicalTankExplorer` (interativo e animado) |
+| derivar em $t$ antes de substituir contra o erro de congelar a medida cedo demais | `RelatedRatesStepCheck` (interativo e animado) |
+| sinal do lucro marginal $L'(x)$ indicando onde ampliar o lote aumenta ou reduz o lucro | `MarginalProfitSign` (interativo e animado) |
+| gráfico de $f(x)$, gráfico de $f'(x)$ e quadro de sinais sincronizados | `DerivativeSignSynchronizer` (interativo e animado) |
+| ponto crítico com máximo, mínimo, sela de descanso ($x^3$) e bico sem derivada | `CriticalPointSaddleCheck` (animado, com botões) |
+| chapa $30 \times 20$ dobrada em caixa e o corte exato de volume máximo | `BoxCutoutOptimizer` (interativo e animado) |
+| torneio entre pontos críticos internos e pontas num intervalo fechado $[a, b]$ | `ClosedIntervalTournament` (interativo) |
+| teste da primeira derivada e recuperação do vértice da parábola | `FirstDerivativeSignTest` (interativo e animado) |
+| dois radares e perfis de viagem: instante em que o velocímetro iguala a média | `RadarAverageSpeedExplorer` (animado, com botões) |
+| reta secante deslizando paralelamente até a tangente (Rolle, TVM e falha no bico) | `RolleAndMvtParallelScan` (animado, com botões) |
+| corolários do TVM: sinal positivo garante subida e mesma derivada difere por constante | `ConstantDifferenceCorollaries` (interativo e animado) |
+| lata de 1 litro que gasta menos metal: busca com registro e parcelas $2\pi r^2 + 2000/r$ | `CanMetalOptimizer` (interativo e animado, busca) |
+| restrição no cercado do rio e mínimo de $\sqrt{D(x)}$ coincidindo com o de $D(x)$ | `OptimizationModelExplorer` (interativo e animado) |
+| duas vans (acelerando × freando) e a tangente girando na inflexão | `ConcavitySteeringExplorer` (interativo e animado) |
+| os 4 cruzamentos de $f'$ e $f''$, teste da 2ª derivada e armadilha de $x^4$ | `SecondDerivativeMatrix` (interativo e animado) |
+| roteiro de esboço de gráficos acendendo etapa por etapa sobre o esqueleto | `CurveSketchStepBuilder` (interativo e animado) |
+| simetria par e ímpar e comportamento das caudas no infinito | `SymmetryAndTailExplorer` (interativo e animado) |
+| zoom em zeros comuns mostrando $f(x)/g(x)$ virar $f'(a)/g'(a)$ e armadilhas de L'Hôpital | `LHopitalTangentZoom` (interativo e animado) |
+| L'Hôpital repetido em $x^2/e^x$ e indeterminação $0^0$ em $x^x$ | `LHopitalHierarchyAndLogs` (interativo e animado) |
+| velocímetro ao contrário (constante, rampa e curva $t^2$) e soma sigma de fatias | `ReverseSpeedometerExplorer` (interativo e animado) |
+| refinamento das somas de Riemann pela esquerda, direita e ponto médio cercando a área | `RiemannRefiner` (animado, com botões) |
+| carro que avança e dá ré (deslocamento × distância) e retângulo do valor médio | `SignedAreaCarExplorer` (interativo e animado) |
+| divisão/inversão do intervalo de integração e simetria de funções pares e ímpares | `IntegralPropertiesVisualizer` (interativo e animado) |
+| cortina de área $A(x) = \int_0^x f(t)\,dt$ traçando a primitiva e lupa na faixa $f(x)h$ | `AreaAccumulatorSweeper` (interativo e animado) |
+| família $F(x) + C$ subindo em bloco sem alterar a variação $F(b) - F(a)$ | `FundamentalEvaluationBar` (interativo e animado) |
+| família de primitivas com condição inicial e a exceção $\int (1/x)\,dx = \ln\lvert x \rvert + C$ | `AntiderivativeFamilyExplorer` (interativo e animado) |
+| substituição $u = g(x)$ transformando base e altura das fatias com a mesma área | `SubstitutionAreaMorph` (interativo e animado) |
+| área entre curvas: lucro acumulado até o cruzamento e invariância abaixo do eixo | `BetweenCurvesExplorer` (interativo e animado) |
+| curvas que se cruzam no intervalo e faixas horizontais integradas em $y$ | `CrossingAndHorizontalSlices` (interativo e animado) |
 | vetor como seta no plano, soma de vetores, decomposição | `CartesianPlane` com `segments` de `arrow: true` |
 | quatro corridas soltas ao mesmo tempo (`mode="routes"`); as setas deslizam até uma saída comum e as iguais caem uma sobre a outra (`mode="compare"`) | `DeliveryVectors` (animado) |
 | “ande 5 quarteirões”: setas de comprimento 5 em todas as direções, pontas numa circunferência | `FiveBlocksCircle` (animado) |
@@ -1056,7 +1130,7 @@ Sólidos em perspectiva simples, com a metade escondida da base tracejada.
 
 ## TangentExplorer
 
-O único componente interativo das lições de cálculo. Um controle deslizante
+Um controle deslizante
 para $h$ desenha a secante entre $A = (a, f(a))$ e $B = (a+h, f(a+h))$ e
 escreve a inclinação dela, **calculada dos valores da função**. Mexer em $h$ é
 a ideia da lição de derivada: ver a secante girar e a inclinação se aproximar
@@ -4997,3 +5071,96 @@ Divisão por zero aparece como “não existe”. Para mostrar que uma escrita
 errada coincide por acaso, comece o deslizante no valor da coincidência
 (`initial`) e peça ao aluno que arraste.
 
+
+
+---
+
+## Componentes de Cálculo 1 (9.2 a 9.27)
+
+Todos seguem o padrão `mathviz`: envoltos em `<div className={shared.wrapper} data-explorer="...">`, usando `CartesianPlane`, `GeoFigure`, `RiemannSum`, `SvgMath`, `Formula`, `useAnimation` e apenas os três tons `--mv-tone-1..3` (compatíveis com tema escuro e daltonismo).
+
+### Parte I: Limites e continuidade (9.2 a 9.6)
+
+- **`LimitSpeedometer`** (9.2): pista horizontal, secante em $s(t) = t^2$ e gráfico da velocidade média $4 + h$ com buraco em $h = 0$. Props: `mode` (`'question'` | `'solved'`), `initialH`, `caption`.
+- **`LimitHoleExplorer`** (9.2): alterna buraco vazio, ponto deslocado $(2, 7)$ e ponto tapado $(2, 4)$ em $(x^2 - 4)/(x - 2)$ enquanto $x$ se aproxima de 2. Props: `mode`, `initialCase`, `initialX`, `caption`.
+- **`LimitSidesCompare`** (9.2): dois cursores laterais comparando curva com acordo, salto de $\lvert x \rvert / x$ e degrau do frete em R\$ 50. Props: `initialCase`, `caption`.
+- **`EpsilonDeltaExplorer`** (9.2): faixas $\varepsilon$ na saída e $\delta$ na entrada para $f(x) = 3x - 1$ em $a = 2$. Props: `initialEps`, `initialDelta`, `caption`.
+- **`LimitThreeCases`** (9.3): alterna três problemas que travam em $0/0$ (polinômio, raiz e fração composta) com buraco e vizinhos convergindo. Props: `mode`, `initial`, `caption`.
+- **`LimitTwinFunctions`** (9.3): compara $(x^2 - 4)/(x - 2)$ e $x + 2$ ponto a ponto fora de $x = 2$. Props: `initialX`, `caption`.
+- **`LimitDirectAndLaws`** (9.3): substituição direta e propriedades do limite, com contraexemplo quando o denominador zera. Props: `initial`, `caption`.
+- **`LimitRewriteAnimator`** (9.3): passo a passo animado de fatoração, conjugado e soma de frações internas com verificador numérico. Props: `initialTab`, `initialSub`, `caption`.
+- **`FactoryCostFloor`** (9.4): gráfico e barras empilhadas de $C(x) = 2400/x + 18$ aproximando o piso de R\$ 18. Props: `mode`, `initialX`, `caption`.
+- **`VerticalAsymptoteZoom`** (9.4): zoom vertical animado perto de $x = 2$ para $1/(x - 2)$, $1/(x - 2)^2$ e $-1/(x - 2)^2$. Props: `initialFunc`, `initialStep`, `caption`.
+- **`RationalInfinityBalance`** (9.4): divisão pelo maior grau nos três casos de grau e curva que cruza a assíntota horizontal. Props: `initialCase`, `initialX`, `caption`.
+- **`InfinityGrowthRace`** (9.4): corrida animada em janelas crescentes entre $\ln x$, potência e exponencial. Props: `initialWindow`, `caption`.
+- **`ContinuityMotivator`** (9.5): compara frete com salto contra forno contínuo (`initial="compare"`) e $x^3 - 2x - 5$ mudando de sinal (`initial="polynomial"`). Props: `initial`, `caption`.
+- **`ContinuityThreeChecks`** (9.5): placar vivo das três condições em $x = 2$ (`mode="checks"`) e continuidade em pontas, domínio e bico (`mode="domain"`). Props: `mode`, `initial`, `caption`.
+- **`IntermediateValueExplorer`** (9.5): deslizante da altura $N$ no TVI, com curva de três encontros e contraexemplo com salto. Props: `initial`, `caption`.
+- **`BisectionExplorer`** (9.5): passos 0 a 6 da bisseção em $x^3 - 2x - 5$ com lupa no corte e tabela de erro. Props: `initial`, `caption`.
+- **`SincPromiseMotivator`** (9.6): gráfico de $(\sen x)/x$ perto de zero em radianos contra graus. Props: `mode`, `initialX`, `caption`.
+- **`SqueezeTheoremTrap`** (9.6): zoom em $-x^2 \le x^2 \sen(1/x) \le x^2$ e contraexemplo com paredes sem encontro. Props: `initialZoom`, `initialCounter`, `caption`.
+- **`SectorSqueezeGeometry`** (9.6): triângulo interno, setor circular e triângulo da tangente no ciclo espremendo $(\sen x)/x$ entre $\cos x$ e 1. Props: `initialX`, `caption`.
+- **`OneMinusCosLimit`** (9.6): compara a folga $1 - \cos x$ com o arco $x$ perto de zero. Props: `initialX`, `caption`.
+
+### Parte II: A derivada e regras de derivação (9.7 a 9.14)
+
+- **`SpeedometerInstantMotivator`** (9.7): pista do carro e secante girando até a tangente em $s(t) = t^2$ em $t = 2$. Props: `initialH`, `caption`.
+- **`DerivativeFunctionTracer`** (9.7): tangente móvel em $f(x)$ traçando $f'(x)$ abaixo para $x^2$, $x^3$, $\sqrt{x}$ e $1/x$. Props: `initialCase`, `caption`.
+- **`LinearTangentZoom`** (9.7): zoom animado em $(2, 4)$ mostrando $x^2$ coincidir com $y = 4x - 4$. Props: `initialIndex`, `caption`.
+- **`StockCornerMotivator`** (9.8): custo de estoque com bico na meta e taxas laterais discordantes. Props: `caption`.
+- **`NonDiffThreeCases`** (9.8): secantes laterais no bico $\lvert x \rvert$, tangente vertical $\sqrt[3]{x}$, salto e curva suave $x^2$. Props: `initialCase`, `caption`.
+- **`DiffContHierarchy`** (9.8): compara continuidade e derivabilidade em $x^2$, $\lvert x \rvert$, $\sqrt[3]{x}$ e salto. Props: `initialFunc`, `caption`.
+- **`BoxPolynomialMotivator`** (9.9): volume da caixa dobrada $V(x)$ e tangente em cada corte $x$. Props: `mode`, `initial`, `caption`.
+- **`PowerGeometryGrowth`** (9.9): quadrado $x^2$, cubo $x^3$, expansão $(x + h)^n$ e expoentes negativos/fracionários. Props: `initialTab`, `caption`.
+- **`ConstantAndSumRules`** (9.9): efeito da constante multiplicativa $c$ e da soma $f + g$ na inclinação. Props: `initialTab`, `caption`.
+- **`SubscriptionRevenueMotivator`** (9.10): retângulo do faturamento $p \times q$ contra o erro $p' \times q'$. Props: `initialMonths`, `caption`.
+- **`ProductAreaL`** (9.10): L de área $f\Delta g + g\Delta f + \Delta f\Delta g$ dividido por $h \to 0$. Props: `mode`, `initialCase`, `initialH`, `caption`.
+- **`QuotientAndReciprocalExplorer`** (9.10): derivada de $1/g$ e regra do quociente com o erro de inverter o numerador. Props: `initialTab`, `caption`.
+- **`BalloonChainMotivator`** (9.11): balão inflando e consumo por km com taxas encadeadas. Props: `caption`.
+- **`ChainThreeScales`** (9.11): três escalas $x \to u \to y$ acompanhando $\Delta y/\Delta x = (\Delta y/\Delta u)(\Delta u/\Delta x)$. Props: `initialCase`, `initialH`.
+- **`OuterInnerLayerPicker`** (9.11): separa camada externa e recheio em $(3x^2 + 1)^5$, $\sqrt{x^2 + 9}$, $\sen(x^2)$ e $(\sen x)^2$. Props: `initialIdx`.
+- **`TideRateExplorer`** (9.12): altura e velocidade da maré $h(t) = 2 + 1{,}5\sen(\pi t / 6)$ em 12 horas. Props: `showFormula`, `endHour`.
+- **`SineCosineSlopeTracer`** (9.12): inclinação de $\sen x$ desenhando $\cos x$, de $\cos x$ desenhando $-\sen x$, e comparação com graus. Props: `initialFn`.
+- **`TangentSecantDerivExplorer`** (9.12): gráfico de $\tg x$ com inclinação $\sec^2 x \ge 1$ e demais derivadas trigonométricas. Props: `caption`.
+- **`BaseESlopeExplorer`** (9.13): família $a^x$ em $(0, 1)$ destacando $a = e$ como a única base com inclinação 1. Props: `initialBase`, `initialX`, `animateOnMount`.
+- **`LogMirrorSlope`** (9.13): reflexão em $y = x$ levando a tangente de $e^x$ na inclinação $1/x$ de $\ln x$. Props: `initialA`.
+- **`ContinuousGrowthAndSigmoid`** (9.13): crescimento contínuo $M_0 e^{kt}$ e sigmoide logística $\sigma(x)$ com $\sigma'(x) = \sigma(x)(1 - \sigma(x))$. Props: `initialTab`.
+- **`CircleEscapeTangent`** (9.14): carrinho escapando pela tangente em $x^2 + y^2 = 25$ e par de pontos no mesmo $x = 3$. Props: `mode` (`'escape'` | `'twins'`), `caption`.
+- **`ImplicitCurveExplorer`** (9.14): tangentes na elipse inclinada $x^2 + xy + y^2 = 7$ sem isolar $y$. Props: `caption`.
+- **`InverseTrigImplicit`** (9.14): derivação implícita de $\arcsen x$ e $\arctg x$ (`mode="trig"`) e de potências racionais $x^{p/q}$ (`mode="power"`). Props: `mode`, `caption`.
+
+### Parte III: Aplicações da derivada (9.15 a 9.22)
+
+- **`SlidingLadderExplorer`** (9.15): escada de 5 m escorregando com base constante e topo acelerando. Props: `hideAnswer`, `caption`.
+- **`ConicalTankExplorer`** (9.15): tanque cônico enchendo a vazão constante com semelhança de triângulos. Props: `caption`.
+- **`RelatedRatesStepCheck`** (9.15): compara derivar antes de substituir contra congelar a medida cedo demais. Props: `caption`.
+- **`MarginalProfitSign`** (9.16): sinal do lucro marginal $L'(x)$ ao longo do tamanho do lote. Props: `caption`.
+- **`DerivativeSignSynchronizer`** (9.16): gráficos sincronizados de $f(x)$, $f'(x)$ e quadro de sinais. Props: `caption`.
+- **`CriticalPointSaddleCheck`** (9.16): compara $x^2$, $-x^2$, $x^3$ (sem extremo) e bico onde $f'$ não existe. Props: `caption`.
+- **`BoxCutoutOptimizer`** (9.17): chapa $30 \times 20$ recortada e curva de volume com ótimo exato em $x \approx 3{,}924$ cm. Props: `solved`, `caption`.
+- **`ClosedIntervalTournament`** (9.17): compara pontos críticos internos com as duas pontas de $[a, b]$. Props: `mode`, `initialCase`, `caption`.
+- **`FirstDerivativeSignTest`** (9.17): teste da primeira derivada e recuperação do vértice $x_v = -b/(2a)$. Props: `initialCase`, `caption`.
+- **`RadarAverageSpeedExplorer`** (9.18): perfis de viagem entre dois radares destacando o instante $c$ de 100 km/h. Props: `caption`.
+- **`RolleAndMvtParallelScan`** (9.18): régua paralela à secante deslizando até a tangente (Rolle, TVM e falha em $\lvert x \rvert$). Props: `caption`.
+- **`ConstantDifferenceCorollaries`** (9.18): corolários do TVM (subida com $f' > 0$ e mesma derivada diferindo por constante $C$). Props: `caption`.
+- **`CanMetalOptimizer`** (9.19): lata de 1 litro com busca registrada (`mode="search"`) e parcelas $2\pi r^2$ e $2000/r$ no mínimo (`mode="solved"`). Props: `mode`, `initialR`, `caption`.
+- **`OptimizationModelExplorer`** (9.19): restrição no cercado do rio (`mode="fence"`) e mínimo de distância via $D(x)$ (`mode="distance"`). Props: `mode`, `initialX`, `caption`.
+- **`ConcavitySteeringExplorer`** (9.20): duas vans (`mode="vans"`) e tangente girando na inflexão (`mode="tangent"`). Props: `mode`, `initialCurve`, `caption`.
+- **`SecondDerivativeMatrix`** (9.20): os quatro sinais de $(f', f'')$ (`mode="quadrants"`) e teste da 2ª derivada com armadilha de $x^4$ (`mode="test"`). Props: `mode`, `caption`.
+- **`CurveSketchStepBuilder`** (9.21): abertura motivadora (`mode="motivator"`) e construtor em cinco etapas (`mode="builder"`). Props: `mode`, `initialFn`, `caption`.
+- **`SymmetryAndTailExplorer`** (9.21): simetria par/ímpar e caudas no infinito. Props: `mode`, `caption`.
+- **`LHopitalTangentZoom`** (9.22): zoom em zeros comuns (`mode="zoom"`) e erros de aplicar sem indeterminação ou usar regra do quociente (`mode="traps"`). Props: `mode`, `initialCase`, `initialZoom`, `caption`.
+- **`LHopitalHierarchyAndLogs`** (9.22): L'Hôpital repetido em $x^2/e^x$ (`mode="repeated"`) e $0^0$ em $x^x$ (`mode="power"`). Props: `mode`, `caption`.
+
+### Parte IV: A integral (9.23 a 9.27)
+
+- **`ReverseSpeedometerExplorer`** (9.23): velocidade constante, rampa e curva $t^2$ (`mode="motivator"`) e montagem da soma sigma (`mode="sigma"`). Props: `mode`, `initialCase`, `caption`.
+- **`RiemannRefiner`** (9.23): refinamento das somas pela esquerda, direita e ponto médio cercando a área exata. Props: `mode`, `initialN`, `initialMethod`, `caption`.
+- **`SignedAreaCarExplorer`** (9.24): carro avançando e dando ré com área com sinal (`mode="car"`) e nivelamento do valor médio (`mode="average"`). Props: `mode`, `initialAbs`, `caption`.
+- **`IntegralPropertiesVisualizer`** (9.24): divisão/inversão do intervalo (`mode="split"`) e simetria par/ímpar (`mode="symmetry"`). Props: `mode`, `caption`.
+- **`AreaAccumulatorSweeper`** (9.25): cortina de área $A(x)$ traçando a primitiva (`mode="sweep"`) e lupa na faixa $f(x)h$ (`mode="strip"`). Props: `mode`, `initialPreset`, `caption`.
+- **`FundamentalEvaluationBar`** (9.25): constante $C$ movendo $F(x) + C$ sem mudar a barra $F(b) - F(a)$. Props: `mode`, `initialExample`, `caption`.
+- **`AntiderivativeFamilyExplorer`** (9.26): família de primitivas com condição inicial (`mode="family"`) e exceção $x^{-1} \to \ln\lvert x \rvert + C$ (`mode="table"`). Props: `mode`, `preset`, `caption`.
+- **`SubstitutionAreaMorph`** (9.26): comparação lado a lado da integral em $x$ e em $u = g(x)$ com troca de limites. Props: `mode`, `initialCase`, `caption`.
+- **`BetweenCurvesExplorer`** (9.27): lucro acumulado entre receita e custo marginal (`mode="profit"`) e invariância ao descer abaixo do eixo (`mode="shift"`). Props: `mode`, `initialQ`, `caption`.
+- **`CrossingAndHorizontalSlices`** (9.27): curvas que se cruzam no intervalo (`mode="crossing"`) e faixas horizontais em $dy$ (`mode="horizontal"`). Props: `mode`, `caption`.
