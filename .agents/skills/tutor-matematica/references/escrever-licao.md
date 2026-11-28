@@ -584,6 +584,22 @@ Duas regras para o revisor, para a conferência não virar pedantismo:
   hipótese, o domínio ou o aviso de primeira versão. A intuição fica; o
   formalismo não toma o lugar dela.
 
+**Contraexemplo exótico.** Quando o caso que quebra a frase é uma função
+construída para isso, fora das lições e dos exercícios do curso (oscilação
+infinita como $\sen\left(\frac{1}{x}\right)$, funções definidas por pedaços
+sobre os racionais), o revisor reporta o achado à parte. O conserto só entra se
+custar poucas palavras e deixar a frase verdadeira sem trazer a função estranha
+nem hipótese técnica para o texto. Caso contrário, a frase fica como está.
+
+> Entra: "se $f'(a) > 0$, a função sobe logo à direita de $a$" é quebrada por
+> $x + 2x^2 \sen\left(\frac{1}{x}\right)$, que tem $f'(0) = 1$ e não cresce
+> em nenhum trecho $]0, \delta[$. Trocar por "a saída fica maior que $f(a)$
+> logo à direita de $a$" custa meia frase e vale para toda função.
+
+> Não entra: acomodar uma derivada com infinitos zeros acumulados perto de um
+> ponto exigiria discutir zeros não isolados num gabarito sobre $x^3$. A frase
+> não ensina nada de errado sobre as funções que o aluno estuda.
+
 ## Checklist didático
 
 Antes de entregar qualquer lição nova ou revisada (além do checklist técnico de
