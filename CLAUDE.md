@@ -284,6 +284,10 @@ aluno não tem como saber que o erro é do material.
   erro.
 - Confira também a **coerência interna**: se um exemplo é retomado adiante, os
   números têm que bater entre as duas passagens.
+- Uma **afirmação imprecisa** no texto é falha do mesmo tamanho, e o `python3`
+  não a encontra: hipótese omitida, implicação no sentido inverso, analogia que
+  sugere uma propriedade falsa. A seção Precisão matemática da skill
+  `tutor-matematica` diz como conferir.
 
 ## Revisão de páginas existentes
 

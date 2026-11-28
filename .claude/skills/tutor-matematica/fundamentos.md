@@ -1,4 +1,4 @@
-# Base de pesquisa dos cinco princípios
+# Base de pesquisa dos seis princípios
 
 Por que o curso ensina do jeito que ensina. É material de consulta: as decisões
 operacionais já estão no `SKILL.md` e em `escrever-licao.md`. Leia aqui quando
@@ -6,6 +6,8 @@ precisar julgar um caso que as regras não cobrem, ou justificar uma escolha
 didática.
 
 Cinco práticas convergem na literatura sobre ensino de matemática para adultos.
+O sexto princípio vem da pesquisa sobre o ensino de cálculo e de matemática
+avançada, e pesa mais à medida que o curso avança.
 
 ## 1. Contexto real antes do formalismo
 
@@ -64,3 +66,24 @@ atropela destrói a confiança que sustenta o estudo.
 
 Daí a regra de uma ideia central por página, a recusa a cortar profundidade por
 tamanho e o tom sem repreensão diante do erro.
+
+## 6. Intuição que não precisa ser desaprendida
+
+Tall e Vinner (1981), estudando limite e continuidade, separaram a **imagem do
+conceito** (as figuras, os exemplos e as frases que o aluno associa a ele) da
+**definição do conceito**. A imagem formada pelos primeiros exemplos costuma
+conter afirmações que a definição desmente. O conflito fica adormecido até
+aparecer um caso que a imagem não cobre, e aí o aluno erra com segurança, sem
+saber de onde veio o erro.
+
+A pesquisa sobre o conhecimento de quem ensina chega ao mesmo ponto pelo outro
+lado. Shulman (1986) chamou de conhecimento pedagógico do conteúdo a
+capacidade de achar a representação que torna uma ideia compreensível. Ball,
+Thames e Phelps (2008) mostraram que, em matemática, essa capacidade depende
+de um conhecimento do conteúdo que vai além de saber usá-lo: saber se uma
+explicação, um exemplo ou um atalho vale em geral.
+
+Daí o enunciado com hipóteses, a simplificação provisória marcada, a analogia
+com o limite escrito, o contraexemplo em cada definição e o revisor que tenta
+quebrar cada afirmação. E daí também a notação completa depois da intuição:
+o objetivo do curso inclui ler matemática escrita por outros.

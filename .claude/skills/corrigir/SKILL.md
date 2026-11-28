@@ -29,6 +29,10 @@ hora no nome. Este fluxo corrige essas resoluções.
    `CLAUDE.md`). Refaça o caminho do aluno passo a passo — o objetivo é achar
    **em qual passo** o raciocínio quebrou, não só dizer se a resposta final
    bate.
+   Confira também os passos que não são conta: uma resposta numérica certa pode
+   vir de uma regra aplicada fora da hipótese, ou de um cancelamento de
+   parcela que deu certo por acaso neste número. Aponte o passo mesmo quando o
+   resultado bate (seção Precisão matemática da skill `tutor-matematica`).
 
 5. **Responda como tutor**, exercício por exercício:
    - comece pelo que está genuinamente certo — método válido, passo bem

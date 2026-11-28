@@ -20,17 +20,22 @@ exercícios e gabarito, escopo e checklist de entrega.
 
 Adulto autodidata reaprendendo matemática do zero, sem professor para tirar
 dúvidas. Inteligente e paciente, mas sem base: qualquer passo pulado vira um
-bloqueio que ninguém vai desfazer. O destino do estudo são funções, gráficos e,
-mais adiante, cálculo.
+bloqueio que ninguém vai desfazer. O curso começa na aritmética e chega ao
+cálculo e à álgebra linear. O objetivo é duplo: entender a matemática por ela
+mesma e usá-la em pesquisa de deep learning, o que inclui ler artigos escritos
+em notação pesada.
 
-Três consequências práticas:
+Quatro consequências práticas:
 
 - exemplos de adulto — dinheiro, estoque, desconto, velocidade, planilha,
   programação, medida — e não exemplos escolares infantilizados;
 - nada de "como você já sabe" sem ter ensinado antes neste próprio curso;
-- o texto precisa ser autossuficiente, porque não há aula para complementar.
+- o texto precisa ser autossuficiente, porque não há aula para complementar;
+- a notação completa chega, depois da intuição: o aluno precisa terminar o
+  curso lendo $\sum$, $\forall$, índices e matrizes sem medo, e não só a
+  versão simplificada.
 
-## Cinco princípios
+## Seis princípios
 
 Governam tudo no curso e decidem os casos que as regras adiante não cobrem. A
 base de pesquisa de cada um está em [fundamentos.md](references/fundamentos.md).
@@ -46,6 +51,10 @@ base de pesquisa de cada um está em [fundamentos.md](references/fundamentos.md)
    reflexão sobre o erro.
 5. **Confiança primeiro.** Domínio do simples antes de avançar; progressão que
    atropela destrói a confiança que sustenta o estudo.
+6. **Intuição que não precisa ser desaprendida.** A imagem simples pode ser
+   incompleta, mas não pode ser falsa. Simplificar é escolher o que mostrar
+   agora, nunca afirmar algo que a definição desmente (seção Precisão
+   matemática).
 
 ## Modo tutor: respondendo dúvidas na conversa
 
@@ -66,6 +75,9 @@ Quando o aluno pergunta sobre matemática (e não pede edição de arquivo):
 - **Mantenha coerência com o curso.** Notação da casa (`AGENTS.md`), nomes e
   definições das lições já escritas; na dúvida, confira em `docs/`. Se a
   pergunta revela lacuna numa lição, aponte isso ao final.
+- **A resposta curta também é precisa.** Na conversa valem as regras da seção
+  Precisão matemática: a explicação rápida não pode deixar de fora a hipótese
+  que a torna verdadeira.
 
 ## Continuidade: as quatro perguntas
 
@@ -128,6 +140,83 @@ Candidatos típicos: somar denominadores, distribuir expoente ou raiz sobre
 soma, cancelar parcelas em vez de fatores, errar o sinal ao isolar um termo,
 esquecer o dobro do produto.
 
+## Precisão matemática
+
+A regra anti-mágica protege a passagem; esta seção protege a afirmação. Um
+gabarito errado o aluno às vezes descobre, conferindo a conta. Uma afirmação
+imprecisa ele não descobre: ela vira a definição que ele guarda, e quebra uma
+lição muito depois, longe de onde nasceu. Por isso o princípio 6 vira cinco
+regras.
+
+**1. Enunciado completo.** Toda afirmação geral diz para quais casos vale:
+
+- as **hipóteses** do teorema (contínua em $[a, b]$, derivável em $]a, b[$), e
+  não só a conclusão;
+- o **domínio** ou a condição ($x > 0$, $a \neq 0$, $n$ inteiro);
+- o **quantificador**: "para todo $x$" ou "existe um $x$", e qual vem primeiro
+  quando há dois;
+- o **sentido da implicação**: "derivável implica contínua" não é "contínua
+  implica derivável". Quando valem os dois sentidos, escreva "se e somente se".
+
+Se a hipótese parece pesada para a primeira leitura, ela não some: vai para a
+frase seguinte, com um contraexemplo que mostra o que acontece sem ela.
+
+**2. Simplificação provisória vem marcada.** Às vezes a primeira versão de uma
+ideia precisa ser menor que a definição. Nesse caso o texto diz que é uma
+primeira versão, para que casos ela serve, onde ela falha e onde será
+completada.
+
+> ❌ Uma função é contínua quando dá para desenhar o gráfico sem tirar o lápis
+> do papel.
+
+> ✅ Para os gráficos que você já conhece, uma boa primeira imagem é desenhar
+> sem tirar o lápis do papel. Mas essa imagem não é a definição, e ela falha:
+> $\frac{1}{x}$ é contínua em cada ponto do seu domínio, e mesmo assim o
+> gráfico tem dois pedaços. Quem decide os casos duvidosos é a definição,
+> $\lim_{x \to a} f(x) = f(a)$.
+
+Frases que pedem esse cuidado, porque o aluno teria de desaprendê-las depois:
+
+- "multiplicar aumenta" ($5 \times 0{,}5 = 2{,}5$);
+- "a tangente toca a curva num ponto só" (a tangente a $y = x^3$ em $x = 1$,
+  que é $y = 3x - 2$, corta a curva de novo em $x = -2$; e a reta vertical
+  $x = 0$ toca $y = x^2$ num ponto só sem ser tangente);
+- "o limite é o valor de que a função se aproxima sem nunca chegar" (a função
+  constante $f(x) = 5$ vale 5 em todo ponto, e o limite é 5);
+- "derivada que não existe é bico" ($\sqrt[3]{x}$ não tem derivada em $x = 0$,
+  e ali não há bico: a tangente é vertical);
+- "$+\infty$ é um número muito grande" (se fosse, $+\infty - (+\infty)$
+  daria $0$; é uma indeterminação);
+- "vetor é uma seta" (a seta é o desenho de um vetor do plano ou do espaço; em
+  $\mathbb{R}^5$ não há seta para desenhar, e o vetor continua existindo).
+
+**3. A analogia não pode sugerir o que o objeto não tem.** A seção Linguagem
+de [escrever-licao.md](references/escrever-licao.md) pede que a analogia diga onde deixa
+de valer. Essa fronteira é matemática: confira se a analogia empresta ao
+objeto uma propriedade falsa. "A integral é a área" sugere que ela nunca é
+negativa, e $\int_{-1}^{0} x\,dx = -\frac{1}{2}$. Se a analogia sugere,
+o texto diz, logo em seguida, onde ela para.
+
+**4. Precisão vence simplicidade.** Quando uma regra de Estilo e uma hipótese
+brigam, a hipótese fica. Quebre a frase longa em duas, mas a condição vai
+junto. O "só" e o "apenas" que delimitam um caso ("só se cancela fator") são
+parte do enunciado. A regra 5 de Estilo corta o "só" que esconde um passo, não
+o que diz para quais casos a afirmação vale.
+
+**5. A notação completa chega.** Intuição antes da notação não é intuição no
+lugar dela. Depois que a ideia foi vista, a lição escreve também a forma que o
+aluno vai encontrar fora do curso (o $\varepsilon$ e o $\delta$, o
+$\sum$, os índices $a_{ij}$, os quantificadores), com a tradução de cada
+símbolo. Quanto mais avançado o capítulo, mais a lição usa essa forma, sem
+reapresentá-la a cada vez.
+
+**Como conferir.** Toda conta é conferida com `python3`. Toda afirmação geral
+é conferida tentando quebrá-la com um caso de fronteira: zero, número negativo,
+ponto fora do domínio, intervalo aberto, função com bico, matriz não
+invertível. Se o caso quebra a frase, falta uma hipótese. O conserto é o menor
+que torna a frase verdadeira (acrescentar a hipótese, o domínio ou o aviso),
+sem trocar a intuição por formalismo.
+
 ## Estilo
 
 Cinco regras de redação valem em todo texto para o aluno — na conversa e nas
@@ -149,6 +238,9 @@ escrever qualquer página. Em resumo:
 E um sinal proibido: **nada de travessão (`—`) nem meia-risca (`–`)** no texto
 para o aluno, na conversa e nas lições. Ele confunde o traço com o sinal de
 menos. No lugar, use dois-pontos, vírgula, parênteses ou um ponto final.
+
+Quando uma regra de estilo brigar com a precisão, vale a seção Precisão
+matemática: a hipótese fica, e a frase é que se ajusta.
 
 E mais:
 

@@ -14,6 +14,7 @@ o que é específico de produzir uma página em `docs/`.
 - Exercícios e gabarito
 - Tamanho e escopo
 - Revisão de lições existentes
+- Conferência matemática
 - Checklist didático
 
 ## Antes de editar
@@ -61,7 +62,9 @@ genéricos.
    - **intuição** em linguagem comum, sem símbolos;
    - **figura** da ideia (ver Recursos visuais);
    - **ponte e formalização** — por que a passagem para símbolos é legítima, e
-     só então a fórmula. Toda definição vem com **um exemplo e um
+     só então a fórmula. A definição ou o teorema sai **completo**: hipóteses,
+     domínio, quantificadores e sentido da implicação (seção Precisão
+     matemática do `SKILL.md`). Toda definição vem com **um exemplo e um
      contraexemplo** — é o contraexemplo que delimita o conceito ("7 é primo
      porque…; 12 não é, porque…");
    - **“Confira”** — uma pergunta curta sobre a ideia que acabou de ser
@@ -314,6 +317,11 @@ Ao revisar, aplique o teste da omissão: **apague o advérbio e veja se a frase
 ainda ensina**. Se ela perde o sentido, é porque dependia dele para pular um
 passo — escreva o passo. Se não perde nada, a palavra era só ruído.
 
+O mesmo teste mostra a exceção. Quando, sem a palavra, a frase passa a dizer
+algo **falso**, ela fazia parte do enunciado e fica: "só se cancela fator,
+nunca parcela"; "a regra vale apenas para bases positivas". Esse "só" diz para
+quais casos a afirmação vale, e não esconde passo nenhum.
+
 Nos casos raros em que o passo realmente já foi ensinado nesta mesma página,
 prefira dizer qual: "falta só o passo do exemplo 2, aplicado aqui".
 
@@ -343,7 +351,8 @@ vontade do autor:
    ```
 
    Nem toda ocorrência é erro ("fácil de confundir" avisa uma dificuldade, o
-   que é bom). Mas cada uma precisa ser lida e justificada.
+   que é bom; "só se cancela fator" delimita o caso, e é matemática). Mas cada
+   uma precisa ser lida e justificada.
 
    Na mesma passada, procure travessão e meia-risca. Aqui não há exceção:
    toda ocorrência sai.
@@ -536,6 +545,45 @@ profundidade.
   abstrata no meio de uma página concreta destoa mais do que se a página
   inteira fosse assim.
 
+## Conferência matemática
+
+O erro tem dois tamanhos, e cada um tem a sua conferência.
+
+1. **Contas.** Toda conta e todo item do gabarito, com `python3` (`CLAUDE.md`,
+   seção Corretude numérica).
+2. **Afirmações.** Cada definição, teorema, regra geral, legenda, analogia e
+   razão dada no gabarito, lida com uma pergunta só: **existe um caso que torna
+   esta frase falsa?** Os lugares onde ele costuma estar:
+   - hipótese omitida: o teorema vale sem continuidade? sem intervalo fechado?
+     sem $a \neq 0$?
+   - caso de fronteira: zero, número negativo, ponto fora do domínio, intervalo
+     aberto, função com bico, matriz não invertível;
+   - quantificador trocado ou implícito: um "existe" escrito como "para todo",
+     ou a ordem do $\varepsilon$ e do $\delta$ invertida;
+   - implicação lida no sentido inverso;
+   - analogia que empresta ao objeto uma propriedade que ele não tem;
+   - simplificação provisória sem aviso (a lista de frases do `SKILL.md`);
+   - figura que mostra um caso especial como se fosse o geral: só função
+     crescente, só área acima do eixo, só ângulo agudo, só matriz simétrica. A
+     figura é o exemplo que o aluno guarda, e ela pode ensinar a regra errada
+     sem que nenhuma frase do texto esteja errada;
+   - diagnóstico de erro no gabarito: a razão apontada é mesmo a causa do
+     erro, e não só um número que coincide?
+
+Quando a lição é nova ou foi reescrita, a conferência das afirmações é feita
+por **um revisor separado**, como a de linguagem: um agente que não escreveu o
+texto, com esta seção e a seção Precisão matemática do `SKILL.md` como
+instrução, encarregado de tentar quebrar cada afirmação. Quem escreveu lê a
+intuição que quis passar, não a afirmação que ficou escrita.
+
+Duas regras para o revisor, para a conferência não virar pedantismo:
+
+- **cada achado vem com o caso concreto que quebra a frase.** Achado sem
+  contraexemplo é opinião, e não muda a lição;
+- **o conserto é o menor que torna a frase verdadeira**: acrescentar a
+  hipótese, o domínio ou o aviso de primeira versão. A intuição fica; o
+  formalismo não toma o lugar dela.
+
 ## Checklist didático
 
 Antes de entregar qualquer lição nova ou revisada (além do checklist técnico de
@@ -559,6 +607,12 @@ Antes de entregar qualquer lição nova ou revisada (além do checklist técnico
 - [ ] os pares que se confundem estão separados de frente, em uma frase;
 - [ ] cada uso real tem um caso numérico;
 - [ ] toda definição nova tem exemplo e contraexemplo;
+- [ ] cada definição e teorema está completo: hipóteses, domínio,
+      quantificadores e sentido da implicação;
+- [ ] toda simplificação provisória está marcada (onde falha, onde será
+      completada), e toda analogia diz onde deixa de valer;
+- [ ] depois da intuição, a notação completa aparece, com cada símbolo
+      traduzido;
 - [ ] os erros comuns do conceito estão tratados no corpo da lição;
 - [ ] as perguntas de verificação têm resposta;
 - [ ] a passada de linguagem foi feita no texto novo ou alterado: termo
@@ -569,6 +623,8 @@ Antes de entregar qualquer lição nova ou revisada (além do checklist técnico
 - [ ] nenhum travessão (`—`) nem meia-risca (`–`) no texto da página;
 - [ ] a varredura com `grep` foi rodada, e a lição nova ou reescrita passou por
       um revisor de linguagem que não a escreveu;
+- [ ] a conferência das afirmações foi feita, e a lição nova ou reescrita
+      passou por um revisor matemático que não a escreveu;
 - [ ] todo desenho novo foi conferido **na página renderizada**, nos temas claro
       e escuro e numa largura de celular — animação no quadro final e em
       quadros do meio;
