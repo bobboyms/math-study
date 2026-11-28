@@ -40,8 +40,20 @@ só de acentuação sem o usuário pedir.
 
 ### Estrutura
 
-- Conteúdo de estudo em `docs/`, organizado por capítulo (`matematica-basica/`,
-  `funcoes/`, `historia/`).
+- Conteúdo de estudo em `docs/`, organizado por capítulo (`historia/`,
+  `numeros-e-operacoes/`, `algebra/`, `equacoes/`, `funcoes/`,
+  `exponenciais-e-logaritmos/`, `geometria/`, `calculo/`,
+  `analise-combinatoria/`, `algebra-linear/`), mais `docs/revisao-geral.md`
+  entre a geometria e o cálculo. Os vetores no plano e no espaço são o Módulo 8
+  de `geometria/` (7.28 a 7.34) e a porta de entrada de `algebra-linear/`
+  (capítulo 11); o plano dos dois blocos está em
+  `planos/vetores-e-algebra-linear.md`.
+- O capítulo de cálculo é dividido em cursos, um por pasta:
+  `docs/calculo/calculo-1/` hoje, e `calculo-2/`, `calculo-3/` quando vierem.
+  Na barra lateral, “9. Cálculo” contém a categoria “Cálculo 1”, como os
+  módulos da geometria. Os endereços antigos `/calculo/<lição>` redirecionam
+  para `/calculo/calculo-1/<lição>` (`plugin-client-redirects`, em
+  `docusaurus.config.js`).
 - `.md` para páginas de texto. `.mdx` apenas quando a página importa um
   componente React.
 - Componentes visuais em `src/components/<Nome>/index.jsx`, documentados em
@@ -78,8 +90,11 @@ title: Múltiplos, divisores e números primos
 ```
 
 O `title` é o `<h1>` da aba e do SEO; repita-o como `# Título` na primeira linha
-do corpo. Se o título completo ficar longo demais para a barra lateral, use
-`sidebar_label` no frontmatter em vez de encurtar o `title`.
+do corpo, **sem número**. O rótulo curto da barra lateral fica em `sidebars.js`.
+
+**Não use `sidebar_label` no frontmatter.** Ele tem prioridade sobre o rótulo
+de `sidebars.js`, e a lição aparece sem o número na barra lateral, nos botões
+Anterior/Próxima e no título — foi o defeito de sete lições do cálculo.
 
 ### Barra lateral
 
@@ -89,6 +104,11 @@ adicionada lá, ou ela existe no site sem nenhum caminho de navegação até ela
 Os rótulos seguem a numeração do capítulo: `'2.5 Frações'`, `'2.6 Decimais e
 porcentagem'`. Esses números são escritos à mão e **não** têm relação com o
 prefixo do arquivo — mantê-los sincronizados é responsabilidade de quem edita.
+
+O número do rótulo é a **única** fonte da numeração. O título grande da página
+o repete sozinho: `src/theme/MDXComponents.js` troca o `<h1>` do markdown por
+`src/components/TituloNumerado`, que lê o rótulo da página na barra lateral e
+põe o número na frente. Nunca escreva o número no `# Título`.
 
 ### Inserir uma lição no meio do capítulo
 
@@ -183,6 +203,17 @@ $$
 - **Em arquivos `.mdx`**, `{` e `<` no texto corrido são sintaxe JSX e quebram a
   compilação — escreva `\{` e `\<`. Dentro de `$...$` e `$$...$$` não há
   problema: `\frac{-b}{2a}` funciona normalmente.
+- **Em `.mdx`, não quebre a linha do arquivo logo antes de um `-` ou `+`
+  dentro de uma fórmula inline.** Uma linha que começa com “- ” ou “+ ” vira
+  item de lista antes de o `$...$` ser lido, e a compilação falha com um erro
+  do `acorn` que não aponta para a fórmula. Quebre a linha antes de outra
+  palavra.
+- **Nunca use `<` ou `>` num título (`##`), nem dentro de fórmula.** Aqui a
+  exceção acima não vale: o Docusaurus copia o texto do título para o índice
+  lateral **sem passar pelo KaTeX**, e o `<` cru chega ao minificador de HTML,
+  que falha com um erro de parse difícil de ligar à causa. Um título como
+  `## A cadeia $\sen x < x < \tg x$` derruba o build. Escreva a relação em
+  palavras: "seno, arco e tangente em ordem".
 
 ### Notação da casa
 
@@ -194,6 +225,25 @@ símbolos diferentes significam a mesma coisa:
 - MMC e MDC: `\operatorname{mmc}(12,18)` e `\operatorname{mdc}(48,60)`;
 - continuação: `\ldots`;
 - texto dentro de fórmula: `\text{área} = \text{lado} \times \text{lado}`;
+- limite: `\lim_{x \to 2} f(x)`; limites laterais `x \to 2^{+}` e
+  `x \to 2^{-}`; infinito sempre com sinal, `+\infty` e `-\infty`;
+- derivada: `f'(x)` como notação principal, `\frac{dy}{dx}` quando a lição
+  precisar dela (apresentada em `calculo/calculo-1/a-derivada`); segunda derivada
+  `f''(x)`;
+- integral: `\int_a^b f(x)\,dx`, com o `\,` antes de `dx`;
+- variação: `\Delta x` (introduzido em `funcoes/taxa-media-de-variacao`);
+- vetor: `\vec{v}`; vetor entre pontos `\overrightarrow{AB}`; base
+  `\vec{e}_1`, `\vec{e}_2`; coordenadas `(3,\ 4)`, e com decimal
+  `(0{,}6;\ 0{,}8)` — ponto e vírgula quando alguma coordenada tem vírgula;
+- módulo (norma) de vetor: `\lVert \vec{v} \rVert`, nunca barras simples —
+  elas são do valor absoluto de número;
+- produto escalar: `\vec{u} \cdot \vec{v}`. É a **única** exceção ao `\times`:
+  o ponto aqui é outra operação (vetor com vetor dá número), e a lição
+  `geometria/produto-escalar` diz isso ao aluno. Número vezes vetor e matriz
+  vezes vetor vão por justaposição: `3\vec{v}`, `A\vec{v}`, `AB`;
+- matrizes: `\begin{bmatrix} ... \end{bmatrix}`, entradas `a_{ij}`;
+  transposta `A^{\mathsf{T}}`; identidade `I`; inversa `A^{-1}`; determinante
+  `\det A`, nunca entre barras; espaços `\mathbb{R}^n`; autovalor `\lambda`;
 - valor absoluto: `\lvert x \rvert`, **nunca** `|x|`. Com a barra crua o KaTeX
   não sabe que ela abre um delimitador e trata o sinal seguinte como operador
   binário: `$|-5|$` sai como “∣ − 5∣”, com um vão visível depois da barra.
@@ -213,6 +263,8 @@ site, em `src/katexMacros.js`, acrescentam os equivalentes em português:
 | `\cossec` | cossec | |
 | `\arcsen` | arcsen | |
 | `\arctg` | arctg | |
+| `\senh` | senh | `\cosh` |
+| `\tgh` | tgh | |
 
 O arquivo é a lista única das macros: o `components/Tex` e o plugin
 `formulas-como-texto` o usam para as fórmulas do corpo do texto, e o
