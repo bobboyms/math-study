@@ -127,7 +127,7 @@ export default function CylinderConeExplorer({initialRadius = 2, initialHeight =
         <p>Comparado ao ponto de partida ({text(initialRadius)} dm de raio e {text(initialHeight)} dm de altura):</p>
         <div className={shared.formula}>
           <Formula
-            math={`\\text{fator do volume} = (\\underbrace{${mathNumber(rFactor)}}_{\\text{raio}})^2 \\times \\underbrace{${mathNumber(hFactor)}}_{\\text{altura}} = ${mathNumber(vFactor)}`}
+            math={`\\text{fator do volume} = (\\underbrace{${mathNumber(rFactor)}}_{\\text{raio}})^2 \\times \\underbrace{${mathNumber(hFactor)}}_{\\text{altura}} ${Math.abs(Number(vFactor.toFixed(3)) - vFactor) < 1e-9 ? '=' : '\\approx'} ${mathNumber(vFactor)}`}
           />
         </div>
       </div>

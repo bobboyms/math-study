@@ -9,7 +9,7 @@ import styles from './styles.module.css';
 // comprimento; a área não muda.
 //
 // É interativo porque o movimento É o argumento contra o erro mais comum da
-// lição de áreas — usar o lado inclinado como altura. Se o lado decidisse a
+// lição de áreas: usar o lado inclinado como altura. Se o lado decidisse a
 // área, ela mudaria junto com ele; o painel mostra que não muda.
 //
 // No triângulo, o topo pode passar além das pontas da base: a altura cai fora
@@ -57,10 +57,16 @@ export default function ShearExplorer({
   const leftSide = Math.hypot(s, h);
   const rightSide = Math.hypot(b - s, h);
 
-  const xMin = Math.min(min, 0) - 0.3;
-  const xMax = isTriangle ? Math.max(max, b) + 0.3 : b + max + 0.3;
+  const xMin = Math.min(min, 0) - (isTriangle ? 1.3 : 0.3);
+  // No triângulo, folga à direita para o rótulo de h quando o topo passa da
+  // ponta da base (o rótulo vai para fora, à direita da altura).
+  const xMax = isTriangle ? Math.max(max, b) + 1.3 : b + max + 0.3;
 
-  const wrong = b * leftSide;
+  // Com o ℓ arredondado que o painel mostra, para a conta escrita fechar
+  // (6 × 6,4 = 38,4, e não 38,42).
+  const wrong = b * Number(leftSide.toFixed(2));
+  // Em s = 0 e s = 3 o lado é exato (4 e 5): ali o painel usa "=", não "≈".
+  const exact = Math.abs(leftSide - Number(leftSide.toFixed(2))) < 1e-9;
 
   return (
     <div className={shared.wrapper} data-explorer="shear">
@@ -73,8 +79,10 @@ export default function ShearExplorer({
         angles={angles}
         labels={[
           {at: [b / 2, 0], math: `b = ${b}`, tone: 1, dy: 18},
-          // O rótulo da altura vai para o lado onde a figura tem mais espaço.
-          {at: [s, h / 2], math: `h = ${h}`, tone: 3, dx: !isTriangle || s < b / 2 ? 26 : -26},
+          // O rótulo da altura vai para o lado onde a figura tem mais espaço;
+          // com a altura fora do triângulo, ele vai para fora também.
+          {at: [s, h / 2], math: `h = ${h}`, tone: 3,
+            dx: !isTriangle ? 26 : s < 0 ? -26 : s < b / 2 || s > b ? 26 : -26},
           ...(isTriangle ? [] : [{
             at: [s / 2, h / 2],
             math: '\\ell',
@@ -98,21 +106,21 @@ export default function ShearExplorer({
             </div>
             <p className={styles.note}>
               {outside
-                ? `O pé da altura caiu fora da base. A base foi prolongada em tracejado só para receber a perpendicular — e a área continua ${text(area)}.`
+                ? `O pé da altura caiu fora da base. A base foi prolongada em tracejado só para receber a perpendicular, e a área continua ${text(area)}.`
                 : `Os dois lados mudaram de tamanho, e a área continua ${text(area)}. Os lados não decidem a área.`}
             </p>
           </>
         ) : (
           <>
             <p>
-              Lado inclinado: <strong>ℓ ≈ {text(leftSide)}</strong>. Base e altura não mudam.
+              Lado inclinado: <strong>ℓ {exact ? '=' : '≈'} {text(leftSide)}</strong>. Base e altura não mudam.
             </p>
             <div className={shared.formula}>
               <Formula math={`A = b \\times h = ${b} \\times ${h} = ${mathNumber(area)}`} />
             </div>
             <div className={shared.formula}>
               <Formula
-                math={`b \\times \\ell \\approx ${b} \\times ${mathNumber(leftSide, 2)} = ${mathNumber(wrong, 2)}`}
+                math={`b \\times \\ell ${exact ? '=' : '\\approx'} ${b} \\times ${mathNumber(leftSide, 2)} = ${mathNumber(wrong, 2)}`}
               />
             </div>
             <p className={styles.note}>

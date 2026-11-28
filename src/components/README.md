@@ -60,8 +60,25 @@ import AreaModel from '@site/src/components/AreaModel';
 | escolhas em etapas, sequências e contagem das possibilidades | `ChoiceTree` |
 | ângulo, triângulo, figura plana com medidas, figura composta | `GeoFigure` |
 | área constante com mesma base e altura; altura × lado inclinado | `ShearExplorer` (interativo) |
-| área do círculo por fatias remontadas, aproximar e refinar | `CircleSlices` (interativo) |
+| retângulo coberto fila por fila: $h$ filas de $b$ quadradinhos; lados com vírgula, placas cortadas na parede e a sobra do corte | `AreaGridFill` (animado) |
+| 1 m² = 10 000 cm²: a primeira fila de 100 cm² é só uma tira, e são 100 filas; lupa no canto de 10 cm | `AreaUnitSquare` (animado) |
+| paralelogramo que vira retângulo: o triângulo cortado pela altura desliza uma base para a direita | `AreaParallelogramCut` (animado) |
+| cópia girada meia volta em torno do ponto médio de um lado: triângulo (agudo ou obtuso) ou trapézio viram paralelogramo | `AreaHalfTurnCopy` (animado) |
+| três bases, três alturas, a mesma área: o triângulo 5, 5, 8 gira até o lado escolhido ficar embaixo; altura fora com base prolongada | `AreaTriangleBases` (interativo, com giro animado) |
+| trapézio com a base menor no deslizante: linha do meio, retângulo da média das bases, b = 0 vira triângulo e b = B vira paralelogramo | `AreaTrapezoidExplorer` (interativo) |
+| área do círculo por fatias remontadas, aproximar e refinar | `CircleSlices` (animado e interativo) |
+| mesa redonda: a fita na borda (comprimento) e a toalha no tampo (área) | `CircleTableMotivator` (animado) |
+| a roda que rola uma volta e deixa o rastro: cabem 3 diâmetros e um pedaço (ou 6 raios); a razão não muda com o tamanho | `CircleRollPi` (animado; interativo com `slider`) |
+| a área cresce com r²: o quadrado r × r apoiado no raio, contorno ×k e área ×k² | `CircleSquareGrowth` (interativo) |
+| arco e setor como fração θ/360 da volta, em graus, até 360°; borda inteira do setor | `CircleSectorFraction` (interativo) |
 | figura composta: soma × diferença, área × perímetro de um entalhe | `CompositeAreaExplorer` (interativo) |
+| a área é aditiva: a figura cortada em peças que se afastam e voltam, com a soma das áreas | `CompositePiecesApart` (animado) |
+| sobreposição e vão: três cortes da mesma figura, a soma comparada com a área | `CompositeCutCheck` (interativo, botões) |
+| a medida que falta: lado do entalhe por diferença de lados dados | `CompositeMissingSide` (animado) |
+| somar peças × tirar do retângulo envolvente, lado a lado, com o mesmo resultado | `CompositeTwoWays` (animado) |
+| o perímetro não se reparte: a linha de corte aparece nas peças e some ao juntar | `CompositePerimeterCut` (animado) |
+| por que o entalhe no canto não muda o perímetro e o do meio aumenta | `CompositeEdgeSlide` (animado, botões) |
+| peça curva colada: o diâmetro do semicírculo vira linha interna (área e contorno) | `CompositeArchWindow` (animado) |
 | conferir ângulo reto pela trena, recíproca de Pitágoras | `RightAngleExplorer` (interativo) |
 | ponto, reta, circunferência e gráfico de função no plano | `CartesianPlane` |
 | girar um tambor e ver o cabo enrolar: giro → comprimento | `WinchExplorer` (interativo e animado) |
@@ -114,6 +131,13 @@ import AreaModel from '@site/src/components/AreaModel';
 | equação do 2º grau em sen x: cada raiz u vira uma reta horizontal no ciclo; u fora da faixa não dá ângulo | `TrigEqRoots` (animado, com botões por equação) |
 | cilindro, cone, esfera, bloco — volume e superfície | `SolidFigure` |
 | volume do cilindro e do cone, efeito do $r^2$ contra o da altura | `CylinderConeExplorer` (interativo) |
+| volume e superfície lado a lado: a caixa d'água enchendo (água = volume, fundo e parede = casca) | `VolumeTankFill` (animado) |
+| volume como contagem de cubinhos: a base se enche fileira a fileira, depois as camadas se empilham; também 1 m³ = 1 000 L | `VolumeLayerStack` (animado) |
+| cilindro como pilha de moedas; a pilha inclinada que mantém o volume (Cavalieri) | `VolumeCoinStack` (animado; `lean` para a inclinada) |
+| planificação em movimento: caixa em seis retângulos, parede do cilindro em retângulo 2πr × h, casca do cone em setor | `SolidUnfold` (animado) |
+| o cone é um terço do cilindro de mesma base e altura: três despejos enchem o cilindro | `VolumeConeFill` (animado) |
+| esfera e o cilindro que a envolve: sobra 1/3 da água (volume); a parede desenrolada tem a área da esfera | `VolumeSphereCylinder` (animado; `mode="surface"` estático) |
+| ampliar todas as arestas por k: face × k², volume × k³, contando quadradinhos e cubinhos | `VolumeScaleExplorer` (animado + deslizante) |
 | secante girando na direção da tangente, derivada como limite | `TangentExplorer` (interativo) |
 | área sob a curva por retângulos, soma de Riemann, integral | `RiemannSum` |
 | velocímetro em $s(t) = t^2$: pista, secante e velocidade média $4 + h$ com buraco em $h = 0$ | `LimitSpeedometer` (interativo e animado) |
@@ -713,15 +737,137 @@ import ShearExplorer from '@site/src/components/ShearExplorer';
 | `sMin`, `sMax` | faixa do deslocamento do topo, passo 0,5 (padrão −3 a base + 3 no triângulo; 0 a 5 no paralelogramo) |
 | `initial` | deslocamento inicial (padrão 2) |
 
+## AreaGridFill
+
+Retângulo sendo coberto por placas quadradas de lado 1, fila por fila, de baixo
+para cima. Mostra que $b \times h$ é o resumo de "$h$ filas iguais de $b$
+quadradinhos". Com `cols` ou `rows` com vírgula, a última coluna e a última fila
+são placas cortadas (segundo tom), e `overhang` desenha em tracejado o pedaço de
+cada placa que passou da parede (a sobra do corte). Quadro final: o retângulo
+coberto, com `formula` embaixo.
+
+```mdx
+import AreaGridFill from '@site/src/components/AreaGridFill';
+
+<AreaGridFill cols={5} rows={3} cell={42} bLabel="b = 5" hLabel="h = 3"
+  rowTotals live formula="3 \text{ filas de } 5: \quad 3 \times 5 = 15" />
+
+<AreaGridFill cols={4.5} rows={3.2} cell={58} bLabel="4{,}50 \text{ m}"
+  hLabel="3{,}20 \text{ m}" overhang
+  formula="12 \text{ placas inteiras} + 8 \text{ placas cortadas}" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `cols`, `rows` | largura e altura em placas (podem ter vírgula) |
+| `cell` | pixels por placa (padrão 36) |
+| `bLabel`, `hLabel` | LaTeX das cotas de baixo e da esquerda (sem elas, a cota não aparece) |
+| `rowTotals` | total acumulado à direita de cada fila completa (só com `cols` inteiro) |
+| `live` | contador "filas × placas por fila" embaixo durante a animação (só com medidas inteiras) |
+| `overhang` | desenha em tracejado a sobra do corte das placas da borda |
+| `formula` | LaTeX mostrado embaixo no quadro final |
+| `caption`, `button` | legenda e texto do botão (padrão "Cobrir de novo") |
+
+## AreaUnitSquare
+
+O quadrado de 1 m de lado enchendo-se de quadradinhos de 1 cm. Primeiro a
+primeira fila (segundo tom), que tem 100 quadradinhos e é só uma tira de 1 cm;
+depois as outras 99 filas sobem. Uma lupa amplia o canto de 10 cm por 10 cm
+para os quadradinhos poderem ser contados. Embaixo, o contador de filas e, no
+fim, $100 \times 100 = 10\,000$ cm². Sem props além de `caption`.
+
+```mdx
+<AreaUnitSquare />
+```
+
+## AreaParallelogramCut
+
+A linha de corte (a altura) desce do canto de cima à esquerda; o triângulo à
+esquerda dela desliza para a direita uma distância igual à base e encaixa no
+vão. Quadro final: o retângulo de base $b$ e altura $h$, com o contorno
+tracejado de onde o triângulo saiu. O corte único só funciona com `s < b`.
+
+```mdx
+<AreaParallelogramCut />
+```
+
+| Prop | O que faz |
+|---|---|
+| `b`, `s`, `h` | base, deslocamento do topo e altura (padrão 4, 1,4 e 2,4) |
+| `caption` | legenda |
+
+## AreaHalfTurnCopy
+
+Uma cópia da figura nasce em cima dela e gira 180° em torno do ponto médio do
+lado `side` (de `points[side]` a `points[side + 1]`), até encostar na original.
+O triângulo e o trapézio viram paralelogramo. O sentido do giro é escolhido
+sozinho (o que ocupa menos espaço). Coordenadas do autor com y para cima, como
+no `GeoFigure`.
+
+```mdx
+<AreaHalfTurnCopy
+  points={[[0, 0], [4, 0], [3.2, 2.2], [1.2, 2.2]]}
+  side={1}
+  segments={[{from: [1.2, 2.2], to: [1.2, 0], tone: 3, dashed: true}]}
+  rights={[{at: [1.2, 0], from: [4, 0], to: [1.2, 2.2]}]}
+  labels={[
+    {at: [2, 0], math: 'B', tone: 1, dy: 17},
+    {at: [2, 0], math: 'B', tone: 2, dy: 17, copy: true},
+  ]}
+  dims={[{from: [0, 0], to: [6, 0], label: 'B + b', offset: 0.85, final: true}]}
+  formula="A = \frac{(B + b) \times h}{2}"
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `points` | vértices da figura original |
+| `side` | índice do lado cujo ponto médio é o centro do giro |
+| `segments` | `{from, to, tone, dashed, final}` desenhados sobre a original (altura, prolongamento da base) |
+| `rights` | `{at, from, to}`: quadradinho de ângulo reto no vértice `at` |
+| `labels` | `{at, math, tone, dx, dy, fontSize, anchor, copy, final}`: `copy: true` gira junto com a cópia (o texto fica de pé); `final: true` só aparece no fim |
+| `dims` | cotas horizontais `{from, to, label, offset, final}`, com `offset` em unidades para baixo |
+| `formula` | LaTeX mostrado embaixo no quadro final |
+| `unit`, `padding`, `caption`, `button` | escala, margem, legenda e texto do botão |
+
+## AreaTriangleBases
+
+O triângulo de lados 5, 5 e 8 (área 12) com três botões, um por lado. O
+triângulo gira até o lado escolhido ficar embaixo, e aparece a altura relativa
+a ele: 3 para a base 8 (dentro) e 4,8 para cada base 5 (fora, com a base
+prolongada em tracejado). O painel mostra $\frac{b \times h}{2} = 12$ nos três
+casos. `initial`: `'AB'` (base 8, padrão), `'BC'` ou `'CA'`.
+
+```mdx
+<AreaTriangleBases />
+```
+
+## AreaTrapezoidExplorer
+
+Trapézio de base maior 6 e altura 3 com a base menor $b$ num deslizante (0 a 6).
+Mostra a linha do meio, que mede a média das bases, e o retângulo tracejado de
+mesma altura que tem essa linha como base. O topo não fica centrado, para a
+figura não ensinar o caso simétrico. Com $b = 0$ o painel diz que a figura é um
+triângulo; com $b = 6$, um paralelogramo. `initial` (padrão 2).
+
+```mdx
+<AreaTrapezoidExplorer />
+```
+
 ## CircleSlices
 
-O círculo cortado em $n$ fatias iguais e remontado com as fatias alternadas,
-uma de ponta para cima, outra de ponta para baixo. As fatias são setores de
-verdade, com a borda curva, então o serrilhado aparece. Um retângulo tracejado
-de base $\pi r$ e altura $r$ fica por cima. O deslizante muda $n$ (sempre par),
-e o painel mostra, num círculo de raio 10 cm, a altura de cada dente e o avanço
-da lateral inclinada. A área não muda; só a diferença para o retângulo encolhe.
-É a dedução de $A = \pi r^2$.
+O círculo cortado em $n$ fatias iguais e remontado numa fileira. As fatias da
+metade de cima (tom 2) ficam de ponta para baixo, e as da metade de baixo
+(tom 1), de ponta para cima, então cada borda da fileira é meia
+circunferência. As fatias são setores de verdade, com a borda curva, e o
+serrilhado aparece. Ao aparecer, a figura anima: o círculo cortado no alto e
+as fatias descendo uma a uma, na ordem em que ficam na fileira. O círculo
+original fica tracejado; no quadro final surgem o retângulo tracejado de base
+$\pi r$ e altura $r$ (tom 3) e as cotas. O deslizante muda $n$ (sempre par) e
+leva direto ao quadro final; "Remontar de novo" repete a animação com o $n$
+escolhido. O painel mostra, num círculo de raio 10 cm, a altura de cada dente
+e o avanço da lateral inclinada. A área não muda; só a diferença para o
+retângulo encolhe. É a dedução de $A = \pi r^2$.
 
 ```mdx
 import CircleSlices from '@site/src/components/CircleSlices';
@@ -732,7 +878,74 @@ import CircleSlices from '@site/src/components/CircleSlices';
 | Prop | O que faz |
 |---|---|
 | `initialSlices` | número inicial de fatias, par (padrão 12) |
-| `min`, `max` | limites do deslizante (padrão 4 e 60) |
+| `min`, `max` | limites do deslizante (padrão 4 e 120) |
+
+## CircleTableMotivator
+
+Sem props além de `caption`. A mesa redonda de 1,20 m vista de cima: a fita
+(tom 2) desenrola em volta da borda, a toalha (tom 1) se espalha do centro até
+a borda, e então aparecem o diâmetro tracejado e a legenda "fita: quantos
+metros?" e "toalha: quantos m²?". Separa comprimento (a linha) e área (a
+região) antes de qualquer fórmula.
+
+```mdx
+<CircleTableMotivator />
+```
+
+## CircleRollPi
+
+A roda rola uma volta sem escorregar e deixa no chão um rastro laranja do
+tamanho da volta (o arco da borda que já encostou no chão sai no mesmo tom).
+Depois, cópias verdes da régua são deitadas sobre o rastro, numeradas: 3
+diâmetros inteiros e uma sobra laranja de $\approx 0{,}14\,d$, ou, com
+`measure="r"`, 6 raios e $\approx 0{,}28\,r$. A régua (diâmetro ou raio) gira
+junto com a roda. No fim aparece "volta ≈ 3,14 × d" (ou 6,28 × r).
+
+```mdx
+<CircleRollPi slider />        {/* diâmetro, com deslizante de tamanho */}
+<CircleRollPi measure="r" />   {/* a mesma volta medida em raios */}
+```
+
+| Prop | O que faz |
+|---|---|
+| `measure` | `'d'` (padrão) mede com o diâmetro; `'r'` mede com o raio |
+| `slider` | acrescenta o deslizante do diâmetro (2 a 10 cm) e o painel com a volta, a sobra em cm e a sobra em diâmetros (sempre ≈ 0,14). Mexer no deslizante leva direto ao quadro final |
+| `initialDiameter` | diâmetro inicial em cm (padrão 10, o maior) |
+| `caption` | legenda (há uma padrão para cada `measure`) |
+
+## CircleSquareGrowth
+
+Deslizante do raio, de 1 m a 3 m em passos de 0,5. Em escala: o círculo
+(região tom 1, circunferência tom 2), o quadrado $r \times r$ apoiado no raio
+(tom 3), que cabe $\pi$ vezes na área, e o círculo de raio 1 m tracejado com
+o raio de 1 m marcado. O painel compara com o círculo de raio 1: contorno
+$k$ vezes, área $k^2$ vezes. Em $r = 2$ avisa que contorno e área dão o mesmo
+número (12,57) com unidades diferentes.
+
+```mdx
+<CircleSquareGrowth />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialRadius` | raio inicial em metros (padrão 2) |
+
+## CircleSectorFraction
+
+Ângulo central em graus (o radiano só chega na 7.17), deslizante de 5° a 360°
+em passos de 5°, num círculo de raio 6 cm. O setor sai em tom 1, o arco em
+tom 2 grosso e o resto da circunferência tracejado. O painel lê a fração
+$\frac{\theta}{360}$ simplificada e aplica a mesma fração ao contorno (arco,
+exato em múltiplo de $\pi$ e aproximado) e à área (setor), e mostra a borda
+inteira da fatia, arco mais dois raios. Em 360° o setor é o círculo todo.
+
+```mdx
+<CircleSectorFraction />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialDeg` | ângulo inicial em graus, múltiplo de 5 (padrão 60) |
 
 ## CompositeAreaExplorer
 
@@ -761,6 +974,99 @@ import CompositeAreaExplorer from '@site/src/components/CompositeAreaExplorer';
 Os deslizantes andam de 0,5 em 0,5 m; no meio, a largura máxima deixa pernas de
 pelo menos 0,5 m.
 
+## CompositePiecesApart
+
+A sala em L (6 m por 4 m sem o canto de 2 m por 1,5 m) com malha de
+quadradinhos de 1 m². Ao aparecer na tela, um corte tracejado na altura de
+2,5 m separa duas peças; a de cima sobe, as duas mostram a área
+($6 \times 2{,}5 = 15$ e $4 \times 1{,}5 = 6$) e a peça desce de volta. O quadro
+final é o L inteiro, com o corte, as duas áreas e “área do L = 15 + 6 = 21 m²”
+embaixo. Botão “Separar e juntar de novo”.
+
+```mdx
+import CompositePiecesApart from '@site/src/components/CompositePiecesApart';
+
+<CompositePiecesApart />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | legenda (o padrão descreve a sala em L e a contagem dos quadradinhos) |
+
+## CompositeCutCheck
+
+Três botões trocam as peças desenhadas sobre o contorno do L: **corte certo**
+(15 + 6 = 21), **peças que se sobrepõem** (6 × 2,5 e 4 × 4: o canto de 10 m²,
+pintado no terceiro tom, entra duas vezes, 31) e **peças que deixam vão**
+(4 × 4 e 2 × 1,5: a faixa de 2 m², tracejada, fica fora, 19). O painel mostra
+as peças, a soma e o diagnóstico de cada caso.
+
+```mdx
+import CompositeCutCheck from '@site/src/components/CompositeCutCheck';
+
+<CompositeCutCheck />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | `'certo'` (padrão), `'sobreposicao'` ou `'vao'` |
+
+## CompositeMissingSide
+
+Sem props além de `caption`. O L com as quatro medidas da trena (6 embaixo,
+2,5 à direita, 4 em cima, 4 à esquerda). Uma cópia do lado de cima desce até o
+lado de baixo e o resto vira o lado do entalhe ($6 - 4 = 2$); depois uma cópia
+do lado direito vai até o lado esquerdo ($4 - 2{,}5 = 1{,}5$). No fim os dois
+lados do entalhe recebem as medidas deduzidas, no terceiro tom, e o painel
+mostra as duas diferenças. Botão “Deduzir de novo”.
+
+## CompositeTwoWays
+
+Sem props além de `caption`. Dois painéis lado a lado (empilhados no celular),
+animados ao mesmo tempo: à esquerda o L é cortado e as peças se afastam
+(15 + 6 = 21); à direita o canto que falta completa o retângulo de 6 por 4
+(24) e depois sai dele (24 − 3 = 21). As duas contas aparecem juntas no fim.
+Botão “Ver os dois caminhos de novo”.
+
+## CompositePerimeterCut
+
+Sem props além de `caption`. O contorno do L aparece (P = 20); as peças se
+separam e cada uma ganha a linha de corte de 4 m como lado novo, no terceiro
+tom (P = 17 e P = 11); ao juntar, as duas cópias viram uma linha tracejada
+“corte: não é borda”. O painel acumula as três contas: contorno 20, soma dos
+perímetros 28 e excesso $28 - 20 = 8 = 2 \times 4$. Botão “Separar e juntar de
+novo”.
+
+## CompositeEdgeSlide
+
+Retângulo de 6 por 4 com entalhe de 2 por 1,5, com dois botões de posição.
+**Canto (L):** o lado horizontal do entalhe sobe até a linha do topo e o
+vertical vai até a linha da direita, refazendo o contorno do retângulo
+($2 \times (6+4) = 20$). **Meio (U):** o fundo do entalhe sobe e tapa o buraco
+do topo, mas as duas paredes ficam, mais grossas, como “borda a mais”
+($20 + 2 \times 1{,}5 = 23$). Trocar de posição repete a animação; há também
+“Deslizar de novo”.
+
+```mdx
+import CompositeEdgeSlide from '@site/src/components/CompositeEdgeSlide';
+
+<CompositeEdgeSlide />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | `'corner'` (padrão) ou `'middle'` |
+
+## CompositeArchWindow
+
+Sem props além de `caption`. A janela em arco: retângulo de 1,2 m por 1,5 m e
+semicírculo de raio 0,6 m. No começo o semicírculo está separado, com o
+diâmetro e o lado de cima do retângulo no terceiro tom; ele desce e encaixa, e
+as duas cópias viram uma linha tracejada “não é borda”. O painel mostra a área
+($1{,}8 + 0{,}18\pi \approx 2{,}37$ m²) e o contorno
+($4{,}2 + 0{,}6\pi \approx 6{,}08$ m), com $\pi$ guardado até o fim. Botão
+“Encaixar de novo”.
+
 ## CylinderConeExplorer
 
 Cilindro com o cone de mesma base e mesma altura desenhado dentro dele. Dois
@@ -784,6 +1090,164 @@ import CylinderConeExplorer from '@site/src/components/CylinderConeExplorer';
 O desenho tem escala fixa (pixels por decímetro), ao contrário do `SolidFigure`:
 o aluno precisa ver o cilindro engordar quando o raio cresce. Não troque pelo
 `SolidFigure`.
+
+## VolumeTankFill
+
+A caixa d'água do problema motivador de `geometria/volumes-e-superficies`: um
+cilindro de 1,20 m de diâmetro e 1,00 m de altura, em escala, enchendo de água
+por um jato. No fim, o fundo e a parede acendem no segundo tom: é a casca a
+impermeabilizar. A boca fica aberta (sem tampa). Cotas $r = 0{,}6$ m e
+$h = 1{,}0$ m. Botão “Encher de novo”.
+
+```mdx
+import VolumeTankFill from '@site/src/components/VolumeTankFill';
+
+<VolumeTankFill />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | legenda (o padrão explica as duas cores) |
+
+## VolumeLayerStack
+
+Volume como contagem, em projeção cavaleira (como o `CubeModel`). A primeira
+camada cobre a base, uma fileira de `a` cubinhos de cada vez, até serem `b`
+fileiras; depois as camadas se empilham até `c`. A fileira ou camada que
+acabou de chegar fica no segundo tom; o contorno do bloco final fica tracejado
+desde o início. O painel conta em voz alta ("2 fileiras de 5 = 10 cubinhos",
+"3 camadas de 15 = 45 cubinhos") e, no fim, escreve
+"Uma camada tem 5 × 3 = 15 cubinhos. São 4 camadas: 15 × 4 = 60 cubinhos.".
+Os passos são inteiros de propósito: o aluno conta.
+
+```mdx
+<VolumeLayerStack a={5} b={3} c={4} caption="..." />
+
+<VolumeLayerStack
+  a={10} b={10} c={10} unit={19}
+  aLabel="10\ \text{dm} = 1\ \text{m}" bLabel="10\ \text{dm}" cLabel="10\ \text{dm}"
+  item="litros"
+  highlight={{label: '1\\ \\text{dm}^3 = 1\\ \\text{L}'}}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `a`, `b`, `c` | largura (cubinhos por fileira), profundidade (fileiras por camada) e altura (camadas); inteiros |
+| `unit` | pixels por cubinho (padrão 30; use ~19 para 10 × 10 × 10) |
+| `aLabel`, `bLabel`, `cLabel` | cotas das três arestas no quadro final, em LaTeX (padrão: os números) |
+| `item` | o que se conta, no painel (padrão `cubinhos`; `litros` no metro cúbico) |
+| `highlight` | `{label}`: no quadro final, pinta o cubinho do canto de cima, na frente, e liga a ele um rótulo do lado de fora |
+| `duration` | duração em segundos (padrão: 0,45 s por passo, entre 3 e 5 s) |
+| `caption` | legenda |
+
+## VolumeCoinStack
+
+Doze moedas iguais. Sem `lean`: as moedas caem uma a uma e formam a pilha reta
+(um cilindro); no fim aparecem o raio na face de cima, a altura $h$ e o rótulo
+$\pi r^2$ da fatia. Com `lean`: duas pilhas com as mesmas moedas; a da
+direita escorrega, cada moeda um pouco mais que a de baixo, até ficar
+inclinada. A altura $h$ é cotada na vertical nas duas, e o lado inclinado
+aparece tracejado com o rótulo “lado inclinado > h”. É o princípio de
+Cavalieri em forma de pilha.
+
+```mdx
+<VolumeCoinStack />
+<VolumeCoinStack lean />
+```
+
+| Prop | O que faz |
+|---|---|
+| `lean` | as duas pilhas, reta e inclinada |
+| `shift` | quanto cada moeda escorrega em relação à de baixo, em pixels (padrão 4,5) |
+| `caption` | legenda |
+
+## SolidUnfold
+
+A casca de um sólido aberta sobre a mesa, em movimento, calculada em 3D e
+projetada com uma perspectiva oblíqua que não deforma o plano da frente: a
+planificação final é medida exata (retângulos de verdade, setor de verdade).
+
+- `kind="box"`: a caixa `a` × `b` × `c` (largura, altura, profundidade). A
+  face da frente fica parada; as de cima, de baixo e dos lados giram em volta
+  das arestas dela; a de trás vem presa à da direita e gira por último. Três
+  pares de faces iguais, um tom por par, com `a \times b` etc. escrito em cada
+  face no fim.
+- `kind="cylinder"`: a parede, cortada na linha de trás, se abre sem esticar
+  (cada quadro é um pedaço de cilindro mais largo com a mesma borda $2\pi r$)
+  até virar um retângulo de $2\pi r$ por $h$; depois o fundo e a tampa giram
+  para baixo e para cima, presos num ponto da borda. Cotas da largura e da
+  altura e o rótulo dos discos no fim. `top={false}`: sem tampa.
+- `kind="cone"`: a casca, cortada numa geratriz, se abre (cada quadro é um cone
+  de mesma geratriz $g$ e mesma borda $2\pi r$, mais achatado) até virar um
+  setor de raio $g$. O círculo inteiro de raio $g$ fica tracejado no fim, para
+  ler a fração $\frac{r}{g}$. Só a casca lateral.
+
+```mdx
+<SolidUnfold kind="box" a={4} b={3} c={2} caption="..." />
+<SolidUnfold kind="cylinder" r={1} h={2} caption="..." />
+<SolidUnfold
+  kind="cylinder" r={0.6} h={1} top={false}
+  labels={{width: '2\\pi \\times 0{,}6 \\approx 3{,}77', height: '1{,}0', disc: '0{,}36\\pi'}}
+  caption="..."
+/>
+<SolidUnfold kind="cone" r={3} g={5} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `kind` | `'box'`, `'cylinder'` (padrão) ou `'cone'` |
+| `a`, `b`, `c` | caixa: largura, altura e profundidade (padrão 4, 3, 2) |
+| `r`, `h` | cilindro: raio e altura (padrão 1 e 2); a escala se ajusta para caber |
+| `r`, `g` | cone: raio da base e geratriz (padrão 3 e 5); precisa de `r < g` |
+| `top` | cilindro: `false` tira a tampa (padrão `true`) |
+| `labels` | rótulos em LaTeX: `width` (padrão `2\pi r`), `height` (`h`), `disc` (`\pi r^2`), `slant` (`g`), `arc` (`\text{arco} = 2\pi r`) |
+| `caption`, `button` | legenda e texto do botão (padrão “Abrir de novo”) |
+
+## VolumeConeFill
+
+A experiência do terço: um copo cônico (de ponta para baixo) e um copo
+cilíndrico com a mesma base e a mesma altura, cotados com os mesmos $r$ e $h$.
+O cone cheio de água é despejado no cilindro três vezes (seta de despejo
+durante cada um); o cilindro enche, com as marcas de $\frac13$ e
+$\frac23$ e os números 1, 2, 3 ao lado. Os níveis são calculados: no
+cilindro, o nível sobe em linha reta com o volume; no cone, o nível para uma
+fração $f$ do volume é $h \times f^{1/3}$. O painel conta os despejos. Sem
+props além de `caption`.
+
+## VolumeSphereCylinder
+
+A esfera e o cilindro que a envolve (raio $r$, altura $2r$).
+
+- `mode="volume"` (padrão, animado): o cilindro cheio de água até a boca; a
+  esfera desce e encaixa, a água transborda; a esfera sai, e sobra água em um
+  terço do cilindro (“sobrou ⅓”). O nível da água, enquanto a esfera sai, é
+  calculado a cada quadro (água fixa = ⅓ do cilindro, menos a calota
+  submersa). O quadro final mostra a esfera acima do cilindro e a água em ⅓.
+- `mode="surface"` (estático): a esfera dentro do cilindro com a parede
+  destacada e, ao lado, a parede desenrolada: retângulo de $2\pi r$ por $2r$,
+  com $2\pi r \times 2r = 4\pi r^2$ escrito dentro.
+
+```mdx
+<VolumeSphereCylinder />
+<VolumeSphereCylinder mode="surface" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `mode` | `'volume'` (padrão) ou `'surface'` |
+| `caption` | legenda |
+
+## VolumeScaleExplorer
+
+Um cubo de aresta 1 (segundo tom) ao lado do mesmo cubo ampliado por $k$
+(primeiro tom), com a grade de cubinhos de aresta 1 nas três faces visíveis.
+Anima de $k = 1$ até $k = 2$ quando aparece; depois o deslizante controla
+($k$ de 1 a 3, de 0,5 em 0,5; com $k$ não inteiro a grade mostra cubinhos
+cortados). O painel escreve aresta $1 \to k$, área de uma face
+$1 \to k \times k$, superfície $6 \to 6k^2$ e volume $1 \to k \times k \times k$.
+Sem props.
 
 ## RightAngleExplorer
 
@@ -1127,6 +1591,7 @@ Sólidos em perspectiva simples, com a metade escondida da base tracejada.
 | `height`, `width`, `depth` | dimensões em pixels |
 | `radiusLabel`, `heightLabel`, `slantLabel` | cotas em LaTeX. No cilindro e no cone, o rótulo do raio fica abaixo da base, centrado sob a seta — não há espaço livre entre a seta e a elipse tracejada |
 | `extraLabels` | `[{x, y, math, tone}]` — rótulo solto em pixels do viewBox |
+| `triangle` | só no cone: desenha o triângulo retângulo de dentro (altura tracejada no eixo, raio na base, geratriz da direita em destaque) com o ângulo reto no centro da base; a altura passa a ser cotada no eixo |
 
 ## TangentExplorer
 

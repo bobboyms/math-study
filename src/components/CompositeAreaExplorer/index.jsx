@@ -14,7 +14,7 @@ import styles from './styles.module.css';
 // forma independente, e que somar os perímetros dos pedaços erra sempre pelo
 // dobro da linha de corte.
 //
-// Todos os números vêm das medidas atuais — o painel não tem como discordar
+// Todos os números vêm das medidas atuais: o painel não tem como discordar
 // do desenho.
 
 const STEP = 0.5;
@@ -184,7 +184,10 @@ export default function CompositeAreaExplorer({
         </p>
         <p className={styles.warning}>
           Somar os perímetros dos pedaços daria {t(piecesSum)} m: {t(piecesSum - perimeter)} m a
-          mais, o dobro da linha de corte, que mede {t(cutLength)} m e não é borda.
+          mais,{' '}
+          {middle
+            ? `o dobro das duas linhas de corte, que juntas medem ${t(cutLength)} m e não são borda.`
+            : `o dobro da linha de corte, que mede ${t(cutLength)} m e não é borda.`}
         </p>
       </div>
 

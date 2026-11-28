@@ -3,22 +3,45 @@ title: Áreas de polígonos
 ---
 
 import GeoFigure from '@site/src/components/GeoFigure';
-import AreaModel from '@site/src/components/AreaModel';
 import ShearExplorer from '@site/src/components/ShearExplorer';
+import AreaGridFill from '@site/src/components/AreaGridFill';
+import AreaUnitSquare from '@site/src/components/AreaUnitSquare';
+import AreaParallelogramCut from '@site/src/components/AreaParallelogramCut';
+import AreaHalfTurnCopy from '@site/src/components/AreaHalfTurnCopy';
+import AreaTriangleBases from '@site/src/components/AreaTriangleBases';
+import AreaTrapezoidExplorer from '@site/src/components/AreaTrapezoidExplorer';
 
 # Áreas: retângulo, quadrado, triângulo e trapézio
 
 ## Problema motivador: quanto piso comprar
 
-Você vai instalar piso vinílico num quarto retangular de 3,20 m por 4,50 m.
+Você vai instalar piso vinílico num quarto retangular de 4,50 m por 3,20 m.
 A loja vende em caixas: cada caixa cobre 2,5 m² e custa R\$ 89. A recomendação
 do instalador é comprar 10% a mais, para perdas de corte.
 
 > Quantas caixas comprar, e quanto isso vai custar?
 
+Para sentir o tamanho do problema, imagine cobrir o chão com placas quadradas
+de 1 m de lado, começando por um canto, uma fila de cada vez.
+
+<AreaGridFill
+  cols={4.5}
+  rows={3.2}
+  cell={58}
+  bLabel="4{,}50 \text{ m}"
+  hLabel="3{,}20 \text{ m}"
+  overhang
+  formula="12 \text{ placas inteiras} + 8 \text{ placas cortadas}"
+  caption="O quarto visto de cima, coberto por placas de 1 m por 1 m. Cabem 12 placas inteiras (azul). Na última coluna e na última fila, a placa passa da parede e precisa ser cortada (laranja); em tracejado, o pedaço que ficou de fora. Às vezes esse pedaço serve em outro canto, às vezes vira perda."
+/>
+
+A contagem de placas não responde à pergunta. São 12 placas inteiras e mais 8
+pedaços de tamanhos diferentes, e nenhum pedaço é 1 m². Precisamos de um jeito
+de medir a superfície que funcione também quando os lados têm vírgula.
+
 E não é só o piso. A parede do sótão, sob o telhado de duas águas, tem formato
 de **triângulo**: 6 m de base e 2 m de altura no ponto mais alto. A lateral do
-mesmo sótão tem formato de **trapézio** — uma parede de 3 m de comprimento que
+mesmo sótão tem formato de **trapézio**: uma parede de 3 m de comprimento que
 começa com 2,5 m de altura e termina com 4 m. As duas precisam de tinta, e o
 rendimento da lata também é dado em metros quadrados.
 
@@ -35,37 +58,58 @@ rendimento da lata também é dado em metros quadrados.
     {at: [8.7, -0.5], math: '\\text{empena}', fontSize: 12, halo: false},
     {at: [14.7, -0.5], math: '\\text{lateral}', fontSize: 12, halo: false},
   ]}
-  caption="As três superfícies na mesma escala: piso de 4,50 m por 3,20 m, empena de 6 m por 2 m e lateral de 3 m de comprimento, com alturas de 2,5 m e 4 m. Três formatos, três fórmulas — mas, como veremos, uma ideia só."
+  caption="As três superfícies na mesma escala: o piso de 4,50 m por 3,20 m, a empena de 6 m de base e 2 m de altura, e a lateral de 3 m de comprimento, com alturas de 2,5 m e 4 m. São três formatos, e a página mostra que as três áreas saem de uma ideia só."
 />
 
-Três formas diferentes, e a tentação é decorar três fórmulas soltas. Esta página
-faz o contrário: constrói **uma** ideia de área e mostra que as outras fórmulas
-saem dela por recorte e encaixe.
+A tentação é decorar uma fórmula para cada forma. Esta página faz o contrário:
+constrói **uma** ideia de área, a do retângulo, e mostra que as outras fórmulas
+saem dela recortando e encaixando peças.
 
-## Mapa das ideias
+## Roteiro da lição
 
-- **área** — a quantidade de superfície que uma figura ocupa, medida em
-  quadrados de lado 1;
-- **metro quadrado (m²)** — a área de um quadrado de 1 m de lado;
-- **base e altura** — dois comprimentos perpendiculares entre si; a altura é
-  sempre medida **em ângulo reto** com a base;
-- **paralelogramo** — quadrilátero com os lados opostos paralelos;
-- **trapézio** — quadrilátero com **um** par de lados paralelos, chamados bases.
-
-Exemplo: um retângulo de 5 m por 3 m tem área 15 m². Contraexemplo: um retângulo
-de 5 m por 3 m **não** tem área 16 m — nem o número, nem a unidade. Área não é
-perímetro, e a unidade traz um expoente 2 justamente porque dois comprimentos
-foram multiplicados.
+1. Área é a quantidade de quadrados de lado 1 que cobrem a figura, sem buraco
+   e sem sobreposição.
+2. No retângulo, os quadradinhos formam filas iguais: $h$ filas de $b$
+   quadradinhos dão $b \times h$.
+3. A unidade de área é um quadrado: 1 m² são 100 filas de 100 quadradinhos de
+   1 cm, ou seja, 10 000 cm², e não 100.
+4. Com lados que têm vírgula, quadradinhos menores mostram que $b \times h$
+   continua valendo.
+5. O paralelogramo vira retângulo: recorte um triângulo de um lado e deslize-o
+   para o outro.
+6. A altura é a distância entre as duas bases, medida em ângulo reto, e não o
+   lado inclinado.
+7. O triângulo é metade de um paralelogramo: uma cópia girada meia volta se
+   encaixa nele.
+8. A altura do triângulo pode cair fora dele, e a fórmula continua valendo.
+9. Qualquer lado pode ser a base: três bases, três alturas, a mesma área.
+10. Duas cópias de um trapézio formam um paralelogramo de base $B + b$.
+11. A área do trapézio é a média das bases vezes a altura, e essa fórmula
+    contém as outras.
 
 ## Para que isso serve?
 
-- comprar piso, azulejo, grama, tinta, papel de parede, telha, manta;
-- calcular aluguel e valor de imóveis, cobrados por metro quadrado;
-- dimensionar painéis solares, hortas, canteiros e coberturas;
-- em programação, calcular colisão, ocupação de tela e distribuição de espaço;
-- e, dentro da matemática, a área é o modelo visual da multiplicação e do
-  [produto notável](../algebra/produtos-notaveis) — e será a ideia central do
-  cálculo integral, adiante.
+- **Comprar material.** Piso, tinta, azulejo, grama e telha são vendidos por
+  metro quadrado. Uma parede de 3 m por 2,5 m tem 7,5 m²; com duas demãos, a
+  tinta precisa cobrir 15 m².
+- **Aluguel e imóveis.** O preço costuma ser dado por metro quadrado. Uma sala
+  de 60 m² a R\$ 45 por m² ao mês custa $60 \times 45 = 2\,700$ reais por mês.
+- **Terrenos.** Um hectare é a área de um quadrado de 100 m de lado:
+  $100 \times 100 = 10\,000$ m². Um sítio de 3 hectares tem 30 000 m².
+- **Painéis solares.** Um painel de 2 m por 1 m ocupa 2 m². Dez painéis
+  precisam de pelo menos 20 m² de telhado, antes de contar o espaço entre eles.
+- **Programação.** Uma tela de 1920 por 1080 pixels tem
+  $1920 \times 1080 = 2\,073\,600$ pixels. A resolução é uma área contada em
+  quadradinhos, exatamente como nesta página.
+- **Dentro da matemática.** A área é o desenho da multiplicação e dos
+  [produtos notáveis](../algebra/produtos-notaveis). As fórmulas desta página
+  são as peças de [figuras compostas](./figuras-compostas) e do
+  [círculo](./circulo). No cálculo, a área sob uma curva é aproximada por
+  retângulos: três retângulos de base 0,5 e alturas 1, 2 e 3 somam
+  $0{,}5 \times 1 + 0{,}5 \times 2 + 0{,}5 \times 3 = 3$. E na álgebra linear,
+  o empurrão de lado desta página volta para medir quanto uma transformação
+  muda as áreas: empurrando o topo de um quadrado de lado 1, sai um
+  paralelogramo de base 1 e altura 1, e a área continua $1 \times 1 = 1$.
 
 ## Ideias anteriores que voltam aqui
 
@@ -89,9 +133,9 @@ escreve m², com um expoente?
 <details>
 <summary>Conferir</summary>
 
-Porque m² é literalmente $\text{m} \times \text{m}$: a área nasce de multiplicar
-dois comprimentos. O expoente conta **quantos comprimentos** foram
-multiplicados — um para comprimento, dois para área, três para volume.
+Porque m² é $\text{m} \times \text{m}$: a área nasce de multiplicar dois
+comprimentos. O expoente conta **quantos comprimentos** foram multiplicados:
+um para comprimento, dois para área, três para volume.
 
 </details>
 
@@ -106,313 +150,259 @@ multiplicado por 2: $2 \times 2 = 4$.
 
 </details>
 
-## Intuição: área é contagem de quadradinhos
+**4. Altura do triângulo** (de [Triângulos](./triangulos)). No triângulo
+isósceles, de onde sai a altura relativa à base, e onde ela cai?
 
-Antes de qualquer fórmula: medir área é escolher um quadrado como unidade e
-perguntar **quantos deles cabem**.
+<details>
+<summary>Conferir</summary>
 
-Se a unidade é o quadrado de 1 m de lado, a resposta vem em metros quadrados.
+Ela sai do vértice de cima e cai em ângulo reto sobre a base, exatamente no
+meio dela. Esta página mostra o que muda num triângulo qualquer, com qualquer
+lado como base: a altura continua em ângulo reto, mas o pé dela pode cair fora
+da base.
+
+</details>
+
+**5. Pitágoras** (de [Teorema de Pitágoras](./teorema-de-pitagoras)). Num
+triângulo retângulo de catetos 3 e 4, quanto mede a hipotenusa? Ela é maior ou
+menor que cada cateto?
+
+<details>
+<summary>Conferir</summary>
+
+$\sqrt{3^2 + 4^2} = \sqrt{25} = 5$, maior que os dois catetos. A hipotenusa é
+sempre o maior lado do triângulo retângulo. Isso vai explicar por que o lado
+inclinado de uma figura é sempre maior que a altura.
+
+</details>
+
+## Área é quantos quadrados de lado 1 cabem na figura
+
+Medir um comprimento é perguntar quantas vezes a régua de 1 m cabe nele. Medir
+uma superfície é a mesma pergunta, com outra régua: um **quadrado** de lado 1.
+
+> A **área** de uma figura é a quantidade de quadrados de lado 1 necessários
+> para cobri-la, sem deixar buraco e sem sobrepor um quadrado a outro. Quando
+> os quadrados não cabem inteiros, os pedaços também contam: meio quadrado
+> vale 0,5.
+
+O "lado 1" depende da régua escolhida. Com quadrados de 1 m de lado, a área sai
+em **metros quadrados** (m²); com quadrados de 1 cm, em **centímetros
+quadrados** (cm²). Por isso a unidade é escrita sempre junto do número.
 
 <GeoFigure
-  unit={38}
-  padding={44}
-  polygons={[{points: [[0, 0], [5, 0], [5, 3], [0, 3]], tone: 1}]}
+  unit={36}
+  padding={58}
+  polygons={[
+    {points: [[0, 0], [4, 0], [4, 2], [0, 2]], tone: 1},
+    {points: [[5.5, 0], [9.5, 0], [9.5, 2], [5.5, 2]], tone: 2},
+  ]}
   segments={[
-    {from: [1, 0], to: [1, 3], tone: 1},
-    {from: [2, 0], to: [2, 3], tone: 1},
-    {from: [3, 0], to: [3, 3], tone: 1},
-    {from: [4, 0], to: [4, 3], tone: 1},
-    {from: [0, 1], to: [5, 1], tone: 1},
-    {from: [0, 2], to: [5, 2], tone: 1},
+    {from: [1, 0], to: [1, 2], tone: 1},
+    {from: [2, 0], to: [2, 2], tone: 1},
+    {from: [3, 0], to: [3, 2], tone: 1},
+    {from: [0, 1], to: [4, 1], tone: 1},
+    {from: [7.5, 0], to: [7.5, 2], tone: 2},
   ]}
   dims={[
-    {from: [0, 0], to: [5, 0], label: '5', offset: 22, tone: 0},
-    {from: [5, 0], to: [5, 3], label: '3', offset: 22, tone: 0},
+    {from: [4, 2], to: [0, 2], label: '4 \\text{ m}', offset: 20},
+    {from: [0, 2], to: [0, 0], label: '2 \\text{ m}', offset: 20},
   ]}
-  caption="Cinco colunas de três quadradinhos: 15 no total. Não é preciso contar um a um — a multiplicação já faz isso."
+  labels={[
+    {at: [2, -0.55], math: '8 \\text{ quadrados de lado } 1 \\text{ m}', fontSize: 12, tone: 1},
+    {at: [7.5, -0.55], math: '2 \\text{ quadrados de lado } 2 \\text{ m}', fontSize: 12, tone: 2},
+  ]}
+  caption="O mesmo retângulo de 4 m por 2 m, medido com duas réguas. Com quadrados de 1 m de lado cabem 8; com quadrados de 2 m de lado cabem 2. A superfície é a mesma: o número muda com a régua, por isso a unidade vai junto com o número."
 />
 
-Contar um a um funciona, mas é lento. A grade tem 3 fileiras de 5, então
+Por que a régua é um quadrado, e não outra forma? Porque quadrados se encaixam
+sem sobra e sem sobreposição, em fileiras iguais, em qualquer quantidade.
+Círculos deixariam buracos entre si. Triângulos também cobrem sem buraco, mas a
+contagem em linhas e colunas ficaria torta.
 
-$$
-3 \times 5 = 15.
-$$
+Separe de frente dois números que se confundem: **o perímetro é o contorno**,
+um comprimento, medido em metros; **a área é o preenchimento**, medida em
+metros quadrados. Exemplo: o retângulo de 4 m por 2 m tem área 8 m², porque
+cabem nele 8 quadrados de 1 m de lado. Contraexemplo: ele **não** tem área
+12 m. O 12 é o perímetro ($4 + 2 + 4 + 2$), que mede a borda e tem outra
+unidade.
 
-É a mesma leitura de multiplicação que o curso usou desde o começo. A novidade é
-o nome do resultado: **área**.
+Uma figura de verdade, com algum "dentro", tem área positiva. Um segmento de
+reta não cobre superfície nenhuma: a área dele é 0.
 
-A figura também responde a uma pergunta que costuma passar despercebida: por
-que a unidade é “quadrado”, e não qualquer outra forma? Porque quadrados se encaixam sem sobra e sem sobreposição,
-em qualquer quantidade, formando fileiras iguais. Círculos deixariam buracos;
-triângulos serviriam, mas a contagem em linhas e colunas ficaria torta.
+<details>
+<summary>Confira: um tapete de 3 m por 2 m cobre quantos quadrados de 1 m de lado? E qual é o comprimento da franja que contorna o tapete?</summary>
 
-## Retângulo e quadrado
+Cabem $3 \times 2 = 6$ quadrados, então a área é 6 m². A franja é o perímetro:
+$3 + 2 + 3 + 2 = 10$ m. Um é área (m²), o outro é comprimento (m).
 
-> **Área do retângulo:** $A = b \times h$, onde $b$ é a base e $h$ é a altura.
+</details>
 
-<AreaModel
-  rows={[{size: 3, label: 'h = 3'}]}
-  cols={[{size: 5, label: 'b = 5'}]}
-  cells={[['A = 15']]}
-  caption="A área do retângulo é o produto dos dois lados."
+## O retângulo: filas iguais de quadradinhos
+
+Contar um por um funciona, mas é lento. O retângulo tem uma organização que
+acelera a conta. Siga o desenho:
+
+1. Encha a fila de baixo de um retângulo de 5 por 3: cabem 5 quadradinhos.
+2. Ponha outra fila igual em cima da primeira: mais 5.
+3. Repita até chegar à altura, que é 3: são 3 filas.
+4. Conte: 3 filas de 5 quadradinhos.
+
+<AreaGridFill
+  cols={5}
+  rows={3}
+  cell={42}
+  bLabel="b = 5"
+  hLabel="h = 3"
+  rowTotals
+  live
+  formula="\text{3 filas de 5:} \quad 3 \times 5 = 15"
+  caption="As filas se empilham, todas com o mesmo número de quadradinhos. À direita, o total acumulado: 5, 10, 15. Três filas iguais de 5 são 3 × 5."
 />
 
-O quadrado é o retângulo com os dois lados iguais, então a fórmula é a mesma com
+Somar 5 três vezes é multiplicar $3 \times 5$. É a mesma leitura de
+multiplicação que o curso usa desde o começo. A novidade é o nome do resultado:
+**área**.
+
+Com qualquer retângulo acontece o mesmo. A base $b$ diz quantos quadradinhos
+cabem numa fila, e a altura $h$ diz quantas filas cabem. Então há $h$ filas de
+$b$ quadradinhos:
+
+> **Área do retângulo:** $A = b \times h$, onde $b$ é a base e $h$ é a altura,
+> medidas na mesma unidade. A área sai nessa unidade ao quadrado.
+
+A ordem não importa: o mesmo retângulo também é 5 colunas de 3, e
+$5 \times 3 = 3 \times 5$.
+
+O **quadrado** é um retângulo: tem os quatro ângulos retos, e além disso os
+quatro lados iguais. Então a fórmula do retângulo vale para ele, com
 $b = h = \ell$:
 
 > **Área do quadrado:** $A = \ell \times \ell = \ell^2$.
 
-Exemplo: um quadrado de 7 cm de lado tem área $7^2 = 49$ cm².
-Contraexemplo: um quadrado de área 49 cm² **não** tem lado 24,5 cm — dividir por
-2 seria desfazer uma soma, e aqui houve uma multiplicação. O lado é
+O caminho contrário não vale: nem todo retângulo é quadrado. O de 5 por 3 não
+é, porque os lados são diferentes.
+
+Exemplo: um quadrado de 7 cm de lado tem área $7^2 = 49$ cm². Contraexemplo:
+um quadrado de área 49 cm² **não** tem lado 24,5 cm. Dividir por 2 desfaria uma
+soma de dois lados, e a área veio de uma multiplicação de um lado por ele
+mesmo. O lado é o número que multiplicado por ele mesmo dá 49:
 $\sqrt{49} = 7$ cm.
 
-### Um cuidado com unidades
+<details>
+<summary>Confira: uma horta de 6 m por 4 m. Quantas filas de quadrados de 1 m de lado, com quantos quadrados cada uma?</summary>
 
-Esta conversão erra com muita frequência:
+4 filas de 6 quadrados (ou 6 filas de 4, se você contar na outra direção). Nos
+dois casos são $6 \times 4 = 24$ quadrados, ou seja, 24 m².
+
+</details>
+
+## A unidade de área: 1 m² são 10 000 cm², e não 100
+
+Esta conversão erra com muita frequência. O raciocínio errado parece certo:
+"1 m tem 100 cm, então 1 m² tem 100 cm²". Veja o que 100 cm² é de verdade.
+
+<AreaUnitSquare />
+
+Uma fila de quadradinhos de 1 cm, ao longo do lado de 1 m, tem 100
+quadradinhos. Mas essa fila tem só 1 cm de altura: é uma tira fininha no pé do
+quadrado. Para cobrir o quadrado inteiro, ela precisa ser repetida até a altura
+de 100 cm, ou seja, 100 vezes. É a conta do retângulo com $b = 100$ e
+$h = 100$:
 
 $$
 1 \text{ m}^2 = 100 \text{ cm} \times 100 \text{ cm} = 10\,000 \text{ cm}^2.
 $$
 
-Não são 100 cm². O fator entre as unidades de **comprimento** é 100, então entre
-as de **área** é $100^2$. É a regra do $k^2$ da [semelhança](./semelhanca)
-aparecendo como conversão de unidade.
+O fator entre as unidades de **comprimento** é 100. Por isso o fator entre as
+de **área** é $100 \times 100 = 100^2$: um 100 para cada direção. É a regra do
+$k^2$ da [semelhança](./semelhanca) aparecendo como troca de unidade.
 
 | Conversão | Comprimento | Área |
 |---|---|---|
+| m → dm | $\times 10$ | $\times 100$ |
 | m → cm | $\times 100$ | $\times 10\,000$ |
 | km → m | $\times 1\,000$ | $\times 1\,000\,000$ |
 | m → mm | $\times 1\,000$ | $\times 1\,000\,000$ |
 
-## Do retângulo ao paralelogramo: recortar e deslizar
+No caminho contrário, de cm² para m², divide-se pelo mesmo fator: 25 000 cm²
+são $25\,000 \div 10\,000 = 2{,}5$ m².
 
-Um **paralelogramo** é um quadrilátero com os lados opostos paralelos — um
-retângulo “empurrado de lado”. Sua área não é o produto dos dois lados: é o
-produto da base pela **altura**, e altura significa a distância perpendicular
-entre as duas bases paralelas.
+<details>
+<summary>Confira: quantos quadradinhos de 10 cm de lado cobrem 1 m²?</summary>
 
-Exemplo: todo retângulo é um paralelogramo, porque seus lados opostos são
-paralelos. Contraexemplo: a lateral do sótão do problema motivador **não** é um
-paralelogramo. Ela tem só um par de lados paralelos (os dois lados verticais), e
-por isso é um trapézio, que tem fórmula própria, mais adiante.
+Numa fila de 1 m cabem $100 \div 10 = 10$ deles, e cabem 10 filas. São
+$10 \times 10 = 100$ quadradinhos. Cada um tem $10 \times 10 = 100$ cm², e
+$100 \times 100 = 10\,000$ cm² confere com a tabela.
 
-<GeoFigure
-  unit={40}
-  padding={50}
-  polygons={[{points: [[0, 0], [4, 0], [5.4, 2.4], [1.4, 2.4]], tone: 2}]}
-  segments={[{from: [1.4, 0], to: [1.4, 2.4], tone: 3, dashed: true}]}
-  angles={[{at: [1.4, 0], from: [4, 0], to: [1.4, 2.4], right: true, tone: 3}]}
-  labels={[
-    {at: [2, -0.42], math: 'b', tone: 2, fontSize: 14},
-    {at: [1.68, 1.2], math: 'h', tone: 3, fontSize: 14},
-    {at: [0.45, 1.4], math: '\\ell', tone: 2, fontSize: 14},
-  ]}
-  caption="O lado inclinado ℓ é maior que a altura h. Quem entra na fórmula da área é h, não ℓ."
+</details>
+
+## Lados com vírgula: quadradinhos menores
+
+O piso do motivador mede 4,50 m por 3,20 m. Com placas de 1 m, sobraram
+pedaços, e a contagem travou. A saída é trocar de régua: usar quadradinhos de
+**10 cm** de lado. A seção anterior mostrou que cabem 100 deles em 1 m², então
+cada um vale $\frac{1}{100} = 0{,}01$ m².
+
+Antes do piso inteiro, um caso menor que dá para contar: um tampo de mesa de
+1,5 m por 1,2 m.
+
+1. Na base de 1,5 m cabem $150 \div 10 = 15$ quadradinhos de 10 cm.
+2. Na altura de 1,2 m cabem $120 \div 10 = 12$ filas.
+3. São $12 \times 15 = 180$ quadradinhos, todos inteiros.
+4. Cada um vale 0,01 m², então a área é $180 \times 0{,}01 = 1{,}8$ m².
+
+<AreaGridFill
+  cols={15}
+  rows={12}
+  cell={17}
+  bLabel="1{,}5 \text{ m} = 15 \times 10 \text{ cm}"
+  hLabel="1{,}2 \text{ m}"
+  live
+  formula="12 \times 15 = 180 \text{ quadradinhos de } 0{,}01 \text{ m}^2 = 1{,}8 \text{ m}^2"
+  caption="Com quadradinhos de 10 cm, o tampo de 1,5 m por 1,2 m fica coberto sem nenhum pedaço cortado: 12 filas de 15. Cada quadradinho é a centésima parte de 1 m²."
 />
 
-Por que $A = b \times h$, e não $b \times \ell$? Recorte o triângulo que sobra à
-esquerda e deslize-o para a direita: ele encaixa exatamente no vão do outro lado,
-e o que sobra é um **retângulo** de base $b$ e altura $h$.
+Agora compare com a multiplicação direta dos lados: $1{,}5 \times 1{,}2 = 1{,}8$.
+Dá o mesmo número. Não é coincidência: contar em quadradinhos de 0,01 m² é
+multiplicar $15 \times 12$ e depois dividir por 100, e isso é o mesmo que
+multiplicar $1{,}5 \times 1{,}2$ (cada fator foi multiplicado por 10 e o
+produto, dividido por $10 \times 10$).
 
-<GeoFigure
-  unit={40}
-  padding={50}
-  polygons={[
-    {points: [[0, 0], [1.4, 0], [1.4, 2.4]], tone: 0, fill: false},
-    {points: [[1.4, 0], [4, 0], [5.4, 2.4], [1.4, 2.4]], tone: 2},
-    {points: [[4, 0], [5.4, 0], [5.4, 2.4]], tone: 3},
-  ]}
-  segments={[{from: [0.7, 1.4], to: [4.5, 1.4], tone: 3, arrow: true}]}
-  labels={[
-    {at: [3.4, -0.42], math: 'b', tone: 2, fontSize: 14},
-    {at: [5.72, 1.2], math: 'h', tone: 2, fontSize: 14},
-  ]}
-  caption="O triângulo recortado à esquerda (contorno vazio) foi deslizado uma distância b para a direita. A figura agora é um retângulo de base b e altura h."
-/>
+> A fórmula $A = b \times h$ vale também quando os lados têm vírgula.
 
-A área não mudou — nada foi acrescentado nem retirado, só mudou de lugar. Mas
-agora a figura é um retângulo, e para retângulo já sabemos a resposta.
+O argumento acima funciona para qualquer medida com um número finito de casas
+decimais: com duas casas, use quadradinhos de 1 cm. Existem medidas que não
+têm fim de casas, como $\sqrt{2}$ m. A fórmula continua valendo para elas, mas
+a justificativa completa precisa de limites, que o curso vê no cálculo.
 
-> **Área do paralelogramo:** $A = b \times h$.
+O piso do quarto, com a mesma régua de 10 cm: na base cabem 45 quadradinhos e
+na altura cabem 32 filas. São $45 \times 32 = 1\,440$ quadradinhos de
+0,01 m², ou seja, 14,4 m². A multiplicação direta confere:
+$4{,}50 \times 3{,}20 = 14{,}4$.
 
-> **Erro comum:** usar o lado inclinado como altura. Empurre um paralelogramo
-> cada vez mais: o lado inclinado continua com o mesmo comprimento, mas a figura
-> vai ficando achatada, e a área vai a zero. Se o lado inclinado decidisse a
-> área, ela não mudaria. Mas ela muda: a figura achatada cobre cada vez menos
-> chão.
+<details>
+<summary>Confira: quantos quadradinhos de 10 cm cobrem um capacho de 0,6 m por 0,4 m? Qual é a área em m²?</summary>
 
-O explorador abaixo faz o movimento contrário: mantém a altura fixa e empurra o
-topo para o lado. O lado inclinado $\ell$ cresce, e o painel mostra o que
-aconteceria se a área fosse $b \times \ell$. *Antes de mexer, preveja:* a área
-de verdade vai aumentar, diminuir ou ficar igual?
+$6 \times 4 = 24$ quadradinhos de 0,01 m², ou seja, 0,24 m². A conta direta
+confere: $0{,}6 \times 0{,}4 = 0{,}24$.
 
-<ShearExplorer shape="parallelogram" />
+</details>
 
-A área fica igual o tempo todo. O motivo é o recorte da figura anterior: em
-qualquer posição do topo, o triângulo da esquerda desliza para a direita e
-forma um retângulo de base 6 e altura 4. Só no retângulo, com o topo sem
-deslocamento, o lado inclinado coincide com a altura.
+## Resolvendo o piso: 7 caixas
 
-## Triângulo: metade de um paralelogramo
+**Previsão.** O piso tem pouco mais de 14 m². Com 10% a mais, ficam uns
+16 m². Cada caixa cobre 2,5 m², e $6 \times 2{,}5 = 15$ fica abaixo de 16.
+Então devem ser 7 caixas.
 
-Aqui está a construção mais útil da página. Tome um triângulo qualquer e
-faça uma **cópia** dele, girada meia volta. As duas peças encaixam formando um
-paralelogramo:
-
-<GeoFigure
-  unit={40}
-  padding={50}
-  polygons={[
-    {points: [[0, 0], [4, 0], [1.4, 2.4]], tone: 1},
-    {points: [[4, 0], [5.4, 2.4], [1.4, 2.4]], tone: 2},
-  ]}
-  segments={[{from: [1.4, 0], to: [1.4, 2.4], tone: 3, dashed: true}]}
-  angles={[{at: [1.4, 0], from: [4, 0], to: [1.4, 2.4], right: true, tone: 3}]}
-  labels={[
-    {at: [2, -0.42], math: 'b', tone: 1, fontSize: 14},
-    {at: [1.12, 1.2], math: 'h', tone: 3, fontSize: 14},
-  ]}
-  caption="O triângulo azul e sua cópia girada formam um paralelogramo de base b e altura h. Cada triângulo é metade dele."
-/>
-
-O paralelogramo tem base $b$, altura $h$ e área $b \times h$. As duas metades
-são cópias idênticas, então cada uma vale metade:
-
-> **Área do triângulo:** $A = \dfrac{b \times h}{2}$.
-
-Repare no que a construção fez: ela transformou um problema **novo** (área do
-triângulo) num problema **já resolvido** (área do paralelogramo, que por sua vez
-virou retângulo). É a mesma estratégia da demonstração de
-[Pitágoras](./teorema-de-pitagoras): não medir de novo, e sim reorganizar até
-cair em algo conhecido.
-
-### A altura é perpendicular — sempre
-
-Este é o ponto que mais custa caro em prova e em obra.
-
-<GeoFigure
-  unit={38}
-  padding={52}
-  polygons={[
-    {points: [[0, 0], [3.5, 0], [2.2, 2.6]], tone: 1, fill: false},
-    {points: [[5.6, 0], [9.1, 0], [10.4, 2.6]], tone: 2, fill: false},
-  ]}
-  segments={[
-    {from: [2.2, 0], to: [2.2, 2.6], tone: 3, dashed: true},
-    {from: [10.4, 0], to: [10.4, 2.6], tone: 3, dashed: true},
-    {from: [9.1, 0], to: [10.4, 0], tone: 3, dashed: true},
-  ]}
-  angles={[
-    {at: [2.2, 0], from: [3.5, 0], to: [2.2, 2.6], right: true, tone: 3},
-    {at: [10.4, 0], from: [5.6, 0], to: [10.4, 2.6], right: true, tone: 3},
-  ]}
-  labels={[
-    {at: [1.94, 1.3], math: 'h', tone: 3, fontSize: 13},
-    {at: [10.14, 1.3], math: 'h', tone: 3, fontSize: 13},
-    {at: [1.75, -0.44], math: 'b', tone: 1, fontSize: 13},
-    {at: [7.35, -0.44], math: 'b', tone: 2, fontSize: 13},
-  ]}
-  caption="À direita, a altura cai fora do triângulo — e mesmo assim é ela que entra na fórmula. A base é prolongada só para receber o pé da perpendicular."
-/>
-
-Em triângulos obtusângulos, a altura pode cair **fora** da figura. Isso não é uma
-exceção nem um caso especial: a altura é, por definição, a distância
-perpendicular do vértice até a reta que contém a base. Se o pé dessa
-perpendicular cai fora do segmento, tudo bem — a fórmula continua valendo, porque
-a construção do paralelogramo continua funcionando.
-
-No explorador abaixo, a base mede 6 e o vértice de cima anda sobre uma reta
-paralela à base, sempre a 4 de altura. *Pause e tente:* leve o vértice para além
-da ponta direita da base, até a altura cair fora do triângulo. Observe o que
-acontece com os dois lados e com a área.
-
-<ShearExplorer shape="triangle" />
-
-Os dois lados mudam de tamanho a cada posição — o esquerdo vai de 4 a mais de 9.
-A área não sai de 12, porque base e altura não mudaram. Isso responde, de uma
-vez, às duas dúvidas desta seção: a altura que entra na fórmula é a
-perpendicular, e ela vale mesmo quando fica do lado de fora.
-
-> **Erro comum:** usar um dos lados inclinados como altura. Num triângulo de
-> lados 5, 6 e 7, nenhum desses números é altura de nada. Só num triângulo
-> **retângulo** um lado é altura do outro — os dois catetos são perpendiculares
-> entre si, e por isso a área do triângulo retângulo é
-> $\frac{\text{cateto} \times \text{cateto}}{2}$.
-
-## Trapézio: a média das bases
-
-Um **trapézio** tem um par de lados paralelos, de comprimentos diferentes: a
-base maior $B$ e a base menor $b$. A altura $h$ é a distância perpendicular
-entre elas.
-
-Exemplo: a lateral do sótão é um trapézio. Os dois lados verticais, de 2,5 m e
-4 m, são paralelos, e são eles as bases. Contraexemplo: um quadrilátero sem
-nenhum par de lados paralelos, como uma pipa, **não** é trapézio, e a fórmula
-desta seção não se aplica a ele.
-
-O mesmo truque do triângulo resolve: duplique e gire.
-
-<GeoFigure
-  unit={40}
-  padding={50}
-  polygons={[
-    {points: [[0, 0], [4, 0], [3.2, 2.2], [1.2, 2.2]], tone: 1},
-    {points: [[4, 0], [6, 0], [7.2, 2.2], [3.2, 2.2]], tone: 2},
-  ]}
-  segments={[{from: [1.2, 0], to: [1.2, 2.2], tone: 3, dashed: true}]}
-  angles={[{at: [1.2, 0], from: [4, 0], to: [1.2, 2.2], right: true, tone: 3}]}
-  labels={[
-    {at: [2, -0.42], math: 'B', tone: 1, fontSize: 14},
-    {at: [2.2, 2.62], math: 'b', tone: 1, fontSize: 14},
-    {at: [0.94, 1.1], math: 'h', tone: 3, fontSize: 14},
-    {at: [5.2, 1.1], math: '\\text{cópia}', tone: 2, fontSize: 12},
-  ]}
-  caption="Duas cópias do trapézio formam um paralelogramo de base B + b e altura h."
-/>
-
-O paralelogramo resultante tem base $B + b$ (a base maior de um encostada na
-base menor do outro) e altura $h$. Sua área é $(B+b) \times h$. Como ele é feito
-de dois trapézios iguais:
-
-> **Área do trapézio:** $A = \dfrac{(B + b) \times h}{2}$.
-
-Há uma leitura dessa fórmula que vale mais do que a fórmula: reescreva-a como
+**A conta.** A área do quarto, da seção anterior:
 
 $$
-A = \underbrace{\frac{B+b}{2}}_{\text{m\'edia das bases}} \times h.
+A = 4{,}50 \times 3{,}20 = 14{,}4 \text{ m}^2.
 $$
 
-Ou seja: **o trapézio tem a mesma área de um retângulo de mesma altura, cuja
-base é a média das duas bases**. Na lateral do sótão, as bases medem 2,5 m e
-4 m, e a média é $\frac{2{,}5 + 4}{2} = 3{,}25$ m. A parede tem a mesma área de
-um retângulo de 3,25 m por 3 m.
-
-Isso dá um teste de sanidade barato: a área do trapézio tem de ficar **entre** a
-do retângulo com a base menor e a do retângulo com a base maior.
-
-### As três fórmulas são uma só
-
-Vale ver quanto isso é econômico. A fórmula do trapézio contém as outras:
-
-| Se… | a fórmula vira | que é a área do |
-|---|---|---|
-| $B = b$ | $\frac{2b \times h}{2} = b \times h$ | retângulo (ou paralelogramo) |
-| $b = 0$ | $\frac{B \times h}{2}$ | triângulo |
-
-Fazer a base menor encolher até zero é literalmente transformar o trapézio num
-triângulo, e a fórmula acompanha a transformação. Isso não é coincidência: as
-três saíram do mesmo recorte-e-encaixe.
-
-## Resolvendo o problema do piso
-
-**O quarto.** Área do retângulo:
-
-$$
-A = 3{,}20 \times 4{,}50 = 14{,}4 \text{ m}^2.
-$$
-
-Com 10% a mais para perdas:
+A margem de 10% para perdas se aplica à área, antes de dividir pelas caixas.
+Somar 10% é multiplicar por $1 + 0{,}10 = 1{,}10$:
 
 $$
 14{,}4 \times 1{,}10 = 15{,}84 \text{ m}^2.
@@ -424,40 +414,424 @@ $$
 15{,}84 \div 2{,}5 = 6{,}336.
 $$
 
-Não existe fração de caixa, e arredondar para baixo deixaria o serviço
-incompleto — então são **7 caixas**. O custo:
+A loja não vende 0,336 de caixa. Com 6 caixas, que cobrem 15 m², faltariam
+0,84 m² dos 15,84 m² necessários. Por isso a
+resposta é arredondada **para cima**: o menor número inteiro de caixas que não
+fica abaixo de 6,336, que é 7. Essa regra vale mesmo quando a sobra é pequena:
+6,01 caixas também viram 7. Só quando a divisão dá um inteiro exato, como 6,0,
+a resposta é esse inteiro.
 
 $$
 7 \times 89 = 623.
 $$
 
-O piso sai por **R\$ 623**, cobrindo $7 \times 2{,}5 = 17{,}5$ m². Sobram
-$17{,}5 - 14{,}4 = 3{,}1$ m² de folga. Os 10% pedidos seriam só
-$14{,}4 \times 0{,}10 = 1{,}44$ m², então a folga real passa do dobro disso.
-É o preço de a caixa ser indivisível: a sétima caixa entra inteira, mesmo que
-só um terço dela seja necessário.
+O piso sai por **R\$ 623**, e as 7 caixas cobrem $7 \times 2{,}5 = 17{,}5$ m².
+A folga é $17{,}5 - 14{,}4 = 3{,}1$ m². Os 10% pedidos seriam só
+$14{,}4 \times 0{,}10 = 1{,}44$ m², e a folga real passa do dobro disso. É o
+preço de a caixa ser indivisível: a sétima caixa entra inteira, embora só cerca
+de um terço dela seja necessário ($0{,}336$ de caixa).
 
-**A empena.** A parede triangular sob o telhado tem 6 m de largura na base e 2 m
-de altura no ponto mais alto:
+## O paralelogramo vira retângulo: recortar e deslizar
+
+Um **paralelogramo** é um quadrilátero com os dois pares de lados opostos
+paralelos. Parece um retângulo empurrado de lado: a base fica no chão e o lado
+de cima escorrega para a direita, sempre na mesma altura.
+
+Exemplo: todo retângulo é um paralelogramo, porque os lados opostos dele são
+paralelos (e o quadrado também, por ser retângulo). Contraexemplo: a lateral do
+sótão **não** é um paralelogramo. Ela tem só um par de lados paralelos (os dois
+lados verticais), e isso a faz um trapézio, que tem uma seção própria adiante.
+
+Para achar a área, transforme o paralelogramo num retângulo, sem perder nem
+ganhar superfície:
+
+1. Do canto de cima à esquerda, trace uma linha até a base, em ângulo reto com
+   ela. Essa linha é a **altura** $h$.
+2. Corte o paralelogramo nessa linha. À esquerda fica um triângulo.
+3. Deslize o triângulo para a direita, uma distância igual à base $b$.
+4. Ele encaixa no vão do lado direito, e a figura vira um retângulo.
+
+<AreaParallelogramCut />
+
+Por que o triângulo encaixa exatamente no vão? Os lados opostos de um
+paralelogramo são paralelos e têm o mesmo comprimento. Por isso o lado
+inclinado da direita é o lado inclinado da esquerda deslocado $b$ para a
+direita. Deslizando o triângulo essa mesma distância, o lado inclinado dele cai
+em cima do lado da direita.
+
+O que mudou foi a forma: agora é um retângulo de base $b$ e altura $h$, cuja
+área já sabemos calcular. O que permaneceu foi a quantidade de superfície:
+nenhum pedaço foi acrescentado nem jogado fora, só mudou de lugar.
+
+> **Área do paralelogramo:** $A = b \times h$, onde $h$ é a altura relativa à
+> base $b$.
+
+Um caso de fronteira: quando o lado de cima escorrega mais do que a base
+inteira, a linha do passo 1 cai fora da base, e um corte só não basta. Cortando
+o paralelogramo em mais pedaços, a mesma ideia funciona, e a área continua
+$b \times h$.
+
+<details>
+<summary>Confira: o que garante que a área do retângulo final é a área do paralelogramo?</summary>
+
+O retângulo foi montado com as mesmas peças do paralelogramo, sem sobra e sem
+sobreposição. Mover uma peça não muda o tamanho dela, então a superfície total
+é a mesma.
+
+</details>
+
+## A altura é a distância entre as bases, não o lado inclinado
+
+No paralelogramo há dois comprimentos que se confundem. **O lado inclinado
+$\ell$ é a borda** da figura. **A altura $h$ é a distância entre as duas bases
+paralelas**, medida em ângulo reto com elas. Só a altura entra na fórmula.
+
+O explorador abaixo mantém a base e a altura fixas e empurra o topo para o
+lado. O lado inclinado $\ell$ cresce, e o painel mostra também o que daria a
+conta errada $b \times \ell$. *Antes de mexer, preveja:* a área de verdade vai
+aumentar, diminuir ou ficar igual?
+
+<ShearExplorer shape="parallelogram" />
+
+A área fica igual o tempo todo, porque em qualquer posição do controle o
+recorte da seção anterior forma um retângulo de base 6 e altura 4. Já
+$b \times \ell$ cresce junto com o lado. Se o lado inclinado decidisse a área,
+ela também cresceria, e não cresce.
+
+O lado inclinado é sempre maior que a altura, a não ser no retângulo. O
+motivo é Pitágoras: o lado inclinado, a altura e o pedaço da base entre os dois
+formam um triângulo retângulo, e o lado inclinado é a hipotenusa dele. Só com o
+topo sem deslocamento os dois coincidem, e aí a figura é um retângulo.
+
+> **Altura do paralelogramo relativa a uma base:** a distância entre a reta
+> dessa base e a reta do lado oposto, medida em ângulo reto.
+
+Qualquer um dos dois pares de lados pode servir de base, e cada par tem a sua
+altura. Os dois produtos base vezes altura dão a mesma área, porque medem a
+mesma figura.
+
+> **Erro comum:** usar o lado inclinado como altura. Empurre um paralelogramo
+> cada vez mais, com os lados sempre do mesmo comprimento: ele fica achatado,
+> a altura diminui e a área vai chegando perto de zero. O lado inclinado não
+> mudou, e a área mudou. Por isso o lado não pode ser o que decide a área.
+
+<details>
+<summary>Confira: um paralelogramo tem base 5, lado inclinado 4 e altura 3. Qual é a área?</summary>
+
+$5 \times 3 = 15$. O lado inclinado, 4, mede a borda, não a distância entre as
+duas bases paralelas. Se você encontrou 20, usou o lado no lugar da altura.
+
+</details>
+
+## O triângulo é metade de um paralelogramo
+
+Esta é a construção mais útil da página. Siga os passos com qualquer
+triângulo:
+
+1. Faça uma cópia exata do triângulo.
+2. Escolha a base, e marque o ponto médio de um dos outros dois lados.
+3. Gire a cópia meia volta (180°) em torno desse ponto.
+4. A cópia encosta no original pelo lado marcado, e os dois formam um
+   paralelogramo.
+
+<AreaHalfTurnCopy
+  points={[[0, 0], [4, 0], [1.4, 2.4]]}
+  side={1}
+  segments={[{from: [1.4, 2.4], to: [1.4, 0], tone: 3, dashed: true}]}
+  rights={[{at: [1.4, 0], from: [4, 0], to: [1.4, 2.4]}]}
+  labels={[
+    {at: [2.6, 0], math: 'b', tone: 1, dy: 18},
+    {at: [1.4, 1.1], math: 'h', tone: 3, dx: -12},
+  ]}
+  formula="A_{\text{paralelogramo}} = b \times h \qquad A_{\text{triângulo}} = \frac{b \times h}{2}"
+  caption="A cópia (laranja) gira meia volta em torno do ponto médio do lado da direita e se encaixa no triângulo original (azul). Juntos, eles formam um paralelogramo de base b e altura h."
+/>
+
+Por que a figura final é um paralelogramo? A meia volta em torno do ponto
+médio troca as duas pontas do lado marcado de lugar, então a cópia encosta no
+original por esse lado inteiro. Além disso, girar meia volta leva cada reta
+numa reta paralela a ela. Os dois lados novos da figura são da cópia, e cada um
+é a imagem, pela meia volta, do lado do original que fica de frente para ele.
+Por isso cada par de lados opostos é paralelo.
+
+O paralelogramo tem a mesma base $b$ e a mesma altura $h$ do triângulo, e área
+$b \times h$. Ele é feito de duas peças idênticas, então cada uma vale metade:
+
+> **Área do triângulo:** $A = \dfrac{b \times h}{2}$, onde $h$ é a altura
+> relativa à base $b$.
+
+A divisão por 2 não é uma correção arbitrária: é a cópia que foi acrescentada
+para montar o paralelogramo, e que agora é retirada.
+
+Repare no que a construção fez. Ela transformou um problema **novo** (a área
+do triângulo) num problema **já resolvido** (a área do paralelogramo, que por
+sua vez virou retângulo). É a mesma estratégia da demonstração de
+[Pitágoras](./teorema-de-pitagoras): não medir de novo, e sim reorganizar as
+peças até cair em algo conhecido.
+
+Exemplo: no triângulo retângulo de catetos 6 e 8, os catetos são
+perpendiculares, então um é a base e o outro é a altura:
+$\frac{6 \times 8}{2} = 24$. Contraexemplo: num triângulo de lados 5, 5 e 8,
+a área **não** é $\frac{8 \times 5}{2} = 20$. O lado 5 é inclinado em relação
+à base 8. A altura relativa a essa base cai no meio dela (o triângulo é
+isósceles), e por Pitágoras mede $\sqrt{5^2 - 4^2} = 3$. A área é
+$\frac{8 \times 3}{2} = 12$.
+
+### De volta ao sótão: a empena
+
+A parede triangular tem 6 m de base e 2 m de altura no ponto mais alto, e a
+altura é vertical, em ângulo reto com o chão. *Previsão:* um retângulo de 6 m
+por 2 m teria 12 m², e a empena é metade dele. A conta confirma:
 
 $$
 A = \frac{6 \times 2}{2} = 6 \text{ m}^2.
 $$
 
-**A lateral.** A parede em trapézio começa com 2,5 m de altura de um lado,
-termina com 4 m do outro, e tem 3 m de comprimento. Aqui é preciso identificar
-quem é quem: as duas alturas são as **bases paralelas** ($B = 4$ e $b = 2{,}5$),
-e o comprimento da parede é a **altura** do trapézio ($h = 3$):
+<details>
+<summary>Confira: por que a fórmula do triângulo tem uma divisão por 2, e a do retângulo não?</summary>
+
+Porque duas cópias do triângulo formam um paralelogramo de mesma base e mesma
+altura, e o paralelogramo tem área $b \times h$. O triângulo é uma das duas
+metades.
+
+</details>
+
+## A altura pode cair fora do triângulo
+
+Na lição de triângulos, a altura do isósceles caía no meio da base. Num
+triângulo qualquer, a altura continua saindo de um vértice e chegando em
+ângulo reto ao lado oposto. Mas, se o triângulo tem um ângulo obtuso, o pé
+dessa perpendicular pode cair **fora** do lado. Por isso a definição completa
+fala da **reta** que contém o lado:
+
+> **Altura do triângulo relativa a um lado:** o segmento que sai do vértice
+> oposto a esse lado e chega em ângulo reto à reta que contém o lado
+> (prolongado, se for preciso). O comprimento desse segmento também se chama
+> altura.
+
+A construção da cópia girada não depende de onde o pé da altura cai. Veja com
+um triângulo de ângulo obtuso embaixo, à direita:
+
+<AreaHalfTurnCopy
+  points={[[0, 0], [4, 0], [5, 2.4]]}
+  side={2}
+  segments={[
+    {from: [4, 0], to: [5, 0], dashed: true},
+    {from: [5, 2.4], to: [5, 0], tone: 3, dashed: true},
+  ]}
+  rights={[{at: [5, 0], from: [4, 0], to: [5, 2.4]}]}
+  labels={[
+    {at: [2, 0], math: 'b', tone: 1, dy: 18},
+    {at: [5, 1.2], math: 'h', tone: 3, dx: 14},
+  ]}
+  formula="A_{\text{triângulo}} = \frac{b \times h}{2}"
+  caption="O pé da altura cai fora da base, num prolongamento tracejado. A cópia girada meia volta em torno do ponto médio do lado mais longo forma, mesmo assim, um paralelogramo de base b e altura h."
+/>
+
+No explorador abaixo, a base mede 6 e o vértice de cima anda sobre uma reta
+paralela à base, sempre a 4 de altura. *Pause e tente:* leve o vértice para
+além da ponta direita da base, até a altura cair fora do triângulo. Observe o
+que acontece com os dois lados e com a área.
+
+<ShearExplorer shape="triangle" />
+
+Os dois lados mudam de tamanho a cada posição: o esquerdo vai de 4 a mais
+de 9. A área não sai de 12, porque base e altura não mudaram. Isso responde às
+duas dúvidas desta seção: a altura que entra na fórmula é a perpendicular, e
+ela vale mesmo quando fica do lado de fora.
+
+No triângulo **retângulo**, a altura relativa a um cateto é o outro cateto:
+os dois já são perpendiculares. Por isso a área dele é
+$\frac{\text{cateto} \times \text{cateto}}{2}$.
+
+> **Erro comum:** usar um lado inclinado como altura. Num triângulo de lados
+> 5, 6 e 7, nenhum dos três lados é uma altura, porque nenhum ângulo é reto:
+> as três alturas medem cerca de 5,88, 4,90 e 4,20. Só no triângulo retângulo
+> um lado é altura de outro.
+
+<details>
+<summary>Confira: num triângulo obtusângulo, a altura que cai fora deixa a fórmula errada?</summary>
+
+Não. A altura é a distância do vértice até a **reta** da base, e a cópia
+girada forma um paralelogramo de mesma base e mesma altura, esteja o pé da
+altura dentro ou fora da base. A área continua sendo $\frac{b \times h}{2}$.
+
+</details>
+
+## Qualquer lado serve de base: três bases, três alturas, a mesma área
+
+"Base" não quer dizer "o lado que está embaixo no desenho". A base é o lado
+que você escolhe, e a altura tem de ser a relativa a esse lado. Um triângulo
+tem três lados, então tem três pares de base e altura.
+
+Escolha uma base no explorador. O triângulo, de lados 5, 5 e 8, gira até o lado
+escolhido ficar embaixo, e a altura relativa a ele aparece. *Antes de apertar,
+preveja:* a área vai mudar de uma escolha para outra?
+
+<AreaTriangleBases />
+
+Com a base de 8, a altura é 3. Com uma base de 5, a altura é 4,8, e o pé dela
+cai fora do lado, porque o ângulo entre os dois lados de 5 é obtuso. As contas
+dão o mesmo número:
+
+$$
+\frac{8 \times 3}{2} = 12 \qquad \frac{5 \times 4{,}8}{2} = 12.
+$$
+
+Não podia ser diferente: a área é da figura, e não da maneira de medi-la. Isso
+dá um jeito de achar uma altura que não foi informada. Sabendo que a área é 12,
+a altura relativa ao lado 5 é o número que satisfaz $\frac{5 \times h}{2} = 12$,
+ou seja, $h = \frac{2 \times 12}{5} = 4{,}8$.
+
+O que **não** pode é misturar: a base de um par com a altura de outro.
+$\frac{8 \times 4{,}8}{2} = 19{,}2$ não é a área de nada, porque 4,8 é a altura
+relativa ao lado 5, e não ao lado 8.
+
+<details>
+<summary>Confira: um triângulo tem área 30. Quanto mede a altura relativa a um lado de 12?</summary>
+
+$\frac{12 \times h}{2} = 30$, então $12 \times h = 60$ e $h = 5$. Conferindo:
+$\frac{12 \times 5}{2} = 30$.
+
+</details>
+
+## O trapézio: duas cópias formam um paralelogramo de base B + b
+
+> Nesta lição, **trapézio** é um quadrilátero com pelo menos um par de lados
+> opostos paralelos. Esses dois lados são as **bases**: a maior, $B$, e a
+> menor, $b$. A **altura** $h$ é a distância entre as retas das duas bases,
+> medida em ângulo reto.
+
+Atenção: muitos livros pedem **exatamente** um par de lados paralelos. Com essa
+outra definição, o paralelogramo não é trapézio. Com a desta lição, todo
+paralelogramo é um trapézio de bases iguais. A fórmula da área vale nos dois
+casos, porque ela usa só um par de lados paralelos.
+
+Exemplo: a lateral do sótão é um trapézio. Os dois lados verticais, de 2,5 m e
+4 m, são paralelos, e são eles as bases. Contraexemplo: uma pipa comum, de
+lados que não são paralelos entre si, **não** é trapézio, e a fórmula desta
+seção não se aplica a ela. Um triângulo também não é: nem é quadrilátero.
+
+O mesmo movimento do triângulo resolve: copie e gire meia volta, agora em
+torno do ponto médio de um dos lados que não são bases.
+
+<AreaHalfTurnCopy
+  points={[[0, 0], [4, 0], [3.2, 2.2], [1.2, 2.2]]}
+  side={1}
+  unit={44}
+  segments={[{from: [1.2, 2.2], to: [1.2, 0], tone: 3, dashed: true}]}
+  rights={[{at: [1.2, 0], from: [4, 0], to: [1.2, 2.2]}]}
+  labels={[
+    {at: [2, 0], math: 'B', tone: 1, dy: 17},
+    {at: [2.2, 2.2], math: 'b', tone: 1, dy: -16},
+    {at: [1.2, 1.1], math: 'h', tone: 3, dx: -12},
+    {at: [2, 0], math: 'B', tone: 2, dy: 17, copy: true, final: true},
+    {at: [2.2, 2.2], math: 'b', tone: 2, dy: -16, copy: true, final: true},
+  ]}
+  dims={[{from: [0, 0], to: [6, 0], label: 'B + b', offset: 0.85, final: true}]}
+  formula="A_{\text{paralelogramo}} = (B + b) \times h \qquad A_{\text{trapézio}} = \frac{(B + b) \times h}{2}"
+  caption="A cópia do trapézio gira meia volta em torno do ponto médio do lado da direita. A base menor dela vai parar ao lado da base maior do original: o paralelogramo formado tem base B + b e a mesma altura h."
+/>
+
+O paralelogramo formado tem base $B + b$: embaixo, a base maior do original
+seguida da base menor da cópia. Ele tem a mesma altura $h$, e área
+$(B + b) \times h$. Como é feito de dois trapézios iguais:
+
+> **Área do trapézio:** $A = \dfrac{(B + b) \times h}{2}$.
+
+Exemplo: um trapézio de bases 7 m e 3 m e altura 5 m tem área
+$\frac{(7 + 3) \times 5}{2} = 25$ m². Cuidado: num trapézio com lado
+inclinado de 6 m, esse 6 **não** entra no lugar de $h$. Como no
+paralelogramo, a altura é a distância entre as bases.
+
+<details>
+<summary>Confira: na construção, por que a base do paralelogramo é B + b, e não 2B?</summary>
+
+Porque a cópia foi girada meia volta: o lado que era a base maior dela foi para
+cima, e a base menor desceu. Embaixo ficam a base maior do original e a base
+menor da cópia, lado a lado.
+
+</details>
+
+## A área do trapézio é a média das bases vezes a altura
+
+A fórmula pode ser lida de outro jeito. Dividir a soma por 2 antes ou depois de
+multiplicar por $h$ dá o mesmo número, então:
+
+$$
+A = \frac{(B + b) \times h}{2} = \frac{B + b}{2} \times h.
+$$
+
+E $\frac{B + b}{2}$ é a **média das duas bases**. Ou seja: o trapézio tem a
+mesma área de um retângulo de mesma altura cuja base é a média das bases.
+
+No explorador, a base maior mede 6 e a altura mede 3. Mude a base menor e
+observe o retângulo tracejado, de base igual à média. *Pause e tente:* leve a
+base menor até 0 e depois até 6. Que figura aparece em cada ponta?
+
+<AreaTrapezoidExplorer />
+
+Onde vai parar a diferença entre o trapézio e o retângulo? Em cada lado
+inclinado, um triângulo do trapézio fica para fora do retângulo, de um lado da
+linha do meio. Do outro lado da linha do meio, junto ao mesmo lado inclinado,
+um triângulo do retângulo fica fora do trapézio. Os dois são iguais: girando um
+deles meia volta em torno do ponto onde a linha do meio corta o lado inclinado,
+ele cai em cima do outro. É o mesmo giro das seções anteriores. Por isso o
+retângulo e o trapézio têm a mesma área.
+
+Essa troca dá também o tamanho da linha do meio. O retângulo tem a linha do meio
+como base, e a área dele é a do trapézio, $\frac{B + b}{2} \times h$. Então a
+linha do meio mede $\frac{B + b}{2}$, a média das bases.
+
+A média dá um teste de sanidade: a área do trapézio fica **entre** a do
+retângulo de base $b$ e a do retângulo de base $B$, ambos com a mesma altura.
+
+### As três fórmulas são uma só
+
+Nas duas pontas do controle, a fórmula do trapézio vira as outras:
+
+| Se… | a fórmula vira | que é a área do |
+|---|---|---|
+| $b = B$ | $\frac{(B + B) \times h}{2} = B \times h$ | paralelogramo (ou retângulo) |
+| $b = 0$ | $\frac{(B + 0) \times h}{2} = \frac{B \times h}{2}$ | triângulo |
+
+Com $b = B$, as duas bases têm o mesmo tamanho e são paralelas, e o
+quadrilátero é um paralelogramo. Com $b = 0$, a base menor encolheu até virar
+um ponto. A figura deixou de ser um quadrilátero e é um triângulo, e a fórmula
+acompanha essa passagem. Não é coincidência: as três fórmulas saíram do mesmo
+recorte e encaixe.
+
+<details>
+<summary>Confira: um trapézio tem bases 10 e 4 e altura 3. Qual é a média das bases, e qual é a área?</summary>
+
+A média é $\frac{10 + 4}{2} = 7$, e a área é $7 \times 3 = 21$. Sanidade: fica
+entre $4 \times 3 = 12$ e $10 \times 3 = 30$.
+
+</details>
+
+## Resolvendo a lateral do sótão
+
+A parede em trapézio começa com 2,5 m de altura de um lado, termina com 4 m do
+outro, e tem 3 m de comprimento. Aqui é preciso identificar quem é quem. As
+duas alturas da parede são os lados **paralelos**, as bases ($B = 4$ e
+$b = 2{,}5$). O comprimento da parede, no chão, é perpendicular a elas, e por
+isso é a **altura** do trapézio ($h = 3$).
+
+*Previsão:* a média das bases fica entre 2,5 e 4, perto de 3,25. Então a área
+deve ficar perto de $3{,}25 \times 3$, um pouco menos que 10 m².
 
 $$
 A = \frac{(4 + 2{,}5) \times 3}{2} = \frac{6{,}5 \times 3}{2}
 = \frac{19{,}5}{2} = 9{,}75 \text{ m}^2.
 $$
 
-Teste de sanidade pela média das bases: uma parede retangular de 2,5 m por 3 m
-teria 7,5 m², e uma de 4 m por 3 m teria 12 m². O trapézio deu 9,75 m², que
-fica entre os dois. Mais que isso: $\frac{7{,}5 + 12}{2} = 9{,}75$, o ponto
-exato do meio — como a leitura pela média das bases previa. ✓
+Sanidade pela média das bases: uma parede retangular de 2,5 m por 3 m teria
+7,5 m², e uma de 4 m por 3 m teria 12 m². O trapézio deu 9,75 m², entre os
+dois. E mais: $\frac{7{,}5 + 12}{2} = 9{,}75$, exatamente o meio, como a média
+das bases previa. ✓
+
+Com isso, as três superfícies do problema estão medidas: piso de 14,4 m²
+(7 caixas, R\$ 623), empena de 6 m² e lateral de 9,75 m².
 
 ## Exemplos resolvidos
 
@@ -465,18 +839,23 @@ exato do meio — como a leitura pela média das bases previa. ✓
 
 Um triângulo retângulo tem catetos 9 cm e 12 cm. Qual é sua área?
 
+*Previsão:* metade de um retângulo de 9 por 12, que tem 108 cm². Deve dar 54.
+
 Os catetos são perpendiculares, então um serve de base e o outro de altura:
 
 $$
 A = \frac{9 \times 12}{2} = \frac{108}{2} = 54 \text{ cm}^2.
 $$
 
-Repare que a hipotenusa (15 cm, pelo terno $(9,12,15)$) **não entra na conta**.
+Repare que a hipotenusa (15 cm, pelo terno $(9,\ 12,\ 15)$) **não entra na
+conta**: ela é inclinada em relação aos dois catetos.
 
 ### Exemplo 2: da área para o lado
 
 *Pause e tente antes de ler.* Um terreno quadrado tem 400 m² de área. Quanto
 mede o lado? E quanto de cerca é preciso para contorná-lo?
+
+*Previsão:* $20 \times 20 = 400$, então o lado deve ser 20 m.
 
 $$
 \ell^2 = 400 \quad\Longrightarrow\quad \ell = \sqrt{400} = 20 \text{ m}.
@@ -485,26 +864,30 @@ $$
 O perímetro é a soma dos quatro lados: $4 \times 20 = 80$ m de cerca.
 
 Repare na diferença de natureza entre as duas respostas: a área veio em m², a
-cerca em m. Perímetro é comprimento; área é comprimento ao quadrado.
+cerca em m. Perímetro é comprimento; área é comprimento vezes comprimento.
 
 ### Exemplo 3: altura desconhecida
 
 *Pause e tente antes de ler.* Um triângulo tem área 84 cm² e base 14 cm. Qual é
 sua altura?
 
-Partindo da fórmula e isolando $h$, como em uma
-[equação do 1º grau](../equacoes/equacoes-do-primeiro-grau):
+*Previsão:* $14 \times 12 = 168$, que é o dobro de 84. A altura deve ser 12.
+
+Partindo da fórmula, tire do lado do $h$, um passo de cada vez, o que o
+acompanha, como numa
+[equação do 1º grau](../equacoes/equacoes-do-primeiro-grau). Multiplique os
+dois lados por 2, e depois divida os dois por 14:
 
 $$
 84 = \frac{14 \times h}{2}
 $$
 
 $$
-168 = 14h
+168 = 14 \times h
 $$
 
 $$
-h = 12 \text{ cm}.
+h = 168 \div 14 = 12 \text{ cm}.
 $$
 
 Verificação: $\frac{14 \times 12}{2} = 84$ ✓.
@@ -514,89 +897,141 @@ Verificação: $\frac{14 \times 12}{2} = 84$ ✓.
 *Pause e tente antes de ler.* Um canteiro em trapézio tem bases de 8 m e 5 m e
 altura 4 m. Quantos sacos de terra são necessários, se cada saco cobre 2 m²?
 
+*Previsão:* a média das bases é 6,5, então a área é perto de $6{,}5 \times 4$,
+uns 26 m², e os sacos devem ser uns 13.
+
 $$
-A = \frac{(8+5) \times 4}{2} = \frac{13 \times 4}{2} = 26 \text{ m}^2.
+A = \frac{(8 + 5) \times 4}{2} = \frac{13 \times 4}{2} = 26 \text{ m}^2.
 $$
 
 $$
 26 \div 2 = 13 \text{ sacos.}
 $$
 
-Sanidade: a média das bases é 6,5 m, e $6{,}5 \times 4 = 26$ ✓ — o mesmo número
-por outro caminho.
+A divisão deu um inteiro exato, então não há o que arredondar: 13 sacos cobrem
+exatamente os 26 m². Sanidade: $6{,}5 \times 4 = 26$ ✓, o mesmo número pela
+média das bases.
 
 ### Exemplo 5: o efeito de ampliar
 
 *Pause e tente antes de ler.* Um retângulo de 3 m por 5 m será ampliado com
 razão $k = 4$. Qual é a nova área?
 
-Pelo caminho direto: os lados viram 12 m e 20 m, e a área é 240 m².
+*Previsão:* a área cresce pelo fator $k^2 = 16$, e não 4. Deve passar de 15 m²
+para bem mais de 200.
+
+Pelo caminho direto: os lados viram 12 m e 20 m, e a área é
+$12 \times 20 = 240$ m².
 
 Pela regra do $k^2$: a área original é 15 m², e
 $15 \times 4^2 = 15 \times 16 = 240$ m². ✓
 
-O segundo caminho não precisou calcular os lados novos — e é o único viável
-quando a figura é irregular.
+O segundo caminho não precisou calcular os lados novos. Por isso ele serve
+também para figuras que não têm fórmula simples, como a planta de uma casa ou
+um mapa: se a área original é conhecida, a ampliada é ela vezes $k^2$.
 
 ## Erros comuns
 
 > **Erro 1: confundir área com perímetro.** Perímetro é o contorno (soma dos
-> lados, em metros); área é o preenchimento (em metros quadrados). Cerca e tinta
-> são perímetro e área, respectivamente — e não crescem juntos: dois terrenos com
-> o mesmo perímetro podem ter áreas muito diferentes. Um retângulo $1 \times 9$
-> e um $5 \times 5$ têm ambos perímetro 20, mas áreas 9 e 25.
+> lados, em metros); área é o preenchimento (em metros quadrados). Cerca e
+> tinta são perímetro e área, respectivamente, e os dois não andam juntos.
 
-> **Erro 2: esquecer o $\div 2$ no triângulo.** O resultado sai exatamente ao
+Dois retângulos com o mesmo perímetro podem ter áreas bem diferentes:
+
+<GeoFigure
+  unit={20}
+  padding={34}
+  polygons={[
+    {points: [[0, 0], [9, 0], [9, 1], [0, 1]], tone: 1},
+    {points: [[11, 0], [18, 0], [18, 3], [11, 3]], tone: 2},
+    {points: [[20, 0], [25, 0], [25, 5], [20, 5]], tone: 3},
+  ]}
+  labels={[
+    {at: [4.5, -0.9], math: '9 \\times 1', fontSize: 13},
+    {at: [4.5, -1.9], math: 'P = 20,\\ A = 9', fontSize: 12, tone: 1},
+    {at: [14.5, -0.9], math: '7 \\times 3', fontSize: 13},
+    {at: [14.5, -1.9], math: 'P = 20,\\ A = 21', fontSize: 12, tone: 2},
+    {at: [22.5, -0.9], math: '5 \\times 5', fontSize: 13},
+    {at: [22.5, -1.9], math: 'P = 20,\\ A = 25', fontSize: 12, tone: 3},
+  ]}
+  caption="Três retângulos com o mesmo perímetro, 20. As áreas são 9, 21 e 25. Com o perímetro fixo, a área é maior quanto mais perto o retângulo está de um quadrado."
+/>
+
+O contrário também acontece: um retângulo de 16 por 1 e um quadrado de 4 por 4
+têm a mesma área, 16, e perímetros 34 e 16. Entre todos os retângulos de mesmo
+perímetro, o quadrado é o de maior área.
+
+> **Erro 2: esquecer o $\div 2$ no triângulo.** O resultado sai exatamente o
 > dobro. Se a resposta parecer grande demais para a figura, confira essa
 > divisão primeiro.
 
 > **Erro 3: usar o lado inclinado como altura.** Vale para paralelogramo,
-> triângulo e trapézio. A altura é **perpendicular** à base; o lado inclinado é
-> sempre maior que ela.
+> triângulo e trapézio. A altura é **perpendicular** à base, e um lado que não
+> é perpendicular à base é sempre maior que a altura (ele é a hipotenusa de um
+> triângulo retângulo que tem a altura como cateto).
 
 > **Erro 4: converter unidades de área com o fator do comprimento.** De m² para
-> cm², multiplique por 10 000, não por 100.
+> cm², multiplique por 10 000, não por 100. Os 100 cm² são só a primeira fila
+> de quadradinhos.
+
+> **Erro 5: arredondar caixas para baixo.** 6,336 caixas viram 7, e não 6.
+> Arredondando para baixo, a área necessária nunca fica coberta, por menor que
+> seja a parte decimal.
+
+> **Erro 6: misturar a base de um par com a altura de outro.** No triângulo de
+> lados 5, 5 e 8, a altura 4,8 é relativa ao lado 5. Usá-la com a base 8 dá
+> 19,2, e a área é 12.
 
 ## Perguntas de verificação
 
 1. Por que a unidade de área tem expoente 2?
 2. Na dedução da área do paralelogramo, o que exatamente foi preservado quando o
-   triângulo foi recortado e deslizado?
+   triângulo foi recortado e deslizado? E o que mudou?
 3. Por que a fórmula do triângulo tem uma divisão por 2, e a do retângulo não?
 4. Em que sentido a fórmula do trapézio “contém” as outras duas?
 5. Dois terrenos têm o mesmo perímetro. Eles têm necessariamente a mesma área?
 6. Se você dobra a base de um triângulo e mantém a altura, o que acontece com a
    área? E se dobra as duas?
 7. No explorador do triângulo, o lado esquerdo passa de 9, e a área continua 12.
-   O que esse experimento prova sobre usar um lado inclinado na fórmula?
+   O que esse experimento mostra sobre usar um lado inclinado na fórmula?
+8. Um triângulo tem três alturas diferentes. Como as três fórmulas
+   $\frac{b \times h}{2}$ podem dar a mesma área?
+9. Por que 1 m² não é 100 cm²?
 
 <details>
 <summary>Respostas para conferência</summary>
 
-1. Porque a área nasce da multiplicação de **dois** comprimentos. O expoente
-   registra quantos comprimentos foram multiplicados: 1 para comprimento, 2 para
-   área, 3 para volume. É também o que faz o fator de conversão ser elevado ao
-   quadrado.
-2. A **quantidade de superfície**. O pedaço recortado não foi ampliado nem
-   encolhido, apenas mudou de posição — então a área total do paralelogramo é
-   igual à do retângulo que se formou. O que mudou foi só a forma, que passou a
-   ser uma cuja área já sabíamos calcular.
+1. Porque a área nasce da multiplicação de **dois** comprimentos: filas vezes
+   quadradinhos por fila. O expoente registra quantos comprimentos foram
+   multiplicados: 1 para comprimento, 2 para área, 3 para volume. É também o
+   que faz o fator de conversão ser elevado ao quadrado.
+2. Foi preservada a **quantidade de superfície**: o pedaço recortado não foi
+   ampliado nem encolhido, só mudou de posição. Mudou a forma, que passou a ser
+   um retângulo, cuja área já sabíamos calcular.
 3. Porque o triângulo é exatamente **metade** de um paralelogramo de mesma base
-   e mesma altura. A divisão por 2 não é uma correção arbitrária: é a segunda
-   cópia que foi retirada.
-4. Fazendo $B = b$, o trapézio vira paralelogramo e a fórmula devolve $bh$.
-   Fazendo $b = 0$, ele vira triângulo e a fórmula devolve $\frac{Bh}{2}$. As
-   três são a mesma construção, com um parâmetro diferente.
-5. Não. Um retângulo $1 \times 9$ e um $5 \times 5$ têm perímetro 20 e áreas 9 e
-   25. Entre todos os retângulos de mesmo perímetro, o quadrado é o de maior
+   e mesma altura. A divisão por 2 retira a cópia que foi acrescentada para
+   montar o paralelogramo.
+4. Fazendo $b = B$, o trapézio é um paralelogramo e a fórmula devolve
+   $B \times h$. Fazendo $b = 0$, a figura vira um triângulo e a fórmula
+   devolve $\frac{B \times h}{2}$. As três são a mesma construção, com uma
+   medida diferente.
+5. Não. Um retângulo $9 \times 1$ e um $5 \times 5$ têm perímetro 20 e áreas 9
+   e 25. Entre todos os retângulos de mesmo perímetro, o quadrado é o de maior
    área.
-6. Dobrar só a base dobra a área — ela é proporcional à base. Dobrar as duas
-   quadruplica, porque a área é o produto das duas: $2 \times 2 = 4$. É a regra
-   do $k^2$.
+6. Dobrar só a base dobra a área, porque a área é proporcional à base quando a
+   altura fica fixa. Dobrar as duas quadruplica, porque a área é o produto das
+   duas: $2 \times 2 = 4$. É a regra do $k^2$.
 7. Que o lado inclinado não decide a área. Ele mudou de tamanho a cada posição,
-   e a área ficou parada. Se a fórmula usasse esse lado, ela daria uma área
-   diferente para cada posição, e a área de verdade não mudou. Quem ficou fixo
-   junto com a área foram a base e a altura perpendicular.
+   e a área ficou parada. Se a fórmula usasse esse lado, daria uma área
+   diferente para cada posição. Quem ficou fixo junto com a área foram a base e
+   a altura perpendicular.
+8. Porque cada altura vem junto com a sua base: quando a base é menor, a altura
+   relativa a ela é maior, na proporção certa. No triângulo de lados 5, 5 e 8,
+   $8 \times 3 = 24$ e $5 \times 4{,}8 = 24$. O produto base vezes altura é o
+   mesmo, porque é o dobro da área da mesma figura.
+9. Porque 100 cm² é só uma fila de quadradinhos de 1 cm ao longo do lado de
+   1 m, uma tira de 1 cm de altura. Para cobrir o quadrado são precisas 100
+   filas: $100 \times 100 = 10\,000$ cm².
 
 </details>
 
@@ -609,36 +1044,41 @@ quando a figura é irregular.
    altura 5 m.
 2. Converta: (a) 3 m² para cm²; (b) 25 000 cm² para m²; (c) 2 km² para m².
 3. Num triângulo de lados 6, 8 e 10, qual par de lados serve diretamente como
-   base e altura? Por quê?
+   base e altura? Por quê? Qual é a altura relativa ao lado 10?
+4. Pela definição desta lição, quais destas figuras são trapézios: um
+   quadrado, um paralelogramo, uma pipa comum, um triângulo?
 
 ### 2. Explicação
 
-4. Explique por que dois retângulos de mesmo perímetro podem ter áreas
+5. Explique por que dois retângulos de mesmo perímetro podem ter áreas
    diferentes, dando um exemplo numérico.
-5. Explique por que a altura de um triângulo obtusângulo pode cair fora da
+6. Explique por que a altura de um triângulo obtusângulo pode cair fora da
    figura sem que a fórmula deixe de valer.
-6. Um colega calculou a área de um paralelogramo de lados 6 e 10 como 60. O que
+7. Um colega calculou a área de um paralelogramo de lados 6 e 10 como 60. O que
    está faltando na informação que ele usou?
 
 ### 3. Aplicação direta
 
-7. Um triângulo tem área 96 cm² e altura 12 cm. Qual é a base?
-8. Um trapézio tem área 45 m², bases 6 m e 9 m. Qual é a altura?
-9. Um quarto de 3,5 m por 4 m será revestido com piso vendido em caixas de
-   1,8 m². Quantas caixas comprar, considerando 10% de perda?
+8. Um triângulo tem área 96 cm² e altura 12 cm. Qual é a base?
+9. Um trapézio tem área 45 m², bases 6 m e 9 m. Qual é a altura?
+10. Um quarto de 3,5 m por 4 m será revestido com piso vendido em caixas de
+    1,8 m². Quantas caixas comprar, considerando 10% de perda?
 
 ### 4. Variação
 
-10. Um terreno retangular de 12 m por 30 m será dividido ao meio por uma
+11. Um terreno retangular de 12 m por 30 m será dividido ao meio por uma
     diagonal. Qual é a área de cada metade? Que fórmula você usou?
-11. Uma parede trapezoidal tem bases 2,2 m e 3,8 m e comprimento 4,5 m. Uma lata
-    de tinta rende 12 m² por demão. Quantas latas para duas demãos?
-12. Uma horta quadrada de 36 m² será ampliada de modo que cada lado aumente 50%.
+12. Uma parede em trapézio, como a lateral do sótão, tem 4,5 m de comprimento no
+    chão e alturas de 2,2 m e 3,8 m nas duas pontas. Uma lata de tinta rende
+    12 m² por demão. Quantas latas para duas demãos?
+13. Uma horta quadrada de 36 m² será ampliada de modo que cada lado aumente 50%.
     Qual será a nova área? Resolva pelos dois caminhos (lado novo e regra do
     $k^2$).
+14. Um piso de 4 m por 3 m será coberto com caixas de 2 m². Quantas caixas,
+    sem margem de perda? E com 10% de margem?
 
 <details>
-<summary>Dica para o 11</summary>
+<summary>Dica para o 12</summary>
 
 Duas demãos dobram a área a ser coberta, não o rendimento da lata. Calcule
 primeiro a área da parede, depois multiplique por 2, e só então divida pelo
@@ -648,28 +1088,29 @@ rendimento.
 
 ### 5. Problema misto
 
-13. Uma empena triangular tem 7 m de base. O telhado sobe 1,5 m do beiral até a
-    cumeeira. Calcule a área da empena e, usando
+15. Uma empena triangular tem 7 m de base, e a cumeeira fica bem acima do meio
+    da base. O telhado sobe 1,5 m do beiral até a cumeeira. Calcule a área da empena e, usando
     [Pitágoras](./teorema-de-pitagoras), o comprimento de cada uma das duas
     águas do telhado (do beiral até a cumeeira).
 
 <details>
-<summary>Dica para o 13</summary>
+<summary>Dica para o 15</summary>
 
 Desenhe a altura da cumeeira até o meio da base. Ela divide a empena em dois
 triângulos retângulos iguais. Em cada um, a água do telhado é a hipotenusa.
 Quanto medem os dois catetos?
 
 </details>
-14. Um piso quadrado de 5 m de lado será coberto com ladrilhos quadrados de
+
+16. Um piso quadrado de 5 m de lado será coberto com ladrilhos quadrados de
     25 cm de lado. Quantos ladrilhos são necessários? Resolva de duas maneiras:
     pela contagem em fileiras e pela divisão de áreas.
 
 ### 6. Justificativa
 
-15. Justifique, sem usar a fórmula pronta, por que a área de um triângulo
-    retângulo de catetos $a$ e $b$ é $\frac{ab}{2}$.
-16. Explique por que a fórmula do trapézio pode ser lida como “um retângulo de
+17. Justifique, sem usar a fórmula pronta, por que a área de um triângulo
+    retângulo de catetos $a$ e $b$ é $\frac{a \times b}{2}$.
+18. Explique por que a fórmula do trapézio pode ser lida como “um retângulo de
     base igual à média das bases”. Onde vai parar o pedaço que sobra da base
     maior?
 
@@ -677,55 +1118,76 @@ Quanto medem os dois catetos?
 <summary>Respostas para conferência</summary>
 
 1. (a) 28 m²; (b) 81 cm²; (c) 30 cm²; (d) $\frac{(7+3)\times5}{2} = 25$ m².
+   Se no item (c) você encontrou 60, esqueceu a divisão por 2.
 2. (a) 30 000 cm²; (b) 2,5 m²; (c) 2 000 000 m². Se você encontrou 300 cm² no
-   item (a), usou o fator do comprimento (100) em vez do fator da área (10 000).
+   item (a), usou o fator do comprimento (100) em vez do fator da área
+   (10 000).
 3. Os lados 6 e 8. O triângulo é retângulo ($36+64=100$), e os catetos são
-   perpendiculares entre si — portanto um é altura relativa ao outro. A área é
-   $\frac{6 \times 8}{2} = 24$.
-4. Porque perímetro e área medem coisas diferentes. Retângulos $2 \times 8$ e
-   $4 \times 6$ têm perímetro 20; as áreas são 16 e 24.
-5. Porque a altura é definida como a distância perpendicular do vértice à
-   **reta** que contém a base, e não ao segmento. A construção do paralelogramo
-   com a cópia girada continua funcionando, então a área continua sendo metade
-   de $b \times h$.
-6. Falta a **altura**. Os lados 6 e 10 não são perpendiculares entre si num
-   paralelogramo qualquer; o 60 só valeria se a figura fosse um retângulo. A
-   área verdadeira é menor.
-7. $96 = \frac{b \times 12}{2} \Rightarrow 192 = 12b \Rightarrow b = 16$ cm.
-8. $45 = \frac{(6+9)h}{2} \Rightarrow 90 = 15h \Rightarrow h = 6$ m.
-9. Área $= 14$ m²; com 10%, 15,4 m²; $15{,}4 \div 1{,}8 \approx 8{,}56$, logo
-   **9 caixas**. Se você respondeu 8, arredondou para baixo — e 8 caixas
-   cobririam só 14,4 m², menos que os 15,4 m² necessários.
-10. Cada metade é um triângulo de catetos 12 e 30:
+   perpendiculares entre si, portanto um é a altura relativa ao outro. A área é
+   $\frac{6 \times 8}{2} = 24$. A altura relativa ao lado 10 sai de
+   $\frac{10 \times h}{2} = 24$: $h = \frac{48}{10} = 4{,}8$. Se você usou 6 ou
+   8 como altura do lado 10, misturou pares: nenhum dos dois é perpendicular à
+   hipotenusa.
+4. O quadrado e o paralelogramo são trapézios pela definição desta lição: têm
+   pelo menos um par de lados paralelos (têm dois). A pipa comum não tem
+   nenhum par de lados paralelos. O triângulo não é quadrilátero. (Pela
+   definição de "exatamente um par", usada em muitos livros, o quadrado e o
+   paralelogramo não seriam trapézios.)
+5. Porque perímetro e área medem coisas diferentes: um, a borda; a outra, o
+   que está dentro. Retângulos $2 \times 8$ e $4 \times 6$ têm perímetro 20; as
+   áreas são 16 e 24.
+6. Porque a altura é a distância perpendicular do vértice à **reta** que
+   contém a base, e não ao segmento. A cópia girada continua formando um
+   paralelogramo de mesma base e mesma altura, então a área continua sendo
+   metade de $b \times h$.
+7. Falta a **altura**. Os lados 6 e 10 não são perpendiculares entre si num
+   paralelogramo qualquer; o 60 só valeria se a figura fosse um retângulo. Num
+   paralelogramo que não é retângulo, a área verdadeira é menor, porque a
+   altura é menor que o lado inclinado.
+8. $96 = \frac{b \times 12}{2}$, então $192 = 12 \times b$ e $b = 16$ cm.
+9. $45 = \frac{(6+9) \times h}{2}$, então $90 = 15 \times h$ e $h = 6$ m.
+10. Área $= 3{,}5 \times 4 = 14$ m²; com 10%, $14 \times 1{,}10 = 15{,}4$ m²;
+    $15{,}4 \div 1{,}8 \approx 8{,}56$, logo **9 caixas**. Se você respondeu 8,
+    arredondou para baixo, e 8 caixas cobririam só
+    $8 \times 1{,}8 = 14{,}4$ m², menos que os 15,4 m² necessários.
+11. Cada metade é um triângulo de catetos 12 e 30:
     $\frac{12 \times 30}{2} = 180$ m². (Também dá para ver como metade dos
     360 m² do retângulo.)
-11. Área $= \frac{(2{,}2+3{,}8) \times 4{,}5}{2} = \frac{6 \times 4{,}5}{2} =
+12. Área $= \frac{(2{,}2+3{,}8) \times 4{,}5}{2} = \frac{6 \times 4{,}5}{2} =
     13{,}5$ m². Duas demãos: 27 m². $27 \div 12 = 2{,}25$, logo **3 latas**.
-    Se você encontrou 2 latas, provavelmente calculou uma demão só
-    ($13{,}5 \div 12 = 1{,}125$) ou arredondou 2,25 para baixo.
-12. Lado original $\sqrt{36} = 6$ m; novo lado $6 \times 1{,}5 = 9$ m; nova área
-    $81$ m². Pela regra: $36 \times 1{,}5^2 = 36 \times 2{,}25 = 81$ m² ✓.
-13. Área $= \frac{7 \times 1{,}5}{2} = 5{,}25$ m². Cada água é a hipotenusa de um
-    triângulo de catetos 3,5 (metade da base) e 1,5:
+    Se você encontrou 2 latas, provavelmente arredondou 2,25 para baixo, ou
+    calculou uma demão só ($13{,}5 \div 12 = 1{,}125$, que arredondado para
+    cima dá 2).
+13. Lado original $\sqrt{36} = 6$ m; novo lado $6 \times 1{,}5 = 9$ m; nova
+    área $9^2 = 81$ m². Pela regra: $36 \times 1{,}5^2 = 36 \times 2{,}25 = 81$
+    m² ✓. Se você encontrou 54, aplicou o fator 1,5 à área em vez de
+    $1{,}5^2$.
+14. Área $= 12$ m². Sem margem: $12 \div 2 = 6$, um inteiro exato, então
+    **6 caixas**. Com 10%: $12 \times 1{,}10 = 13{,}2$ m² e
+    $13{,}2 \div 2 = 6{,}6$, então **7 caixas**.
+15. Área $= \frac{7 \times 1{,}5}{2} = 5{,}25$ m². Cada água é a hipotenusa de
+    um triângulo de catetos 3,5 (metade da base) e 1,5:
     $\sqrt{3{,}5^2 + 1{,}5^2} = \sqrt{12{,}25 + 2{,}25} = \sqrt{14{,}5}
     \approx 3{,}81$ m.
-14. Por fileiras: $5 \text{ m} = 500$ cm, e $500 \div 25 = 20$ ladrilhos por
-    fileira, em 20 fileiras — $20 \times 20 = 400$. Por áreas: piso $= 25$ m²
-    $= 250\,000$ cm²; ladrilho $= 625$ cm²; $250\,000 \div 625 = 400$ ✓.
-15. Duas cópias do triângulo retângulo, uma girada meia volta, encaixam formando
-    um retângulo de lados $a$ e $b$ — os dois ângulos agudos, que somam 90°,
-    completam os cantos. A área do retângulo é $ab$, e o triângulo é metade
-    dele.
-16. Porque $\frac{(B+b)h}{2}$ pode ser reagrupado como $\frac{B+b}{2} \times h$,
-    e $\frac{B+b}{2}$ é a média das bases. Para ver o retângulo, trace uma linha
-    horizontal na metade da altura do trapézio. Ela mede exatamente a média das
-    bases. Agora desenhe um retângulo com essa linha como largura e com a mesma
-    altura $h$ do trapézio. Em cada lado inclinado, um triângulo do trapézio
-    fica para fora do retângulo, abaixo da linha do meio. E um triângulo do
-    mesmo tamanho falta dentro do retângulo, acima dela. Gire o triângulo que
-    sobra meia volta em torno do ponto médio do lado inclinado: ele encaixa
-    exatamente no buraco. O pedaço que sobra da base maior vai parar no canto
-    que falta da base menor, e a área não muda.
+16. Por fileiras: $5 \text{ m} = 500$ cm, e $500 \div 25 = 20$ ladrilhos por
+    fileira, em 20 fileiras: $20 \times 20 = 400$. Por áreas: piso $= 25$ m²
+    $= 250\,000$ cm²; ladrilho $= 25 \times 25 = 625$ cm²;
+    $250\,000 \div 625 = 400$ ✓. Se você encontrou 4, converteu 25 m² para
+    2 500 cm² (fator 100 em vez de 10 000).
+17. Duas cópias do triângulo retângulo, uma girada meia volta em torno do ponto
+    médio da hipotenusa, encaixam formando um retângulo de lados $a$ e $b$: os
+    dois ângulos agudos, que somam 90°, completam os cantos. A área do
+    retângulo é $a \times b$, e o triângulo é metade dele.
+18. Porque $\frac{(B+b) \times h}{2}$ é igual a $\frac{B+b}{2} \times h$, e
+    $\frac{B+b}{2}$ é a média das bases. Para ver o retângulo, trace a linha do
+    meio do trapézio, na metade da altura, e desenhe o retângulo de mesma altura
+    que tem essa linha como base. Em cada lado inclinado, um triângulo do
+    trapézio fica para fora do retângulo, de um lado da linha do meio, e um
+    triângulo do mesmo tamanho falta, do outro lado. Girando o que sobra meia
+    volta em torno do ponto onde a linha do meio corta o lado inclinado, ele
+    encaixa no buraco. Com a base maior embaixo e os lados inclinados para
+    dentro, o pedaço que sobra da base maior vai parar no canto que falta junto
+    da base menor, e a área não muda.
 
 **Se sua resposta não bateu:**
 
@@ -737,17 +1199,24 @@ ficar fora do triângulo e não precisa ser um dos lados já informados.
 
 ## Revisão curta
 
-- **Área** é a contagem de quadrados unitários que cabem na figura; a unidade
-  traz expoente 2 porque dois comprimentos foram multiplicados.
-- Retângulo: $A = b h$. Quadrado: $A = \ell^2$.
-- Paralelogramo: $A = b h$, com $h$ **perpendicular** à base — nunca o lado
-  inclinado.
-- Triângulo: $A = \frac{b h}{2}$, porque duas cópias formam um paralelogramo.
-- Trapézio: $A = \frac{(B+b)h}{2}$, que é a **média das bases** vezes a altura.
-  Ela contém as outras duas fórmulas como casos particulares.
+- **Área** é a quantidade de quadrados de lado 1 que cobrem a figura, sem
+  buraco e sem sobreposição. A unidade traz expoente 2 porque dois
+  comprimentos foram multiplicados.
+- Retângulo: $A = b \times h$, porque são $h$ filas de $b$ quadradinhos; vale
+  também com lados que têm vírgula. Quadrado (que é um retângulo):
+  $A = \ell^2$.
+- Conversão de unidade de área usa o fator ao quadrado: $1$ m² $= 10\,000$ cm².
+- Paralelogramo: $A = b \times h$, com $h$ **perpendicular** à base, nunca o
+  lado inclinado. Recorte e deslize: ele vira retângulo.
+- Triângulo: $A = \frac{b \times h}{2}$, porque duas cópias formam um
+  paralelogramo. Qualquer lado serve de base, cada um com a sua altura, e a
+  altura pode cair fora do triângulo.
+- Trapézio: $A = \frac{(B+b) \times h}{2}$, que é a **média das bases** vezes a
+  altura. Essa fórmula contém as outras duas como casos particulares.
+- Na compra de material por caixa, arredonde sempre para cima.
 - Toda a página é uma estratégia só: **recortar e reencaixar até cair no
   retângulo**, sem alterar a quantidade de superfície.
-- Conversão de unidade de área usa o fator ao quadrado: $1$ m² $= 10\,000$ cm².
 
-Falta o caso em que nenhum recorte em retângulos resolve — porque a figura é
-curva. É o [círculo](./circulo), e a saída lá é um pouco mais engenhosa.
+Falta o caso em que nenhum recorte em retângulos resolve, porque a figura é
+curva. É o [círculo](./circulo), e lá a saída é recortar em fatias cada vez
+mais finas.

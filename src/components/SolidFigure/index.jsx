@@ -5,7 +5,7 @@ import styles from './styles.module.css';
 // Sólidos em perspectiva simples: bloco, cilindro, cone e esfera.
 //
 // A convenção de desenho é a mesma dos livros: a base circular vira uma elipse,
-// e a metade escondida dela é tracejada. Isso não é enfeite — é o que deixa
+// e a metade escondida dela é tracejada. Isso não é enfeite: é o que deixa
 // visível que a base é um círculo inteiro, e o círculo inteiro é o que a
 // fórmula da área da base usa.
 
@@ -34,6 +34,10 @@ export default function SolidFigure({
   radiusLabel,
   heightLabel,
   slantLabel,
+  // Só no cone: desenha o triângulo retângulo de dentro (altura no eixo,
+  // raio na base, geratriz no lado da direita), com o ângulo reto marcado no
+  // centro da base. A altura passa a ser cotada no eixo, e não do lado de fora.
+  triangle = false,
   extraLabels = [],
   caption,
 }) {
@@ -152,7 +156,42 @@ export default function SolidFigure({
           </g>
         )}
 
-        {heightLabel && kind !== 'sphere' && (
+        {triangle && kind === 'cone' && (
+          <g>
+            <line
+              x1={cx}
+              y1={topY - ry}
+              x2={cx}
+              y2={botY}
+              stroke="var(--mv-tone-3)"
+              strokeWidth={2}
+              strokeDasharray="6 4"
+            />
+            <line
+              x1={cx}
+              y1={topY - ry}
+              x2={cx + rx}
+              y2={botY}
+              stroke="var(--mv-tone-1)"
+              strokeWidth={3.5}
+              strokeLinecap="round"
+            />
+            <path
+              d={`M ${cx + 10} ${botY} L ${cx + 10} ${botY - 10} L ${cx} ${botY - 10}`}
+              fill="none"
+              stroke="var(--ifm-font-color-base)"
+              strokeWidth={1.3}
+            />
+            {heightLabel && (
+              <SvgMath x={cx - 8} y={(topY - ry + botY) / 2 + 10} math={heightLabel} anchor="end" fontSize={14} tone={3} halo />
+            )}
+            {slantLabel && (
+              <SvgMath x={cx + rx / 2 + 16} y={(topY - ry + botY) / 2} math={slantLabel} anchor="start" fontSize={14} tone={1} halo />
+            )}
+          </g>
+        )}
+
+        {heightLabel && kind !== 'sphere' && !(triangle && kind === 'cone') && (
           <g style={{'--tone': `var(--mv-tone-3)`}}>
             <line
               className={styles.measure}
@@ -177,7 +216,7 @@ export default function SolidFigure({
           </g>
         )}
 
-        {slantLabel && kind === 'cone' && (
+        {slantLabel && kind === 'cone' && !triangle && (
           <SvgMath
             x={cx - rx / 2 - 22}
             y={(topY - ry + botY) / 2}
