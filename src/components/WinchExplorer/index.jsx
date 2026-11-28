@@ -133,7 +133,7 @@ export default function WinchExplorer({
             <SvgMath
               x={BAR_X + 14}
               y={(LOAD_TOP0 + top) / 2}
-              math={`\\text{subiu } ${fmt(sCm, 1)}\\text{ cm}`}
+              math={`\\text{subiu } ${fmt(sCm, 1).replace(',', '{,}')}\\text{ cm}`}
               anchor="start"
               space={W - BAR_X - 16}
               tone={2}

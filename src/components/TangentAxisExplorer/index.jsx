@@ -22,7 +22,7 @@ export default function TangentAxisExplorer({
   from = 0,
   duration = 3,
   presets = [45, 80, 85, 90, 135, 225],
-  caption = 'A reta do raio, prolongada, corta a reta x = 1 no ponto T. A altura de T (segmento destacado) é a tangente do giro.',
+  caption = 'A reta do raio, prolongada, corta a reta x = 1 no ponto T. A altura de T (segmento destacado; quando T sai da figura, o segmento é cortado na borda) é a tangente do giro.',
 }) {
   const [deg, setDeg] = useState(initial);
   const {ref, t, play, playing} = useAnimation({duration});

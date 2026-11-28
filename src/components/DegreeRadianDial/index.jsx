@@ -50,6 +50,8 @@ export default function DegreeRadianDial({
   let reasoning;
   if (deg === 0) {
     reasoning = <>Sem giro: <Formula math="0^\circ = 0\text{ rad}" />.</>;
+  } else if (deg === 360) {
+    reasoning = <>É a volta inteira: duas meias voltas, então são dois <Formula math="\pi" />: <Formula math="360^\circ = 2\pi\text{ rad} \approx 6{,}28\text{ rad}" />.</>;
   } else if (deg === 180) {
     reasoning = <>É a meia volta inteira, então é o <Formula math="\pi" /> inteiro: <Formula math="180^\circ = \pi\text{ rad}" />.</>;
   } else {

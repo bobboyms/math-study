@@ -109,7 +109,8 @@ export default function FerrisWheel({
           {thMod > 0.02 && (
             <path d={arcPath(CX, CY, 22, 0, thMod)} fill="none" stroke="var(--mv-tone-1)" strokeWidth={1.75} />
           )}
-          {mod >= 25 && <SvgMath x={lx} y={ly} math="\theta" tone={1} fontSize={13} halo />}
+          {/* Depois de uma volta o arco mostra só o resto, e o rótulo θ mentiria. */}
+          {mod >= 25 && Math.abs(shown) < 360 && <SvgMath x={lx} y={ly} math="\theta" tone={1} fontSize={13} halo />}
           <circle cx={CX} cy={CY} r={4} fill="var(--ifm-font-color-base)" />
 
           {/* linha de nível da cadeirinha até a régua */}

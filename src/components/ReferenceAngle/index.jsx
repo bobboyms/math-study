@@ -120,7 +120,7 @@ export default function ReferenceAngle({
 
           {/* o giro θ */}
           {th > 0.02 && (
-            <path d={arcPath(CX, CY, 20, 0, th)} fill="none" stroke="var(--mv-tone-1)" strokeWidth={1.5} />
+            <path d={arcPath(CX, CY, 20, 0, Math.min(th, 2 * Math.PI - 0.001))} fill="none" stroke="var(--mv-tone-1)" strokeWidth={1.5} />
           )}
           <line x1={CX} y1={CY} x2={px} y2={py} stroke="var(--mv-tone-1)" strokeWidth={2.5} strokeLinecap="round" />
           {refArc && (

@@ -67,7 +67,7 @@ export default function RadianString({
   const degrees = stage(t, 4.3, 5.0);
   const labelString = 1 - stage(t, 1.4, 2.2);
   const [ex, ey] = onCircle(CX, CY, R, 1);
-  const [lx, ly] = onCircle(CX, CY, 52, 0.5);
+  const [lx, ly] = onCircle(CX, CY, 64, 0.5);
   const [sx, sy] = onCircle(CX, CY, R + 24, 0.5);
 
   return (

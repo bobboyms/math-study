@@ -18,7 +18,14 @@ import useAnimation, {arcPath, onCircle, fmt} from '../mathviz/useAnimation';
 // tom: o ângulo em radianos e o comprimento enrolado são o mesmo número.
 //
 // Os números inteiros ficam do lado de fora da curva e os múltiplos de π/2 do
-// lado de dentro, para os rótulos de 3 e π (e de 6 e 2π) não se cobrirem.
+// lado de dentro, para os rótulos de 3 e π (e de 6 e 2π) não se cobrirem. O
+// rótulo do 2π fica um pouco atrás na curva, para não cair em cima do raio
+// quando a volta fecha, e o θ fica no máximo a 45°, longe dos rótulos de π.
+//
+// O quadro se aproxima da circunferência à medida que a reta se enrola: no
+// começo ele precisa caber a reta em pé; no fim, só o círculo. Assim o quadro
+// final, que é a figura que ensina, fica legível também no celular. O quadro
+// é sempre quadrado, para a altura da figura não mudar durante a animação.
 
 const S = 440;
 const CX = 220;
@@ -26,6 +33,15 @@ const CY = 230;
 const R = 62;
 const L = 2 * Math.PI; // comprimento da reta desenhada: uma volta
 const DURATION = 6;
+const HALF_START = S / 2; // meio lado do quadro com a reta em pé
+const HALF_END = 140; // meio lado do quadro com a reta enrolada
+const VIEW_CX = CX + 8; // centro do quadro: o rótulo (1, 0) fica à direita
+
+// Meio lado do quadro quando o comprimento w já está enrolado: o círculo, a
+// margem dos rótulos e o pedaço de reta que ainda está solto.
+function half(w) {
+  return Math.max(HALF_END, Math.min(HALF_START, R + 40 + 0.9 * (L - w) * R));
+}
 
 const INTEGERS = [0, 1, 2, 3, 4, 5, 6];
 const PI_MARKS = [
@@ -54,7 +70,7 @@ function place(u, w) {
 }
 
 export default function WrapLine({
-  caption = 'A reta numérica enrolada na circunferência de raio 1, a partir do ponto (1, 0). Cada número termina no ponto que está, medindo sobre a curva, a essa distância do começo.',
+  caption = 'O pedaço de 0 a 2π da reta numérica, enrolado na circunferência de raio 1, a partir do ponto (1, 0). Cada número termina no ponto que está, medindo sobre a curva, a essa distância do começo.',
 }) {
   const [manual, setManual] = useState(null);
   const {ref, t, play, playing} = useAnimation({
@@ -70,14 +86,16 @@ export default function WrapLine({
     pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
   }
   const [px, py] = onCircle(CX, CY, R, w);
-  const [ax, ay] = onCircle(CX, CY, 26, w / 2);
+  const [ax, ay] = onCircle(CX, CY, 26, Math.min(w / 2, Math.PI / 4));
+  const h = half(w);
+  const viewBox = `${(VIEW_CX - h).toFixed(1)} ${(CY - h).toFixed(1)} ${(2 * h).toFixed(1)} ${(2 * h).toFixed(1)}`;
 
   return (
     <div className={shared.wrapper} data-explorer="wrap-line">
       <figure ref={ref} className={geo.figure}>
         <svg
           className={geo.svg}
-          viewBox={`0 0 ${S} ${S}`}
+          viewBox={viewBox}
           style={{maxWidth: '420px', overflow: 'hidden'}}
           role="img"
           aria-label={`Reta numérica enrolada até o número ${fmt(w, 2)} na circunferência de raio 1.`}
@@ -106,17 +124,19 @@ export default function WrapLine({
           })}
           {PI_MARKS.map(([u, tex]) => {
             const {x, y, nx, ny} = place(u, w);
+            // (−ny, nx) aponta para trás na curva, de volta para o 0.
+            const back = u === 2 * Math.PI ? 13 : 0;
             return (
               <g key={tex}>
                 <circle cx={x} cy={y} r={3.5} fill="var(--mv-tone-2)" />
-                <SvgMath x={x - nx * 22} y={y - ny * 22} math={tex} tone={2} fontSize={13} halo />
+                <SvgMath x={x - nx * 22 - ny * back} y={y - ny * 22 + nx * back} math={tex} tone={2} fontSize={13} halo />
               </g>
             );
           })}
 
           <circle cx={CX} cy={CY} r={3} fill="var(--ifm-font-color-base)" />
           {w > 0.6 && <SvgMath x={ax} y={ay} math="\theta" tone={1} fontSize={12} />}
-          <SvgMath x={CX + R + 46} y={CY + 16} math="(1,\ 0)" anchor="start" fontSize={12} />
+          <SvgMath x={CX + R + 10} y={CY - 22} math="(1,\ 0)" anchor="start" fontSize={12} />
         </svg>
         <figcaption className={geo.caption}>{caption}</figcaption>
       </figure>
