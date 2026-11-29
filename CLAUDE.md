@@ -1,14 +1,22 @@
 # CLAUDE.md
 
-Este repositório é um curso de matemática em português, publicado como site
-Docusaurus, escrito para um adulto autodidata que estuda sozinho.
+Este repositório é um curso de matemática e de deep learning em português,
+publicado como site Docusaurus, escrito para um adulto autodidata que estuda
+sozinho. O curso tem duas trilhas: `docs/matematica/` e `docs/deep-learning/`.
+A segunda é construída em cima da primeira.
 
 **As diretrizes didáticas — perfil do aluno, método de ensino, estrutura de
 lição, exercícios e gabarito — estão na skill `tutor-matematica`**
 (`.claude/skills/tutor-matematica/`). Leia o `SKILL.md` antes de escrever,
 revisar ou explicar qualquer conteúdo de matemática, e o `escrever-licao.md`
-antes de tocar numa página de `docs/`. Este arquivo cobre apenas o
+antes de tocar numa página de `docs/matematica/`. Este arquivo cobre apenas o
 funcionamento técnico do repositório.
+
+**A trilha de deep learning tem a skill `tutor-deep-learning`**
+(`.claude/skills/tutor-deep-learning/`), que estende a `tutor-matematica` com
+o que muda quando a lição tem código. Leia as duas antes de escrever, revisar
+ou explicar deep learning, e o `escrever-licao.md` das duas antes de tocar
+numa página de `docs/deep-learning/`.
 
 ## Referência rápida
 
@@ -40,41 +48,62 @@ só de acentuação sem o usuário pedir.
 
 ### Estrutura
 
-- Conteúdo de estudo em `docs/`, organizado por capítulo (`historia/`,
-  `numeros-e-operacoes/`, `algebra/`, `equacoes/`, `funcoes/`,
+- O curso tem duas trilhas, cada uma numa pasta, com a sua barra lateral e o
+  seu item no menu do topo:
+  - `docs/matematica/`: a matemática, com o roteiro em
+    `docs/matematica/index.md`;
+  - `docs/deep-learning/`: o deep learning, com o roteiro em
+    `docs/deep-learning/index.md`, que lista a matemática de que cada parte
+    depende.
+
+  A numeração é própria de cada trilha: “11.7” é uma lição de matemática,
+  e o deep learning recomeça no capítulo 1. Quando este arquivo cita uma
+  lição sem pasta de trilha (`geometria/produto-escalar`), ela é da
+  matemática.
+- A matemática fica em `docs/matematica/`, organizada por capítulo
+  (`historia/`, `numeros-e-operacoes/`, `algebra/`, `equacoes/`, `funcoes/`,
   `exponenciais-e-logaritmos/`, `geometria/`, `calculo/`,
-  `analise-combinatoria/`, `algebra-linear/`), mais `docs/revisao-geral.md`
+  `analise-combinatoria/`, `algebra-linear/`), mais `revisao-geral.md`
   entre a geometria e o cálculo. Os vetores no plano e no espaço são o Módulo 8
   de `geometria/` (7.28 a 7.34) e a porta de entrada de `algebra-linear/`
   (capítulo 11); o plano dos dois blocos está em
   `planos/vetores-e-algebra-linear.md`.
 - O capítulo de cálculo é dividido em cursos, um por pasta:
-  `docs/calculo/calculo-1/` hoje, e `calculo-2/`, `calculo-3/` quando vierem.
-  Na barra lateral, “9. Cálculo” contém a categoria “Cálculo 1”, como os
-  módulos da geometria. Os endereços antigos `/calculo/<lição>` redirecionam
-  para `/calculo/calculo-1/<lição>` (`plugin-client-redirects`, em
-  `docusaurus.config.js`).
+  `docs/matematica/calculo/calculo-1/` hoje, e `calculo-2/`, `calculo-3/`
+  quando vierem. Na barra lateral, “9. Cálculo” contém a categoria
+  “Cálculo 1”, como os módulos da geometria.
+- **Endereços antigos redirecionam** (`plugin-client-redirects`, em
+  `docusaurus.config.js`): a matemática morava na raiz do site, então
+  `/algebra/<lição>` leva a `/matematica/algebra/<lição>`; e o Cálculo 1
+  morava em `/calculo/<lição>`, que leva a
+  `/matematica/calculo/calculo-1/<lição>`.
 - `.md` para páginas de texto. `.mdx` apenas quando a página importa um
   componente React.
 - Componentes visuais em `src/components/<Nome>/index.jsx`, documentados em
   `src/components/README.md` — leia esse arquivo antes de desenhar qualquer
   coisa numa lição.
-- `docs/intro.md` é a raiz do site (`slug: /`).
+- `docs/intro.md` é a raiz do site (`slug: /`): a página que apresenta as
+  duas trilhas. Ela não está em nenhuma barra lateral.
+- **Código das lições de deep learning:** Python, escrito dentro da própria
+  lição, em blocos que rodam em ordem como um notebook. O ambiente fica em
+  `.venv/` (fora do git), com as dependências em `requirements.txt` na raiz.
+  Detalhes na seção Código das lições.
 
 ### Nomes de arquivo, ids e URLs
 
 O Docusaurus **remove o prefixo numérico** ao gerar o id e a URL. Essa é a fonte
 de erro mais comum neste repositório:
 
-| Arquivo | id (usado em `sidebars.js`) | URL |
+| Arquivo | id (usado na barra lateral) | URL |
 |---|---|---|
-| `docs/matematica-basica/04-fracoes.md` | `matematica-basica/fracoes` | `/matematica-basica/fracoes` |
+| `docs/matematica/numeros-e-operacoes/04-fracoes.mdx` | `matematica/numeros-e-operacoes/fracoes` | `/matematica/numeros-e-operacoes/fracoes` |
 
 Dois pontos que decorrem disso:
 
-- **Nunca escreva o prefixo numérico em `sidebars.js`** — o build quebra.
+- **Nunca escreva o prefixo numérico na barra lateral** — o build quebra.
 - **Não existe `/docs/` na URL.** O `routeBasePath` é `/`, então a página de
-  frações é `http://localhost:3000/matematica-basica/fracoes`.
+  frações é `http://localhost:3300/math-study/matematica/numeros-e-operacoes/fracoes`
+  no `npm run ver` (o `/math-study` é o `baseUrl`).
 
 O prefixo numérico serve só para manter os arquivos em ordem de leitura no
 diretório.
@@ -90,16 +119,25 @@ title: Múltiplos, divisores e números primos
 ```
 
 O `title` é o `<h1>` da aba e do SEO; repita-o como `# Título` na primeira linha
-do corpo, **sem número**. O rótulo curto da barra lateral fica em `sidebars.js`.
+do corpo, **sem número**. O rótulo curto fica no arquivo da barra lateral.
 
 **Não use `sidebar_label` no frontmatter.** Ele tem prioridade sobre o rótulo
-de `sidebars.js`, e a lição aparece sem o número na barra lateral, nos botões
+da barra lateral, e a lição aparece sem o número na barra lateral, nos botões
 Anterior/Próxima e no título — foi o defeito de sete lições do cálculo.
 
 ### Barra lateral
 
-`sidebars.js` não é gerado automaticamente. Toda página nova precisa ser
-adicionada lá, ou ela existe no site sem nenhum caminho de navegação até ela.
+Cada trilha tem o seu arquivo de barra lateral, e o `sidebars.js` só junta os
+dois:
+
+| Trilha | Arquivo | id começa por |
+|---|---|---|
+| Matemática | `sidebars/matematica.js` | `matematica/` |
+| Deep learning | `sidebars/deep-learning.js` | `deep-learning/` |
+
+A barra lateral não é gerada automaticamente. Toda página nova precisa ser
+adicionada ao arquivo da trilha dela, ou ela existe no site sem nenhum caminho
+de navegação até ela.
 
 Os rótulos seguem a numeração do capítulo: `'2.5 Frações'`, `'2.6 Decimais e
 porcentagem'`. Esses números são escritos à mão e **não** têm relação com o
@@ -116,9 +154,10 @@ põe o número na frente. Nunca escreva o número no `# Título`.
 
 1. renomear os arquivos seguintes para abrir o número (`git mv`, para preservar
    histórico);
-2. renumerar os rótulos `2.x` em `sidebars.js` e inserir a entrada nova;
-3. atualizar a lista numerada e os links do roteiro em
-   `docs/matematica-basica/index.md`.
+2. renumerar os rótulos `2.x` no arquivo da barra lateral da trilha e
+   inserir a entrada nova;
+3. atualizar a lista numerada e os links do roteiro do capítulo (o
+   `index.md` da pasta, como `docs/matematica/numeros-e-operacoes/index.md`).
 
 ### Links entre páginas
 
@@ -131,6 +170,16 @@ O formato é relativo e sem o prefixo numérico:
 [Frações](./fracoes)
 [Funções](../funcoes/funcao-quadratica)
 ```
+
+Um link de uma trilha para a outra sobe até `docs/` e desce pela outra pasta.
+De uma lição dentro de um capítulo do deep learning:
+
+```md
+[11.7 Produto de matrizes](../../matematica/algebra-linear/produto-de-matrizes)
+```
+
+Nenhum link entre lições usa endereço absoluto (`/matematica/...`): o
+relativo é o que continua valendo se uma pasta inteira mudar de lugar.
 
 ### Comandos
 
@@ -170,6 +219,36 @@ participa do build. `npm run quadro` sobe um quadro branco local cujo botão
 git). A correção dessas imagens é o trabalho da skill `corrigir`: ela lê a
 imagem mais recente, confere cada conta com `python3` e responde no papel de
 tutor. Não edite nem apague os arquivos do caderno — são o registro do aluno.
+
+## Código das lições
+
+As lições de deep learning têm código Python dentro da página. As regras de
+didática do código estão na skill `tutor-deep-learning`; aqui fica o
+funcionamento:
+
+- os blocos ```` ```python ```` de uma página rodam em ordem, no mesmo espaço
+  de nomes, como as células de um notebook;
+- depois de um bloco que imprime, vem a saída real num bloco
+  ```` ```text title="Saída" ````;
+- ```` ```python nao-rodar ```` marca um bloco que não deve rodar, e
+  ```` ```python erro-esperado ```` um que precisa dar erro;
+- o ambiente é um `.venv/` na raiz (fora do git):
+
+  ```bash
+  python3 -m venv .venv
+  .venv/bin/pip install -r requirements.txt
+  ```
+
+- **a saída mostrada ao aluno é conferida rodando**, como toda conta:
+
+  ```bash
+  .venv/bin/python scripts/conferir-codigo.py docs/deep-learning/
+  ```
+
+  O script roda os blocos de cada página e compara cada saída com o bloco
+  “Saída” seguinte. Ele usa só a biblioteca padrão do Python, mas precisa ser
+  chamado com o Python do `.venv`, porque é esse Python que roda o código da
+  lição.
 
 ## Fórmulas e notação
 
@@ -288,6 +367,10 @@ aluno não tem como saber que o erro é do material.
   não a encontra: hipótese omitida, implicação no sentido inverso, analogia que
   sugere uma propriedade falsa. A seção Precisão matemática da skill
   `tutor-matematica` diz como conferir.
+- **No código, a saída mostrada é a saída real**: `scripts/conferir-codigo.py`
+  (seção Código das lições). Uma afirmação de deep learning também diz se é
+  teorema, resultado de experimento ou costume da área (seção Precisão em
+  deep learning da skill `tutor-deep-learning`).
 
 ## Revisão de páginas existentes
 
@@ -312,7 +395,7 @@ Como fazer:
    `npm run start`: ele ocupa mais de 12 GB (seção Comandos).
 2. Instale o Playwright sem tocar no `package.json` — `npm i --no-save playwright`
    — e capture as figuras, uma imagem por figura:
-   `node scripts/capturar-figuras.js <pasta-fora-do-repo> geometria/angulos geometria/triangulos`.
+   `node scripts/capturar-figuras.js <pasta-fora-do-repo> matematica/geometria/angulos matematica/geometria/triangulos`.
    O `index.txt` da pasta liga cada imagem à legenda. Componente interativo
    (`data-explorer`) sai inteiro, com o painel de números. Animações saem no
    quadro final (o script pede “menos movimento” ao navegador); para ver
@@ -340,7 +423,8 @@ o rótulo na borda; acento combinado na legenda (como “B̂”) sai deslocado.
 Toda entrega passa por esta lista:
 
 - [ ] `npm run build` passa sem erro;
-- [ ] página nova está em `sidebars.js`, com o id **sem** prefixo numérico;
+- [ ] página nova está na barra lateral da trilha (`sidebars/`), com o id
+      **sem** prefixo numérico;
 - [ ] links relativos resolvem, e a numeração `2.x` está coerente;
 - [ ] fórmulas renderizam (confira no `npm run ver`, não só no código-fonte);
 - [ ] nenhum servidor do site ficou rodando (`pgrep -fl docusaurus` vazio);
@@ -348,8 +432,10 @@ Toda entrega passa por esta lista:
       `scripts/capturar-figuras.js` e conferida com os olhos (seção acima);
 - [ ] valores em reais escritos como `R\$`;
 - [ ] todas as contas e o gabarito conferidos por cálculo;
+- [ ] numa página com código, `scripts/conferir-codigo.py` passou sem falha;
 - [ ] acentuação completa no texto que você escreveu;
-- [ ] o checklist didático da skill `tutor-matematica` foi aplicado.
+- [ ] o checklist didático da skill `tutor-matematica` foi aplicado, e, numa
+      página de deep learning, também o da `tutor-deep-learning`.
 
 Mensagens de commit em português, no imperativo, descrevendo o ganho pedagógico:
 `Melhora a didática da lição de múltiplos, divisores e primos`.

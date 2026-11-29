@@ -2,7 +2,7 @@
 
 Complementa o `SKILL.md` — perfil do aluno, princípios, continuidade, regra
 anti-mágica, erros comuns e estilo continuam valendo aqui. Este arquivo cobre só
-o que é específico de produzir uma página em `docs/`.
+o que é específico de produzir uma página em `docs/matematica/`.
 
 ## Conteúdo
 
@@ -347,7 +347,7 @@ vontade do autor:
 1. **Varredura mecânica** das palavras da regra 5, conferindo cada ocorrência:
 
    ```bash
-   grep -nwiE "basta|bastam|simplesmente|obviamente|claramente|naturalmente|evidentemente|imediatamente|é só|nada mais é|fácil|trivial" docs/<capitulo>/<arquivo>
+   grep -nwiE "basta|bastam|simplesmente|obviamente|claramente|naturalmente|evidentemente|imediatamente|é só|nada mais é|fácil|trivial" docs/matematica/<capitulo>/<arquivo>
    ```
 
    Nem toda ocorrência é erro ("fácil de confundir" avisa uma dificuldade, o
@@ -358,7 +358,7 @@ vontade do autor:
    toda ocorrência sai.
 
    ```bash
-   grep -n "—\|–" docs/<capitulo>/<arquivo>
+   grep -n "—\|–" docs/matematica/<capitulo>/<arquivo>
    ```
 2. **Leitura por um revisor separado** quando a lição é nova ou foi
    reescrita: um agente que não escreveu o texto, com a seção Linguagem como

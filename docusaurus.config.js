@@ -6,7 +6,7 @@ const formulasComoTexto = require('./src/rehype/formulas-como-texto');
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Math Study',
-  tagline: 'Estudo de matematica com explicacoes, exercicios e graficos interativos.',
+  tagline: 'Estudo de matemática e de deep learning, com explicações, exercícios, código e gráficos interativos.',
   favicon: 'img/favicon.svg',
 
   // Rspack e SWC no lugar de webpack e Babel: o build usa bem menos memória
@@ -68,13 +68,24 @@ const config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        // As lições do Cálculo 1 moraram em /calculo/<lição> até o capítulo
-        // Cálculo ganhar subdivisões. Os endereços antigos continuam valendo.
+        // Endereços antigos que continuam valendo:
+        // - a matemática morava na raiz do site (/algebra/...) até o curso
+        //   ganhar a trilha de deep learning; hoje mora em /matematica/;
+        // - as lições do Cálculo 1 moraram em /calculo/<lição> até o capítulo
+        //   Cálculo ganhar subdivisões.
+        // O roteiro /matematica/ não ganha redirecionamento: o endereço antigo
+        // dele, a raiz, é hoje a página inicial do site.
         createRedirects(existingPath) {
-          if (existingPath.includes('/calculo/calculo-1')) {
-            return [existingPath.replace('/calculo/calculo-1', '/calculo')];
+          const m = existingPath.match(/^(.*)\/matematica\/(.+)$/);
+          if (!m) {
+            return undefined;
           }
-          return undefined;
+          const [, base, resto] = m;
+          const antigos = [`${base}/${resto}`];
+          if (resto.startsWith('calculo/calculo-1/')) {
+            antigos.push(`${base}/${resto.replace('calculo/calculo-1/', 'calculo/')}`);
+          }
+          return antigos;
         },
       },
     ],
@@ -101,9 +112,15 @@ const config = {
         items: [
           {
             type: 'docSidebar',
-            sidebarId: 'studySidebar',
+            sidebarId: 'matematica',
             position: 'left',
-            label: 'Estudos',
+            label: 'Matemática',
+          },
+          {
+            type: 'docSidebar',
+            sidebarId: 'deepLearning',
+            position: 'left',
+            label: 'Deep Learning',
           },
         ],
       },

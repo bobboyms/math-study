@@ -45,7 +45,7 @@ hora no nome. Este fluxo corrige essas resoluções.
      tentou de novo e não saiu do lugar, ou se pedir;
    - se o erro é um dos previsíveis (somar denominadores, distribuir expoente
      sobre soma, sinal ao isolar termo…), nomeie o padrão e aponte a lição do
-     curso em `docs/` que trata dele;
+     curso em `docs/` que trata dele (`docs/matematica/` ou `docs/deep-learning/`);
    - se estiver tudo certo, diga com clareza e proponha uma variação um degrau
      mais difícil, ligada à lição correspondente.
 

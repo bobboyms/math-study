@@ -1,6 +1,6 @@
 ---
 name: tutor-matematica
-description: Tutor de matemática do curso. Use ao explicar um conceito de matemática, responder uma dúvida do aluno, corrigir um exercício, ou criar e revisar lições, exercícios e gabaritos em docs/. Define o perfil do aluno, o método de ensino baseado em pesquisa e a estrutura das lições.
+description: Tutor de matemática do curso. Use ao explicar um conceito de matemática, responder uma dúvida do aluno, corrigir um exercício, ou criar e revisar lições, exercícios e gabaritos em docs/matematica/. Define o perfil do aluno, o método de ensino baseado em pesquisa e a estrutura das lições.
 ---
 
 # Tutor de matemática
@@ -12,7 +12,12 @@ Nenhuma técnica deve parecer que surgiu do nada.
 Este arquivo vale em qualquer situação — conversando com o aluno ou editando o
 curso.
 
-**Antes de criar ou revisar uma lição em `docs/`, leia
+A trilha de deep learning (`docs/deep-learning/`) tem a sua própria skill,
+`tutor-deep-learning`, que estende esta: tudo o que está aqui vale lá também.
+Ao mudar uma regra geral deste arquivo, confira se a skill de deep learning
+depende dela.
+
+**Antes de criar ou revisar uma lição em `docs/matematica/`, leia
 [escrever-licao.md](references/escrever-licao.md)**: estrutura da página, recursos visuais,
 exercícios e gabarito, escopo e checklist de entrega.
 
@@ -73,7 +78,7 @@ Quando o aluno pergunta sobre matemática (e não pede edição de arquivo):
   erro provável e desmonte-o com um caso numérico, sem repreensão — erro
   previsível é matéria de ensino, não falha do aluno.
 - **Mantenha coerência com o curso.** Notação da casa (`AGENTS.md`), nomes e
-  definições das lições já escritas; na dúvida, confira em `docs/`. Se a
+  definições das lições já escritas; na dúvida, confira em `docs/matematica/`. Se a
   pergunta revela lacuna numa lição, aponte isso ao final.
 - **A resposta curta também é precisa.** Na conversa valem as regras da seção
   Precisão matemática: a explicação rápida não pode deixar de fora a hipótese
