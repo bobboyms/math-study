@@ -79,8 +79,12 @@ export default function RelatedRatesStepCheck({caption}) {
               at: [t0, y0],
               tone: 1,
               label: `t = ${mathNumber(t0, 1)}\\text{ s},\\ y = ${mathNumber(y0, 2)}\\text{ m}`,
-              dx: t0 > 6.5 ? -56 : 36,
-              dy: -16,
+              // A partir de t = 5 s, o rótulo vai para baixo e à esquerda do ponto,
+              // onde não há curva nem reta, e para antes da tracejada vertical;
+              // antes disso, cabe acima e à direita, alto o bastante para não
+              // encostar na tangente, que sobe para a esquerda.
+              dx: t0 >= 5 ? -80 : 36,
+              dy: t0 >= 5 ? 22 : -20,
             },
           ]}
         />

@@ -46,6 +46,7 @@ export default function TangentExplorer({
   xUnit = 58,
   yUnit = 17,
   yStep = 2,
+  yTicks,
   axisLabels = ['x', 'y'],
   caption,
 }) {
@@ -61,7 +62,12 @@ export default function TangentExplorer({
   const eps = 1e-5;
   const tangentSlope = (f(a + eps) - f(a - eps)) / (2 * eps);
 
-  const points = [{at: [a, fa], label: 'A', tone: 3, dx: -16, dy: -14}];
+  // Com h < 0, o h vai para cima do trecho horizontal à esquerda de A: o
+  // rótulo A passa para baixo e à direita, senão os dois se leem "h A".
+  const aBelowRight = h <= -0.35;
+  const points = [
+    {at: [a, fa], label: 'A', tone: 3, dx: aBelowRight ? 16 : -16, dy: aBelowRight ? 14 : -14},
+  ];
   const lines = [];
   const segments = [];
   const labels = [];
@@ -72,22 +78,31 @@ export default function TangentExplorer({
 
   if (!isZero) {
     const close = Math.abs(h) < 0.35;
+    // Onde a tangente passa acima de B (curva côncava, como a raiz), o B vai
+    // para baixo e à direita: acima e à esquerda ele caía sobre a tracejada.
+    const tangentAbove = fa + tangentSlope * h > fb;
+    const lowRight = close || tangentAbove;
     points.push({
       at: [a + h, fb],
       label: 'B',
       tone: 2,
-      dx: close ? 16 : -16,
-      dy: close ? 14 : -14,
+      dx: lowRight ? 16 : -16,
+      dy: lowRight ? 14 : -14,
     });
     lines.push({through: [[a, fa], [a + h, fb]], tone: 2});
     segments.push({from: [a, fa], to: [a + h, fa], dashed: true, tone: 2});
     segments.push({from: [a + h, fa], to: [a + h, fb], dashed: true, tone: 2});
-    labels.push({
-      at: [a + h / 2, fa],
-      math: 'h',
-      tone: 2,
-      dy: 16,
-    });
+    // Com h < 0 a curva passa por baixo do trecho horizontal (entre B e A):
+    // o h vai para cima dele. Com |h| < 0,35 o trecho tem menos de 20 px e o
+    // h cairia sobre A ou B: fica só no painel abaixo do gráfico.
+    if (!close) {
+      labels.push({
+        at: [a + h / 2, fa],
+        math: 'h',
+        tone: 2,
+        dy: h < 0 ? -14 : 16,
+      });
+    }
   }
 
   const readout = isZero
@@ -108,6 +123,7 @@ export default function TangentExplorer({
         xUnit={xUnit}
         yUnit={yUnit}
         yStep={yStep}
+        yTicks={yTicks}
         functions={[{f, tone: 1}]}
         lines={lines}
         segments={segments}

@@ -16,6 +16,12 @@ function pointFromParam(s) {
   return [(u - v) / Math.SQRT2, (u + v) / Math.SQRT2];
 }
 
+// Notação da casa: ponto e vírgula entre as coordenadas só quando alguma tem vírgula decimal.
+function coordPair(a, b) {
+  const sep = a.includes('{,}') || b.includes('{,}') ? ';' : ',';
+  return `(${a}${sep}\\ ${b})`;
+}
+
 function paramForPoint(x, y) {
   const u = (x + y) / Math.SQRT2;
   const v = (-x + y) / Math.SQRT2;
@@ -130,12 +136,21 @@ export default function ImplicitCurveExplorer({caption}) {
   const gradX = 2 * xp + yp;
   const gradY = xp + 2 * yp;
   const gradLen = Math.hypot(gradX, gradY) || 1;
-  const labelX = px(xp + (gradX / gradLen) * 0.72);
-  const labelY = py(yp + (gradY / gradLen) * 0.72);
+  // O rótulo (cerca de 100 x 20 px) vai pela normal até sair da faixa da tangente:
+  // quanto mais inclinada a tangente, mais longe, porque o rótulo é largo.
+  const nX = gradX / gradLen;
+  const nY = gradY / gradLen;
+  const dPx = Math.max(32, 52 * Math.abs(nX) + 10 * Math.abs(nY) + 8);
+  const outX = px(xp) + nX * dPx;
+  // Nas bordas esquerda e direita (tangente quase vertical) não cabe do lado de
+  // fora: preso à margem, ele cobria a reta tangente. Ali ele vai para dentro.
+  const inward = outX + 50 > 456 || outX - 50 < 4;
+  const labelX = inward ? px(xp) - nX * (dPx + 8) : outX;
+  const labelY = inward ? py(yp) + nY * (dPx + 8) : py(yp) - nY * dPx;
 
   const pointMath = activePreset?.exact
     ? `(${activePreset.exact.x},\\ ${activePreset.exact.y})`
-    : `(${mathNumber(xp, 2)};\\ ${mathNumber(yp, 2)})`;
+    : coordPair(mathNumber(xp, 2), mathNumber(yp, 2));
 
   const slopeMath = isVertical
     ? '\\text{não existe (divisão por zero)}'
@@ -191,7 +206,8 @@ export default function ImplicitCurveExplorer({caption}) {
           <line x1={16} y1={py(0)} x2={444} y2={py(0)} stroke="var(--ifm-color-emphasis-600)" strokeWidth="1.4" />
           <line x1={px(0)} y1={356} x2={px(0)} y2={14} stroke="var(--ifm-color-emphasis-600)" strokeWidth="1.4" />
           <SvgMath x={436} y={py(0) + 18} math="x" fontSize={14} anchor="end" halo />
-          <SvgMath x={px(0) + 14} y={24} math="y" fontSize={14} anchor="start" halo />
+          {/* No alto da moldura: mais abaixo, as tangentes perto do topo da elipse o riscavam */}
+          <SvgMath x={px(0) + 14} y={11} math="y" fontSize={14} anchor="start" halo />
 
           {/* Reta vertical x = xp mostrando os dois ramos */}
           {showOther && pointProg > 0.2 && (
@@ -256,7 +272,7 @@ export default function ImplicitCurveExplorer({caption}) {
               />
               <SvgMath
                 x={Math.max(48, Math.min(412, labelX))}
-                y={Math.max(24, Math.min(346, labelY))}
+                y={Math.max(30, Math.min(346, labelY))}
                 math={pointMath}
                 fontSize={13}
                 tone={3}
@@ -328,7 +344,7 @@ export default function ImplicitCurveExplorer({caption}) {
         </p>
         {showOther && (
           <p className={shared.hint}>
-            O ponto vazado <Formula math={`(${mathNumber(xp, 2)};\\ ${mathNumber(yOther, 2)})`} /> tem o mesmo <Formula math="x" /> e inclinação diferente (<Formula math={mathNumber(-(2 * xp + yOther) / (xp + 2 * yOther), 2)} />): por isso a derivada precisa tanto de <Formula math="x" /> quanto de <Formula math="y" />.
+            O ponto vazado <Formula math={coordPair(mathNumber(xp, 2), mathNumber(yOther, 2))} /> tem o mesmo <Formula math="x" /> e inclinação diferente (<Formula math={mathNumber(-(2 * xp + yOther) / (xp + 2 * yOther), 2)} />): por isso a derivada precisa tanto de <Formula math="x" /> quanto de <Formula math="y" />.
           </p>
         )}
       </div>

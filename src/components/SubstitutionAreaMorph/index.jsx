@@ -44,7 +44,7 @@ const CASES = [
     exactVal: (Math.exp(4) - Math.E) / 2,
     wrongVal: (Math.exp(2) - Math.E) / 2,
     wrongMsg:
-      'Manter os limites 1 e 2 de x na variável u calcula (e² − e)/2 ≈ 2,34, quase onze vezes menor que 25,94, porque corta a região de u = 2 até u = 4.',
+      'Manter os limites 1 e 2 de x na variável u calcula (e² − e)/2 ≈ 2,34, cerca de onze vezes menor que 25,94, porque corta a região de u = 2 até u = 4.',
   },
   {
     id: 'pump',
@@ -177,10 +177,10 @@ export default function SubstitutionAreaMorph({
         {mode === 'chain' && !missingFactor && (
           <p>
             Fatia destacada em <Formula math={`${c.xVar} \\approx ${mnum(xs, 2)}`} />: a base{' '}
-            <Formula math={`\\Delta ${c.xVar} = ${mnum(dx, 2)}`} /> estica pelo fator{' '}
+            <Formula math={`\\Delta ${c.xVar} = ${mnum(dx, 2)}`} /> fica multiplicada pelo fator{' '}
             <Formula math={`g^{\\prime}(${mnum(xs, 2)}) = ${mnum(c.gp(xs), 2)}`} /> e vira{' '}
-            <Formula math={`\\Delta u \\approx ${mnum(us2 - us1, 2)}`} />, enquanto a altura se
-            ajusta na proporção inversa. Área da fatia em <Formula math={c.xVar} />:{' '}
+            <Formula math={`\\Delta u \\approx ${mnum(us2 - us1, 2)}`} />, enquanto a altura fica
+            dividida por esse mesmo fator. Área da fatia em <Formula math={c.xVar} />:{' '}
             <strong>{pnum(sliceAreaX, 3)}</strong>; em <Formula math="u" />:{' '}
             <strong>{pnum(sliceAreaU, 3)}</strong>.
           </p>

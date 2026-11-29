@@ -24,6 +24,9 @@ const CASES = [
     key: 'x2',
     button: 'x² → 2x',
     fLabel: 'f(x) = x^2',
+    // Desloca o rótulo para a direita: no canto esquerdo a parábola passa
+    // por cima dele.
+    fLabelDx: 100,
     dfLabel: "f'(x) = 2x",
     f: (x) => x * x,
     df: (x) => 2 * x,
@@ -92,7 +95,7 @@ const CASES = [
   },
   {
     key: 'inv',
-    button: '1/x → -1/x²',
+    button: '1/x → −1/x²',
     fLabel: 'f(x) = \\frac{1}{x}',
     dfLabel: "f'(x) = -\\frac{1}{x^2}",
     f: (x) => 1 / x,
@@ -190,6 +193,24 @@ export default function DerivativeFunctionTracer({
   const px = gx(shownX);
   const pyTop = gy1(fx);
   const pyBot = gy2(mx);
+
+  // Rótulo do ponto (x, m): do lado de dentro da faixa e acima ou abaixo do
+  // ponto conforme a curva f'(x) daquele lado. Se ela fica mais alta ali (como
+  // 1/(2√x) à esquerda do ponto), o rótulo vai para baixo, senão cobriria o
+  // traço; e nunca em cima do eixo x (−1/x² fica logo abaixo dele).
+  const labelLeft = shownX > (cfg.scanMin + cfg.scanMax) / 2;
+
+  // Rótulo m acima do ponto, do lado em que a curva desce (a tangente com
+  // m < 0 desce para a direita): do outro lado a curva sobe por dentro dele,
+  // como em 1/x com x = 3. Perto da borda direita, volta para a esquerda.
+  const mLabelRight =
+    (Math.abs(mx) < 1e-9 ? !labelLeft : mx < 0) && px + 100 < GX1 + 30;
+  const probeM = cfg.df(shownX + (labelLeft ? -1 : 1) * (cfg.xMax - cfg.xMin) * 0.12);
+  let labelAbove = !(Number.isFinite(probeM) && probeM > mx);
+  const hitsAxis2 = (yc) => Math.abs(yc - axis2Y) < 14;
+  if (labelAbove && hitsAxis2(pyBot - 14)) labelAbove = false;
+  else if (!labelAbove && hitsAxis2(pyBot + 15)) labelAbove = true;
+  const labelBotY = Math.min(BOT2 - 12, Math.max(TOP2 + 14, labelAbove ? pyBot - 14 : pyBot + 15));
 
   const defaultCaption =
     'Em cada abscissa x, a inclinação m da reta tangente no gráfico de cima vira a altura f\'(x) = m do ponto no gráfico de baixo, traçando a função derivada.';
@@ -304,6 +325,19 @@ export default function DerivativeFunctionTracer({
             </g>
           ))}
 
+          {/* Linha vertical sincronizando a abscissa x nos dois gráficos, antes
+              dos títulos: com x perto de −1,5 ela passava por cima de f'(x) */}
+          <line
+            x1={px}
+            y1={pyTop}
+            x2={px}
+            y2={pyBot}
+            stroke="var(--mv-tone-2)"
+            strokeWidth={1.3}
+            strokeDasharray="4 4"
+            strokeOpacity={0.75}
+          />
+
           {/* Eixos do gráfico superior */}
           <line
             x1={GX0}
@@ -322,7 +356,7 @@ export default function DerivativeFunctionTracer({
             strokeWidth={1.4}
           />
           <SvgMath
-            x={GX0 + 8}
+            x={GX0 + 8 + (cfg.fLabelDx ?? 0)}
             y={TOP1 - 8}
             math={cfg.fLabel}
             anchor="start"
@@ -372,18 +406,6 @@ export default function DerivativeFunctionTracer({
             fontSize={12}
           />
 
-          {/* Linha vertical sincronizando a abscissa x nos dois gráficos */}
-          <line
-            x1={px}
-            y1={pyTop}
-            x2={px}
-            y2={pyBot}
-            stroke="var(--mv-tone-2)"
-            strokeWidth={1.3}
-            strokeDasharray="4 4"
-            strokeOpacity={0.75}
-          />
-
           {/* Curva f(x) em cima */}
           <path
             d={fullTopPath}
@@ -427,10 +449,10 @@ export default function DerivativeFunctionTracer({
             strokeWidth={1.4}
           />
           <SvgMath
-            x={px + (shownX > (cfg.scanMin + cfg.scanMax) / 2 ? -10 : 10)}
-            y={Math.max(TOP1 + 14, pyTop - 14)}
+            x={px + (mLabelRight ? 10 : -10)}
+            y={Math.max(TOP1 + 8, pyTop - 14)}
             math={`m = ${mathNumber(mx, 2)}`}
-            anchor={shownX > (cfg.scanMin + cfg.scanMax) / 2 ? 'end' : 'start'}
+            anchor={mLabelRight ? 'start' : 'end'}
             tone={2}
             fontSize={12}
             space={110}
@@ -463,10 +485,10 @@ export default function DerivativeFunctionTracer({
             strokeWidth={1.8}
           />
           <SvgMath
-            x={px + (shownX > (cfg.scanMin + cfg.scanMax) / 2 ? -10 : 10)}
-            y={Math.min(BOT2 - 12, Math.max(TOP2 + 14, pyBot - 14))}
+            x={px + (labelLeft ? -10 : 10)}
+            y={labelBotY}
             math={`(${mathNumber(shownX, 2)};\\ ${mathNumber(mx, 2)})`}
-            anchor={shownX > (cfg.scanMin + cfg.scanMax) / 2 ? 'end' : 'start'}
+            anchor={labelLeft ? 'end' : 'start'}
             tone={3}
             fontSize={12}
             space={125}

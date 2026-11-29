@@ -83,17 +83,20 @@ export default function ContinuousGrowthAndSigmoid({initialTab = 'growth'}) {
                 at: [tPos, mVal],
                 tone: 1,
                 r: 5.5,
-                label: `(${mathNumber(tPos, 1)},\\ ${mathNumber(mVal, 2)})`,
-                dx: 8,
+                // Ponto e vírgula quando há coordenada decimal (notação da casa).
+                label: /,/.test(mathNumber(tPos, 1) + mathNumber(mVal, 2))
+                  ? `(${mathNumber(tPos, 1)};\\ ${mathNumber(mVal, 2)})`
+                  : `(${mathNumber(tPos, 1)},\\ ${mathNumber(mVal, 2)})`,
+                // Rótulo do lado em que a curva está mais baixa, para não cobrir o traço.
+                dx: kRate >= 0 && tPos >= 3 ? -44 : 44,
                 dy: -16,
               },
             ]}
             labels={[
               {
-                at: [15.5, Math.min(4.1, Math.max(0.45, m0 * Math.exp(kRate * 15.5)))],
+                at: [4.5, 4.05],
                 math: 'M(t) = M_0 e^{kt}',
                 tone: 1,
-                dy: -16,
               },
             ]}
           />
@@ -185,32 +188,30 @@ export default function ContinuousGrowthAndSigmoid({initialTab = 'growth'}) {
               {f: sigmoid, domain: [-6, 6], tone: 1},
               {f: (x) => sigmoid(x) * (1 - sigmoid(x)), domain: [-6, 6], tone: 2},
             ]}
-            lines={[
-              {m: 0, n: 1, muted: true, dashed: true},
-              {m: dsVal, n: sVal - dsVal * xSig, tone: 3, dashed: true},
+            lines={[{m: 0, n: 1, muted: true, dashed: true}]}
+            segments={[
+              {from: [xSig, 0], to: [xSig, sVal], muted: true, dashed: true},
+              // Tangente num trecho de 2,2 para cada lado: inteira, ela riscava
+              // a fórmula de σ(x) em x = 5 e a de σ'(x) em x = 2.
+              {
+                from: [Math.max(-6, xSig - 2.2), sVal + dsVal * (Math.max(-6, xSig - 2.2) - xSig)],
+                to: [Math.min(6, xSig + 2.2), sVal + dsVal * (Math.min(6, xSig + 2.2) - xSig)],
+                tone: 3,
+                dashed: true,
+              },
             ]}
-            segments={[{from: [xSig, 0], to: [xSig, sVal], muted: true, dashed: true}]}
             points={[
-              {
-                at: [xSig, sVal],
-                tone: 1,
-                r: 5,
-                label: `\\sigma = ${mathNumber(sVal, 3)}`,
-                dx: xSig > 2.5 ? -44 : 38,
-                dy: -14,
-              },
-              {
-                at: [xSig, dsVal],
-                tone: 2,
-                r: 5,
-                label: `\\sigma' = ${mathNumber(dsVal, 3)}`,
-                dx: xSig > 2.5 ? -46 : 42,
-                dy: -14,
-              },
+              {at: [xSig, sVal], tone: 1, r: 5},
+              {at: [xSig, dsVal], tone: 2, r: 5},
             ]}
             labels={[
               {at: [-3.8, 0.88], math: '\\sigma(x) = \\frac{1}{1+e^{-x}}', tone: 1},
               {at: [-3.4, 0.28], math: "\\sigma'(x) = \\sigma(1-\\sigma)", tone: 2},
+              // Valores no ponto escolhido, num lugar fixo à esquerda: presos aos
+              // pontos, os dois rótulos se sobrepunham para x negativo (σ e σ'
+              // quase iguais) e cobriam a curva laranja para x perto de 5.
+              {at: [-4.3, 0.64], math: `\\sigma = ${mathNumber(sVal, 3)}`, tone: 1},
+              {at: [-4.3, 0.5], math: `\\sigma' = ${mathNumber(dsVal, 3)}`, tone: 2},
             ]}
           />
 
@@ -251,7 +252,9 @@ export default function ContinuousGrowthAndSigmoid({initialTab = 'growth'}) {
             <p className={shared.hint}>
               {Math.abs(xSig) >= 4
                 ? 'Região de saturação: σ(x) está colada em 0 ou em 1, então σ(1 - σ) fica perto de zero e a tangente verde fica quase horizontal.'
-                : 'Perto de x = 0, os dois fatores σ e (1 - σ) ficam equilibrados perto de 0,5, levando a inclinação ao valor máximo 0,25.'}
+                : Math.abs(xSig) < 0.5
+                  ? 'Perto de x = 0, os dois fatores σ e (1 - σ) ficam equilibrados perto de 0,5, levando a inclinação ao valor máximo 0,25.'
+                  : 'Região de transição: um dos fatores σ e (1 - σ) já se afastou de 0,5, e a inclinação σ(1 - σ) fica abaixo do máximo 0,25, que só acontece em x = 0.'}
             </p>
           </div>
 

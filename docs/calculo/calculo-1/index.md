@@ -168,13 +168,16 @@ $\frac{3 \times 6}{2} = 9$ m, o que confere com $s(3) - s(0) = 3^2 - 0^2 = 9$ m.
 Mas e se outro veículo tiver velocidade $v(t) = t^2$ m/s nos mesmos 3 s? Agora o
 topo da região é curvo, e nenhuma fórmula de polígono mede essa área de uma vez.
 Fatiando os 3 segundos em retângulos verticais cada vez mais estreitos, as somas
-das áreas por baixo e por cima cercam um único número, que também vale 9 m. Essa
-área acumulada sob a curva é a **integral**, escrita $\int_0^3 t^2\,dt = 9$.
+das áreas por baixo e por cima cercam um único número, que também vale 9 m. Para
+uma função não negativa como $v(t) = t^2$, essa área acumulada sob a curva é a
+**integral**, escrita $\int_0^3 t^2\,dt = 9$. Quando a função fica negativa, a
+integral passa a medir a área com sinal, assunto da Parte IV.
 
 Os dois problemas são inversos um do outro. O resultado central do capítulo, o
-**Teorema Fundamental do Cálculo**, demonstra que derivar e integrar se
-desfazem. Para calcular $\int_0^3 t^2\,dt$ sem somar retângulos, procuramos uma
-função cuja derivada seja $t^2$, que é $\frac{t^3}{3}$, e calculamos quanto ela
+**Teorema Fundamental do Cálculo**, demonstra que, para funções contínuas,
+derivar e integrar se desfazem. Para calcular $\int_0^3 t^2\,dt$ sem somar
+retângulos, procuramos uma função cuja derivada seja $t^2$, como $\frac{t^3}{3}$,
+e calculamos quanto ela
 variou entre $0$ e $3$: $\frac{3^3}{3} - \frac{0^3}{3} = 9$, numa única
 subtração.
 

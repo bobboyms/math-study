@@ -206,6 +206,9 @@ const FOUR_ZEROS_CASES = [
     hole: null,
     startSpan: 1.6,
     endSpan: 0.3,
+    // À esquerda, 1/x passa logo abaixo do eixo, por cima de −2 e −1:
+    // os números negativos vão para cima do eixo, onde não há curva.
+    negTicksAbove: true,
   },
 ];
 
@@ -333,7 +336,7 @@ export default function LimitThreeCases({
             <SvgMath
               key={`tx-${xv}`}
               x={X(xv)}
-              y={axisY + 16}
+              y={item.negTicksAbove && xv < 0 ? axisY - 12 : axisY + 16}
               math={String(xv)}
               fontSize={12}
               halo

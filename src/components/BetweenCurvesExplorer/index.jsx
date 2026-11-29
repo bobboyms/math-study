@@ -91,14 +91,15 @@ export default function BetweenCurvesExplorer({
           polygons={polygons}
           segments={segments}
           functions={[
-            {f: r, domain: [0, 21.5], tone: 1},
-            {f: c, domain: [0, 21.5], tone: 3},
+            {f: r, domain: [0, 22], tone: 1},
+            {f: c, domain: [0, 22], tone: 3},
           ]}
           points={[
-            {at: [16, 28], label: '(16,\\ 28)', tone: 2, dx: 8, dy: -16},
+            // No vão branco abaixo do cruzamento, entre as duas retas.
+            {at: [16, 28], label: '(16,\\ 28)', tone: 2, dx: 0, dy: 29},
           ]}
           labels={[
-            {at: [4.5, 53], math: 'r(x) = 60 - 2x', tone: 1, dx: 36},
+            {at: [8.5, 53], math: 'r(x) = 60 - 2x', tone: 1},
             {at: [4.5, 13], math: 'c(x) = 12 + x', tone: 3, dx: 38, dy: 14},
           ]}
           axisLabels={['x', '\\text{reais/unid.}']}
@@ -183,7 +184,7 @@ export default function BetweenCurvesExplorer({
 
     const h0 = f(x0) - g(x0);
     const defaultCaption =
-      'Região fechada entre f(x) = x + 2 e g(x) = x^2 em [-1, 2]. Cada retângulo apoia a base na parábola e o topo na reta; o segmento laranja mostra a altura f(x_0) - g(x_0) na abscissa escolhida.';
+      'Região fechada entre f(x) = x + 2 e g(x) = x² em [-1, 2]. Cada retângulo apoia a base na parábola e o topo na reta; o segmento laranja mostra a altura f(x₀) - g(x₀) na abscissa escolhida.';
 
     return (
       <div className={shared.wrapper} data-explorer="between-curves-strips">
@@ -201,14 +202,16 @@ export default function BetweenCurvesExplorer({
             {f: g, domain: [-1.6, 2.2], tone: 3},
           ]}
           points={[
-            {at: [-1, 1], label: '(-1,\\ 1)', tone: 1, dx: -36, dy: -12},
-            {at: [2, 4], label: '(2,\\ 4)', tone: 1, dx: 28, dy: -8},
+            // Cada um no vão livre junto do cruzamento: à esquerda, entre a
+            // parábola e a reta; à direita, abaixo da reta.
+            {at: [-1, 1], label: '(-1,\\ 1)', tone: 1, dx: -51, dy: -7},
+            {at: [2, 4], label: '(2,\\ 4)', tone: 1, dx: 36, dy: 22},
             {at: [x0, f(x0)], tone: 2, r: 4},
             {at: [x0, g(x0)], tone: 2, r: 4},
           ]}
           labels={[
-            {at: [-0.35, 2.3], math: 'f(x) = x + 2', tone: 1, dy: -14},
-            {at: [1.45, 1.4], math: 'g(x) = x^2', tone: 3, dx: 34},
+            {at: [-0.8, 2.75], math: 'f(x) = x + 2', tone: 1},
+            {at: [2.0, 1.4], math: 'g(x) = x^2', tone: 3},
           ]}
           axisLabels={['x', 'y']}
           caption={caption ?? defaultCaption}
@@ -276,6 +279,8 @@ export default function BetweenCurvesExplorer({
   const sample = 1;
   const topVal = fk(sample);
   const botVal = gk(sample);
+  const altY = botVal - 10 / 24;
+  const altLabelY = altY + 0.44 > -1.05 && altY - 0.44 < 0.12 ? -1.6 : altY;
   const kTerm = curK === 0 ? '' : curK > 0 ? ` + ${tnum(curK, 1)}` : ` - ${tnum(Math.abs(curK), 1)}`;
 
   const runDrop = () => {
@@ -310,7 +315,9 @@ export default function BetweenCurvesExplorer({
           {at: [sample, botVal], tone: 2, r: 4},
         ]}
         labels={[
-          {at: [sample, 0.5 * (topVal + botVal)], math: '\\text{altura} = 2', tone: 2, dx: 48},
+          // À direita, logo abaixo do ponto de baixo; quando isso cairia nos
+          // números do eixo x (k entre −2 e 0), desce para baixo deles.
+          {at: [sample, altLabelY], math: '\\text{altura} = 2', tone: 2, dx: 48},
         ]}
         axisLabels={['x', 'y']}
         caption={caption ?? defaultCaption}

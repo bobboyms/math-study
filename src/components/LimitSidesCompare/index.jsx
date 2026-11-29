@@ -30,6 +30,9 @@ const fmtUi = (val, maxDigits = 2) => {
   return String(clean).replace('-', '−').replace('.', ',');
 };
 
+// Valores em reais sempre com dois centavos: R$ 47,20, não R$ 47,2.
+const fmtMoney = (val) => val.toFixed(2).replace('.', ',');
+
 function arrowHead(x, y, dx, dy, size = 6) {
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len;
@@ -76,6 +79,9 @@ export default function LimitSidesCompare({
       axisAtOrigin: true,
       xTicks: [1, 2, 3, 4],
       yTicks: [2, 6],
+      // A reta corta o eixo y bem no 2: sem esse número, para que o halo
+      // não abra na reta um vão parecido com um buraco
+      yLabelSkip: [2],
       xAxisLabel: 'x',
       yAxisLabel: 'y',
       a: 2,
@@ -135,12 +141,12 @@ export default function LimitSidesCompare({
       yL: xL + 8,
       xR,
       yR: xR,
-      distDisplay: `R$ ${fmtUi(d, 2)}`,
+      distDisplay: `R$ ${fmtMoney(d)}`,
       leftFormula: '\\lim_{p \\to 50^{-}} T(p) = 58',
       rightFormula: '\\lim_{p \\to 50^{+}} T(p) = 50',
       conclusionTex: '\\lim_{p \\to 50} T(p)\\ \\text{não existe } (58 \\neq 50),\\ \\text{embora } T(50) = 58',
       exists: false,
-      note: `Pedidos a R$ ${fmtUi(d, 2)} da fronteira: um pedido de R$ ${fmtUi(xL, 2)} paga R$ ${fmtUi(xL + 8, 2)} (com frete), e um de R$ ${fmtUi(xR, 2)} paga R$ ${fmtUi(xR, 2)} (sem frete).`,
+      note: `Pedidos a R$ ${fmtMoney(d)} da fronteira: um pedido de R$ ${fmtMoney(xL)} paga R$ ${fmtMoney(xL + 8)} (com frete), e um de R$ ${fmtMoney(xR)} paga R$ ${fmtMoney(xR)} (sem frete).`,
     };
   }
 
@@ -217,18 +223,6 @@ export default function LimitSidesCompare({
           {cfg.xTicks.map((xv) => (
             <SvgMath key={`lx-${xv}`} x={X(xv)} y={axY + 15} math={String(xv)} fontSize={11} />
           ))}
-          {cfg.yTicks.map((yv) => (
-            <SvgMath
-              key={`ly-${yv}`}
-              x={axX - 8}
-              y={Y(yv)}
-              math={String(yv)}
-              fontSize={11}
-              anchor="end"
-            />
-          ))}
-          <SvgMath x={W - PR + 4} y={axY - 13} math={cfg.xAxisLabel} fontSize={12} anchor="end" halo />
-          <SvgMath x={axX + 8} y={PT + 4} math={cfg.yAxisLabel} fontSize={12} anchor="start" halo />
 
           {/* Desenho específico de cada caso */}
           <g clipPath={`url(#clip-${uid})`}>
@@ -322,6 +316,44 @@ export default function LimitSidesCompare({
               </>
             )}
           </g>
+
+          {/* Tracejados verticais dos dois viajantes, antes dos rótulos de
+              fronteira, para que o halo dos rótulos fique por cima deles */}
+          <line
+            x1={X(cfg.xL)}
+            y1={axY}
+            x2={X(cfg.xL)}
+            y2={Y(cfg.yL)}
+            stroke="var(--mv-tone-1)"
+            strokeWidth={1.2}
+            strokeDasharray="3 3"
+          />
+          <line
+            x1={X(cfg.xR)}
+            y1={axY}
+            x2={X(cfg.xR)}
+            y2={Y(cfg.yR)}
+            stroke="var(--mv-tone-2)"
+            strokeWidth={1.2}
+            strokeDasharray="3 3"
+          />
+
+          {/* Números do eixo y e nomes dos eixos depois das retas e dos
+              tracejados: a reta do acordo corta o eixo y em 2, e o tracejado
+              do frete passa pelo nome p (R$) quando o pedido chega a 70 */}
+          {cfg.yTicks.filter((yv) => !cfg.yLabelSkip?.includes(yv)).map((yv) => (
+            <SvgMath
+              key={`ly-${yv}`}
+              x={axX - 8}
+              y={Y(yv)}
+              math={String(yv)}
+              fontSize={11}
+              anchor="end"
+              halo
+            />
+          ))}
+          <SvgMath x={W - PR + 4} y={axY - 13} math={cfg.xAxisLabel} fontSize={12} anchor="end" halo />
+          <SvgMath x={axX + 8} y={PT + 4} math={cfg.yAxisLabel} fontSize={12} anchor="start" halo />
 
           {/* Pontos e rótulos de fronteira */}
           {caseKey === 'agree' && (
@@ -420,31 +452,13 @@ export default function LimitSidesCompare({
             </>
           )}
 
-          {/* Dois viajantes: azul pela esquerda, laranja pela direita */}
-          <line
-            x1={X(cfg.xL)}
-            y1={axY}
-            x2={X(cfg.xL)}
-            y2={Y(cfg.yL)}
-            stroke="var(--mv-tone-1)"
-            strokeWidth={1.2}
-            strokeDasharray="3 3"
-          />
+          {/* Dois viajantes: azul pela esquerda, laranja pela direita
+              (os tracejados ficam por baixo dos rótulos, desenhados antes) */}
           <circle cx={X(cfg.xL)} cy={Y(cfg.yL)} r={5.5} fill="var(--mv-tone-1)" />
-
-          <line
-            x1={X(cfg.xR)}
-            y1={axY}
-            x2={X(cfg.xR)}
-            y2={Y(cfg.yR)}
-            stroke="var(--mv-tone-2)"
-            strokeWidth={1.2}
-            strokeDasharray="3 3"
-          />
           <circle cx={X(cfg.xR)} cy={Y(cfg.yR)} r={5.5} fill="var(--mv-tone-2)" />
         </svg>
 
-        {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+        {caption && caseKey === initialCase && <figcaption className={styles.caption}>{caption}</figcaption>}
       </figure>
 
       <div className={shared.controls}>
@@ -469,7 +483,7 @@ export default function LimitSidesCompare({
         <p className={shared.formula}>
           <span className={styles.c1}>Pela esquerda: </span>
           <Formula math={cfg.leftFormula} />
-          {'   '}
+          {'\u2003\u2003'}
           <span className={styles.c2}>Pela direita: </span>
           <Formula math={cfg.rightFormula} />
         </p>

@@ -61,6 +61,11 @@ export default function LimitSpeedometer({
       const k = ease((at - 3.5) / 0.3);
       hNow = -0.06 + k * (hSel - -0.06);
     }
+    // Arredondado ao passo do deslizante (0,01): com o h cru, o painel dos
+    // quadros do meio mostrava contas que não fechavam (4 − 0,78 = 3,219).
+    // (sem pousar em 0 no meio do caminho, que mostraria o painel do buraco)
+    const hRound = Math.round(hNow * 100) / 100;
+    hNow = hRound === 0 ? Math.sign(hNow || 1) * 0.01 : hRound;
   }
 
   const isZero = Math.abs(hNow) < 1e-6;
@@ -384,12 +389,12 @@ export default function LimitSpeedometer({
             />
             {solved && (
               <SvgMath
-                x={X1(2.25)}
+                x={X1(3.5)}
                 y={Y1(2.2)}
                 math="\text{tangente: inclinação }4"
                 fontSize={11}
                 tone={3}
-                anchor="middle"
+                anchor="end"
                 halo
               />
             )}
@@ -515,25 +520,25 @@ export default function LimitSpeedometer({
                 <line
                   x1={X2(-0.55)}
                   y1={Y2(3.45) - 10}
-                  x2={X2(-0.14)}
-                  y2={Y2(3.86) - 10}
+                  x2={X2(-0.26)}
+                  y2={Y2(3.74) - 10}
                   stroke="var(--mv-tone-3)"
                   strokeWidth={1.8}
                 />
                 <path
-                  d={arrowHead(X2(-0.12), Y2(3.88) - 10, 1, -1 * (yu2 / xu2), 6)}
+                  d={arrowHead(X2(-0.24), Y2(3.76) - 10, 1, -1 * (yu2 / xu2), 6)}
                   fill="var(--mv-tone-3)"
                 />
                 <line
                   x1={X2(0.55)}
                   y1={Y2(4.55) - 10}
-                  x2={X2(0.14)}
-                  y2={Y2(4.14) - 10}
+                  x2={X2(0.26)}
+                  y2={Y2(4.26) - 10}
                   stroke="var(--mv-tone-3)"
                   strokeWidth={1.8}
                 />
                 <path
-                  d={arrowHead(X2(0.12), Y2(4.12) - 10, -1, 1 * (yu2 / xu2), 6)}
+                  d={arrowHead(X2(0.24), Y2(4.24) - 10, -1, 1 * (yu2 / xu2), 6)}
                   fill="var(--mv-tone-3)"
                 />
               </>
@@ -567,7 +572,7 @@ export default function LimitSpeedometer({
             <SvgMath
               x={X2(0.08)}
               y={Y2(4) + 22}
-              math={solved ? '\\lim_{h\\to 0}=4\\text{ m/s}' : '\\text{buraco }(0,\\ 4)'}
+              math={solved ? '\\lim_{h\\to 0}(4+h)=4\\text{ m/s}' : '\\text{buraco }(0,\\ 4)'}
               fontSize={11}
               tone={solved ? 3 : 2}
               anchor="start"

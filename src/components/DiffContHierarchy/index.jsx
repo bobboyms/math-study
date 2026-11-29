@@ -314,7 +314,7 @@ export default function DiffContHierarchy({initialFunc = 'abs', caption}) {
                   d={buildBranch(
                     (uVal) => -Math.pow(-uVal, 1 / 3),
                     -radius,
-                    -radius * 0.0005,
+                    0,
                     60,
                   )}
                   fill="none"
@@ -324,7 +324,7 @@ export default function DiffContHierarchy({initialFunc = 'abs', caption}) {
                 <path
                   d={buildBranch(
                     (uVal) => Math.pow(uVal, 1 / 3),
-                    radius * 0.0005,
+                    0,
                     radius,
                     60,
                   )}
@@ -407,8 +407,8 @@ export default function DiffContHierarchy({initialFunc = 'abs', caption}) {
           </g>
 
           <SvgMath
-            x={LENS_X + 10}
-            y={LENS_Y + 16}
+            x={LENS_X + 4}
+            y={LENS_Y - 12}
             math={`\\text{Lupa } ${mathNumber(zoom, 1)}\\times`}
             anchor="start"
             fontSize={13}
@@ -466,7 +466,7 @@ export default function DiffContHierarchy({initialFunc = 'abs', caption}) {
         </p>
         <div className={shared.formula}>
           <Formula
-            math={`\\Delta y = \\frac{\\Delta y}{\\Delta x} \\times \\Delta x \\quad\\Longrightarrow\\quad \\text{esq.: } ${mathNumber(dyLeft, 3)} = (${mathNumber(qLeft, 2)}) \\times (${mathNumber(-stepDx, 3)}), \\quad \\text{dir.: } ${mathNumber(dyRight, 3)} = (${mathNumber(qRight, 2)}) \\times (${mathNumber(stepDx, 3)})`}
+            math={`\\Delta y = \\frac{\\Delta y}{\\Delta x} \\times \\Delta x \\quad\\Longrightarrow\\quad \\text{esq.: } {${mathNumber(dyLeft, 4)}} = (${mathNumber(qLeft, 3)}) \\times (${mathNumber(-stepDx, 3)}), \\quad \\text{dir.: } {${mathNumber(dyRight, 4)}} = (${mathNumber(qRight, 3)}) \\times (${mathNumber(stepDx, 3)})`}
           />
         </div>
         <p>

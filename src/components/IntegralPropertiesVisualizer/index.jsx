@@ -91,10 +91,10 @@ export default function IntegralPropertiesVisualizer({
           {points: curvePoly(inv, 1, 2, 36), tone: 1},
           {points: [[1, 0], [2, 0], [2, 0.5], [1, 0.5]], tone: 3, fill: false},
         ],
-        functions: [{f: inv, domain: [0.65, 2.35], tone: 1}],
+        functions: [{f: inv, domain: [0.65, 2], tone: 1}],
         labels: [
-          {at: [2.05, 0.5], math: 'm = 0{,}5', tone: 3, dx: 26},
-          {at: [2.05, 1.0], math: 'M = 1', tone: 2, dx: 22},
+          {at: [2.05, 0.5], math: 'm = 0{,}5', tone: 3, dx: 30},
+          {at: [2.05, 1.0], math: 'M = 1', tone: 2, dx: 26},
         ],
         axisLabels: ['x', 'y'],
         caption:
@@ -123,8 +123,8 @@ export default function IntegralPropertiesVisualizer({
           {f: (x) => x * x, domain: [0, 2.2], tone: 1},
         ],
         labels: [
-          {at: [1.85, 3.6], math: 'x^2', tone: 1},
-          {at: [2.0, 1.75], math: 'x', tone: 2},
+          {at: [1.78, 3.6], math: 'x^2', tone: 1, anchor: 'end'},
+          {at: [2.17, 1.72], math: 'x', tone: 2},
         ],
         axisLabels: ['x', 'y'],
         caption:
@@ -236,13 +236,25 @@ export default function IntegralPropertiesVisualizer({
           ]}
           functions={[{f: fn, domain: [-2.2, 2.2].map((v) => (isEven ? v * 1.4 : v)), tone: 3}]}
           labels={[
+            // Os pedaços entre a curva e o eixo são estreitos demais para o
+            // rótulo. Em x², ele fica do lado de fora da borda vertical, sob a
+            // curva (por dentro só quando a ≥ 2,5, que já cabe); em x³, no vão
+            // entre a curva e o eixo y, acima (positivo) e abaixo (negativo).
             {
-              at: [leftLim * 0.62, isEven ? 1.6 : -2.4],
+              ...(isEven
+                ? symA >= 2.5
+                  ? {at: [leftLim, 0.9], anchor: 'start', dx: 8}
+                  : {at: [leftLim, 0.75], anchor: 'end', dx: -14}
+                : {at: [-0.88, -4.5]}),
               math: leftVal >= 0 ? `+${fmtTex(leftVal)}` : fmtTex(leftVal),
               tone: isEven ? 1 : 2,
             },
             {
-              at: [rightLim * 0.62, 1.6],
+              ...(isEven
+                ? symA >= 2.5
+                  ? {at: [rightLim, 0.9], anchor: 'end', dx: -8}
+                  : {at: [rightLim, 0.75], anchor: 'start', dx: 14}
+                : {at: [0.88, 4.5]}),
               math: `+${fmtTex(rightVal)}`,
               tone: 1,
             },
@@ -367,11 +379,18 @@ export default function IntegralPropertiesVisualizer({
             dx: cutB > 2.3 ? -10 : 10,
             anchor: cutB > 2.3 ? 'end' : 'start',
           },
+          // O pedaço da esquerda só comporta o número a partir de b = 2; antes
+          // disso o número fica logo acima da curva, à esquerda do corte. O da
+          // direita não passa de x = 2, onde a parábola já está acima dele.
           ...(cutB >= 0.6
-            ? [{at: [cutB * 0.55, 0.9], math: fmtTex(reversed ? -leftInt : leftInt), tone: reversed ? 2 : 1}]
+            ? [{
+                at: cutB >= 2 ? [cutB - 0.4, 0.75] : [Math.max(cutB - 0.38, 0.3), cutB * cutB + 0.85],
+                math: fmtTex(reversed ? -leftInt : leftInt),
+                tone: reversed ? 2 : 1,
+              }]
             : []),
           ...(cutB <= 2.5
-            ? [{at: [0.5 * (cutB + 3), 2.2], math: fmtTex(reversed ? -rightInt : rightInt), tone: reversed ? 2 : 3}]
+            ? [{at: [Math.max(0.5 * (cutB + 3), 2.05), 2.2], math: fmtTex(reversed ? -rightInt : rightInt), tone: reversed ? 2 : 3}]
             : []),
         ]}
         axisLabels={['x', 'y']}

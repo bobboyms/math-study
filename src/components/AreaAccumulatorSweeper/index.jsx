@@ -26,7 +26,7 @@ const PRESETS = {
     ATex: '\\frac{x^3}{3}',
     xMaxVal: 3,
     xDefault: 2,
-    top: {xMin: -0.3, xMax: 3.3, yMin: -1.2, yMax: 9.8, xUnit: 92, yUnit: 15, yStep: 3, labelAt: [2.45, 8.3]},
+    top: {xMin: -0.3, xMax: 3.3, yMin: -1.2, yMax: 9.8, xUnit: 92, yUnit: 15, yStep: 3, labelAt: [1.05, 8.3]},
     bot: {xMin: -0.3, xMax: 3.3, yMin: -1.2, yMax: 9.8, xUnit: 92, yUnit: 15, yStep: 3, labelAt: [1.05, 7.8]},
   },
   sen: {
@@ -38,7 +38,7 @@ const PRESETS = {
     ATex: '1 + x - \\cos x',
     xMaxVal: 3.1,
     xDefault: 1.8,
-    top: {xMin: -0.3, xMax: 3.4, yMin: -0.4, yMax: 2.6, xUnit: 90, yUnit: 48, yStep: 1, labelAt: [2.25, 2.25]},
+    top: {xMin: -0.3, xMax: 3.4, yMin: -0.4, yMax: 2.6, xUnit: 90, yUnit: 48, yStep: 1, labelAt: [2.65, 2.35]},
     bot: {xMin: -0.3, xMax: 3.4, yMin: -0.4, yMax: 5.4, xUnit: 90, yUnit: 26, yStep: 1, labelAt: [0.95, 4.35]},
   },
 };
@@ -94,7 +94,7 @@ export default function AreaAccumulatorSweeper({
     const labels = [
       {at: [1.58, 1.35], math: 'A(2)', tone: 2},
       {at: [1.62, 6.4], math: 'f(t) = t^2', tone: 1},
-      {at: [x0 - 0.14, fx], math: 'm = 4', tone: 1, fontSize: 13},
+      {at: [x0 - 0.14, fx], math: 'm = 4', tone: 1, fontSize: 13, dy: -12},
     ];
     if (h >= 0.16) {
       labels.push({at: [x0 + h + 0.18, fxh], math: `M = ${tnum(fxh, 2)}`, tone: 3, fontSize: 13});
@@ -217,7 +217,15 @@ export default function AreaAccumulatorSweeper({
         points={[{at: [x, fx], tone: 3}]}
         labels={[
           {at: preset.top.labelAt, math: `f(t) = ${preset.fTex}`, tone: 1},
-          ...(x >= 0.85 ? [{at: [x * 0.62, Math.max(0.45, fx * 0.28)], math: 'A(x)', tone: 2}] : []),
+          // Em t², a área perto da origem é rasa demais: o rótulo só aparece
+          // quando cabe junto da cortina, abaixo da curva.
+          ...(presetKey === 't2'
+            ? x >= 1.95
+              ? [{at: [x - 0.33, 0.85], math: 'A(x)', tone: 2}]
+              : []
+            : x >= 0.85
+              ? [{at: [x * 0.62, Math.max(0.45, fx * 0.28)], math: 'A(x)', tone: 2}]
+              : []),
         ]}
         axisLabels={['t', 'f(t)']}
       />

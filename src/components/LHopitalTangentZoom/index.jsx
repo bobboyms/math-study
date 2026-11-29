@@ -28,6 +28,10 @@ const ZOOM_CASES = {
     fLabel: 'f(x) = e^x - 1',
     gLabel: 'g(x) = x',
     tanTex: '\\frac{1 \\times x}{1 \\times x} = \\frac{1}{1} = 1',
+    // Posição dos rótulos em frações de halfX e halfY, a partir de (a, 0):
+    // regiões sem curva em qualquer zoom.
+    fAt: [-0.6, 0.75, 'middle'],
+    gAt: [-0.1, -0.65, 'end'],
   },
   ln: {
     id: 'ln',
@@ -42,6 +46,8 @@ const ZOOM_CASES = {
     fLabel: 'f(x) = \\ln x',
     gLabel: 'g(x) = x - 1',
     tanTex: '\\frac{1 \\times (x - 1)}{1 \\times (x - 1)} = \\frac{1}{1} = 1',
+    fAt: [-0.05, -0.53, 'middle'],
+    gAt: [0.4, 0.75, 'middle'],
   },
   sin: {
     id: 'sin',
@@ -56,6 +62,8 @@ const ZOOM_CASES = {
     fLabel: 'f(x) = \\sen(3x)',
     gLabel: 'g(x) = 2x',
     tanTex: '\\frac{3x}{2x} = \\frac{3}{2} = 1{,}5',
+    fAt: [-0.6, 0.75, 'middle'],
+    gAt: [-0.53, -0.55, 'end'],
   },
 };
 
@@ -147,12 +155,16 @@ export default function LHopitalTangentZoom({
             {at: [xVal, realVal], tone: 1, r: 4},
           ]}
           labels={[
-            {at: [0.95, tc.q(0.95)], math: 'f(x)/g(x)', tone: 1, dy: -16},
+            // No caso válido e no erro 2, à direita a curva azul sobe rente ao
+            // rótulo; à esquerda, acima dela, a região fica livre.
+            trapKey === 'noIndet'
+              ? {at: [0.95, tc.q(0.95)], math: 'f(x)/g(x)', tone: 1, dy: -16}
+              : {at: [-1.0, tc.q(-1.0)], math: 'f(x)/g(x)', tone: 1, dy: -30},
             {
-              at: [-0.95, tc.wrongOrRight(-0.95)],
+              at: trapKey === 'quotientRule' ? [1.25, tc.wrongOrRight(1.25)] : [-0.95, tc.wrongOrRight(-0.95)],
               math: isValid ? "f'(x)/g'(x)" : trapKey === 'noIndet' ? '\\text{falso } 1/1' : '(f/g)\'',
               tone: isValid ? 3 : 2,
-              dy: trapKey === 'noIndet' ? -14 : 18,
+              dy: trapKey === 'noIndet' ? -14 : trapKey === 'quotientRule' ? 34 : 24,
             },
           ]}
           axisLabels={['x', 'y']}
@@ -214,7 +226,15 @@ export default function LHopitalTangentZoom({
   const yMax = halfY;
   const stepX = halfX > 0.7 ? 0.5 : halfX > 0.14 ? 0.1 : 0.02;
   const stepY = halfY > 0.9 ? 0.5 : halfY > 0.2 ? 0.1 : 0.02;
+  // No zoom 25x o número do último traço (como 0,06) fica sob o rótulo x do
+  // eixo: numera só os traços internos.
+  const xTicks =
+    !playing && Math.round(zoomTarget) === 25
+      ? [-0.06, -0.02, 0.02].map((d) => ({at: Number((c.a + d).toFixed(4))})).filter((tk) => tk.at !== 0)
+      : undefined;
 
+  // O deslizante vai só até meia janela: além disso sen(3x) e 2x saem do quadro,
+  // e no zoom 1x o ln x deixa de existir (x passaria de 0 para negativo).
   const safeFrac = Math.abs(probeFrac) < 0.1 ? 0.2 : probeFrac;
   const xProbe = c.a + safeFrac * halfX;
   const fx = c.f(xProbe);
@@ -247,6 +267,7 @@ export default function LHopitalTangentZoom({
         yStep={stepY}
         xLabelEvery={2}
         yLabelEvery={2}
+        xTicks={xTicks}
         padding={48}
         functions={[
           {f: (x) => c.df * (x - c.a), tone: 1, dashed: true},
@@ -263,8 +284,8 @@ export default function LHopitalTangentZoom({
           {at: [xProbe, gx], tone: 2, r: 4},
         ]}
         labels={[
-          {at: [c.a + 0.52 * halfX, 0.68 * halfY], math: c.fLabel, tone: 1, anchor: 'middle'},
-          {at: [c.a + 0.3 * halfX, c.dg * 0.3 * halfX], math: c.gLabel, tone: 2, anchor: 'start', dx: 10, dy: 18},
+          {at: [c.a + c.fAt[0] * halfX, c.fAt[1] * halfY], math: c.fLabel, tone: 1, anchor: c.fAt[2]},
+          {at: [c.a + c.gAt[0] * halfX, c.gAt[1] * halfY], math: c.gLabel, tone: 2, anchor: c.gAt[2]},
         ]}
         axisLabels={['x', 'y']}
         caption={
@@ -275,7 +296,7 @@ export default function LHopitalTangentZoom({
 
       <div className={shared.readout} aria-live="polite" aria-atomic="true">
         <p className={shared.formula}>
-          <Formula math={`${c.limTex} \\;\\longrightarrow\\; \\frac{f'(${c.a})}{g'(${c.a})} = ${c.tanTex}`} />
+          <Formula math={`${c.limTex} = \\frac{f'(${c.a})}{g'(${c.a})}:\\quad \\frac{\\text{tangente de } f}{\\text{tangente de } g} = ${c.tanTex}`} />
         </p>
         <p>
           Zoom <strong>{ptNum(z, 0)}x</strong> | Em <strong>x = {ptNum(xProbe, 4)}</strong>: quociente real{' '}
@@ -291,8 +312,8 @@ export default function LHopitalTangentZoom({
           </span>
           <input
             type="range"
-            min={-0.8}
-            max={0.8}
+            min={-0.5}
+            max={0.5}
             step={0.1}
             value={probeFrac}
             onChange={(e) => setProbeFrac(Number(e.target.value))}

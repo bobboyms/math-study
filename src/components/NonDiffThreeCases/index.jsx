@@ -373,10 +373,11 @@ export default function NonDiffThreeCases({initialCase = 'corner', caption}) {
             />
           </g>
 
-          {/* Legenda compacta nos cantos superiores livres */}
+          {/* Legenda compacta na faixa de baixo, fora da área do gráfico: nos
+              cantos de cima, |x| e x² passavam por cima dela. */}
           <SvgMath
             x={PAD_L + 10}
-            y={PAD_T + 16}
+            y={H - 12}
             math={`m_{-} = ${mathNumber(mLeft, digitsM)}`}
             anchor="start"
             tone={3}
@@ -386,7 +387,7 @@ export default function NonDiffThreeCases({initialCase = 'corner', caption}) {
           />
           <SvgMath
             x={PAD_L + PLOT_W - 10}
-            y={PAD_T + 16}
+            y={H - 12}
             math={`m_{+} = ${mathNumber(mRight, digitsM)}`}
             anchor="end"
             tone={2}

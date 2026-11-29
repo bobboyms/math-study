@@ -79,22 +79,31 @@ export default function BaseESlopeExplorer({
               at: [activeX, yVal],
               tone: 1,
               r: 5.5,
-              label: `(${mathNumber(activeX, 2)},\\ ${mathNumber(yVal, 2)})`,
-              dx: -42,
+              // Ponto e vírgula quando há coordenada decimal (notação da casa).
+              label: /,/.test(mathNumber(activeX, 2) + mathNumber(yVal, 2))
+                ? `(${mathNumber(activeX, 2)};\\ ${mathNumber(yVal, 2)})`
+                : `(${mathNumber(activeX, 2)},\\ ${mathNumber(yVal, 2)})`,
+              // Perto de x = -2 o rótulo à esquerda saía cortado pela borda.
+              dx: Math.max(-42, (-1.5 - activeX) * 80),
               dy: -14,
             },
           ]}
           labels={[
             {
-              at: [-1.45, Math.pow(effBase, -1.45)],
+              at: [-1.95, 1.7],
               math: `f(x) = ${baseTex}^x`,
               tone: 1,
-              dx: 10,
-              dy: -16,
+              anchor: 'start',
             },
             ...(isBaseE
               ? []
-              : [{at: [1.55, Math.exp(1.55)], math: 'e^x', tone: 3, dx: -18, dy: -8}]),
+              : [
+                  effBase > Math.E
+                    ? // Base maior que e: a curva azul passa à esquerda de e^x, por onde o
+                      // rótulo ficava; ele vai para o alto, logo à direita do fim de e^x.
+                      {at: [2.25, 7.9], math: 'e^x', tone: 3}
+                    : {at: [1.55, Math.exp(1.55)], math: 'e^x', tone: 3, dx: -18, dy: -8},
+                ]),
           ]}
         />
       </div>
@@ -169,7 +178,7 @@ export default function BaseESlopeExplorer({
         <p className={shared.hint}>
           {isBaseE
             ? 'Na base e, a inclinação na origem vale exatamente 1 e, em qualquer ponto x, a inclinação iguala a própria altura da curva.'
-            : `Para a base ${mathNumber(effBase, 2)}, a inclinação em cada ponto é a altura multiplicada por ln(${mathNumber(effBase, 2)}) = ${mathNumber(lnA, 3).replace('{,}', ',')}.`}
+            : `Para a base ${mathNumber(effBase, 2)}, a inclinação em cada ponto é a altura multiplicada por ln(${mathNumber(effBase, 2)}) ≈ ${mathNumber(lnA, 3).replace('{,}', ',')}.`}
         </p>
       </div>
 

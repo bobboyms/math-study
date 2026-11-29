@@ -356,12 +356,16 @@ export default function LimitRewriteAnimator({
             {/* Traços diagonais de cancelamento + selo explícito x != a */}
             {cut > 0 && (
               <g opacity={cut}>
+                {/* Traço de cancelamento claro, com o fator redesenhado por cima:
+                    o traço quase paralelo ao sinal de menos o escondia, e
+                    "x − 3" se lia "x 3" */}
                 <line
                   x1={52}
                   y1={147}
                   x2={52 + 66 * cut}
                   y2={147 - 22 * cut}
                   stroke="var(--mv-tone-2)"
+                  strokeOpacity={0.45}
                   strokeWidth={2.3}
                   strokeLinecap="round"
                 />
@@ -371,8 +375,17 @@ export default function LimitRewriteAnimator({
                   x2={(item.botKeepTex ? 52 : 131) + 66 * cut}
                   y2={187 - 22 * cut}
                   stroke="var(--mv-tone-2)"
+                  strokeOpacity={0.45}
                   strokeWidth={2.3}
                   strokeLinecap="round"
+                />
+                <SvgMath x={85} y={136} math={item.topCancelTex} fontSize={13} tone={2} />
+                <SvgMath
+                  x={(item.botKeepTex ? 48 : 127) + 37}
+                  y={176}
+                  math={item.botCancelTex}
+                  fontSize={13}
+                  tone={2}
                 />
                 <rect
                   x={302}
@@ -452,7 +465,7 @@ export default function LimitRewriteAnimator({
           </g>
         </svg>
 
-        {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+        {caption && tab === initialTab && <figcaption className={styles.caption}>{caption}</figcaption>}
       </figure>
 
       <div className={shared.controls}>

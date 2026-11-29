@@ -246,9 +246,11 @@ export default function RationalInfinityBalance({
                   strokeWidth={2}
                   strokeDasharray="6 4"
                 />
+                {/* Com y = 0, a curva chega por cima e o nome x do eixo fica
+                    na ponta da reta: o rótulo vai para baixo dela. */}
                 <SvgMath
                   x={padL + plotW - 6}
-                  y={c.id === 'same' ? Y(c.asymptote) - 13 : Y(c.asymptote) - 13}
+                  y={c.asymptote === 0 ? Y(c.asymptote) + 12 : Y(c.asymptote) - 13}
                   math={c.asymLabel}
                   fontSize={11.5}
                   tone={3}
@@ -278,7 +280,9 @@ export default function RationalInfinityBalance({
               />
             ))}
 
-            <SvgMath x={padL + plotW + 2} y={yAxisZero - 12} math="x" fontSize={12.5} anchor="end" halo />
+            {/* O nome x vai depois da ponta do eixo: acima dela a curva chega
+                quase rente ao eixo nos casos que tendem a 0 */}
+            <SvgMath x={padL + plotW + 10} y={yAxisZero} math="x" fontSize={12.5} anchor="start" halo />
             <SvgMath x={padL + 8} y={12} math="f(x)" fontSize={12} anchor="start" />
 
             <g clipPath={`url(#rib-clip-${uid})`}>

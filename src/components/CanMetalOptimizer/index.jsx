@@ -43,7 +43,7 @@ function cylinderGeometry(r, h) {
       {from: [r + 1.5, 0], to: [r + 1.5, h], tone: 3},
     ],
     labels: [
-      {at: [r * 0.5, h + ry + 2.8], math: 'r', tone: 2, fontSize: 13},
+      {at: [r * 0.4, h + ry + 3], math: 'r', tone: 2, fontSize: 13, halo: false},
       {at: [r + 3.2, h * 0.5], math: 'h', tone: 3, fontSize: 13},
       {at: [0, -3.5], math: '1000\\text{ cm}^3', tone: 0, fontSize: 12},
     ],
@@ -100,13 +100,27 @@ export default function CanMetalOptimizer({
   const functions = [{f: surfOf, domain: [2.0, 10.6], tone: 1}];
   const labels = [{at: [3.2, 960], math: 'S(r)', tone: 1, fontSize: 13}];
   const lines = [];
+  // Posição do rótulo do ponto móvel conforme o trecho da curva, para que ele
+  // não cubra a curva, as tentativas em r = 3 e r = 8 nem o rótulo S(r).
+  let labelDx = 0;
+  let labelDy = -30;
+  if (r > 7.6) {
+    labelDx = -44;
+    labelDy = -14;
+  } else if (r < 2.9) {
+    labelDx = 52;
+    labelDy = 2;
+  } else if (r < 4.9) {
+    labelDx = 44;
+    labelDy = -28;
+  }
   const points = [
     {
       at: [r, s],
       tone: 1,
       label: mode === 'search' ? `(${tnum(r, 1)};\\ ${tnum(s, 0)})` : undefined,
-      dx: r > 7.8 ? -42 : 10,
-      dy: -14,
+      dx: labelDx,
+      dy: labelDy,
     },
   ];
 
@@ -124,12 +138,14 @@ export default function CanMetalOptimizer({
       at: [R_OPT, S_OPT],
       tone: 2,
       r: 5,
-      label: '(5{,}42;\\ 553{,}58)',
-      dx: 10,
-      dy: 20,
+      // Rótulo curto: o par (5,42; 553,58) não cabia entre as curvas sem cobrir
+      // a lateral 2000/r e a vertical do ótimo; os números estão no painel.
+      label: '\\text{mín.}',
+      dx: 20,
+      dy: 21,
     });
     labels.push(
-      {at: [9.3, 720], math: '2\\pi r^2', tone: 2, fontSize: 12},
+      {at: [10.5, 540], math: '2\\pi r^2', tone: 2, fontSize: 12},
       {at: [9.3, 145], math: '\\tfrac{2000}{r}', tone: 3, fontSize: 12},
     );
   }

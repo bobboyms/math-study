@@ -29,29 +29,41 @@ function buildOscillatingPath(xHalf, X, Y, ampFn, minPxStep = 0.55, plotWidth = 
   const halfPx = plotWidth / 2;
   const xCutoff = (xHalf * minPxStep) / halfPx;
 
+  // Largura de 1 pixel em unidades de x. Abaixo de xBand, um período de
+  // sen(1/x) (cerca de 2πx²) fica mais estreito que 2 px: ali a curva é
+  // desenhada como uma faixa em zigue-zague entre -amp e +amp, que é o que o
+  // olho veria. Antes, um trecho uniforme de 90 pontos serrilhava o Zoom 25×
+  // e um segmento reto ligava o último pico ao ponto junto de 0.
+  const pxX = xHalf / halfPx;
+  const xBand = Math.max(xCutoff, Math.sqrt((2 * pxX) / (2 * Math.PI)));
+
   const sampleSide = (sign) => {
     const xs = [];
-    // Trecho externo uniforme
+    // Trecho externo uniforme (curva lenta perto da borda da janela)
     const outerStart = Math.max(xCutoff, xHalf * 0.12);
     const outerSteps = 90;
     for (let i = 0; i <= outerSteps; i += 1) {
       const xv = xHalf - ((xHalf - outerStart) * i) / outerSteps;
-      xs.push(xv);
+      if (xv >= xBand) xs.push(xv);
     }
-    // Trecho interno seguindo múltiplos de pi/4 na fase u = 1/x (pega todos os picos, zeros e vales)
-    const uStart = Math.ceil((1 / outerStart) / (Math.PI / 4));
-    const uEnd = Math.min(uStart + 520, Math.floor((1 / xCutoff) / (Math.PI / 4)));
+    // Múltiplos de pi/4 na fase u = 1/x desde a borda da janela até xBand
+    // (pega todos os picos, zeros e vales)
+    const uStart = Math.ceil((1 / xHalf) / (Math.PI / 4));
+    const uEnd = Math.floor((1 / xBand) / (Math.PI / 4));
     for (let k = uStart; k <= uEnd; k += 1) {
       const xv = 1 / ((k * Math.PI) / 4);
-      if (xv < outerStart && xv >= xCutoff) xs.push(xv);
+      if (xv <= xHalf && xv >= xBand) xs.push(xv);
     }
-    xs.push(xCutoff);
     xs.sort((a, b) => b - a);
-    const pts = xs.map((mag) => {
-      const xv = sign * mag;
-      const yv = ampFn(xv) * Math.sin(1 / xv);
-      return `${X(xv).toFixed(1)} ${Y(yv).toFixed(1)}`;
-    });
+    const pt = (mag, yv) => `${X(sign * mag).toFixed(1)} ${Y(yv).toFixed(1)}`;
+    const pts = xs.map((mag) => pt(mag, ampFn(sign * mag) * Math.sin(1 / (sign * mag))));
+    // Faixa em zigue-zague, meio pixel por dente, até junto de 0
+    let up = true;
+    for (let mag = xBand - pxX / 2; mag > xCutoff; mag -= pxX / 2) {
+      const amp = Math.abs(ampFn(sign * mag));
+      pts.push(pt(mag, up ? amp : -amp));
+      up = !up;
+    }
     return pts;
   };
 
@@ -177,19 +189,20 @@ export default function SqueezeTheoremTrap({initialZoom = 0, initialCounter = fa
           <line x1={X(-xHalf)} y1={Y(0)} x2={X(xHalf)} y2={Y(0)} stroke="var(--ifm-color-emphasis-600)" strokeWidth={1.4} />
           <line x1={X(0)} y1={Y(-yHalf)} x2={X(0)} y2={Y(yHalf)} stroke="var(--ifm-color-emphasis-600)" strokeWidth={1.4} />
 
-          {/* Marcas dos eixos (quando o zoom assentou) */}
+          {/* Marcas dos eixos (quando o zoom assentou). As marcas de x ficam na
+              borda de baixo, fora da faixa onde a curva oscila. */}
           {!isZoomAnim && (
             <>
               <SvgMath
                 x={X(-curZoom.xTick)}
-                y={Y(0) + 16}
+                y={Y(-yHalf) + 14}
                 math={`-${texDec(curZoom.xTick, 3)}`}
                 fontSize={11}
                 halo
               />
               <SvgMath
                 x={X(curZoom.xTick)}
-                y={Y(0) + 16}
+                y={Y(-yHalf) + 14}
                 math={texDec(curZoom.xTick, 3)}
                 fontSize={11}
                 halo
@@ -215,7 +228,7 @@ export default function SqueezeTheoremTrap({initialZoom = 0, initialCounter = fa
             </>
           )}
 
-          <SvgMath x={X(xHalf) - 4} y={Y(0) - 13} math="x" fontSize={13} anchor="end" space={40} halo />
+          <SvgMath x={X(xHalf) + 6} y={Y(0)} math="x" fontSize={13} anchor="start" space={20} halo />
           <SvgMath x={X(0) + 8} y={Y(yHalf) + 8} math="y" fontSize={13} anchor="start" space={40} halo />
 
           {/* Faixa vertical entre o piso e o teto no ponto inspecionado */}

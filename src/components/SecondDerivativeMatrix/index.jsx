@@ -2,7 +2,6 @@ import React, {useState} from 'react';
 import CartesianPlane from '../CartesianPlane';
 import shared from '../mathviz/explorer.module.css';
 import Formula, {mathNumber} from '../mathviz/Formula';
-import SvgMath from '../mathviz/SvgMath';
 import useAnimation, {stage, fmt} from '../mathviz/useAnimation';
 
 // Explorador em dois modos:
@@ -128,7 +127,7 @@ const TEST_CASES = {
     yUnit: 40,
     slider: [-1.3, 1.3, 0.1],
     anim: [-1.1, 0.9],
-    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{mín (sem inflexão)}', dx: 68, dy: -20}],
+    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{mín}', dx: -26, dy: -18}],
     critLines: [{m: 0, n: 0, dashed: true, muted: true}],
   },
   x3crit: {
@@ -148,7 +147,7 @@ const TEST_CASES = {
     yUnit: 40,
     slider: [-1.3, 1.3, 0.1],
     anim: [-1.1, 0.9],
-    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{inflexão}', dx: 36, dy: -16}],
+    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{inflexão}', dx: -34, dy: -25}],
     critLines: [{m: 0, n: 0, dashed: true, muted: true}],
   },
   negX4: {
@@ -167,7 +166,7 @@ const TEST_CASES = {
     yUnit: 46,
     slider: [-1.3, 1.3, 0.1],
     anim: [-1.1, 0.9],
-    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{máx (sem inflexão)}', dx: 56, dy: -16}],
+    critPoints: [{at: [0, 0], tone: 3, r: 5.5, label: '\\text{máx (sem inflexão)}', dx: -74, dy: -18}],
     critLines: [{m: 0, n: 0, dashed: true, muted: true}],
   },
 };
@@ -178,7 +177,7 @@ export default function SecondDerivativeMatrix({
 }) {
   const isQuad = mode === 'quadrants';
   const catalog = isQuad ? QUADRANTS : TEST_CASES;
-  const firstKey = isQuad ? 'pn' : 'x4vsx3';
+  const firstKey = isQuad ? 'pn' : 'cubicCrit';
   const [selected, setSelected] = useState(firstKey);
   const [manual, setManual] = useState(null);
   const duration = 3.2;
@@ -193,7 +192,10 @@ export default function SecondDerivativeMatrix({
   const d2 = item.d2(x);
 
   const functions = [
-    ...(item.compare ? [{f: item.compare, muted: true}] : []),
+    // tone 0 é o cinza neutro do CartesianPlane; `muted` não vale para
+    // funções, e a curva de comparação saía azul como a principal, embora o
+    // texto a chame de "curva cinza".
+    ...(item.compare ? [{f: item.compare, tone: 0}] : []),
     {f: item.f, domain: item.domain, tone: 1},
   ];
   const lines = [
@@ -211,15 +213,24 @@ export default function SecondDerivativeMatrix({
 
   return (
     <div ref={ref} className={shared.wrapper} data-explorer={`second-derivative-${mode}`}>
-      <svg
-        viewBox="0 0 540 42"
-        style={{width: '100%', height: 'auto', display: 'block', marginBottom: '0.35rem'}}
-        role="img"
+      {/* Caixa em HTML, e não em SVG: o rótulo do SvgMath tem no máximo 260 px
+          de largura, e os resumos mais longos quebravam a linha por cima da
+          borda da caixa. Aqui o texto quebra dentro dela. */}
+      <div
+        role="note"
         aria-label="Resumo algébrico do caso selecionado"
+        style={{
+          border: '1px solid var(--mv-guide)',
+          borderRadius: '6px',
+          padding: '0.45rem 0.75rem',
+          marginBottom: '0.35rem',
+          textAlign: 'center',
+          fontSize: '1.05rem',
+          color: 'var(--mv-tone-1)',
+        }}
       >
-        <rect x={4} y={4} width={532} height={34} rx={6} fill="none" stroke="var(--mv-guide)" />
-        <SvgMath x={270} y={21} anchor="middle" space={520} fontSize={13.5} tone={1} math={item.badge} />
-      </svg>
+        <Formula math={item.badge} />
+      </div>
 
       <CartesianPlane
         xMin={item.xMin}

@@ -109,8 +109,8 @@ export default function RadarAverageSpeedExplorer({caption}) {
       : [];
 
   const points = [
-    {at: [0, 0], tone: 2, label: 'A(0,\\ 0)', dx: 34, dy: -16},
-    {at: [0.1, 10], tone: 2, label: 'B(0{,}1;\\ 10)', dx: -44, dy: -16},
+    {at: [0, 0], tone: 2, label: 'A(0,\\ 0)', dx: -32, dy: -14},
+    {at: [0.1, 10], tone: 2, label: 'B(0{,}1;\\ 10)', dx: -44, dy: -22},
   ];
 
   if (!done && tau > 0.002) {
@@ -172,7 +172,7 @@ export default function RadarAverageSpeedExplorer({caption}) {
           points={points}
           labels={[
             {
-              at: [0.036, 6.2],
+              at: [0.033, 6.5],
               math: '\\text{média: } 100\\text{ km/h}',
               tone: 2,
               fontSize: 13,

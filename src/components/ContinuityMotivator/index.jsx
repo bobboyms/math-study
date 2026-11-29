@@ -167,7 +167,7 @@ export default function ContinuityMotivator({
               />
               <SvgMath
                 x={PL + plotW - 4}
-                y={Yf(30) - 12}
+                y={Yf(30) + 13}
                 math="\text{meta: R\$ } 30"
                 fontSize={11}
                 tone={3}
@@ -417,7 +417,9 @@ export default function ContinuityMotivator({
             {[2, 2.5, 3].map((xt) => (
               <SvgMath key={`pxt-${xt}`} x={Xp(xt)} y={Yp(-4) + 16} math={fmtTex(xt, 1)} fontSize={11} />
             ))}
-            {[-1, 0, 8, 16].map((yt) => (
+            {/* Sem o −1: a 8 px do 0, os dois se encavalavam; o −1 já está no
+                rótulo P(2) = −1 */}
+            {[0, 8, 16].map((yt) => (
               <SvgMath key={`pyt-${yt}`} x={PPL - 7} y={Yp(yt)} math={String(yt)} fontSize={11} anchor="end" />
             ))}
 
@@ -446,9 +448,11 @@ export default function ContinuityMotivator({
             {crossedRoot && (
               <>
                 <circle cx={Xp(P_ROOT)} cy={Yp(0)} r={5.5} fill="var(--mv-tone-3)" />
+                {/* Rótulo bem acima do ponto: logo acima da meta, a curva subia
+                    por dentro dele */}
                 <SvgMath
-                  x={Xp(P_ROOT) + 10}
-                  y={Yp(0) - 15}
+                  x={Xp(P_ROOT) - 30}
+                  y={Yp(0) - 44}
                   math="c \approx 2{,}095\ (\text{raiz real})"
                   fontSize={11}
                   tone={3}

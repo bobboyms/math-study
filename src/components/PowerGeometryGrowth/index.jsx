@@ -249,7 +249,7 @@ export default function PowerGeometryGrowth({
                 x1={bx0 + wTwoX}
                 y1={164}
                 x2={bx0 + wTwoX}
-                y2={222}
+                y2={213}
                 stroke="var(--mv-tone-3)"
                 strokeWidth={1.5}
                 strokeDasharray="4 3"
@@ -1020,9 +1020,10 @@ export default function PowerGeometryGrowth({
             <circle cx={px(x)} cy={py(y0)} r={4.5} fill="var(--mv-tone-3)" />
             <circle cx={px(x + h)} cy={py(y1)} r={4} fill="var(--mv-tone-2)" opacity={sGrow} />
 
+            {/* Na raiz, a curva sobe para o canto de cima: os rótulos descem para não cobri-la */}
             <SvgMath
               x={326}
-              y={34}
+              y={isInv ? 34 : 172}
               math={`r x^{r-1} = ${mathNumber(tanSlope, 3)}`}
               anchor="end"
               tone={3}
@@ -1032,7 +1033,7 @@ export default function PowerGeometryGrowth({
             />
             <SvgMath
               x={326}
-              y={56}
+              y={isInv ? 56 : 194}
               math={`\\text{secante} = ${mathNumber(secSlope, 3)}`}
               anchor="end"
               tone={2}

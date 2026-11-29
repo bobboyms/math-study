@@ -62,7 +62,7 @@ const TABLE_ROWS = [
     label: 'n = −1 : 1/x (exceção!)',
     isPower: true,
     n: -1,
-    fTex: 'x^{-1} = \\dfrac{1}{x}',
+    fTex: 'x^{-1}\\,dx = \\int \\dfrac{1}{x}',
     FTex: '\\ln\\lvert x \\rvert + C',
     checkTex: '(\\ln\\lvert x \\rvert)^{\\prime} = \\dfrac{1}{x}',
     funcs: [
@@ -80,7 +80,7 @@ const TABLE_ROWS = [
     label: 'n = −2 : 1/x²',
     isPower: true,
     n: -2,
-    fTex: 'x^{-2} = \\dfrac{1}{x^2}',
+    fTex: 'x^{-2}\\,dx = \\int \\dfrac{1}{x^2}',
     FTex: '\\dfrac{x^{-1}}{-1} + C = -\\dfrac{1}{x} + C',
     checkTex: '\\left(-\\dfrac{1}{x}\\right)^{\\prime} = \\dfrac{1}{x^2}',
     funcs: [
@@ -124,6 +124,18 @@ const TABLE_ROWS = [
     FAt: (x) => Math.atan(x),
   },
 ];
+
+// Centro dos rótulos F(x) e f(x) de cada linha da tabela, escolhido por conta:
+// de 5 a 12 px da própria curva e a pelo menos 9 px da outra curva, da
+// tangente, dos pontos, dos eixos e dos números dos eixos.
+const TABLE_LABELS = {
+  pow2: {F: [-2.74, -3.43], f: [-2.69, 4.07]},
+  pow1: {F: [-3.39, 3.92], f: [-2.54, -3.43]},
+  pow_neg1: {F: [3.41, 1.92], f: [1.16, 2.02]},
+  pow_neg2: {F: [1.11, -2.33], f: [1.31, 2.17]},
+  sin: {F: [-2.49, 1.62], f: [-1.89, -1.63]},
+  arctg: {F: [3.41, 1.97], f: [-1.44, 1.12]},
+};
 
 export default function AntiderivativeFamilyExplorer({
   mode = 'family',
@@ -181,13 +193,8 @@ export default function AntiderivativeFamilyExplorer({
             {at: [sx, slope], tone: 2, open: true},
           ]}
           labels={[
-            {at: [2.2, row.FAt(2.2)], math: 'F(x)', tone: 1, dy: -14},
-            {
-              at: [-1.5, row.fAt(-1.5)],
-              math: 'f(x)',
-              tone: 2,
-              dy: row.fAt(-1.5) < 0 ? 18 : -16,
-            },
+            {at: TABLE_LABELS[row.id].F, math: 'F(x)', tone: 1},
+            {at: TABLE_LABELS[row.id].f, math: 'f(x)', tone: 2},
           ]}
           axisLabels={['x', 'y']}
           caption={
@@ -286,7 +293,9 @@ export default function AntiderivativeFamilyExplorer({
             {at: condPoint, tone: 3, r: 5},
           ]}
           labels={[
-            {at: [4.2, Q0(4.2) + cVal], math: 'Q(t) = F(t) + C', tone: 1, dy: -14},
+            // A fórmula vale para a família inteira: fica no canto livre, acima
+            // de todas as curvas (antes, cobria a curva cheia).
+            {at: [0.3, 470], math: 'Q(t) = F(t) + C', tone: 1, anchor: 'start'},
           ]}
           axisLabels={['t\\text{ (min)}', 'Q\\text{ (L)}']}
           caption={
@@ -356,7 +365,7 @@ export default function AntiderivativeFamilyExplorer({
     <div className={shared.wrapper} data-explorer="antiderivative-family">
       <CartesianPlane
         xMin={-2.6}
-        xMax={2.8}
+        xMax={3.1}
         yMin={-4}
         yMax={8}
         xUnit={66}
@@ -392,10 +401,15 @@ export default function AntiderivativeFamilyExplorer({
         ]}
         labels={[
           {
-            at: [1.9, 1.9 * 1.9 + cVal],
+            // À direita da ponta da curva (x = 2,3), onde nenhuma curva passa
+            // (xMax = 3,1 deixa lugar para o rótulo inteiro);
+            // com C ≥ 3 a ponta sai do quadro e o rótulo vai para dentro do U,
+            // acima e à esquerda do ponto onde a curva cruza y = 7,4.
+            ...(cVal < 3
+              ? {at: [2.3, 2.3 * 2.3 + cVal], anchor: 'start', dx: 8}
+              : {at: [Math.sqrt(7.4 - cVal), 7.4], anchor: 'end', dx: -16}),
             math: cVal === 0 ? 'x^2' : cVal > 0 ? `x^2 + ${mnum(cVal, 1)}` : `x^2 - ${mnum(Math.abs(cVal), 1)}`,
             tone: 1,
-            dx: 28,
           },
         ]}
         axisLabels={['x', 'y']}

@@ -51,7 +51,7 @@ const EXAMPLES = {
   },
   sen: {
     id: 'sen',
-    button: '∫₀^π sen x dx = 2',
+    button: '∫ sen x dx de 0 a π = 2',
     f: (x) => Math.sin(x),
     F: (x) => -Math.cos(x),
     a: 0,
@@ -216,7 +216,10 @@ export default function FundamentalEvaluationBar({
             },
           ]}
           points={[{at: [x0Val, y0], tone: 1}]}
-          labels={[{at: [fam.box.xMin + 1.15, fam.box.yMax - 1.4], math: `F(x) = ${fam.FTex}${signedC(cVal)}`, tone: 1}]}
+          labels={[
+            // À direita do eixo y (centrado, cobria o eixo); no seno, acima de
+            // todas as curvas, que chegam a 5 com C = 4.
+            {at: [0, fam.id === 'sen' ? 5.5 : fam.box.yMax - 1.4], math: `F(x) = ${fam.FTex}${signedC(cVal)}`, tone: 1, anchor: 'start', dx: 10}]}
           axisLabels={['x', 'y']}
           caption={
             caption ??
@@ -271,7 +274,7 @@ export default function FundamentalEvaluationBar({
               aria-pressed={exKey === key}
               onClick={() => setExKey(key)}
             >
-              Família de {key === 't2' ? 'x²' : 'sen x'}
+              Primitivas de {key === 't2' ? 'x²' : 'sen x'}
             </button>
           ))}
         </div>
@@ -283,6 +286,10 @@ export default function FundamentalEvaluationBar({
   const FaC = ex.F(ex.a) + C;
   const FbC = ex.F(ex.b) + C;
   const diff = ex.F(ex.b) - ex.F(ex.a);
+  // O número da barra fica na altura do meio dela, salvo quando o eixo x passa
+  // por ali: então ele sobe (ou desce) para a ponta da barra.
+  const midY = (FaC + FbC) / 2;
+  const barLabelY = Math.abs(midY) * ex.box.yUnit < 20 ? (midY >= 0 ? FbC : FaC) : midY;
 
   return (
     <div ref={ref} className={shared.wrapper} data-explorer="ftc-evaluation">
@@ -309,8 +316,8 @@ export default function FundamentalEvaluationBar({
           {at: [ex.b, FaC], tone: 3, open: true},
         ]}
         labels={[
-          {at: [ex.box.xMin + 1.15, ex.box.yMax - 1.3], math: `F(x) + C = ${ex.FTex}${signedC(C)}`, tone: 1},
-          {at: [ex.b + 0.45, (FaC + FbC) / 2], math: `${tnum(diff, 2)}`, tone: 3},
+          {at: [0, ex.id === 'sen' ? 5.4 : ex.box.yMax - 1.3], math: `F(x) + C = ${ex.FTex}${signedC(C)}`, tone: 1, anchor: 'start', dx: 10},
+          {at: [ex.b + 0.45, barLabelY], math: `${tnum(diff, 2)}`, tone: 3},
         ]}
         axisLabels={['x', 'F(x) + C']}
         caption={

@@ -42,7 +42,11 @@ export default function BoxPolynomialMotivator({
   initial = 3,
   caption,
 }) {
-  const [xUser, setXUser] = useState(initial);
+  // No modo resolvido, um corte inicial perto do topo vira a raiz exata de V'(x) = 0:
+  // em x = 3,92 arredondado, V'(3,92) = 0,4 e a tangente não seria horizontal.
+  const [xUser, setXUser] = useState(
+    mode === 'solved' && Math.abs(initial - X_OPT) < 0.01 ? X_OPT : initial,
+  );
   const {ref, t, playing, play, stop} = useAnimation({duration: 3.2});
 
   const sCurve = stage(t, 0, 1.3);
@@ -52,6 +56,8 @@ export default function BoxPolynomialMotivator({
   const x = xUser;
   const vx = volume(x);
   const mv = dVolume(x);
+  const atTop = Math.abs(x - X_OPT) < 1e-9;
+  const xs = atTop ? mathNumber(x, 3) : mathNumber(x, 2);
   const lenL = 30 - 2 * x;
   const lenW = 20 - 2 * x;
 
@@ -391,7 +397,9 @@ export default function BoxPolynomialMotivator({
                 y={38}
                 math={
                   mode === 'solved'
-                    ? `V'(${mathNumber(x, 2)}) = ${mathNumber(mv, 1)}`
+                    ? atTop
+                      ? `V'(${xs}) \\approx 0`
+                      : `V'(${xs}) = ${mathNumber(mv, 1)}`
                     : `\\text{inclinação} \\approx ${mathNumber(mv, 1)}`
                 }
                 anchor="end"
@@ -408,7 +416,7 @@ export default function BoxPolynomialMotivator({
       <div className={shared.controls}>
         <label className={shared.control}>
           <span>
-            Corte nos cantos: <strong>x = {fmt(x, 2)} cm</strong> (domínio entre 0 e 10 cm)
+            Corte nos cantos: <strong>x {atTop ? '≈' : '='} {fmt(x, atTop ? 3 : 2)} cm</strong> (domínio entre 0 e 10 cm)
           </span>
           <input
             type="range"
@@ -432,7 +440,7 @@ export default function BoxPolynomialMotivator({
           <button
             type="button"
             style={presetStyle(X_OPT)}
-            onClick={() => handleChangeX(Number(X_OPT.toFixed(2)))}
+            onClick={() => handleChangeX(X_OPT)}
           >
             x ≈ 3,92 cm (topo)
           </button>
@@ -448,7 +456,7 @@ export default function BoxPolynomialMotivator({
       <div className={shared.readout}>
         <div className={shared.formula}>
           <Formula
-            math={`V(${mathNumber(x, 2)}) = 4(${mathNumber(x, 2)})^3 - 100(${mathNumber(x, 2)})^2 + 600(${mathNumber(x, 2)}) = ${mathNumber(vx, 1)}\\ \\text{cm}^3`}
+            math={`V(${xs}) = 4(${xs})^3 - 100(${xs})^2 + 600(${xs}) ${atTop ? '\\approx' : '='} ${mathNumber(vx, 1)}\\ \\text{cm}^3`}
           />
         </div>
         {mode === 'question' ? (
@@ -462,7 +470,11 @@ export default function BoxPolynomialMotivator({
         ) : (
           <div className={shared.formula}>
             <Formula
-              math={`V'(x) = 12x^2 - 200x + 600 \\implies V'(${mathNumber(x, 2)}) = ${mathNumber(mv, 2)}\\ \\text{cm}^3/\\text{cm}`}
+              math={
+                atTop
+                  ? `V'(x) = 12x^2 - 200x + 600 \\implies V'(${xs}) \\approx 0\\ \\text{cm}^3/\\text{cm}`
+                  : `V'(x) = 12x^2 - 200x + 600 \\implies V'(${xs}) = ${mathNumber(mv, 2)}\\ \\text{cm}^3/\\text{cm}`
+              }
             />
           </div>
         )}

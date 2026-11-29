@@ -52,8 +52,10 @@ export default function EpsilonDeltaExplorer({
   // Na animação, delta começa largo (0,28) mostrando o escape laranja e vai
   // apertando até deltaSel (que por padrão é eps / 3 = 0,10, 100% aprovado!).
   const startAnimDelta = Math.max(0.28, maxValidDelta + 0.12);
+  // Arredondado ao passo do deslizante (0,01): com o delta cru, o painel
+  // mostrava δ = 0,25 e 3 × 0,25 = 0,76 nos quadros do meio.
   const deltaNow = playing
-    ? startAnimDelta + ease(at / duration) * (deltaSel - startAnimDelta)
+    ? Math.round((startAnimDelta + ease(at / duration) * (deltaSel - startAnimDelta)) * 100) / 100
     : deltaSel;
 
   const fits = deltaNow <= maxValidDelta + 1e-6;
@@ -383,8 +385,8 @@ export default function EpsilonDeltaExplorer({
           </p>
           <p>
             {fits
-              ? `Aprovado: toda entrada x na faixa (${fmtUi(2 - deltaNow, 2)}; ${fmtUi(2 + deltaNow, 2)}), exceto x = 2, produz peça entre ${fmtUi(5 - 3 * deltaNow, 2)} e ${fmtUi(5 + 3 * deltaNow, 2)}, dentro da faixa exigida (${fmtUi(5 - eps, epsDigits)}; ${fmtUi(5 + eps, epsDigits)}).`
-              : `Reprovado: a regulagem δ = ${fmtUi(deltaNow, 2)} é larga demais. Uma entrada como x = ${fmtUi(2 + deltaNow - 0.01, 2)} está dentro de δ, mas produz f(x) = ${fmtUi(f(2 + deltaNow - 0.01), 2)}, fora da faixa (${fmtUi(5 - eps, epsDigits)}; ${fmtUi(5 + eps, epsDigits)}). Aperte δ para ${fmtUi(maxValidDelta, 2)} ou menos!`}
+              ? `Aprovado: toda entrada x na faixa ]${fmtUi(2 - deltaNow, 2)}; ${fmtUi(2 + deltaNow, 2)}[, exceto x = 2, produz peça entre ${fmtUi(5 - 3 * deltaNow, 2)} e ${fmtUi(5 + 3 * deltaNow, 2)}, dentro da faixa exigida ]${fmtUi(5 - eps, epsDigits)}; ${fmtUi(5 + eps, epsDigits)}[.`
+              : `Reprovado: a regulagem δ = ${fmtUi(deltaNow, 2)} é larga demais. Uma entrada como x = ${fmtUi(2 + deltaNow - 0.01, 2)} está dentro de δ, mas produz f(x) = ${fmtUi(f(2 + deltaNow - 0.01), 2)}, fora da faixa ]${fmtUi(5 - eps, epsDigits)}; ${fmtUi(5 + eps, epsDigits)}[. Aperte δ para ${fmtUi(maxValidDelta, 2)} ou menos!`}
           </p>
         </div>
       </div>

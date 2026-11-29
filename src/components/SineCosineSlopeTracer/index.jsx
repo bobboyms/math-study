@@ -87,8 +87,9 @@ export default function SineCosineSlopeTracer({initialFn = 'sin'}) {
           functions={[{f: cfg.f, domain: [0, TWO_PI], tone: 1}]}
           segments={[
             {
-              from: [x - segHalf, y - slopeRad * segHalf],
-              to: [x + segHalf, y + slopeRad * segHalf],
+              // Cortada em x = 0 e na borda direita: em x = 0 ela riscava o "1" do eixo y.
+              from: [Math.max(0, x - segHalf), y - slopeRad * (x - Math.max(0, x - segHalf))],
+              to: [Math.min(6.8, x + segHalf), y + slopeRad * (Math.min(6.8, x + segHalf) - x)],
               tone: 2,
             },
           ]}
@@ -101,11 +102,13 @@ export default function SineCosineSlopeTracer({initialFn = 'sin'}) {
               fontSize: 13,
             },
             {
-              at: [x, y],
+              // Fixo no alto, no meio: preso ao ponto, o rótulo caía sobre a
+              // curva (cos perto de 0,5 e de 2π) e sobre os números do eixo x
+              // (perto de π e 3π/2). Ali, para qualquer x, nem a curva nem a
+              // tangente passam; a cor laranja o liga à reta.
+              at: [Math.PI, 1.3],
               math: `m = ${mathNumber(slopeActual, inDegrees ? 4 : 2)}`,
               tone: 2,
-              dx: x > 5.4 ? -32 : 28,
-              dy: y > 0.65 ? 22 : -18,
               fontSize: 13,
             },
           ]}

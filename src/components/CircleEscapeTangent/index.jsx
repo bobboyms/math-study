@@ -93,7 +93,9 @@ export default function CircleEscapeTangent({
 
   // Posicao do rotulo de P para fora do circulo (direcao radial externa, livre da tangente)
   const pLabelDist = R + 0.95;
-  const pLabelX = px(ux * pLabelDist);
+  // Perto do topo, o rótulo de P cairia sobre o "y" e o "5" do eixo: afasta-se dele.
+  const pLabelX =
+    px(ux * pLabelDist) + (uy > 0 && Math.abs(ux) < 0.3 ? (ux < -0.01 ? -48 : 30) : 0);
   const pLabelY = py(uy * pLabelDist) + (Math.abs(yp) < 0.7 ? -16 : 0);
 
   const qLabelX = px(ux * pLabelDist);
@@ -186,10 +188,12 @@ export default function CircleEscapeTangent({
             strokeWidth="1.4"
           />
           <SvgMath x={496} y={py(0) + 18} math="x" fontSize={14} anchor="end" halo />
-          <SvgMath x={px(0) + 14} y={24} math="y" fontSize={14} anchor="start" halo />
+          {/* Rótulo do eixo y à esquerda: a tangente em (3, 4) passa logo à direita do eixo, no alto */}
+          <SvgMath x={px(0) - 12} y={24} math="y" fontSize={14} anchor="end" halo />
           <SvgMath x={px(5) - 6} y={py(0) + 18} math="5" fontSize={12} anchor="end" halo />
           <SvgMath x={px(-5) + 6} y={py(0) + 18} math="-5" fontSize={12} anchor="start" halo />
-          <SvgMath x={px(0) - 10} y={py(5) + 2} math="5" fontSize={12} anchor="end" halo />
+          {/* Acima da circunferência, que passa exatamente por (0, 5) */}
+          <SvgMath x={px(0) - 8} y={py(5) - 12} math="5" fontSize={12} anchor="end" halo />
 
           {/* Reta vertical x = xp quando comparando os dois arcos */}
           {showTwin && (
@@ -337,7 +341,7 @@ export default function CircleEscapeTangent({
               <SvgMath
                 x={Math.max(46, Math.min(474, qLabelX))}
                 y={Math.max(24, Math.min(368, qLabelY))}
-                math={isExact34 ? (yq < 0 ? '(3,\\ -4)' : '(3,\\ 4)') : `(${mathNumber(xp, 1)};\\ ${mathNumber(yq, 1)})`}
+                math={isExact34 ? (yq < 0 ? '(3,\\ -4)' : '(3,\\ 4)') : `(${mathNumber(xp, 2)};\\ ${mathNumber(yq, 2)})`}
                 fontSize={13}
                 tone={2}
                 halo

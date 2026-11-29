@@ -46,8 +46,8 @@ const CASES = [
     nTarget: -2,
     touch: [1, 1],
     touchOpen: false,
-    touchLabel: {text: 'c = 1', dx: 34, dy: 14},
-    midpoint: {at: [0.5, 0.125], label: '\\text{meio } 0{,}5', dx: -40, dy: -16},
+    touchLabel: {text: 'c = 1', dx: 34, dy: 6},
+    midpoint: {at: [0.5, 0.125], label: '\\text{meio } 0{,}5', dx: -4, dy: -24},
     formula:
       'm = \\frac{8 - (-1)}{2 - (-1)} = 3, \\quad f\'(0{,}5) = 0{,}75 \\neq 3, \\quad f\'(1) = 3',
     note:
@@ -61,7 +61,7 @@ const CASES = [
     domain: [-1.4, 2.4],
     a: [-1, 1],
     b: [2, 2],
-    aLabel: {text: 'A(-1,\\ 1)', dx: -32, dy: -16},
+    aLabel: {text: 'A(-1,\\ 1)', dx: 20, dy: -28},
     bLabel: {text: 'B(2,\\ 2)', dx: -26, dy: -16},
     m: 1 / 3,
     nSec: 4 / 3,

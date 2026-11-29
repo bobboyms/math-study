@@ -53,7 +53,9 @@ export default function SincPromiseMotivator({
   const sign = xSel < 0 ? -1 : 1;
   const progress = playing ? ease(Math.max(0, t - 0.15) / (duration - 0.15)) : 1;
   const animMag = 1.45 + (targetMag - 1.45) * progress;
-  const xNow = playing ? sign * animMag : xSel;
+  // Arredondado a 0,01 na animação, como o deslizante: assim sen x, x e a
+  // razão do painel fecham a conta em todo quadro.
+  const xNow = playing ? sign * (Math.round(animMag * 100) / 100) : xSel;
   const absX = Math.abs(xNow);
   const atZero = !playing && absX < 1e-6;
 
@@ -164,15 +166,6 @@ export default function SincPromiseMotivator({
           <line x1={X(xMin)} y1={Y(0)} x2={X(xMax)} y2={Y(0)} stroke="var(--ifm-color-emphasis-600)" strokeWidth={1.4} />
           <line x1={X(0)} y1={Y(yMin)} x2={X(0)} y2={Y(yMax)} stroke="var(--ifm-color-emphasis-600)" strokeWidth={1.4} />
 
-          {/* Rótulos dos eixos */}
-          {xTicks.map((tk) => (
-            <SvgMath key={`lx-${tk.label}`} x={X(tk.at)} y={Y(0) + 16} math={tk.label} fontSize={11} halo />
-          ))}
-          <SvgMath x={X(0) - 8} y={Y(0.5)} math="0{,}5" fontSize={11} anchor="end" space={50} halo />
-          <SvgMath x={X(0) - 10} y={Y(1) + 12} math="1" fontSize={11} anchor="end" space={40} halo />
-          <SvgMath x={X(xMax) - 4} y={Y(0) - 13} math={isDeg ? 'x^\\circ' : 'x'} fontSize={13} anchor="end" space={50} halo />
-          <SvgMath x={X(0) + 8} y={Y(yMax) + 8} math="y" fontSize={13} anchor="start" space={40} halo />
-
           {/* Curvas auxiliares conforme o modo */}
           {trapped && (
             <>
@@ -205,7 +198,7 @@ export default function SincPromiseMotivator({
                 strokeDasharray="6 4"
               />
               <SvgMath x={X(1.36)} y={Y(1) - 13} math="y = 1" fontSize={12} tone={3} halo />
-              <SvgMath x={X(1.22)} y={Y(Math.cos(1.22)) + 18} math="\cos x" fontSize={12} tone={2} halo />
+              <SvgMath x={X(1.36)} y={Y(0.36)} math="\cos x" fontSize={12} tone={2} anchor="start" space={60} halo />
             </>
           )}
 
@@ -260,7 +253,7 @@ export default function SincPromiseMotivator({
           {!isDeg ? (
             <SvgMath
               x={X(-1.2)}
-              y={Y(sincRad(1.2)) - 20}
+              y={Y(sincRad(1.2)) + 30}
               math="\dfrac{\sen x}{x}"
               fontSize={12}
               tone={1}
@@ -322,6 +315,17 @@ export default function SincPromiseMotivator({
               <circle cx={X(xNow)} cy={Y(yCur)} r={5.5} fill={trapped ? 'var(--mv-tone-1)' : 'var(--mv-tone-2)'} />
             </>
           )}
+
+          {/* Rótulos dos eixos por último: a guia do ponto espelhado (x
+              negativo pequeno) passava sobre o 1 e o 0,5, e o cos x tracejado
+              cruza o eixo x sobre o −1,5 e o 1,5. O halo os mantém legíveis. */}
+          {xTicks.map((tk) => (
+            <SvgMath key={`lx-${tk.label}`} x={X(tk.at)} y={Y(0) + 16} math={tk.label} fontSize={11} halo />
+          ))}
+          <SvgMath x={X(0) - 8} y={Y(0.5)} math="0{,}5" fontSize={11} anchor="end" space={50} halo />
+          <SvgMath x={X(0) - 10} y={Y(1) + 14} math="1" fontSize={11} anchor="end" space={40} halo />
+          <SvgMath x={X(xMax) - 4} y={Y(0) - 13} math={isDeg ? 'x^\\circ' : 'x'} fontSize={13} anchor="end" space={50} halo />
+          <SvgMath x={X(0) + 8} y={Y(yMax) + 8} math="y" fontSize={13} anchor="start" space={40} halo />
         </svg>
         <figcaption className={styles.caption}>{caption ?? defaultCaption}</figcaption>
       </figure>

@@ -14,7 +14,7 @@ const RECIPROCAL_CASES = {
     xMax: 2.0,
     initialX: 1.0,
     gYMin: 0,
-    gYMax: 5.5,
+    gYMax: 6.6,
     rYMin: 0,
     rYMax: 1.25,
     g: (x) => x * x + 1,
@@ -29,9 +29,9 @@ const RECIPROCAL_CASES = {
     xMax: 3.0,
     initialX: 1.2,
     gYMin: 0,
-    gYMax: 3.4,
+    gYMax: 4.2,
     rYMin: 0,
-    rYMax: 2.2,
+    rYMax: 2.8,
     g: (x) => x,
     gp: () => 1,
   },
@@ -59,7 +59,7 @@ const QUOTIENT_CASES = {
     xMin: -2.5,
     xMax: 2.5,
     initialX: 0.4,
-    yMin: -0.75,
+    yMin: -1.0,
     yMax: 0.75,
     f: (x) => x,
     fp: () => 1,
@@ -593,9 +593,10 @@ export default function QuotientAndReciprocalExplorer({
               halo
               space={190}
             />
+            {/* Embaixo à direita: no alto, a curva e as tangentes passavam por trás dos rótulos */}
             <SvgMath
               x={plotR - 12}
-              y={qTop + 22}
+              y={qBot - 52}
               anchor="end"
               math={`\\text{Certa } \\frac{f'g - fg'}{g^2} = ${mathNumber(trueSlope, 3)}`}
               fontSize={12.5}
@@ -606,7 +607,7 @@ export default function QuotientAndReciprocalExplorer({
             {showWrong && (
               <SvgMath
                 x={plotR - 12}
-                y={qTop + 56}
+                y={qBot - 18}
                 anchor="end"
                 math={`\\text{Trocada } \\frac{fg' - f'g}{g^2} = ${mathNumber(wrongSlope, 3)}`}
                 fontSize={12.5}
@@ -673,7 +674,7 @@ export default function QuotientAndReciprocalExplorer({
           <>
             <div className={shared.formula}>
               <Formula
-                math={`q'(${mathNumber(xQuot, 1)}) = \\frac{f'g - fg'}{g^2} = \\frac{(${mathNumber(fpxQ, 2)})(${mathNumber(gxQ, 2)}) - (${mathNumber(fxQ, 2)})(${mathNumber(gpxQ, 2)})}{(${mathNumber(gxQ, 2)})^2} = \\frac{${mathNumber(numRightOrder, 2)}}{${mathNumber(denomSq, 2)}} = ${mathNumber(trueSlope, 3)}`}
+                math={`q'(${mathNumber(xQuot, 1)}) = \\frac{f'g - fg'}{g^2} = \\frac{(${mathNumber(fpxQ, 2)})(${mathNumber(gxQ, 2)}) - (${mathNumber(fxQ, 2)})(${mathNumber(gpxQ, 2)})}{(${mathNumber(gxQ, 2)})^2} = \\frac{${mathNumber(numRightOrder, 2)}}{${mathNumber(denomSq, 4)}} = ${mathNumber(trueSlope, 3)}`}
               />
             </div>
             <p className={shared.hint}>

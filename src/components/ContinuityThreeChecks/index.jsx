@@ -22,6 +22,8 @@ const CHECK_CASES = [
     formulaTex: 'f(x) = x + 2',
     yRange: [-0.5, 8],
     yTicks: [2, 4, 6],
+    // A reta passa por (0, 2): sem o número 2, que ela cobriria
+    yLabelSkip: [2],
     evalLeft: (x) => x + 2,
     evalRight: (x) => x + 2,
     questionsTex: [
@@ -47,6 +49,8 @@ const CHECK_CASES = [
     formulaTex: 'f(x) = \\dfrac{x^2 - 4}{x - 2}',
     yRange: [-0.5, 8],
     yTicks: [2, 4, 6],
+    // A reta passa por (0, 2): sem o número 2, que ela cobriria
+    yLabelSkip: [2],
     evalLeft: (x) => x + 2,
     evalRight: (x) => x + 2,
     questionsTex: [
@@ -72,6 +76,8 @@ const CHECK_CASES = [
     formulaTex: 'f(x) = \\begin{cases} \\dfrac{x^2 - 4}{x - 2}, & x \\neq 2 \\\\[4pt] 7, & x = 2 \\end{cases}',
     yRange: [-0.5, 8],
     yTicks: [2, 4, 7],
+    // A reta passa por (0, 2): sem o número 2, que ela cobriria
+    yLabelSkip: [2],
     evalLeft: (x) => x + 2,
     evalRight: (x) => x + 2,
     questionsTex: [
@@ -122,6 +128,8 @@ const CHECK_CASES = [
     formulaTex: 'f(x) = \\dfrac{1}{x - 2}',
     yRange: [-5.5, 5.5],
     yTicks: [-4, -2, 2, 4],
+    // Em x = 1 o ramo esquerdo passa logo abaixo do eixo: o número sobe.
+    xTicksAbove: [1],
     evalLeft: (x) => 1 / (x - 2),
     evalRight: (x) => 1 / (x - 2),
     questionsTex: [
@@ -131,7 +139,7 @@ const CHECK_CASES = [
     ],
     checks: [
       {ok: false, detailTex: 'f(2)\\ \\text{não existe}', note: 'O denominador zera em x = 2.'},
-      {ok: false, detailTex: '-\\infty\\ \\text{e}\\ +\\infty', note: 'A curva dispara sem se aproximar de um número.'},
+      {ok: false, detailTex: '-\\infty\\ \\text{e}\\ {+\\infty}', note: 'A curva dispara sem se aproximar de um número.'},
       {ok: false, detailTex: '\\text{nenhum dos dois existe}', note: 'Nem f(2) nem o limite existem como números.'},
     ],
     continuous: false,
@@ -175,6 +183,13 @@ const DOMAIN_CASES = [
     formulaTex: 'f(x) = \\dfrac{1}{x} \\quad \\text{olhada em } [-1,\\ 1]',
     yRange: [-5.5, 5.5],
     yTicks: [-4, -2, 2, 4],
+    // O ramo de 1/x passa perto dos eixos onde ficariam −2 e −1 (no eixo x),
+    // −2 e −4 (no eixo y) e o nome
+    // y: esses vão para o lado vazio (acima do eixo x, à direita ou à
+    // esquerda do eixo y).
+    xTicksAbove: [-2, -1],
+    yTicksRight: [-4, -2],
+    yLabelLeft: true,
     evalLeft: (x) => 1 / x,
     evalRight: (x) => 1 / x,
     questionsTex: [
@@ -367,13 +382,25 @@ export default function ContinuityThreeChecks({
             ) : null}
 
             {cur.xTicks.map((xt) => (
-              <SvgMath key={`xt-${xt}`} x={X(xt)} y={Y(0) + 15} math={String(xt)} fontSize={11} halo />
+              <SvgMath
+                key={`xt-${xt}`}
+                x={X(xt)}
+                y={cur.xTicksAbove?.includes(xt) ? Y(0) - 12 : Y(0) + 15}
+                math={String(xt)}
+                fontSize={11}
+                halo
+              />
             ))}
-            {cur.yTicks.map((yt) => (
-              <SvgMath key={`yt-${yt}`} x={X(0) - 8} y={Y(yt)} math={String(yt)} fontSize={11} anchor="end" halo />
-            ))}
-            <SvgMath x={PL + plotW - 4} y={Y(0) - 11} math="x" fontSize={12} anchor="end" />
-            <SvgMath x={X(0) + 9} y={PT + 8} math="y" fontSize={12} anchor="start" />
+            {/* O nome x fica depois da ponta do eixo: acima dela passam os
+                ramos de 1/x e 1/(x - 2) */}
+            <SvgMath x={PL + plotW + 5} y={Y(0)} math="x" fontSize={12} anchor="start" />
+            <SvgMath
+              x={cur.yLabelLeft ? X(0) - 9 : X(0) + 9}
+              y={PT + 8}
+              math="y"
+              fontSize={12}
+              anchor={cur.yLabelLeft ? 'end' : 'start'}
+            />
 
             {/* Ramos da funcao recortados */}
             <g clipPath={`url(#${clipId})`}>
@@ -403,6 +430,22 @@ export default function ContinuityThreeChecks({
               )}
             </g>
 
+            {/* Números do eixo y depois das curvas, com halo */}
+            {cur.yTicks.filter((yt) => !cur.yLabelSkip?.includes(yt)).map((yt) => {
+              const right = cur.yTicksRight?.includes(yt);
+              return (
+                <SvgMath
+                  key={`yt-${yt}`}
+                  x={right ? X(0) + 8 : X(0) - 8}
+                  y={Y(yt)}
+                  math={String(yt)}
+                  fontSize={11}
+                  anchor={right ? 'start' : 'end'}
+                  halo
+                />
+              );
+            })}
+
             {/* Marcacoes especificas de cada caso */}
             {cur.id === 'continuous' && (
               <>
@@ -431,13 +474,13 @@ export default function ContinuityThreeChecks({
               <>
                 <circle cx={X(2)} cy={Y(3)} r={5.2} fill="var(--mv-tone-1)" />
                 <circle cx={X(2)} cy={Y(4)} r={5.2} fill="var(--mv-paper)" stroke="var(--mv-tone-2)" strokeWidth={2.4} />
-                <SvgMath x={X(2) - 10} y={Y(3) + 16} math="f(2) = 3" fontSize={11} tone={1} anchor="end" halo />
+                <SvgMath x={X(2) - 12} y={Y(3) - 13} math="f(2) = 3" fontSize={11} tone={1} anchor="end" halo />
                 <SvgMath x={X(2) + 12} y={Y(4) - 12} math="\text{direita} \to 4" fontSize={11} tone={2} anchor="start" halo />
               </>
             )}
 
             {cur.id === 'asymptote' && (
-              <SvgMath x={X(2) + 9} y={PT + 16} math="x = 2" fontSize={11} tone={2} anchor="start" halo />
+              <SvgMath x={X(2) - 9} y={PT + 16} math="x = 2" fontSize={11} tone={2} anchor="end" halo />
             )}
 
             {cur.id === 'sqrt-end' && (
@@ -448,7 +491,7 @@ export default function ContinuityThreeChecks({
             )}
 
             {cur.id === 'inv-domain' && (
-              <SvgMath x={X(0) + 10} y={PT + 24} math="x = 0\ (\text{assíntota})" fontSize={11} tone={2} anchor="start" halo />
+              <SvgMath x={X(0) + 26} y={PT + 24} math="x = 0\ (\text{assíntota})" fontSize={11} tone={2} anchor="start" halo />
             )}
 
             {cur.id === 'abs-corner' && (

@@ -138,7 +138,10 @@ export default function LinearTangentZoom({
   const cyL = pyL(4);
 
   // Ponto de comparação à direita do centro na lupa
-  const dxSample = 0.55 * rx;
+  // 1/z dá abscissas redondas (3; 2,2; 2,04) nos três zooms, para que os
+  // números do painel possam ser refeitos à mão (antes 0,55 * rx dava
+  // x = 2,0396, exibido como 2,04 ao lado de x² = 4,16, que não bate).
+  const dxSample = 1 / z;
   const xSample = 2 + dxSample;
   const yCurve = xSample * xSample;
   const yLine = 4 * xSample - 4;

@@ -81,7 +81,7 @@ const PRESETS = [
   {h: 0.2, label: 'h = 0,2'},
   {h: 0.05, label: 'h = 0,05'},
   {h: 0, label: 'h = 0'},
-  {h: -0.5, label: 'h = -0,5'},
+  {h: -0.5, label: 'h = −0,5'},
 ];
 
 export default function SpeedometerInstantMotivator({

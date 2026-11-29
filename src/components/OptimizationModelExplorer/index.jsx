@@ -133,7 +133,7 @@ export default function OptimizationModelExplorer({
                 dy: 8,
               },
             ]}
-            labels={[{at: [1.85, 4.7], math: 'y = x^2', tone: 1, fontSize: 12}]}
+            labels={[{at: [1.2, 4.7], math: 'y = x^2', tone: 1, fontSize: 12}]}
             axisLabels={['x', 'y']}
           />
           <CartesianPlane
@@ -162,8 +162,8 @@ export default function OptimizationModelExplorer({
               {at: [x, dist], tone: 3, r: 5},
             ]}
             labels={[
-              {at: [0.65, 8.6], math: 'D(x) = d^2', tone: 2, fontSize: 12},
-              {at: [0.65, 3.6], math: 'd(x) = \\sqrt{D}', tone: 3, fontSize: 12},
+              {at: [0.85, 9.9], math: 'D(x) = d^2', tone: 2, fontSize: 12},
+              {at: [0.79, 0.9], math: 'd(x) = \\sqrt{D}', tone: 3, fontSize: 11},
             ]}
             axisLabels={['x', '\\text{valor}']}
           />

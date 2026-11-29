@@ -74,7 +74,7 @@ export default function DerivativeSignSynchronizer({caption}) {
         <CartesianPlane
           xMin={-2.5}
           xMax={2.5}
-          yMin={-4}
+          yMin={-5}
           yMax={10}
           xUnit={78}
           yUnit={14}
@@ -96,13 +96,14 @@ export default function DerivativeSignSynchronizer({caption}) {
             {from: [x, 0], to: [x, dy], tone: activeTone},
           ]}
           points={[
-            {at: [-1, 0], label: '-1', tone: 1, dx: -14, dy: -16},
-            {at: [1, 0], label: '1', tone: 1, dx: 14, dy: -16},
+            {at: [-1, 0], label: '-1', tone: 1, dx: 18, dy: -16},
+            {at: [1, 0], label: '1', tone: 1, dx: -14, dy: -16},
             {at: [x, dy], tone: activeTone, r: 6},
           ]}
           labels={[
             {at: [-2.0, 2.5], math: "f' > 0", tone: 3, fontSize: 13},
-            {at: [0.38, -2.0], math: "f' < 0", tone: 2, fontSize: 13},
+            // Abaixo do vale da parábola (mínimo -3), para não cobrir a curva.
+            {at: [0.55, -4.0], math: "f' < 0", tone: 2, fontSize: 13},
             {at: [2.0, 2.5], math: "f' > 0", tone: 3, fontSize: 13},
           ]}
         />

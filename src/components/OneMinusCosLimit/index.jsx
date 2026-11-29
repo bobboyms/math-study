@@ -35,7 +35,9 @@ export default function OneMinusCosLimit({initialX = 0.45, caption}) {
   const prog = playing ? ease(Math.max(0, t - 0.15) / (duration - 0.15)) : 1;
   const sign = xSel < 0 ? -1 : 1;
   const targetMag = Math.abs(xSel) < 0.005 ? 0.2 : Math.abs(xSel);
-  const xNow = playing ? sign * (1.15 + (targetMag - 1.15) * prog) : xSel;
+  // Arredondado a 0,01 na animação, como o deslizante: com o x cru, o painel
+  // mostrava x = 1,08 ao lado de "metade de x² vale 0,58643" (de x = 1,083).
+  const xNow = playing ? sign * (Math.round((1.15 + (targetMag - 1.15) * prog) * 100) / 100) : xSel;
   const atZero = !playing && Math.abs(xNow) < 1e-6;
 
   const cosX = Math.cos(xNow);
@@ -130,13 +132,14 @@ export default function OneMinusCosLimit({initialX = 0.45, caption}) {
                 <circle cx={hx} cy={cy} r={3.5} fill="var(--mv-tone-2)" />
                 <circle cx={px} cy={py} r={4.5} fill="var(--mv-tone-1)" />
 
+                {/* Com x negativo, o P vai para a esquerda: à direita ele caía sobre o rótulo de A */}
                 <SvgMath
-                  x={px + 12}
-                  y={py + (xNow >= 0 ? -8 : 10)}
+                  x={xNow >= 0 ? px + 12 : px - 10}
+                  y={py + (xNow >= 0 ? -8 : 12)}
                   math="P"
                   fontSize={13}
                   tone={1}
-                  anchor="start"
+                  anchor={xNow >= 0 ? 'start' : 'end'}
                   space={40}
                   halo
                 />
@@ -147,7 +150,7 @@ export default function OneMinusCosLimit({initialX = 0.45, caption}) {
             <circle cx={ax} cy={cy} r={4} fill="var(--ifm-font-color-base)" />
 
             <SvgMath x={cx - 6} y={cy + 16} math="O" fontSize={12} anchor="end" space={24} />
-            <SvgMath x={ax + 8} y={cy + 18} math="A(1,0)" fontSize={12} anchor="start" space={72} halo />
+            <SvgMath x={ax + 8} y={cy + 18} math="A(1,\ 0)" fontSize={12} anchor="start" space={72} halo />
 
             {/* Legenda fixa dentro do painel esquerdo, longe do movimento */}
             <SvgMath x={18} y={28} math="\text{arco } x" fontSize={12} tone={1} anchor="start" space={120} halo />
@@ -188,7 +191,6 @@ export default function OneMinusCosLimit({initialX = 0.45, caption}) {
 
             {/* Rótulos das duas curvas */}
             <SvgMath x={X(-0.92)} y={Y(0.47) - 18} math="\dfrac{1 - \cos x}{x^2}" fontSize={11} tone={3} halo />
-            <SvgMath x={X(0.95)} y={Y(ratioLin(0.95)) - 22} math="\dfrac{1 - \cos x}{x}" fontSize={11} tone={2} halo />
 
             {/* Buracos abertos em x = 0 */}
             <circle cx={X(0)} cy={Y(0.5)} r={4.8} fill="var(--mv-paper)" stroke="var(--mv-tone-3)" strokeWidth={2.1} />
@@ -202,6 +204,10 @@ export default function OneMinusCosLimit({initialX = 0.45, caption}) {
                 <circle cx={X(xNow)} cy={Y(r1)} r={5.2} fill="var(--mv-tone-2)" />
               </>
             )}
+
+            {/* Abaixo da curva laranja, que sobe para a direita: acima dela o rótulo cobria a curva e o ponto verde.
+                Desenhado depois da guia tracejada, que passa por ele quando x vai de 0,8 a 1,2. */}
+            <SvgMath x={X(1.12)} y={Y(0.23)} math="\dfrac{1 - \cos x}{x}" fontSize={11} tone={2} halo />
           </svg>
         </div>
         <figcaption className={styles.caption}>{caption ?? defaultCaption}</figcaption>

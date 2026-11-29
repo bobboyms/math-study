@@ -419,12 +419,12 @@ export default function ProductAreaL({
                 space={80}
               />
 
-              {/* Barra 3: cantinho Δf (Δg / h) -> 0 */}
+              {/* Barra 3: cantinho (Δf / h) Δg -> 0, no mesmo agrupamento da lição */}
               <SvgMath
                 x={barOriginX}
                 y={208}
                 anchor="start"
-                math="\Delta f \times \frac{\Delta g}{h} \to 0"
+                math="\frac{\Delta f}{h} \times \Delta g \to 0"
                 fontSize={12.5}
                 tone={3}
                 space={196}

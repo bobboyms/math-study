@@ -278,9 +278,11 @@ export default function LimitDirectAndLaws({initial = 1, caption}) {
               />
             )}
 
+            {/* Rótulo acima do ponto, do lado em que a curva fica mais baixa
+                que ele: a guia tracejada do ponto de teste nunca o atravessa. */}
             <SvgMath
-              x={X(item.a) + 32}
-              y={Y(item.targetY) + (item.id === 'num-zero' ? -18 : 18)}
+              x={X(item.a) + (item.id === 'quot-ok' ? 32 : -32)}
+              y={Y(item.targetY) - 18}
               math={`(${item.a},\\ ${item.targetY})`}
               fontSize={11}
               tone={item.hole ? 2 : 3}

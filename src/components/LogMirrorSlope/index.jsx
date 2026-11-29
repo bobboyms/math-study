@@ -10,6 +10,9 @@ const PRESETS = [
   {label: 'a = 1 (x = e)', a: 1},
 ];
 
+// Coordenadas: ponto e vírgula quando alguma tem vírgula decimal (notação da casa).
+const pair = (u, v) => (/,/.test(u + v) ? `(${u};\\ ${v})` : `(${u},\\ ${v})`);
+
 const lerpPt = (u, v, p) => [u + (v - u) * p, v + (u - v) * p];
 
 export default function LogMirrorSlope({initialA = 1}) {
@@ -28,11 +31,18 @@ export default function LogMirrorSlope({initialA = 1}) {
   const triEnd = lerpPt(aVal + 1, 2 * ea, pRef);
   const mirrorReady = pRef > 0.96;
 
+  // Trechos visíveis das tangentes (janela: x de -2 a 6,2, y de -1,5 a 6,2).
+  const blueX0 = Math.max(-2, aVal - 1 - 0.2 / ea);
+  const blueX1 = Math.min(6.2, aVal - 1 + 6.2 / ea);
+  const redY0 = Math.min(-0.2, aVal - 0.6);
+  const redX0 = Math.max(-2, ea * (redY0 - aVal + 1));
+  const redX1 = Math.min(6.2, ea * (6.2 - aVal + 1));
+
   return (
     <div className={shared.wrapper} data-explorer="log-mirror-slope">
       <div ref={ref}>
         <CartesianPlane
-          xMin={-1.5}
+          xMin={-2}
           xMax={6.2}
           yMin={-1.5}
           yMax={6.2}
@@ -42,16 +52,10 @@ export default function LogMirrorSlope({initialA = 1}) {
           yStep={1}
           axisLabels={['x', 'y']}
           functions={[
-            {f: (x) => Math.exp(x), domain: [-1.5, 1.85], tone: 1},
+            {f: (x) => Math.exp(x), domain: [-2, 1.85], tone: 1},
             {f: (x) => Math.log(x), domain: [0.22, 6.2], tone: 2},
           ]}
-          lines={[
-            {m: 1, n: 0, muted: true, dashed: true},
-            {m: ea, n: ea * (1 - aVal), tone: 1, dashed: true},
-            ...(mirrorReady
-              ? [{m: invSlope, n: aVal - 1, tone: 2, dashed: true}]
-              : []),
-          ]}
+          lines={[{m: 1, n: 0, muted: true, dashed: true}]}
           polygons={[
             {points: [[aVal, ea], [aVal + 1, ea], [aVal + 1, 2 * ea]], tone: 1},
             ...(pRef > 0.02
@@ -59,11 +63,20 @@ export default function LogMirrorSlope({initialA = 1}) {
               : []),
           ]}
           segments={[
+            // As tangentes param logo abaixo do eixo x: em a = 1 as duas passam
+            // pela origem e, inteiras, riscavam os números -1 dos dois eixos.
+            {from: [blueX0, ea * (blueX0 - aVal + 1)], to: [blueX1, ea * (blueX1 - aVal + 1)], tone: 1, dashed: true},
+            ...(mirrorReady
+              ? [{from: [redX0, redX0 * invSlope + aVal - 1], to: [redX1, redX1 * invSlope + aVal - 1], tone: 2, dashed: true}]
+              : []),
             {
               from: [aVal, ea],
               to: [aVal + 1, ea],
               tone: 1,
               label: '1',
+              // Um pouco à direita do meio: no meio, o "1" caía sobre o
+              // segmento cinza que liga o ponto ao seu espelho.
+              dx: 10,
               dy: 15,
             },
             {
@@ -100,9 +113,6 @@ export default function LogMirrorSlope({initialA = 1}) {
               at: [aVal, ea],
               tone: 1,
               r: 5,
-              label: `(${mathNumber(aVal, 2)},\\ ${mathNumber(ea, 2)})`,
-              dx: -54,
-              dy: 14,
             },
             ...(pRef > 0.02
               ? [
@@ -111,7 +121,7 @@ export default function LogMirrorSlope({initialA = 1}) {
                     tone: 2,
                     r: 5,
                     label: mirrorReady
-                      ? `(${mathNumber(ea, 2)},\\ ${mathNumber(aVal, 2)})`
+                      ? pair(mathNumber(ea, 2), mathNumber(aVal, 2))
                       : undefined,
                     dx: 6,
                     dy: 22,
@@ -120,8 +130,16 @@ export default function LogMirrorSlope({initialA = 1}) {
               : []),
           ]}
           labels={[
-            {at: [-0.9, 0.4], math: 'y = e^x', tone: 1, dy: -16},
-            {at: [4.8, 1.57], math: 'y = \\ln x', tone: 2, dy: -18},
+            // No alto, à esquerda da curva: o canto de baixo fica para o rótulo do ponto.
+            {at: [0.72, 5.3], math: 'y = e^x', tone: 1},
+            // Rótulo do ponto azul à esquerda do eixo y (a janela começa em x = -2 para
+            // caber), na altura do ponto: preso ao
+            // ponto, ele cobria o eixo y (em a = 1) ou o rótulo y = e^x (em a = 0).
+            aVal >= -0.13
+              ? {at: [Math.min(aVal, 0) - 0.42, ea], math: pair(mathNumber(aVal, 2), mathNumber(ea, 2)), tone: 1, anchor: 'end', fontSize: 12}
+              : {at: [-0.5, ea + 0.42], math: pair(mathNumber(aVal, 2), mathNumber(ea, 2)), tone: 1, anchor: 'end', fontSize: 12},
+            // Abaixo da curva e à direita do triângulo refletido, para não cobrir a tangente.
+            {at: [5.4, 0.6], math: 'y = \\ln x', tone: 2},
             {at: [4.9, 4.9], math: 'y = x', dx: -22, dy: -12},
           ]}
         />

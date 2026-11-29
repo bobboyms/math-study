@@ -169,8 +169,10 @@ export default function BisectionExplorer({initial = MAX_STEP, caption}) {
             strokeWidth={1.4}
           />
 
+          {/* Números do eixo x um pouco mais baixos: o ponto (2, −1) fica
+              logo abaixo do eixo, em cima do número 2 */}
           {[2, 2.5, 3].map((xt) => (
-            <SvgMath key={`xt-${xt}`} x={X(xt)} y={Y(0) + 15} math={fmtExactTex(xt)} fontSize={11} halo />
+            <SvgMath key={`xt-${xt}`} x={X(xt)} y={Y(0) + 21} math={fmtExactTex(xt)} fontSize={11} halo />
           ))}
           {[0, 8, 16].map((yt) => (
             <SvgMath key={`yt-${yt}`} x={PL - 7} y={Y(yt)} math={String(yt)} fontSize={11} anchor="end" />

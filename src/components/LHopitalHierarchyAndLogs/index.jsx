@@ -112,8 +112,10 @@ export default function LHopitalHierarchyAndLogs({
           ]}
           labels={[
             {at: [1.22, Math.pow(1.22, 1.22)], math: 'y = x^x', tone: 1, dx: -28, dy: -14},
-            {at: [1.22, 1.22 * Math.log(1.22)], math: '\\ln y = x \\ln x', tone: 2, dx: 26, dy: 18},
-            {at: [INV_E, MIN_XX], math: '\\text{mín } (e^{-1};\\ 0{,}692)', tone: 3, dx: 56, dy: 16},
+            // Acima da ponta direita da curva laranja e abaixo da azul: embaixo do
+            // eixo, à direita, o rótulo apagava o eixo x.
+            {at: [1.28, 0.82], math: '\\ln y = x \\ln x', tone: 2},
+            {at: [INV_E, MIN_XX], math: '\\text{mín } (e^{-1};\\ 0{,}692)', tone: 3, dx: 72, dy: 16},
           ]}
           axisLabels={['x', 'y']}
           caption={
@@ -130,7 +132,9 @@ export default function LHopitalHierarchyAndLogs({
           </p>
           <p>
             Em <strong>x = {ptNum(xCur, 4)}</strong>:{' '}
-            {xCur > INV_E + 0.02
+            {Math.abs(xCur - INV_E) <= 0.01
+              ? 'praticamente no mínimo x = e⁻¹ ≈ 0,368, onde xˣ vale cerca de 0,692. Daqui para a esquerda, xˣ volta a subir rumo a 1.'
+              : xCur > INV_E
               ? 'à direita do mínimo, diminuir x faz xˣ cair, o que engana quem para de testar cedo.'
               : 'à esquerda de e⁻¹ ≈ 0,368, o fator x vence ln x, leva x ln x para 0 e empurra xˣ de volta para e⁰ = 1.'}
           </p>

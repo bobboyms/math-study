@@ -99,12 +99,13 @@ export default function LimitHoleExplorer({
     else yCurrent = 4;
   }
 
+  // "f(2) não existe", e não "f(2) = não existe": a igualdade pede um número.
   const fAtTwoTex =
     activeCase === 'hole'
-      ? '\\text{não existe}'
+      ? 'f(2)\\ \\text{não existe}'
       : activeCase === 'moved'
-        ? '7'
-        : '4';
+        ? 'f(2) = 7'
+        : 'f(2) = 4';
 
   return (
     <div className={shared.wrapper} data-explorer="limit-hole-explorer">
@@ -192,7 +193,9 @@ export default function LimitHoleExplorer({
           {[1, 2, 3, 4].map((xv) => (
             <SvgMath key={`lx-${xv}`} x={X(xv)} y={Y(0) + 15} math={String(xv)} fontSize={11} />
           ))}
-          {[2, 6, 7].map((yv) => (
+          {/* Sem o número 2: a reta corta o eixo y bem em cima dele, e o halo
+              abria na reta um vão que parecia um buraco */}
+          {[6, 7].map((yv) => (
             <SvgMath
               key={`ly-${yv}`}
               x={X(0) - 8}
@@ -395,14 +398,14 @@ export default function LimitHoleExplorer({
               <Formula
                 math={
                   atTwo
-                    ? `\\text{Em } x = 2:\\quad f(2) = ${fAtTwoTex}`
+                    ? `\\text{Em } x = 2:\\quad ${fAtTwoTex}`
                     : `\\text{Vizinho } x = ${fmtTex(xNow, 2)}:\\quad f(${fmtTex(xNow, 2)}) = ${fmtTex(yCurrent, 2)}`
                 }
               />
             </p>
             <p className={shared.formula}>
               <span className={styles.c3}>Limite nos três casos: </span>
-              <Formula math={`\\lim_{x \\to 2} f(x) = 4,\\qquad f(2) = ${fAtTwoTex}`} />
+              <Formula math={`\\lim_{x \\to 2} f(x) = 4,\\qquad ${fAtTwoTex}`} />
             </p>
             <p>
               {activeCase === 'hole' &&

@@ -268,7 +268,8 @@ function TrigPanels() {
               />
               <SvgMath x={64 + tAdjW / 2} y={triBy + 15} math="1" fontSize={12} tone={2} halo />
               <SvgMath x={64 + tAdjW + 8} y={triBy - tOppH / 2} math="\lvert x \rvert" fontSize={12} anchor="start" tone={3} halo />
-              <SvgMath x={64 + tAdjW / 2 - 14} y={triBy - tOppH / 2 - 12} math="\sqrt{1 + x^2}" fontSize={12} tone={1} halo />
+              {/* Ancorado pela direita, acima e à esquerda do meio da hipotenusa, para não cobrir o lado */}
+              <SvgMath x={64 + tAdjW / 2 - 6} y={triBy - tOppH / 2 - 9} math="\sqrt{1 + x^2}" fontSize={12} tone={1} anchor="end" halo />
             </svg>
 
             <div className={shared.control}>
@@ -410,8 +411,12 @@ function PowerPanel() {
               />
               <circle cx={px(xVal)} cy={py(yVal)} r="5.2" fill="var(--mv-tone-3)" stroke="var(--mv-paper)" strokeWidth="1.5" opacity={tanProg} />
               <SvgMath
-                x={Math.min(left + plotW - 36, Math.max(left + 44, px(xVal)))}
-                y={Math.max(34, py(yVal) - 18)}
+                // Acima e à esquerda do ponto: a curva cresce, e a tangente e a
+                // curva sobem para a direita, por onde o rótulo centrado as cobria.
+                // Perto do eixo y não cabe à esquerda: vai para baixo e à direita do
+                // ponto, abaixo da altura dele, onde a curva crescente não passa.
+                x={px(xVal) - 26 < left + 44 ? px(xVal) + 50 : Math.min(left + plotW - 36, px(xVal) - 26)}
+                y={px(xVal) - 26 < left + 44 ? Math.min(bottom - 11, py(yVal) + 14) : Math.max(34, py(yVal) - 18)}
                 math={isAtDefault ? `(${preset.exactAtDefault.x},\\ ${preset.exactAtDefault.y})` : `(${mathNumber(xVal, 1)};\\ ${mathNumber(yVal, 2)})`}
                 fontSize={13}
                 tone={3}

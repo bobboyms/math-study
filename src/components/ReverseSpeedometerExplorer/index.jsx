@@ -32,7 +32,7 @@ const CASES = {
     button: 'Curva: v(t) = t²',
     v: (t) => t * t,
     s: (t) => (t * t * t) / 3,
-    labelAt: [2.15, 2.1],
+    labelAt: [2.2, 1.4],
     labelMath: '\\text{área curva} = \\text{?}',
     formula: 'v(t) = t^2 \\implies \\text{distância em } [0, 3] = \\text{área sob a parábola} = \\text{?}',
     note: 'Aos 3 s o painel marca 9 m/s, mas o carro começou parado. O lado superior é curvo: falta medir essa área.',
@@ -83,13 +83,23 @@ export default function ReverseSpeedometerExplorer({mode = 'motivator', initialC
       const isFocus = mode === 'sigma' && i === safeIdx;
       polygons.push({points: [[x0, 0], [x0, h], [x1, h], [x1, 0]], tone: isFocus ? 3 : 2});
       if (isFocus) {
-        points.push({at: [x1, h], tone: 3, label: `t_{${i}}^* = ${texNum(x1, 2)}`, dx: x1 > 2.2 ? -64 : 10, dy: -12});
-        labels.push({at: [(x0 + x1) / 2, Math.max(h / 2, 0.7)], math: `f(t_{${i}}^*)\\Delta t`, tone: 3});
+        // t* fica acima e à esquerda do ponto, onde a curva passa por baixo;
+        // perto do eixo vertical, sobe para cima dos primeiros degraus.
+        points.push({at: [x1, h], tone: 3});
+        labels.push(
+          x1 >= 0.9
+            ? {at: [x1, h], math: `t_{${i}}^* = ${texNum(x1, 2)}`, tone: 3, fontSize: 13, anchor: 'end', dx: -6, dy: -16}
+            : {at: [0.1, 1.8], math: `t_{${i}}^* = ${texNum(x1, 2)}`, tone: 3, fontSize: 13, anchor: 'start'},
+        );
+        // A fatia é estreita demais para o rótulo: ele fica no canto livre,
+        // abaixo da soma, ligado à fatia pela cor verde.
+        labels.push({at: [0.8, 6.0], math: `f(t_{${i}}^*)\\Delta t`, tone: 3});
       }
     }
     labels.push({
       at: [0.85, 7.6],
-      math: mode === 'sigma' ? `S_{${n}} = ${texNum(sum, 3)}` : `n = ${n} \\implies S_{${n}} = ${texNum(sum, 3)}`,
+      // Curto nos dois modos: com “n = 100 ⟹” na frente, o rótulo cobria o eixo.
+      math: `S_{${n}} = ${texNum(sum, 3)}`,
       tone: 1,
     });
   }

@@ -5,6 +5,11 @@ import Formula, {mathNumber} from '../mathviz/Formula';
 import shared from '../mathviz/explorer.module.css';
 import useAnimation, {ease} from '../mathviz/useAnimation';
 
+// x³ e −x³ desenhadas de verdade (sem achatar a curva), numa escala vertical
+// maior; a altura do plano continua a mesma: 29 × 8,34 ≈ 11 × 22.
+const PLATEAU_PLANE = {yMin: -14.5, yMax: 14.5, yUnit: 8.34, yStep: 5};
+const DEFAULT_PLANE = {yMin: -5.5, yMax: 5.5, yUnit: 22, yStep: 2};
+
 const MODES = {
   cubic: {
     button: 'x³ − 3x (máx. e mín.)',
@@ -27,19 +32,21 @@ const MODES = {
   plateauUp: {
     button: 'x³ (+ para +: sem extremo)',
     targetX: 0,
-    f: (x) => 0.4 * x * x * x,
-    df: (x) => 1.2 * x * x,
+    f: (x) => x * x * x,
+    df: (x) => 3 * x * x,
+    plane: PLATEAU_PLANE,
     formula: "g(x) = x^3, \\quad g'(x) = 3x^2 \\ge 0",
     summary: 'Em x = 0 a derivada zera, mas continua positiva dos dois lados (+ para +): patamar de subida, sem máximo nem mínimo.',
     spans: [{from: -3, to: 0, tone: 1, continuesLeft: true}, {from: 0, to: 3, tone: 1, continuesRight: true}],
     marks: [{at: 0, label: '\\text{patamar}', tone: 3}],
-    critPts: [{at: [0, 0], tone: 3, r: 5.5, label: '(0,\\ 0)\\text{ sem troca}', dx: 44, dy: -16}],
+    critPts: [{at: [0, 0], tone: 3, r: 5.5, label: '(0,\\ 0)\\text{ sem troca}', dx: -60, dy: -16}],
   },
   plateauDown: {
     button: '−x³ (− para −: sem extremo)',
     targetX: 0,
-    f: (x) => -0.4 * x * x * x,
-    df: (x) => -1.2 * x * x,
+    f: (x) => -x * x * x,
+    df: (x) => -3 * x * x,
+    plane: PLATEAU_PLANE,
     formula: "h(x) = -x^3, \\quad h'(x) = -3x^2 \\le 0",
     summary: 'Em x = 0 a derivada zera, mas continua negativa dos dois lados (− para −): patamar de descida, sem extremo.',
     spans: [{from: -3, to: 0, tone: 2, continuesLeft: true}, {from: 0, to: 3, tone: 2, continuesRight: true}],
@@ -68,7 +75,8 @@ export default function FirstDerivativeSignTest({initialCase = 'cubic', caption}
 
   const y = f(x);
   const slope = df(x);
-  const trueSlope = modeKey === 'plateauUp' ? 3 * x * x : modeKey === 'plateauDown' ? -3 * x * x : slope;
+  const trueSlope = slope;
+  const plane = (!isParabola && MODES[modeKey].plane) || DEFAULT_PLANE;
   const signTone = Math.abs(trueSlope) < 0.04 ? 3 : trueSlope > 0 ? 1 : 2;
   const dx = Math.min(0.9, 2.2 / (Math.abs(slope) + 1));
 
@@ -77,14 +85,14 @@ export default function FirstDerivativeSignTest({initialCase = 'cubic', caption}
     : MODES[modeKey].spans;
   const marks = isParabola ? [{at: xv, label: a > 0 ? '\\text{mín.}' : '\\text{máx.}', tone: 3}] : MODES[modeKey].marks;
   const critPts = isParabola
-    ? [{at: [xv, f(xv)], tone: 3, r: 5.5, label: `x_v = ${mathNumber(xv, 2)}`, dy: a > 0 ? 20 : -18}]
+    ? [{at: [xv, f(xv)], tone: 3, r: 5.5, label: `x_v = ${mathNumber(xv, 2)}`, dx: 18, dy: a > 0 ? 24 : -22}]
     : MODES[modeKey].critPts;
 
   return (
     <div className={shared.wrapper} data-explorer="first-derivative-sign-test">
       <div ref={ref}>
         <CartesianPlane
-          xMin={-3} xMax={3} yMin={-5.5} yMax={5.5} xUnit={52} yUnit={22} yStep={2} axisLabels={['x', 'y']}
+          xMin={-3} xMax={3} yMin={plane.yMin} yMax={plane.yMax} xUnit={52} yUnit={plane.yUnit} yStep={plane.yStep} axisLabels={['x', 'y']}
           functions={[{f, domain: [-2.8, 2.8], tone: 1}, ...(isParabola ? [{f: df, domain: [-2.8, 2.8], dashed: true, tone: 2}] : [])]}
           segments={[{from: [x - dx, y - slope * dx], to: [x + dx, y + slope * dx], tone: signTone}]}
           points={[...critPts, {at: [x, y], tone: signTone, r: 5}]}
@@ -94,7 +102,7 @@ export default function FirstDerivativeSignTest({initialCase = 'cubic', caption}
 
       <div className={shared.controls}>
         <label className={shared.control}>
-          <span>Ponto inspecionado: <Formula math={`x = ${mathNumber(x, 2)}, \\quad f'(x) = ${mathNumber(trueSlope, 2)}`} /></span>
+          <span>Ponto inspecionado: <Formula math={`x = ${mathNumber(x, 2)}, \\quad ${modeKey === 'plateauUp' ? 'g' : modeKey === 'plateauDown' ? 'h' : 'f'}'(x) = ${mathNumber(trueSlope, 2)}`} /></span>
           <input type="range" min="-2.4" max="2.4" step="0.05" value={x} onChange={(e) => { stop(); setManualX(Number(e.target.value)); }} />
         </label>
 

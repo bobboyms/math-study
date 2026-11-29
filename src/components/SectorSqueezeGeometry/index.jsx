@@ -12,7 +12,8 @@ import styles from './styles.module.css';
 //   (1/2) sen x < (1/2) x < (1/2) tg x, e (2) após dividir por sen x e
 //   inverter, cos x < (sen x)/x < 1 espremendo (sen x)/x até 1.
 
-const texDec = (v, digits = 4) => {
+// Cinco casas: com quatro, em x = 0,05 o painel mostrava 0,0500 < 0,0500 < 0,0500.
+const texDec = (v, digits = 5) => {
   const r = Number(v.toFixed(digits));
   const clean = Object.is(r, -0) ? 0 : r;
   return clean.toFixed(digits).replace('.', '{,}');
@@ -159,7 +160,7 @@ export default function SectorSqueezeGeometry({initialX = 0.55, caption}) {
             <circle cx={tx} cy={ty} r={4.2} fill="var(--mv-tone-3)" />
 
             <SvgMath x={cx - 12} y={cy + 16} math="O" fontSize={13} space={36} />
-            <SvgMath x={ax} y={ay + 18} math="A(1,0)" fontSize={12} space={70} />
+            <SvgMath x={ax} y={ay + 18} math="A(1,\ 0)" fontSize={12} space={70} />
             <SvgMath x={px - 14} y={py - 11} math="P" fontSize={13} tone={1} anchor="end" space={40} halo />
             <SvgMath x={tx + 10} y={ty - 4} math="T" fontSize={13} tone={3} anchor="start" space={40} halo />
 
@@ -203,7 +204,7 @@ export default function SectorSqueezeGeometry({initialX = 0.55, caption}) {
                 <SvgMath
                   x={barX + Math.max(2, b.w) + 7}
                   y={b.y + 9}
-                  math={texDec(b.val, 4)}
+                  math={texDec(b.val)}
                   fontSize={11}
                   anchor="start"
                   space={56}
@@ -245,10 +246,11 @@ export default function SectorSqueezeGeometry({initialX = 0.55, caption}) {
                   stroke={`var(--mv-tone-${b.tone})`}
                   strokeWidth={1.6}
                 />
+                {/* O número fica à direita da guia tracejada em 1, para a guia não riscá-lo */}
                 <SvgMath
-                  x={barX + Math.max(2, b.w) + 7}
+                  x={barX + barMaxW + 7}
                   y={b.y + 9}
-                  math={b.label === '1' ? '1{,}0000' : texDec(b.val, 4)}
+                  math={b.label === '1' ? '1{,}00000' : texDec(b.val)}
                   fontSize={11}
                   anchor="start"
                   space={56}
@@ -284,27 +286,27 @@ export default function SectorSqueezeGeometry({initialX = 0.55, caption}) {
 
       <div className={shared.readout} aria-live="polite">
         <p className={shared.formula}>
-          <span className={styles.tone1}>Corda/altura: </span>
-          <Formula math={`\\sen x \\approx ${texDec(sinX, 4)}`} />
+          <span className={styles.tone1}>Altura: </span>
+          <Formula math={`\\sen x \\approx ${texDec(sinX)}`} />
           {'  '}
           <Formula math="<" />
           {'  '}
           <span className={styles.tone2}>Arco: </span>
-          <Formula math={`x = ${texDec(x, 4)}`} />
+          <Formula math={`x = ${texDec(x)}`} />
           {'  '}
           <Formula math="<" />
           {'  '}
           <span className={styles.tone3}>Tangente: </span>
-          <Formula math={`\\tg x \\approx ${texDec(tanX, 4)}`} />
+          <Formula math={`\\tg x \\approx ${texDec(tanX)}`} />
         </p>
         <p className={shared.formula}>
           <span className={styles.tone3}>Cerco: </span>
-          <Formula math={`\\cos x \\approx ${texDec(cosX, 4)}`} />
+          <Formula math={`\\cos x \\approx ${texDec(cosX)}`} />
           {'  '}
           <Formula math="<" />
           {'  '}
           <span className={styles.tone2}>Razão: </span>
-          <Formula math={`\\dfrac{\\sen x}{x} \\approx ${texDec(sincX, 4)}`} />
+          <Formula math={`\\dfrac{\\sen x}{x} \\approx ${texDec(sincX)}`} />
           {'  '}
           <Formula math="<" />
           {'  '}

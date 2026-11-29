@@ -93,8 +93,8 @@ export default function CrossingAndHorizontalSlices({
     const areaVal = a1 + a2;
 
     const defaultCaption = isPoly
-      ? 'Reta f(x) = x e parábola g(x) = x^2. Elas trocam de posição em x = 1: a integral direta subtrai o segundo trecho, enquanto a área separa em x = 1 para somar ambos.'
-      : 'Cosseno e seno em [0, pi], com cruzamento em pi/4. Separar no cruzamento soma as duas regiões; integrar direto desconta uma da outra.';
+      ? 'Reta f(x) = x e parábola g(x) = x². Elas trocam de posição em x = 1: a integral direta subtrai o segundo trecho, enquanto a área separa em x = 1 para somar ambos.'
+      : 'Cosseno e seno em [0, π], com cruzamento em π/4. Separar no cruzamento soma as duas regiões; integrar direto desconta uma da outra.';
 
     return (
       <div className={shared.wrapper} data-explorer="crossing-slices">
@@ -111,7 +111,7 @@ export default function CrossingAndHorizontalSlices({
               {f, domain: [-0.2, 2.15], tone: 1},
               {f: g, domain: [-0.2, 2.08], tone: 3},
             ]}
-            points={[{at: [1, 1], label: '(1,\\ 1)', tone: 2, dx: 28, dy: -8}]}
+            points={[{at: [1, 1], label: '(1,\\ 1)', tone: 2, dx: 30, dy: 16}]}
             labels={[
               {at: [0.52, 0.85], math: 'f(x) = x', tone: 1, dy: -12},
               {at: [1.55, 3.1], math: 'g(x) = x^2', tone: 3, dx: -34},
@@ -130,8 +130,12 @@ export default function CrossingAndHorizontalSlices({
             xTicks={[
               {at: Math.PI / 4, label: '\\frac{\\pi}{4}'},
               {at: Math.PI / 2, label: '\\frac{\\pi}{2}'},
-              {at: Math.PI, label: '\\pi'},
             ]}
+            segments={[
+              // Em x = π, o número embaixo do eixo apagava a borda laranja da
+              // região (de 0 a −1): o traço vira um segmento e o π sobe para
+              // cima do eixo, à direita, onde não passa curva.
+              {from: [Math.PI, -5 / 82], to: [Math.PI, 5 / 82], muted: true}]}
             yStep={0.5}
             polygons={polygons}
             functions={[
@@ -140,8 +144,9 @@ export default function CrossingAndHorizontalSlices({
             ]}
             points={[{at: [Math.PI / 4, Math.SQRT1_2], tone: 2}]}
             labels={[
-              {at: [0.35, 0.95], math: '\\cos x', tone: 1, dy: -10},
-              {at: [2.05, 0.98], math: '\\sen x', tone: 3, dy: -10},
+              {at: [0.3, 1.21], math: '\\cos x', tone: 1},
+              {at: [2.15, 1.15], math: '\\sen x', tone: 3},
+              {at: [Math.PI, 0], math: '\\pi', fontSize: 13, dx: 12, dy: -14},
             ]}
             axisLabels={['x', 'y']}
             caption={caption ?? defaultCaption}
@@ -253,7 +258,7 @@ export default function CrossingAndHorizontalSlices({
       ];
 
   const defaultCaption =
-    'Região limitada pela parábola deitada x = y^2 e pela reta x = y + 2. Com faixas horizontais (em y), a mesma regra vale do começo ao fim; com faixas verticais (em x), o piso troca de fórmula em x = 1.';
+    'Região limitada pela parábola deitada x = y² e pela reta x = y + 2. Com faixas horizontais (em y), a mesma regra vale do começo ao fim; com faixas verticais (em x), o piso troca de fórmula em x = 1.';
 
   return (
     <div className={shared.wrapper} data-explorer="horizontal-slices">
@@ -272,11 +277,11 @@ export default function CrossingAndHorizontalSlices({
         ]}
         lines={[{m: 1, n: -2, tone: 3}]}
         points={[
-          {at: [1, -1], label: '(1,\\ -1)', tone: 1, dx: 36, dy: 12},
+          {at: [1, -1], label: '(1,\\ -1)', tone: 1, dx: 56, dy: -10},
           {at: [4, 2], label: '(4,\\ 2)', tone: 1, dx: -32, dy: -12},
         ]}
         labels={[
-          {at: [1.1, 1.55], math: 'x = y^2', tone: 1},
+          {at: [0.45, 1.25], math: 'x = y^2', tone: 1},
           {at: [3.4, 0.85], math: 'x = y + 2', tone: 3, dx: 24},
         ]}
         axisLabels={['x', 'y']}

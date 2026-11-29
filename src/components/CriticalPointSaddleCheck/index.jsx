@@ -56,7 +56,7 @@ const CASES = [
     rightMath: "f' > 0",
     leftAt: [-1.5, -0.7],
     rightAt: [1.5, 0.7],
-    originDy: -18,
+    originDy: 18,
     verdict: 'Em x = 0 temos f′(0) = 0, mas f′(x) = 3x² é positiva antes e depois: degrau de descanso que continua subindo, sem virar o gráfico.',
   },
   {

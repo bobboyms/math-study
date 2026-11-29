@@ -63,13 +63,13 @@ export default function ConstantDifferenceCorollaries({caption}) {
             ]}
             segments={[
               {from: [x1, y1], to: [x2, y2], tone: 2, dashed: true},
-              {from: [x1, y1], to: [x2, y1], tone: 2, label: `\\Delta x = ${mathNumber(dx, 2)}`, dy: 16},
+              {from: [x1, y1], to: [x2, y1], tone: 2, label: `\\Delta x = ${mathNumber(dx, 2)}`, dy: 32},
               {from: [x2, y1], to: [x2, y2], tone: 2, label: `\\Delta y = ${mathNumber(dy, 2)}`, dx: 42, dy: 0},
             ]}
             points={[
               {at: [x1, y1], tone: 2, label: 'x_1', dx: -18, dy: -14},
               {at: [x2, y2], tone: 2, label: 'x_2', dx: -16, dy: -16},
-              {at: [c, yc], tone: 3, label: `c \\approx ${mathNumber(c, 2)}`, dx: -38, dy: -16},
+              {at: [c, yc], tone: 3, label: `c \\approx ${mathNumber(c, 2)}`, dx: 40, dy: 18},
             ]}
           />
         </div>
@@ -175,7 +175,7 @@ export default function ConstantDifferenceCorollaries({caption}) {
               tone: 3,
               arrow: Math.abs(offsetC) > 0.25,
               label: `C = ${mathNumber(offsetC, 1)}`,
-              dx: 38,
+              dx: -38,
               dy: 0,
             },
           ]}

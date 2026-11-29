@@ -136,18 +136,6 @@ export default function LimitTwinFunctions({initialX = 1.2, caption}) {
             halo
           />
         ))}
-        {yTicks.map((yv) => (
-          <SvgMath
-            key={`ty-${yv}`}
-            x={axisX - 8}
-            y={Y(yv)}
-            math={String(yv)}
-            anchor="end"
-            space={axisX - 8}
-            fontSize={11}
-            halo
-          />
-        ))}
         <SvgMath x={W - PAD_R + 12} y={axisY - 10} math="x" fontSize={12} halo />
 
         {/* Título do painel */}
@@ -183,6 +171,21 @@ export default function LimitTwinFunctions({initialX = 1.2, caption}) {
             strokeWidth={2.6}
           />
         )}
+
+        {/* Sem o número 2: a reta corta o eixo y bem em cima dele, e o halo
+            abriria na reta um vão parecido com o buraco */}
+        {yTicks.filter((yv) => yv !== 2).map((yv) => (
+          <SvgMath
+            key={`ty-${yv}`}
+            x={axisX - 8}
+            y={Y(yv)}
+            math={String(yv)}
+            anchor="end"
+            space={axisX - 8}
+            fontSize={11}
+            halo
+          />
+        ))}
 
         {/* Guias do ponto móvel xNow */}
         <line
@@ -226,7 +229,7 @@ export default function LimitTwinFunctions({initialX = 1.2, caption}) {
         )}
 
         <SvgMath
-          x={X(2) + 34}
+          x={X(2) + (isF ? 46 : 34)}
           y={Y(4) + 18}
           math={isF ? '\\text{buraco }(2,\\ 4)' : '(2,\\ 4)'}
           fontSize={11}

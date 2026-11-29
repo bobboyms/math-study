@@ -81,8 +81,9 @@ export default function TideRateExplorer({showFormula = false, endHour = 6}) {
           ]}
           segments={[
             {
-              from: [hour - span, y - rate * span],
-              to: [hour + span, y + rate * span],
+              // Cortada em t = 0 e na borda direita: em t = 0 ela saía da moldura e riscava os números do eixo h.
+              from: [Math.max(hour - span, 0), y - rate * (hour - Math.max(hour - span, 0))],
+              to: [Math.min(hour + span, 12.6), y + rate * (Math.min(hour + span, 12.6) - hour)],
               tone: 2,
             },
           ]}
@@ -95,11 +96,13 @@ export default function TideRateExplorer({showFormula = false, endHour = 6}) {
           ]}
           labels={[
             {
-              at: [hour, y],
+              // Canto superior direito, fixo: para qualquer t de 0 a 12, nem
+              // a curva nem a reta tangente passam por ali. Preso ao ponto, o
+              // rótulo (largo, cerca de 4 h) cobria a tangente às 6 h e a
+              // curva às 3 h.
+              at: [9.8, 3.75],
               math: `\\text{ritmo} = ${mathNumber(rate, 3)}\\text{ m/h}`,
               tone: 2,
-              dx: hour > 9.5 ? -38 : hour < 1.5 ? 38 : 0,
-              dy: y > 2.8 ? 24 : -20,
               fontSize: 13,
             },
           ]}

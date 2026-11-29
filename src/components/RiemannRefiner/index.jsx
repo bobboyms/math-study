@@ -121,7 +121,7 @@ export default function RiemannRefiner({
           <circle cx={barX(rightSum)} cy="24" r="4.5" fill="var(--mv-tone-3)" />
           <line
             x1={barX(EXACT)}
-            y1="10"
+            y1="17"
             x2={barX(EXACT)}
             y2="38"
             stroke="var(--mv-tone-1)"

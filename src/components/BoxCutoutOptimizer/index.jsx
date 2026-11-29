@@ -46,14 +46,14 @@ export default function BoxCutoutOptimizer({solved = false, caption}) {
 
   const points = solved
     ? [
-        {at: [0, 0], tone: 3, r: 4.5, label: '0', dy: -14},
-        {at: [10, 0], tone: 3, r: 4.5, label: '0', dy: -14},
-        {at: [X_OPT, V_OPT], tone: 3, r: 5.5, label: '\\text{máx. } 1056{,}31', dx: 18, dy: -16},
+        {at: [0, 0], tone: 3, r: 4.5, label: '0', dx: -12, dy: -12},
+        {at: [10, 0], tone: 3, r: 4.5, label: '0', dx: 12, dy: -12},
+        {at: [X_OPT, V_OPT], tone: 3, r: 5.5, label: '\\text{máx. } 1\\,056{,}31', dx: 18, dy: -16},
         ...(!isOpt ? [{at: [x, v], tone: 2, r: 5}] : []),
       ]
     : [
         {at: [X_OPT, V_OPT], tone: 3, open: !isOpt, r: 5},
-        {at: [x, v], tone: isOpt ? 3 : 2, r: 5.5, label: isOpt ? '\\text{pico } \\approx 1056{,}31' : undefined, dx: 18, dy: -16},
+        {at: [x, v], tone: isOpt ? 3 : 2, r: 5.5, label: isOpt ? '\\text{pico } \\approx 1\\,056{,}31' : undefined, dx: 18, dy: -16},
       ];
 
   const pick = (val) => {

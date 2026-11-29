@@ -229,7 +229,7 @@ export default function ConcavitySteeringExplorer({
 
   const points = [
     ...(c.inflection
-      ? [{at: c.inflection, tone: 3, r: 5.5, label: '\\text{inflexão}', dx: 36, dy: -18}]
+      ? [{at: c.inflection, tone: 3, r: 5.5, label: '\\text{inflexão }(0,\\ 0)', dx: -62, dy: -85}]
       : []),
     {at: [x, y], tone: 2, r: 6},
   ];

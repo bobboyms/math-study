@@ -12,8 +12,8 @@ const TOURNAMENT_CASES = [
     formula: 'f(x) = x^3 - 3x \\text{ em } [-1{,}5;\\ 2{,}5]',
     fn: cubic, a: -1.5, b: 2.5, yMin: -4, yMax: 9.5, yUnit: 17, yStep: 2,
     candidates: [
-      {x: -1.5, reason: 'ponta esquerda', verdict: 'comum', win: false},
-      {x: -1, reason: "f'(−1) = 0", verdict: 'máximo local (perde para a ponta)', win: false},
+      {x: -1.5, reason: 'ponta esquerda', verdict: 'mínimo local, não global', win: false, dx: -48, dy: -12},
+      {x: -1, reason: "f'(−1) = 0", verdict: 'máximo local (perde para a ponta)', win: false, dy: -16},
       {x: 1, reason: "f'(1) = 0", verdict: 'mínimo local e global', win: true},
       {x: 2.5, reason: 'ponta direita', verdict: 'máximo global', win: true},
     ],
@@ -26,7 +26,7 @@ const TOURNAMENT_CASES = [
       {x: -2, reason: 'ponta esquerda', verdict: 'mínimo global (empate)', win: true},
       {x: -1, reason: "f'(−1) = 0", verdict: 'máximo local e global', win: true},
       {x: 1, reason: "f'(1) = 0", verdict: 'mínimo local e global (empate)', win: true},
-      {x: 1.5, reason: 'ponta direita', verdict: 'comum', win: false},
+      {x: 1.5, reason: 'ponta direita', verdict: 'máximo local, não global', win: false, dx: 50, dy: 30},
     ],
   },
   {
@@ -43,7 +43,7 @@ const TOURNAMENT_CASES = [
     formula: 'g(x) = 2\\lvert x - 0{,}5 \\rvert - 1 \\text{ em } [-1;\\ 2{,}5]',
     fn: cusp, a: -1, b: 2.5, yMin: -2.5, yMax: 4.5, yUnit: 30, yStep: 1,
     candidates: [
-      {x: -1, reason: 'ponta esquerda', verdict: 'comum', win: false},
+      {x: -1, reason: 'ponta esquerda', verdict: 'máximo local, não global', win: false, dx: -40, dy: 12},
       {x: 0.5, reason: "g'(0,5) não existe (bico)", verdict: 'mínimo local e global', win: true},
       {x: 2.5, reason: 'ponta direita', verdict: 'máximo global', win: true},
     ],
@@ -58,7 +58,7 @@ const WEIERSTRASS_CASES = [
     xMin: -2.5, xMax: 3, yMin: -4, yMax: 9.5, yUnit: 17, yStep: 2, probeMin: -1.5, probeMax: 2.5,
     fn: cubic, fns: [{f: cubic, domain: [-1.5, 2.5], tone: 1}],
     pts: [
-      {at: [1, -2], tone: 3, r: 5.5, label: '\\text{mín. } -2', dy: 18},
+      {at: [1, -2], tone: 3, r: 5.5, label: '\\text{mín. } {-2}', dy: 18},
       {at: [2.5, 8.125], tone: 3, r: 5.5, label: '\\text{máx. } 8{,}125', dx: -44, dy: -14},
     ],
   },
@@ -77,7 +77,7 @@ const WEIERSTRASS_CASES = [
     xMin: -0.5, xMax: 2.6, yMin: 0, yMax: 7, yUnit: 28, yStep: 2, probeMin: 0, probeMax: 2,
     fn: (x) => (x < 1.999 ? 3 * x : 1), fns: [{f: (x) => 3 * x, domain: [0, 1.99], tone: 1}],
     pts: [
-      {at: [0, 0], tone: 3, r: 5, label: '\\text{mín. } 0', dx: 24, dy: -14},
+      {at: [0, 0], tone: 3, r: 5, label: '\\text{mín. } 0', dx: 30, dy: 16},
       {at: [2, 6], tone: 2, open: true, r: 5.5, label: '(2,\\ 6)\\text{ aberto}', dx: -42, dy: -14},
       {at: [2, 1], tone: 1, r: 5.5, label: 'f(2) = 1', dx: -30, dy: 18},
     ],
@@ -147,8 +147,8 @@ export default function ClosedIntervalTournament({mode = 'tournament', initialCa
           return {
             at: [c.x, y], tone: c.win ? 3 : 2, r: c.win ? 6 : 4.5,
             label: `(${mathNumber(c.x, 1)};\\ ${mathNumber(y, 3)})`,
-            dx: c.x > 1.8 ? -36 : c.x < -1.3 ? -44 : 0,
-            dy: y >= (maxVal + minVal) / 2 ? -16 : 18,
+            dx: c.dx ?? (c.x > 1.8 ? -36 : c.x < -1.3 ? -44 : 0),
+            dy: c.dy ?? (y >= (maxVal + minVal) / 2 ? -16 : 18),
           };
         })}
       />

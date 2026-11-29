@@ -26,8 +26,8 @@ const CASES = {
     ],
     asymptotes: [],
     tailLabels: [
-      {at: [-1.1, -4.8], math: 'x \\to -\\infty:\\ y \\to -\\infty', tone: 3, anchor: 'start'},
-      {at: [2.8, 4.8], math: 'x \\to +\\infty:\\ y \\to +\\infty', tone: 3},
+      {at: [0.2, -4.8], math: 'x \\to -\\infty:\\ y \\to -\\infty', tone: 3, anchor: 'start', fontSize: 12},
+      {at: [3.1, 4.8], math: 'x \\to +\\infty:\\ y \\to +\\infty', tone: 3, anchor: 'end', fontSize: 12},
     ],
     extrema: [
       {at: [0, 2], label: '\\text{máx }(0,\\ 2)', tone: 2, dx: 48, dy: -16},
@@ -64,8 +64,8 @@ const CASES = {
       {at: [3.4, 4.8], math: 'y = x - 1', tone: 3, dy: 0},
     ],
     extrema: [
-      {at: [-2, -4], label: '\\text{máx }(-2,\\ -4)', tone: 2, dx: -26, dy: -18},
-      {at: [0, 0], label: '\\text{mín }(0,\\ 0)', tone: 2, dx: 40, dy: -18},
+      {at: [-2, -4], label: '\\text{máx }(-2,\\ -4)', tone: 2, dx: -108, dy: -8},
+      {at: [0, 0], label: '\\text{mín }(0,\\ 0)', tone: 2, dx: 44, dy: 46},
     ],
     tangents: [
       {from: [-3.1, -4], to: [-0.9, -4], tone: 2, dashed: true},
@@ -90,9 +90,9 @@ const CASES = {
     d1: (x) => Math.exp(-x) * (1 - x),
     d2: (x) => Math.exp(-x) * (x - 2),
     domains: [[-0.95, 6.2]],
-    stage1Pts: [{at: [0, 0], label: '(0,\\ 0)', tone: 1, dx: -26, dy: 16}],
+    stage1Pts: [{at: [0, 0], label: '(0,\\ 0)', tone: 1, dx: -26, dy: -14}],
     asymptotes: [{m: 0, n: 0, dashed: true, tone: 3}],
-    tailLabels: [{at: [4.8, 0.16], math: 'y = 0\\ (x \\to +\\infty)', tone: 3}],
+    tailLabels: [{at: [4.8, 0.33], math: 'y = 0\\ (x \\to +\\infty)', tone: 3}],
     extrema: [{at: [1, Math.exp(-1)], label: '(1;\\ 0{,}37)', tone: 2, dx: 0, dy: -16}],
     tangents: [{from: [0.3, Math.exp(-1)], to: [1.7, Math.exp(-1)], tone: 2, dashed: true}],
     inflections: [{at: [2, 2 * Math.exp(-2)], label: '(2;\\ 0{,}27)', tone: 3, dx: 36, dy: -16}],
@@ -124,9 +124,9 @@ export default function CurveSketchStepBuilder({mode = 'builder', initialFn = 'c
     const s1 = c.d1(safeX);
     const s2 = c.d2(safeX);
     const samplePts = [
-      {at: [-3, -4.5], label: '(-3;\\ -4{,}5)', tone: 1, dx: -40, dy: 16},
+      {at: [-3, -4.5], label: '(-3;\\ -4{,}5)', tone: 1, dx: 0, dy: 44},
       {at: [-1.5, -4.5], label: '(-1{,}5;\\ -4{,}5)', tone: 1, dx: 44, dy: 16},
-      {at: [1, 0.5], label: '(1;\\ 0{,}5)', tone: 1, dx: 34, dy: 14},
+      {at: [1, 0.5], label: '(1;\\ 0{,}5)', tone: 1, dx: -2, dy: -26},
     ];
     return (
       <div className={shared.wrapper} data-explorer="sketch-motivator">
@@ -178,7 +178,9 @@ export default function CurveSketchStepBuilder({mode = 'builder', initialFn = 'c
     const m = c.d1(probeX);
     const c2 = c.d2(probeX);
     const regime =
-      m >= 0 && c2 < 0 ? 'Sobe perdendo força (f′ > 0 e f″ < 0)'
+      Math.abs(m) < 1e-9 ? 'Tangente horizontal (f′ = 0): aqui a curva para de subir ou de descer'
+      : Math.abs(c2) < 1e-9 ? 'Inflexão (f″ = 0 e f″ troca de sinal): aqui a barriga muda de lado'
+      : m >= 0 && c2 < 0 ? 'Sobe perdendo força (f′ > 0 e f″ < 0)'
       : m < 0 && c2 < 0 ? 'Desce ganhando força (f′ < 0 e f″ < 0)'
       : m < 0 && c2 >= 0 ? 'Desce perdendo força (f′ < 0 e f″ > 0)'
       : 'Sobe ganhando força (f′ > 0 e f″ > 0)';

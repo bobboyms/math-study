@@ -194,7 +194,9 @@ export default function InfinityGrowthRace({initialWindow = 1, caption}) {
             space={padL - 8}
           />
 
-          <SvgMath x={padL + plotW + 2} y={padT + plotH - 12} math="x" fontSize={12.5} anchor="end" halo />
+          {/* O nome do eixo vai depois da ponta do eixo: acima dela ficam os
+              pontos finais das curvas (o de ln x encosta no eixo em x até 5) */}
+          <SvgMath x={padL + plotW + 9} y={padT + plotH} math="x" fontSize={12.5} anchor="start" halo />
 
           <g clipPath={`url(#igr-clip-${uid})`}>
             {/* Logaritmo ln x (tom 3) */}

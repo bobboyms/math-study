@@ -77,7 +77,9 @@ export default function SlidingLadderExplorer({hideAnswer = false, caption}) {
               fontSize: 13,
             },
             {
-              at: [curX + 0.38, 0.45],
+              // Acima e à direita do pé, para não cobrir o ponto nem a seta do chão.
+              at: [curX + 0.12, 0.62],
+              anchor: 'start',
               math: '\\dfrac{dx}{dt} = 0{,}5',
               tone: 2,
               fontSize: 12,
@@ -116,12 +118,22 @@ export default function SlidingLadderExplorer({hideAnswer = false, caption}) {
               {from: [curX, 0], to: [curX, curY], tone: 1, dashed: true, muted: true},
               {from: [0, curY], to: [curX, curY], tone: 1, dashed: true, muted: true},
             ]}
-            points={[{at: [curX, curY], tone: 3, label: `(${mathNumber(curX, 1)};\\ ${mathNumber(curY, 2)})`, dx: 8, dy: -14}]}
+            // Perto da parede o rótulo vai mais para a direita (senão cobre o "y (m)");
+            // perto do chão ele entra no quarto de círculo (senão cobre a curva).
+            points={[
+              {
+                at: [curX, curY],
+                tone: 3,
+                label: `(${mathNumber(curX, 1)};\\ ${mathNumber(curY, 2)})`,
+                dx: curX < 1.5 ? 80 : curX > 4.3 ? -50 : 30,
+                dy: curX > 4.3 ? 18 : -14,
+              },
+            ]}
           />
         ) : (
           <CartesianPlane
             xMin={0}
-            xMax={5.2}
+            xMax={5.4}
             yMin={0}
             yMax={2.0}
             xUnit={38}
@@ -142,12 +154,15 @@ export default function SlidingLadderExplorer({hideAnswer = false, caption}) {
             ]}
             points={[
               {at: [curX, VX], tone: 2, r: 4},
+              {at: [curX, speedY], tone: 3},
+            ]}
+            labels={[
+              // Rótulo fixo no canto livre de cima: a curva só passa ali perto do chão (x > 4,6).
               {
-                at: [curX, speedY],
+                at: [1.7, 1.65],
+                math: `\\lvert dy/dt \\rvert = ${mathNumber(speedY, 3)}`,
                 tone: 3,
-                label: `\\lvert dy/dt \\rvert = ${mathNumber(speedY, 3)}`,
-                dx: curX > 3.4 ? -44 : 14,
-                dy: -16,
+                fontSize: 13,
               },
             ]}
           />

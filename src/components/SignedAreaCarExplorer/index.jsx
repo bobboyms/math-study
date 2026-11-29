@@ -95,11 +95,13 @@ export default function SignedAreaCarExplorer({
           ]}
           labels={[
             {
+              // Em x², acima da linha a parábola cruza o rótulo: ele desce para
+              // dentro do retângulo, sob a linha da altura média.
               at: [b, fMed],
               math: `f_{\\text{méd}} = ${fmtTex(fMed)}`,
               tone: 3,
-              dx: -38,
-              dy: -14,
+              dx: isQuad ? -44 : -38,
+              dy: isQuad ? 20 : -14,
             },
           ]}
           axisLabels={isQuad ? ['x', 'y'] : ['t', 'v']}
@@ -282,7 +284,9 @@ export default function SignedAreaCarExplorer({
   const labels = [
     {at: [0.85, 8.25], math: '\\text{pista: }0\\text{ a }9\\text{ m}', fontSize: 12},
     ...(tFwd >= 2.2 ? [{at: [1.0, 1.9], math: `+${fmtTex(areaPos)}`, tone: 1}] : []),
-    ...(curT >= 4.1
+    // Só com o triângulo da ré inteiro (T = 5): antes, “−3,06” encosta na
+    // borda direita do triângulo.
+    ...(curT >= 4.9
       ? [
           {
             at: [4.35, absMode ? 1.35 : -1.35],
@@ -311,14 +315,17 @@ export default function SignedAreaCarExplorer({
           ...(absMode ? [{f: (t) => Math.abs(vCar(t)), domain: [0, 5], tone: 3}] : []),
         ]}
         points={[
-          {at: [3, 0], tone: 3, label: '(3,\\ 0)', dx: 20, dy: -12},
+          // Com o módulo, |v| sobe à direita de (3, 0): o rótulo vai para o vão
+          // entre as duas retas, acima do ponto.
+          {at: [3, 0], tone: 3, label: '(3,\\ 0)', dx: absMode ? 0 : 20, dy: absMode ? -30 : -12},
           {
             at: [trackX(displacement), curT > 3 ? 7.3 : 7.65],
             tone: curT > 3 ? 2 : 1,
             r: 6,
             label: `s=${fmtTex(displacement, 1)}\\text{ m}`,
-            dx: displacement > 7 ? -34 : 26,
-            dy: -12,
+            // Abaixo da pista, para não apagar as linhas dela.
+            dx: displacement > 7 ? -34 : displacement < 1 ? 40 : 26,
+            dy: curT > 3 ? 16 : 19,
           },
         ]}
         labels={labels}

@@ -240,8 +240,17 @@ export default function IntermediateValueExplorer({initial = 0, caption}) {
             strokeWidth={1.4}
           />
 
+          {/* Na cúbica, o ponto (2, −1) fica logo abaixo do eixo, em cima do
+              número 2: os números do eixo x descem um pouco */}
           {mode.xTicks.map((xt) => (
-            <SvgMath key={`xt-${xt}`} x={X(xt)} y={Y(0) + 16} math={fmtTex(xt, 1)} fontSize={11} halo />
+            <SvgMath
+              key={`xt-${xt}`}
+              x={X(xt)}
+              y={Y(0) + (mode.id === 'cubic' ? 22 : 16)}
+              math={fmtTex(xt, 1)}
+              fontSize={11}
+              halo
+            />
           ))}
           {mode.yTicks.map((yt) => (
             <SvgMath key={`yt-${yt}`} x={PL - 7} y={Y(yt)} math={String(yt)} fontSize={11} anchor="end" />
@@ -329,9 +338,11 @@ export default function IntermediateValueExplorer({initial = 0, caption}) {
                   />
                   <circle cx={X(c)} cy={Y(N)} r={5.4} fill="var(--mv-tone-2)" />
                   <circle cx={X(c)} cy={Y(0)} r={4} fill="var(--mv-tone-2)" />
+                  {/* Com um encontro só, a curva sobe para a direita: o rótulo
+                      vai para baixo e à direita do ponto, fora do traço */}
                   <SvgMath
                     x={X(c) + (hits.length === 1 ? 8 : 0)}
-                    y={Y(N) - 16}
+                    y={hits.length === 1 ? Y(N) + 16 : Y(N) - 16}
                     math={labelTex}
                     fontSize={11}
                     tone={2}
