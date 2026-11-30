@@ -49,5 +49,9 @@ deles, ela aponta para a lição de matemática correspondente.
 
 ## Os capítulos
 
-Os capítulos desta trilha ainda estão sendo escritos e vão aparecer aqui, na
+1. [Do aprendizado clássico à rede neural](./do-classico-a-rede-neural/): do
+   ajuste de um número só, a partir de exemplos, até uma rede de várias
+   camadas treinada por derivadas automáticas que você mesmo escreve.
+
+Os capítulos seguintes ainda estão sendo escritos e vão aparecer aqui, na
 ordem de estudo, à medida que ficarem prontos.

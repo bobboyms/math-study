@@ -1,0 +1,1591 @@
+---
+title: Aprender com exemplos
+---
+
+import ExemplosMedicoes from '@site/src/components/ExemplosMedicoes';
+import ExemplosPares from '@site/src/components/ExemplosPares';
+import ExemplosRetaComBotao from '@site/src/components/ExemplosRetaComBotao';
+import ExemplosPerdaDeUm from '@site/src/components/ExemplosPerdaDeUm';
+import ExemplosRisco from '@site/src/components/ExemplosRisco';
+import ExemplosFormas from '@site/src/components/ExemplosFormas';
+import ExemplosMediaDeParabolas from '@site/src/components/ExemplosMediaDeParabolas';
+import ExemplosPrevisao from '@site/src/components/ExemplosPrevisao';
+import ExemplosGrade from '@site/src/components/ExemplosGrade';
+import ExemplosDadoErrado from '@site/src/components/ExemplosDadoErrado';
+
+# Aprender com exemplos
+
+## Problema motivador: quanto o aquecedor vai gastar em 6 horas?
+
+Você ligou um aquecedor elétrico numa tomada inteligente. A tomada mede a
+energia que passa por ela e guarda um registro de cada uso. Depois de cinco
+usos, o aplicativo mostra esta tabela:
+
+| Uso | Horas ligado | Consumo (kWh) |
+|---|---|---|
+| 1 | 1 | 1,7 |
+| 2 | 2 | 2,8 |
+| 3 | 3 | 4,6 |
+| 4 | 4 | 6,1 |
+| 5 | 5 | 7,4 |
+
+No fim de semana, você pretende deixar o aquecedor ligado 6 horas seguidas.
+Nenhum uso tão longo foi medido. A figura mostra os cinco usos como pontos e a
+pergunta como um tracejado.
+
+<ExemplosMedicoes />
+
+Os pontos sobem juntos com as horas, quase em linha reta, mas não exatamente.
+O aquecedor tem um termostato: ele desliga a resistência quando o cômodo
+esquenta e religa quando esfria. Por isso, a energia gasta por hora varia um
+pouco de um uso para outro. Dividindo o consumo de cada uso pelas horas, você
+encontra 1,7; 1,4; 1,533; 1,525 e 1,48 kWh por hora. Nenhum desses números é “o”
+número do aquecedor.
+
+> Com estes cinco exemplos, qual regra prevê o consumo de um uso novo? E quanto
+> essa regra prevê para 6 horas?
+
+Esta é a pergunta que um programa que aprende responde: a partir de exemplos
+com a resposta certa, achar uma regra que responda a casos novos. A seção
+“Resolvendo o problema do aquecedor” responde às duas perguntas.
+
+## Roteiro da lição
+
+1. **Os dados** são pares de números: cada uso medido é um exemplo, com a
+   entrada (as horas) e a resposta certa (o consumo).
+2. **O modelo** é uma família de regras com um botão: as retas
+   $\hat{y} = wx$, todas saindo da origem, e o número $w$ escolhe uma delas.
+3. **A perda de um exemplo** mede quanto a regra errou nele: o erro ao
+   quadrado, que não tem sinal e pesa mais o erro grande.
+4. **O risco empírico** $L(w)$ é a média das perdas dos exemplos. Ele depende
+   só de $w$, porque os dados estão fixos.
+5. Abrindo a soma, $L(w)$ vira uma **parábola** em $w$:
+   $L(w) = 11w^2 - 33w + 24{,}772$.
+6. **O melhor $w$** está no fundo da parábola, onde a derivada zera:
+   $w = 1{,}5$.
+7. Com quaisquer dados em que algum $x_i$ não é zero, o melhor $w$ é $\frac{\sum x_i y_i}{\sum x_i^2}$. É o
+   mesmo número que a projeção da lição de mínimos quadrados dá.
+8. **Aprender**, aqui, é isto: escolher, numa família de regras, a que erra
+   menos nos exemplos que você tem.
+
+## Para que isso serve?
+
+- **Prever um consumo, e o custo dele.** O aquecedor deste problema vai sair
+  da lição com a regra $\hat{y} = 1{,}5x$: 9 kWh para 6 horas. Com a tarifa de
+  R\$ 0,80 por kWh, o fim de semana custa $9 \times 0{,}80 = 7{,}20$ reais.
+- **Estimar uma velocidade a partir de registros.** Um entregador de bicicleta
+  anota três turnos: 16 km em 1 hora, 28 km em 2 horas e 46 km em 3 horas. A
+  mesma receita desta lição, com o modelo
+  $\text{distância} = w \times \text{horas}$, dá $w = 15$ km/h, e prevê
+  $15 \times 2{,}5 = 37{,}5$ km para um turno de 2,5 horas. O Exemplo 2 faz a
+  conta.
+- **Treinar uma rede neural.** A receita é a mesma no aprendizado
+  supervisionado, que é o caso de todo este capítulo: dados com resposta
+  certa, uma família de regras com números para ajustar, uma perda por
+  exemplo e a média das perdas. O que mais muda é a quantidade de números (e
+  também a família e a perda, nas lições seguintes). Na rede que reconhece dígitos, no fim deste capítulo, a primeira
+  camada liga os 784 pixels de uma imagem de 28 por 28 a, por exemplo, 100
+  neurônios. Só ela já tem $784 \times 100 + 100 = 78\,500$ números para
+  escolher: um para cada ligação entre um pixel e um neurônio, mais um número
+  próprio de cada neurônio. São 78 500 no lugar do único $w$ desta lição.
+
+## Ideias anteriores que voltam aqui
+
+Esta é a primeira lição de conteúdo da trilha de deep learning. Do deep
+learning, ela usa só a pergunta do [roteiro do capítulo](./): como um
+programa encontra, a partir de exemplos, a regra que liga a entrada à
+resposta. Da trilha de matemática, ela usa cinco peças. Tente cada pergunta
+antes de abrir a resposta. Se travar em alguma, releia a página indicada antes
+de seguir.
+
+**1. De [11.12 Mínimos quadrados](../../matematica/algebra-linear/minimos-quadrados).**
+A reta $y = 5x + 50$ errava os cinco apartamentos em $-10$, $20$, $-20$, $20$
+e $-10$ mil reais. Quanto dá a soma desses erros? E a soma dos quadrados (o
+SQE)?
+
+<details>
+<summary>Conferir</summary>
+
+A soma é $-10 + 20 - 20 + 20 - 10 = 0$: os erros de cima e os de baixo se
+cancelam, e por isso a soma com sinal não mede o tamanho do erro. A soma dos
+quadrados é $100 + 400 + 400 + 400 + 100 = 1\,400$. Esta lição usa a mesma
+medida do erro, com uma mudança: em vez da soma, a média.
+
+</details>
+
+**2. Também da [11.12](../../matematica/algebra-linear/minimos-quadrados), Exemplo 5.**
+Um analista forçou a reta a passar pela origem, $y = mx$. A matriz $A$ ficou
+com uma coluna só, a das áreas, $\vec{a}$. Qual foi a equação normal, e que $m$
+ela deu?
+
+<details>
+<summary>Conferir</summary>
+
+A equação normal $A^{\mathsf{T}}A\vec{c} = A^{\mathsf{T}}\vec{b}$, com uma
+coluna só, vira $(\vec{a} \cdot \vec{a})\,m = \vec{a} \cdot \vec{b}$:
+$19\,000\,m = 110\,000$, e $m = \frac{110}{19} \approx 5{,}79$. Guarde a forma
+dessa conta, “produto escalar das entradas com as respostas, dividido pelo
+produto escalar das entradas com elas mesmas”. Ela vai reaparecer nesta lição
+por outro caminho.
+
+</details>
+
+**3. De [9.9 Regras de derivação](../../matematica/calculo/calculo-1/regras-de-derivacao)
+e [9.17 Máximos e mínimos](../../matematica/calculo/calculo-1/maximos-e-minimos).**
+Derive $g(w) = 4w^2 - 20w + 3$. Em que $w$ a derivada vale zero? Esse ponto é
+um mínimo ou um máximo de $g$?
+
+<details>
+<summary>Conferir</summary>
+
+Pela regra da potência, $4w^2$ tem derivada $8w$, $-20w$ tem derivada $-20$, e
+a constante $3$ tem derivada $0$. Então $g'(w) = 8w - 20$, que vale zero em
+$w = 2{,}5$. A letra é $w$, e não $x$, mas a conta é a mesma. Como o
+coeficiente de $w^2$ é positivo ($4$), a parábola abre para cima, e a lição
+9.17 garante que o único ponto crítico é o **mínimo global**:
+$g(2{,}5) = 25 - 50 + 3 = -22$.
+
+</details>
+
+**4. De [9.23 A integral como área](../../matematica/calculo/calculo-1/a-integral-como-area),
+a notação sigma.** Com $x_1 = 1$, $x_2 = 2$, $x_3 = 3$ e $y_1 = 2$, $y_2 = 1$,
+$y_3 = 4$, quanto vale $\sum_{i=1}^{3} x_i y_i$? E $\sum_{i=1}^{3} x_i^2$?
+
+<details>
+<summary>Conferir</summary>
+
+O $\sum$ manda trocar o $i$ por 1, depois por 2, depois por 3, e somar. Quando
+a parcela tem duas letras com o mesmo índice, as duas recebem o mesmo número:
+$x_1 y_1 + x_2 y_2 + x_3 y_3 = 1 \times 2 + 2 \times 1 + 3 \times 4 = 16$. E
+$x_1^2 + x_2^2 + x_3^2 = 1 + 4 + 9 = 14$.
+
+</details>
+
+**5. De [3.3 Produtos notáveis](../../matematica/algebra/produtos-notaveis).**
+Desenvolva $(4{,}6 - 3w)^2$.
+
+<details>
+<summary>Conferir</summary>
+
+Pelo quadrado da diferença, $(a - b)^2 = a^2 - 2ab + b^2$, com $a = 4{,}6$ e
+$b = 3w$: $4{,}6^2 - 2 \times 4{,}6 \times 3w + (3w)^2 = 21{,}16 - 27{,}6w + 9w^2$.
+Esse é, como você vai ver, o pedaço do uso 3 na conta do risco empírico.
+
+</details>
+
+## Os dados: cada uso medido é um par de números
+
+Cada linha da tabela é um **exemplo**: um caso em que você sabe o que entrou
+(as horas ligado) e o que saiu (a energia gasta). A resposta certa já está lá,
+medida pela tomada. É isso que torna a tabela útil para aprender: ela mostra,
+cinco vezes, a entrada e a resposta juntas.
+
+Na figura, escolha um exemplo. O ponto dele é o par (horas, consumo), lido nos
+dois eixos.
+
+<ExemplosPares />
+
+Para falar de um exemplo qualquer, sem dizer qual, a lição dá um número a cada
+um. O índice $i$ é esse número: $i = 1$ é o primeiro uso, $i = 5$ é o último.
+
+> Os **dados** são $n$ pares $(x_i,\ y_i)$, com $i = 1, 2, \ldots, n$. Em cada
+> par, $x_i$ é a **entrada** do exemplo $i$ e $y_i$ é a **resposta certa**
+> dele.
+
+Aqui, $n = 5$, a entrada é a duração em horas e a resposta é o consumo em kWh.
+
+**Exemplo.** O terceiro uso é o par $(x_3,\ y_3) = (3;\ 4{,}6)$: 3 horas
+ligado, 4,6 kWh gastos.
+
+**Contraexemplo.** “6 horas” sozinho não é um exemplo dos dados: falta a
+resposta certa. É exatamente o caso que queremos prever. A ordem do par também
+importa: $(4{,}6;\ 3)$ diria que um uso de 4,6 horas gastou 3 kWh, que é outro
+uso, e não aconteceu.
+
+**No código.** Os dados viram dois arrays do NumPy, um com as entradas e outro
+com as respostas, na mesma ordem. Antes de rodar, preveja: que forma tem cada
+array? E o que sai em `x[2]` e `y[2]`?
+
+```python
+import numpy as np
+
+x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])   # horas de cada uso, forma (5,)
+y = np.array([1.7, 2.8, 4.6, 6.1, 7.4])   # kWh de cada uso, forma (5,)
+print(x.shape, y.shape)
+print(x[2], y[2])
+```
+
+```text title="Saída"
+(5,) (5,)
+3.0 4.6
+```
+
+A forma `(5,)` quer dizer “uma lista de 5 números”: um por exemplo. E `x[2]`
+é o **terceiro** uso, e não o segundo. Não confunda as duas contagens: na
+fórmula, $i$ vai de 1 a 5; no Python, a posição vai de 0 a 4. O exemplo
+$i = 3$ mora na posição 2.
+
+> **Confira.** No NumPy, em que posição está o uso de 5 horas? E qual é o par
+> $(x_5,\ y_5)$?
+
+<details>
+<summary>Resposta</summary>
+
+Na posição 4: `x[4]` vale 5.0 e `y[4]` vale 7.4. O par é
+$(x_5,\ y_5) = (5;\ 7{,}4)$.
+
+</details>
+
+## O modelo: uma família de retas pela origem, e o número w escolhe uma
+
+Para prever o consumo de um uso novo, precisamos de uma regra que receba as
+horas e devolva os kWh. A física do aparelho sugere a forma dela. Energia é
+potência vezes tempo: um aparelho que puxa 1,5 kW durante 2 horas gasta
+$1{,}5 \times 2 = 3$ kWh. Não sabemos a potência do aquecedor (o termostato
+faz ela variar). Por isso, deixamos esse número em aberto, com uma letra:
+
+$$
+\hat{y} = w\,x.
+$$
+
+O $\hat{y}$ (lê-se “y chapéu”) é a **previsão** da regra para um uso de $x$
+horas. O chapéu marca que é uma previsão, e não uma medida. O $w$ é o número
+em aberto. Cada valor de $w$ dá uma regra diferente. O gráfico de cada regra é
+uma reta que sai da origem. Na lição de [função afim](../../matematica/funcoes/funcao-afim),
+é a reta de inclinação $w$ e coeficiente linear zero. Juntas, essas retas
+formam uma **família**, e o $w$ é o botão que escolhe um membro dela. Na
+figura, o deslizante é esse botão.
+
+<ExemplosRetaComBotao />
+
+Repare no que o botão muda e no que ele não muda. As bolinhas vazias (as
+previsões) andam com a reta. Os pontos azuis (os consumos medidos) ficam
+parados: são os dados, e nenhuma escolha de $w$ os altera.
+
+> Um **modelo** é uma família de regras que recebem a entrada e devolvem uma
+> previsão. Os números que escolhem uma regra dentro da família são os
+> **parâmetros** do modelo. Aqui o modelo é $\hat{y} = wx$, com um parâmetro,
+> $w$, e a previsão para o exemplo $i$ é $\hat{y}_i = w\,x_i$.
+
+Três símbolos desta lição se confundem com facilidade. Leia cada um pela
+unidade:
+
+- $y_i$ é o consumo **medido** no uso $i$, em kWh;
+- $\hat{y}_i$ é o consumo que a regra **prevê** para o uso $i$, em kWh;
+- $w$ é o parâmetro, em kWh por hora, isto é, em kW: a potência que o modelo
+  supõe para o aquecedor.
+
+**Exemplo.** Com $w = 1{,}2$, a regra é $\hat{y} = 1{,}2x$. Para o uso 3, ela
+prevê $\hat{y}_3 = 1{,}2 \times 3 = 3{,}6$ kWh, e o medido foi $y_3 = 4{,}6$.
+
+**Contraexemplo.** A regra $\hat{y} = x + 0{,}5$ não pertence à família: para
+0 horas ela prevê 0,5 kWh, mas toda reta da família prevê 0 para 0 horas,
+porque passa por $(0,\ 0)$. Passar
+pela origem foi uma **escolha** nossa, apoiada na física: aquecedor desligado
+não gasta nada. Se o aparelho gastasse um tanto fixo a cada vez que liga, a
+família certa teria uma reta com coeficiente linear, $\hat{y} = wx + b$. O
+número $b$ entra nesta trilha na lição 1.5, Regressão logística.
+
+**No código.** Preveja antes de rodar: o que sai para $w = 1{,}2$?
+
+```python
+w = 1.2
+y_chapeu = w * x    # forma (5,): uma previsão por uso
+print(np.round(y_chapeu, 2))
+```
+
+```text title="Saída"
+[1.2 2.4 3.6 4.8 6. ]
+```
+
+Um número vezes um array multiplica cada posição pelo número: `w * x` é a
+lista $w x_1, w x_2, \ldots, w x_5$, com a mesma forma `(5,)` de `x`. O NumPy
+escreve o 6,0 como `6.`, sem o zero.
+
+> **Confira.** Com $w = 1{,}6$, quanto a regra prevê para o uso 4? E qual é a
+> diferença entre o medido e o previsto?
+
+<details>
+<summary>Resposta</summary>
+
+$\hat{y}_4 = 1{,}6 \times 4 = 6{,}4$ kWh. O medido foi $y_4 = 6{,}1$, então a
+diferença é $6{,}1 - 6{,}4 = -0{,}3$: a regra previu 0,3 kWh a mais do que o
+aquecedor gastou.
+
+</details>
+
+## A perda de um exemplo: o erro ao quadrado
+
+Cada $w$ erra um pouco em cada uso. Antes de comparar valores de $w$, é
+preciso medir quanto um deles errou num exemplo só. O primeiro passo é o mesmo
+da lição de mínimos quadrados:
+
+$$
+e_i = y_i - \hat{y}_i.
+$$
+
+O **erro** $e_i$ é o medido menos o previsto. O sinal diz o lado: positivo
+quando o aquecedor gastou mais do que a regra previu (o ponto fica acima da
+reta), negativo quando gastou menos.
+
+O sinal é útil para saber o lado, mas atrapalha para medir o tamanho do
+engano. A lição 11.12 mostrou por quê: somados, erros de sinais opostos se
+cancelam. Por isso, a medida do engano num exemplo usa o quadrado do erro. Na
+figura, escolha um exemplo e mexa em $w$: à esquerda está o erro; à direita, a
+perda, que é o erro ao quadrado.
+
+<ExemplosPerdaDeUm />
+
+> A **perda** do exemplo $i$ é o quadrado do erro dele:
+>
+> $$\ell_i = (y_i - \hat{y}_i)^2 = (y_i - w\,x_i)^2.$$
+>
+> O símbolo $\ell$ é a letra “l” cursiva, de *loss*, perda em inglês.
+
+O quadrado faz três coisas, e a figura mostra as três:
+
+1. **Tira o sinal.** Errar 0,3 para cima ou 0,3 para baixo dá a mesma perda,
+   $0{,}09$. No gráfico da direita (perda contra erro), os erros $+0{,}3$ e
+   $-0{,}3$ caem na mesma altura da parábola.
+2. **Pesa mais o erro grande.** Dobrar o erro multiplica a perda por quatro:
+   erro 0,2 dá perda 0,04, e erro 0,4 dá 0,16. A lição 11.12 usou esse fato,
+   na seção do quadrado contra o valor absoluto, para escolher o quadrado.
+3. **Dá uma conta que a derivada resolve.** Como $w$ aparece dentro de um
+   quadrado, a perda é uma parábola em $w$. Isso vai permitir achar o melhor
+   $w$ com a derivada, duas seções adiante.
+
+Um cuidado com o item 2: o quadrado de um erro de tamanho menor que 1 é
+**menor** que o tamanho do erro. Erro 0,5 dá perda 0,25. O que o quadrado faz
+é comparar: entre dois erros, o de maior tamanho pesa proporcionalmente
+mais. Outro cuidado: a perda tem
+unidade de kWh², e não de kWh. Ela serve para comparar regras, e não para ler
+“quantos kWh a regra errou”.
+
+**O quadrado é uma escolha, e não a única.** Somar os erros sem sinal, com o
+valor absoluto $\lvert e_i \rvert$, é outra perda, usada na prática. A lição
+11.12 explicou por que o quadrado é o mais comum na regressão: ele vira a
+distância de Pitágoras e dá uma conta exata. Mas a escolha muda a resposta.
+Com o valor absoluto, o melhor $w$ para o aquecedor seria 1,525, e não o 1,5
+desta lição. Na lição 1.5, para classificar em duas classes, a perda será
+outra.
+
+**Exemplo.** Com $w = 1{,}2$, o uso 3 tem erro $e_3 = 4{,}6 - 3{,}6 = 1$ e
+perda $\ell_3 = 1^2 = 1$. O uso 1 tem erro $1{,}7 - 1{,}2 = 0{,}5$ e perda
+$0{,}25$.
+
+**Contraexemplo: a perda não é o erro.** Com $w = 1{,}6$, o uso 2 tem erro
+$2{,}8 - 3{,}2 = -0{,}4$, negativo, e perda $(-0{,}4)^2 = 0{,}16$, positiva. A
+perda nunca é negativa, e só é zero quando o erro é zero.
+
+Em textos de deep learning, a mesma perda aparece escrita como
+$(\hat{y}_i - y_i)^2$, com a ordem trocada. É o mesmo número, porque um número
+e o oposto dele têm o mesmo quadrado: $(-0{,}4)^2 = 0{,}4^2$.
+
+**No código.** Ainda com $w = 1{,}2$. Preveja as duas listas antes de rodar.
+
+```python
+erro = y - y_chapeu    # forma (5,): medido menos previsto, posição com posição
+perda = erro ** 2      # forma (5,): a perda de cada exemplo
+print(np.round(erro, 2))
+print(np.round(perda, 2))
+```
+
+```text title="Saída"
+[0.5 0.4 1.  1.3 1.4]
+[0.25 0.16 1.   1.69 1.96]
+```
+
+| Na fórmula | No código | Forma |
+|---|---|---|
+| $\hat{y}_i = w\,x_i$ | `y_chapeu = w * x` | número vezes `(5,)` dá `(5,)` |
+| $e_i = y_i - \hat{y}_i$ | `erro = y - y_chapeu` | `(5,)` menos `(5,)` dá `(5,)` |
+| $\ell_i = e_i^2$ | `perda = erro ** 2` | `(5,)` |
+
+Cada linha do código faz a conta da fórmula para os cinco exemplos de uma vez:
+a subtração e o quadrado acontecem posição por posição.
+
+> **Confira.** Com $w = 1{,}8$, qual é a perda do uso 5? E a do uso 1?
+
+<details>
+<summary>Resposta</summary>
+
+Uso 5: $\hat{y}_5 = 1{,}8 \times 5 = 9$, erro $7{,}4 - 9 = -1{,}6$, perda
+$(-1{,}6)^2 = 2{,}56$. Uso 1: $\hat{y}_1 = 1{,}8$, erro $1{,}7 - 1{,}8 = -0{,}1$,
+perda $0{,}01$. O mesmo $w$ erra muito mais no uso longo, por dois motivos.
+No uso 5, o aquecedor puxou $7{,}4 \div 5 = 1{,}48$ kW, e o $w$ de 1,8 kW
+passa dessa potência por 0,32 kW. Esse engano se acumula por 5 horas:
+$0{,}32 \times 5 = 1{,}6$. No uso 1, o engano na potência é de só 0,1 kW
+($1{,}8 - 1{,}7$), e por 1 hora.
+
+</details>
+
+## O risco empírico: a média das perdas, que depende só de w
+
+Cada $w$ produz cinco perdas, uma por uso. Para comparar dois valores de $w$,
+precisamos de um número só por $w$. A escolha desta lição é a **média** das
+cinco perdas.
+
+Na figura, à esquerda estão os cinco erros do $w$ escolhido. À direita, o
+ponto de abscissa $w$ tem como altura a média das cinco perdas. Ao aparecer, a
+figura varre $w$ de 0 a 2,5 e vai marcando esses pontos.
+
+<ExemplosRisco mode="tracar" />
+
+> O **risco empírico** é a média das perdas dos $n$ exemplos, vista como
+> função do parâmetro:
+>
+> $$L(w) = \frac{1}{n}\sum_{i=1}^{n} \ell_i = \frac{1}{n}\sum_{i=1}^{n} (y_i - w\,x_i)^2.$$
+
+Leia a fórmula pelos papéis. Os $x_i$ e os $y_i$ são os dados: números fixos,
+os da tabela. A única letra que varia é $w$. Por isso o risco é uma função de
+$w$, e o gráfico da direita tem $w$ no eixo horizontal, e não as horas.
+
+**Exemplo.** Com $w = 1{,}2$, as perdas são as da seção anterior, e
+
+$$
+L(1{,}2) = \frac{0{,}25 + 0{,}16 + 1 + 1{,}69 + 1{,}96}{5} = \frac{5{,}06}{5} = 1{,}012.
+$$
+
+Fazendo a mesma conta para outros valores de $w$:
+
+| $w$ | 0 | 1 | 1,2 | 1,5 | 1,8 | 2 |
+|---|---|---|---|---|---|---|
+| $L(w)$ | 24,772 | 2,772 | 1,012 | 0,022 | 1,012 | 2,772 |
+
+**Contraexemplo: o risco não é a perda do pior exemplo.** Em $w = 1{,}2$, a
+maior perda é a do uso 5, $1{,}96$. O risco, $1{,}012$, é menor que ela,
+porque a média junta os exemplos que a regra errou pouco com os que ela errou
+muito.
+
+**Por que a média, e não a soma?** O risco multiplicado por 5 é a soma dos
+quadrados dos erros, o SQE da lição 11.12. Multiplicar uma função por um número
+positivo muda a altura do gráfico, mas não muda **onde** fica o ponto mais
+baixo. Por isso, a média e a soma escolhem o mesmo $w$. A média é o costume
+porque não cresce com a quantidade de exemplos: com 5 ou com 5 000 usos, ela
+fica na mesma escala. A lição 11.12 já tinha chamado esse número de **erro
+quadrático médio**. Com a perda quadrática, risco empírico e erro quadrático
+médio são o mesmo número.
+
+**No código.** Primeiro a média escrita como na fórmula, soma dividida pela
+quantidade, e depois o método `.mean()` do NumPy, que faz a mesma conta.
+Preveja: os dois números devem ser iguais a qual valor da tabela?
+
+```python
+print(round(perda.sum() / len(perda), 4))
+print(round(perda.mean(), 4))
+```
+
+```text title="Saída"
+1.012
+1.012
+```
+
+Para calcular o risco de qualquer $w$, as linhas desta seção e das anteriores (previsão, erro, perda e média)
+viram uma função. Ela
+recebe os dados como argumentos, para servir também a outros dados mais
+adiante. Preveja as duas saídas pela tabela acima.
+
+```python
+def risco(w, x, y):
+    """Risco empírico L(w): a média das perdas quadráticas."""
+    y_chapeu = w * x                 # forma (5,)
+    perda = (y - y_chapeu) ** 2      # forma (5,)
+    return perda.mean()              # forma (): um número só
+
+print(round(risco(1.2, x, y), 4))
+print(round(risco(1.5, x, y), 4))
+```
+
+```text title="Saída"
+1.012
+0.022
+```
+
+A figura abaixo acompanha os números dentro da função, para $w = 1{,}2$. Cada
+caixa é uma linha de código, com a forma do array que ela produz.
+
+<ExemplosFormas />
+
+> **Confira.** Calcule $L(2)$ à mão, pelas cinco perdas, e compare com a
+> tabela.
+
+<details>
+<summary>Resposta</summary>
+
+Com $w = 2$, as previsões são 2, 4, 6, 8 e 10, e os erros são $-0{,}3$;
+$-1{,}2$; $-1{,}4$; $-1{,}9$ e $-2{,}6$. As perdas são $0{,}09$; $1{,}44$;
+$1{,}96$; $3{,}61$ e $6{,}76$, que somam $13{,}86$. A média é
+$13{,}86 \div 5 = 2{,}772$, o valor da tabela.
+
+</details>
+
+## Abrir a soma: o risco empírico é uma parábola em w
+
+A tabela da seção anterior tem uma simetria: $L(1{,}2) = L(1{,}8)$ e
+$L(1) = L(2)$. Os pares estão à mesma distância de 1,5, um de cada lado. É o
+comportamento de uma parábola com o vértice em $w = 1{,}5$. Mas uma tabela com
+seis valores não prova nada sobre os infinitos valores de $w$ entre eles. Para
+saber a forma exata de $L(w)$, precisamos abrir a soma.
+
+**Passo 1: abrir a perda de um exemplo.** Cada perda é o quadrado de uma
+diferença. Pelo quadrado da diferença da lição de produtos notáveis,
+$(a - b)^2 = a^2 - 2ab + b^2$, com $a = y_i$ e $b = w\,x_i$:
+
+$$
+(y_i - w\,x_i)^2 = y_i^2 - 2\,x_i y_i\,w + x_i^2\,w^2.
+$$
+
+Para o uso 3, com $x_3 = 3$ e $y_3 = 4{,}6$, é a conta da pergunta de resgate
+5: $21{,}16 - 27{,}6\,w + 9\,w^2$. Cada perda, vista como função de $w$, é uma
+parábola. O que muda é a escrita: um quadrado virou três parcelas. O que não
+muda é o valor. Para $w = 1{,}2$, a versão fechada dá
+$(4{,}6 - 3{,}6)^2 = 1$, e a aberta dá
+$21{,}16 - 33{,}12 + 12{,}96 = 1$.
+
+**Passo 2: somar as cinco perdas.** Cada perda aberta tem um número, um termo
+com $w$ e um termo com $w^2$. Somar parábolas é somar os termos semelhantes:
+os números entre si, os termos em $w$ entre si, os termos em $w^2$ entre si.
+Para isso, a tabela calcula os três ingredientes de cada uso:
+
+| Uso $i$ | $x_i$ | $y_i$ | $x_i^2$ | $x_i y_i$ | $y_i^2$ |
+|---|---|---|---|---|---|
+| 1 | 1 | 1,7 | 1 | 1,7 | 2,89 |
+| 2 | 2 | 2,8 | 4 | 5,6 | 7,84 |
+| 3 | 3 | 4,6 | 9 | 13,8 | 21,16 |
+| 4 | 4 | 6,1 | 16 | 24,4 | 37,21 |
+| 5 | 5 | 7,4 | 25 | 37 | 54,76 |
+| **soma** | | | **55** | **82,5** | **123,86** |
+
+A soma das cinco perdas é
+
+$$
+\sum_{i=1}^{5} (y_i - w\,x_i)^2 = \Big(\sum_{i=1}^{5} x_i^2\Big) w^2 - 2\Big(\sum_{i=1}^{5} x_i y_i\Big) w + \sum_{i=1}^{5} y_i^2 = 55\,w^2 - 165\,w + 123{,}86.
+$$
+
+O $w^2$ pode sair da soma porque é o mesmo número em todas as parcelas:
+$1\,w^2 + 4\,w^2 + 9\,w^2 + 16\,w^2 + 25\,w^2 = (1 + 4 + 9 + 16 + 25)\,w^2$ é
+a distributiva lida de trás para frente, o fator comum em evidência. O mesmo
+vale para o $w$ e para o $-2$. O 165 é $2 \times 82{,}5$.
+
+**Passo 3: dividir por 5.** Cada coeficiente fica dividido por 5:
+
+> Para os dados do aquecedor,
+>
+> $$L(w) = 11\,w^2 - 33\,w + 24{,}772.$$
+
+**Conferência.** Para $w = 1{,}2$:
+$11 \times 1{,}44 - 33 \times 1{,}2 + 24{,}772 = 15{,}84 - 39{,}6 + 24{,}772 = 1{,}012$,
+o mesmo valor que a média das cinco perdas deu. As duas escritas de $L(w)$ são
+a mesma função.
+
+A figura mostra a conta que acabamos de fazer. Em cinza, as cinco perdas, cada
+uma como parábola em $w$. Em laranja, a média delas, que também é uma
+parábola.
+
+<ExemplosMediaDeParabolas />
+
+Cada parábola cinza toca o zero no $w$ que acerta aquele uso em cheio, o
+consumo dividido pelas horas. Nenhum $w$ acerta os cinco ao mesmo tempo, porque
+esses cinco números são diferentes. O fundo da média fica entre eles, em 1,5.
+E as parábolas dos usos longos são mais fechadas: o coeficiente de $w^2$ na
+perda do uso $i$ é $x_i^2$, que vale 25 no uso 5 e 1 no uso 1. Errar a
+potência num uso de 5 horas custa mais que errar a mesma potência num uso de
+1 hora.
+
+**No código.** Os três ingredientes saem de três somas. Preveja, pela tabela,
+as seis saídas.
+
+```python
+print(np.sum(x ** 2), round(np.sum(x * y), 4), round(np.sum(y ** 2), 4))
+
+a = np.sum(x ** 2) / 5          # coeficiente de w²
+b = -2 * np.sum(x * y) / 5      # coeficiente de w
+c = np.sum(y ** 2) / 5          # termo sem w
+print(round(a, 4), round(b, 4), round(c, 4))
+```
+
+```text title="Saída"
+55.0 82.5 123.86
+11.0 -33.0 24.772
+```
+
+`x * y` multiplica posição com posição, como no $x_i y_i$ da fórmula, e
+`np.sum` soma as cinco posições, como o $\sum$.
+
+> **Confira.** Use a versão aberta, $11w^2 - 33w + 24{,}772$, para calcular $L(1{,}6)$.
+> Que outro valor de $w$ deve dar o mesmo resultado?
+
+<details>
+<summary>Resposta</summary>
+
+$11 \times 2{,}56 - 33 \times 1{,}6 + 24{,}772 = 28{,}16 - 52{,}8 + 24{,}772 = 0{,}132$.
+O vértice está em 1,5, e 1,6 fica 0,1 à direita dele. Pela simetria da
+parábola, $w = 1{,}4$, que fica 0,1 à esquerda, dá o mesmo $0{,}132$.
+
+</details>
+
+## O melhor w está onde a derivada do risco zera
+
+Agora a pergunta “qual $w$ erra menos?” tem uma forma matemática precisa:
+qual $w$ dá o menor valor de $L(w) = 11w^2 - 33w + 24{,}772$? A lição 9.17
+respondeu a essa pergunta para qualquer parábola.
+
+Previsão antes da conta: a simetria da tabela aponta para 1,5.
+
+**Passo 1: derivar.** Pela regra da potência, parcela por parcela:
+$11w^2$ tem derivada $22w$; $-33w$ tem derivada $-33$; a constante $24{,}772$
+tem derivada $0$. Então
+
+$$
+L'(w) = 22\,w - 33.
+$$
+
+**Passo 2: achar onde a derivada zera.** Somando 33 aos dois lados de
+$22w - 33 = 0$, fica $22w = 33$. Dividindo os dois lados por 22,
+
+$$
+w = \frac{33}{22} = 1{,}5.
+$$
+
+**Passo 3: decidir se é mínimo.** A derivada zerar ainda não decide: em
+$x^3$, ela zera num ponto que não é mínimo nem máximo (lição 9.17). Aqui, o teorema da
+9.17 decide. Para toda parábola $aw^2 + bw + c$ com $a$ positivo, o único
+ponto crítico é o **mínimo global**. O coeficiente de $w^2$ é $11$, positivo.
+Então $w = 1{,}5$ dá o menor risco possível entre **todos** os valores de $w$,
+e não só entre os da tabela.
+
+A figura mostra o ponto deslizando sobre a parábola com a tangente. A
+inclinação da tangente é $L'(w)$: negativa à esquerda do fundo, positiva à
+direita, e zero no fundo.
+
+<ExemplosRisco mode="tangente" />
+
+O risco no fundo é
+
+$$
+L(1{,}5) = 11 \times 2{,}25 - 33 \times 1{,}5 + 24{,}772 = 24{,}75 - 49{,}5 + 24{,}772 = 0{,}022.
+$$
+
+Pelas perdas, com os erros $0{,}2$; $-0{,}2$; $0{,}1$; $0{,}1$ e $-0{,}1$:
+$\frac{0{,}04 + 0{,}04 + 0{,}01 + 0{,}01 + 0{,}01}{5} = \frac{0{,}11}{5} = 0{,}022$.
+Confere.
+
+Separe o que é escolha do que é teorema. Usar a família $\hat{y} = wx$, a
+perda quadrática e a média foram **escolhas** nossas, com motivos, mas
+escolhas. Dadas essas escolhas, que $L(w)$ tem mínimo global único em
+$w = 1{,}5$ é **teorema**: vale pela lição 9.17, sem nenhum experimento.
+
+**Exemplo.** $L'(1{,}2) = 22 \times 1{,}2 - 33 = -6{,}6$: negativa, então em
+1,2 o risco ainda desce quando $w$ aumenta. O fundo está à direita de 1,2.
+
+**Contraexemplo: acertar um exemplo em cheio não é o melhor.** Com $w = 1{,}4$,
+a previsão do uso 2 é $1{,}4 \times 2 = 2{,}8$, exatamente o medido: perda
+zero nesse uso. Mesmo assim, $L(1{,}4) = 0{,}132$, seis vezes o risco de
+$w = 1{,}5$, que não acerta nenhum uso em cheio.
+
+**No código.** Este código confere a derivada de um segundo jeito, o da lição
+9.7. Ele calcula a taxa média de variação de $w$ até $w + h$, com
+$h = 0{,}000001$. Esse número deve ficar muito perto de $L'(w)$. Preveja as
+três linhas.
+
+```python
+h = 1e-6
+for w_teste in [1.2, 1.5, 1.8]:
+    numerica = (risco(w_teste + h, x, y) - risco(w_teste, x, y)) / h
+    print(w_teste, round(22 * w_teste - 33, 4), round(numerica, 4))
+```
+
+```text title="Saída"
+1.2 -6.6 -6.6
+1.5 0.0 0.0
+1.8 6.6 6.6
+```
+
+A coluna do meio é a fórmula $L'(w) = 22w - 33$; a da direita vem só da
+função `risco`, sem nenhuma derivação. Elas batem nas quatro casas. Esse teste
+vai voltar na lição 1.12, para conferir derivadas que o próprio programa
+calcula.
+
+> **Confira.** Qual é o sinal de $L'(1{,}8)$, e o que ele diz sobre onde fica o
+> fundo?
+
+<details>
+<summary>Resposta</summary>
+
+$L'(1{,}8) = 22 \times 1{,}8 - 33 = 6{,}6$, positivo: em 1,8 o risco sobe
+quando $w$ aumenta. O fundo fica à esquerda de 1,8, em 1,5.
+
+</details>
+
+## Com quaisquer dados, o melhor w é a soma dos x vezes y dividida pela soma dos x ao quadrado
+
+A conta das três seções anteriores não dependeu dos números do aquecedor, só
+do jeito do modelo, $\hat{y} = wx$. Refazendo os mesmos passos com letras no lugar dos
+números, sai uma fórmula que serve para quaisquer dados. Os passos ficam
+alinhados, cada um com a justificativa ao lado:
+
+$$
+\begin{array}{rll}
+L(w) &= \dfrac{1}{n}\displaystyle\sum_{i=1}^{n} (y_i - w\,x_i)^2 & \text{definição do risco} \\[2.2ex]
+&= \dfrac{1}{n}\Big[\Big(\displaystyle\sum x_i^2\Big) w^2 - 2\Big(\displaystyle\sum x_i y_i\Big) w + \displaystyle\sum y_i^2\Big] & \text{quadrado da diferença e fator comum} \\[2.2ex]
+L'(w) &= \dfrac{1}{n}\Big[2\Big(\displaystyle\sum x_i^2\Big) w - 2\displaystyle\sum x_i y_i\Big] & \text{regra da potência; as somas são números fixos} \\[2.2ex]
+L'(w) = 0 &\iff \Big(\displaystyle\sum x_i^2\Big) w = \displaystyle\sum x_i y_i & \text{multiplicar por } \tfrac{n}{2} \text{ e somar } \textstyle\sum x_i y_i \text{ aos dois lados} \\[2.2ex]
+&\iff w = \dfrac{\sum x_i y_i}{\sum x_i^2} & \text{dividir por } \textstyle\sum x_i^2 \text{, que é positivo}
+\end{array}
+$$
+
+Na terceira linha, a derivada é em relação a $w$. As somas $\sum x_i^2$,
+$\sum x_i y_i$ e $\sum y_i^2$ só têm dados dentro, e por isso, para a
+derivada, valem como números fixos, iguais aos 55, 82,5 e 123,86 do
+aquecedor.
+
+> Para o modelo $\hat{y} = wx$ com perda quadrática, se pelo menos um $x_i$ é
+> diferente de zero, o risco empírico tem um único mínimo global, em
+>
+> $$w = \frac{\sum_{i=1}^{n} x_i y_i}{\sum_{i=1}^{n} x_i^2}.$$
+
+A hipótese “pelo menos um $x_i$ diferente de zero” faz duas coisas. Ela
+garante que $\sum x_i^2$ é positiva, e então a divisão existe. E ela garante
+que o coeficiente de $w^2$ em $L(w)$, $\frac{1}{n}\sum x_i^2$, é positivo, e
+então a parábola abre para cima e o ponto crítico é mínimo (lição 9.17).
+
+**Exemplo.** No aquecedor, $w = \frac{82{,}5}{55} = 1{,}5$, o mesmo valor da
+derivada da seção anterior.
+
+**Contraexemplo: todas as entradas iguais a zero.** Se a tomada só tivesse
+registrado usos de 0 horas (o aparelho em espera, com consumos pequenos como
+0,1 e 0,2 kWh), todos os $x_i$ seriam zero. Aí $\hat{y} = w \times 0 = 0$ para
+todo $w$, e $L(w)$ seria o mesmo número para todo $w$: o gráfico seria uma reta
+horizontal, e não uma parábola. Todo $w$ empata, e a fórmula pede uma divisão
+por zero. Os dados não dizem nada sobre a potência, porque nenhum uso mostrou
+o aquecedor ligado.
+
+**No código.** A fórmula cabe numa função de uma linha. É o “treino” deste
+modelo: dos dados, ela devolve o parâmetro. Preveja a saída.
+
+```python
+def treinar(x, y):
+    """O w de menor risco empírico para o modelo y_chapeu = w * x."""
+    return np.sum(x * y) / np.sum(x ** 2)
+
+w = treinar(x, y)
+print(w, round(risco(w, x, y), 4), w * 6)
+```
+
+```text title="Saída"
+1.5 0.022 9.0
+```
+
+> **Confira.** Para os dados $(1,\ 2)$ e $(2,\ 5)$, qual é o melhor $w$, e
+> qual previsão ele faz para $x = 3$?
+
+<details>
+<summary>Resposta</summary>
+
+$\sum x_i y_i = 1 \times 2 + 2 \times 5 = 12$ e $\sum x_i^2 = 1 + 4 = 5$, então
+$w = \frac{12}{5} = 2{,}4$. A previsão para $x = 3$ é $2{,}4 \times 3 = 7{,}2$.
+
+</details>
+
+## Lá a projeção, aqui a derivada: o mesmo w
+
+A lição 11.12 já tinha resolvido este problema, por outro caminho. Lá, os
+dados viravam vetores, e a melhor previsão era a **projeção** do vetor das
+respostas sobre o conjunto das previsões possíveis. No Exemplo 5 dela, a reta
+pela origem deu uma equação normal com uma coluna só (pergunta de resgate 2).
+Com os dados do aquecedor, os dois caminhos ficam assim:
+
+| | Mínimos quadrados (11.12) | Esta lição |
+|---|---|---|
+| os dados viram | a coluna $\vec{a} = \vec{x}$ e o vetor $\vec{b} = \vec{y}$, em $\mathbb{R}^5$ | a tabela de pares $(x_i,\ y_i)$ |
+| o que se minimiza | $\lVert \vec{y} - w\,\vec{x} \rVert^2$, o SQE | $L(w)$, o SQE dividido por 5 |
+| a ferramenta | perpendicular: o resto é perpendicular a $\vec{x}$ | derivada: $L'(w) = 0$ |
+| a equação | $(\vec{x} \cdot \vec{x})\,w = \vec{x} \cdot \vec{y}$ | $\left(\sum x_i^2\right) w = \sum x_i y_i$ |
+| com os números | $55\,w = 82{,}5$ | $55\,w = 82{,}5$ |
+| o resultado | $w = 1{,}5$ | $w = 1{,}5$ |
+
+As duas equações são a mesma, escrita de dois jeitos: o produto escalar
+$\vec{x} \cdot \vec{y}$ é, por definição, a soma $\sum x_i y_i$, e
+$\vec{x} \cdot \vec{x}$ é $\sum x_i^2$.
+
+Os dois caminhos dão a mesma equação porque a derivada zero e o resto
+perpendicular são a mesma condição. Na terceira linha dos
+passos acima, as duas somas têm uma parcela por exemplo. Juntando as duas numa
+soma só, parcela a parcela, e pondo $-x_i$ em evidência em cada parcela,
+
+$$
+L'(w) = -\frac{2}{n}\sum_{i=1}^{n} x_i\,(y_i - w\,x_i) = -\frac{2}{n}\,\vec{x} \cdot \vec{e},
+$$
+
+em que $\vec{e}$ é o vetor dos cinco erros. A derivada zera exatamente quando
+$\vec{x} \cdot \vec{e} = 0$, isto é, quando o resto é perpendicular à coluna
+dos $x$. A derivada igual a zero da lição 9.17 e a perpendicular da lição
+11.12 são a mesma condição.
+
+**Exemplo.** Os erros de $w = 1{,}5$ são $\vec{e} = (0{,}2;\ -0{,}2;\ 0{,}1;\ 0{,}1;\ -0{,}1)$, e
+$\vec{x} \cdot \vec{e} = 0{,}2 - 0{,}4 + 0{,}3 + 0{,}4 - 0{,}5 = 0$.
+
+**Contraexemplo: a soma dos erros não precisa ser zero.** Na lição 11.12, os
+erros da melhor reta somavam zero. Aqui, $0{,}2 - 0{,}2 + 0{,}1 + 0{,}1 - 0{,}1 = 0{,}1$.
+Lá, a matriz tinha a coluna de uns, e o resto perpendicular a ela é o mesmo
+que soma zero. Aqui, sem coeficiente linear, não há coluna de uns, e o resto
+só precisa ser perpendicular à coluna dos $x$.
+
+Quando dois caminhos existem, vale saber qual usar. A projeção resolve de uma
+vez, numa conta com matrizes, todo modelo em que as previsões são combinações
+das colunas da matriz, como as retas da lição 11.12, com quantas colunas
+forem. A
+derivada continua funcionando quando as previsões deixam de ser combinações
+das colunas, como acontece nas redes com dobras entre as camadas (a última
+seção da lição 11.12). Por isso é ela que o deep learning usa.
+
+**No código.** Preveja as três saídas: os erros, a soma deles e o teste de
+perpendicularidade.
+
+```python
+e = y - w * x       # forma (5,): os erros do w treinado
+print(np.round(e, 4), round(np.sum(e), 4))
+print(np.isclose(np.sum(x * e), 0.0))
+```
+
+```text title="Saída"
+[ 0.2 -0.2  0.1  0.1 -0.1] 0.1
+True
+```
+
+Por que `np.isclose`, e não `== 0`? O computador guarda 1,7 e 2,8 com uma
+aproximação binária, e a soma $\sum x_i e_i$ sai como um número da ordem de
+$10^{-15}$, e não como zero exato. O `np.isclose` responde se dois números são
+iguais dentro de uma tolerância pequena. Comparar números com vírgula usando
+`==` é um erro clássico.
+
+> **Confira.** Na lição 11.12, a equação normal tinha a matriz
+> $A^{\mathsf{T}}A$. Que tamanho tem essa matriz no problema do aquecedor?
+
+<details>
+<summary>Resposta</summary>
+
+$A$ tem uma linha por uso e uma coluna só (a das horas): é $5 \times 1$. Então
+$A^{\mathsf{T}}A$ é $(1 \times 5)(5 \times 1)$, uma matriz $1 \times 1$: o
+número $\vec{x} \cdot \vec{x} = 55$. A equação normal é uma equação com uma
+incógnita, $55w = 82{,}5$.
+
+</details>
+
+## Treinar procurando numa grade: chega perto, mas não garante o fundo
+
+A fórmula deu o melhor $w$ de uma vez. Existe um jeito que não usa derivada,
+só tentativa: testar muitos valores de $w$ e ficar com o de menor risco. Na
+figura, os pontos azuis são os valores testados, uma **grade** de $n$ valores
+igualmente espaçados entre 0 e 2,5. Mude $n$ e observe o ponto verde, o menor
+da grade.
+
+<ExemplosGrade />
+
+A grade só compara os pontos que testou. Com 8 pontos, o 1,5 não está entre
+eles, e o melhor da grade é $w \approx 1{,}4286$, com risco $0{,}0781$, mais de
+três vezes o risco do fundo. Com 6, 11, 16, 21 ou 26 pontos, o espaçamento
+cabe um número inteiro de vezes em 1,5 (com 11 pontos, o espaçamento é 0,25,
+e $1{,}5 = 6 \times 0{,}25$), e a grade acha o fundo exato. Isso é sorte do
+espaçamento, e não garantia do método.
+
+**No código.** A grade de 8 pontos, com um laço explícito. Preveja: qual
+ponto da grade ganha, e com que risco, pela figura?
+
+```python
+grade = np.linspace(0.0, 2.5, 8)   # forma (8,): 8 valores de 0 a 2,5
+riscos = []
+for w_teste in grade:
+    riscos.append(risco(w_teste, x, y))
+riscos = np.array(riscos)          # forma (8,): um risco por valor testado
+print(np.round(grade, 4))
+print(np.round(riscos, 4))
+```
+
+```text title="Saída"
+[0.     0.3571 0.7143 1.0714 1.4286 1.7857 2.1429 2.5   ]
+[24.772  14.3893  6.8128  2.0424  0.0781  0.92    4.5679 11.022 ]
+```
+
+O `np.argmin` devolve a **posição** do menor número de um array (e não o
+número). Com ela, lemos o $w$ e o risco do vencedor.
+
+```python
+k = np.argmin(riscos)
+print(k, round(grade[k], 4), round(riscos[k], 4))
+```
+
+```text title="Saída"
+4 1.4286 0.0781
+```
+
+Com um parâmetro, testar uma grade é barato. Com muitos, não. Uma grade com 10
+valores para cada parâmetro tem $10 \times 10 = 100$ pontos com dois
+parâmetros, $10^3 = 1\,000$ com três e $10^{78\,500}$ com os 78 500 parâmetros
+da primeira camada da rede de dígitos. Nenhum computador testa isso. É uma das
+razões pelas quais o treino de redes precisa de outro método, o da próxima
+lição.
+
+> **Confira.** Com uma grade de 11 pontos entre 0 e 2,5, qual é o espaçamento,
+> e por que essa grade acha o fundo exato?
+
+<details>
+<summary>Resposta</summary>
+
+O espaçamento é $2{,}5 \div 10 = 0{,}25$, e os pontos são 0; 0,25; 0,5; e
+assim por diante. O 1,5 é $6 \times 0{,}25$, então ele é um dos pontos
+testados. A grade não sabe disso: ela acerta porque o fundo, por acaso, caiu
+num ponto dela.
+
+</details>
+
+## Os nomes que o deep learning usa
+
+As quatro peças desta lição têm nomes fixos na área. Eles chegam agora, depois
+das ideias, para você reconhecê-los nos textos:
+
+| Nesta lição | Nome no deep learning | Símbolo | No código |
+|---|---|---|---|
+| os cinco usos medidos | **dados de treino** (ou conjunto de treino) | $(x_i,\ y_i)$, $i = 1, \ldots, n$ | `x`, `y` |
+| a família $\hat{y} = wx$ | **modelo** | $\hat{y}$ | `y_chapeu = w * x` |
+| o número $w$ | **parâmetro** (ou **peso**) | $w$ | `w` |
+| o erro ao quadrado de um uso | **perda** (função de perda) | $\ell_i$ | `perda` |
+| a média das perdas | **risco empírico** (também chamado **custo**) | $L(w)$ | `risco(w, x, y)` |
+| escolher o $w$ de menor risco | **treino**; nesta lição, a **minimização do risco empírico** | | `treinar(x, y)` |
+| usar o $w$ treinado num caso novo | **previsão** (ou **inferência**) | $1{,}5 \times 6$ | `w * 6` |
+
+Os livros escrevem o treino com uma notação própria:
+
+$$
+\hat{w} = \operatorname*{arg\,min}_{w} L(w).
+$$
+
+Lê-se “$\hat{w}$ é o argumento que minimiza $L$”. O $\min_w L(w)$ seria o
+menor **valor** do risco, $0{,}022$. O $\operatorname{arg\,min}$ é o **ponto
+onde** esse menor valor acontece, $w = 1{,}5$. É a mesma distinção da lição
+9.17 entre o valor máximo da saída e a entrada onde ele ocorre. O
+`np.argmin` faz a mesma distinção: devolve a posição, e não o número.
+
+O nome “risco empírico” vem da teoria estatística do aprendizado de Vladimir
+Vapnik e Alexey Chervonenkis, dos anos 1970, exposta no livro de Vapnik *The
+Nature of Statistical Learning Theory* (1995). No livro *Deep
+Learning*, de Goodfellow, Bengio e Courville (2016), capítulo 8 (seção 8.1.1,
+equação 8.3), a mesma média aparece como
+
+$$
+\frac{1}{m}\sum_{i=1}^{m} L\big(f(\mathbf{x}^{(i)};\ \boldsymbol{\theta}),\ y^{(i)}\big).
+$$
+
+| No livro | Nesta lição |
+|---|---|
+| $m$ | $n$, o número de exemplos (aqui, 5) |
+| $\mathbf{x}^{(i)}$, $y^{(i)}$ | $x_i$, $y_i$: o índice do exemplo vai em cima, entre parênteses, para não se confundir com uma potência |
+| $\boldsymbol{\theta}$ | $w$: a letra grega teta, em negrito, junta todos os parâmetros |
+| $f(\mathbf{x}^{(i)};\ \boldsymbol{\theta})$ | $\hat{y}_i = w\,x_i$: o modelo aplicado ao exemplo $i$ com os parâmetros $\boldsymbol{\theta}$ |
+| $L$ | $\ell$: **lá, $L$ é a perda de um exemplo**; aqui, $L$ é a média |
+
+A última linha é a armadilha. A mesma letra muda de papel de um texto para
+outro, e o único jeito seguro de ler é conferir a definição de cada símbolo no
+texto em que ele aparece.
+
+**O que o risco empírico mede, e o que ele não mede.** O nome “risco” vem da
+estatística. O risco de verdade seria o erro médio num uso **novo**,
+sorteado do jeito que os usos acontecem de verdade (os tipos de uso mais
+comuns pesam mais), inclusive os que ainda não aconteceram. A palavra
+“empírico” avisa que medimos só nos exemplos que temos. O risco empírico mede
+o erro nos exemplos que você tem. Se ele mede bem o erro em exemplos novos é
+outra pergunta. Esta lição supõe que um risco empírico baixo também indica
+erro baixo em exemplos novos. Essa suposição é uma simplificação. Ela só pode
+valer quando os exemplos novos se parecem com os de treino, e mesmo assim
+falha, por exemplo,
+quando o modelo tem tantos parâmetros que acerta cada exemplo de treino em
+cheio, inclusive as variações que vieram do termostato e da imprecisão da
+tomada, e não da potência do aquecedor. A lição 1.4,
+Treino, validação e teste, mostra essa falha e o jeito de medir o erro em
+exemplos novos.
+
+> **Confira.** Na frase “treinamos o modelo e o risco empírico caiu para
+> 0,022”, o que foi escolhido no treino: $x$, $y$, $w$ ou $\hat{y}$?
+
+<details>
+<summary>Resposta</summary>
+
+Só o $w$. Os $x_i$ e $y_i$ são os dados, fixos antes do treino. Os
+$\hat{y}_i$ são consequência: depois que $w$ foi escolhido, cada previsão é
+$w\,x_i$.
+
+</details>
+
+## Resolvendo o problema do aquecedor
+
+A regra que erra menos nos cinco usos é $\hat{y} = 1{,}5x$. Para um uso de 6
+horas, ela prevê
+
+$$
+\hat{y} = 1{,}5 \times 6 = 9 \text{ kWh}.
+$$
+
+Respondendo às duas perguntas da abertura:
+
+1. A regra é $\hat{y} = 1{,}5x$: um aquecedor tratado como se puxasse sempre
+   1,5 kW. Entre todas as retas pela origem, é a de menor risco empírico,
+   $L(1{,}5) = 0{,}022$. Esse número está em kWh², a unidade da perda. Para
+   ler o erro em kWh, tire a raiz: $\sqrt{0{,}022} \approx 0{,}15$ kWh. A
+   regra erra cada uso em uns 0,15 kWh, para mais ou para menos (os cinco
+   erros são 0,2; $-0{,}2$; 0,1; 0,1 e $-0{,}1$).
+2. Para 6 horas, ela prevê **9 kWh**. Com a tarifa de R\$ 0,80 por kWh, o fim
+   de semana custa R\$ 7,20.
+
+<ExemplosPrevisao />
+
+**Um aviso sobre a previsão.** Os usos medidos vão de 1 a 5 horas, e 6 horas
+já fica um pouco fora dessa faixa. A conta sai igual para qualquer duração,
+mas a confiança nela não. Os dados mostram como o aquecedor se comportou até 5
+horas. Eles não mostram, por exemplo, o que acontece num uso mais longo. O
+cômodo pode chegar à temperatura do termostato, e a resistência passar mais
+tempo desligada. Nesse caso, o consumo por hora baixaria. A lição 11.12
+chamou de **extrapolar** a previsão fora da faixa dos dados. Seis horas é uma
+extrapolação curta, e 9 kWh é uma estimativa razoável. Para 60 horas, a
+previsão ficaria tão longe dos dados que não mereceria confiança.
+
+Repare também que 1,5 não é nenhuma das cinco potências medidas, nem a média
+simples delas. A média simples de 1,7; 1,4; 1,533; 1,525 e 1,48 é cerca de
+1,528. O risco empírico pesa mais os usos longos, como a figura das parábolas
+mostrou, e por isso puxa o $w$ para perto das potências dos usos 4 e 5.
+
+## Exemplos resolvidos
+
+### Exemplo 1: o risco de w = 1,4, por dois caminhos
+
+Calcule $L(1{,}4)$ pela média das perdas e pela fórmula
+$11w^2 - 33w + 24{,}772$.
+
+Previsão: 1,4 está a 0,1 do fundo, como o 1,6 do Confira da seção da
+parábola. Espere $0{,}132$.
+
+<details>
+<summary>Solução</summary>
+
+Pelas perdas: as previsões são 1,4; 2,8; 4,2; 5,6 e 7. Os erros são $0{,}3$;
+$0$; $0{,}4$; $0{,}5$ e $0{,}4$. As perdas são $0{,}09$; $0$; $0{,}16$; $0{,}25$
+e $0{,}16$, que somam $0{,}66$. A média é $0{,}66 \div 5 = 0{,}132$.
+
+Pela fórmula: $11 \times 1{,}96 - 33 \times 1{,}4 + 24{,}772 = 21{,}56 - 46{,}2 + 24{,}772 = 0{,}132$.
+
+Os dois caminhos dão o mesmo número, como deviam: são duas escritas da mesma
+função.
+
+</details>
+
+### Exemplo 2: a velocidade do entregador
+
+Um entregador anotou três turnos: 16 km em 1 hora, 28 km em 2 horas e 46 km
+em 3 horas. Com o modelo $\hat{y} = wx$ (distância igual a $w$ vezes as horas),
+ache o melhor $w$ pela derivada, o risco no fundo e a previsão para um turno
+de 2,5 horas.
+
+Pause e tente: monte a tabela de $x_i^2$, $x_i y_i$ e $y_i^2$, escreva $L(w)$,
+derive e iguale a zero. Previsão: 16, 14 e 15,3 km por hora nos três turnos;
+espere $w$ perto de 15.
+
+<details>
+<summary>Solução</summary>
+
+As somas: $\sum x_i^2 = 1 + 4 + 9 = 14$;
+$\sum x_i y_i = 16 + 56 + 138 = 210$;
+$\sum y_i^2 = 256 + 784 + 2\,116 = 3\,156$. Com $n = 3$,
+
+$$
+L(w) = \frac{14\,w^2 - 420\,w + 3\,156}{3}.
+$$
+
+Derivando, $L'(w) = \frac{28\,w - 420}{3}$, que zera quando $28w = 420$, isto
+é, em $w = 15$. O coeficiente de $w^2$, $\frac{14}{3}$, é positivo, então é o
+mínimo global. A fórmula geral confere: $\frac{210}{14} = 15$.
+
+No fundo, as previsões são 15, 30 e 45 km, os erros são $1$, $-2$ e $1$, e o
+risco é $\frac{1 + 4 + 1}{3} = 2$ (em km²). Para 2,5 horas, a previsão é
+$15 \times 2{,}5 = 37{,}5$ km, dentro da faixa medida, de 1 a 3 horas.
+
+</details>
+
+### Exemplo 3: outra família, um número só
+
+Um colega propõe um modelo mais simples, que ignora as horas: $\hat{y} = w$,
+o mesmo consumo para todo uso. Qual é o melhor $w$ dessa família para os
+dados do aquecedor, e quanto ele erra?
+
+Pause e tente. A família mudou, mas a receita é a mesma: perda, média,
+derivada. Previsão: um consumo único deve ficar no meio dos cinco consumos.
+
+<details>
+<summary>Solução</summary>
+
+O risco é $L(w) = \frac{1}{5}\sum (y_i - w)^2$. Abrindo cada quadrado,
+$(y_i - w)^2 = y_i^2 - 2y_i w + w^2$, e somando os cinco,
+$\sum y_i^2 - 2\left(\sum y_i\right) w + 5w^2$. Com $\sum y_i = 22{,}6$ e
+$\sum y_i^2 = 123{,}86$, e dividindo por 5:
+
+$$
+L(w) = w^2 - 9{,}04\,w + 24{,}772.
+$$
+
+$L'(w) = 2w - 9{,}04$ zera em $w = 4{,}52$, que é a média dos consumos,
+$\frac{22{,}6}{5}$. É o mesmo resultado do Exemplo 3 da lição 11.12: o melhor
+valor único é a média. O risco no fundo é
+$4{,}52^2 - 9{,}04 \times 4{,}52 + 24{,}772 = 4{,}3416$.
+
+Compare com o $0{,}022$ da família $\hat{y} = wx$: quase 200 vezes mais. O
+treino escolhe o melhor **dentro** da família. Se a família não tem uma regra
+boa (aqui, uma que use as horas), o melhor dela ainda é ruim. Escolher a
+família é a primeira decisão, e o treino não a corrige.
+
+</details>
+
+### Exemplo 4: o entregador no NumPy
+
+Preveja as duas saídas do código abaixo, com o resultado do Exemplo 2. Os
+arrays têm nomes novos, para não apagar os dados do aquecedor.
+
+```python
+x_ent = np.array([1.0, 2.0, 3.0])       # horas, forma (3,)
+y_ent = np.array([16.0, 28.0, 46.0])    # km, forma (3,)
+w_ent = treinar(x_ent, y_ent)
+print(w_ent, round(risco(w_ent, x_ent, y_ent), 4))
+```
+
+<details>
+<summary>Solução</summary>
+
+O Exemplo 2 deu $w = 15$ e risco 2. As funções `treinar` e `risco` servem
+para estes dados sem mudança, porque recebem os dados como argumentos e não
+dependem do tamanho dos arrays: `np.sum` soma as 3 posições, e `.mean()`
+divide por 3.
+
+```text title="Saída"
+15.0 2.0
+```
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: somar os erros sem elevar ao quadrado, e achar que soma zero quer
+> dizer acerto.** É tentador porque a soma parece medir o erro total. Com o
+> aquecedor, o $w$ que zera a soma dos erros é a soma dos consumos dividida
+> pela soma das horas, $w = \frac{22{,}6}{15} \approx 1{,}5067$. Ele dá erros $0{,}19$;
+> $-0{,}21$; $0{,}08$; $0{,}07$ e $-0{,}13$, que somam zero. Nenhum dos cinco
+> usos foi acertado. Pior: se a tomada registrasse 15 kWh no uso 5, o $w$ que zera
+> a soma seria $\frac{30{,}2}{15} \approx 2{,}013$ (a soma dos consumos passa a
+> ser $22{,}6 - 7{,}4 + 15 = 30{,}2$), e os erros são $-0{,}31$;
+> $-1{,}23$; $-1{,}44$; $-1{,}95$ e $+4{,}93$. A soma é zero, e a regra erra
+> todos os usos por mais de 0,3 kWh. Os erros de sinais opostos se cancelaram.
+> O quadrado impede isso: cada perda é positiva ou zero, e o risco só é zero se
+> todos os erros forem zero.
+
+> **Erro 2: confundir $w$ com $\hat{y}$.** “O modelo deu 1,5, então o
+> aquecedor gasta 1,5 kWh.” O 1,5 é o parâmetro, em kW: quanto a regra põe a
+> cada hora. O consumo previsto depende também das horas:
+> $\hat{y} = 1{,}5 \times 6 = 9$ kWh para 6 horas. Confira pela unidade: $w$ é
+> kWh **por hora**; $\hat{y}$ é kWh.
+
+> **Erro 3: confundir a perda de um exemplo com o risco empírico.** A perda é
+> de um uso; o risco é a média de todos. Com $w = 1{,}5$, a perda do uso 1 é
+> $0{,}04$ e o risco é $0{,}022$. Dizer “a perda do modelo é 0,04” mistura os
+> dois. O treino minimiza o risco, e não a perda de um exemplo em particular:
+> minimizar só a do uso 2 daria $w = 1{,}4$, que acerta o uso 2 em cheio e tem
+> risco seis vezes maior.
+
+> **Erro 4: derivar em relação a $x$.** No risco empírico, os $x_i$ são dados,
+> números fixos da tabela. A variável é $w$. Quem deriva
+> $(y_i - w\,x_i)^2$ “em $x$” calcula como a perda mudaria se o uso tivesse
+> durado outro tempo, e essa não é a pergunta do treino. A pergunta é como a
+> perda muda quando você mexe no botão.
+
+> **Erro 5: confiar na previsão longe dos dados.** A regra $\hat{y} = 1{,}5x$
+> prevê 90 kWh para 60 horas, sem nenhum aviso. Os dados vão até 5 horas, e
+> nada neles diz como o aquecedor se comporta num uso tão longo. A conta da
+> previsão sai para qualquer $x$; a confiança nela, não.
+
+## Mexa e observe: um uso medido errado
+
+Imagine que a tomada falhou e registrou 15 kWh no uso 5, em vez de 7,4. Você
+treina o modelo sem perceber. Antes de rodar, escreva a sua previsão:
+
+1. O $w$ treinado sobe ou desce? Muito ou pouco?
+2. E se a falha tivesse sido no uso 1 (15 kWh em vez de 1,7), o $w$ mudaria
+   mais ou menos?
+
+Com os dados certos guardados em `y`, o código cria uma cópia com o dado
+errado e treina de novo.
+
+```python
+y_errado = y.copy()          # forma (5,); a cópia protege os dados certos
+y_errado[4] = 15.0           # o uso 5 mora na posição 4
+w_errado = treinar(x, y_errado)
+print(round(w_errado, 4), round(w_errado * 6, 2))
+```
+
+```text title="Saída"
+2.1909 13.15
+```
+
+Um único dado errado levou o $w$ de 1,5 para 2,19, e a previsão para 6 horas
+de 9 para 13,15 kWh. Agora a falha no uso 1:
+
+```python
+y_errado = y.copy()
+y_errado[0] = 15.0           # o uso 1 mora na posição 0
+w_errado = treinar(x, y_errado)
+print(round(w_errado, 4), round(w_errado * 6, 2))
+```
+
+```text title="Saída"
+1.7418 10.45
+```
+
+O mesmo erro de registro, no uso 1, mexe muito menos. A fórmula
+$w = \frac{\sum x_i y_i}{\sum x_i^2}$ explica a diferença: no numerador, o
+consumo do uso $i$ entra multiplicado pelas horas dele. No uso 5, os
+$15 - 7{,}4 = 7{,}6$ kWh a mais viram $5 \times 7{,}6 = 38$ no numerador, e o $w$
+sobe $\frac{38}{55} \approx 0{,}69$ (o 55 é a soma dos $x_i^2$, que o dado
+errado não muda). No uso 1, os
+$15 - 1{,}7 = 13{,}3$ kWh a mais viram só $1 \times 13{,}3$, e o $w$ sobe
+$\frac{13{,}3}{55} \approx 0{,}24$. Na figura, escolha o uso e o valor
+registrado, e veja a reta treinada se mover.
+
+<ExemplosDadoErrado />
+
+Este é o custo da perda quadrática que a lição 11.12 já tinha apontado: um
+erro grande vira uma perda enorme, e o treino aumenta a inclinação da reta
+para diminuir essa perda. A perda não distingue erro do modelo de erro do
+registro. Por isso, quem treina um modelo confere os dados antes.
+
+Continue por conta própria: troque o 15 por outros valores,
+ponha a falha em outros usos, ou altere dois usos ao mesmo tempo. Antes de
+cada rodada, preveja para que lado o $w$ vai.
+
+## Perguntas de verificação
+
+**1.** Se o risco empírico de algum $w$ fosse zero, o que isso diria sobre os
+dados?
+
+<details>
+<summary>Resposta</summary>
+
+Que os cinco pontos estão exatamente sobre a reta $\hat{y} = wx$. O risco é a
+média de cinco perdas, e cada perda é um quadrado, positivo ou zero. Uma média
+de números positivos ou zero só dá zero quando todos são zero, isto é, quando
+os cinco erros são zero. Com o aquecedor, isso não acontece, porque as cinco
+potências medidas são diferentes.
+
+</details>
+
+**2.** Por que o $w$ treinado, 1,5, não é a média simples das cinco potências
+medidas (cerca de 1,528)?
+
+<details>
+<summary>Resposta</summary>
+
+Porque o risco empírico não trata os usos igualmente. Na perda do uso $i$, o
+coeficiente de $w^2$ é $x_i^2$: o uso de 5 horas tem uma parábola 25 vezes
+mais fechada que o de 1 hora. Um mesmo engano na potência custa mais nos usos
+longos, e o treino dá mais atenção a eles. O uso 1, de potência 1,7, é o que
+puxa a média simples para cima, e é o que menos pesa no risco.
+
+</details>
+
+**3.** No cálculo do melhor $w$, a lição derivou $L(w)$ e igualou a zero. Por
+que essa conta, sozinha, não prova que $w = 1{,}5$ é o mínimo? O que completou
+o argumento?
+
+<details>
+<summary>Resposta</summary>
+
+Derivada zero marca um ponto crítico, que pode ser mínimo, máximo ou nenhum
+dos dois (como em $x^3$). O que completou foi o teorema da lição 9.17: numa
+parábola com coeficiente de $w^2$ positivo, o único ponto crítico é o mínimo
+global. Aqui o coeficiente é 11.
+
+</details>
+
+**4.** O risco empírico de $\hat{y} = 1{,}5x$ é $0{,}022$. Isso garante que a
+previsão de 9 kWh para 6 horas erra pouco?
+
+<details>
+<summary>Resposta</summary>
+
+Não. O $0{,}022$ mede o erro nos cinco usos que foram usados para escolher o
+$w$. Ele não mede nenhum uso de 6 horas, que fica fora da faixa medida. Se o
+risco empírico mede bem o erro em exemplos novos é outra pergunta, que a lição
+1.4 trata.
+
+</details>
+
+**5.** Se a perda fosse o valor absoluto do erro, $\lvert y_i - w\,x_i \rvert$,
+o melhor $w$ continuaria sendo 1,5?
+
+<details>
+<summary>Resposta</summary>
+
+Não necessariamente, e aqui não é: com o valor absoluto, o melhor $w$ do
+aquecedor é 1,525, com média dos erros sem sinal de $0{,}135$ (contra
+$0{,}14$ em $w = 1{,}5$). A perda é uma escolha, e cada escolha define outro
+“erra menos”. A fórmula $\frac{\sum x_i y_i}{\sum x_i^2}$ vale para a perda
+quadrática (ou um múltiplo positivo dela, como $\frac{1}{2}(y_i - w\,x_i)^2$,
+comum nos textos de deep learning). Para outra perda, como o valor absoluto,
+em geral não vale.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Na fórmula $L(w) = \frac{1}{5}\sum_{i=1}^{5}(y_i - w\,x_i)^2$, quais letras
+   são dados fixos e qual é a variável?
+2. Quais destas regras pertencem à família $\hat{y} = wx$?
+   (a) $\hat{y} = 2x$; (b) $\hat{y} = 0{,}8x$; (c) $\hat{y} = x + 1$;
+   (d) $\hat{y} = x^2$.
+3. **Prever a saída.** Sem rodar, diga o que este trecho imprime, com os
+   arrays `x` e `y` do aquecedor.
+
+   ```python exercicio=3
+   print(x[0], y[4], x.shape)
+   ```
+
+### 2. Explicação
+
+4. Explique, com as suas palavras, por que a perda usa o quadrado do erro, e
+   não o erro com sinal.
+5. Com $w = 1{,}2$, a perda do uso 3 é 1 e o risco empírico é 1,012. Explique
+   a diferença entre os dois números.
+6. A lição usa a média das perdas. Explique por que a soma das perdas
+   escolheria o mesmo $w$.
+
+### 3. Aplicação direta
+
+7. Calcule $L(1{,}6)$ pela média das cinco perdas, e confira com a forma
+   $11w^2 - 33w + 24{,}772$.
+8. **Calcular à mão.** Sem rodar, calcule o que este trecho imprime. Depois
+   confira pela parábola.
+
+   ```python exercicio=8
+   print(round(risco(0.5, x, y), 3))
+   ```
+
+### 4. Variação
+
+9. Um aquecedor menor foi medido três vezes: 0,8 kWh em 1 hora, 2,3 kWh em 2
+   horas e 3,9 kWh em 4 horas. Escreva $L(w)$ para o modelo $\hat{y} = wx$,
+   ache o melhor $w$ pela derivada e preveja o consumo de um uso de 3 horas.
+10. **Completar.** A função abaixo deveria calcular $L'(w)$ para quaisquer
+    dados, pela fórmula
+    $L'(w) = \frac{2}{n}\left[\left(\sum x_i^2\right) w - \sum x_i y_i\right]$.
+    Escreva a linha que falta. Com os dados do aquecedor, ela deve dar $-33$
+    em $w = 0$, zero em $w = 1{,}5$ e $11$ em $w = 2$.
+
+    ```python exercicio=10
+    def derivada_risco(w, x, y):
+        n = len(x)
+        # complete: devolva L'(w)
+    ```
+
+<details>
+<summary>Dica para o exercício 10</summary>
+
+Cada soma da fórmula é um `np.sum` de um array: $\sum x_i^2$ é
+`np.sum(x ** 2)`. Monte a expressão com os mesmos parênteses da fórmula.
+
+</details>
+
+### 5. Problema misto
+
+11. Na lição 11.12, o resto da melhor previsão era perpendicular às colunas da
+    matriz. Mostre, com os cinco erros de $w = 1{,}5$, que o resto do
+    aquecedor é perpendicular ao vetor das horas $\vec{x}$. Depois, mostre que
+    ele **não** é perpendicular ao vetor de uns $\vec{1} = (1,\ 1,\ 1,\ 1,\ 1)$,
+    e explique por que isso não contradiz a lição 11.12.
+12. **Achar o erro.** Um colega escreveu esta versão do risco empírico. Ela
+    roda sem mensagem de erro.
+
+    ```python
+    def risco_do_colega(w, x, y):
+        return (y - w * x).mean() ** 2
+    ```
+
+    ```python
+    print(round(risco_do_colega(1.5, x, y), 4))
+    print(round(risco_do_colega(22.6 / 15, x, y), 4))
+    ```
+
+    ```text title="Saída"
+    0.0004
+    0.0
+    ```
+
+    O que a função calcula de fato? Por que ela dá zero em
+    $w = \frac{22{,}6}{15}$, mesmo sem acertar nenhum uso? Corrija a linha.
+
+<details>
+<summary>Dica para o exercício 12</summary>
+
+Leia a expressão de dentro para fora: qual operação acontece primeiro, a média
+ou o quadrado? Compare com a ordem da fórmula de $L(w)$.
+
+</details>
+
+### 6. Justificativa
+
+13. Justifique que, para quaisquer dados com pelo menos um $x_i$ diferente de
+    zero, o $w = \frac{\sum x_i y_i}{\sum x_i^2}$ é o mínimo global do risco
+    empírico, e não só um ponto em que a derivada zera.
+14. Sem calcular nenhuma perda, justifique que $L(1) = L(2)$ para os dados do
+    aquecedor.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Os $x_i$ e os $y_i$ são dados fixos (os números da tabela), e o 5 é o
+   número de exemplos. A variável é $w$.
+2. (a) e (b). A (c) não passa pela origem (prevê 1 para $x = 0$), e a (d) não
+   é uma reta. **Se você marcou a (c)**, lembre que a família só tem retas que
+   saem de $(0,\ 0)$: $w$ muda a inclinação, e mais nada.
+3. A posição 0 é o uso 1, e a posição 4 é o uso 5:
+
+   ```python gabarito=3
+   print(x[0], y[4], x.shape)
+   ```
+
+   ```text title="Saída"
+   1.0 7.4 (5,)
+   ```
+
+   **Se você respondeu 2.0 para `x[0]`**, contou a partir de 1: no Python, a
+   primeira posição é a 0.
+4. O sinal diz o lado do erro, e não o tamanho. Somados, erros de sinais
+   opostos se cancelam, e uma regra ruim pode parecer perfeita. O quadrado é
+   sempre positivo ou zero, então cada exemplo soma ao total um número
+   positivo ou zero, e nenhum erro cancela outro. E ele pesa
+   mais o erro grande: dobrar o erro quadruplica a perda.
+5. O 1 é a perda de um exemplo só, o uso 3. O 1,012 é a média das perdas dos
+   cinco usos: $\frac{0{,}25 + 0{,}16 + 1 + 1{,}69 + 1{,}96}{5}$. A perda
+   avalia a regra num uso; o risco avalia a regra em todos.
+6. A soma das perdas é 5 vezes a média. Multiplicar uma função por um número
+   positivo estica o gráfico na vertical e não muda onde fica o ponto mais
+   baixo. Por isso as duas escolhem o mesmo $w$.
+7. Com $w = 1{,}6$, as previsões são 1,6; 3,2; 4,8; 6,4 e 8. Os erros são
+   $0{,}1$; $-0{,}4$; $-0{,}2$; $-0{,}3$ e $-0{,}6$. As perdas são $0{,}01$;
+   $0{,}16$; $0{,}04$; $0{,}09$ e $0{,}36$, que somam $0{,}66$, e o risco é
+   $0{,}132$. Pela parábola:
+   $11 \times 2{,}56 - 52{,}8 + 24{,}772 = 0{,}132$.
+8. Com $w = 0{,}5$, os erros são $1{,}2$; $1{,}8$; $3{,}1$; $4{,}1$ e $4{,}9$.
+   As perdas são $1{,}44$; $3{,}24$; $9{,}61$; $16{,}81$ e $24{,}01$, que somam
+   $55{,}11$. O risco é $55{,}11 \div 5 = 11{,}022$. Pela parábola:
+   $11 \times 0{,}25 - 16{,}5 + 24{,}772 = 11{,}022$.
+
+   ```python gabarito=8
+   print(round(risco(0.5, x, y), 3))
+   ```
+
+   ```text title="Saída"
+   11.022
+   ```
+
+   É o mesmo valor que a grade deu para $w = 2{,}5$ (11,022, na seção da
+   grade): 0,5 e 2,5 estão a 1 do fundo, um de cada lado.
+9. As somas: $\sum x_i^2 = 1 + 4 + 16 = 21$;
+   $\sum x_i y_i = 0{,}8 + 4{,}6 + 15{,}6 = 21$;
+   $\sum y_i^2 = 0{,}64 + 5{,}29 + 15{,}21 = 21{,}14$. Com $n = 3$,
+   $L(w) = \frac{21w^2 - 42w + 21{,}14}{3} \approx 7w^2 - 14w + 7{,}047$.
+   $L'(w) = 14w - 14$
+   zera em $w = 1$, e o coeficiente 7 é positivo: mínimo global. É um
+   aquecedor de 1 kW, e a previsão para 3 horas é 3 kWh, dentro da faixa
+   medida. **Se você encontrou um $w$ diferente**, confira o $x_i y_i$ do
+   terceiro uso: $4 \times 3{,}9 = 15{,}6$.
+10. A linha que falta, e a conferência com os dados do aquecedor:
+
+    ```python gabarito=10
+    def derivada_risco(w, x, y):
+        n = len(x)
+        return 2 * (w * np.sum(x ** 2) - np.sum(x * y)) / n
+
+    print(derivada_risco(0.0, x, y), derivada_risco(1.5, x, y), derivada_risco(2.0, x, y))
+    ```
+
+    ```text title="Saída"
+    -33.0 0.0 11.0
+    ```
+
+    **Se a sua deu $-165$ em $w = 0$**, faltou dividir por $n$. **Se deu
+    $-16{,}5$**, faltou o 2 da frente: ele vem da regra da potência, de
+    $w^2$ para $2w$.
+11. $\vec{x} \cdot \vec{e} = 1 \times 0{,}2 + 2 \times (-0{,}2) + 3 \times 0{,}1 + 4 \times 0{,}1 + 5 \times (-0{,}1) = 0{,}2 - 0{,}4 + 0{,}3 + 0{,}4 - 0{,}5 = 0$:
+    perpendicular. Com o vetor de uns,
+    $\vec{1} \cdot \vec{e} = 0{,}2 - 0{,}2 + 0{,}1 + 0{,}1 - 0{,}1 = 0{,}1$, que
+    não é zero. Não há contradição: a lição 11.12 garante o resto
+    perpendicular às colunas **da matriz do modelo**. O modelo $\hat{y} = wx$
+    não tem coeficiente linear, então a matriz dele tem só a coluna dos $x$, e
+    não a coluna de uns.
+12. A função tira a média dos erros **com sinal** e eleva essa média ao
+    quadrado: calcula $\left(\frac{1}{n}\sum e_i\right)^2$, e não
+    $\frac{1}{n}\sum e_i^2$. Em $w = \frac{22{,}6}{15}$, a soma dos erros é
+    zero (Erro 1 da seção de erros comuns), então a média é zero e o quadrado
+    também, embora nenhum uso tenha sido acertado. O conserto é elevar cada
+    erro ao quadrado antes da média:
+
+    ```python gabarito=12
+    def risco_do_colega(w, x, y):
+        return ((y - w * x) ** 2).mean()
+
+    print(round(risco_do_colega(1.5, x, y), 4))
+    ```
+
+    ```text title="Saída"
+    0.022
+    ```
+
+13. Abrindo a soma, $L(w) = a\,w^2 + b\,w + c$ com
+    $a = \frac{1}{n}\sum x_i^2$, $b = -\frac{2}{n}\sum x_i y_i$ e
+    $c = \frac{1}{n}\sum y_i^2$. Como algum $x_i$ é diferente de zero, o
+    quadrado dele é positivo, e os outros quadrados são positivos ou zero:
+    $a$ é positivo. Então $L$ é uma parábola que abre para cima, e pela lição
+    9.17 o único ponto crítico, $w = -\frac{b}{2a} = \frac{\sum x_i y_i}{\sum x_i^2}$,
+    é o mínimo global. Sem a hipótese, com todos os $x_i$ iguais a zero,
+    $a = 0$ e $b = 0$: $L$ é constante, e não há um único melhor $w$.
+14. $L$ é uma parábola com vértice em $w = 1{,}5$, e toda parábola é simétrica
+    em relação à reta vertical que passa pelo vértice (lição 5.7). Os valores
+    1 e 2 estão à mesma distância de 1,5, um de cada lado, então têm a mesma
+    altura: $L(1) = L(2) = 2{,}772$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** aprender, aqui, é escolher numa família de regras a que
+  erra menos nos exemplos que você tem. As quatro peças são os dados (pares
+  $(x_i,\ y_i)$), o modelo com parâmetro ($\hat{y} = wx$), a perda de um
+  exemplo ($\ell_i = (y_i - w\,x_i)^2$) e o risco empírico (a média das
+  perdas, $L(w)$).
+- **O que é escolha e o que é teorema:** a família, a perda quadrática e a
+  média são escolhas. Dadas elas, e com algum $x_i$ diferente de zero, o risco é uma
+  parábola com mínimo global em $w = \frac{\sum x_i y_i}{\sum x_i^2}$, e
+  isso é teorema (lição 9.17).
+- **Com o aquecedor:** $L(w) = 11w^2 - 33w + 24{,}772$,
+  $L'(w) = 22w - 33$, melhor $w = 1{,}5$, risco $0{,}022$, previsão de 9 kWh
+  para 6 horas, com o aviso de que 6 horas já fica um pouco fora da faixa
+  medida.
+- **Com o que se conecta:** é o problema da reta pela origem da lição 11.12,
+  resolvido pela derivada em vez da projeção. As duas condições são a mesma:
+  derivada zero é resto perpendicular.
+- **O que fica em aberto:** o risco empírico mede o erro nos exemplos que você
+  tem, e não em exemplos novos (lição 1.4).
+
+Aqui o mínimo saiu de uma conta: $L'(w) = 22w - 33$ é uma equação do 1º grau,
+e o $w$ que a zera sai por fórmula. Numa rede neural com funções de ativação que
+dobram (como a ReLU da lição 11.7), o risco empírico deixa de ser uma parábola, e a equação “derivada igual a zero”, em geral, não tem solução
+por fórmula. A grade, com milhares de parâmetros, também não serve. A
+próxima lição, [Descida do gradiente](./descida-do-gradiente), parte deste
+mesmo $L(w) = 11w^2 - 33w + 24{,}772$ e mostra o método que o deep learning
+usa nesse caso: mudar o $w$ aos poucos, sempre no sentido em que a derivada
+diz que o risco diminui.

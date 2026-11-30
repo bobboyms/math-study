@@ -1,0 +1,1431 @@
+---
+title: Descida do gradiente
+---
+
+import DescidaNevoeiro from '@site/src/components/DescidaNevoeiro';
+import DescidaLadoDoPasso from '@site/src/components/DescidaLadoDoPasso';
+import DescidaPassoAnimado from '@site/src/components/DescidaPassoAnimado';
+import DescidaTaxa from '@site/src/components/DescidaTaxa';
+import DescidaFator from '@site/src/components/DescidaFator';
+import DescidaDoisVales from '@site/src/components/DescidaDoisVales';
+import DescidaParada from '@site/src/components/DescidaParada';
+
+# Descida do gradiente
+
+## Problema motivador: descer um vale no nevoeiro
+
+Você está numa encosta, no meio de um nevoeiro fechado. Quer chegar ao fundo do
+vale, mas não enxerga nada além de um palmo à sua volta. O que você consegue
+perceber é a **inclinação do chão sob os pés**: para que lado ele desce, e se
+desce muito ou pouco.
+
+Com só essa informação, dá para descer assim:
+
+1. Sinta para que lado o chão desce.
+2. Dê um passo para esse lado. Se o chão está muito inclinado, o passo é
+   grande; se está quase plano, o passo é curto.
+3. Repita, até o chão ficar plano sob os pés.
+
+A figura mostra esse caminho. O círculo claro é tudo o que o caminhante vê.
+Repare nas pegadas: os passos encolhem perto do fundo, porque ali o chão fica
+plano.
+
+<DescidaNevoeiro caption="O nevoeiro esconde o vale; o caminhante só sente a inclinação sob os pés (o traço verde). Cada passo vai para o lado que desce, e é maior onde o chão é mais inclinado. O botão “Tirar o nevoeiro” mostra o vale inteiro." />
+
+Agora a pergunta de verdade. Na lição [Aprender com exemplos](./aprender-com-exemplos),
+você achou o $w$ do aquecedor (a potência que o modelo supõe) resolvendo uma
+equação: a derivada da
+perda, $L'(w) = 22w - 33$, igual a zero. A equação isolou o $w$ em uma linha,
+e deu $w = 1{,}5$ kW. Deu para resolver porque a perda era uma parábola: a
+derivada dela, $22w - 33$, é de primeiro grau, e uma equação de primeiro grau
+se resolve isolando o $w$.
+
+Uma rede neural é diferente em dois pontos. O primeiro: ela tem muitos
+**parâmetros**, os números que o treino ajusta (no aquecedor, o único
+parâmetro é o $w$). Uma rede pequena para reconhecer dígitos, com 784
+entradas, 128 neurônios no meio e 10 saídas, já tem 101 770 parâmetros; a
+lição 1.8 mostra de onde vem essa conta. O segundo: a perda de uma rede é
+montada com funções que não são retas nem parábolas (as funções de ativação,
+também da lição 1.8). Para uma rede assim, a equação “derivada igual a zero”
+em geral não tem solução que se escreva por fórmula. Não existe uma sequência
+de contas que isole os parâmetros, como a lição 1.2 (Aprender com exemplos)
+isolou o $w$. Repare que é o segundo ponto que impede a fórmula: muitos
+parâmetros, sozinhos, não impedem (a regressão linear da lição 11.12 se
+resolve por um sistema de equações lineares, com qualquer número de
+parâmetros); o que impede é a perda deixar de
+ser uma parábola.
+
+Isso não quer dizer que nunca exista fórmula. Para a perda do aquecedor
+existe, e é justamente por isso que esta lição usa essa perda: você já sabe que
+o fundo está em $1{,}5$, e vai poder conferir se a descida chega lá.
+
+> Como achar o fundo de uma perda sem resolver $L'(w) = 0$, usando só o que se
+> sente em cada ponto, isto é, o sinal e o tamanho da derivada?
+
+A resposta é o algoritmo da descida do gradiente. No fim da página, você vai
+descer até $w = 1{,}5$ em cinco passos, sem resolver equação nenhuma.
+
+## Roteiro da lição
+
+1. O sinal da derivada diz para que lado a perda desce.
+2. Cada passo anda contra a derivada: $w_{k+1} = w_k - \eta\,L'(w_k)$. O passo
+   encolhe sozinho perto do fundo, porque a derivada encolhe ali.
+3. A taxa de aprendizado $\eta$ decide se a descida chega: pequena demais é
+   lenta, grande demais oscila ou foge.
+4. Nesta parábola, cada passo multiplica a distância ao fundo pelo mesmo
+   número, $1 - 22\eta$. Por isso, partindo de qualquer $w_0 \neq 1{,}5$, a
+   descida converge se e somente se $0 < \eta < \frac{1}{11}$.
+5. Numa perda com vários vales, a descida pode parar num vale que não é o mais
+   fundo.
+6. Quando parar é uma escolha de quem treina, e não um teorema.
+
+Uma palavra sobre o nome. Com um parâmetro só, o **gradiente** é a derivada
+$L'(w)$. Com muitos parâmetros, o gradiente é a lista das derivadas, uma para
+cada parâmetro. Essa matemática entra no Cálculo 2, antes da lição 1.5. Aqui,
+com o $w$ sozinho, “descer pelo gradiente” é descer pela derivada.
+
+## Para que isso serve?
+
+- **Treinar redes neurais.** É o algoritmo de treino de todo o resto do
+  capítulo. Numa rede grande, cada passo ajusta todos os parâmetros ao mesmo
+  tempo, cada um pela sua derivada. O GPT-3 tem 175 bilhões de parâmetros
+  (Brown e outros, 2020, *Language Models are Few-Shot Learners*). Ele foi
+  treinado com o Adam, uma variante da descida do gradiente que ajusta o
+  tamanho do passo de cada parâmetro.
+- **Achar o mínimo quando a equação não se resolve.** A função
+  $g(w) = e^w + w^2$ tem derivada $g'(w) = e^w + 2w$. Na equação
+  $e^w + 2w = 0$, o $w$ aparece ao mesmo tempo dentro da exponencial e fora
+  dela, e nenhuma conta que o curso ensinou (somar, multiplicar ou tirar o logaritmo
+  dos dois lados) deixa o $w$ sozinho de um lado. A descida,
+  partindo de $w = 0$ com passos de tamanho $0{,}1 \times g'(w)$, chega a
+  $w \approx -0{,}3517$ em 50 passos (exercício 5.2). Esse ponto é mesmo o
+  mínimo: $g''(w) = e^w + 2$ é sempre positiva, então $g'$ só cresce, zera
+  uma vez só, e passa de negativa para positiva ali.
+- **O próprio aquecedor.** A descida acha o $w$ da lição anterior sem resolver a
+  equação: em cinco passos chega a $1{,}49996$ kW, a menos de $0{,}0001$ do
+  valor exato $1{,}5$.
+
+## Ideias anteriores que voltam aqui
+
+### Da matemática
+
+**1. A derivada e as regras de derivação** (de [A derivada](../../matematica/calculo/calculo-1/a-derivada)
+e [Regras de derivação](../../matematica/calculo/calculo-1/regras-de-derivacao)).
+Qual é a derivada de $L(w) = 11w^2 - 33w + 24{,}772$? E a segunda derivada?
+
+<details>
+<summary>Conferir</summary>
+
+Derive cada parcela: $11w^2$ dá $22w$, $-33w$ dá $-33$, e a constante
+$24{,}772$ dá $0$. Então $L'(w) = 22w - 33$. Derivando de novo,
+$L''(w) = 22$, um número fixo (de [Segunda derivada e concavidade](../../matematica/calculo/calculo-1/segunda-derivada-e-concavidade)).
+
+</details>
+
+**2. O sinal da derivada** (de [O sinal da derivada](../../matematica/calculo/calculo-1/sinal-da-derivada)).
+Se $f'(a) < 0$, o que acontece com a saída de $f$ logo à direita de $a$?
+
+<details>
+<summary>Conferir</summary>
+
+Fica menor que $f(a)$: a função desce ao passar por $a$. E logo à esquerda de
+$a$ a saída fica maior que $f(a)$. Com $f'(a) > 0$ é o contrário: a saída
+cresce logo à direita.
+
+</details>
+
+**3. Mínimo de uma parábola** (de [Máximos e mínimos](../../matematica/calculo/calculo-1/maximos-e-minimos)).
+Por que $w = 1{,}5$ é o mínimo global de $L(w) = 11w^2 - 33w + 24{,}772$?
+
+<details>
+<summary>Conferir</summary>
+
+O coeficiente de $w^2$ é $11$, positivo. Numa parábola assim, o único ponto
+crítico é o vértice $-\frac{b}{2a} = \frac{33}{22} = 1{,}5$. A derivada
+$22w - 33$ é negativa em todo $w$ menor que $1{,}5$ (a perda desce até ali) e
+positiva em todo $w$ maior (a perda sobe depois). Por isso é mínimo global:
+nenhum outro $w$ tem perda menor.
+
+</details>
+
+**4. Fator comum em evidência** (de [Fator comum em evidência](../../matematica/algebra/fator-comum-em-evidencia)).
+Escreva $22w - 33$ com o $22$ em evidência.
+
+<details>
+<summary>Conferir</summary>
+
+Divida cada parcela por $22$: $22w \div 22 = w$ e $33 \div 22 = 1{,}5$. Então
+$22w - 33 = 22(w - 1{,}5)$. Distribuindo de volta, $22 \times w - 22 \times 1{,}5 = 22w - 33$.
+
+</details>
+
+**5. Multiplicar pelo mesmo fator a cada passo** (de [Decaimento e o número e](../../matematica/exponenciais-e-logaritmos/decaimento-e-o-numero-e)
+e [Números negativos](../../matematica/numeros-e-operacoes/numeros-negativos)).
+Quanto vale $1{,}5 \times 0{,}56^3$? E $(-0{,}5)^3$?
+
+<details>
+<summary>Conferir</summary>
+
+$0{,}56^3 = 0{,}175616$, então $1{,}5 \times 0{,}56^3 \approx 0{,}2634$: uma
+base entre 0 e 1 encolhe o valor a cada multiplicação. Já
+$(-0{,}5)^3 = -0{,}125$: com fator negativo, o sinal troca a cada
+multiplicação (negativo, positivo, negativo), e o tamanho encolhe do mesmo
+jeito.
+
+</details>
+
+**6. Escala logarítmica** (de [Função logarítmica](../../matematica/exponenciais-e-logaritmos/funcao-logaritmica)).
+Num eixo em escala logarítmica de base 10, o que significa subir uma linha da
+malha?
+
+<details>
+<summary>Conferir</summary>
+
+Multiplicar o valor por 10, sempre o mesmo 10, em qualquer altura do eixo: de $0{,}001$ para $0{,}01$ é uma linha, e de $0{,}01$ para $0{,}1$ é
+outra linha do mesmo tamanho.
+
+</details>
+
+### Do deep learning
+
+**7. Aprender com exemplos** (de [Aprender com exemplos](./aprender-com-exemplos)).
+No modelo $\hat{y} = wx$ da tomada inteligente, o que é o $w$? O que é
+$L(w)$? E onde fica o mínimo dela?
+
+<details>
+<summary>Conferir</summary>
+
+O $w$ é a potência que o modelo supõe para o aquecedor, em kW: o consumo previsto em kWh é $w$
+vezes as horas de uso. $L(w)$ é o risco empírico, a média dos erros ao
+quadrado nos cinco usos medidos:
+$L(w) = \frac{1}{5}\sum_{i=1}^{5}(wx_i - y_i)^2 = 11w^2 - 33w + 24{,}772$.
+O mínimo fica em $w = 1{,}5$, onde $L'(w) = 0$, e ali $L(1{,}5) = 0{,}022$.
+
+</details>
+
+Se alguma dessas perguntas não saiu, releia a lição correspondente antes de
+seguir.
+
+## O sinal da derivada diz para que lado a perda desce
+
+Volte ao caminhante. Ele está parado num ponto da encosta e sente o chão
+inclinado. Se o chão desce para a direita, o passo vai para a direita. Se
+desce para a esquerda, o passo vai para a esquerda.
+
+Na perda do aquecedor, o “chão” é o gráfico de $L(w)$, e a inclinação do chão
+num ponto é a inclinação da reta tangente ali, que é a derivada $L'(w)$.
+Arraste o peso $w$ e observe a tangente: a ponta de seta marca o lado que desce.
+
+<DescidaLadoDoPasso caption="A tangente no ponto, laranja quando a derivada é negativa e verde quando é positiva. A ponta de seta fica no lado em que a perda diminui: à direita quando L′(w) é negativa, à esquerda quando é positiva." />
+
+A lição [O sinal da derivada](../../matematica/calculo/calculo-1/sinal-da-derivada)
+diz o que a figura mostra. Se $L'(w) < 0$, a perda fica menor que $L(w)$ logo
+à direita de $w$. Então aumentar um pouco o $w$ diminui a perda. Se
+$L'(w) > 0$, é logo à esquerda que a perda fica menor, e diminuir um pouco o
+$w$ diminui a perda.
+
+> **Para que lado descer.** Num ponto $w$ com $L'(w) \neq 0$, a perda diminui
+> quando $w$ anda um pouco **no sentido contrário ao sinal de $L'(w)$**: para
+> a direita se $L'(w) < 0$, para a esquerda se $L'(w) > 0$. Se $L'(w) = 0$, a
+> derivada não aponta lado nenhum.
+
+**Exemplo.** Em $w = 0{,}5$, $L'(0{,}5) = 22 \times 0{,}5 - 33 = -22$. A derivada
+é negativa, então o lado que desce é a direita: aumentar o $w$. De fato,
+$L(0{,}5) = 11{,}022$ e $L(0{,}6) = 8{,}932$.
+
+**Contraexemplo.** O sinal diz o **lado**, e não **quanto** andar. Partindo de
+$w = 0{,}5$ e andando 3 para a direita, o lado certo, você chega em
+$w = 3{,}5$, onde $L(3{,}5) = 44{,}022$: quase quatro vezes a perda de onde saiu. O
+passo passou do fundo e subiu a parede do outro lado. Quanto andar é a
+pergunta da próxima seção.
+
+### A derivada calculada a partir dos dados
+
+A fórmula $L'(w) = 22w - 33$ veio de desenvolver os cinco quadrados da perda e
+juntar os termos com $w^2$, os termos com $w$ e os números soltos. Numa rede,
+ninguém consegue juntar a perda assim. Por isso o código calcula a derivada
+direto a partir dos dados. Antes, vale a pena ver que as duas contas dão o
+mesmo número.
+
+A perda é a média de cinco parcelas, uma por uso:
+$L(w) = \frac{1}{5}\sum_{i=1}^{5}(wx_i - y_i)^2$. Repare na ordem dentro do
+parêntese. Na lição anterior, o erro era medido menos previsto,
+$y_i - \hat{y}_i$. Aqui ele aparece como previsto menos medido,
+$wx_i - y_i$. Para a perda tanto faz, porque um número e o oposto dele têm o
+mesmo quadrado: $(-0{,}5)^2 = 0{,}5^2$. Para a derivada não tanto faz, e é
+por isso que usamos esta ordem: com ela, a derivada sai sem sinal de menos na
+frente. A derivada de uma soma é a
+soma das derivadas ([Regras de derivação](../../matematica/calculo/calculo-1/regras-de-derivacao)),
+então dá para derivar uma parcela de cada vez. Desenvolvendo o quadrado,
+
+$$
+(wx_i - y_i)^2 = x_i^2\,w^2 - 2x_iy_i\,w + y_i^2 .
+$$
+
+Os números $x_i$ e $y_i$ são fixos; só o $w$ varia. Derivando em $w$, a
+parcela $x_i^2\,w^2$ dá $2x_i^2\,w$, a parcela $-2x_iy_i\,w$ dá $-2x_iy_i$, e
+o $y_i^2$, que não tem $w$, dá zero. Sobra $2x_i^2\,w - 2x_iy_i$. As duas
+parcelas têm o fator $2x_i$; pondo esse fator em evidência, fica
+$2x_i\,(wx_i - y_i)$, que escrevemos $2(wx_i - y_i)\,x_i$. (A [regra da cadeia](../../matematica/calculo/calculo-1/regra-da-cadeia)
+dá o mesmo resultado sem desenvolver o quadrado.) Então
+
+$$
+L'(w) = \frac{1}{5}\sum_{i=1}^{5} 2(wx_i - y_i)\,x_i .
+$$
+
+Confira que é a mesma derivada. Distribua o $x_i$ em cada parcela da soma:
+$2(wx_i - y_i)\,x_i = 2x_i^2\,w - 2x_iy_i$. O $w$ é o mesmo em todas as
+parcelas, então ele e o $2$ saem da soma:
+
+$$
+\frac{1}{5}\sum_{i=1}^{5}\left(2x_i^2\,w - 2x_iy_i\right) = \frac{1}{5}\left(2w\sum x_i^2 - 2\sum x_iy_i\right) = \frac{1}{5}(2 \times 55\,w - 2 \times 82{,}5) = 22w - 33,
+$$
+
+com as somas $\sum x_i^2 = 55$ e $\sum x_iy_i = 82{,}5$ dos dados da lição 1.2.
+
+Esta página é um notebook: os trechos de código rodam em ordem, e o primeiro
+recria os dados. **Antes de rodar, preveja:** pela fórmula, a derivada em
+$0{,}5$ é $-22$, e em $2$ é $22 \times 2 - 33 = 11$. A perda no fundo é
+$0{,}022$.
+
+```python
+import numpy as np
+
+# Os cinco usos do aquecedor, da lição 1.2
+x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])   # horas de uso, forma (5,)
+y = np.array([1.7, 2.8, 4.6, 6.1, 7.4])   # consumo em kWh, forma (5,)
+
+def perda(w):
+    y_chapeu = w * x                       # forma (5,): uma previsão por uso
+    return np.mean((y_chapeu - y) ** 2)    # um número só: L(w)
+
+def derivada(w):
+    y_chapeu = w * x                       # forma (5,)
+    return np.mean(2 * (y_chapeu - y) * x) # um número só: L'(w)
+
+print(round(perda(1.5), 4))
+print(round(derivada(0.5), 4), round(derivada(2.0), 4))
+```
+
+```text title="Saída"
+0.022
+-22.0 11.0
+```
+
+Cada pedaço da fórmula tem a sua linha no código:
+
+| Na fórmula | No código | Forma |
+|---|---|---|
+| $\hat{y}_i = wx_i$, para os cinco $i$ | `y_chapeu = w * x` | número vezes `(5,)` dá `(5,)` |
+| $wx_i - y_i$ | `y_chapeu - y` | `(5,)` menos `(5,)` dá `(5,)` |
+| $2(wx_i - y_i)\,x_i$ | `2 * (y_chapeu - y) * x` | `(5,)` |
+| $\frac{1}{5}\sum_{i=1}^{5}$ | `np.mean(...)` | `(5,)` vira um número |
+
+<details>
+<summary>Confira: em w = 1,2, para que lado a perda desce?</summary>
+
+$L'(1{,}2) = 22 \times 1{,}2 - 33 = -6{,}6$. A derivada é negativa, então a
+perda desce para a direita: aumente o $w$. Faz sentido, porque $1{,}2$ está à
+esquerda do fundo $1{,}5$.
+
+</details>
+
+## Cada passo anda contra a derivada, e encolhe perto do fundo
+
+O caminhante do nevoeiro faz duas coisas a cada passo: escolhe o lado pela
+inclinação, e escolhe o tamanho pela inclinação também. Chão muito inclinado,
+passo grande; chão quase plano, passo curto. A regra que faz as duas coisas de
+uma vez é multiplicar a derivada por um número positivo fixo, e andar esse
+tanto **com o sinal trocado**:
+
+1. Calcule a derivada no ponto atual, $L'(w_k)$.
+2. Multiplique por um número positivo fixo $\eta$: o resultado é
+   $\eta\,L'(w_k)$.
+3. Subtraia esse resultado do ponto atual. Isso dá o ponto novo, $w_{k+1}$.
+4. Repita a partir do ponto novo.
+
+> **Descida do gradiente** (com um parâmetro). Escolha um ponto de partida
+> $w_0$ e um número $\eta > 0$, a **taxa de aprendizado**. Para
+> $k = 0, 1, 2, \ldots$, calcule
+>
+> $$
+> w_{k+1} = w_k - \eta\,L'(w_k).
+> $$
+
+Leia cada símbolo: $w_k$ é o valor do peso depois de $k$ passos; $L'(w_k)$ é a
+derivada nesse ponto; $\eta$ (lê-se “eta”) é a taxa de aprendizado; e o
+produto $\eta\,L'(w_k)$ é o **passo**, o quanto o $w$ anda.
+
+**Por que o sinal de menos.** O sinal de menos faz o passo ir sempre para o
+lado que desce, nos dois casos:
+
+| Se a derivada é | então $-\eta\,L'(w_k)$ é | e o $w$ |
+|---|---|---|
+| negativa (a perda desce para a direita) | positivo | aumenta: anda para a direita |
+| positiva (a perda desce para a esquerda) | negativo | diminui: anda para a esquerda |
+
+**Por que o passo encolhe perto do fundo.** O $\eta$ é fixo. Mas a derivada
+diminui de tamanho quando o $w$ se aproxima do fundo, porque a tangente fica
+cada vez mais horizontal. O passo é $\eta$ vezes a derivada, e encolhe junto
+com ela, sem que o $\eta$ mude.
+
+### Dois passos à mão
+
+Parta de $w_0 = 0$ com $\eta = 0{,}02$. **Antes de calcular, preveja:** a
+derivada em $0$ é negativa, então o $w$ deve aumentar; e o segundo passo deve
+ser menor que o primeiro, porque o $w$ estará mais perto do fundo.
+
+- Passo 1: $L'(0) = 22 \times 0 - 33 = -33$. O passo é
+  $0{,}02 \times (-33) = -0{,}66$. Então $w_1 = 0 - (-0{,}66) = 0{,}66$.
+- Passo 2: $L'(0{,}66) = 22 \times 0{,}66 - 33 = -18{,}48$. O passo é
+  $0{,}02 \times (-18{,}48) = -0{,}3696$. Então
+  $w_2 = 0{,}66 + 0{,}3696 = 1{,}0296$.
+
+O $w$ andou $0{,}66$ e depois $0{,}3696$: o segundo passo foi pouco mais da
+metade do primeiro: menor, como a previsão dizia. A animação mostra esses dois passos e mais
+quatro, em escada: cada degrau é uma seta horizontal do tamanho do passo, e
+depois o ponto cai até a curva.
+
+<DescidaPassoAnimado eta={0.02} w0={0} passos={6} caption="Seis passos com η = 0,02 a partir de w = 0. A cada passo, a tangente (verde) é lida, a seta laranja anda η × L′(w) com o sinal trocado, e o ponto cai na curva. Os degraus encolhem perto do fundo porque a derivada encolhe ali." />
+
+**Exemplo.** O cálculo acima: de $0$ para $0{,}66$ e para $1{,}0296$, cada vez
+mais perto de $1{,}5$.
+
+**Contraexemplo: passo de tamanho fixo.** Troque a regra por “ande sempre
+$0{,}4$ para o lado que desce”, usando só o sinal da derivada. Partindo de
+$0$: $0{,}4$; $0{,}8$; $1{,}2$; $1{,}6$. Em $1{,}6$ a derivada é
+$22 \times 1{,}6 - 33 = 2{,}2$, positiva, então o passo volta para $1{,}2$. Daí
+em diante o $w$ pula entre $1{,}2$ e $1{,}6$ para sempre, e nunca fica a menos
+de $0{,}1$ do fundo. O que falta nessa regra é o tamanho da derivada: é ele
+que encurta o passo perto do fundo.
+
+### O laço em código
+
+O laço abaixo repete a regra seis vezes e imprime uma linha por passo.
+**Antes de rodar, preveja:** as duas primeiras linhas têm que bater com a
+conta à mão ($w_1 = 0{,}66$ e $w_2 = 1{,}0296$); a coluna do passo tem que
+encolher; e o $w$ tem que ficar abaixo de $1{,}5$ o tempo todo, porque cada
+passo só cobre parte da distância.
+
+```python
+eta = 0.02   # a taxa de aprendizado
+w = 0.0      # o ponto de partida, w_0
+
+print("k      w_k   L'(w_k)    passo")
+for k in range(6):
+    inclinacao = derivada(w)      # L'(w_k)
+    passo = eta * inclinacao      # eta vezes L'(w_k)
+    print(f"{k}  {w:7.4f}  {inclinacao:8.4f}  {passo:7.4f}")
+    w = w - passo                 # w_{k+1} = w_k - eta * L'(w_k)
+
+print(f"depois de 6 passos: w = {w:.4f}")
+```
+
+```text title="Saída"
+k      w_k   L'(w_k)    passo
+0   0.0000  -33.0000  -0.6600
+1   0.6600  -18.4800  -0.3696
+2   1.0296  -10.3488  -0.2070
+3   1.2366   -5.7953  -0.1159
+4   1.3525   -3.2454  -0.0649
+5   1.4174   -1.8174  -0.0363
+depois de 6 passos: w = 1.4537
+```
+
+| Na fórmula | No código |
+|---|---|
+| $w_0 = 0$ | `w = 0.0` |
+| $\eta = 0{,}02$ | `eta = 0.02` |
+| $L'(w_k)$ | `inclinacao = derivada(w)` |
+| $\eta\,L'(w_k)$ | `passo = eta * inclinacao` |
+| $w_{k+1} = w_k - \eta\,L'(w_k)$ | `w = w - passo` |
+
+A linha `w = w - passo` troca o valor antigo pelo novo. Por isso o código não
+guarda $w_0, w_1, w_2, \ldots$ separados: depois da linha, `w` já é o
+$w_{k+1}$, e a volta seguinte do laço o usa como ponto atual.
+
+<details>
+<summary>Confira: na tabela, w vale 1,2366 no passo 3. Calcule o passo 4 à mão.</summary>
+
+$L'(1{,}2366) = 22 \times 1{,}2366 - 33 = -5{,}7948$. O passo é
+$0{,}02 \times (-5{,}7948) \approx -0{,}1159$. Então
+$w_4 = 1{,}2366 + 0{,}1159 = 1{,}3525$, como na tabela. (A tabela mostra
+$-5{,}7953$ na derivada porque usa o $w$ com todas as casas, e não o
+arredondado.)
+
+</details>
+
+## A taxa de aprendizado decide se a descida chega
+
+O $\eta$ é o número pelo qual a derivada é multiplicada para virar o passo.
+Com $\eta$ pequeno, os passos são curtos, e a descida chega devagar. Com
+$\eta$ grande, os passos são longos, e um passo pode passar do fundo e subir a
+parede do outro lado. Se ele cai do outro lado mais longe do fundo do que
+estava, a derivada ali é maior. Por isso o passo seguinte também é maior, e o
+$w$ se afasta cada vez mais do fundo.
+
+Escolha uma taxa nos botões e acompanhe os dois desenhos. À esquerda, cada
+passo é uma corda que liga um ponto da parábola ao seguinte. À direita, o
+valor de $w_k$ em cada passo $k$.
+
+<DescidaTaxa initial={0.01} caption="Todas as descidas partem de w = 0. Com η = 0,01 o w sobe devagar; com 0,04, em dois passos já está a 0,02 do fundo; com 0,05 passa do fundo e volta; com 0,08 oscila muitas vezes antes de chegar perto; com 0,1 cada passo cai mais longe do fundo, e os pontos saem do desenho." />
+
+Os cinco primeiros passos de cada taxa, todos a partir de $w_0 = 0$:
+
+| $\eta$ | $w_1$ a $w_5$ | comportamento |
+|---|---|---|
+| $0{,}01$ | $0{,}33$; $0{,}5874$; $0{,}7882$; $0{,}9448$; $1{,}0669$ | lento: depois de 10 passos, $w_{10} \approx 1{,}375$ |
+| $0{,}04$ | $1{,}32$; $1{,}4784$; $1{,}4974$; $1{,}4997$; $1{,}5$ | rápido |
+| $0{,}05$ | $1{,}65$; $1{,}485$; $1{,}5015$; $1{,}4998$; $1{,}5$ | passa do fundo, volta, e converge |
+| $0{,}08$ | $2{,}64$; $0{,}6336$; $2{,}1585$; $0{,}9996$; $1{,}8803$ | oscila e converge devagar |
+| $0{,}1$ | $3{,}3$; $-0{,}66$; $4{,}092$; $-1{,}6104$; $5{,}2325$ | diverge |
+
+Confira à mão os dois primeiros passos com $\eta = 0{,}1$. $L'(0) = -33$, então
+$w_1 = 0 - 0{,}1 \times (-33) = 3{,}3$. O $w$ estava a $1{,}5$ do fundo e agora
+está a $1{,}8$, do outro lado. $L'(3{,}3) = 22 \times 3{,}3 - 33 = 39{,}6$,
+então $w_2 = 3{,}3 - 0{,}1 \times 39{,}6 = -0{,}66$, agora a $2{,}16$ do fundo.
+Cada passo passa do fundo e cai mais longe. A perda cresce junto:
+$L(0) = 24{,}772$, $L(3{,}3) = 35{,}662$, $L(-0{,}66) = 51{,}3436$.
+
+Duas ideias costumam se confundir aqui: **passar do fundo não é divergir**. Com
+$\eta = 0{,}05$ o primeiro passo também passa do fundo ($w_1 = 1{,}65$), mas
+cai mais perto dele do que estava ($0{,}15$ contra $1{,}5$), e a descida
+converge. Divergir é ficar cada vez **mais longe** do fundo.
+
+Para comparar as taxas no código, vale guardar o laço numa função. O primeiro
+argumento, `d`, é a função que calcula a derivada; trocar de perda vai ser
+trocar esse argumento. **Antes de rodar, preveja:** que linhas têm algum
+número maior que $1{,}5$? Pela tabela, as de $0{,}05$, $0{,}08$ e $0{,}1$.
+
+```python
+def descer(d, eta, w0, passos):
+    """Devolve a lista [w_0, w_1, ..., w_passos]. d calcula a derivada."""
+    w = w0
+    caminho = [w]
+    for k in range(passos):
+        w = w - eta * d(w)
+        caminho.append(w)
+    return caminho
+
+for eta in [0.01, 0.04, 0.05, 0.08, 0.1]:
+    caminho = descer(derivada, eta, 0.0, 5)
+    print(f"eta = {eta}:", np.round(caminho[1:], 4))
+```
+
+```text title="Saída"
+eta = 0.01: [0.33   0.5874 0.7882 0.9448 1.0669]
+eta = 0.04: [1.32   1.4784 1.4974 1.4997 1.5   ]
+eta = 0.05: [1.65   1.485  1.5015 1.4998 1.5   ]
+eta = 0.08: [2.64   0.6336 2.1585 0.9996 1.8803]
+eta = 0.1: [ 3.3    -0.66    4.092  -1.6104  5.2325]
+```
+
+Quem escolhe o $\eta$? Para esta parábola, a próxima seção dá a resposta
+exata. Numa rede, não há essa conta: a taxa é escolhida experimentando valores
+(por exemplo $0{,}1$, $0{,}01$ e $0{,}001$) e olhando se a perda cai. Isso é um
+**costume da área**, e não um teorema: funciona na prática, sem garantia.
+
+<details>
+<summary>Confira: com η = 0,05, o primeiro passo leva w a 1,65, além do fundo. A descida vai divergir?</summary>
+
+Não. Em $1{,}65$ o $w$ está a $0{,}15$ do fundo, bem mais perto que os $1{,}5$
+de onde saiu. O passo seguinte volta para $1{,}485$, a $0{,}015$ do fundo. A
+descida passa do fundo e volta, cada vez mais perto: oscila e converge.
+
+</details>
+
+## Nesta parábola, cada passo multiplica a distância ao fundo pelo mesmo número
+
+A tabela do laço, na seção dos passos, tem um padrão que ainda não apareceu.
+Com $\eta = 0{,}02$, a
+distância ao fundo era $1{,}5$ em $w_0 = 0$, passou a $1{,}5 - 0{,}66 = 0{,}84$
+em $w_1$, e a $1{,}5 - 1{,}0296 = 0{,}4704$ em $w_2$. Divida uma pela anterior:
+$0{,}84 \div 1{,}5 = 0{,}56$ e $0{,}4704 \div 0{,}84 = 0{,}56$. O mesmo número
+nas duas.
+
+**O que queremos:** mostrar que isso vale em todo passo, e achar o número para
+qualquer $\eta$. **Por que a forma atual não mostra:** a regra
+$w_{k+1} = w_k - \eta\,(22w_k - 33)$ fala do $w$, e não da distância ao
+fundo. **A ferramenta:** o fator comum em evidência, que reescreve a derivada
+em termos da distância. Como $33 = 22 \times 1{,}5$,
+
+$$
+L'(w) = 22w - 33 = 22\,(w - 1{,}5).
+$$
+
+As duas escritas dão o mesmo número para todo $w$ (teste $w = 0$: $-33$ e
+$22 \times (-1{,}5) = -33$). A segunda mostra a distância ao fundo, $w - 1{,}5$,
+dentro do parêntese. Faça dois movimentos na regra. Primeiro, troque
+$L'(w_k)$ por $22\,(w_k - 1{,}5)$. Depois, subtraia $1{,}5$ dos dois lados,
+o que mantém a igualdade:
+
+$$
+\begin{array}{rcl}
+w_{k+1} - 1{,}5 & = & w_k - 1{,}5 - \eta \times 22\,(w_k - 1{,}5) \\[4pt]
+& = & (w_k - 1{,}5) \times (1 - 22\eta).
+\end{array}
+$$
+
+Na segunda linha, $w_k - 1{,}5$ saiu em evidência das duas parcelas: a
+primeira é $(w_k - 1{,}5) \times 1$, a segunda é
+$(w_k - 1{,}5) \times 22\eta$. Com $\eta = 0{,}02$, o fator é
+$1 - 22 \times 0{,}02 = 0{,}56$, o número que apareceu na divisão.
+
+Chame de **distância com sinal** o número $w_k - 1{,}5$: ele é negativo
+quando o $w$ está à esquerda do fundo, e positivo quando está à direita. Cada
+passo multiplica a distância com sinal pelo mesmo fator. Depois de $k$
+passos, ela foi multiplicada $k$ vezes:
+
+$$
+w_k - 1{,}5 = (1 - 22\eta)^k \times (w_0 - 1{,}5).
+$$
+
+É o decaimento da lição [Decaimento e o número e](../../matematica/exponenciais-e-logaritmos/decaimento-e-o-numero-e):
+um valor multiplicado pela mesma base a cada passo. Arraste a taxa e veja as
+barras, cada uma a distância $w_k - 1{,}5$ de um passo.
+
+<DescidaFator initial={0.02} caption="Cada barra é w_k − 1,5, a distância ao fundo com sinal (laranja: w à esquerda do fundo; verde: à direita). O painel divide a segunda barra pela primeira e mostra que o resultado é 1 − 22η. Teste η = 1/22 (o fator é zero) e η = 1/11 (o fator é −1)." />
+
+O fator $r = 1 - 22\eta$ decide tudo:
+
+| fator $r = 1 - 22\eta$ | taxa | o que acontece |
+|---|---|---|
+| entre $0$ e $1$ | $0 < \eta < \frac{1}{22}$ | a distância encolhe, sempre do mesmo lado: o $w$ se aproxima sem passar do fundo |
+| igual a $0$ | $\eta = \frac{1}{22}$ | a distância vira zero no primeiro passo |
+| entre $-1$ e $0$ | $\frac{1}{22} < \eta < \frac{1}{11}$ | a distância troca de sinal e encolhe: oscila e converge |
+| igual a $-1$ | $\eta = \frac{1}{11}$ | troca de sinal e mantém o tamanho: de $0$ para $3$, de $3$ para $0$, para sempre |
+| menor que $-1$ | $\eta > \frac{1}{11}$ | troca de sinal e cresce: diverge |
+
+A distância vai a zero quando o tamanho do fator é menor que 1, isto é,
+$-1 < 1 - 22\eta < 1$. Subtraia 1 das três partes: $-2 < -22\eta < 0$.
+Divida por $-22$, que é negativo, e por isso as desigualdades viram de sentido:
+$0 < \eta < \frac{2}{22} = \frac{1}{11}$.
+
+> **Convergência nesta parábola** (teorema, demonstrado acima). Para a perda
+> $L(w) = 11w^2 - 33w + 24{,}772$ e qualquer ponto de partida
+> $w_0 \neq 1{,}5$, a descida do gradiente dá
+> $w_k - 1{,}5 = (1 - 22\eta)^k\,(w_0 - 1{,}5)$. Por isso $w_k$ se aproxima de
+> $1{,}5$ tanto quanto se queira **se e somente se** $0 < \eta < \frac{1}{11}$,
+> com $\frac{1}{11} \approx 0{,}0909$.
+
+O teorema diz “se aproxima tanto quanto se queira”, e não “chega”. Com
+$\eta = 0{,}02$, a distância é $1{,}5 \times 0{,}56^k$. Nenhuma potência de
+$0{,}56$ é zero, e por isso a distância nunca é zero. O mesmo vale para
+qualquer fator diferente de zero, isto é, para todo $\eta \neq \frac{1}{22}$. Quando o código imprime `1.5`, é porque
+arredondou.
+
+**Exemplo:** $\eta = 0{,}08$ está abaixo de $\frac{1}{11}$; o fator é
+$1 - 22 \times 0{,}08 = 1 - 1{,}76 = -0{,}76$, e a descida oscila e converge, como na tabela.
+**Contraexemplo:** $\eta = 0{,}1$ está acima; o fator é $-1{,}2$, e a
+distância cresce 20% a cada passo, trocando de lado.
+
+O código confere a razão entre distâncias vizinhas. **Antes de rodar,
+preveja:** cinco vezes o mesmo número, $0{,}56$.
+
+```python
+caminho = descer(derivada, 0.02, 0.0, 5)     # [w_0, ..., w_5]
+for k in range(5):
+    razao = (caminho[k + 1] - 1.5) / (caminho[k] - 1.5)
+    print(k, round(razao, 6))
+print("1 - 22 * eta =", round(1 - 22 * 0.02, 6))
+```
+
+```text title="Saída"
+0 0.56
+1 0.56
+2 0.56
+3 0.56
+4 0.56
+1 - 22 * eta = 0.56
+```
+
+### O que vale para outras perdas
+
+Esta conta exata vale para esta perda, porque ela é uma parábola. O $22$ do
+fator é a segunda derivada, $L''(w) = 22$. Ela diz quanto a inclinação muda
+quando o $w$ anda; vamos chamar esse número de **curvatura**. Na parábola, ele
+é o mesmo em todo ponto. Repare que o limite $\frac{1}{11}$ é $\frac{2}{22}$,
+isto é, $2$ dividido pela curvatura.
+
+Numa perda que não é parábola, a curvatura muda de ponto a ponto, e não há um
+fator único. Vale um **teorema** que garante menos, e que não vamos demonstrar
+aqui. Ele diz: se a segunda derivada nunca passa de um número positivo $M$,
+toda taxa $0 < \eta < \frac{2}{M}$ faz a perda diminuir a cada passo em que
+$L'(w_k) \neq 0$. Ele não diz que a descida chega ao menor valor possível (a
+seção seguinte mostra por quê). E ele explica por que o limite usa a maior
+curvatura: uma taxa boa num trecho de curvatura pequena pode não servir num
+trecho mais curvo.
+
+O caso $\eta = \frac{1}{22}$, que acerta em um passo partindo de qualquer
+ponto, só existe porque a curvatura desta parábola é a mesma em todo lugar.
+Numa rede, a perda não é uma parábola, e não existe uma taxa que leve ao fundo
+em um passo partindo de qualquer ponto.
+
+<details>
+<summary>Confira: com η = 0,07, a descida converge? Ela oscila?</summary>
+
+O fator é $1 - 22 \times 0{,}07 = 1 - 1{,}54 = -0{,}54$. O tamanho dele,
+$0{,}54$, é menor que 1, então converge. O sinal é negativo, então o $w$ passa
+do fundo e volta a cada passo: oscila e converge. Bate com o teorema:
+$0{,}07$ está entre $0$ e $\frac{1}{11} \approx 0{,}0909$.
+
+</details>
+
+## Numa perda com vários vales, a descida pode parar no vale errado
+
+O caminhante do nevoeiro desce até o chão ficar plano. Se a paisagem tem dois
+vales, ele para no fundo do primeiro que encontrar, e não tem como saber que
+existe outro, mais fundo, atrás do morro.
+
+A perda do aquecedor tem um vale só. Para ver o outro caso, use uma perda
+inventada com dois vales, $f(w) = w^4 - 4w^2 + w + 6$, de derivada
+$f'(w) = 4w^3 - 8w + 1$. Ela não vem de nenhum modelo; serve só para ver o
+fenômeno. A derivada zera em três pontos (achados com o computador, porque a
+equação de terceiro grau não se resolve com as contas do curso):
+$w \approx -1{,}473$ (o vale fundo, com $f \approx 0{,}556$),
+$w \approx 0{,}126$ (o topo do morro entre os dois) e $w \approx 1{,}347$ (o
+vale raso, com $f \approx 3{,}381$). Arraste o ponto de partida.
+
+<DescidaDoisVales initial={1.8} caption="Descida com η = 0,02 na perda inventada f(w) = w⁴ − 4w² + w + 6. Os pontos laranja são os primeiros passos; o ponto maior é onde a descida termina. Partindo à direita do morro, ela para no vale raso, e nunca vê o vale fundo." />
+
+Na linguagem da lição [Máximos e mínimos](../../matematica/calculo/calculo-1/maximos-e-minimos),
+o vale raso é um **mínimo local** que não é **mínimo global**: ele vence a
+vizinhança, mas não a função inteira: a perda ali é menor que nos pontos
+vizinhos, mas não é a menor de todas. A descida só enxerga a vizinhança, como o
+caminhante. Por isso ela pode parar num mínimo local.
+
+E há um caso pior: o ponto em que a derivada zera pode nem ser um vale.
+Partindo exatamente do topo do morro, em $w \approx 0{,}126$, a derivada é
+zero, o passo é zero, e a descida não sai do lugar. É o erro 1 da lição
+[O sinal da derivada](../../matematica/calculo/calculo-1/sinal-da-derivada)
+outra vez: derivada zero é candidata, não garantia de mínimo. Lá, o exemplo
+era o patamar de $x^3$ em $0$, outro ponto de derivada zero que não é vale nem
+topo. Com muitos parâmetros, o parente desse patamar se chama **ponto de
+sela** (Cálculo 2).
+
+**Antes de rodar, preveja:** partindo de $2$ e de $0{,}15$ (à direita do
+morro), a descida termina no vale raso; de $0{,}1$ e de $-0{,}5$ (à esquerda),
+no vale fundo. Repare que $0{,}15$ e $0{,}1$ estão muito perto um do outro.
+
+```python
+def f(w):
+    return w**4 - 4 * w**2 + w + 6     # a perda inventada
+
+def derivada_f(w):
+    return 4 * w**3 - 8 * w + 1        # f'(w)
+
+for w0 in [2.0, 0.15, 0.1, -0.5]:
+    w_final = descer(derivada_f, 0.02, w0, 300)[-1]
+    print(f"w_0 = {w0:5}: termina em w = {w_final:.3f}, com f = {f(w_final):.3f}")
+```
+
+```text title="Saída"
+w_0 =   2.0: termina em w = 1.347, com f = 3.381
+w_0 =  0.15: termina em w = 1.347, com f = 3.381
+w_0 =   0.1: termina em w = -1.473, com f = 0.556
+w_0 =  -0.5: termina em w = -1.473, com f = 0.556
+```
+
+Na perda do aquecedor isso não acontece. Ela é uma parábola que abre para cima,
+com um único ponto crítico, que é o mínimo global. Qualquer ponto de partida
+leva ao mesmo fundo, desde que $0 < \eta < \frac{1}{11}$. As perdas das redes
+neurais não são parábolas: em geral têm muitos pontos em que as derivadas
+zeram, e o lugar onde a descida termina depende do ponto de partida e da taxa.
+Se os vales rasos atrapalham o treino de verdade é uma pergunta de
+experimento, e a resposta muda de rede para rede.
+
+<details>
+<summary>Confira: na figura, partindo de 0,1 e de 0,15, onde a descida termina? Por que pontos tão próximos terminam em lugares diferentes?</summary>
+
+De $0{,}1$ ela termina no vale fundo, perto de $-1{,}473$; de $0{,}15$, no vale
+raso, perto de $1{,}347$. O topo do morro fica em $w \approx 0{,}126$, entre os
+dois. Em $0{,}1$ o chão desce para a esquerda ($f'(0{,}1) = 0{,}204 > 0$); em
+$0{,}15$, desce para a direita ($f'(0{,}15) = -0{,}1865 < 0$). Com passos
+pequenos como estes, o $w$ nunca cruza o topo do morro, porque de cada lado do
+topo a derivada empurra o $w$ para longe dele. (Um passo grande pode pular o
+morro: partindo de $w_0 = 4$, o primeiro passo com $\eta = 0{,}02$ leva a
+$-0{,}5$, do outro lado.)
+
+</details>
+
+## Quando parar é uma escolha, e não um teorema
+
+Na parábola do aquecedor, fora do caso especial $\eta = \frac{1}{22}$, a
+descida nunca chega exatamente ao fundo, e numa perda qualquer não há como
+saber se chegou. Então o laço precisa de uma regra para parar. As mais usadas:
+
+1. **Derivada pequena:** pare quando $\lvert L'(w_k) \rvert$ ficar menor que
+   um número escolhido, a **tolerância**. A ideia é que o chão está quase
+   plano.
+2. **Limite de passos:** pare depois de um número máximo de passos, mesmo que
+   a derivada ainda não esteja pequena. Ele protege contra uma descida que
+   diverge ou que anda devagar demais.
+3. **Erro em dados separados:** no treino de redes, é comum parar quando o
+   erro num grupo de exemplos guardado à parte para de cair. Esse critério
+   precisa da ideia da lição 1.4.
+
+Nenhuma dessas regras é um teorema. São **costumes da área**: escolhas com um
+motivo (a derivada pequena sugere chão plano; o limite evita um laço sem fim),
+que funcionam na prática e não garantem nada sozinhas.
+
+O gráfico mostra o tamanho da derivada em cada passo, com $\eta = 0{,}02$ e
+$w_0 = 0$. O eixo vertical está em escala logarítmica: o valor de cada linha
+da malha é 10 vezes menor que o da linha de cima. Escolha a tolerância e veja em que passo o laço
+para.
+
+<DescidaParada initial={-3} caption="O tamanho da derivada em cada passo, em escala logarítmica. Como cada passo multiplica a derivada por 0,56, os pontos caem numa reta. A linha tracejada horizontal é a tolerância; o ponto laranja é o primeiro abaixo dela, onde o laço para." />
+
+Os pontos caem numa reta por causa do fator $0{,}56$ da seção do fator. A derivada é
+$L'(w_k) = 22\,(w_k - 1{,}5)$, então ela também é multiplicada por $0{,}56$ a
+cada passo. Multiplicar pelo mesmo número é descer degraus iguais na escala
+logarítmica.
+
+Nesta parábola, a derivada pequena garante mesmo que o $w$ está perto do
+fundo, e dá para dizer quanto. A derivada é
+$\lvert L'(w) \rvert = 22\,\lvert w - 1{,}5 \rvert$. Então
+$\lvert L'(w) \rvert < 0{,}001$ é o mesmo que
+$22\,\lvert w - 1{,}5 \rvert < 0{,}001$. Dividindo os dois lados por 22, o
+$w$ fica a menos de $\frac{0{,}001}{22} \approx 0{,}0000455$ do fundo. Numa perda qualquer, essa conclusão não vale. No topo do morro da
+perda $f$, a derivada é zero, e o $w$ não está em vale nenhum.
+
+O laço com o critério de parada. **Antes de rodar, preveja** pelo gráfico:
+com tolerância $0{,}001$, o laço para no passo 18.
+
+```python
+def descer_ate_parar(d, eta, w0, tolerancia, max_passos):
+    w = w0
+    for k in range(max_passos):
+        inclinacao = d(w)
+        if abs(inclinacao) < tolerancia:
+            return w, k               # parou pelo critério, depois de k passos
+        w = w - eta * inclinacao
+    return w, max_passos              # parou pelo limite de passos
+
+w, k = descer_ate_parar(derivada, 0.02, 0.0, 0.001, 1000)
+print(k, round(w, 6))
+```
+
+```text title="Saída"
+18 1.499956
+```
+
+<details>
+<summary>Confira: pelo gráfico, com tolerância 0,0001, em que passo o laço para?</summary>
+
+No passo 22. Cada tolerância 10 vezes menor custa cerca de 4 passos a mais,
+porque $0{,}56^4 \approx 0{,}098$, quase um décimo: a cada 4 passos a derivada
+fica cerca de 10 vezes menor.
+
+</details>
+
+## A mesma regra na notação dos artigos
+
+A ideia de descer contra a derivada é antiga: Augustin-Louis Cauchy a
+publicou em 1847, para resolver sistemas de equações (*Méthode générale pour
+la résolution des systèmes d'équations simultanées*). Nos artigos de deep
+learning, a regra aparece assim:
+
+$$
+\theta_{t+1} = \theta_t - \eta\,\nabla_{\theta} L(\theta_t)
+\qquad \text{ou} \qquad
+\theta \leftarrow \theta - \eta\,\nabla L(\theta).
+$$
+
+| Nesta lição | Nos artigos | Como ler |
+|---|---|---|
+| $w$ | $\theta$ (“teta”) | todos os parâmetros do modelo, juntos |
+| $w_k$, depois de $k$ passos | $\theta_t$ | o $t$ conta os passos, como o nosso $k$ |
+| $\eta$ | $\eta$, às vezes $\alpha$ | a taxa de aprendizado |
+| $L'(w_k)$ | $\nabla_{\theta} L(\theta_t)$ | o gradiente (lê-se “nabla”): com um parâmetro, é a derivada; com vários, é a lista das derivadas, uma por parâmetro. **Prévia**: o símbolo $\nabla$ é ensinado na lição 9.35 do Cálculo 2, e esta lição não faz conta com ele |
+| $w_{k+1} = w_k - \eta\,L'(w_k)$ | $\theta \leftarrow \theta - \eta\,\nabla L(\theta)$ | a seta $\leftarrow$ quer dizer “troque o valor”, como a linha `w = w - passo` do código |
+
+## Resolvendo o problema: descer até 1,5 sem resolver a equação
+
+Agora o caminhante do começo tem tudo de que precisa. Ele parte de $w_0 = 0$,
+com a taxa $\eta = 0{,}04$. Essa taxa está entre $0$ e $\frac{1}{11}$, então a
+descida converge, com fator $1 - 22 \times 0{,}04 = 0{,}12$. E ele para quando
+$\lvert L'(w_k) \rvert < 0{,}001$.
+
+**Antes de rodar, preveja:** a distância ao fundo é
+$1{,}5 \times 0{,}12^k$, e a derivada é 22 vezes isso, $33 \times 0{,}12^k$
+(porque $22 \times 1{,}5 = 33$). Ela fica abaixo de $0{,}001$ em $k = 5$, porque
+$33 \times 0{,}12^4 \approx 0{,}0068$ e $33 \times 0{,}12^5 \approx 0{,}00082$.
+
+```python
+w, k = descer_ate_parar(derivada, 0.04, 0.0, 0.001, 1000)
+print(f"{k} passos: w = {w:.6f} kW")
+print(f"perda: {perda(w):.6f}   previsão para 6 horas: {6 * w:.3f} kWh")
+```
+
+```text title="Saída"
+5 passos: w = 1.499963 kW
+perda: 0.022000   previsão para 6 horas: 9.000 kWh
+```
+
+<DescidaPassoAnimado eta={0.04} w0={0} passos={5} casas={6} caption="Os cinco passos com η = 0,04. O primeiro já leva o w a 1,32; os seguintes são tão curtos que quase não aparecem. Em nenhum momento a equação L′(w) = 0 foi resolvida." />
+
+A descida chegou a $1{,}499963$ kW, a $0{,}00004$ do valor que a lição 1.2
+achou resolvendo a equação. A perda e a previsão de 9 kWh para 6 horas de uso
+são as mesmas da lição 1.2, nas casas mostradas. Em nenhum passo o laço isolou o $w$: ele
+leu o sinal e o tamanho da derivada no ponto onde estava, como o caminhante
+no nevoeiro.
+
+Numa rede, a descida do gradiente simples aplica a mesma regra a cada
+parâmetro: cada um anda contra a sua própria derivada, multiplicada pela mesma
+taxa. Variantes como o Adam mudam o tamanho do passo de cada parâmetro. Calcular as derivadas de
+uma perda com muitos parâmetros é o assunto do Cálculo 2 e da retropropagação
+(lição 1.10).
+
+## Exemplos resolvidos
+
+### Exemplo 1: dois passos chegando pela direita
+
+Parta de $w_0 = 3$ com $\eta = 0{,}02$. Calcule $w_1$ e $w_2$.
+
+**Previsão.** O $3$ está à direita do fundo, então a derivada é positiva e o
+$w$ deve diminuir. O segundo passo deve ser menor que o primeiro.
+
+**Passo 1.** $L'(3) = 22 \times 3 - 33 = 33$. O passo é
+$0{,}02 \times 33 = 0{,}66$, e $w_1 = 3 - 0{,}66 = 2{,}34$.
+
+**Passo 2.** $L'(2{,}34) = 22 \times 2{,}34 - 33 = 18{,}48$. O passo é
+$0{,}02 \times 18{,}48 = 0{,}3696$, e $w_2 = 2{,}34 - 0{,}3696 = 1{,}9704$.
+
+**Conferência.** Os passos são os mesmos $0{,}66$ e $0{,}3696$ da descida que
+partiu de $0$, com o sinal trocado: o $3$ está a $1{,}5$ do fundo pela
+direita, como o $0$ está a $1{,}5$ pela esquerda. E pelo fator:
+$1{,}9704 - 1{,}5 = 0{,}4704 = 0{,}56^2 \times 1{,}5$. ✓
+
+### Exemplo 2: prever a oscilação
+
+Com $\eta = 0{,}06$ e $w_0 = 0$, a descida converge? Ela passa do fundo?
+Calcule dois passos. Pause e tente antes de ler.
+
+<details>
+<summary>Solução</summary>
+
+**Previsão pelo fator.** $1 - 22 \times 0{,}06 = 1 - 1{,}32 = -0{,}32$. O
+tamanho é menor que 1, então converge. O sinal é negativo, então passa do
+fundo e volta a cada passo.
+
+**Passo 1.** $L'(0) = -33$, e $w_1 = 0 - 0{,}06 \times (-33) = 1{,}98$. Passou
+do fundo: está $0{,}48$ à direita.
+
+**Passo 2.** $L'(1{,}98) = 22 \times 1{,}98 - 33 = 10{,}56$, e
+$w_2 = 1{,}98 - 0{,}06 \times 10{,}56 = 1{,}98 - 0{,}6336 = 1{,}3464$. Voltou
+para a esquerda, a $0{,}1536$ do fundo.
+
+**Conferência.** As distâncias com sinal foram $-1{,}5$, depois $0{,}48$, depois
+$-0{,}1536$. As razões: $0{,}48 \div (-1{,}5) = -0{,}32$ e
+$-0{,}1536 \div 0{,}48 = -0{,}32$. É o fator previsto. ✓
+
+</details>
+
+### Exemplo 3: quantos passos até chegar perto
+
+Com $\eta = 0{,}02$ e $w_0 = 0$, depois de quantos passos o $w$ fica a menos de
+$0{,}01$ do fundo? Pause e tente antes de ler.
+
+<details>
+<summary>Solução</summary>
+
+**A conta que responde.** A distância depois de $k$ passos é
+$1{,}5 \times 0{,}56^k$. Queremos o primeiro $k$ em que ela fica abaixo de
+$0{,}01$.
+
+**Contando.** Até o passo 6 a distância ainda passa de $0{,}04$
+($1{,}5 \times 0{,}56^6 \approx 0{,}046$). Por isso comece no passo 7 e
+multiplique por $0{,}56$ um passo de cada vez: $1{,}5 \times 0{,}56^7 \approx 0{,}0259$;
+$1{,}5 \times 0{,}56^8 \approx 0{,}0145$; $1{,}5 \times 0{,}56^9 \approx 0{,}0081$.
+O primeiro abaixo de $0{,}01$ é o passo 9.
+
+**Pelo logaritmo**, o mesmo resultado sem tentar (de
+[O logaritmo](../../matematica/exponenciais-e-logaritmos/logaritmo)):
+
+1. Divida os dois lados por $1{,}5$: $0{,}56^k < \frac{0{,}01}{1{,}5} = \frac{1}{150}$.
+2. Inverta os dois lados, o que vira a desigualdade (os dois são positivos):
+   $\left(\frac{1}{0{,}56}\right)^k > 150$.
+3. Tire o logaritmo dos dois lados; como o logaritmo cresce, a desigualdade
+   fica como está: $k \times \log\frac{1}{0{,}56} > \log 150$.
+4. Divida pelo número positivo $\log\frac{1}{0{,}56}$:
+   $k > \frac{\log 150}{\log(1/0{,}56)} \approx 8{,}64$. O primeiro inteiro
+   acima é 9.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: somar a derivada em vez de subtrair.** A regra com o sinal
+> trocado, $w_{k+1} = w_k + \eta\,L'(w_k)$, parece a mesma coisa escrita de
+> outro jeito, e o engano é fácil de cometer. Com $\eta = 0{,}02$ e $w_0 = 0$:
+> $w_1 = 0 + 0{,}02 \times (-33) = -0{,}66$, $w_2 = -1{,}6104$,
+> $w_3 = -2{,}979$, e a perda vai de $24{,}772$ para $51{,}3436$, $106{,}4425$
+> e $220{,}6955$. A descida virou subida: cada passo vai para o lado em que a
+> perda **cresce**.
+
+<DescidaPassoAnimado eta={0.02} w0={0} passos={3} sinal="mais" caption="O mesmo η = 0,02, com o sinal trocado: cada degrau vai para a esquerda, para longe do fundo, e a perda cresce a cada passo." />
+
+> **Erro 2: taxa grande demais.** Com $\eta = 0{,}1$, cada passo passa do fundo
+> e cai mais longe ($3{,}3$; $-0{,}66$; $4{,}092$), e a perda cresce. O sintoma
+> parece o do erro 1 (a perda sobe), mas o desenho é outro. Com o sinal
+> trocado, o $w$ foge para um lado só. Com a taxa grande, o $w$ pula de um
+> lado para o outro do fundo, cada vez mais longe. Olhar os valores de $w_k$
+> diz qual dos dois erros aconteceu.
+
+> **Erro 3: achar que a descida sempre encontra o melhor ponto possível.**
+> Na parábola do aquecedor, encontra, porque ela tem um fundo só e
+> $0 < \eta < \frac{1}{11}$. Na perda $f$ de dois vales, partindo de $2$, a
+> descida para em $w \approx 1{,}347$, com $f \approx 3{,}381$, e o menor valor
+> da função é $0{,}556$, do outro lado do morro. Quando converge, a descida
+> encontra um ponto onde a derivada é quase zero. Se esse ponto é o mínimo global, depende da
+> perda, do ponto de partida e da taxa.
+
+> **Erro 4: confundir a taxa com o passo.** “Com $\eta = 0{,}02$, cada passo
+> anda $0{,}02$.” Não anda. O passo é $\eta \times L'(w_k)$: com
+> $\eta = 0{,}02$, a tabela do laço mostra passos de $0{,}66$, $0{,}3696$,
+> $0{,}207$ e cada vez menores. A taxa é fixa; o passo muda a cada volta,
+> porque a derivada muda.
+
+## Mexa e observe: mude a taxa e o ponto de partida
+
+Use o código da página. Faça cada parte nesta ordem: **escreva a previsão, rode,
+compare.**
+
+**Parte 1: quatro taxas, 20 passos.** Para $\eta = 0{,}01$; $0{,}04$; $0{,}08$
+e $0{,}1$, partindo de $w_0 = 0$, preveja a distância ao fundo depois de 20
+passos. Use a fórmula da seção do fator: a distância é
+$1{,}5 \times \lvert 1 - 22\eta \rvert^{20}$. Escreva as quatro previsões antes
+de rodar.
+
+<details>
+<summary>As previsões, para conferir as suas</summary>
+
+| $\eta$ | fator | distância prevista, $1{,}5 \times \lvert r \rvert^{20}$ |
+|---|---|---|
+| $0{,}01$ | $0{,}78$ | $\approx 0{,}0104$ |
+| $0{,}04$ | $0{,}12$ | $\approx 0{,}0000$ (cerca de $6 \times 10^{-19}$) |
+| $0{,}08$ | $-0{,}76$ | $\approx 0{,}0062$ |
+| $0{,}1$ | $-1{,}2$ | $\approx 57{,}5$ |
+
+</details>
+
+```python
+for eta in [0.01, 0.04, 0.08, 0.1]:
+    w_20 = descer(derivada, eta, 0.0, 20)[-1]
+    print(f"eta = {eta}: w_20 = {w_20:8.4f}, distância ao fundo = {abs(w_20 - 1.5):.4f}")
+```
+
+```text title="Saída"
+eta = 0.01: w_20 =   1.4896, distância ao fundo = 0.0104
+eta = 0.04: w_20 =   1.5000, distância ao fundo = 0.0000
+eta = 0.08: w_20 =   1.4938, distância ao fundo = 0.0062
+eta = 0.1: w_20 = -56.0064, distância ao fundo = 57.5064
+```
+
+Um resultado que surpreende: depois de 20 passos, $\eta = 0{,}08$, que oscila,
+está **mais perto** do fundo que $\eta = 0{,}01$, que não oscila. O que decide
+a velocidade é o tamanho do fator ($0{,}76$ contra $0{,}78$), e não se ele é
+positivo ou negativo. Oscilar não é, por si só, pior.
+
+**Parte 2: outro ponto de partida.** Com $\eta = 0{,}01$, parta de $3$, de
+$-10$ e de $100$. Preveja: depois de 20 passos, qual termina mais longe do
+fundo? E depois de 200?
+
+```python
+for w0 in [3.0, -10.0, 100.0]:
+    caminho = descer(derivada, 0.01, w0, 200)
+    print(f"w_0 = {w0:6}: w_20 = {caminho[20]:.4f}, w_200 = {caminho[200]:.4f}")
+```
+
+```text title="Saída"
+w_0 =    3.0: w_20 = 1.5104, w_200 = 1.5000
+w_0 =  -10.0: w_20 = 1.4201, w_200 = 1.5000
+w_0 =  100.0: w_20 = 2.1844, w_200 = 1.5000
+```
+
+O fator não depende do ponto de partida: as três distâncias são multiplicadas
+por $0{,}78$ a cada passo. Quem parte mais longe continua mais longe por mais
+tempo (de $100$, ainda falta $0{,}68$ depois de 20 passos), mas as três
+descidas chegam ao mesmo fundo. Na perda $f$ de dois vales, a mesma
+rodada daria fundos diferentes.
+
+**Parte 3, por sua conta.** Repita a parte 2 com $\eta = 0{,}1$. Antes de
+rodar, diga o que muda e por quê.
+
+<details>
+<summary>O que deve acontecer</summary>
+
+As três descidas divergem, porque o fator $-1{,}2$ não depende do ponto de
+partida. Partir mais perto do fundo só atrasa o momento em que o $w$ fica muito longe: de $w_0 = 3$, a
+distância começa em $1{,}5$ e é multiplicada por $1{,}2$ a cada passo, então
+em 20 passos já passa de 57.
+
+</details>
+
+## Perguntas de verificação
+
+1. Por que a regra subtrai $\eta\,L'(w_k)$, em vez de somar?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Porque o lado que desce é o contrário do sinal da derivada. Subtrair faz o
+   $w$ aumentar quando $L'(w_k) < 0$ e diminuir quando $L'(w_k) > 0$, que é
+   exatamente o lado em que a perda fica menor. Somar inverte os dois casos, e a
+   descida vira subida.
+
+   </details>
+
+2. Se num passo $L'(w_k) = 0$, o que a regra faz? Isso garante que $w_k$ é o
+   fundo?
+
+   <details>
+   <summary>Resposta</summary>
+
+   O passo é $\eta \times 0 = 0$, e o $w$ não sai do lugar. Mas isso não garante
+   fundo nenhum: no topo do morro da perda $f$, em $w \approx 0{,}126$, a
+   derivada é zero e ali é o ponto mais alto da vizinhança. Derivada zero é
+   candidata a mínimo, não garantia. Na parábola do aquecedor, o único ponto
+   com derivada zero é o fundo. Por isso, nessa perda, derivada zero garante
+   que o $w$ está no fundo.
+
+   </details>
+
+3. O passo encolhe perto do fundo, mas o $\eta$ é o mesmo o tempo todo. Como as
+   duas coisas podem ser verdade?
+
+   <details>
+   <summary>Resposta</summary>
+
+   O passo é $\eta$ vezes a derivada. O $\eta$ fica fixo, e a derivada diminui
+   perto do fundo, porque a tangente fica quase horizontal. O produto diminui
+   junto com a derivada.
+
+   </details>
+
+4. Por que, na parábola do aquecedor, o ponto de partida não muda onde a
+   descida termina, e na perda de dois vales muda?
+
+   <details>
+   <summary>Resposta</summary>
+
+   A parábola tem um único ponto em que a derivada zera, e ele é o mínimo
+   global: com $0 < \eta < \frac{1}{11}$, toda descida termina nele. A perda de
+   dois vales tem dois vales separados por um morro. A descida só olha a
+   inclinação onde está. Com passos pequenos, como os da figura, ela fica no
+   vale do lado do morro em que começou (um passo grande pode pular o morro).
+
+   </details>
+
+5. Com $\eta = \frac{1}{22}$, a descida acerta o fundo em um passo. Por que
+   essa escolha de taxa não serve para treinar uma rede?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Porque ele depende de a curvatura ser a mesma em todo ponto, o que só
+   acontece numa parábola: o fator $1 - 22\eta$ só existe porque
+   $L''(w) = 22$ em todo $w$. A perda de uma rede não é parábola, a curvatura
+   muda de lugar para lugar, e não há uma taxa que zere a distância de uma vez.
+
+   </details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1.1. Na regra $w_{k+1} = w_k - \eta\,L'(w_k)$, aponte a taxa de aprendizado, a
+derivada e o passo.
+
+1.2. Três descidas partiram de $w_0 = 0$ na perda do aquecedor. Diga qual é
+lenta, qual oscila e converge, e qual diverge:
+
+- (a) $0$; $2{,}64$; $0{,}6336$; $2{,}1585$; $0{,}9996$
+- (b) $0$; $0{,}33$; $0{,}5874$; $0{,}7882$; $0{,}9448$
+- (c) $0$; $3{,}3$; $-0{,}66$; $4{,}092$; $-1{,}6104$
+
+### 2. Explicação
+
+2.1. Explique com as suas palavras a diferença entre a taxa de aprendizado e o
+passo.
+
+2.2. O caminhante do nevoeiro não vê o fundo. Como ele sabe que chegou? E por
+que essa resposta pode enganá-lo numa paisagem com dois vales?
+
+### 3. Aplicação direta
+
+3.1. Calcule à mão dois passos da descida na perda do aquecedor, com
+$\eta = 0{,}05$ e $w_0 = 1$.
+
+3.2. Sem rodar, preveja o que este trecho imprime. Depois rode para conferir.
+
+```python exercicio=3.2
+w = 3.0
+for k in range(2):
+    w = w - 0.01 * derivada(w)
+print(round(w, 4))
+```
+
+3.3. Complete a linha que falta, para que a função devolva o ponto seguinte
+da descida:
+
+```python exercicio=3.3
+def um_passo(w, eta):
+    """Recebe w_k e devolve w_{k+1}."""
+    return ...   # complete esta linha
+```
+
+### 4. Variação
+
+4.1. Com $\eta = 0{,}03$, qual é o fator $1 - 22\eta$? Partindo de $w_0 = 0$,
+quanto vale $w_3$? Use o fator, sem fazer os três passos.
+
+4.2. Que valores de $\eta$ fazem a distância ao fundo cair pela metade a cada
+passo? (Há dois.)
+
+4.3. Um aluno escreveu a derivada assim, rodou a descida e viu a perda crescer.
+O laço está certo. Ache o erro.
+
+```python
+def derivada_com_defeito(w):
+    y_chapeu = w * x                              # forma (5,)
+    return np.mean(2 * (y - y_chapeu) * x)
+
+w = 0.0
+for k in range(3):
+    w = w - 0.02 * derivada_com_defeito(w)
+    print(k + 1, round(w, 4), round(perda(w), 4))
+```
+
+```text title="Saída"
+1 -0.66 51.3436
+2 -1.6104 106.4425
+3 -2.979 220.6955
+```
+
+### 5. Problema misto
+
+5.1. A tomada passou a medir o tempo em **meias horas**: os mesmos cinco usos
+viram $x = 2, 4, 6, 8, 10$, com os mesmos consumos $y$. (a) Refaça a conta do
+risco empírico da lição 1.2 e mostre que
+$L(w) = 44w^2 - 66w + 24{,}772$. (b) Onde fica o fundo agora, e o que ele
+significa? (c) Para que taxas a descida converge? (d) A taxa $\eta = 0{,}04$,
+que funcionava tão bem com as horas, ainda funciona?
+
+<details>
+<summary>Dica</summary>
+
+Use as somas dos dados: com $x$ dobrado, $\sum x_i^2$ fica 4 vezes maior e
+$\sum x_iy_i$ fica 2 vezes maior. Para a convergência, reescreva $L'(w)$ com o
+número de $w$ em evidência, como na seção do fator.
+
+</details>
+
+5.2. Na função $g(w) = e^w + w^2$ da seção “Para que isso serve?”, a derivada
+é $g'(w) = e^w + 2w$ (de [Derivadas de exponencial e logaritmo](../../matematica/calculo/calculo-1/derivadas-de-exponencial-e-logaritmo)).
+Escreva a função `derivada_g`, rode a descida a partir de $w_0 = 0$ com
+$\eta = 0{,}1$ por 50 passos, e confira que $g'$ fica perto de zero no ponto
+final. Antes de rodar: o $w$ final deve ser positivo ou negativo?
+
+### 6. Justificativa
+
+6.1. A partir da regra $w_{k+1} = w_k - \eta\,(22w_k - 33)$, mostre que
+$w_{k+1} - 1{,}5 = (1 - 22\eta)(w_k - 1{,}5)$. Diga que propriedade justifica
+cada passo da conta.
+
+6.2. Por que, com $\eta > \frac{1}{11}$, a descida diverge partindo de
+qualquer $w_0 \neq 1{,}5$, por mais perto do fundo que ele esteja?
+
+6.3. Nesta parábola, a tolerância $\lvert L'(w_k) \rvert < 0{,}001$ garante
+que $w_k$ está a menos de $0{,}0000455$ do fundo. Por que essa garantia não
+vale para uma perda qualquer? Dê um exemplo da página.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1.1.** A taxa é $\eta$; a derivada é $L'(w_k)$; o passo é o produto
+$\eta\,L'(w_k)$, o quanto o $w$ anda (com o sinal trocado pela subtração).
+
+**1.2.** (a) oscila e converge: passa do fundo e volta, cada vez mais perto
+(é $\eta = 0{,}08$); (b) lenta: sobe devagar sem passar de $1{,}5$
+($\eta = 0{,}01$); (c) diverge: pula de um lado para o outro, cada vez mais
+longe ($\eta = 0{,}1$). Se você classificou (a) como divergente, olhe as
+distâncias ao fundo: $1{,}5$; $1{,}14$; $0{,}87$; $0{,}66$; $0{,}50$. Elas
+diminuem.
+
+**2.1.** A taxa é um número fixo, escolhido antes de começar. O passo é a taxa
+vezes a derivada no ponto atual, e muda a cada volta do laço. Com
+$\eta = 0{,}02$, os passos foram $0{,}66$, $0{,}3696$, $0{,}207$, e assim por
+diante.
+
+**2.2.** Ele sabe que chegou quando o chão fica plano sob os pés, isto é,
+quando a derivada fica quase zero. Numa paisagem com dois vales, o fundo do
+vale raso também tem chão plano. Ele para ali sem saber que existe um vale
+mais fundo atrás do morro. Chão plano não garante que é o mais fundo, e nem
+que é um fundo: o topo do morro também tem chão plano.
+
+**3.1.** $L'(1) = 22 - 33 = -11$, e $w_1 = 1 - 0{,}05 \times (-11) = 1{,}55$.
+Depois, $L'(1{,}55) = 34{,}1 - 33 = 1{,}1$, e
+$w_2 = 1{,}55 - 0{,}05 \times 1{,}1 = 1{,}495$. O $w$ passou do fundo e
+voltou, mais perto: o fator $1 - 22 \times 0{,}05 = -0{,}1$ divide a distância
+por 10 e troca o lado. Se você achou $w_2 = 1{,}605$, somou em vez de
+subtrair no segundo passo; somando nos dois, sai $w_1 = 0{,}45$ e
+$w_2 = -0{,}705$.
+
+**3.2.** $L'(3) = 33$, então $w_1 = 3 - 0{,}33 = 2{,}67$. $L'(2{,}67) = 25{,}74$,
+então $w_2 = 2{,}67 - 0{,}2574 = 2{,}4126$.
+
+```python gabarito=3.2
+w = 3.0
+for k in range(2):
+    w = w - 0.01 * derivada(w)
+print(round(w, 4))
+```
+
+```text title="Saída"
+2.4126
+```
+
+**3.3.** A linha é a própria regra. Conferindo com os números da página:
+partindo de $0$ com $\eta = 0{,}02$ dá $0{,}66$, e de $3$ dá $2{,}34$
+(exemplo 1).
+
+```python gabarito=3.3
+def um_passo(w, eta):
+    """Recebe w_k e devolve w_{k+1}."""
+    return w - eta * derivada(w)
+
+print(round(um_passo(0.0, 0.02), 4), round(um_passo(3.0, 0.02), 4))
+```
+
+```text title="Saída"
+0.66 2.34
+```
+
+**4.1.** O fator é $1 - 22 \times 0{,}03 = 0{,}34$. A distância começa em
+$-1{,}5$, então $w_3 - 1{,}5 = 0{,}34^3 \times (-1{,}5) = -0{,}058956$, e
+$w_3 = 1{,}441044 \approx 1{,}4410$.
+
+**4.2.** A distância cai pela metade quando o tamanho do fator é $0{,}5$. Com
+$1 - 22\eta = 0{,}5$, $\eta = \frac{0{,}5}{22} = \frac{1}{44} \approx 0{,}0227$:
+o $w$ chega pelo mesmo lado. Com $1 - 22\eta = -0{,}5$,
+$\eta = \frac{1{,}5}{22} = \frac{3}{44} \approx 0{,}0682$: o $w$ troca de lado
+a cada passo. Se você achou só o primeiro, esqueceu que o fator negativo
+também encolhe a distância.
+
+**4.3.** A derivada está com o sinal trocado. O certo é
+$2(wx_i - y_i)\,x_i$, previsão menos medida, e o código escreveu `y - y_chapeu`,
+medida menos previsão. (Na lição anterior, `erro = y - y_chapeu` estava
+certo: ali o erro ia ser elevado ao quadrado, e o quadrado apaga o sinal. Na
+derivada, o sinal fica.) A função devolve $-L'(w)$. O laço subtrai esse valor,
+e subtrair $-L'(w)$ é o mesmo que somar $L'(w)$. Por isso a descida vira subida: é o erro 1 escondido dentro da função. Pista que
+denuncia: o primeiro passo saiu para a esquerda ($-0{,}66$), mas em $w = 0$ a
+perda desce para a direita. Corrigindo:
+
+```python gabarito=4.3
+def derivada_corrigida(w):
+    y_chapeu = w * x                              # forma (5,)
+    return np.mean(2 * (y_chapeu - y) * x)
+
+w = 0.0
+for k in range(3):
+    w = w - 0.02 * derivada_corrigida(w)
+    print(k + 1, round(w, 4), round(perda(w), 4))
+```
+
+```text title="Saída"
+1 0.66 7.7836
+2 1.0296 2.456
+3 1.2366 0.7853
+```
+
+**5.1.** (a) Com $x$ dobrado, $\sum x_i^2 = 4 \times 55 = 220$ e
+$\sum x_iy_i = 2 \times 82{,}5 = 165$; o $\sum y_i^2 = 123{,}86$ não muda. Então
+$L(w) = \frac{1}{5}\left(220w^2 - 2 \times 165\,w + 123{,}86\right) = 44w^2 - 66w + 24{,}772$.
+(b) $L'(w) = 88w - 66$ zera em $w = 0{,}75$: o aquecedor gasta $0{,}75$ kWh
+por meia hora. Em uma hora, o dobro, $1{,}5$ kWh: é a mesma potência de
+$1{,}5$ kW. (c) Como $L'(w) = 88\,(w - 0{,}75)$, o fator é $1 - 88\eta$, e,
+partindo de $w_0 \neq 0{,}75$, a descida converge se e somente se $0 < \eta < \frac{2}{88} = \frac{1}{44} \approx 0{,}0227$. (d) Não:
+com $\eta = 0{,}04$ o fator é $1 - 3{,}52 = -2{,}52$, e a descida diverge.
+Mudar a unidade de $x$ mudou a curvatura ($L'' = 88$ em vez de $22$), e a taxa
+boa mudou junto. Com uma entrada só, o conserto é trocar a taxa:
+$\eta = 0{,}01$ dá o fator $1 - 0{,}88 = 0{,}12$, o mesmo que $0{,}04$ dava
+com as horas. Com várias entradas em escalas diferentes, cada uma pediria a
+sua taxa, e a taxa é uma só. É por isso que se costuma converter as entradas
+para escalas parecidas antes de treinar (por exemplo, dividir cada coluna de
+dados pelo seu maior valor): um costume da área, com esse motivo.
+
+```python gabarito=5.1
+x_meias = 2 * x                     # as mesmas horas, em meias horas, forma (5,)
+
+def derivada_meias(w):
+    return np.mean(2 * (w * x_meias - y) * x_meias)
+
+print(np.round(descer(derivada_meias, 0.04, 0.0, 3), 2))
+print(round(descer(derivada_meias, 0.02, 0.0, 60)[-1], 4))
+```
+
+```text title="Saída"
+[ 0.    2.64 -4.01 12.75]
+0.75
+```
+
+**5.2.** Previsão: em $w = 0$, $g'(0) = e^0 + 0 = 1$, positiva, então o $w$
+anda para a esquerda e o final deve ser negativo.
+
+```python gabarito=5.2
+def derivada_g(w):
+    return np.exp(w) + 2 * w        # g(w) = e^w + w^2
+
+w = descer(derivada_g, 0.1, 0.0, 50)[-1]
+print(f"w = {w:.4f}, g'(w) = {derivada_g(w):.7f}")
+```
+
+```text title="Saída"
+w = -0.3517, g'(w) = 0.0000001
+```
+
+A derivada no ponto final é praticamente zero. Se o seu $w$ cresceu sem
+parar, confira o sinal da atualização.
+
+**6.1.** Primeiro, $22w_k - 33 = 22(w_k - 1{,}5)$, pelo fator comum em
+evidência (o $33$ é $22 \times 1{,}5$). Depois, subtrair $1{,}5$ dos dois
+lados da regra mantém a igualdade:
+$w_{k+1} - 1{,}5 = (w_k - 1{,}5) - 22\eta\,(w_k - 1{,}5)$. Por fim,
+$(w_k - 1{,}5)$ está nas duas parcelas e sai em evidência outra vez:
+$(w_k - 1{,}5)(1 - 22\eta)$.
+
+**6.2.** Com $\eta > \frac{1}{11}$, o fator $1 - 22\eta$ é menor que $-1$, e o
+tamanho dele é maior que 1. A distância depois de $k$ passos é o tamanho do
+fator elevado a $k$, vezes a distância inicial. Uma potência de um número
+maior que 1 cresce sem limite, e a distância inicial, por menor que seja, não
+é zero. Por isso a distância cresce sem limite.
+
+**6.3.** Porque nesta parábola $\lvert L'(w) \rvert = 22\,\lvert w - 1{,}5 \rvert$:
+derivada pequena obriga distância pequena. Numa perda qualquer não há essa
+ligação. Na perda $f$ de dois vales, no topo do morro ($w \approx 0{,}126$) a
+derivada é zero, e o $w$ não está em vale nenhum; no vale raso a derivada
+também é zero, e ali não é o menor valor da função.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** quando não dá para resolver $L'(w) = 0$ por fórmula,
+  ande morro abaixo, um passo de cada vez: $w_{k+1} = w_k - \eta\,L'(w_k)$. O
+  sinal da derivada escolhe o lado; o tamanho dela, junto com a taxa $\eta$,
+  escolhe o passo.
+- **A taxa:** pequena demais é lenta; grande demais oscila ou diverge. Nesta
+  parábola, a distância ao fundo é multiplicada por $1 - 22\eta$ a cada passo,
+  e, partindo de $w_0 \neq 1{,}5$, a descida converge se e somente se
+  $0 < \eta < \frac{1}{11}$. Numa rede, a taxa é escolhida experimentando.
+- **O que ela não garante:** com vários vales, a descida pode parar num mínimo
+  local; e o critério de parada é costume, não teorema.
+- **Com o que se conecta:** com o sinal da derivada (9.16) e os mínimos (9.17),
+  que dizem para onde descer; com o decaimento (6.3), que explica a
+  convergência; e com tudo o que vem neste capítulo, porque é assim que toda
+  rede é treinada.
+
+A descida acha o $w$ que erra menos **nos cinco usos medidos**. A próxima
+lição, **Treino, validação e teste**, pergunta se errar pouco nesses usos
+garante errar pouco num uso novo, e mostra por que a resposta é não.

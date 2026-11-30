@@ -366,6 +366,23 @@ import AreaModel from '@site/src/components/AreaModel';
 | a melhor camada de posto 1 como a reta pela origem mais perto das linhas da matriz (projeção de cada linha), com registro do menor erro; o mesmo para componentes principais (`mode="pca"`) | `SvdRowsLine` (deslizante com registro e varredura) |
 | tabela de padrão (entrada → saída, ciclos, crescimento) | tabela markdown |
 | passos alinhados de uma manipulação | `\begin{array}` em KaTeX |
+| os dados de aprendizado como pontos: os cinco usos do aquecedor aparecendo um a um e a pergunta em 6 horas (motivador da 1.2) | `ExemplosMedicoes` (animado) |
+| um exemplo dos dados como par (x_i, y_i): botões escolhem i, tracejados até os eixos, posição no NumPy (começa em 0) | `ExemplosPares` (botões) |
+| o modelo como família de retas pela origem, ŷ = wx, e o parâmetro w como botão que escolhe uma | `ExemplosRetaComBotao` (deslizante) |
+| a perda de um exemplo: o erro na reta e, ao lado, o ponto (e, e²) andando sobre a parábola ℓ = e² | `ExemplosPerdaDeUm` (deslizante e botões) |
+| o risco empírico L(w): os cinco erros e a curva de L traçada ao varrer w (`tracar`); a tangente e o sinal de L′(w) até o fundo (`tangente`) | `ExemplosRisco` (animado; deslizante) |
+| o caminho de um cálculo no NumPy: uma caixa por linha de código, com a forma do array e os valores | `ExemplosFormas` (animado) |
+| a média de parábolas é parábola: as cinco perdas como funções de w e a média delas | `ExemplosMediaDeParabolas` (animado) |
+| a previsão do modelo treinado, com a faixa dos dados medidos e o aviso de extrapolação | `ExemplosPrevisao` (deslizante) |
+| busca do mínimo numa grade de n pontos: o melhor da grade contra o fundo de verdade | `ExemplosGrade` (deslizante) |
+| um dado medido errado: escolher o uso e o valor registrado, e ver o w treinado e a previsão mudarem | `ExemplosDadoErrado` (deslizante e botões) |
+| descer sem enxergar o fundo: caminhante no nevoeiro sentindo só a inclinação sob os pés, passos que encolhem perto do fundo | `DescidaNevoeiro` (animado; botão tira o nevoeiro) |
+| o sinal da derivada diz para que lado a perda desce: tangente com ponta de seta no lado que desce | `DescidaLadoDoPasso` (interativo) |
+| a regra w_{k+1} = w_k − η L'(w_k) em escada sobre a parábola da perda, com tabela dos passos; `sinal="mais"` mostra o erro de somar a derivada | `DescidaPassoAnimado` (animado) |
+| a taxa de aprendizado: lento, rápido, passa e volta, oscila, diverge; cordas sobre a parábola e w_k por passo | `DescidaTaxa` (interativo, com desenho animado por botão) |
+| a distância ao fundo multiplicada pelo mesmo fator 1 − 22η a cada passo, em barras com sinal | `DescidaFator` (interativo) |
+| perda com dois vales: o ponto de partida decide em que vale a descida para | `DescidaDoisVales` (interativo) |
+| critério de parada: o tamanho da derivada em escala logarítmica e o passo em que cai abaixo da tolerância | `DescidaParada` (interativo) |
 
 `AreaModel` e `DotArray` são a mesma multiplicação vista de dois jeitos: no
 primeiro a quantidade é área contínua, no segundo são objetos que dá para
@@ -5629,3 +5646,147 @@ Todos seguem o padrão `mathviz`: envoltos em `<div className={shared.wrapper} d
 - **`SubstitutionAreaMorph`** (9.26): comparação lado a lado da integral em $x$ e em $u = g(x)$ com troca de limites. Props: `mode`, `initialCase`, `caption`.
 - **`BetweenCurvesExplorer`** (9.27): lucro acumulado entre receita e custo marginal (`mode="profit"`) e invariância ao descer abaixo do eixo (`mode="shift"`). Props: `mode`, `initialQ`, `caption`.
 - **`CrossingAndHorizontalSlices`** (9.27): curvas que se cruzam no intervalo (`mode="crossing"`) e faixas horizontais em $dy$ (`mode="horizontal"`). Props: `mode`, `caption`.
+
+## Componentes do aquecedor (Exemplos*)
+
+Figuras da lição 1.2 da trilha de deep learning,
+`deep-learning/do-classico-a-rede-neural/aprender-com-exemplos`. Os dados e as
+contas ficam em `ExemplosRetaComBotao/aquecedor.js`: `HORAS = [1, 2, 3, 4, 5]`,
+`KWH = [1.7, 2.8, 4.6, 6.1, 7.4]`, `W_MELHOR = 1.5`, e as funções `prever`,
+`erros`, `perdas`, `risco` (média das perdas quadráticas),
+`derivadaRisco` (22w − 33 com estes dados), `somaXY`, `somaXX`, `treinar`
+(Σxy ÷ Σx²) e `curvaEmSegmentos` (curva amostrada como segmentos `muted`,
+recortada em [yMin, yMax], porque as `functions` do `CartesianPlane` não têm o
+tom cinza e os segmentos não são recortados pela caixa). As funções recebem
+`xs` e `ys` opcionais, para outros dados. `tnum` e `pnum` são reexportados de
+`FitLineExplorer/apartamentos.js`.
+
+Conferido com Python: L(w) = 11w² − 33w + 24,772; L(1,2) = L(1,8) = 1,012;
+L(1,5) = 0,022.
+
+### ExemplosMedicoes
+
+Os cinco usos aparecem um a um como pontos (horas, kWh), numerados; no fim, o
+tracejado vertical em 6 h com “6 h: quantos kWh?”. Sem props além de `caption`.
+
+```mdx
+<ExemplosMedicoes />
+```
+
+### ExemplosPares
+
+Botões `i = 1` a `i = 5`. O ponto escolhido fica laranja, com tracejados até os
+dois eixos rotulados $x_i$ e $y_i$; o painel escreve o par e a posição no
+NumPy (`x[i - 1]`). Prop `initial` (padrão 3).
+
+### ExemplosRetaComBotao
+
+Cinco retas da família em cinza tracejado (w = 0,5; 1; 1,5; 2; 2,5), a reta
+escolhida em laranja com as previsões para 1 a 5 h (bolinhas vazias), os usos
+medidos em azul. Deslizante de w de 0 a 2,5. Prop `initial` (padrão 1,2).
+
+### ExemplosPerdaDeUm
+
+Dois gráficos lado a lado (empilhados no celular): à esquerda, a reta e o erro
+$e_i$ do exemplo escolhido (verde); à direita, a parábola $\ell = e^2$ com o
+ponto $(e_i, e_i^2)$. Botões de exemplo e deslizante de w. Props `initial`
+(exemplo, padrão 3) e `initialW` (padrão 1,2).
+
+### ExemplosRisco
+
+```mdx
+<ExemplosRisco mode="tracar" />    {/* erros + curva de L traçada ao varrer w; termina em w = 1,2 */}
+<ExemplosRisco mode="tangente" />  {/* tangente deslizando de 0,6 até o fundo, 1,5 */}
+```
+
+`tracar`: à esquerda, a reta e os cinco erros; à direita, L(w) traçada ponto a
+ponto enquanto w varre de 0 a 2,5; no fim o ponto volta ao valor do
+deslizante. Painel: as cinco perdas e a média. `tangente`: só L(w), com a
+tangente (verde, encurtada para não sair da caixa) e o rótulo $L'(w)$ no eixo
+de simetria; painel com o sinal da derivada. Prop `initial`.
+
+### ExemplosFormas
+
+Caixas empilhadas, uma por linha de código do risco (`x`, `y_chapeu = w * x`,
+`erro = y - y_chapeu`, `perda = erro ** 2`, `perda.mean()`), cada uma com a
+forma do array e os valores para w = 1,2. Acendem uma a uma. Usa
+`styles.module.css` próprio.
+
+### ExemplosMediaDeParabolas
+
+Janela w de 1,1 a 1,9. As cinco perdas $\ell_i(w)$ em cinza, desenhadas uma a
+uma (rótulos só em $\ell_1$ e $\ell_5$, as duas pontas), e a média L(w) em
+laranja, com o fundo em 1,5 marcado por tracejado vertical. Tabela abaixo:
+fundo de cada parábola (y ÷ x) e coeficiente de w² (x²).
+
+### ExemplosPrevisao
+
+A reta treinada ŷ = 1,5x, a faixa azul clara de 1 a 5 h (usos medidos) e o
+deslizante da duração de um uso novo (0,5 a 10 h). O painel avisa quando a
+duração está fora da faixa. Prop `initial` (padrão 6).
+
+### ExemplosGrade
+
+L(w) tracejada e os pontos de uma grade de n valores entre 0 e 2,5
+(`np.linspace`); o menor da grade em verde, o fundo de verdade como bolinha
+vazia laranja. Deslizante de n (2 a 30). A grade acerta o fundo exato com
+n = 6, 11, 16, 21 e 26. Prop `initial` (padrão 8).
+
+### ExemplosDadoErrado
+
+Botões escolhem o uso medido errado; deslizante dá o consumo registrado (0 a
+16 kWh). Reta treinada com os dados certos em cinza tracejado, reta treinada
+com o dado errado em laranja, valor certo como bolinha vazia. O painel refaz
+w = Σxy ÷ Σx² e a previsão para 6 h. Props `initialUse` (padrão 5) e
+`initialValue` (padrão 15).
+
+## Componentes de deep learning: descida do gradiente (1.3)
+
+Todos seguem o padrão `mathviz` (`<div className={shared.wrapper} data-explorer="...">`, `CartesianPlane`, `Formula`, `useAnimation`, só os tons `--mv-tone-1..3`). Os números saem de `src/components/DescidaDados/index.js`, que guarda os cinco usos do aquecedor (`X`, `Y`) e calcula `perda(w)` e `derivada(w)` com as mesmas fórmulas do código NumPy da lição; `caminho(eta, w0, passos, d, sinal)` devolve `[w_0, ..., w_passos]`. O mesmo arquivo tem `num`/`numTex` (vírgula decimal, sem notação científica), `recortar` (recorta um segmento pela janela, porque o `CartesianPlane` não recorta `segments`) e `passoMalha`.
+
+
+
+### DescidaNevoeiro
+
+Perfil de vale h(s) = 1,2 + 0,16 (s − 6,2)² − 0,012 (s − 6,2)³ (um vale só no desenho), coberto por um nevoeiro com um furo em volta do caminhante. Nove passos de descida com taxa 0,8, calculados no componente; as pegadas ficam visíveis. Quadro final: o caminhante no fundo, com a inclinação quase zero. Prop: `caption`.
+
+### DescidaLadoDoPasso
+
+```mdx
+<DescidaLadoDoPasso initial={0.5} caption="..." />
+```
+
+Parábola L(w) = 11w² − 33w + 24,772 em [−0,5; 3,5]; deslizante de w; tangente laranja (derivada negativa) ou verde (positiva), com ponta de seta no lado em que a perda diminui; em w = 1,5 a tangente fica horizontal, sem seta. Painel: L'(w) = 22w − 33 com o número. Props: `initial`, `caption`.
+
+### DescidaPassoAnimado
+
+```mdx
+<DescidaPassoAnimado eta={0.02} w0={0} passos={6} caption="..." />
+<DescidaPassoAnimado eta={0.04} passos={5} casas={6} />
+<DescidaPassoAnimado eta={0.02} passos={3} sinal="mais" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `eta`, `w0`, `passos` | taxa, ponto de partida e número de passos |
+| `sinal` | `'menos'` (padrão, a regra certa) ou `'mais'` (o erro de somar a derivada: a escada sobe) |
+| `casas` | casas decimais da tabela (padrão 4) |
+| `caption` | legenda |
+
+Cada passo: a tangente (verde) aparece, a seta laranja anda o passo na horizontal, o ponto cai até a curva. A janela se ajusta ao caminho. Rótulos só nos degraus com mais de 46 px.
+
+### DescidaTaxa
+
+Dois gráficos (lado a lado; empilhados no celular): cordas da descida sobre a parábola e w_k por passo k, sempre de w_0 = 0, 10 passos. Deslizante de η (0,005 a 0,1) e botões com os valores do plano (0,01; 0,04; 0,05; 0,08; 0,1); o botão redesenha os passos um por um. Painel: w_1 a w_5 e o comportamento com a distância depois de 10 passos. Props: `initial`, `caption`.
+
+### DescidaFator
+
+Barras de w_k − 1,5 para k = 0 a 8 (laranja à esquerda do fundo, verde à direita), calculadas pelo laço, não pela fórmula. Deslizante de η de 0 a 0,1 e botões 0,01; 0,02; 1/22; 0,08; 1/11; 0,1. Painel: a razão entre as duas primeiras barras ao lado de 1 − 22η, e o veredito (encolhe, zera, oscila e converge, r = −1, diverge). As barras ficam em x = k + 1 e o número do passo no alto, para não cobrir os eixos. Props: `initial`, `caption`.
+
+### DescidaDoisVales
+
+Perda inventada f(w) = w⁴ − 4w² + w + 6 (vale fundo em w ≈ −1,473, topo em 0,126, vale raso em 1,347). Deslizante do ponto de partida (−2 a 2); descida com η = 0,02 e 300 passos; mostra os 14 primeiros pontos e o ponto final. Com partida fora de [−2, 2] um passo pode pular o morro (w_0 = 4 vai a −0,5), por isso o deslizante fica nessa faixa. Props: `initial`, `caption`.
+
+### DescidaParada
+
+|L'(w_k)| para k = 0 a 32 (η = 0,02, w_0 = 0) em escala logarítmica (rótulos 10^n; o desenho sobe 7,3 para o eixo x ficar embaixo). Deslizante da tolerância de 10⁻⁶ a 10⁻¹; marca o primeiro passo abaixo dela (18 para 10⁻³). Props: `initial` (expoente, padrão −3), `caption`.
