@@ -30,8 +30,10 @@ Estude os capítulos nesta ordem:
 8. [Revisão geral](./revisao-geral): o arco inteiro em exercícios que misturam
    os capítulos.
 9. Cálculo: medir o que muda a cada instante. O capítulo começa pelo
-   [Cálculo 1](./calculo/calculo-1/): limite, derivada e integral. Os cursos
-   seguintes de cálculo entram no mesmo capítulo, depois dele.
+   [Cálculo 1](./calculo/calculo-1/): limite, derivada e integral. Segue o
+   [Cálculo 2](./calculo/calculo-2/), de funções de várias variáveis: gradiente,
+   hessiana e integrais duplas. Outros cursos de cálculo entram no mesmo
+   capítulo, depois dele.
 10. [Análise combinatória](./analise-combinatoria/): contar maneiras de
     escolher e ordenar, construindo a base de contagem para probabilidade.
 11. [Álgebra linear](./algebra-linear/): vetores com qualquer número de

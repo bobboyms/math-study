@@ -338,12 +338,13 @@ manter o passo firme:
 
 ## O que vem depois
 
-Este capítulo termina onde um curso de **Cálculo 2** começaria: técnicas de
-integração além da substituição (como integração por partes e frações parciais),
-integrais impróprias em intervalos infinitos, volumes de sólidos por integração,
-sequências e séries de potências. A [última lição](./area-entre-curvas) mostra,
-em poucas linhas, o que cada um desses temas faz com as ferramentas construídas
-aqui.
+O [Cálculo 2](../calculo-2/) continua daqui com funções de várias variáveis:
+derivadas parciais, gradiente e integrais duplas. Ficam para um **Cálculo 3**,
+ainda não escrito, as técnicas de integração além da substituição (como
+integração por partes e frações parciais), as integrais impróprias em
+intervalos infinitos, os volumes de sólidos por integração e as sequências e
+séries de potências. A [última lição](./area-entre-curvas) mostra, em poucas
+linhas, o que cada um desses temas faz com as ferramentas construídas aqui.
 
 Dentro deste próprio curso, outros dois capítulos conversam com o cálculo,
 embora você possa iniciá-los de forma independente:

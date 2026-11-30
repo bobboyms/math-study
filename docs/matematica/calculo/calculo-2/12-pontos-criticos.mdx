@@ -1,0 +1,1100 @@
+---
+title: Pontos críticos
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import Superficie3D from '@site/src/components/Superficie3D';
+import CartesianPlane from '@site/src/components/CartesianPlane';
+import PontosCriticosPlano from '@site/src/components/PontosCriticosPlano';
+import PontosCriticosDirecoes from '@site/src/components/PontosCriticosDirecoes';
+import PontosCriticosInconclusivo from '@site/src/components/PontosCriticosInconclusivo';
+
+export const terreno = (x, y) => x * x * x - 3 * x + 3 * y - y * y * y;
+export const gradTerreno = (x, y) => [3 * x * x - 3, 3 - 3 * y * y];
+export const perda = (w, b) => 11 * w * w + 6 * w * b + b * b - 33 * w - 9.04 * b + 24.772;
+
+# Pontos críticos
+
+## Problema motivador: o aplicativo que precisa achar cumes, vales e passagens
+
+Um aplicativo de trilhas recebe o terreno de um parque como uma fórmula. Com
+$x$ apontando para o leste e $y$ para o norte, os dois em km e a sede do
+parque na origem, a altura do chão é
+
+$$
+h(x, y) = x^3 - 3x + 3y - y^3,
+$$
+
+em dezenas de metros acima da sede ($h = 4$ quer dizer 40 m acima; $h = -4$,
+40 m abaixo). O parque é o quadrado de $-2{,}2$ a $2{,}2$ km nas duas
+direções.
+
+O aplicativo precisa marcar no mapa três tipos de lugar: os **cumes** (onde
+quem chega não tem mais para onde subir), os **fundos de vale** (onde a água
+da chuva para) e as **passagens** entre dois morros, por onde as trilhas
+cruzam a serra. Ninguém vai olhar o mapa: o programa precisa de uma regra
+que ele possa calcular.
+
+<Superficie3D
+  explorer="pc-motivador-3d"
+  f={terreno}
+  grad={gradTerreno}
+  x={[-1.9, 1.9]}
+  y={[-1.9, 1.9]}
+  z={[-4.4, 4.4]}
+  n={30}
+  view={[-120, 52]}
+  aspect={[1, 1, 0.5]}
+  points={[
+    {at: [1, 1], label: 'P', tone: 2},
+    {at: [-1, 1], label: 'Q', tone: 2},
+    {at: [-1, -1], label: 'R', tone: 2},
+    {at: [1, -1], label: 'S', tone: 2},
+  ]}
+  caption="A parte central do terreno do parque, de −1,9 a 1,9 km nas duas direções. Em Q há um morro, em S um vale, e em P e R o chão sobe numa direção e desce na outra. Arraste para girar."
+/>
+
+A primeira ideia do programador é a da 9.35: onde o chão é plano, o
+gradiente é nulo. Arraste o ponto no mapa e procure os lugares em que o
+painel mostra $\nabla h = (0,\ 0)$.
+
+<MapaDeNivel
+  explorer="pc-motivador-mapa"
+  f={terreno}
+  grad={gradTerreno}
+  x={[-2.2, 2.2]}
+  y={[-2.2, 2.2]}
+  levels={[-6, -4, -2, 0, 2, 4, 6]}
+  bands
+  n={80}
+  step={1}
+  fname="h"
+  gradScale={0.08}
+  drag={{at: [0.4, 1.6], snap: 0.1, label: 'X'}}
+  caption="Curvas de nível do terreno, de 2 em 2 (20 m). Arraste X: a seta é o gradiente, encolhido para 0,08 do tamanho. Ele zera em quatro pontos: (1, 1), (−1, 1), (−1, −1) e (1, −1)."
+/>
+
+O gradiente zera em quatro pontos: $P = (1,\ 1)$, $Q = (-1,\ 1)$,
+$R = (-1,\ -1)$ e $S = (1,\ -1)$. Nos quatro, o chão é plano. Mesmo assim,
+são lugares muito diferentes.
+
+> **Pergunta central:** que conta, feita só no ponto, diz se um ponto de
+> gradiente nulo é cume, fundo de vale ou passagem? E o cume $Q$ é o ponto
+> mais alto do parque?
+
+A seção **Resolvendo o problema do parque** responde as duas perguntas.
+
+## Roteiro da lição
+
+1. Um extremo local no interior do domínio, num ponto onde $f$ é
+   diferenciável, tem gradiente nulo. Os outros candidatos são os pontos
+   sem derivada e a borda.
+2. Num ponto de gradiente nulo, o plano tangente é horizontal. Quem decide é
+   o termo da hessiana: a superfície fica acima do plano, abaixo, ou dos dois
+   lados.
+3. Completar o quadrado mostra que o sinal desse termo em todas as direções
+   depende de dois números: $D = f_{xx}f_{yy} - f_{xy}^2$ e o sinal de
+   $f_{xx}$. É o teste da segunda derivada.
+4. Com $D = 0$, o teste não decide.
+5. Os autovalores da hessiana contam a mesma história, e com eles o teste
+   vale para $n$ variáveis.
+6. Mínimo local vence a vizinhança; o mínimo global vence o domínio inteiro.
+7. Na perda do aquecedor, o mínimo local é global, porque a fórmula de
+   segunda ordem é exata em todo lugar.
+
+## Para que isso serve?
+
+- **Conferir que o treino achou um mínimo.** Na perda do aquecedor, o
+  gradiente zera em $M = (1{,}47;\ 0{,}11)$. A hessiana ali é
+  $\begin{bmatrix} 22 & 6 \\ 6 & 2 \end{bmatrix}$, com
+  $D = 22 \times 2 - 6^2 = 8 > 0$ e $L_{ww} = 22 > 0$: é um mínimo. A seção
+  sobre o aquecedor mostra que é o único, e global.
+- **Lucro de dois produtos.** Uma fábrica tem lucro
+  $P(x, y) = 40x + 60y - 2x^2 - 2xy - 3y^2$, em milhares de reais, com $x$ e
+  $y$ em milhares de unidades. O gradiente zera em $(6,\ 8)$, com
+  $D = (-4)(-6) - (-2)^2 = 20 > 0$ e $P_{xx} = -4 < 0$: um máximo, de
+  R\$ 360 mil (Exemplo 1).
+- **Selas no treino de redes.** A rede mais simples possível, com dois pesos
+  multiplicados, $\hat{y} = w_2 w_1 x$, ajustada ao dado $x = 1$, $y = 1$,
+  tem perda $(w_1 w_2 - 1)^2$. Na origem o gradiente é nulo e
+  $D = 0 \times 0 - (-2)^2 = -4$: uma sela. Quem começa o treino com os dois
+  pesos em zero não sai do lugar (Exemplo 3). Em redes grandes, experimentos
+  indicam que a maior parte dos pontos de gradiente nulo com perda alta são
+  selas, e não mínimos ruins (Dauphin e colegas, 2014). Isso é resultado de
+  experimentos e de um modelo simplificado, não um teorema.
+- **Dentro da matemática.** A [9.41 Descida do gradiente](./descida-do-gradiente)
+  procura o mínimo sem resolver $\nabla L = \vec{0}$, e esta lição diz o que
+  ela pode encontrar no caminho. A
+  [9.42 Multiplicadores de Lagrange](./multiplicadores-de-lagrange) trata o
+  caso em que o ótimo está preso a uma restrição.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Extremos e candidatos ([9.16 O sinal da derivada](../calculo-1/sinal-da-derivada) e [9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos)).**
+Para $f(x) = x^3 - 3x$ no intervalo $[-1{,}5;\ 2{,}5]$, onde estão os
+pontos críticos? Qual é o máximo global, e onde ele acontece?
+
+<details>
+<summary>Conferir</summary>
+
+$f'(x) = 3x^2 - 3$ zera em $x = -1$ e $x = 1$. Os candidatos são esses dois
+e as pontas: $f(-1{,}5) = 1{,}125$, $f(-1) = 2$, $f(1) = -2$ e
+$f(2{,}5) = 8{,}125$. O máximo global é $8{,}125$, na ponta $x = 2{,}5$, onde
+a derivada não é zero. O $x = -1$ é só máximo local. Lembre também a
+definição da 9.16: ponto crítico é uma entrada do domínio onde $f' = 0$
+**ou** onde $f'$ não existe, como o bico de $\lvert x \rvert$.
+
+</details>
+
+**2. Teste da segunda derivada ([9.20 Segunda derivada e concavidade](../calculo-1/segunda-derivada-e-concavidade)).**
+Classifique os pontos críticos de $x^3 - 3x$ pelo teste da segunda derivada.
+O que o teste diz de $x^4$ em $x = 0$?
+
+<details>
+<summary>Conferir</summary>
+
+$f''(x) = 6x$. Em $x = -1$, $f'' = -6 < 0$: máximo local. Em $x = 1$,
+$f'' = 6 > 0$: mínimo local. Para $x^4$, $f''(0) = 0$, e o teste não decide.
+Quem decide é o sinal da derivada dos dois lados: $x^4$ tem mínimo, $-x^4$
+tem máximo e $x^3$ não tem nenhum dos dois, todos com $f''(0) = 0$.
+
+</details>
+
+**3. Gradiente nulo num extremo ([9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)).**
+Se $f$ é diferenciável e tem mínimo local num ponto do interior do domínio,
+quanto vale o gradiente ali? A volta vale?
+
+<details>
+<summary>Conferir</summary>
+
+O gradiente é $\vec{0}$: cada fatia pelo ponto tem mínimo ali, e pelo
+teorema de Fermat da 9.17 a derivada de cada fatia é zero. A volta é falsa:
+$xy$ tem gradiente nulo na origem, e lá há uma sela.
+
+</details>
+
+**4. A aproximação de segunda ordem ([9.39 Segunda ordem e hessiana](./derivadas-de-segunda-ordem-e-hessiana)).**
+Num ponto $\vec{p}$, $\nabla f(\vec{p}) = \vec{0}$ e
+$H = \begin{bmatrix} 4 & 1 \\ 1 & 2 \end{bmatrix}$. Estime
+$f(\vec{p} + \vec{v}) - f(\vec{p})$ para $\vec{v} = (0{,}1;\ -0{,}1)$.
+
+<details>
+<summary>Conferir</summary>
+
+Com o gradiente nulo, sobra $\frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$:
+$\frac{1}{2}(4 \times 0{,}01 + 2 \times 1 \times 0{,}1 \times (-0{,}1) + 2 \times 0{,}01) = \frac{1}{2}(0{,}04 - 0{,}02 + 0{,}02) = 0{,}02$.
+
+</details>
+
+**5. Completar o quadrado ([4.4 Completar o quadrado](../../equacoes/completar-o-quadrado)).**
+Escreva $h^2 + 4hk + 5k^2$ como um quadrado mais outra parcela.
+
+<details>
+<summary>Conferir</summary>
+
+$(h + 2k)^2 = h^2 + 4hk + 4k^2$. Falta $k^2$ para chegar a $5k^2$:
+$h^2 + 4hk + 5k^2 = (h + 2k)^2 + k^2$. Confira com $h = 1$, $k = 1$: os dois
+lados dão 10.
+
+</details>
+
+**6. Traço, determinante e autovalores ([11.11 Autovalores e autovetores](../../algebra-linear/autovalores-e-autovetores)).**
+Para $A = \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$, quanto valem o
+traço e o determinante? Quais são os autovalores?
+
+<details>
+<summary>Conferir</summary>
+
+Traço $2 + 2 = 4$, determinante $4 - 9 = -5$
+([11.9 Determinante](../../algebra-linear/determinante)). A equação é
+$\lambda^2 - 4\lambda - 5 = 0$, com raízes $5$ e $-1$. Confira: a soma é o
+traço, 4, e o produto é o determinante, $-5$.
+
+</details>
+
+## Um extremo no interior, onde f é diferenciável, tem gradiente nulo; os outros candidatos são os bicos e a borda
+
+As definições são as do Cálculo 1, com um disco no lugar do intervalo.
+
+> **Definição.** Seja $f$ definida num domínio $D_f$ do plano e $\vec{p}$ um
+> ponto de $D_f$. A função tem **mínimo local** em $\vec{p}$ quando existe
+> um disco em volta de $\vec{p}$ tal que $f(\vec{p}) \le f(\vec{x})$ para
+> todo $\vec{x}$ de $D_f$ dentro desse disco. Tem **mínimo global** quando
+> $f(\vec{p}) \le f(\vec{x})$ para **todo** $\vec{x}$ de $D_f$. Máximo local
+> e global, trocando $\le$ por $\ge$. Um ponto é **interior** a $D_f$ quando
+> algum disco em volta dele cabe inteiro em $D_f$; os outros pontos de
+> $D_f$ são da **borda**.
+
+A 9.35 mostrou o fato principal: se $f$ é diferenciável em $\vec{p}$, e
+$\vec{p}$ é mínimo ou máximo local no interior do domínio, então
+$\nabla f(\vec{p}) = \vec{0}$. A prova usou as duas fatias pelo ponto e o
+teorema de Fermat de uma variável. Ela precisa de duas hipóteses, e cada
+uma deixa escapar um tipo de candidato.
+
+- **Sem derivada.** O cone $f(x, y) = \sqrt{x^2 + y^2}$, a distância à
+  origem, tem o mínimo global na ponta, $f(0, 0) = 0$. Ali o gradiente nem
+  existe: a fatia $y = 0$ é $\lvert x \rvert$, que tem bico em 0
+  ([9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)).
+- **Na borda.** Num ponto da borda, não dá para andar para os dois lados de
+  cada fatia, e o argumento de Fermat não funciona. Em $f(x, y) = x + y$ no
+  quadrado $[0, 1] \times [0, 1]$, o mínimo é $f(0, 0) = 0$ e o máximo é
+  $f(1, 1) = 2$, e o gradiente é $(1,\ 1)$ em todo ponto.
+
+<Superficie3D
+  explorer="pc-cone"
+  f={(x, y) => Math.sqrt(x * x + y * y)}
+  x={[-1.5, 1.5]}
+  y={[-1.5, 1.5]}
+  z={[0, 2.1]}
+  n={28}
+  view={[30, 22]}
+  aspect={[1, 1, 0.7]}
+  rotate={false}
+  points={[{at: [0, 0], label: '\\text{mínimo, sem gradiente}', tone: 2, dy: 18}]}
+  caption="O cone z = √(x² + y²). O mínimo fica na ponta, onde a superfície faz um bico e não tem plano tangente: o gradiente não existe ali."
+/>
+
+<MapaDeNivel
+  explorer="pc-borda"
+  f={(x, y) => x + y}
+  x={[-0.4, 1.4]}
+  y={[-0.4, 1.4]}
+  width={300}
+  levels={[0.5, 1, 1.5]}
+  step={0.5}
+  region={{inside: (x, y) => x >= 0 && x <= 1 && y >= 0 && y <= 1}}
+  arrows={[
+    {from: [0, 0], grad: true, scale: 0.25},
+    {from: [1, 1], grad: true, scale: 0.25},
+  ]}
+  points={[
+    {at: [0, 0], label: '\\text{mín}', tone: 3, dx: -20, dy: 14},
+    {at: [1, 1], label: '\\text{máx}', tone: 3, dx: 22, dy: -12},
+  ]}
+  caption="f(x, y) = x + y no quadrado sombreado. As retas são curvas de nível. O mínimo e o máximo ficam em dois cantos, e lá a seta do gradiente (encolhida para 0,25) não é nula."
+/>
+
+Para ter uma lista que não deixa nenhum extremo de fora, junte os dois
+casos à definição de ponto crítico, que no Cálculo 1 também tinha duas
+portas.
+
+> **Ponto crítico.** Um ponto interior $\vec{p}$ do domínio de $f$ é um
+> **ponto crítico** quando $\nabla f(\vec{p}) = \vec{0}$ ou quando $f$ não é
+> diferenciável em $\vec{p}$.
+>
+> **Lista de candidatos.** Todo mínimo ou máximo local de $f$ está num
+> ponto crítico ou na borda do domínio.
+
+A 9.35 já tinha chamado de ponto crítico o ponto de gradiente nulo, que é o
+caso mais comum; a definição acima acrescenta a segunda porta. A lista vale
+num sentido só, como o Fermat de uma variável: todo extremo está nela, mas nem
+todo ponto dela é extremo.
+
+**Exemplo.** Os quatro pontos $P$, $Q$, $R$ e $S$ do parque são pontos
+críticos: são interiores, e $\nabla h = (3x^2 - 3,\ 3 - 3y^2)$ zera quando
+$x^2 = 1$ e $y^2 = 1$. Cada equação tem duas raízes, $1$ e $-1$, e as
+combinações dão os quatro pontos.
+
+**Contraexemplo.** Ser ponto crítico não faz do ponto um extremo. A sela
+$xy$ tem gradiente nulo na origem e não tem mínimo nem máximo lá. Um ponto
+de gradiente nulo que não é mínimo local nem máximo local se chama
+**ponto de sela**.
+O nome vem da forma de $x^2 - y^2$, mas a definição não exige essa forma.
+
+<details>
+<summary>Confira: onde ficam o mínimo e o máximo de f(x, y) = x² + y² no disco x² + y² ≤ 1? Por qual porta da lista cada um entra?</summary>
+
+O mínimo é $f(0, 0) = 0$, no centro: um ponto interior com
+$\nabla f = (2x,\ 2y) = (0,\ 0)$, um ponto crítico. O máximo é 1, atingido
+em toda a circunferência $x^2 + y^2 = 1$, que é a borda do disco. Lá o
+gradiente não é nulo: em $(1,\ 0)$, vale $(2,\ 0)$.
+
+</details>
+
+## Num ponto crítico, o plano tangente é horizontal, e quem decide é o termo da hessiana
+
+Num ponto de gradiente nulo, as duas inclinações valem zero, e o plano
+tangente é horizontal: $z = f(\vec{p})$. Esse plano é o chão plano que o
+aplicativo encontrou nos quatro pontos. Ele não diz de que tipo é o ponto,
+porque a superfície encosta nele dos três jeitos. Escolha um ponto na
+figura.
+
+<PontosCriticosPlano caption="O terreno perto de cada ponto de gradiente nulo, com o plano tangente (verde claro), que é horizontal. A curva laranja é a fatia em x (y fixo), e a verde é a fatia em y (x fixo). Em Q a superfície fica abaixo do plano, em S fica acima, e em P e R fica acima numa direção e abaixo na outra." />
+
+A aproximação de segunda ordem da 9.39 diz o que acontece perto do ponto.
+Com $\nabla f(\vec{p}) = \vec{0}$, o termo do gradiente some, e sobra
+
+$$
+f(\vec{p} + \vec{v}) - f(\vec{p}) = \tfrac{1}{2}\,\vec{v}^{\mathsf{T}} H(\vec{p})\,\vec{v} + E(\vec{v}),
+$$
+
+com o erro $E(\vec{v})$ pequeno mesmo comparado com
+$\lVert \vec{v} \rVert^2$. O que muda em relação à 9.39: lá o termo da
+hessiana era um ajuste fino da reta; aqui ele é **todo** o comportamento
+perto do ponto.
+
+Escreva o passo como $\vec{v} = t\vec{u}$, com $\vec{u}$ unitário. Então
+$\vec{v}^{\mathsf{T}} H \vec{v} = t^2\,\vec{u}^{\mathsf{T}} H \vec{u}$, e
+$\vec{u}^{\mathsf{T}} H \vec{u}$ é a curvatura na direção $\vec{u}$ (9.39).
+Há três situações:
+
+1. a curvatura é positiva em **todas** as direções: perto de $\vec{p}$, a
+   função só sobe, e $\vec{p}$ é mínimo local;
+2. a curvatura é negativa em todas as direções: $\vec{p}$ é máximo local;
+3. ela é positiva numa direção e negativa noutra: andando pela primeira, a
+   função sobe; pela segunda, desce. Há pontos mais altos e mais baixos em
+   qualquer disco, e $\vec{p}$ é sela.
+
+Por que o erro não estraga o caso 1? Seja $m > 0$ a menor das curvaturas,
+que a 9.39 mostrou ser o menor autovalor de $H$. Então
+$\frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v} \ge \frac{1}{2}m\lVert \vec{v} \rVert^2$.
+Perto de $\vec{p}$, o erro fica menor que $\frac{1}{4}m\lVert \vec{v} \rVert^2$,
+e a diferença $f(\vec{p} + \vec{v}) - f(\vec{p})$ continua positiva. No caso
+3, cada direção é uma fatia de uma variável com $g'(0) = 0$, e o teste da
+9.20 decide cada fatia.
+
+> **Teorema.** Seja $f$ com todas as derivadas de segunda ordem contínuas
+> num disco em volta de um ponto interior $\vec{p}$, com
+> $\nabla f(\vec{p}) = \vec{0}$.
+>
+> - Se $\vec{v}^{\mathsf{T}} H(\vec{p})\,\vec{v} > 0$ para todo
+>   $\vec{v} \neq \vec{0}$, então $\vec{p}$ é mínimo local.
+> - Se $\vec{v}^{\mathsf{T}} H(\vec{p})\,\vec{v} < 0$ para todo
+>   $\vec{v} \neq \vec{0}$, então $\vec{p}$ é máximo local.
+> - Se a conta é positiva para algum $\vec{v}$ e negativa para outro, então
+>   $\vec{p}$ é sela.
+> - Nos outros casos (a conta nunca troca de sinal, mas vale zero em alguma
+>   direção), a hessiana não decide.
+
+**Exemplo.** Em $S = (1,\ -1)$, $h_{xx} = 6x = 6$, $h_{yy} = -6y = 6$ e
+$h_{xy} = 0$, então $\vec{v}^{\mathsf{T}} H \vec{v} = 6v_1^2 + 6v_2^2$,
+positivo para todo $\vec{v} \neq \vec{0}$: mínimo local, o fundo do vale.
+
+**Contraexemplo.** Olhar só as fatias dos eixos não basta. Em
+$f = x^2 + 3xy + y^2$, a 9.39 achou $f_{xx} = 2$ e $f_{yy} = 2$, as duas
+fatias curvando para cima, e curvatura $-1$ na diagonal
+$\frac{1}{\sqrt{2}}(1,\ -1)$. A origem é sela.
+
+<details>
+<summary>Confira: num ponto crítico, H = [[0, 1], [1, 0]], a hessiana de xy. Escreva vᵀHv e diga se o ponto é mínimo, máximo ou sela.</summary>
+
+$\vec{v}^{\mathsf{T}} H \vec{v} = 2v_1 v_2$. Com $\vec{v} = (1,\ 1)$ dá 2,
+positivo; com $\vec{v} = (1,\ -1)$ dá $-2$, negativo. Os dois sinais
+aparecem: sela.
+
+</details>
+
+## Completar o quadrado reduz a pergunta a dois sinais: o de $D$ e o de $f_{xx}$
+
+Testar todas as direções, uma por uma, é impossível: são infinitas. Mas a
+conta $\vec{v}^{\mathsf{T}} H \vec{v}$ tem uma forma fixa, e a forma decide.
+Chame $a = f_{xx}$, $b = f_{xy}$, $c = f_{yy}$ e $\vec{v} = (h,\ k)$:
+
+$$
+Q(h, k) = \vec{v}^{\mathsf{T}} H \vec{v} = a h^2 + 2b\,hk + c k^2.
+$$
+
+**O que queremos:** escrever $Q$ como soma de dois quadrados com pesos, porque
+o sinal de um quadrado é conhecido. **A propriedade:** a da 4.4,
+$h^2 + 2mh = (h + m)^2 - m^2$, aqui com $m = \frac{b}{a}k$. Supondo
+$a \neq 0$:
+
+$$
+\begin{array}{rl}
+Q & = a\left(h^2 + 2\tfrac{b}{a}k\,h\right) + c k^2 \\[6pt]
+  & = a\left[\left(h + \tfrac{b}{a}k\right)^2 - \tfrac{b^2}{a^2}k^2\right] + c k^2 \\[6pt]
+  & = a\left(h + \tfrac{b}{a}k\right)^2 + \left(c - \tfrac{b^2}{a}\right)k^2 \\[6pt]
+  & = a\left(h + \tfrac{b}{a}k\right)^2 + \dfrac{ac - b^2}{a}\,k^2.
+\end{array}
+$$
+
+O que muda é a escrita; o valor de $Q$ é o mesmo para cada $(h, k)$. Teste
+com a hessiana do aquecedor, $a = 22$, $b = 6$, $c = 2$, e
+$h = k = 0{,}1$: a forma original dá $0{,}36$ (pergunta 4 da 9.39), e a nova
+dá $22\left(0{,}1 + \frac{3}{11} \times 0{,}1\right)^2 + \frac{4}{11} \times 0{,}01 = 0{,}35636 + 0{,}00364 = 0{,}36$.
+
+O número $ac - b^2$ é o determinante da hessiana (11.9). Os livros o chamam
+de $D$:
+
+$$
+D = f_{xx}f_{yy} - f_{xy}^2 = \det H.
+$$
+
+Agora leia os pesos dos dois quadrados, $a$ e $\frac{D}{a}$.
+
+- **$D > 0$ e $a > 0$.** Os dois pesos são positivos, então $Q \ge 0$. E
+  $Q = 0$ só se os dois quadrados zeram: $k = 0$, e então $h = 0$. Logo
+  $Q > 0$ para todo $\vec{v} \neq \vec{0}$: mínimo.
+- **$D > 0$ e $a \lt 0$.** Os dois pesos são negativos: $Q \lt 0$ para todo
+  $\vec{v} \neq \vec{0}$, máximo.
+- **$D \lt 0$.** Os pesos têm sinais opostos. Com $k = 0$ e $h = 1$,
+  $Q = a$; com $k = 1$ e $h = -\frac{b}{a}$, $Q = \frac{D}{a}$, do sinal
+  contrário: sela. (Se $a = 0$, então $D = -b^2 \lt 0$ força $b \neq 0$, e
+  $Q = k(2bh + ck)$ troca de sinal quando $h$ vai de muito negativo a muito
+  positivo, com $k = 1$.)
+- **$D = 0$.** Sobra $Q = a\left(h + \frac{b}{a}k\right)^2$, que vale zero
+  ao longo da reta $h = -\frac{b}{a}k$: há uma direção em que a hessiana não
+  vê nada. É o caso que a hessiana não decide. (Se $a = 0$, $D = 0$ força
+  $b = 0$, e sobra $Q = ck^2$, que vale zero ao longo do eixo $h$: a mesma
+  direção cega.)
+
+Repare num detalhe: com $D > 0$, $a$ não pode ser zero (se $a = 0$,
+$D = -b^2 \le 0$), e $ac > b^2 \ge 0$ obriga $a$ e $c$ a terem o mesmo
+sinal. Por isso o teste pode olhar $f_{xx}$ ou $f_{yy}$: com $D > 0$, os dois
+dizem a mesma coisa.
+
+Mexa nos três números da hessiana e veja a curva das curvaturas cruzar o
+zero exatamente quando $D$ fica negativo.
+
+<PontosCriticosDirecoes caption="Os deslizantes escolhem a hessiana num ponto de gradiente nulo. À esquerda, as curvas de nível de ½vᵀHv, o que sobra perto do ponto (faixas mais fortes onde o valor é maior); a reta laranja é a direção θ. À direita, a curvatura em cada direção de 0° a 180°: azul onde é positiva, laranja onde é negativa. O painel dá D e o veredito." />
+
+> **Teste da segunda derivada (duas variáveis).** Seja $f$ com todas as
+> derivadas de segunda ordem contínuas num disco em volta de um ponto
+> interior $\vec{p}$, com $\nabla f(\vec{p}) = \vec{0}$, e seja
+> $D = f_{xx}(\vec{p})f_{yy}(\vec{p}) - f_{xy}(\vec{p})^2$.
+>
+> - $D > 0$ e $f_{xx}(\vec{p}) > 0$: mínimo local.
+> - $D > 0$ e $f_{xx}(\vec{p}) \lt 0$: máximo local.
+> - $D \lt 0$: sela.
+> - $D = 0$: o teste não decide.
+
+Com uma variável, a hessiana é a tabela $1 \times 1$ com $f''$, e o teste
+vira o da 9.20. O que é novo em duas variáveis é a derivada mista: ela entra
+em $D$ com o sinal de menos, e uma torção grande ($f_{xy}^2$ maior que
+$f_{xx}f_{yy}$) transforma em sela um ponto cujas duas fatias curvam para o
+mesmo lado.
+
+**Exemplo.** Em $x^2 + 3xy + y^2$: $D = 2 \times 2 - 3^2 = -5 \lt 0$, sela,
+como a seção anterior viu pela diagonal.
+
+**Contraexemplo.** O teste só vale onde o gradiente é nulo. No canto
+$(2{,}2;\ -2{,}2)$ do parque, $h_{xx} = 13{,}2$, $h_{yy} = 13{,}2$ e
+$h_{xy} = 0$: $D > 0$ e $h_{xx} > 0$. Mas lá
+$\nabla h = (11{,}52;\ -11{,}52)$, e o chão é inclinado: o canto não é um
+fundo de vale. A curvatura diz para que lado a superfície se curva, não se
+o ponto é o mais baixo.
+
+<details>
+<summary>Confira: classifique a origem para f(x, y) = x² − 4xy + 5y², pelo teste e completando o quadrado.</summary>
+
+$f_{xx} = 2$, $f_{xy} = -4$, $f_{yy} = 10$. $D = 2 \times 10 - (-4)^2 = 4 > 0$
+e $f_{xx} > 0$: mínimo. Completando o quadrado,
+$f = (x - 2y)^2 + y^2$, que só vale zero quando $y = 0$ e $x = 2y = 0$. Se
+você calculou $D = 20 - 4 = 16$, usou $f_{xy}$ no lugar de $f_{xy}^2$ (e
+trocou o sinal dele); o veredito saiu certo por sorte.
+
+</details>
+
+## Quando D = 0, o teste não decide
+
+No caso $D = 0$, a hessiana tem uma direção cega: a curvatura vale zero
+nela. Nessa direção, quem decide são os termos de ordem 3 e 4, que a
+aproximação de segunda ordem jogou fora. Os quatro exemplos da figura têm
+gradiente nulo e $D = 0$ na origem, e terminam de quatro jeitos.
+
+<PontosCriticosInconclusivo caption="Quatro funções com gradiente nulo e D = 0 na origem, com as fatias pelos eixos (laranja em y = 0, verde em x = 0). Nas três primeiras a hessiana é toda zero; em x² + y³, só na direção do eixo y. A primeira tem mínimo, a segunda máximo, e as duas últimas nenhum dos dois." />
+
+| Função | $H(0, 0)$ | Direção cega | O que acontece na origem |
+|---|---|---|---|
+| $x^4 + y^4$ | zero | todas | mínimo: a função é $\ge 0 = f(0, 0)$ |
+| $-x^4 - y^4$ | zero | todas | máximo: a função é $\le 0$ |
+| $x^4 - y^4$ | zero | todas | sela: $t^4$ no eixo $x$, $-t^4$ no eixo $y$ |
+| $x^2 + y^3$ | $\begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}$ | eixo $y$ | sela: no eixo $y$, $t^3$ troca de sinal |
+
+Quando o teste não decide, olhe a própria função perto do ponto: escreva-a
+como soma de termos com sinal conhecido, ou ande por retas e curvas que
+passam pelo ponto. Uma reta em que a função sobe e outra em que ela desce
+provam a sela. Para provar um mínimo, é preciso mostrar que
+$f(\vec{x}) \ge f(\vec{p})$ em todo um disco, e não só em algumas retas.
+
+**Exemplo.** $f = x^2 + y^4$: $H(0, 0) = \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}$
+e $D = 0$. Mas $x^2 + y^4 \ge 0 = f(0, 0)$ em todo ponto: mínimo global.
+
+**Contraexemplo.** $D = 0$ não quer dizer “não é extremo” nem “sela”. O
+exemplo anterior é um mínimo com $D = 0$, como $x^4$ era um mínimo com
+$f''(0) = 0$ na 9.20.
+
+<details>
+<summary>Confira: em f(x, y) = x², todos os pontos do eixo y têm gradiente nulo. O teste decide? Esses pontos são mínimos?</summary>
+
+$H = \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}$ e $D = 0$: o teste não
+decide. Mas $x^2 \ge 0 = f(0, b)$ em todo ponto: cada ponto do eixo $y$ é
+mínimo global, empatado com os vizinhos do mesmo eixo. É o fundo da calha da
+9.39.
+
+</details>
+
+## Os autovalores da hessiana dizem o mesmo, e com eles o teste vale para n variáveis
+
+A 9.39 mostrou que, girando a direção, a curvatura
+$\vec{u}^{\mathsf{T}} H \vec{u}$ vai do menor autovalor $\lambda_1$ ao maior
+$\lambda_2$ de $H$, para uma matriz simétrica. Então as três situações da
+seção da hessiana se leem nos autovalores:
+
+| Autovalores | Curvaturas | Ponto crítico |
+|---|---|---|
+| $\lambda_1 > 0$ (os dois positivos) | todas positivas | mínimo local |
+| $\lambda_2 \lt 0$ (os dois negativos) | todas negativas | máximo local |
+| $\lambda_1 \lt 0 \lt \lambda_2$ | dos dois sinais | sela |
+| algum é zero | há uma direção cega | não decide |
+
+**Os autovalores existem.** A equação característica da 11.11 é
+$\lambda^2 - (a + c)\lambda + (ac - b^2) = 0$. O discriminante é
+$(a + c)^2 - 4(ac - b^2) = (a - c)^2 + 4b^2$, uma soma de quadrados, nunca
+negativa. Por isso uma matriz simétrica $2 \times 2$ tem sempre autovalores
+reais. (A rotação da 11.11, que não tem autovalor real, não é simétrica.)
+
+**A ponte com $D$.** Pela 11.11, o produto dos autovalores é o determinante:
+$D = \lambda_1\lambda_2$. Então $D > 0$ quer dizer autovalores do mesmo
+sinal, $D \lt 0$ quer dizer sinais opostos, e $D = 0$ quer dizer algum
+autovalor zero. E, com $D > 0$, o sinal comum é o de $f_{xx}$, porque
+$f_{xx}$ é a curvatura na direção do eixo $x$, que fica entre $\lambda_1$ e
+$\lambda_2$. O teste com $D$ é o teste dos autovalores sem precisar
+calculá-los. Ligue as linhas dos autovalores na figura.
+
+<PontosCriticosDirecoes autovalores initial={[2, 3, 2]} initialAngle={45} explorer="pontos-criticos-autovalores" caption="A mesma figura, agora com os dois autovalores da hessiana (verde tracejado). A curva das curvaturas encosta em cima no maior e embaixo no menor. Começa em x² + 3xy + y², com autovalores 5 e −1: sinais opostos, sela." />
+
+**Exemplo.** No aquecedor, $\lambda_1 \approx 0{,}3381$ e
+$\lambda_2 \approx 23{,}6619$ (9.39): os dois positivos, mínimo. Conferência:
+o produto é $\approx 8{,}000 = D$, e a soma é $24$, o traço $22 + 2$.
+
+**Com $n$ variáveis.** Toda matriz simétrica $n \times n$ tem $n$
+autovalores reais (o **teorema espectral**, que este curso usa sem
+demonstrar). O teste vale como na tabela, com $f$ de segundas derivadas
+contínuas perto de $\vec{p}$ e $\nabla f(\vec{p}) = \vec{0}$: todos
+positivos, mínimo local; todos negativos, máximo local; pelo menos um
+positivo e um negativo, sela; nos outros casos, não decide.
+
+**Contraexemplo.** Com três variáveis, o determinante sozinho não basta. Em
+$f = -x^2 - y^2 + z^2$, a hessiana tem autovalores $-2$, $-2$ e $2$, e
+$\det H = 8 > 0$. Mas há sinais opostos: é sela. Com $n > 2$, olhe os
+autovalores.
+
+<details>
+<summary>Confira: num ponto crítico, H = [[4, 2], [2, 1]]. Quais são os autovalores, e o que o teste diz?</summary>
+
+Traço 5, determinante $4 - 4 = 0$. A equação $\lambda^2 - 5\lambda = 0$ dá
+$\lambda = 0$ e $\lambda = 5$. Um autovalor é zero: $D = 0$, e o teste não
+decide. A direção cega é a do autovetor de $\lambda = 0$, $(1,\ -2)$: nela
+$4 - 8 + 4 = 0$.
+
+</details>
+
+## Mínimo local vence a vizinhança; o mínimo global vence o domínio inteiro
+
+O teste só olha um disco pequeno em volta do ponto. Ele nunca diz se o ponto
+é o mais baixo de todos. No parque, $S$ é o fundo de um vale, com
+$h(S) = -4$. Siga a fatia $y = -1$, que passa por $S$:
+$h(x, -1) = x^3 - 3x - 2$.
+
+<CartesianPlane
+  xMin={-2.6} xMax={2.6} yMin={-7} yMax={3}
+  xUnit={52} yUnit={26}
+  xStep={1} yStep={1} yLabelEvery={2}
+  functions={[{f: (x) => x * x * x - 3 * x - 2, tone: 1, domain: [-2.2, 2.2]}]}
+  points={[
+    {at: [1, -4], label: 'S', tone: 3, dy: 22},
+    {at: [-2.2, -6.048], label: '-6{,}048', tone: 2, dx: 34, dy: 4},
+  ]}
+  axisLabels={['x', 'h']}
+  caption="A fatia y = −1 do terreno, de x = −2,2 a x = 2,2. Em S (x = 1) ela tem um mínimo local, com h = −4. Mas na borda oeste do parque, x = −2,2, ela desce a −6,048."
+/>
+
+Na fatia, $S$ é mínimo local, mas a borda oeste fica mais baixa. Fora do
+parque, a fatia continua descendo sem parar: $h(-3,\ -1) = -20$. O fundo do
+vale é o ponto mais baixo **perto dele**, não do parque.
+
+Para achar o mínimo e o máximo globais numa região, vale a ideia do
+intervalo fechado da 9.17, com uma lista maior de candidatos.
+
+> **Extremos numa região fechada e limitada.** Se $f$ é contínua numa região
+> que contém a sua borda e cabe num disco, então $f$ atinge um máximo global
+> e um mínimo global nela (é o teorema de Weierstrass em duas variáveis,
+> aqui sem demonstração). Eles estão entre os pontos críticos de dentro e os
+> pontos da borda. Para procurar na borda, cada lado é uma curva, e sobre
+> ela $f$ vira uma função de uma variável, tratada como na 9.17.
+
+**Exemplo.** No quadrado $[0, 1] \times [0, 1]$, $x + y$ não tem ponto
+crítico dentro, e o mínimo e o máximo saem da borda (figura da primeira
+seção).
+
+**Contraexemplo.** Sem a borda, o máximo pode não existir. No disco aberto
+$x^2 + y^2 \lt 1$, a função $x^2 + y^2$ chega tão perto de 1 quanto se
+queira e nunca vale 1.
+
+<details>
+<summary>Confira: o fundo S do parque, com h = −4, é o mínimo global de h no plano inteiro?</summary>
+
+Não. No eixo $x$, $h(x, 0) = x^3 - 3x$, que vai a $-\infty$ quando
+$x \to -\infty$: $h(-3,\ 0) = -27 + 9 = -18 \lt -4$. Em $\mathbb{R}^2$, $h$
+não tem mínimo global nenhum.
+
+</details>
+
+## Na perda do aquecedor, o mínimo local é global: a fórmula de segunda ordem é exata em todo lugar
+
+A perda do aquecedor (9.37, 9.39) é
+
+$$
+L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772,
+$$
+
+com gradiente nulo em $M = (1{,}47;\ 0{,}11)$ e $L(M) = 0{,}0198$. O teste
+diz que $M$ é mínimo local: $D = 8 > 0$ e $L_{ww} = 22 > 0$. Para um
+modelo, isso é pouco. A pergunta que importa é se existe algum $(w, b)$,
+perto ou longe, com perda menor.
+
+Dois fatos já conhecidos respondem.
+
+1. **A fórmula de segunda ordem é exata.** A 9.39 mostrou que, numa perda
+   quadrática, $L(M + \vec{v}) = L(M) + \nabla L(M)^{\mathsf{T}}\vec{v} + \frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$
+   vale com sinal de igual, para **todo** passo $\vec{v}$, pequeno ou
+   grande. Com $\nabla L(M) = \vec{0}$, sobra
+   $L(M + \vec{v}) - L(M) = \frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$.
+2. **Esse termo é positivo em toda direção.** Completando o quadrado com
+   $a = 22$, $b = 6$, $c = 2$ e $D = 8$:
+   $\vec{v}^{\mathsf{T}} H \vec{v} = 22\left(h + \frac{3}{11}k\right)^2 + \frac{4}{11}k^2$,
+   que é maior que zero para todo $\vec{v} = (h,\ k) \neq \vec{0}$.
+
+Juntando: $L(M + \vec{v}) > L(M)$ para todo $\vec{v} \neq \vec{0}$, de
+qualquer tamanho. O ponto $M$ é o **único mínimo global**. O que fez o
+mínimo local virar global foi a palavra “exata” do fato 1: no parque, a
+fórmula de segunda ordem só vale perto de $S$, e longe dele o termo de
+grau 3 manda.
+
+<Superficie3D
+  explorer="pc-aquecedor"
+  f={perda}
+  x={[0.8, 2.15]}
+  y={[-1.7, 1.9]}
+  z={[0, 3]}
+  n={30}
+  view={[-35, 24]}
+  aspect={[1, 1, 0.65]}
+  axisLabels={['w', 'b', 'L']}
+  points={[{at: [1.47, 0.11], label: 'M', tone: 3}]}
+  caption="A perda do aquecedor, cortada na altura 3. É uma tigela só, alongada (o vale fundo das elipses da 9.39), e M é o ponto mais baixo dela inteira, não só da vizinhança."
+/>
+
+Sem uma das duas hipóteses, o argumento falha. Com hessiana constante mas de sinais
+opostos, como em $x^2 - y^2$, o ponto crítico é sela. Com hessiana positiva
+em $S$ mas não constante, como no parque, o mínimo é só local. (Um curso de
+otimização mostra que é suficiente a hessiana ser positiva em toda direção, em
+todo ponto; aqui fica o caso da hessiana constante.)
+
+A 9.37 tinha garantido esse mínimo global pelo argumento de Pitágoras da
+11.12. Agora há um segundo caminho, só com derivadas.
+
+<details>
+<summary>Confira: na 9.30, a soma dos quadrados dos erros da reta pelos pontos (0, 2), (1, 1) e (2, 3) foi escrita como SQE = 1,5 + 2(m − 0,5)² + 3(m + n − 2)². Por que (0,5; 1,5) é o mínimo global?</summary>
+
+A expressão já vem completada em quadrados. Os dois quadrados são
+$\ge 0$, então $\text{SQE} \ge 1{,}5$ em todo ponto. E $\text{SQE} = 1{,}5$
+só quando $m = 0{,}5$ e $m + n = 2$, isto é, em $(0{,}5;\ 1{,}5)$. Pelo
+teste: a hessiana é $\begin{bmatrix} 10 & 6 \\ 6 & 6 \end{bmatrix}$ (9.39),
+com $D = 60 - 36 = 24 > 0$.
+
+</details>
+
+## Resolvendo o problema do parque
+
+**Cumes, vales e passagens.** A hessiana do terreno é
+$\begin{bmatrix} 6x & 0 \\ 0 & -6y \end{bmatrix}$, e
+$D = (6x)(-6y) - 0^2 = -36xy$. Previsão antes da conta: $D$ é negativo
+quando $x$ e $y$ têm o mesmo sinal, então $P$ e $R$ devem ser selas.
+
+| Ponto | $h_{xx}$ | $h_{yy}$ | $D$ | Veredito | Altura |
+|---|---:|---:|---:|---|---:|
+| $P = (1,\ 1)$ | $6$ | $-6$ | $-36$ | sela (passagem) | sede, 0 m |
+| $Q = (-1,\ 1)$ | $-6$ | $-6$ | $36$ | máximo local (cume) | 40 m acima |
+| $R = (-1,\ -1)$ | $-6$ | $6$ | $-36$ | sela (passagem) | sede, 0 m |
+| $S = (1,\ -1)$ | $6$ | $6$ | $36$ | mínimo local (fundo) | 40 m abaixo |
+
+As alturas saem de $h$: por exemplo,
+$h(-1,\ 1) = -1 + 3 + 3 - 1 = 4$, ou 40 m. A regra do aplicativo é o teste
+da segunda derivada, e ela marca um cume, um fundo e duas passagens.
+
+**O ponto mais alto do parque.** O parque é fechado e limitado, então o
+máximo global existe e está num ponto crítico ou na borda. Aqui a conta é
+curta, porque $h$ é uma parte só de $x$ mais uma parte só de $y$:
+$h = g(x) + k(y)$, com $g(x) = x^3 - 3x$ e $k(y) = 3y - y^3$. O maior valor
+da soma é a soma dos maiores valores, porque cada parte pode ser escolhida
+sem mexer na outra. Pelo roteiro da 9.17 em $[-2{,}2;\ 2{,}2]$:
+
+- $g$ nos candidatos $-2{,}2$, $-1$, $1$, $2{,}2$ vale $-4{,}048$, $2$,
+  $-2$, $4{,}048$: o maior é $4{,}048$, em $x = 2{,}2$;
+- $k(y) = -g(y)$, e o maior é $4{,}048$, em $y = -2{,}2$.
+
+O máximo de $h$ no parque é $8{,}096$, uns 81 m acima da sede, no canto
+sudeste $(2{,}2;\ -2{,}2)$. Pelo mesmo raciocínio, o mínimo é $-8{,}096$, no
+canto noroeste. O cume $Q$, com 40 m, é só máximo local. E no canto o chão
+é inclinado, $\nabla h = (11{,}52;\ -11{,}52)$: o ponto mais alto do parque
+é um ponto de borda, que o teste da segunda derivada nunca encontraria.
+
+<MapaDeNivel
+  explorer="pc-resolucao"
+  f={terreno}
+  grad={gradTerreno}
+  x={[-2.2, 2.2]}
+  y={[-2.2, 2.2]}
+  levels={[-6, -4, -2, 0, 2, 4, 6]}
+  bands
+  n={80}
+  step={1}
+  fname="h"
+  points={[
+    {at: [1, 1], label: 'P\\ \\text{sela}', tone: 2, dx: 30, dy: -12},
+    {at: [-1, 1], label: 'Q\\ \\text{cume}', tone: 2, dx: 0, dy: -16},
+    {at: [-1, -1], label: 'R\\ \\text{sela}', tone: 2, dx: -36, dy: -14},
+    {at: [1, -1], label: 'S\\ \\text{fundo}', tone: 2, dx: 0, dy: 18},
+    {at: [2.2, -2.2], label: '\\text{mais alto}', tone: 3, dx: -40, dy: -10},
+    {at: [-2.2, 2.2], label: '\\text{mais baixo}', tone: 3, dx: 44, dy: 12},
+  ]}
+  caption="O mapa do parque com o veredito de cada ponto de gradiente nulo. O ponto mais alto e o mais baixo do parque ficam em dois cantos da borda, e não no cume nem no fundo."
+/>
+
+## A notação dos livros e dos artigos
+
+- **Ponto estacionário.** Em otimização e em deep learning, “ponto crítico”
+  e “ponto estacionário” costumam querer dizer só $\nabla f = \vec{0}$, sem a
+  segunda porta desta lição.
+- **Definida positiva.** Uma matriz simétrica com
+  $\vec{v}^{\mathsf{T}} H \vec{v} > 0$ para todo $\vec{v} \neq \vec{0}$
+  (todos os autovalores positivos) se chama **definida positiva**, e se
+  escreve $H \succ 0$. Com $\ge 0$, **semidefinida positiva**, $H \succeq 0$.
+  Com autovalores dos dois sinais, **indefinida**. O teste fica: em
+  $\nabla f = \vec{0}$, $H \succ 0$ dá mínimo local estrito.
+- **Condições de primeira e de segunda ordem.** Num mínimo local interior,
+  com $f$ de segundas derivadas contínuas, valem
+  $\nabla f(\vec{p}) = \vec{0}$ (primeira ordem) e $H(\vec{p}) \succeq 0$
+  (segunda ordem). As duas são necessárias, não suficientes: $x^2 + y^3$
+  cumpre as duas na origem e não tem mínimo lá.
+
+## Exemplos resolvidos
+
+### Exemplo 1: o lucro de dois produtos
+
+Ache o ponto de lucro máximo de
+$P(x, y) = 40x + 60y - 2x^2 - 2xy - 3y^2$ (milhares de reais; $x$ e $y$ em
+milhares de unidades).
+
+Previsão: os termos de grau 2 são todos negativos, então a superfície deve
+ser um morro, e o ponto crítico, o topo.
+
+$P_x = 40 - 4x - 2y$ e $P_y = 60 - 2x - 6y$. Igualando a zero, a primeira dá
+$y = 20 - 2x$; na segunda, $60 - 2x - 120 + 12x = 0$, e $x = 6$, $y = 8$.
+A hessiana é $\begin{bmatrix} -4 & -2 \\ -2 & -6 \end{bmatrix}$, com
+$D = 24 - 4 = 20 > 0$ e $P_{xx} = -4 \lt 0$: máximo local. O lucro é
+$P(6,\ 8) = 240 + 480 - 72 - 96 - 192 = 360$, ou R\$ 360 mil. Como $P$ é
+quadrática e a hessiana é constante e negativa em toda direção, o argumento
+do aquecedor, com os sinais trocados, mostra que o máximo é global.
+
+### Exemplo 2: dois pontos críticos, uma sela e um vale
+
+*Pause e tente antes de ler.* Classifique os pontos críticos de
+$f(x, y) = x^3 + y^3 - 3xy$.
+
+Previsão da forma: o termo $-3xy$ torce a superfície na origem, e os cubos
+dominam longe; esperamos uma sela e um extremo.
+
+$f_x = 3x^2 - 3y$ e $f_y = 3y^2 - 3x$. Zerando: $y = x^2$ e $x = y^2$.
+Trocando a primeira na segunda, $x = x^4$, ou $x(x^3 - 1) = 0$. Não divida
+por $x$, ou o ponto $x = 0$ some: as raízes reais são $x = 0$ e $x = 1$, e
+os pontos, $(0,\ 0)$ e $(1,\ 1)$.
+
+A hessiana é $\begin{bmatrix} 6x & -3 \\ -3 & 6y \end{bmatrix}$. Na origem,
+$D = 0 - 9 = -9$: sela. Em $(1,\ 1)$, $D = 36 - 9 = 27 > 0$ e
+$f_{xx} = 6 > 0$: mínimo local, com $f(1,\ 1) = -1$. Não é global:
+$f(-2,\ 0) = -8$.
+
+### Exemplo 3: a sela da rede de dois pesos
+
+*Pause e tente antes de ler.* Classifique os pontos críticos de
+$L(w_1, w_2) = (w_1 w_2 - 1)^2$, a perda da rede de dois pesos da seção
+“Para que isso serve?”.
+
+Pela cadeia, $L_{w_1} = 2w_2(w_1w_2 - 1)$ e $L_{w_2} = 2w_1(w_1w_2 - 1)$. Os
+dois zeram em dois casos: $w_1 w_2 = 1$ (a hipérbole inteira), ou
+$w_1 = w_2 = 0$.
+
+**Na origem.** Derivando de novo e pondo $w_1 = w_2 = 0$:
+$H(0, 0) = \begin{bmatrix} 0 & -2 \\ -2 & 0 \end{bmatrix}$, com
+$D = -4 \lt 0$: sela, com autovalores $2$ e $-2$. Conferência pelas
+diagonais: com $w_1 = w_2 = t$, $L = t^4 - 2t^2 + 1$, que cai a partir de 1;
+com $w_2 = -w_1 = -t$, $L = t^4 + 2t^2 + 1$, que sobe. Partindo exatamente
+da origem, a descida do gradiente nunca anda, porque o gradiente é nulo.
+
+**Na hipérbole.** Em $(1,\ 1)$, $H = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}$
+e $D = 0$: o teste não decide. A função decide: $L$ é um quadrado, nunca
+negativo, e vale 0 em toda a hipérbole. Cada ponto dela é mínimo global. A
+direção cega, $(1,\ -1)$, é a que anda ao longo da hipérbole, onde a perda
+não muda.
+
+## Erros comuns
+
+**Esquecer o quadrado ou o sinal de menos em $D$.** Em $x^2 + 3xy + y^2$,
+$D = 4 - 9 = -5$ (sela); a conta $4 - 3 = 1$ daria “mínimo”, e na diagonal
+$y = -x$ a função é $-x^2$.
+
+**Concluir pelos sinais de $f_{xx}$ e $f_{yy}$ sem calcular $D$.** É o mesmo
+exemplo: as duas fatias curvam para cima, e o ponto é sela.
+
+**Ler $D > 0$ como “mínimo”.** $D > 0$ só diz que é extremo. Em
+$-x^2 - y^2$, $D = 4 > 0$ e a origem é máximo: falta olhar $f_{xx}$.
+
+**Ler $D = 0$ como “sela”.** $x^4 + y^4$ e $x^2 + y^4$ têm $D = 0$ e mínimo
+(seção do caso $D = 0$).
+
+**Aplicar o teste onde o gradiente não é nulo.** Ver o canto do parque, na
+seção do teste.
+
+**Chamar mínimo local de global, e esquecer a borda.** O fundo $S$ e o canto
+noroeste do parque (seção da resolução).
+
+**Perder pontos críticos ao resolver o sistema.** $x^2 = 1$ tem duas raízes;
+dividir por $x$ apaga a raiz $x = 0$ (Exemplo 2).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Num ponto crítico, o plano tangente é horizontal. Por que ele não basta para dizer se o ponto é mínimo?</summary>
+
+Porque a superfície encosta num plano horizontal dos três jeitos: por cima
+(mínimo), por baixo (máximo) ou cruzando (sela). O plano é a aproximação
+linear, e ela ignora tudo o que é do tamanho do passo ao quadrado. É
+justamente esse pedaço, o termo da hessiana, que decide.
+
+</details>
+
+<details>
+<summary>2. Por que o teste olha o sinal de f_xx, e não o de f_yy?</summary>
+
+Pode olhar qualquer um dos dois. Com $D > 0$, $f_{xx}f_{yy} > f_{xy}^2 \ge 0$,
+então $f_{xx}$ e $f_{yy}$ são diferentes de zero e têm o mesmo sinal. Os
+livros escolhem $f_{xx}$ por costume.
+
+</details>
+
+<details>
+<summary>3. Um ponto tem D menor que 0, mas o gradiente dele não é nulo. Ele é uma sela?</summary>
+
+Não. Sela é um tipo de ponto crítico. Fora de um ponto crítico, a função
+sobe numa direção (a do gradiente) e desce na oposta, qualquer que seja $D$;
+o sinal de $D$ só descreve como a superfície se curva ali.
+
+</details>
+
+<details>
+<summary>4. O que um autovalor zero da hessiana diz sobre o ponto crítico?</summary>
+
+Que existe uma direção em que a curvatura é zero. Nessa direção, a
+aproximação de segunda ordem é plana, e quem decide são os termos de ordem
+maior, que a hessiana não vê. Por isso o teste não decide.
+
+</details>
+
+<details>
+<summary>5. O fundo S do parque e o mínimo M do aquecedor passam os dois no teste. Por que um é global e o outro não?</summary>
+
+Em $M$, a perda é quadrática, e a fórmula
+$L(M + \vec{v}) = L(M) + \frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$ vale para
+qualquer $\vec{v}$; o termo é positivo em toda direção, então nenhum ponto
+tem perda menor. Em $S$, a fórmula só aproxima perto do ponto. Longe dele, o
+termo de grau 3 do terreno domina, e o chão desce abaixo de $h(S)$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1.1. Em cada ponto são dados o gradiente e a hessiana. Diga se o ponto é
+mínimo local, máximo local, sela, se o teste não decide, ou se o teste nem
+se aplica.
+
+(a) $\nabla f = (0,\ 0)$, $H = \begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$;
+(b) $\nabla f = (0,\ 0)$, $H = \begin{bmatrix} -2 & 3 \\ 3 & -5 \end{bmatrix}$;
+(c) $\nabla f = (0,\ 0)$, $H = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$;
+(d) $\nabla f = (1,\ 0)$, $H = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$;
+(e) $\nabla f = (0,\ 0)$, $H = \begin{bmatrix} 1 & -2 \\ -2 & 4 \end{bmatrix}$.
+
+### 2. Explicação
+
+2.1. Um colega diz: “num ponto crítico, se as duas fatias pelos eixos curvam
+para cima, é mínimo”. Mostre que a frase é falsa com
+$f = x^2 + 4xy + y^2$ e explique, sem fórmulas, o que a frase esquece.
+
+2.2. Explique por que a lista de candidatos a extremo tem três tipos de
+ponto. Dê um exemplo de cada com funções que não aparecem na lição.
+
+### 3. Aplicação direta
+
+3.1. Ache e classifique o ponto crítico de $f = x^2 + xy + y^2 - 3x$.
+
+3.2. Ache e classifique os pontos críticos de $f = x^3 - 12x + y^2$.
+
+### 4. Variação
+
+4.1. Ache e classifique os pontos críticos de $f = 4xy - x^4 - y^4$.
+
+4.2. As funções $f = (x + y)^2 + y^4$ e $g = (x + y)^2 - y^4$ têm gradiente
+nulo na origem. Calcule $D$ nas duas e decida, sem o teste, o que acontece
+em cada uma.
+
+### 5. Problema misto
+
+5.1. Uma caixa sem tampa precisa ter $32$ litros ($32\ \text{dm}^3$), com
+base $x$ por $y$ e altura $\frac{32}{xy}$, em dm. A área de material é
+$S(x, y) = xy + \frac{64}{x} + \frac{64}{y}$, com $x > 0$ e $y > 0$
+(retomando a [9.19 Problemas de otimização](../calculo-1/problemas-de-otimizacao)).
+Ache o ponto crítico, classifique-o e dê as medidas da caixa.
+
+5.2. Ache o máximo e o mínimo globais de $f = x^3 + y^3 - 3xy$ (Exemplo 2)
+no quadrado $[0, 2] \times [0, 2]$.
+
+<details>
+<summary>Dica para o 5.2</summary>
+
+Os candidatos são o ponto crítico de dentro e os quatro lados. No lado
+$x = 2$, $f$ vira $8 + y^3 - 6y$, uma função de $y$ em $[0, 2]$: use o
+roteiro da 9.17. Os lados $y = 0$ e $y = 2$ são iguais aos lados $x = 0$ e
+$x = 2$ com as letras trocadas.
+
+</details>
+
+### 6. Justificativa
+
+6.1. Mostre que, num ponto crítico onde $f_{xx}$ e $f_{yy}$ têm sinais
+opostos, há uma sela, qualquer que seja $f_{xy}$.
+
+6.2. Seja $f$ um polinômio de grau 2 em $x$ e $y$ com hessiana
+$\begin{bmatrix} a & b \\ b & c \end{bmatrix}$, $D > 0$ e $a > 0$. Mostre
+que o ponto crítico de $f$, se existir, é o mínimo global.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1. Reconhecimento**
+
+1.1. (a) $D = 6 - 1 = 5 > 0$ e $f_{xx} = 3 > 0$: mínimo local.
+(b) $D = 10 - 9 = 1 > 0$ e $f_{xx} = -2 \lt 0$: máximo local. Se você disse
+“sela” por causa do 3 positivo, lembre que $D$ já levou a derivada mista em
+conta. (c) $D = 1 - 4 = -3 \lt 0$: sela. (d) O teste nem se aplica: o
+gradiente não é nulo, e o ponto não é crítico. (e) $D = 4 - 4 = 0$: o teste
+não decide.
+
+**2. Explicação**
+
+2.1. $f_{xx} = 2$ e $f_{yy} = 2$, mas $D = 4 - 16 = -12 \lt 0$: sela. Na
+diagonal $y = -x$, $f = x^2 - 4x^2 + x^2 = -2x^2$. A frase esquece as
+direções inclinadas: a derivada mista torce a superfície, e as fatias dos
+eixos só enxergam duas direções.
+
+2.2. O argumento do gradiente nulo precisa de duas coisas: andar para os dois
+lados de cada fatia (ponto interior) e ter derivada (diferenciável). Quando
+as duas valem, o extremo tem $\nabla f = \vec{0}$ (exemplo: o fundo de
+$(x - 1)^2 + (y - 2)^2$, em $(1,\ 2)$). Quando falta a derivada, ele pode
+estar num bico: $\lvert x \rvert + \lvert y \rvert$ tem mínimo $0$ na origem, e as
+fatias dos eixos têm bico lá. Quando o ponto é de borda, ele pode ter
+gradiente não nulo: $2x + y$ no quadrado $[0, 1] \times [0, 1]$ tem máximo $3$
+em $(1,\ 1)$, onde o gradiente é $(2,\ 1)$.
+
+**3. Aplicação direta**
+
+3.1. $f_x = 2x + y - 3$ e $f_y = x + 2y$. A segunda dá $x = -2y$; na
+primeira, $-4y + y = 3$, $y = -1$ e $x = 2$. A hessiana é
+$\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, $D = 3 > 0$, $f_{xx} > 0$:
+mínimo, com $f(2,\ -1) = 4 - 2 + 1 - 6 = -3$. Como $f$ é quadrática, ele é
+global (o argumento do aquecedor).
+
+3.2. $f_x = 3x^2 - 12$ e $f_y = 2y$: $x = \pm 2$ e $y = 0$. A hessiana é
+$\begin{bmatrix} 6x & 0 \\ 0 & 2 \end{bmatrix}$. Em $(2,\ 0)$, $D = 24 > 0$
+e $f_{xx} = 12 > 0$: mínimo local, $f = 8 - 24 = -16$. Em $(-2,\ 0)$,
+$D = -24 \lt 0$: sela, $f = 16$. Se você achou um ponto só, esqueceu a raiz
+negativa de $x^2 = 4$.
+
+**4. Variação**
+
+4.1. $f_x = 4y - 4x^3$ e $f_y = 4x - 4y^3$: $y = x^3$ e $x = y^3 = x^9$, ou
+$x(x^8 - 1) = 0$, com raízes reais $0$, $1$ e $-1$. Pontos: $(0,\ 0)$,
+$(1,\ 1)$, $(-1,\ -1)$. A hessiana é
+$\begin{bmatrix} -12x^2 & 4 \\ 4 & -12y^2 \end{bmatrix}$. Na origem,
+$D = -16$: sela. Em $(1,\ 1)$ e $(-1,\ -1)$, $D = 144 - 16 = 128 > 0$ e
+$f_{xx} = -12 \lt 0$: dois máximos locais, os dois com $f = 2$. São dois
+morros e uma passagem entre eles.
+
+4.2. Nas duas, $H(0, 0) = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}$ e
+$D = 0$. A direção cega é $(1,\ -1)$, ao longo de $x = -y$, onde
+$(x + y)^2$ some. Em $f$, os dois termos são $\ge 0$ e só zeram juntos na
+origem: mínimo. Em $g$, no eixo $x$, $g = x^2 > 0$; na reta $x = -y$,
+$g = -y^4 \lt 0$: sela. Se você concluiu “sela” nas duas por causa de
+$D = 0$, reveja a seção do caso $D = 0$.
+
+**5. Problema misto**
+
+5.1. $S_x = y - \frac{64}{x^2}$ e $S_y = x - \frac{64}{y^2}$. Zerando,
+$y = \frac{64}{x^2}$, e na segunda, $x = \frac{64 x^4}{4\,096}$, ou
+$x^3 = 64$: $x = 4$ e $y = 4$. A hessiana é
+$\begin{bmatrix} 128/x^3 & 1 \\ 1 & 128/y^3 \end{bmatrix}$, que em
+$(4,\ 4)$ vale $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, com
+$D = 3 > 0$ e $S_{xx} = 2 > 0$: mínimo local, com $S = 16 + 16 + 16 = 48\ \text{dm}^2$.
+A caixa tem base 4 dm por 4 dm e altura $\frac{32}{16} = 2$ dm. O teste só
+garante o mínimo local; ele é global porque $S$ cresce sem limite quando
+$x$ ou $y$ vão a 0 ou ficam muito grandes, mas isso é um argumento à parte.
+
+5.2. Dentro, o único ponto crítico é $(1,\ 1)$, com $f = -1$ (a origem está
+na borda). Lado $x = 0$: $f = y^3$, de 0 a 8. Lado $x = 2$:
+$f = 8 + y^3 - 6y$, com derivada $3y^2 - 6$ zerando em $y = \sqrt{2}$, onde
+$f = 8 - 4\sqrt{2} \approx 2{,}34$; nas pontas, $f(2,\ 0) = 8$ e
+$f(2,\ 2) = 4$. Os lados $y = 0$ e $y = 2$ repetem esses valores com as
+letras trocadas. Máximo global: 8, em $(2,\ 0)$ e $(0,\ 2)$, na borda.
+Mínimo global: $-1$, em $(1,\ 1)$, dentro.
+
+**6. Justificativa**
+
+6.1. Se $f_{xx}$ e $f_{yy}$ têm sinais opostos, $f_{xx}f_{yy} \lt 0$, e
+$D = f_{xx}f_{yy} - f_{xy}^2 \lt 0$, porque subtrair um quadrado só diminui.
+Pelo teste, é sela. Sem o teste: a fatia em $x$ curva para um lado e a fatia
+em $y$ para o outro, e pelo teste de uma variável (9.20) cada fatia tem o
+ponto como mínimo ou como máximo, um de cada.
+
+6.2. Num polinômio de grau 2, a fórmula de segunda ordem é exata (9.39):
+$f(\vec{p} + \vec{v}) - f(\vec{p}) = \frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$
+no ponto crítico $\vec{p}$, para todo $\vec{v}$. Completando o quadrado,
+$\vec{v}^{\mathsf{T}} H \vec{v} = a\left(h + \frac{b}{a}k\right)^2 + \frac{D}{a}k^2$,
+com os dois pesos positivos: maior que zero para todo $\vec{v} \neq \vec{0}$.
+Então $f(\vec{x}) > f(\vec{p})$ em todo outro ponto.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** num ponto crítico com gradiente nulo, o plano
+  tangente é horizontal, e o termo $\frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$
+  decide: positivo em toda direção, mínimo local; negativo em toda direção,
+  máximo local; dos dois sinais, sela.
+- **O teste:** com segundas derivadas contínuas e $\nabla f = \vec{0}$ num
+  ponto interior, $D = f_{xx}f_{yy} - f_{xy}^2$; $D > 0$ e $f_{xx} > 0$,
+  mínimo; $D > 0$ e $f_{xx} \lt 0$, máximo; $D \lt 0$, sela; $D = 0$, não
+  decide. Com $n$ variáveis, os sinais dos autovalores de $H$.
+- **Os candidatos:** gradiente nulo é necessário só para extremo no interior,
+  onde $f$ é diferenciável. Bicos e pontos da borda também podem ser
+  extremos.
+- **Local e global:** o teste vê só a vizinhança. Numa região fechada e
+  limitada, o global sai comparando pontos críticos e borda. Numa perda
+  quadrática com $D > 0$ e $f_{xx} > 0$, como a do aquecedor, o mínimo local
+  é o único global.
+- **Com o que se conecta:** máximos e mínimos e o teste da segunda derivada
+  do Cálculo 1 ([9.17](../calculo-1/maximos-e-minimos),
+  [9.20](../calculo-1/segunda-derivada-e-concavidade)), a hessiana e a
+  aproximação de segunda ordem da
+  [9.39](./derivadas-de-segunda-ordem-e-hessiana), o determinante e os
+  autovalores (11.9, 11.11).
+- **A próxima lição,** [9.41 Descida do gradiente](./descida-do-gradiente),
+  procura o mínimo do aquecedor sem resolver $\nabla L = \vec{0}$: ela parte
+  da origem, onde $\nabla L = (-33;\ -9{,}04)$, e dá passos contra o
+  gradiente. Numa rede, as equações $\nabla L = \vec{0}$ em geral não têm solução em
+  fórmula, e é esse o caminho que sobra.

@@ -1,0 +1,1392 @@
+---
+title: Limite e continuidade
+---
+
+import Superficie3D from '@site/src/components/Superficie3D';
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import LimContPlanilha from '@site/src/components/LimContPlanilha';
+import LimContCaminhos from '@site/src/components/LimContCaminhos';
+import LimContPerfil from '@site/src/components/LimContPerfil';
+import LimContVolta from '@site/src/components/LimContVolta';
+import LimContDisco from '@site/src/components/LimContDisco';
+import LimContCadeia from '@site/src/components/LimContCadeia';
+
+export const fxy = (x, y) => (x === 0 && y === 0 ? 0 : (x * y) / (x * x + y * y));
+export const gxy = (x, y) => (x === 0 && y === 0 ? 0 : (x * x * y) / (x ** 4 + y * y));
+export const qxy = (x, y) => (x === 0 && y === 0 ? 0 : (x * x * y) / (x * x + y * y));
+export const parabola = Array.from({length: 41}, (_, i) => {
+  const s = 1 - i / 40;
+  return [s, s * s];
+});
+
+# Limite e continuidade
+
+## Problema motivador: que número vai na célula da origem?
+
+Na [9.31 Derivadas parciais](./derivadas-parciais) apareceu a função
+
+$$
+f(x, y) = \frac{xy}{x^2 + y^2}.
+$$
+
+A fórmula não vale na origem, porque ali ela dá $\frac{0}{0}$. A lição
+escolheu à parte o valor $f(0, 0) = 0$ e mostrou um defeito: sobre os eixos
+a superfície fica na altura 0, e sobre a diagonal $y = x$ ela fica na altura
+$\frac{1}{2}$.
+
+Agora pense em quem precisa desenhar essa superfície num computador. O
+programa calcula a fórmula numa grade de pontos, guarda os valores numa
+tabela e liga os pontos. Na célula da origem a conta dá $\frac{0}{0}$, e a
+tabela mostra um erro. O programador quer escrever ali o número que combina
+com as células vizinhas.
+
+No Cálculo 1, essa pergunta tinha resposta. A fórmula $\frac{x^2 - 4}{x - 2}$
+também dá $\frac{0}{0}$ em $x = 2$, mas os vizinhos $1{,}999$ e $2{,}001$
+dão $3{,}999$ e $4{,}001$. O buraco se tapa com o número 4
+([9.5 Continuidade](../calculo-1/continuidade)). Tente o mesmo aqui. A
+tabela abaixo mostra $f$ numa grade em volta da origem. Os botões do passo
+aproximam a grade da origem, como um zoom.
+
+<LimContPlanilha
+  explorer="planilha-motivador"
+  funcoes={[{f: fxy, nome: 'f', tex: '\\frac{xy}{x^2 + y^2}'}]}
+  caption="Valores de f(x, y) = xy/(x² + y²) numa grade 5 por 5 em volta da origem. O ponto de interrogação é a origem, onde a fórmula dá 0/0. Azul para valores positivos, laranja para negativos. Troque o passo: com 0,01 e 0,001 a grade fica 10 e 100 vezes mais perto da origem."
+/>
+
+Compare os três passos. A tabela do passo $0{,}001$ tem **os mesmos números**
+que a do passo $0{,}1$: $\frac{1}{2}$ numa diagonal, $-\frac{1}{2}$ na outra,
+0 nos eixos, $0{,}4$ e $-0{,}4$ no meio do caminho. Chegar mais perto da origem
+não fez os vizinhos concordarem.
+
+> **Pergunta central:** existe um número para a célula da origem que combine
+> com todos os vizinhos, por mais perto que se olhe? E, com duas entradas, o
+> que quer dizer “os valores dos vizinhos se aproximam de um número”?
+
+O Cálculo 1 respondia a pergunta com o limite e com a continuidade, numa
+entrada só. Esta lição refaz as duas ideias com duas entradas, e mostra o que
+muda. Voltamos à planilha na seção “Resolvendo o problema da planilha”.
+
+## Roteiro da lição
+
+1. No plano, chegar perto de um ponto é entrar em discos cada vez menores em
+   volta dele, e há infinitos caminhos para isso, não só dois lados.
+2. Pelas retas $y = mx$, a função da planilha vale $\frac{m}{1 + m^2}$: um
+   número diferente para cada reta.
+3. Dois caminhos com limites diferentes provam que o limite não existe.
+4. Muitos caminhos com o mesmo limite **não** provam que o limite existe: a
+   função $\frac{x^2 y}{x^4 + y^2}$ dá 0 por toda reta e $\frac{1}{2}$ pela
+   parábola $y = x^2$.
+5. Para provar que um limite existe, a função é presa entre duas paredes que
+   dependem só da distância ao ponto e vão a zero: o teorema do confronto.
+6. Uma função é contínua num ponto quando o limite existe e é igual ao valor
+   dela nesse ponto.
+7. Somas, produtos, quocientes e composições de funções contínuas são
+   contínuos, e o limite delas sai trocando as letras pelos números.
+8. Com rigor, o limite usa uma tolerância $\varepsilon$ na saída e um disco de
+   raio $\delta$ na entrada.
+
+## Para que isso serve?
+
+- **A direção de um vetor.** A função $c(x, y) = \frac{x}{\sqrt{x^2 + y^2}}$
+  é o cosseno do ângulo entre o vetor $(x,\ y)$ e o eixo $x$
+  ([7.30 Módulo, direção e componentes](../../geometria/modulo-direcao-e-componentes)).
+  Bem perto da origem, ela vale 1 em $(0{,}001;\ 0)$, vale 0 em
+  $(0;\ 0{,}001)$ e vale $-1$ em $(-0{,}001;\ 0)$. Nenhum número na origem
+  combina com os três. Por isso a similaridade de cosseno, usada em deep
+  learning para comparar vetores, não tem valor quando um dos vetores é o
+  nulo. As bibliotecas que a calculam precisam tratar esse caso à parte, e
+  em geral fazem isso impedindo que o denominador chegue a zero.
+- **Medidas e sensores.** Uma placa aquecida tem temperatura
+  $T(x, y) = 20 + 0{,}5x^2 + 0{,}2xy$ (em °C, com $x$ e $y$ em cm). No ponto
+  $(2,\ 1)$, $T = 22{,}4$. Um sensor colocado com erro, em $(2{,}01;\ 1{,}01)$,
+  lê $22{,}42607$: um erro de posição de centésimos deu um erro de leitura
+  de centésimos. A continuidade de $T$ garante que a leitura fica tão perto
+  de $22{,}4$ quanto se queira quando o sensor fica perto o bastante de
+  $(2,\ 1)$. A seção das regras da continuidade mostra como reconhecê-la
+  sem conta.
+- **Desenhar no computador.** O problema motivador: um programa que calcula
+  uma fórmula numa grade precisa saber o que fazer nos pontos onde ela dá
+  $\frac{0}{0}$. Para $\frac{x^2 y}{x^2 + y^2}$ o número certo é 0; para
+  $\frac{xy}{x^2 + y^2}$, nenhum número serve.
+- **Dentro da matemática.** A
+  [9.33 Plano tangente e diferenciabilidade](./plano-tangente-e-diferenciabilidade)
+  define função diferenciável com um limite de duas entradas: o erro de uma
+  aproximação, dividido pelo tamanho do passo, precisa ir a 0. Um quociente
+  desse tipo é $\frac{h^2 + k^2}{\sqrt{h^2 + k^2}}$, que vale $0{,}05$ no
+  passo $(0{,}03;\ 0{,}04)$ e vai a 0 quando o passo encolhe. As ferramentas
+  desta lição decidem limites assim.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma delas travar, vale
+reler a lição indicada antes de seguir.
+
+**1. O limite olha os vizinhos ([9.2 Limite de uma função](../calculo-1/limite-de-uma-funcao)).**
+Quanto vale $\lim_{x \to 2} \frac{x^2 - 4}{x - 2}$? A função precisa estar
+definida em $x = 2$ para o limite existir?
+
+<details>
+<summary>Conferir</summary>
+
+Para $x \neq 2$, $\frac{x^2 - 4}{x - 2} = \frac{(x - 2)(x + 2)}{x - 2} = x + 2$,
+e o fator $x - 2$ pode ser cancelado porque não é zero. Perto de 2, os
+valores se aproximam de $2 + 2 = 4$. O limite é 4, e a função não precisa
+estar definida em 2: o limite olha só para os vizinhos $x \neq 2$.
+
+</details>
+
+**2. Os dois lados ([9.2 Limite de uma função](../calculo-1/limite-de-uma-funcao)).**
+Para $g(x) = \frac{\lvert x \rvert}{x}$, quanto valem os limites laterais em
+$x = 0$? O limite existe?
+
+<details>
+<summary>Conferir</summary>
+
+Para $x > 0$, $g(x) = \frac{x}{x} = 1$; para $x < 0$, $g(x) = \frac{-x}{x} = -1$.
+Pela direita o limite é 1, pela esquerda é $-1$. Como os dois lados chegam a
+números diferentes, o limite em 0 não existe.
+
+</details>
+
+**3. Continuidade ([9.5 Continuidade](../calculo-1/continuidade)).**
+A função vale $\frac{x^2 - 4}{x - 2}$ para $x \neq 2$ e vale 7 em $x = 2$.
+Ela é contínua em 2? Que valor em $x = 2$ a tornaria contínua?
+
+<details>
+<summary>Conferir</summary>
+
+Não é contínua: o limite em 2 é 4 (pergunta 1), e o valor é 7. As três
+condições da continuidade pedem valor definido, limite existente e os dois
+iguais, e a terceira falha. Trocando o valor em 2 por 4, a função fica
+contínua: o buraco foi tapado na altura certa.
+
+</details>
+
+**4. O teorema do confronto ([9.6 Teorema do confronto](../calculo-1/teorema-do-confronto)).**
+Por que $\lim_{x \to 0} x \cos\!\left(\frac{1}{x}\right) = 0$, se
+$\cos\!\left(\frac{1}{x}\right)$ não tem limite em 0?
+
+<details>
+<summary>Conferir</summary>
+
+O cosseno nunca passa de 1 em tamanho. Então
+$\left\lvert x \cos\!\left(\frac{1}{x}\right) \right\rvert \le \lvert x \rvert$,
+que é o mesmo que
+$-\lvert x \rvert \le x \cos\!\left(\frac{1}{x}\right) \le \lvert x \rvert$.
+As duas paredes, $-\lvert x \rvert$ e $\lvert x \rvert$, vão a 0 quando
+$x \to 0$. A função presa entre elas vai junto: o limite é 0.
+
+</details>
+
+**5. Distância no plano ([7.10 Plano cartesiano e distância](../../geometria/plano-cartesiano-e-distancia)).**
+Qual a distância do ponto $(0{,}3;\ 0{,}4)$ à origem? Que desenho formam os
+pontos a menos de $0{,}1$ da origem?
+
+<details>
+<summary>Conferir</summary>
+
+Pelo teorema de Pitágoras, a distância é
+$\sqrt{0{,}3^2 + 0{,}4^2} = \sqrt{0{,}09 + 0{,}16} = \sqrt{0{,}25} = 0{,}5$.
+Os pontos a menos de $0{,}1$ da origem formam um disco de raio $0{,}1$ com
+centro na origem, sem a circunferência da borda (os pontos da borda estão a
+exatamente $0{,}1$).
+
+</details>
+
+**6. O exemplo da 9.31 ([9.31 Derivadas parciais](./derivadas-parciais)).**
+Para $f(x, y) = \frac{xy}{x^2 + y^2}$, quanto vale $f(t, t)$ com $t \neq 0$?
+E $f(t, 0)$?
+
+<details>
+<summary>Conferir</summary>
+
+$f(t, t) = \frac{t^2}{t^2 + t^2} = \frac{t^2}{2t^2} = \frac{1}{2}$, e
+$f(t, 0) = \frac{0}{t^2} = 0$. Sobre a diagonal a função vale $\frac{1}{2}$,
+sobre o eixo $x$ vale 0, por mais perto da origem que o ponto esteja. Esta
+lição explica por que isso impede o limite de existir.
+
+</details>
+
+## No plano, chegar perto de um ponto é entrar em discos cada vez menores, por qualquer caminho
+
+Na reta do Cálculo 1, um número $x$ chega perto de $a$ de duas maneiras só:
+pela esquerda ou pela direita. Por isso a 9.2 conferia dois limites laterais
+e comparava os dois.
+
+No plano, um ponto $(x, y)$ pode chegar perto de $(a, b)$ vindo de qualquer
+direção. Pode vir em linha reta, pode vir por uma parábola, pode chegar
+girando numa espiral. Veja na figura.
+
+<LimContCaminhos caption="Na reta, só há dois jeitos de chegar ao ponto a: pela esquerda e pela direita. No plano, os caminhos até (a, b) são infinitos: retas de todas as direções (azul), curvas como a parábola e a espiral (laranja). No fim, o disco verde tracejado: estar perto de (a, b) é estar dentro de um disco pequeno em volta dele." />
+
+O que todos esses caminhos têm em comum é a **distância** até $(a, b)$, que
+vai a zero. A distância entre $(x, y)$ e $(a, b)$ é a da
+[7.10](../../geometria/plano-cartesiano-e-distancia):
+
+$$
+\sqrt{(x - a)^2 + (y - b)^2}.
+$$
+
+Os pontos a menos de $\delta$ de $(a, b)$ formam um **disco** de raio
+$\delta$ em volta de $(a, b)$. Na reta, “estar perto de $a$” era estar num
+intervalo $]a - \delta,\ a + \delta[$; no plano, é estar num disco. Um
+caminho chega a $(a, b)$ quando os pontos dele acabam entrando em qualquer
+disco em volta de $(a, b)$, por menor que ele seja, e não saem mais.
+
+Essa é a ponte para a definição. Na 9.2, $\lim_{x \to a} f(x) = L$ queria
+dizer que $f(x)$ fica tão perto de $L$ quanto se queira para todo $x \neq a$
+suficientemente perto de $a$. Com duas entradas, a frase é a mesma, e
+“perto” passa a ser medido pela distância no plano:
+
+> **Limite com duas entradas.** Seja $f$ definida em todos os pontos de um
+> disco em volta de $(a, b)$, exceto talvez no próprio $(a, b)$. Escrevemos
+>
+> $$
+> \lim_{(x, y) \to (a, b)} f(x, y) = L
+> $$
+>
+> quando os valores $f(x, y)$ ficam tão perto de $L$ quanto se queira para
+> **todos** os pontos $(x, y) \neq (a, b)$ de um disco pequeno o bastante em
+> volta de $(a, b)$. Lê-se: “o limite de $f(x, y)$ quando $(x, y)$ tende a
+> $(a, b)$ é $L$”.
+
+Esta é uma primeira versão, em palavras, como a da 9.2. A versão com
+números ($\varepsilon$ e $\delta$) está na última seção do corpo da lição.
+
+Duas coisas não mudaram desde o Cálculo 1. O valor $f(a, b)$ não entra no
+limite: o ponto pode nem ter valor, como a origem na fórmula da planilha. E o
+limite, quando existe, é **um número só**. O que mudou é a palavra
+**todos**: são todos os pontos de um disco, que chegam de todas as direções.
+
+**Exemplo.** Para $f(x, y) = x + y$ perto de $(1,\ 2)$, espera-se o valor
+$1 + 2 = 3$. Os pontos a menos de $0{,}01$ de $(1,\ 2)$ dão valores de
+$x + y$ entre $2{,}9858$ e $3{,}0142$ (o mais longe de 3 é o ponto na
+direção da diagonal, que muda $x$ e $y$ no mesmo sentido). Discos menores dão
+valores ainda mais perto de 3. O limite é 3.
+
+**Contraexemplo.** Para a função da planilha perto da origem, todo disco,
+por menor que seja, tem pontos da diagonal (onde ela vale $\frac{1}{2}$) e
+pontos do eixo $x$ (onde ela vale 0). Os valores do disco não se juntam
+perto de número nenhum. O limite não existe, e as próximas seções mostram
+como provar isso com cuidado.
+
+<details>
+<summary>Confira: para $f(x, y) = x^2 + y^2$, que valores a função assume nos pontos a menos de $0{,}1$ da origem? Qual é o limite na origem?</summary>
+
+$x^2 + y^2$ é o quadrado da distância até a origem. Se a distância é menor
+que $0{,}1$, o quadrado é menor que $0{,}01$. Então, no disco de raio
+$0{,}1$, os valores ficam entre 0 e $0{,}01$; no disco de raio $0{,}01$,
+entre 0 e $0{,}0001$. Eles se juntam perto de 0, de qualquer direção: o
+limite na origem é 0.
+
+</details>
+
+## Pela reta $y = mx$, a função da planilha vale $\frac{m}{1 + m^2}$: um número para cada reta
+
+A planilha mostrou números que não mudam com o zoom. Para entender por quê,
+ande até a origem por uma reta só, e não pelo disco inteiro. O procedimento
+tem três passos:
+
+1. Escolha uma inclinação $m$, por exemplo $m = \frac{1}{2}$.
+2. Fique só com os pontos da reta $y = mx$: na fórmula, troque cada $y$ por
+   $mx$. Sobra uma função de uma variável, $x$.
+3. Veja para onde essa função de $x$ vai quando $x \to 0$.
+
+Fazendo o passo 2 com um $m$ qualquer, para $x \neq 0$:
+
+$$
+f(x, mx) = \frac{x \times mx}{x^2 + (mx)^2} = \frac{m x^2}{x^2 + m^2 x^2} = \frac{m x^2}{(1 + m^2)\,x^2} = \frac{m}{1 + m^2}.
+$$
+
+O que permite cada passagem:
+
+- no denominador, $x^2$ é um fator das duas parcelas, e sai em evidência:
+  $x^2 + m^2 x^2 = (1 + m^2)\,x^2$;
+- agora $x^2$ é um **fator** do numerador e do denominador, e um fator
+  comum pode ser cancelado, desde que não seja zero. Ele não é zero, porque
+  $x \neq 0$ (a origem ficou de fora).
+
+O que mudou foi a escrita. O que ficou igual foi o valor em cada ponto da
+reta fora da origem. Confira com um ponto: na reta $y = \frac{1}{2}x$, o
+ponto $(0{,}2;\ 0{,}1)$ dá
+$\frac{0{,}02}{0{,}04 + 0{,}01} = \frac{0{,}02}{0{,}05} = 0{,}4$, e a fórmula
+dá $\frac{1/2}{1 + 1/4} = \frac{1/2}{5/4} = \frac{2}{5} = 0{,}4$.
+
+O resultado não tem $x$. Isso quer dizer que, ao longo de uma reta pela
+origem, a função tem **o mesmo valor em todo ponto**: a superfície, em cima
+da reta, é uma linha horizontal na altura $\frac{m}{1 + m^2}$. Por isso o
+zoom da planilha não mudava nada. As células da grade ficam sobre retas pela
+origem, e cada reta tem uma altura fixa.
+
+| reta | $m$ | altura $\frac{m}{1 + m^2}$ |
+|---|---:|---:|
+| eixo $x$ | $0$ | $0$ |
+| $y = \frac{1}{2}x$ | $\frac{1}{2}$ | $\frac{2}{5} = 0{,}4$ |
+| $y = x$ | $1$ | $\frac{1}{2} = 0{,}5$ |
+| $y = 2x$ | $2$ | $\frac{2}{5} = 0{,}4$ |
+| $y = -x$ | $-1$ | $-\frac{1}{2} = -0{,}5$ |
+| eixo $y$ ($x = 0$) | não tem $m$ | $f(0, y) = 0$ |
+
+O eixo $y$ não é da forma $y = mx$ (ele é vertical), e por isso aparece à
+parte: nele, $f(0, y) = \frac{0}{y^2} = 0$.
+
+<Superficie3D
+  explorer="retas-da-sela"
+  f={fxy}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  z={[-0.55, 0.55]}
+  n={32}
+  view={[-25, 28]}
+  axesAt={[-1, -1, -0.55]}
+  aspect={[1, 1, 0.6]}
+  ticks={{z: [0.5]}}
+  curves={[
+    {x: (s) => s, y: () => 0, t: [-1, 1], tone: 3},
+    {x: () => 0, y: (s) => s, t: [-1, 1], tone: 3},
+    {x: (s) => s, y: (s) => s, t: [0.05, 1], tone: 2, label: '\\tfrac{1}{2}', dx: 12, dy: -6},
+    {x: (s) => s, y: (s) => s, t: [-1, -0.05], tone: 2},
+    {x: (s) => s, y: (s) => 0.5 * s, t: [0.05, 1], tone: 1, label: '\\tfrac{2}{5}', dx: 12, dy: 4},
+    {x: (s) => s, y: (s) => 0.5 * s, t: [-1, -0.05], tone: 1},
+    {x: (s) => s, y: (s) => -s, t: [0.05, 1], tone: 2, label: '-\\tfrac{1}{2}', labelAt: 0.8, dx: 22, dy: 0},
+    {x: (s) => s, y: (s) => -s, t: [-1, -0.05], tone: 2},
+  ]}
+  caption="A superfície z = xy/(x² + y²) é feita de retas horizontais: em cima de cada reta y = mx do chão, a altura é a mesma em todo ponto (fora a origem): 0 nos eixos (verde), 2/5 na reta y = x/2 (azul), 1/2 na diagonal y = x e −1/2 na diagonal y = −x (laranja). Arraste para girar."
+/>
+
+Agora mude a reta e veja a altura mudar. À esquerda está a reta vista de
+cima; à direita, a altura da função nos pontos dela.
+
+<LimContPerfil
+  explorer="perfil-sela"
+  f={fxy}
+  familias={[
+    {tipo: 'reta', botao: 'retas y = mx', param: 'm', range: [-3, 3], step: 0.1, inicial: 0.5, limite: (m) => m / (1 + m * m), limiteTex: '\\frac{m}{1 + m^2}'},
+  ]}
+  caption="Arraste m. A altura ao longo da reta (laranja, à direita) é a mesma em todo ponto, e a bolinha vazada marca para onde ela vai na origem: m/(1 + m²). O ponto verde é o valor escolhido para a origem, f(0, 0) = 0. Só com m = 0 a bolinha e o ponto coincidem."
+/>
+
+Cada reta tem o seu limite: o limite de $f$ **pela reta** $y = mx$ é
+
+$$
+\lim_{x \to 0} f(x, mx) = \frac{m}{1 + m^2},
+$$
+
+um número diferente para cada inclinação. Repare que $m$ e $\frac{1}{m}$ dão
+a mesma altura: $y = 2x$ e $y = \frac{1}{2}x$ dão $\frac{2}{5}$. É o que a
+fórmula prevê, porque trocar $x$ com $y$ não muda $xy$ nem $x^2 + y^2$.
+
+<details>
+<summary>Confira: qual é a altura da superfície sobre a reta $y = 3x$? E sobre $y = -2x$?</summary>
+
+Com $m = 3$: $\frac{3}{1 + 9} = \frac{3}{10} = 0{,}3$. Com $m = -2$:
+$\frac{-2}{1 + 4} = -\frac{2}{5} = -0{,}4$. Confira com um ponto de cada
+reta: $f(1, 3) = \frac{3}{1 + 9} = 0{,}3$ e
+$f(1, -2) = \frac{-2}{1 + 4} = -0{,}4$.
+
+</details>
+
+<details>
+<summary>Confira: por que nenhuma reta dá altura maior que $\frac{1}{2}$?</summary>
+
+Um quadrado nunca é negativo: $(m - 1)^2 \ge 0$. Desenvolvendo,
+$m^2 - 2m + 1 \ge 0$, isto é, $1 + m^2 \ge 2m$. Dividindo os dois lados por
+$2(1 + m^2)$, que é positivo, sobra $\frac{m}{1 + m^2} \le \frac{1}{2}$. A
+igualdade só acontece quando $m - 1 = 0$, ou seja, na diagonal $y = x$.
+
+</details>
+
+## Dois caminhos com limites diferentes provam que o limite não existe
+
+Suponha, por um momento, que o limite de $f$ na origem existisse e valesse
+algum número $L$. A definição diz que, num disco pequeno o bastante em volta
+da origem, **todos** os pontos (fora a própria origem) têm valores tão perto
+de $L$ quanto se queira. Agora pegue um caminho qualquer que chega à origem.
+Quando o ponto anda por ele, acaba entrando nesse disco e não sai mais. Então,
+por esse caminho, os valores também vão para $L$. Isso vale para **todo**
+caminho: se o limite existe, todos os caminhos chegam ao mesmo $L$.
+
+Leia a mesma frase de trás para a frente. Se um caminho leva os valores a 0
+e outro leva a $\frac{1}{2}$, nenhum número $L$ pode ser o limite. Ele teria
+de estar perto de 0 e perto de $\frac{1}{2}$ ao mesmo tempo, tão perto quanto
+se queira dos dois, e esses dois números estão a $\frac{1}{2}$ um do outro.
+
+> **Teste dos dois caminhos.** Se, chegando a $(a, b)$ por um caminho, os
+> valores de $f$ tendem a $L_1$, e por outro caminho tendem a $L_2$, com
+> $L_1 \neq L_2$, então $\lim_{(x, y) \to (a, b)} f(x, y)$ **não existe**.
+> Também não existe se, por algum caminho, os valores não tendem a número
+> nenhum. Os caminhos do teste precisam de fato chegar a $(a, b)$, e os
+> pontos deles (antes da chegada) precisam ser diferentes de $(a, b)$ e
+> estar onde $f$ está definida: são esses os pontos que o limite olha.
+
+O teste é o mesmo dos limites laterais da 9.2. Na reta, a esquerda e a
+direita são os dois únicos caminhos; se eles discordam, o limite não existe.
+No plano, há muito mais caminhos para escolher, e qualquer par que discorde
+resolve a questão.
+
+No mapa de curvas de nível da função da planilha, a discordância aparece no
+desenho. As curvas de nível são as retas pela origem da seção anterior, uma
+para cada altura. Todas elas chegam à origem.
+
+<MapaDeNivel
+  explorer="dois-caminhos"
+  f={fxy}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  levels={[-0.4, -0.2, 0.2, 0.4]}
+  lineTone={0}
+  step={0.5}
+  paths={[
+    {points: [[1, 0], [0, 0]], tone: 3, width: 3.2, animate: true, dots: false, label: 'f = 0', labelAt: 0, dx: -18, dy: 16},
+    {points: [[0.9, 0.9], [0, 0]], tone: 2, width: 3.2, animate: true, dots: false, label: 'f = \\tfrac{1}{2}', labelAt: 0, dx: -30, dy: -4},
+  ]}
+  points={[{at: [0, 0], tone: 0, r: 4}]}
+  caption="Curvas de nível de f = xy/(x² + y²), em cinza: são retas que atravessam a origem (as de valor 0,4 e 0,2 nos quadrantes de x e y com o mesmo sinal; as de −0,4 e −0,2 nos outros dois). Pelo eixo x (verde), f vale 0 até a origem; pela diagonal (laranja), f vale 1/2 até a origem. Dois caminhos, dois limites."
+/>
+
+Para a função da planilha, os dois caminhos já estão calculados: pelo eixo
+$x$ o limite é 0, pela diagonal $y = x$ é $\frac{1}{2}$. Como
+$0 \neq \frac{1}{2}$, o limite
+
+$$
+\lim_{(x, y) \to (0, 0)} \frac{xy}{x^2 + y^2}
+$$
+
+**não existe**. A resposta à primeira pergunta da planilha está quase pronta:
+se nenhum número é o limite, nenhum número combina com todos os vizinhos. A
+seção de continuidade fecha esse argumento.
+
+<details>
+<summary>Confira: o limite de $\frac{x^2 - y^2}{x^2 + y^2}$ na origem existe?</summary>
+
+Pelo eixo $x$ ($y = 0$, $x \neq 0$): $\frac{x^2}{x^2} = 1$. Pelo eixo $y$
+($x = 0$, $y \neq 0$): $\frac{-y^2}{y^2} = -1$. Dois caminhos, dois limites
+diferentes ($1 \neq -1$). O limite não existe.
+
+</details>
+
+## Muitos caminhos com o mesmo limite não provam que o limite existe
+
+O teste dos dois caminhos prova que um limite **não** existe. É tentador
+usá-lo ao contrário: testar muitos caminhos, achar sempre o mesmo número e
+concluir que o limite existe. **Essa conclusão é falsa**, e o exemplo que
+mostra isso é
+
+$$
+g(x, y) = \frac{x^2 y}{x^4 + y^2} \ \text{ fora da origem}, \qquad g(0, 0) = 0.
+$$
+
+**Por toda reta, o limite é 0.** Troque $y$ por $mx$, com $m \neq 0$ e
+$x \neq 0$:
+
+$$
+g(x, mx) = \frac{x^2 \times mx}{x^4 + m^2 x^2} = \frac{m x^3}{(x^2 + m^2)\,x^2} = \frac{m x}{x^2 + m^2}.
+$$
+
+O fator $x^2$ saiu em evidência no denominador e foi cancelado, como na
+seção anterior. Quando $x \to 0$, o numerador $mx$ vai a 0 e o denominador
+vai a $m^2$, que não é zero. Então $g(x, mx) \to \frac{0}{m^2} = 0$. Faltam
+as retas que não são da forma $y = mx$ com $m \neq 0$. No eixo $x$
+($m = 0$), $g(x, 0) = \frac{0}{x^4} = 0$; no eixo $y$, $g(0, y) = \frac{0}{y^2} = 0$.
+Por **toda** reta que passa pela origem, o limite é 0.
+
+**Pela parábola $y = x^2$, o limite é $\frac{1}{2}$.** Troque $y$ por $x^2$:
+
+$$
+g(x, x^2) = \frac{x^2 \times x^2}{x^4 + (x^2)^2} = \frac{x^4}{2x^4} = \frac{1}{2}, \qquad x \neq 0.
+$$
+
+Dois caminhos (uma reta e a parábola) com limites diferentes: pelo teste da
+seção anterior, o limite de $g$ na origem **não existe**, embora todas as
+retas concordem.
+
+Por que as retas não enxergam o problema? A superfície tem uma **crista**
+em cima da parábola $y = x^2$, na altura $\frac{1}{2}$, que é a altura
+máxima da função. Cada reta $y = mx$ cruza a parábola no ponto $(m,\ m^2)$,
+sobe até a crista ali e depois desce até 0 na origem. Quanto menor o $m$,
+mais perto da origem fica esse cruzamento, mas a reta sempre passa da crista
+antes de chegar e termina descendo até 0.
+
+<Superficie3D
+  explorer="crista-parabola"
+  f={gxy}
+  x={[0, 1]}
+  y={[-0.3, 1]}
+  z={[-0.55, 0.55]}
+  n={44}
+  view={[-60, 30]}
+  aspect={[0.9, 1, 0.6]}
+  ticks={{z: [0.5]}}
+  curves={[
+    {x: (s) => s, y: (s) => s * s, t: [0.03, 1], tone: 3, label: 'y = x^2', dx: 16, dy: -6},
+    {x: (s) => s, y: (s) => 0.5 * s, t: [0, 1], tone: 2, label: 'y = \\tfrac{1}{2}x', labelAt: 1, dx: 22, dy: 8},
+    {x: (s) => s, y: (s) => 0.2 * s, t: [0, 1], tone: 2, label: 'y = \\tfrac{1}{5}x', labelAt: 1, dx: 22, dy: 8},
+  ]}
+  points={[
+    {at: [0.5, 0.25], tone: 2},
+    {at: [0.2, 0.04], tone: 2},
+    {at: [0, 0, 0], tone: 0, hidden: false},
+  ]}
+  caption="Metade da superfície z = x²y/(x⁴ + y²), com x de 0 a 1 e valor 0 na origem (o ponto no canto esquerdo). A curva verde é a crista, em cima da parábola y = x²: altura 1/2 em todo ponto dela, até encostar na origem. As retas laranja sobem até a crista (a reta y = x/2 no ponto (1/2, 1/4), a reta y = x/5 no ponto (1/5, 1/25)), descem do outro lado e chegam à origem na altura 0. Arraste para girar."
+/>
+
+O mapa de curvas de nível mostra o mesmo de cima. Aqui as curvas de nível
+são **parábolas**: na parábola $y = kx^2$, a função vale
+$g(x, kx^2) = \frac{k x^4}{x^4 + k^2 x^4} = \frac{k}{1 + k^2}$, um valor fixo.
+É a mesma fórmula da seção anterior, com $k$ no lugar de $m$: o que as retas
+eram para $f$, as parábolas são para $g$. Todas essas parábolas encostam no
+eixo $x$ na origem. Uma reta $y = mx$ fica por cima da parábola $y = kx^2$
+quando $x$ está entre 0 e $\frac{m}{k}$ (para $m$ e $k$ positivos, com $x$
+positivo). E os pontos em que $g$ passa de um nível, por exemplo $0{,}2$,
+ficam numa faixa entre duas parábolas (para $0{,}2$, entre $k \approx 0{,}21$
+e $k \approx 4{,}79$). Perto o bastante da origem, a reta passa por cima da
+parábola mais alta da faixa, e daí em diante $g$ fica abaixo de $0{,}2$. O
+mesmo acontece com qualquer nível positivo, por menor que seja.
+
+<MapaDeNivel
+  explorer="retas-e-parabola"
+  f={gxy}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  n={140}
+  levels={[-0.4, -0.2, 0.2, 0.4]}
+  lineTone={0}
+  step={0.5}
+  paths={[
+    {points: parabola, tone: 3, width: 3.2, animate: true, dots: false, label: 'y = x^2,\\ g = \\tfrac{1}{2}', labelAt: 0, dx: -58, dy: -14},
+    {points: parabola.map(([a, b]) => [-a, b]), tone: 3, width: 3.2, animate: true, dots: false},
+    {points: [[1, 0.5], [0, 0]], tone: 2, width: 2.6, animate: true, dots: false, label: 'y = \\tfrac{1}{2}x', labelAt: 0, dx: 0, dy: 22},
+    {points: [[1, 0.15], [0, 0]], tone: 2, width: 2.6, animate: true, dots: false},
+  ]}
+  points={[{at: [0, 0], tone: 0, r: 4}]}
+  caption="Curvas de nível de g = x²y/(x⁴ + y²), em cinza: parábolas pela origem (0,4 e 0,2 em cima, −0,4 e −0,2 embaixo). A parábola verde y = x² é a crista, onde g vale 1/2. As retas laranja cruzam as parábolas e, perto da origem, ficam por cima de todas elas, onde g é pequeno: por elas, g vai a 0."
+/>
+
+Faça o teste você mesmo. Escolha retas cada vez menos inclinadas e veja o
+pico ficar mais estreito e mais perto da origem, sem que o limite pela reta
+deixe de ser 0. Depois troque para as parábolas.
+
+<LimContPerfil
+  explorer="perfil-crista"
+  f={gxy}
+  fname="g"
+  familias={[
+    {tipo: 'reta', botao: 'retas y = mx', param: 'm', range: [-2, 2], step: 0.05, inicial: 0.5, limite: () => 0, limiteTex: '0'},
+    {tipo: 'parabola', botao: 'parábolas y = kx²', param: 'k', range: [-3, 3], step: 0.1, inicial: 1, limite: (k) => k / (1 + k * k), limiteTex: '\\frac{k}{1 + k^2}'},
+  ]}
+  caption="Com as retas, o perfil (à direita) sobe até 1/2 no cruzamento com a parábola, em x = m, e desce até 0 na origem: a bolinha vazada fica sempre na altura 0. Com as parábolas, o perfil é constante, e a bolinha fica na altura k/(1 + k²): 1/2 para k = 1."
+/>
+
+Por que $\frac{1}{2}$ é a altura máxima? Um quadrado nunca é negativo:
+$(x^2 - y)^2 \ge 0$, ou seja, $x^4 - 2x^2 y + y^2 \ge 0$, o que dá
+$x^4 + y^2 \ge 2x^2 y$. Fora da origem, $x^4 + y^2$ é positivo, e dividindo
+os dois lados por $2(x^4 + y^2)$ sobra $g(x, y) \le \frac{1}{2}$. A igualdade
+só vale quando $x^2 - y = 0$: exatamente em cima da parábola $y = x^2$. A
+curva de nível $\frac{1}{2}$ é a própria parábola, sem a origem.
+
+> **Cuidado.** Testar muitos caminhos e achar sempre o mesmo valor **não**
+> prova que o limite existe, nem que seja com todas as retas. Os caminhos
+> servem para provar que um limite **não** existe. Para provar que existe, é
+> preciso olhar todos os pontos de um disco de uma vez, e isso pede outra
+> ferramenta: a da próxima seção.
+
+<details>
+<summary>Confira: quanto vale o limite de $g$ pela parábola $y = 2x^2$? E pela parábola $y = -x^2$?</summary>
+
+Pela fórmula $\frac{k}{1 + k^2}$: com $k = 2$, $\frac{2}{5}$; com $k = -1$,
+$-\frac{1}{2}$. Direto: $g(x, 2x^2) = \frac{2x^4}{x^4 + 4x^4} = \frac{2}{5}$
+e $g(x, -x^2) = \frac{-x^4}{x^4 + x^4} = -\frac{1}{2}$. Mais dois caminhos
+com limites diferentes de 0.
+
+</details>
+
+## Para provar que o limite existe, prenda a função entre paredes que dependem só da distância
+
+Olhe uma função parecida com a da planilha, com um $x$ a mais no numerador:
+
+$$
+q(x, y) = \frac{x^2 y}{x^2 + y^2}.
+$$
+
+Pelos caminhos, ela parece ir a 0. Pela reta $y = mx$:
+$q(x, mx) = \frac{m x^3}{(1 + m^2)\,x^2} = \frac{m x}{1 + m^2}$, que vai a 0.
+Pela parábola $y = x^2$: $q(x, x^2) = \frac{x^4}{x^2 + x^4} = \frac{x^2}{1 + x^2}$,
+que também vai a 0. Mas a seção anterior acabou de mostrar que caminhos não
+provam nada. O candidato a limite é $L = 0$, e falta a prova.
+
+A ideia é a do confronto da [9.6](../calculo-1/teorema-do-confronto):
+prender $q$ entre duas paredes que vão a 0. A novidade é que as paredes
+precisam valer em **todos** os pontos perto da origem, venham eles de que
+direção vierem. A maneira mais segura de conseguir isso é usar paredes que
+dependem só da distância $r = \sqrt{x^2 + y^2}$ até a origem. Quando o ponto
+chega à origem, por qualquer caminho, $r$ vai a 0: é isso que “chegar” quer
+dizer.
+
+A conta tem três passos, para todo $(x, y) \neq (0, 0)$:
+
+1. **Separe o pedaço que não passa de 1.** Escreva
+   $q(x, y) = \frac{x^2}{x^2 + y^2} \times y$. Como $y^2 \ge 0$, vale
+   $x^2 \le x^2 + y^2$. Dividindo os dois lados por $x^2 + y^2$, que é
+   positivo, sai $0 \le \frac{x^2}{x^2 + y^2} \le 1$.
+2. **Tire o tamanho.** Um número entre 0 e 1 vezes $y$ tem tamanho no máximo
+   o de $y$:
+   $\lvert q(x, y) \rvert = \frac{x^2}{x^2 + y^2} \times \lvert y \rvert \le \lvert y \rvert$.
+   O valor absoluto está aqui de propósito: $y$ pode ser negativo, e aí
+   multiplicar desigualdades por $y$ inverteria o sentido delas (o mesmo
+   cuidado da pergunta 4 de “Ideias anteriores”, com
+   $x \cos\!\left(\frac{1}{x}\right)$).
+3. **Troque $\lvert y \rvert$ pela distância.** Como $x^2 \ge 0$, vale
+   $y^2 \le x^2 + y^2$, e tirando a raiz dos dois lados (os dois são
+   positivos ou zero) sai $\lvert y \rvert \le \sqrt{x^2 + y^2} = r$. Um
+   cateto nunca é maior que a hipotenusa.
+
+Juntando os três passos:
+
+$$
+-r \le q(x, y) \le r, \qquad r = \sqrt{x^2 + y^2}.
+$$
+
+As duas paredes, $-r$ e $r$, vão a 0 quando $(x, y) \to (0, 0)$. Então $q$,
+presa entre elas, vai junto:
+
+$$
+\lim_{(x, y) \to (0, 0)} \frac{x^2 y}{x^2 + y^2} = 0.
+$$
+
+Conferência com um número: no ponto $(0{,}03;\ 0{,}03)$, que está a
+$r \approx 0{,}0424$ da origem,
+$q = \frac{0{,}0009 \times 0{,}03}{0{,}0018} = 0{,}015$, e de fato
+$0{,}015 \le 0{,}0424$.
+
+O teorema que autoriza a conclusão é o da 9.6, com o disco no lugar do
+intervalo:
+
+> **Teorema do confronto com duas entradas.** Se existe um disco em volta de
+> $(a, b)$ no qual vale
+>
+> $$
+> g(x, y) \le f(x, y) \le h(x, y) \quad \text{para todo } (x, y) \neq (a, b),
+> $$
+>
+> e se $\lim_{(x, y) \to (a, b)} g(x, y) = \lim_{(x, y) \to (a, b)} h(x, y) = L$,
+> então $\lim_{(x, y) \to (a, b)} f(x, y) = L$.
+
+No enunciado, $f$, $g$ e $h$ são funções quaisquer, com as letras da 9.6:
+não são a função $f$ da planilha nem a $g$ da crista.
+
+A figura mostra o confronto acontecendo. Em vez de andar por um caminho, dê
+uma volta inteira num círculo de raio $r$ em volta da origem e anote a altura
+da função em cada ângulo. Para $q$, a onda inteira fica entre as paredes $-r$
+e $r$, e encolhe com elas. Para $f$ e $g$, a onda não encolhe.
+
+<LimContVolta
+  explorer="volta-confronto"
+  funcoes={[
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', L: 0, parede: (r) => r, paredeTex: 'r'},
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}', L: 0},
+    {f: gxy, nome: 'g', botao: 'g = x²y/(x⁴ + y²)', tex: '\\frac{x^2 y}{x^4 + y^2}', L: 0},
+  ]}
+  caption="À esquerda, o círculo de raio r em volta da origem. À direita, a altura da função em cada ponto do círculo, do ângulo 0° ao 360°. Com q (azul), as paredes tracejadas laranja ficam em −r e r, e a onda inteira cabe entre elas: diminua r e veja tudo se espremer contra 0. Com f, a onda vai de −1/2 a 1/2 em todo raio. Com g, cada volta tem picos estreitos que chegam a 1/2 e a −1/2 (onde o círculo cruza as parábolas y = x² e y = −x²), por menor que seja o raio."
+/>
+
+A figura também mostra por que as paredes precisam valer em todas as
+direções ao mesmo tempo. Uma desigualdade que valesse numa reta e não nas
+outras deixaria escapar o pico de $g$, que em cada círculo aparece numa
+direção diferente. Uma parede que depende só de $r$ tem a mesma altura no
+círculo inteiro, e por isso cobre todas as direções de uma vez.
+
+<details>
+<summary>Confira: para $f(x, y) = \frac{xy}{x^2 + y^2}$, vale $-\frac{1}{2} \le f \le \frac{1}{2}$ fora da origem. Por que essas paredes não provam que o limite existe?</summary>
+
+Porque as paredes não chegam ao mesmo número: $-\frac{1}{2}$ e
+$\frac{1}{2}$ são constantes diferentes. O confronto pede que as duas
+paredes tenham o mesmo limite. É o contraexemplo de
+$\sen\!\left(\frac{1}{x}\right)$ entre $-1$ e 1 na 9.6: a função fica presa,
+mas a prisão não aperta.
+
+</details>
+
+## Uma função é contínua num ponto quando o limite existe e é igual ao valor
+
+Com o limite pronto, a continuidade da [9.5](../calculo-1/continuidade)
+passa para duas entradas sem mudar uma palavra:
+
+> **Continuidade com duas entradas.** Uma função $f$ é **contínua no ponto**
+> $(a, b)$ quando
+>
+> $$
+> \lim_{(x, y) \to (a, b)} f(x, y) = f(a, b).
+> $$
+>
+> A igualdade pede três coisas ao mesmo tempo: $f(a, b)$ existe; o limite
+> existe; e os dois são iguais. A função é **contínua numa região** do plano
+> quando é contínua em cada ponto dela.
+
+Num ponto da borda do domínio, o disco inteiro não cabe no domínio: é o
+caso da circunferência $x^2 + y^2 = 1$ para a semiesfera
+$\sqrt{1 - x^2 - y^2}$ da [9.29](./funcoes-de-varias-variaveis). Ali o
+limite olha só os pontos do disco que estão no domínio, como a 9.5 fez com
+$\sqrt{x}$ em $x = 0$, olhando só a direita. Nesta lição, todos os pontos
+estudados têm o disco inteiro (fora o centro) dentro do domínio.
+
+**Exemplo.** A função $q$ da seção anterior, com o valor $q(0, 0) = 0$, é
+contínua na origem. O valor existe (é 0), o limite existe (é 0, pelo
+confronto), e os dois são iguais. A superfície passa pela origem sem salto.
+
+<Superficie3D
+  explorer="q-continua"
+  f={qxy}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  z={[-0.55, 0.55]}
+  n={30}
+  view={[30, 30]}
+  aspect={[1, 1, 0.6]}
+  ticks={{z: [0.5]}}
+  curves={[
+    {x: (s) => s, y: (s) => s, t: [-1, 1], tone: 2, label: 'y = x', labelAt: 0.98, dx: 14, dy: -4},
+  ]}
+  points={[{at: [0, 0, 0], label: 'O', tone: 3, dx: -14, dy: 14, hidden: false}]}
+  caption="z = x²y/(x² + y²), com valor 0 na origem O. Perto de O a superfície se achata contra o plano z = 0, de todas as direções; a diagonal (laranja), por exemplo, chega a O na altura 0, sem salto. Compare com a crista da figura de g, que chega à origem na altura 1/2. Arraste para girar."
+/>
+
+**Contraexemplos.** Três modos de falhar, um para cada condição:
+
+- **O limite não existe.** A função da planilha, $f = \frac{xy}{x^2 + y^2}$
+  com $f(0, 0) = 0$, não é contínua na origem, porque o limite ali não existe
+  (seção do teste dos dois caminhos). E **nenhum** outro valor para $f(0, 0)$
+  conserta isso: a terceira condição pede o valor igual ao limite, e não há
+  limite com que igualar. O mesmo vale para $g$.
+- **O valor não é o do limite.** Se $q$ recebesse o valor 1 na origem, o
+  limite continuaria sendo 0, e $0 \neq 1$. A função não seria contínua ali.
+  Esse defeito tem conserto: trocando o valor por 0, ela fica contínua, como
+  o buraco tapado da 9.5.
+- **O valor não existe.** A fórmula $\frac{x^2 y}{x^2 + y^2}$ sozinha, sem um
+  valor escolhido para a origem, não é contínua na origem, porque não está
+  definida ali. O limite existir não é suficiente: falta o valor.
+
+Separe de frente duas ideias que se confundem: **ser contínua em cada fatia**
+não é **ser contínua**. Congele $x$ num número $a$ na função da planilha. Se
+$a \neq 0$, a fatia $y \mapsto \frac{ay}{a^2 + y^2}$ é uma função racional
+com denominador sempre positivo, contínua em todo $y$. Se $a = 0$, a fatia é
+a constante 0. O mesmo vale congelando $y$. Todas as fatias são contínuas, e
+mesmo assim $f$ não é contínua na origem. As fatias olham a superfície só ao
+longo de retas paralelas aos eixos, as mesmas que as derivadas parciais da
+9.31 olhavam. O salto está nas outras direções.
+
+<details>
+<summary>Confira: a função vale $\frac{x^2 y}{x^2 + y^2} + 5$ fora da origem. Que valor ela deve ter na origem para ser contínua ali?</summary>
+
+O limite de $\frac{x^2 y}{x^2 + y^2}$ na origem é 0 (pelo confronto), e o
+limite de uma soma é a soma dos limites. Então a função vai a $0 + 5 = 5$.
+Para ser contínua, o valor na origem precisa ser 5.
+
+</details>
+
+## Somas, produtos, quocientes e composições de funções contínuas são contínuos
+
+Provar a continuidade ponto a ponto, com confrontos, seria impossível para
+cada fórmula do curso. No Cálculo 1, a saída foram as regras: polinômios,
+quocientes e composições de funções contínuas são contínuos. Elas valem com
+duas entradas, e pelo mesmo motivo.
+
+**As peças básicas são contínuas.** Uma constante é contínua. A função que
+devolve a primeira entrada, $(x, y) \mapsto x$, também é: para todo ponto,
+$\lvert x - a \rvert \le \sqrt{(x - a)^2 + (y - b)^2}$, pelo mesmo argumento
+do cateto e da hipotenusa. Se $(x, y)$ está a menos de $\delta$ de $(a, b)$,
+então $x$ está a menos de $\delta$ de $a$. A segunda entrada,
+$(x, y) \mapsto y$, é contínua pelo mesmo motivo.
+
+**As propriedades do limite valem com duas entradas.** O limite da soma é a
+soma dos limites, o do produto é o produto, e o do quociente é o quociente
+quando o limite do denominador não é zero. São as propriedades da
+[9.3 Calculando limites](../calculo-1/calculo-de-limites), e elas continuam
+valendo pelo mesmo motivo: se $f$ fica perto de $L$ e $g$ fica perto de
+$M$, então $f + g$ fica perto de $L + M$. Esse raciocínio só fala de
+valores perto de outros valores, e não depende de quantas entradas a
+função tem.
+
+**A composição leva “perto” adiante.** Em $\sqrt{x^2 + y^2}$ perto de
+$(3,\ 4)$, a conta tem duas etapas. Primeiro $u = x^2 + y^2$, depois
+$\sqrt{u}$. Pontos perto de $(3,\ 4)$ dão $u$ perto de $9 + 16 = 25$; valores
+de $u$ perto de 25 dão $\sqrt{u}$ perto de $\sqrt{25} = 5$. Veja na figura:
+quando o disco encolhe, os dois intervalos encolhem.
+
+<LimContCadeia caption="Os pontos do disco em volta de (3, 4) (azul) dão valores de u = x² + y² num intervalo em volta de 25 (laranja), e esses dão valores de √u num intervalo em volta de 5 (verde). Quando o disco encolhe de raio 0,9 para 0,2, os dois intervalos encolhem junto: perto na entrada, perto em cada etapa, perto na saída." />
+
+> **Regras da continuidade.**
+>
+> 1. Constantes e as funções $(x, y) \mapsto x$ e $(x, y) \mapsto y$ são
+>    contínuas em todo o plano.
+> 2. Se $f$ e $g$ são contínuas em $(a, b)$, então $f + g$, $f - g$ e
+>    $f \times g$ são contínuas em $(a, b)$; e $\frac{f}{g}$ também é, desde
+>    que $g(a, b) \neq 0$.
+> 3. **Composição.** Se $u = h(x, y)$ é contínua em $(a, b)$ e a função de
+>    uma variável $G$ é contínua em $h(a, b)$, então $G(h(x, y))$ é contínua
+>    em $(a, b)$.
+
+Das regras 1 e 2 sai que todo **polinômio** em $x$ e $y$, como
+$3x^2 y - y^3 + 7$, é contínuo no plano inteiro, e que um quociente de
+polinômios é contínuo em todo ponto onde o denominador não zera. Com a regra
+3 e as funções contínuas do Cálculo 1, $e^{-(x^2 + y^2)}$, $\sen(xy)$ e
+$\cos(x - y)$ são contínuas em todo o plano. A função da planilha é contínua
+em todo ponto **fora** da origem, onde o denominador $x^2 + y^2$ não zera.
+
+A consequência prática é a substituição direta. Se a função é contínua em
+$(a, b)$, o limite é o valor:
+$\lim_{(x, y) \to (a, b)} f(x, y) = f(a, b)$. Por exemplo, $\frac{e^{xy} + y}{x^2 + y^2}$
+é contínua em $(0,\ 1)$: o numerador é contínuo, e o denominador vale
+$0 + 1 = 1 \neq 0$. Então o limite em $(0,\ 1)$ é
+$\frac{e^0 + 1}{1} = 2$.
+
+As regras dizem quando a continuidade **está garantida**. Elas não dizem que
+a função é descontínua onde não se aplicam. Na origem, o denominador de
+$\frac{x^2 y}{x^2 + y^2}$ zera, a regra 2 não diz nada, e mesmo assim a
+função (com o valor 0) é contínua ali. Onde a regra se cala, quem decide são
+as ferramentas das seções anteriores: os caminhos e o confronto.
+
+**A mesma troca de etapa vale para limites.** Na 9.6, para calcular
+$\frac{\sen 3x}{3x}$, você chamou $u = 3x$ e usou $\lim_{u \to 0} \frac{\sen u}{u} = 1$.
+Com duas entradas, o passo é o mesmo:
+
+> Se $u(x, y) \to c$ quando $(x, y) \to (a, b)$, com $u(x, y) \neq c$ perto
+> de $(a, b)$ (fora do próprio ponto), e se $G(u) \to L$ quando $u \to c$,
+> então $G(u(x, y)) \to L$.
+
+Por exemplo, em $\lim_{(x, y) \to (0, 0)} \frac{\sen(x^2 + y^2)}{x^2 + y^2}$,
+chame $u = x^2 + y^2$. Quando $(x, y) \to (0, 0)$, $u \to 0$, e $u \neq 0$
+fora da origem. Então o limite é $\lim_{u \to 0} \frac{\sen u}{u} = 1$. A
+condição $u \neq c$ importa porque $\frac{\sen u}{u}$ nem existe em $u = 0$.
+
+<details>
+<summary>Confira: calcule $\lim_{(x, y) \to (2, -1)} \frac{x^2 + y}{x - y}$ e diga por que a substituição direta é permitida.</summary>
+
+O numerador e o denominador são polinômios, contínuos em todo o plano. No
+ponto, o denominador vale $2 - (-1) = 3 \neq 0$, e pela regra 2 o quociente
+é contínuo em $(2,\ -1)$. Então o limite é o valor:
+$\frac{4 + (-1)}{3} = \frac{3}{3} = 1$.
+
+</details>
+
+## Resolvendo o problema da planilha
+
+A pergunta era: que número escrever na célula da origem, para combinar com
+todos os vizinhos, por mais perto que se olhe?
+
+Para $f = \frac{xy}{x^2 + y^2}$, **nenhum**. Os vizinhos estão sobre retas
+pela origem, e cada reta tem a sua altura fixa, $\frac{m}{1 + m^2}$. Em
+qualquer zoom aparecem células com 0 (nos eixos) e células com
+$\frac{1}{2}$ (na diagonal). Um número $c$ que ficasse a menos de
+$\frac{1}{4}$ de 0 e a menos de $\frac{1}{4}$ de $\frac{1}{2}$ ao mesmo tempo
+é impossível, porque 0 e $\frac{1}{2}$ estão a $\frac{1}{2}$ um do outro. Em
+linguagem de limite: o limite na origem não existe (dois caminhos), e por
+isso nenhum valor escolhido para $f(0, 0)$ deixa $f$ contínua ali. O
+programa de desenho precisa conviver com esse defeito, que nenhum número
+conserta.
+
+Para a função vizinha $q = \frac{x^2 y}{x^2 + y^2}$, o número é **0**. Troque
+a função na tabela e use os três passos: os valores encolhem junto com o
+passo. No passo $0{,}001$, o maior valor da grade é $0{,}001$. O confronto
+($\lvert q \rvert \le r$) prova que isso continua em qualquer zoom.
+
+<LimContPlanilha
+  explorer="planilha-resolvida"
+  funcoes={[
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}'},
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', escala: 0.1},
+  ]}
+  caption="As mesmas grades, agora com duas funções. Com f, os números são os mesmos em todo passo: os vizinhos nunca concordam. Com q, cada passo dez vezes menor deixa os valores dez vezes menores: os vizinhos se juntam em volta de 0, e o ponto de interrogação pode virar 0."
+/>
+
+## O que “tão perto quanto se queira” quer dizer com rigor: uma faixa na saída e um disco na entrada
+
+Se esta seção pedir mais de uma leitura, isso é esperado. O resto do curso
+trabalha com a definição em palavras e com as ferramentas acima. Mas a forma
+com números é a que aparece nos livros, e ela muda pouco em relação à da
+[9.2](../calculo-1/limite-de-uma-funcao).
+
+Lembre o diálogo da 9.2. O cliente exige uma tolerância $\varepsilon$ na
+saída: os valores precisam ficar a menos de $\varepsilon$ de $L$. O operador
+responde com uma tolerância $\delta$ na entrada: as entradas a menos de
+$\delta$ de $a$ (sem contar o próprio $a$) cumprem a exigência. Com duas
+entradas, a resposta do operador é um **disco** de raio $\delta$, e a
+distância até $(a, b)$ ocupa o lugar de $\lvert x - a \rvert$.
+
+> **Definição de limite com $\varepsilon$ e $\delta$.** Seja $f$ definida em
+> todos os pontos de um disco em volta de $(a, b)$, exceto talvez no próprio
+> $(a, b)$. Dizer que $\lim_{(x, y) \to (a, b)} f(x, y) = L$ significa que,
+> para **todo** $\varepsilon > 0$, **existe** um $\delta > 0$ tal que, sempre
+> que
+>
+> $$
+> 0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta,
+> $$
+>
+> vale
+>
+> $$
+> \lvert f(x, y) - L \rvert < \varepsilon.
+> $$
+
+O papel de cada peça:
+
+- $\sqrt{(x - a)^2 + (y - b)^2} < \delta$: o ponto $(x, y)$ está dentro do
+  disco de raio $\delta$ em volta de $(a, b)$;
+- $0 < \sqrt{(x - a)^2 + (y - b)^2}$: a distância não é zero, isto é,
+  $(x, y) \neq (a, b)$. O valor no próprio ponto não participa, como na 9.2;
+- $\lvert f(x, y) - L \rvert < \varepsilon$: a saída está na faixa
+  $]L - \varepsilon,\ L + \varepsilon[$;
+- “para todo $\varepsilon > 0$, existe $\delta > 0$”: a ordem é a da 9.2. O
+  cliente escolhe $\varepsilon$ primeiro, e o $\delta$ pode depender dele.
+
+A figura mostra o disco. Cada pedacinho dele fica verde quando a função ali
+está dentro da faixa e laranja quando não está. O desenho acompanha o
+$\delta$, como um zoom: os números dos eixos mudam, o disco fica do mesmo
+tamanho na tela.
+
+<LimContDisco
+  explorer="epsilon-delta-disco"
+  funcoes={[
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', L: 0},
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}', L: 0},
+  ]}
+  caption="O disco de raio δ em volta da origem (tracejado), visto de cima e ampliado conforme o δ. Verde: pontos onde a função fica a menos de ε de L = 0; laranja: pontos fora dessa faixa. Com q, diminuir δ acaba com o laranja, para qualquer ε. Com f, o desenho não muda com o δ: os setores laranja em volta das diagonais nunca somem."
+/>
+
+**Exemplo.** Para provar $\lim_{(x, y) \to (0, 0)} \frac{x^2 y}{x^2 + y^2} = 0$,
+dado $\varepsilon > 0$, tome $\delta = \varepsilon$. A seção do confronto
+mostrou que $\lvert q(x, y) \rvert \le r$, com $r$ a distância à origem. Se
+$0 < r < \delta = \varepsilon$, então $\lvert q(x, y) - 0 \rvert \le r < \varepsilon$.
+Com $\varepsilon = 0{,}05$ e $\delta = 0{,}05$: o ponto $(0{,}03;\ 0{,}03)$
+está a $r \approx 0{,}0424 < 0{,}05$ da origem, e
+$q = 0{,}015 < 0{,}05$.
+
+**Contraexemplo.** Para $f = \frac{xy}{x^2 + y^2}$, nenhum $L$ funciona com
+$\varepsilon = \frac{1}{4}$. Seja qual for o $\delta$, o disco de raio
+$\delta$ tem pontos da diagonal, onde $f = \frac{1}{2}$, e pontos do eixo
+$x$, onde $f = 0$. Para os dois ficarem a menos de $\frac{1}{4}$ de $L$, seria
+preciso $\lvert \frac{1}{2} - L \rvert < \frac{1}{4}$ e
+$\lvert 0 - L \rvert < \frac{1}{4}$. Somando as duas distâncias, 0 e
+$\frac{1}{2}$ ficariam a menos de $\frac{1}{4} + \frac{1}{4} = \frac{1}{2}$
+um do outro, e eles estão a exatamente $\frac{1}{2}$. Sempre escapa um
+dos dois.
+
+**Com $n$ entradas, a definição é a mesma.** Escrevendo as entradas como um
+vetor $\vec{x} = (x_1, \ldots, x_n)$ e o ponto como $\vec{a}$, a distância
+entre eles é o módulo $\lVert \vec{x} - \vec{a} \rVert$
+([7.30](../../geometria/modulo-direcao-e-componentes) no plano,
+[11.2](../../algebra-linear/vetores-com-muitas-coordenadas) com muitas
+coordenadas). A definição fica
+$0 < \lVert \vec{x} - \vec{a} \rVert < \delta \Rightarrow \lvert f(\vec{x}) - L \rvert < \varepsilon$,
+e o limite se escreve $\lim_{\vec{x} \to \vec{a}} f(\vec{x}) = L$. É essa a
+forma dos artigos, em que $\vec{x}$ tem milhares de coordenadas. O “disco”
+vira uma bola de $n$ dimensões, que não se desenha, e a conta continua a
+mesma.
+
+<details>
+<summary>Confira: para $q = \frac{x^2 y}{x^2 + y^2}$ e $\varepsilon = 0{,}01$, que $\delta$ garante $\lvert q \rvert < 0{,}01$? Na figura, com $\varepsilon = 0{,}05$, o primeiro $\delta$ da lista que fica todo verde é $\delta = 0{,}1$. Isso contradiz a escolha $\delta = \varepsilon$?</summary>
+
+Com $\delta = 0{,}01$ (ou qualquer valor positivo menor): se $r < 0{,}01$,
+então $\lvert q \rvert \le r < 0{,}01$. Não há contradição. A escolha
+$\delta = \varepsilon$ é uma que **funciona**, não a maior que funciona. Na
+figura, o maior valor de $\lvert q \rvert$ no disco de raio $\delta$ é cerca
+de $0{,}385\,\delta$, menor que $\delta$. Então um $\delta$ um pouco maior
+que $\varepsilon$ também serve. A definição pede que exista algum $\delta$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: quando a função é contínua no ponto
+
+Calcule $\lim_{(x, y) \to (1, 2)} \frac{x^2 + xy}{x + y^2}$.
+
+**Previsão.** O denominador no ponto vale $1 + 4 = 5$, que não é zero. Então
+a função é contínua ali, e o limite deve ser o valor da fórmula no ponto.
+
+**Conta.** Numerador e denominador são polinômios, contínuos em todo o
+plano. Como o denominador não zera em $(1,\ 2)$, o quociente é contínuo ali
+(regra 2), e
+
+$$
+\lim_{(x, y) \to (1, 2)} \frac{x^2 + xy}{x + y^2} = \frac{1 + 2}{1 + 4} = \frac{3}{5}.
+$$
+
+Nenhum caminho foi testado, e nenhum precisava ser: a continuidade já
+garante o mesmo valor por todos eles.
+
+### Exemplo 2: os eixos concordam, a diagonal não
+
+Pause e tente antes de ler. Decida se existe
+$\lim_{(x, y) \to (0, 0)} \frac{3x^2 y^2}{x^4 + y^4}$.
+
+**Previsão.** Em $(0,\ 0)$ a fórmula dá $\frac{0}{0}$, então a substituição
+não decide. Os eixos devem dar 0, porque o numerador tem $x$ e $y$
+multiplicados. Se a diagonal der outro número, o limite não existe.
+
+**Eixos.** No eixo $x$ ($y = 0$, $x \neq 0$): $\frac{0}{x^4} = 0$. No eixo
+$y$: $\frac{0}{y^4} = 0$. Os dois concordam, e isso ainda não prova nada.
+
+**Diagonal.** Com $y = x$, $x \neq 0$:
+$\frac{3x^4}{x^4 + x^4} = \frac{3x^4}{2x^4} = \frac{3}{2}$.
+
+**Conclusão.** O eixo $x$ dá 0 e a diagonal dá $\frac{3}{2}$. Pelo teste dos
+dois caminhos, o limite não existe. (Por toda reta $y = mx$, o valor é
+$\frac{3m^2}{1 + m^4}$, que só é 0 para $m = 0$.)
+
+### Exemplo 3: provar que existe com o confronto
+
+Pause e tente antes de ler. Calcule
+$\lim_{(x, y) \to (0, 0)} \frac{xy}{\sqrt{x^2 + y^2}}$.
+
+**Previsão.** O numerador é o produto de dois números pequenos; o
+denominador é um número pequeno só, a distância $r$. Um pequeno vezes
+pequeno, dividido por um pequeno, deve ir a 0. Candidato: $L = 0$.
+
+**Caminhos (só para confirmar a previsão).** Pela reta $y = mx$, com
+$x \neq 0$: $\frac{m x^2}{\sqrt{1 + m^2}\,\lvert x \rvert} = \frac{m\,\lvert x \rvert}{\sqrt{1 + m^2}}$,
+que vai a 0. A previsão se sustenta, e falta a prova.
+
+**Confronto.** Para $(x, y) \neq (0, 0)$, escreva $r = \sqrt{x^2 + y^2}$.
+Pelo argumento do cateto, $\lvert y \rvert \le r$. Então
+
+$$
+\left\lvert \frac{xy}{r} \right\rvert = \lvert x \rvert \times \frac{\lvert y \rvert}{r} \le \lvert x \rvert \times 1 = \lvert x \rvert \le r.
+$$
+
+As paredes $-r$ e $r$ vão a 0, e o limite é 0.
+
+**Conferência.** Em $(0{,}03;\ 0{,}04)$, $r = 0{,}05$ e a função vale
+$\frac{0{,}0012}{0{,}05} = 0{,}024$, menor que $0{,}05$.
+
+### Exemplo 4: as retas dão 0, uma parábola deitada não
+
+Pause e tente antes de ler. Decida se existe
+$\lim_{(x, y) \to (0, 0)} \frac{xy^2}{x^2 + y^4}$.
+
+**Previsão.** O denominador mistura $x^2$ com $y^4$. Os dois têm o mesmo
+tamanho quando $x$ é do tamanho de $y^2$: a curva suspeita é a parábola
+deitada $x = y^2$, como $y = x^2$ era a suspeita em $g$.
+
+**Retas.** Com $y = mx$ e $x \neq 0$:
+$\frac{m^2 x^3}{x^2 + m^4 x^4} = \frac{m^2 x}{1 + m^4 x^2}$, que vai a
+$\frac{0}{1} = 0$. Nos eixos, a função vale 0. Todas as retas dão 0.
+
+**Parábola deitada.** Com $x = y^2$ e $y \neq 0$:
+$\frac{y^2 \times y^2}{y^4 + y^4} = \frac{y^4}{2y^4} = \frac{1}{2}$.
+
+**Conclusão.** Uma reta dá 0 e a parábola $x = y^2$ dá $\frac{1}{2}$: o
+limite não existe. Se você tivesse parado nas retas, teria concluído errado.
+
+### Exemplo 5: que valor tapa o buraco
+
+Pause e tente antes de ler. A função vale
+$h(x, y) = \frac{x^3 + y^3}{x^2 + y^2} + 2$ fora da origem. Que valor $h(0, 0)$
+torna $h$ contínua na origem?
+
+**Previsão.** O numerador tem grau 3 e o denominador grau 2: a fração deve
+se comportar como a distância $r$, e ir a 0. Então $h$ deve ir a 2.
+
+**Conta.** Separe a fração em duas:
+$\frac{x^3}{x^2 + y^2} + \frac{y^3}{x^2 + y^2}$. Na primeira,
+$\left\lvert \frac{x^3}{x^2 + y^2} \right\rvert = \lvert x \rvert \times \frac{x^2}{x^2 + y^2} \le \lvert x \rvert \le r$,
+pelos passos 1 e 3 da seção do confronto. Ela vai a 0. A segunda, pelo mesmo
+argumento com os papéis de $x$ e $y$ trocados, também vai a 0. O limite de
+uma soma é a soma dos limites: $h \to 0 + 0 + 2 = 2$.
+
+**Resposta.** Com $h(0, 0) = 2$, o valor é igual ao limite, e $h$ fica
+contínua na origem. Conferência: em $(0{,}01;\ 0{,}02)$, a fração vale
+$\frac{0{,}000001 + 0{,}000008}{0{,}0001 + 0{,}0004} = \frac{0{,}000009}{0{,}0005} = 0{,}018$,
+e $h = 2{,}018$, perto de 2.
+
+## Erros comuns
+
+**Concluir que o limite existe porque muitos caminhos deram o mesmo valor.**
+É o erro que a função $g = \frac{x^2 y}{x^4 + y^2}$ desmonta: todas as retas
+dão 0, e a parábola $y = x^2$ dá $\frac{1}{2}$. Caminhos que concordam deixam
+um candidato; quem prova é o confronto.
+
+**Escrever o limite como uma fórmula em $m$.** Substituir $y = mx$ em
+$\frac{xy}{x^2 + y^2}$ dá $\frac{m}{1 + m^2}$, e é tentador escrever “o
+limite é $\frac{m}{1 + m^2}$”. Mas o limite, quando existe, é um número só,
+o mesmo por todos os caminhos. Um resultado que muda com $m$ é a **prova**
+de que o limite não existe: $m = 0$ dá 0, $m = 1$ dá $\frac{1}{2}$.
+
+**Fazer uma variável ir a zero de cada vez.** Calcular primeiro
+$\lim_{y \to 0} \frac{xy}{x^2 + y^2} = \frac{0}{x^2} = 0$ (com $x \neq 0$
+fixo) e depois $\lim_{x \to 0} 0 = 0$ dá 0, e o mesmo na outra ordem. Mas
+fazer $y$ ir a 0 primeiro é andar até o eixo $x$ e depois chegar à origem
+por ele: é testar **um** caminho, o do eixo. A diagonal dá $\frac{1}{2}$, e o
+limite não existe.
+
+**Achar que o valor no ponto decide o limite.** “O limite não existe porque
+a fórmula dá $\frac{0}{0}$ na origem” está errado: $\frac{x^2 y}{x^2 + y^2}$
+dá $\frac{0}{0}$ ali e tem limite 0. “O limite é 0 porque $f(0, 0) = 0$”
+também está errado: a função da planilha vale 0 na origem e não tem limite.
+O limite olha os vizinhos, nunca o ponto.
+
+**Esquecer o valor absoluto no confronto.** Escrever
+$0 \le \frac{x^2 y}{x^2 + y^2} \le y$ é falso para $y$ negativo: com
+$(1,\ -1)$, a fração vale $-\frac{1}{2}$, que é menor que 0. O certo é
+$\left\lvert \frac{x^2 y}{x^2 + y^2} \right\rvert \le \lvert y \rvert$, que
+vale para todo sinal.
+
+**Achar que fatias contínuas garantem continuidade.** Cada fatia da função
+da planilha (com $x$ fixo ou com $y$ fixo) é contínua, e a função não é
+contínua na origem. As fatias olham a função só ao longo de retas paralelas
+aos eixos, e o salto está nas outras direções.
+
+## Perguntas de verificação
+
+1. Na reta, dois limites laterais iguais garantem que o limite existe. Por
+   que, no plano, dois caminhos com o mesmo limite não garantem?
+2. Uma função tem $\lim_{(x, y) \to (1, 1)} f(x, y) = 3$. O que você pode
+   dizer sobre $f(1 + t,\ 1 + t^2)$ quando $t \to 0$?
+3. Por toda reta $y = mx$, uma função dá limite 2 na origem. O que você pode
+   concluir? E o que não pode?
+4. Por que as paredes do confronto, num limite com duas entradas, costumam
+   ser escritas com a distância $r = \sqrt{x^2 + y^2}$?
+5. Sem fazer conta de limite, por que $\frac{x^2 + 3y}{1 + x^2 + y^2}$ é
+   contínua no plano inteiro?
+6. A 9.31 mostrou que as parciais de $\frac{xy}{x^2 + y^2}$ (com 0 na
+   origem) existem na origem. Esta lição mostrou que a função não é contínua
+   lá. O que as duas lições juntas dizem sobre “ter derivadas parciais”?
+
+<details>
+<summary>Respostas</summary>
+
+1. Na reta, a esquerda e a direita são os **únicos** dois jeitos de chegar
+   ao ponto: concordando, todos os vizinhos concordam. No plano, há infinitos
+   caminhos, e dois deles não representam os outros. A função $g$ concorda
+   em todas as retas e discorda na parábola $y = x^2$.
+2. Os pontos $(1 + t,\ 1 + t^2)$ formam um caminho que chega a $(1,\ 1)$
+   quando $t \to 0$. Como o limite existe, todo caminho leva ao mesmo valor:
+   $f(1 + t,\ 1 + t^2) \to 3$.
+3. Pode concluir que, **se** o limite existir, ele vale 2 (porque teria de
+   ser o mesmo de qualquer caminho). Não pode concluir que ele existe: falta
+   uma prova que cubra todos os pontos de um disco, como um confronto.
+4. Porque o limite pede **todos** os pontos de um disco em volta do ponto, e
+   o disco é definido pela distância. Uma parede que só depende de $r$ vale
+   em todas as direções ao mesmo tempo, e vai a 0 quando o ponto chega por
+   qualquer caminho.
+5. O numerador e o denominador são polinômios, contínuos em todo o plano. O
+   denominador $1 + x^2 + y^2$ é pelo menos 1, então nunca zera. Pela regra
+   do quociente, a função é contínua em todo ponto.
+6. Que ter parciais num ponto é uma informação fraca: as parciais olham a
+   função só ao longo dos dois eixos, e o salto da função está nas outras
+   direções. Uma função pode ter as duas parciais num ponto sem ser contínua
+   nele. A 9.33 apresenta a condição que garante a continuidade.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Em cada item, a frase prova que $\lim_{(x, y) \to (0, 0)} f(x, y)$ **não
+   existe**? Responda sim ou não.
+   (a) Pelo eixo $x$ o limite é 0, e pelo eixo $y$ também é 0.
+   (b) Pela reta $y = x$ o limite é 1, e pelo eixo $x$ é 0.
+   (c) Por toda reta $y = mx$ o limite é 0.
+   (d) Pela parábola $y = x^2$, os valores de $f$ oscilam entre $-1$ e 1 sem
+   se aproximar de número nenhum.
+2. Quais destas funções são contínuas no plano inteiro?
+   (a) $3x^2 y - y^3 + 7$
+   (b) $e^{xy} + \cos(x - y)$
+   (c) $\frac{x + y}{x^2 + y^2 + 1}$
+   (d) $\frac{xy}{x^2 + y^2}$ fora da origem, com valor 0 na origem
+   (e) $\sqrt{x^2 + y^2 + 4}$
+
+### 2. Explicação
+
+3. Um colega substituiu $y = mx$ em $\frac{2xy}{x^2 + 4y^2}$, achou
+   $\frac{2m}{1 + 4m^2}$ e escreveu:
+   “$\lim_{(x, y) \to (0, 0)} \frac{2xy}{x^2 + 4y^2} = \frac{2m}{1 + 4m^2}$”.
+   O que está errado? Qual é a conclusão certa?
+4. Outro colega calculou
+   $\lim_{x \to 0} \left( \lim_{y \to 0} \frac{xy}{x^2 + xy + y^2} \right) = 0$
+   e concluiu que o limite na origem é 0. Que caminho ele testou? Por que a
+   conclusão não vale? (O denominador só zera na origem.)
+
+### 3. Aplicação direta
+
+5. Calcule $\lim_{(x, y) \to (2, 1)} \frac{x^2 - 3xy + y^2}{x + y}$.
+6. Decida se existe $\lim_{(x, y) \to (0, 0)} \frac{x^2 - 2y^2}{x^2 + y^2}$.
+7. Prove que $\lim_{(x, y) \to (0, 0)} \frac{x y^2}{x^2 + y^2} = 0$.
+
+### 4. Variação
+
+8. Decida se existe $\lim_{(x, y) \to (0, 0)} \frac{x^3 y}{x^6 + y^2}$.
+9. Decida se existe $\lim_{(x, y) \to (1, 0)} \frac{(x - 1)\,y}{(x - 1)^2 + y^2}$.
+
+<details>
+<summary>Dica para o exercício 8</summary>
+
+As retas não decidem. Compare os dois pedaços do denominador: eles têm o
+mesmo tamanho quando $y$ é do tamanho de $x^3$.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+Escreva $u = x - 1$. Perto de $(1,\ 0)$, $u$ é pequeno, e a fórmula fica
+parecida com uma que esta lição estudou.
+
+</details>
+
+### 5. Problema misto
+
+10. A função $c(x, y) = \frac{x}{\sqrt{x^2 + y^2}}$ é o cosseno do ângulo
+    entre o vetor $(x,\ y)$ e o eixo $x$
+    ([7.30 Módulo, direção e componentes](../../geometria/modulo-direcao-e-componentes)).
+    (a) Calcule $c$ em $(0{,}01;\ 0{,}01)$ e em $(-0{,}01;\ 0{,}01)$.
+    (b) Mostre que, em todo ponto da semirreta $y = mx$ com $x > 0$, $c$
+    vale $\frac{1}{\sqrt{1 + m^2}}$. Quanto $c$ vale na semirreta $y = mx$
+    com $x < 0$?
+    (c) O limite de $c$ na origem existe? Existe um valor para $c(0, 0)$ que
+    torne $c$ contínua na origem?
+11. Use a troca $u = x^2 + y^2$ e os limites do Cálculo 1.
+    (a) Calcule $\lim_{(x, y) \to (0, 0)} \frac{1 - \cos(x^2 + y^2)}{x^2 + y^2}$
+    ([9.6 Teorema do confronto](../calculo-1/teorema-do-confronto)).
+    (b) Calcule $\lim_{(x, y) \to (0, 0)} \frac{e^{x^2 + y^2} - 1}{x^2 + y^2}$
+    ([9.13 Exponencial e logaritmo](../calculo-1/derivadas-de-exponencial-e-logaritmo)),
+    e diga que valor na origem torna essa função contínua.
+
+### 6. Justificativa
+
+12. Explique, sem fórmulas, por que: se $\lim_{(x, y) \to (a, b)} f(x, y) = L$,
+    então o limite por **qualquer** caminho que chega a $(a, b)$ também é $L$.
+13. Use as regras da continuidade para explicar por que
+    $\frac{xy}{x^2 + y^2}$ é contínua em todo ponto fora da origem. Por que
+    essas regras não dizem nada sobre a origem?
+14. Por que $\lvert x - a \rvert \le \sqrt{(x - a)^2 + (y - b)^2}$? Por que
+    essa desigualdade mostra que a função $(x, y) \mapsto x$ é contínua?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Não: dois caminhos que concordam não provam nada, nem a existência nem
+   a falta do limite. (b) Sim: dois caminhos com limites diferentes
+   ($1 \neq 0$). (c) Não: é o caso da função $g$, em que todas as retas dão 0
+   e o limite não existe; a frase não prova nem uma coisa nem outra. (d) Sim:
+   se o limite existisse, todo caminho levaria a ele, e por esse caminho os
+   valores não vão a número nenhum.
+2. (a), (b), (c) e (e). (a) é um polinômio. (b) é soma de composições de
+   funções contínuas ($e^u$ com $u = xy$, $\cos u$ com $u = x - y$). (c) é
+   quociente de polinômios com denominador pelo menos 1. (e) é a raiz de
+   $x^2 + y^2 + 4$, que é sempre pelo menos 4, onde a raiz é contínua. (d)
+   não é: na origem o limite não existe. Se você marcou (d) porque o valor
+   0 foi escolhido, lembre que continuidade pede limite igual ao valor, e
+   aqui não há limite.
+3. O limite, quando existe, é um número só, igual por todos os caminhos. O
+   resultado $\frac{2m}{1 + 4m^2}$ é o limite **pela reta** $y = mx$, e ele
+   muda com a reta: $m = 0$ dá 0 e $m = \frac{1}{2}$ dá
+   $\frac{1}{1 + 1} = \frac{1}{2}$. A conclusão certa é que o limite na
+   origem não existe.
+4. Fazer $y \to 0$ com $x \neq 0$ fixo dá $\frac{0}{x^2} = 0$, e leva o
+   ponto até o eixo $x$; depois, $x \to 0$ chega à origem pelo eixo $x$. Ele
+   testou um caminho só, o eixo $x$. A diagonal $y = x$ dá
+   $\frac{x^2}{x^2 + x^2 + x^2} = \frac{1}{3}$, diferente de 0, e o limite
+   não existe.
+5. Numerador e denominador são polinômios, e o denominador em $(2,\ 1)$ vale
+   $3 \neq 0$. Pela substituição direta:
+   $\frac{4 - 6 + 1}{3} = -\frac{1}{3}$. Se você achou $\frac{11}{3}$,
+   provavelmente trocou o sinal de $-3xy$ ao substituir.
+6. Não existe. Pelo eixo $x$: $\frac{x^2}{x^2} = 1$. Pelo eixo $y$:
+   $\frac{-2y^2}{y^2} = -2$. Dois caminhos, dois limites.
+7. Para $(x, y) \neq (0, 0)$, com $r = \sqrt{x^2 + y^2}$:
+   $\left\lvert \frac{xy^2}{x^2 + y^2} \right\rvert = \lvert x \rvert \times \frac{y^2}{x^2 + y^2} \le \lvert x \rvert \le r$,
+   porque $\frac{y^2}{x^2 + y^2}$ fica entre 0 e 1 e um cateto não passa da
+   hipotenusa. As paredes $-r$ e $r$ vão a 0, e pelo confronto o limite é 0.
+   Se você escreveu $0 \le \frac{xy^2}{x^2 + y^2} \le x$, a desigualdade
+   falha para $x$ negativo: use o valor absoluto.
+8. Não existe. Pelas retas $y = mx$ ($x \neq 0$):
+   $\frac{m x^4}{x^6 + m^2 x^2} = \frac{m x^2}{x^4 + m^2}$, que vai a 0
+   quando $m \neq 0$; nos eixos, a função vale 0. Pela curva $y = x^3$:
+   $\frac{x^6}{x^6 + x^6} = \frac{1}{2}$. Se você testou a parábola
+   $y = x^2$, achou $\frac{x}{x^2 + 1}$, que vai a 0: ela não é a curva que
+   equilibra o denominador.
+9. Não existe. Com $u = x - 1$, a função é $\frac{uy}{u^2 + y^2}$ com
+   $(u, y) \to (0, 0)$: a função da planilha deslocada para $(1,\ 0)$. Pelo
+   caminho $y = 0$ o limite é 0; pelo caminho $y = x - 1$ (isto é, $y = u$),
+   é $\frac{u^2}{2u^2} = \frac{1}{2}$.
+10. (a) Nos dois pontos, $\sqrt{0{,}0001 + 0{,}0001} = 0{,}01\sqrt{2}$.
+    Então $c(0{,}01;\ 0{,}01) = \frac{0{,}01}{0{,}01\sqrt{2}} = \frac{1}{\sqrt{2}} \approx 0{,}707$
+    e $c(-0{,}01;\ 0{,}01) = -\frac{1}{\sqrt{2}} \approx -0{,}707$.
+    (b) Com $y = mx$:
+    $\sqrt{x^2 + m^2 x^2} = \sqrt{1 + m^2}\,\sqrt{x^2} = \sqrt{1 + m^2}\,\lvert x \rvert$.
+    Para $x > 0$, $\lvert x \rvert = x$, e
+    $c = \frac{x}{\sqrt{1 + m^2}\,x} = \frac{1}{\sqrt{1 + m^2}}$. Para
+    $x < 0$, $\lvert x \rvert = -x$, e $c = -\frac{1}{\sqrt{1 + m^2}}$. Se
+    você achou $\frac{1}{\sqrt{1 + m^2}}$ também com $x < 0$, trocou
+    $\sqrt{x^2}$ por $x$: a raiz de $x^2$ é $\lvert x \rvert$. O valor só
+    depende da direção do vetor, e não do tamanho.
+    (c) O limite não existe: a semirreta com $m = 0$ e $x > 0$ (o eixo $x$
+    positivo) dá 1, e a com $m = 1$ e $x > 0$ dá $\frac{1}{\sqrt{2}}$. Dois
+    caminhos, dois limites. Sem limite, nenhum valor na origem deixa $c$
+    contínua.
+11. (a) Com $u = x^2 + y^2$: $u \to 0$ e $u \neq 0$ fora da origem. O limite
+    é $\lim_{u \to 0} \frac{1 - \cos u}{u} = 0$ (a folga do cosseno, da 9.6).
+    (b) Com a mesma troca, o limite é $\lim_{u \to 0} \frac{e^u - 1}{u} = 1$
+    (a inclinação de $e^x$ em $x = 0$, da 9.13). Com o valor 1 na origem, a
+    função fica contínua ali. Se você achou 0 em (b), provavelmente
+    substituiu $e^0 - 1 = 0$ no numerador e esqueceu que o denominador também
+    vai a 0: é uma indeterminação $\frac{0}{0}$.
+12. Se o limite é $L$, existe um disco em volta de $(a, b)$ em que todos os
+    pontos (fora o próprio) têm valores tão perto de $L$ quanto se exigiu.
+    Um caminho que chega a $(a, b)$ acaba entrando nesse disco e não sai mais.
+    Daí em diante, os pontos do caminho estão entre os pontos do disco, e os
+    valores deles também ficam perto de $L$. Como isso vale para qualquer
+    exigência, os valores pelo caminho tendem a $L$.
+13. Numerador $xy$ e denominador $x^2 + y^2$ são polinômios, contínuos em
+    todo o plano (regras 1 e 2). Fora da origem, $x^2 + y^2 > 0$, e a regra
+    do quociente garante a continuidade. Na origem o denominador zera, a
+    regra exige denominador diferente de zero e por isso se cala: não diz
+    que é contínua nem que não é. Quem decide é o teste dos dois caminhos,
+    que mostra que o limite não existe.
+14. Como $(y - b)^2 \ge 0$, vale $(x - a)^2 \le (x - a)^2 + (y - b)^2$, e
+    tirando a raiz dos dois lados (ambos positivos ou zero) sai
+    $\lvert x - a \rvert \le \sqrt{(x - a)^2 + (y - b)^2}$. No desenho, a
+    diferença das abscissas é um cateto e a distância é a hipotenusa. Então,
+    se $(x, y)$ está a menos de $\delta$ de $(a, b)$, $x$ está a menos de
+    $\delta$ de $a$. Dada uma tolerância $\varepsilon$ para a saída $x$,
+    $\delta = \varepsilon$ serve: a função $(x, y) \mapsto x$ tem limite $a$
+    em $(a, b)$, que é o valor dela ali.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** com duas entradas, há infinitos caminhos até um
+  ponto, e o limite precisa dar o mesmo número por todos eles. A definição
+  olha todos os pontos de um disco em volta do ponto, sem contar o próprio.
+- **Para provar que não existe:** dois caminhos com limites diferentes. Em
+  $\frac{xy}{x^2 + y^2}$, a reta $y = mx$ dá $\frac{m}{1 + m^2}$, um valor
+  por reta.
+- **O que não prova nada:** muitos caminhos com o mesmo limite.
+  $\frac{x^2 y}{x^4 + y^2}$ dá 0 por toda reta e $\frac{1}{2}$ pela
+  parábola $y = x^2$.
+- **Para provar que existe:** o confronto, com paredes que dependem só da
+  distância $r$ e vão a 0, como $\left\lvert \frac{x^2 y}{x^2 + y^2} \right\rvert \le r$.
+- **Continuidade:** $\lim_{(x, y) \to (a, b)} f(x, y) = f(a, b)$. Somas,
+  produtos, quocientes (com denominador diferente de zero) e composições de
+  funções contínuas são contínuos; para elas, o limite é o valor.
+- **Com rigor:** para todo $\varepsilon > 0$ existe $\delta > 0$ tal que
+  $0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta$ implica
+  $\lvert f(x, y) - L \rvert < \varepsilon$. Com $n$ entradas, a distância
+  vira $\lVert \vec{x} - \vec{a} \rVert$.
+- **Com o que se conecta:** o limite, os limites laterais, a continuidade e
+  o confronto do Cálculo 1 ([9.2](../calculo-1/limite-de-uma-funcao),
+  [9.5](../calculo-1/continuidade), [9.6](../calculo-1/teorema-do-confronto));
+  a distância da [7.10](../../geometria/plano-cartesiano-e-distancia); o
+  exemplo das parciais sem continuidade da [9.31](./derivadas-parciais).
+
+A próxima lição,
+[9.33 Plano tangente e diferenciabilidade](./plano-tangente-e-diferenciabilidade),
+usa um limite com duas entradas para dizer quando uma superfície, vista de
+perto, parece um plano: a função é **diferenciável** quando o erro da
+aproximação pelo plano, dividido pelo tamanho do passo, vai a 0. Ela mostra
+também que uma função diferenciável num ponto é contínua nele. A função da
+planilha, que não é contínua na origem, não pode ser diferenciável ali,
+embora tenha as duas parciais.

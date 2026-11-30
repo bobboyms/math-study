@@ -1,0 +1,1384 @@
+---
+title: Curvas de nível
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import Superficie3D from '@site/src/components/Superficie3D';
+import NivelPerfil, {morro} from '@site/src/components/NivelPerfil';
+
+export const virgula = (v, d = 2) => String(Number(Number(v).toFixed(d)) + 0).replace('.', '{,}');
+
+export const retaTex = (m, n) => {
+  const a = Number(Number(m).toFixed(2)) + 0;
+  const b = Number(Number(n).toFixed(2)) + 0;
+  const termoX = a === 0 ? '' : a === 1 ? 'x' : a === -1 ? '-x' : `${virgula(a)}x`;
+  if (termoX === '') return virgula(b);
+  if (b === 0) return termoX;
+  return b > 0 ? `${termoX} + ${virgula(b)}` : `${termoX} - ${virgula(-b)}`;
+};
+
+# Curvas de nível
+
+## Problema motivador: duas trilhas até o mesmo cume
+
+Você vai subir o Morro do Cume num fim de semana. O topo fica a 500 m de
+altura, medida a partir da planície em volta. Há duas trilhas retas até lá: a
+**trilha oeste**, que começa no ponto $A$, e a **trilha leste**, que começa no
+ponto $B$.
+
+O mapa do parque não tem foto nem desenho em perspectiva. Ele tem linhas
+fechadas, cada uma com um número. A linha marcada 200 passa por todos os
+pontos do chão que estão a 200 m de altura; a linha marcada 300, por todos os
+que estão a 300 m; e assim por diante, de 100 em 100 m. Os números dos eixos
+são quilômetros: o mapa cobre 6 km de oeste a leste e 6 km de sul a norte.
+
+<MapaDeNivel
+  explorer="nivel-motivador"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  levels={[100, 200, 300, 400]}
+  bands
+  n={90}
+  fname="h"
+  paths={[
+    {points: [[-1.2686, 0], [0, 0]], tone: 2, dots: false, width: 3},
+    {points: [[3.1075, 0], [0, 0]], tone: 3, dots: false, width: 3},
+  ]}
+  points={[
+    {at: [-1.2686, 0], label: 'A', tone: 2, dx: -14, dy: -14},
+    {at: [3.1075, 0], label: 'B', tone: 3, dx: 14, dy: 16},
+    {at: [0, 0], label: '\\text{cume}', tone: 0, dy: -18},
+    {at: [1.5, 1], label: 'P', tone: 2, dx: 12, dy: -14},
+  ]}
+  caption="Mapa do Morro do Cume, com curvas de 100 em 100 m (o azul das faixas fica mais forte quanto mais alto). A trilha oeste vai de A ao cume; a trilha leste vai de B ao cume. P é um mirante fora das trilhas. Os eixos estão em km."
+/>
+
+Antes de sair de casa, você quer responder três perguntas olhando só para o
+mapa:
+
+1. As duas trilhas chegam ao mesmo cume. Quantos metros sobe cada uma?
+2. Qual delas é mais íngreme? Em que trecho fica a subida mais dura de cada
+   uma, e quanto ela sobe por metro andado?
+3. O mirante $P$ fica fora das trilhas. Que altitude dá para garantir para
+   ele?
+
+> **Pergunta central:** como um desenho plano guarda a altura de cada ponto de
+> um terreno, e como se lê nele onde a subida é íngreme?
+
+O mapa é um jeito de desenhar uma função de duas variáveis: a entrada é a
+posição no chão, um par $(x,\ y)$, e a saída é a altitude ali. A lição mostra
+como esse desenho se faz, o que ele garante e o que ele não diz. Voltamos às
+trilhas na seção “Resolvendo o problema das trilhas”, com as três perguntas
+respondidas.
+
+## Roteiro da lição
+
+1. Cortar a superfície com um plano horizontal na altura $c$ dá uma curva; a
+   sombra dela no chão é a curva de nível $f(x, y) = c$.
+2. Desenhando as curvas de várias alturas igualmente espaçadas no mesmo chão,
+   e escrevendo o valor de cada uma, a superfície inteira vira um mapa plano.
+3. Cada ponto do chão tem uma altura só; por isso duas curvas de valores
+   diferentes nunca se cruzam.
+4. Quando os níveis estão igualmente espaçados, a subida média entre duas
+   curvas vizinhas é o desnível dividido pela distância: curvas juntas, subida
+   íngreme.
+5. As curvas da geometria analítica voltam como curvas de nível: retas
+   paralelas numa rampa, círculos numa tigela, elipses na perda de um ajuste
+   de reta, hipérboles numa sela.
+
+## Para que isso serve?
+
+- **Planejar uma caminhada ou uma estrada.** Num mapa topográfico na escala
+  $1 : 25\,000$ (1 cm no mapa são 250 m no chão), com curvas de 20 em 20 m,
+  duas curvas vizinhas a 4 mm uma da outra estão a $0{,}4 \times 250 = 100$ m
+  no chão. A subida ali é de 20 m em 100 m: $20 \div 100 = 0{,}2$, uma rampa
+  de 20%.
+- **Ler a previsão do tempo.** As linhas dos mapas de pressão (as
+  **isóbaras**) são curvas de nível da pressão do ar, desenhadas, por
+  exemplo, de 4 em 4 hPa. Se duas isóbaras vizinhas estão a 200 km num lugar e a 100 km em
+  outro, a pressão muda 2 hPa a cada 100 km no primeiro e 4 hPa a cada 100 km
+  no segundo. O vento costuma ser mais forte onde as isóbaras ficam mais
+  juntas.
+- **Comparar compras de mesmo custo.** Com banana a R\$ 2 o quilo e laranja a
+  R\$ 3 o quilo, $x$ kg de banana e $y$ kg de laranja custam $2x + 3y$ reais.
+  Todas as compras de R\$ 12, como $(6,\ 0)$, $(3,\ 2)$ e $(0,\ 4)$, ficam
+  sobre uma reta: a curva de nível 12 dessa função.
+- **Treinar um modelo.** No ajuste de uma reta $y = mx + n$ a três pontos, o
+  erro (a soma dos quadrados dos erros, SQE) depende de $m$ e de $n$. As retas
+  $y = 2$ e $y = x + 1$ erram o mesmo total, SQE $= 2$, e por isso ficam na
+  mesma curva de nível do erro. A lição de
+  [9.41 Descida do gradiente](./descida-do-gradiente) caminha por um mapa
+  desses até o fundo.
+- **Dentro da matemática.** A lição de
+  [9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)
+  parte de um mapa como o das trilhas e pergunta em que direção a subida é
+  mais rápida. A de
+  [9.42 Multiplicadores de Lagrange](./multiplicadores-de-lagrange) procura o
+  maior valor de uma função andando só sobre uma curva dada, e a resposta
+  aparece onde uma curva de nível encosta nessa curva.
+
+## Ideias anteriores que voltam aqui
+
+Seis peças antigas sustentam esta lição. Tente cada pergunta antes de abrir a
+resposta.
+
+**1. De [9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis).**
+Para $f(x, y) = x^2 + y^2$, calcule $f(1, 2)$, $f(2, -1)$ e $f(0, 0)$. O
+gráfico de $f$ é a superfície $z = f(x, y)$: a que altura ela passa acima do
+ponto $(1,\ 2)$ do chão? E na corrida da 9.29, com o preço
+$P(d, t) = 5 + 2d + 0{,}5t$ (reais, com $d$ em km e $t$ em minutos), quanto
+custam as corridas $(10,\ 10)$ e $(5,\ 30)$?
+
+<details>
+<summary>Conferir</summary>
+
+$f(1, 2) = 1 + 4 = 5$, $f(2, -1) = 4 + 1 = 5$ e $f(0, 0) = 0$. Acima de
+$(1,\ 2)$, a superfície passa na altura $z = 5$. Repare: $(1,\ 2)$ e
+$(2,\ -1)$ são pontos diferentes do chão, e a superfície tem a mesma altura
+em cima dos dois. Esta lição trata justamente dos pontos com a mesma altura.
+
+Na corrida, $P(10, 10) = 5 + 20 + 5 = 30$ e $P(5, 30) = 5 + 10 + 15 = 30$:
+duas corridas diferentes, o mesmo preço. Na 9.29, um plano horizontal na
+altura 30 juntou todas as corridas de R\$ 30 numa reta do chão, a reta
+$2d + 0{,}5t = 25$. Esta lição faz o mesmo com qualquer função e qualquer
+altura.
+
+</details>
+
+**2. De [7.13 Circunferência e parábola](../../geometria/circunferencia-e-parabola).**
+Que curva é $x^2 + y^2 = 25$? O ponto $(3,\ 4)$ está nela? E que curva é
+$(x - 2)^2 + y^2 = 9$?
+
+<details>
+<summary>Conferir</summary>
+
+$x^2 + y^2 = 25$ é a circunferência de centro na origem e raio 5: a equação
+diz que a distância de $(x,\ y)$ até $(0,\ 0)$, ao quadrado, é 25. O ponto
+$(3,\ 4)$ está nela, porque $9 + 16 = 25$. A segunda é a circunferência de
+centro $(2,\ 0)$ e raio 3.
+
+</details>
+
+**3. De [7.11 Equação da reta](../../geometria/equacao-da-reta) e
+[7.12 Paralelas e perpendiculares](../../geometria/paralelas-e-perpendiculares).**
+Isole $y$ em $2x + 3y = 12$ e em $2x + 3y = 6$. As duas retas são paralelas?
+
+<details>
+<summary>Conferir</summary>
+
+$3y = 12 - 2x$ dá $y = 4 - \frac{2}{3}x$, e $3y = 6 - 2x$ dá
+$y = 2 - \frac{2}{3}x$. As duas têm coeficiente angular $-\frac{2}{3}$ e
+cortam o eixo $y$ em pontos diferentes (4 e 2). Retas com a mesma inclinação
+e pontos de corte diferentes são paralelas.
+
+</details>
+
+**4. De [6.9 Função logística e funções hiperbólicas](../../exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas)
+e [9.14 Derivação implícita](../calculo-1/derivacao-implicita).** Na 6.9, a
+curva $X^2 - Y^2 = 1$ ganhou o nome de **hipérbole**. Na 9.14, você derivou
+a elipse $\frac{x^2}{16} + \frac{y^2}{9} = 1$. Onde essa elipse corta os
+eixos?
+
+<details>
+<summary>Conferir</summary>
+
+Com $y = 0$, $\frac{x^2}{16} = 1$, então $x = 4$ ou $x = -4$. Com $x = 0$,
+$\frac{y^2}{9} = 1$, então $y = 3$ ou $y = -3$. A elipse corta os eixos em
+$(\pm 4,\ 0)$ e $(0,\ \pm 3)$: é mais larga do que alta.
+
+</details>
+
+**5. De [5.17 Taxa média de variação](../../funcoes/taxa-media-de-variacao).**
+Numa estrada, a altitude passa de 300 m para 400 m enquanto você anda 250 m
+na horizontal. Quanto ela sobe, em média, por metro andado?
+
+<details>
+<summary>Conferir</summary>
+
+A taxa média é a variação da altitude dividida pela variação da posição:
+$\frac{400 - 300}{250} = \frac{100}{250} = 0{,}4$. São $0{,}4$ m de subida
+por metro andado, uma rampa de 40%.
+
+</details>
+
+**6. De [9.5 Continuidade](../calculo-1/continuidade).** O teorema do valor
+intermediário diz o quê, e qual é a hipótese dele?
+
+<details>
+<summary>Conferir</summary>
+
+Se $f$ é contínua no intervalo fechado $[a, b]$ e $N$ é um número entre
+$f(a)$ e $f(b)$, então existe pelo menos um $c$ em $[a, b]$ com $f(c) = N$.
+A hipótese é a continuidade: uma função que salta de 20 para 35 (o frete da
+9.5) não passa por 30.
+
+</details>
+
+## Uma curva de nível junta os pontos do chão que têm a mesma altura
+
+Pense no Morro do Cume como uma superfície: em cima de cada ponto $(x,\ y)$
+do chão, a superfície está na altura $h(x, y)$, a altitude ali. Agora imagine
+que a planície em volta do morro vai sendo inundada, e a água para na altura
+de 300 m. A margem da água forma uma linha fechada em volta do morro. Todos os
+pontos dessa margem estão a 300 m, e nenhum outro ponto do morro, fora dela,
+está exatamente a 300 m.
+
+Em geometria, a água parada é um **plano horizontal**: todos os pontos dele
+têm a mesma altura $z = c$. A margem é onde esse plano corta a superfície. O
+mapa não desenha a margem lá no alto. Ele desenha a **sombra** dela no chão:
+para cada ponto da margem, o ponto do chão logo abaixo. Em passos:
+
+1. Escolha uma altura $c$.
+2. Corte a superfície com o plano horizontal $z = c$. O corte é uma curva
+   lá no alto, na altura $c$.
+3. Desça cada ponto dessa curva, na vertical, até o chão.
+4. A curva do chão que se forma é a **curva de nível** $c$.
+
+A figura faz isso com o morro. A animação sobe o plano da planície até
+300 m. Depois, use o deslizante para mudar a altura $c$, e arraste a figura
+para girá-la. Dois ajustes de desenho: o morro aparece só da altura de 30 m
+para cima, e o chão foi desenhado bem abaixo dele. Sem isso, a sombra ficaria
+escondida embaixo do próprio morro.
+
+<Superficie3D
+  explorer="nivel-corte"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  z={[30, 500]}
+  floor={-700}
+  n={30}
+  view={[-35, 30]}
+  aspect={[1, 1, 1.05]}
+  axisLabels={['x', 'y', 'z']}
+  level={{c: 300, sweep: 60, slider: [50, 480, 10], plane: true, connect: 4, label: (c) => `z = ${c}`, readout: (c) => `\\text{curva de nível: } h(x, y) = ${c}`}}
+  caption="O plano horizontal z = c (verde, translúcido) corta o morro numa curva verde. As linhas tracejadas descem a curva até o chão: a sombra dela é a curva de nível c. Mova c e gire a figura."
+/>
+
+Repare em duas coisas enquanto move o deslizante. Com $c$ perto de 500 m, a
+curva de nível encolhe em volta do cume. Com $c$ perto de 50 m, ela se abre
+até a borda da figura. E a sombra é sempre mais comprida para o leste do que
+para o oeste: o morro desce devagar para o leste e depressa para o oeste.
+
+**A ponte para os símbolos.** Um ponto do chão está na sombra da margem
+exatamente quando a superfície, em cima dele, está na altura $c$. Em
+símbolos, quando $h(x, y) = c$. Então a curva de nível é o conjunto das
+soluções de uma equação em $x$ e $y$, e o desenho em 3D não é necessário para
+achá-la.
+
+> **Definição.** Seja $f$ uma função de duas variáveis, com domínio $D$, e
+> seja $c$ um número. A **curva de nível** $c$ de $f$ é o conjunto dos pontos
+> $(x,\ y)$ do domínio em que $f$ vale $c$:
+>
+> $$
+> \{(x, y) \in D : f(x, y) = c\}.
+> $$
+>
+> Ela fica no plano das entradas (o chão), e não na superfície. O número $c$
+> é o **nível** (ou o valor) da curva.
+
+Leia o símbolo assim: “o conjunto dos pares $(x,\ y)$ de $D$ tais que
+$f(x, y) = c$”. As chaves $\{\ \}$ guardam os elementos do conjunto, e os
+dois-pontos se leem “tais que”.
+
+**Não confunda com a fatia da 9.29.** A fatia fixa uma **entrada** (por
+exemplo, $y = 0$) e corta a superfície com uma parede vertical. O resultado é
+uma curva que sobe e desce, desenhada na parede. A curva de nível fixa a
+**saída** ($f(x, y) = c$) e corta a superfície com um plano horizontal. O
+resultado é uma curva desenhada no chão, sem altura nenhuma. As corridas de
+R\$ 30 da 9.29 formam uma curva de nível do preço: a saída ficou presa em 30,
+e as duas entradas, $d$ e $t$, mudam juntas.
+
+**Exemplo.** Para $f(x, y) = x^2 + y^2$, a curva de nível 4 é o conjunto dos
+$(x,\ y)$ com $x^2 + y^2 = 4$: a circunferência de centro na origem e raio 2.
+Os pontos $(2,\ 0)$, $(0,\ -2)$ e $(\sqrt{2},\ \sqrt{2})$ estão nela, porque
+em cada um $x^2 + y^2$ dá 4.
+
+**Contraexemplo.** O ponto $(1,\ 1)$ não está na curva de nível 4 dessa
+função: $f(1, 1) = 2$. Ele está na curva de nível 2, que é outra
+circunferência, de raio $\sqrt{2} \approx 1{,}41$.
+
+**Cuidado com o nome: uma curva de nível nem sempre é uma curva.** Ainda com
+$f(x, y) = x^2 + y^2$:
+
+- o nível 0 é a equação $x^2 + y^2 = 0$, que só a origem resolve (uma soma de
+  quadrados só dá zero quando os dois quadrados são zero). A “curva” de nível
+  0 é um ponto só, o fundo da superfície;
+- o nível $-1$ não tem nenhum ponto, porque $x^2 + y^2$ nunca é negativo. A
+  curva de nível $-1$ é vazia: o plano $z = -1$ passa abaixo da superfície
+  inteira, sem tocar nela;
+- numa função constante, como $g(x, y) = 7$, o nível 7 é o plano inteiro, e
+  todos os outros níveis são vazios.
+
+O nome “curva” vem do caso mais comum, o de uma função que sobe e desce sem
+ficar parada. Por isso, alguns livros chamam o conjunto de **conjunto de
+nível**, que serve para todos os casos.
+
+<details>
+<summary>Confira: para f(x, y) = x² + y², quais destes pontos estão na curva de nível 25: (3, 4), (−5, 0), (4, 4), (0, 5)?</summary>
+
+Calcule $f$ em cada ponto e compare com 25. $f(3, 4) = 9 + 16 = 25$: está.
+$f(-5, 0) = 25$: está. $f(4, 4) = 32$: não está; ele fica na curva de nível
+32. $f(0, 5) = 25$: está. Os três pontos que estão ficam na circunferência de
+centro na origem e raio 5.
+
+</details>
+
+## Várias alturas igualmente espaçadas formam o mapa: a superfície vista de cima
+
+Uma curva de nível guarda uma altura só. O mapa do parque guarda várias: ele
+desenha, no mesmo chão, as curvas de 100, 200, 300 e 400 m, e escreve o valor
+de cada uma em cima dela. Os níveis são **igualmente espaçados**: de um para o
+seguinte, a altura muda sempre 100 m.
+
+Na figura abaixo, os quatro planos cortaram o morro ao mesmo tempo, e cada
+corte deixou a sua sombra no chão. Gire a figura e olhe para o chão: as quatro
+sombras, juntas, já são o mapa do parque.
+
+<Superficie3D
+  explorer="nivel-pilha"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  z={[30, 500]}
+  floor={-700}
+  n={30}
+  view={[-35, 30]}
+  aspect={[1, 1, 1.05]}
+  axisLabels={['x', 'y', 'z']}
+  level={[{c: 100}, {c: 200}, {c: 300}, {c: 400, label: 'z = 400'}]}
+  caption="Os cortes do morro nas alturas 100, 200, 300 e 400 m (verde, sobre a superfície) e as sombras deles no chão. As quatro sombras formam o mapa."
+/>
+
+Olhar o chão bem de cima é olhar o mapa. A figura seguinte é essa vista. As
+faixas entre as curvas têm um azul mais forte quanto mais alto: a faixa de
+azul mais fraco fica abaixo de 100 m, e a de azul mais forte, acima de 400 m.
+
+<MapaDeNivel
+  explorer="nivel-mapa"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  levels={[100, 200, 300, 400]}
+  bands
+  n={90}
+  fname="h"
+  points={[
+    {at: [0, 0], label: '\\text{cume}', tone: 0, dy: -18},
+    {at: [1.5, 1], label: 'P', tone: 2, dx: 12, dy: -14},
+  ]}
+  caption="O mesmo morro visto de cima: as curvas de nível 100, 200, 300 e 400. O mirante P fica na faixa entre as curvas de 200 e de 300."
+/>
+
+**Ler um ponto entre duas curvas.** O mirante $P$ não está em cima de
+nenhuma curva desenhada. Ele está na faixa entre a curva de 200 e a de 300.
+O mapa garante que a altitude de $P$ fica entre 200 e 300 m, por um motivo:
+
+1. Ande em linha reta de $P$ até um ponto da curva de 200 m, sem cruzar
+   nenhuma curva no caminho. No mapa, isso é possível: $P$ está na faixa
+   vizinha dessa curva.
+2. A altitude ao longo do caminho muda sem saltos, porque um terreno não tem
+   degraus: a função é contínua.
+3. Se $P$ estivesse acima de 300 m, o caminho começaria acima de 300 m e
+   terminaria em 200 m. Pelo teorema do valor intermediário, ele passaria por
+   300 m em algum ponto do meio. Esse ponto estaria na curva de nível 300, que
+   o mapa desenha inteira, e o caminho não cruzou nenhuma curva. Então $P$
+   não está acima de 300 m. Exatamente em 300 m ele também não está, porque
+   não está em cima da curva de 300.
+4. O mesmo argumento, andando de $P$ até a curva de 300 m, mostra que $P$ não
+   está abaixo de 200 m, nem em 200 m.
+
+O valor exato, o mapa não dá. Pela fórmula do morro, que o parque não publica,
+$h(P) \approx 268$ m. O mapa troca a altura exata de cada ponto por uma
+informação menor, que cabe num desenho plano: em que faixa o ponto está.
+
+> **Mapa de curvas de nível.** É o desenho, no plano das entradas, das curvas
+> de nível de vários valores $c_1 < c_2 < \ldots < c_k$, cada uma com o seu
+> valor escrito. Os níveis são **igualmente espaçados** quando a diferença
+> entre um nível e o seguinte é sempre a mesma, $\Delta c$.
+
+**Exemplo.** O mapa do parque tem $c_1 = 100$, $c_2 = 200$, $c_3 = 300$ e
+$c_4 = 400$, com $\Delta c = 100$ m.
+
+**Contraexemplo.** Um mapa com os níveis 100, 200 e 400 também é um mapa de
+curvas de nível, mas os níveis não são igualmente espaçados: de 200 para 400,
+a altura muda o dobro. A seção sobre o espaçamento mostra por que isso
+atrapalha a leitura.
+
+<details>
+<summary>Confira: um mapa mostra uma curva fechada marcada 300, sem nenhuma curva dentro dela. Só com essa curva, dá para saber se o meio é um pico ou um buraco? E se a curva vizinha, do lado de fora, for a de 400?</summary>
+
+Só com essa curva, não. Pelo argumento do mirante, o interior inteiro fica
+de um lado só do 300: ou todo acima, ou todo abaixo. As duas coisas são
+possíveis num desenho igual.
+
+Com a curva de 400 do lado de fora, o terreno, saindo da curva de 300 para
+fora, fica entre 300 e 400 m. Então, fora de um caso muito especial, o meio
+é uma depressão: um buraco abaixo de 300 m (e acima de 200 m, porque não há
+curva de 200 dentro). O caso especial é o terreno
+acima de 300 m dos dois lados da curva, encostando nos 300 m só em cima
+dela, como o fundo de uma calha. Os mapas topográficos marcam as depressões
+com tracinhos virados para dentro, e o mapa desta lição pinta as faixas,
+justamente para desfazer a dúvida.
+
+</details>
+
+## Duas curvas de nível de valores diferentes nunca se cruzam
+
+Olhe o mapa outra vez: a curva de 300 nunca encosta na de 200 nem na de 400.
+Isso não é sorte do desenho. Suponha que um ponto $Q$ do chão estivesse em
+cima das duas curvas, a de 300 e a de 400. Estar na curva de 300 quer dizer
+$h(Q) = 300$. Estar na curva de 400 quer dizer $h(Q) = 400$. Mas $h$ é uma
+função: a cada entrada ela dá **uma** saída. O mesmo ponto não pode estar a
+300 m e a 400 m de altura ao mesmo tempo.
+
+Arraste o ponto $P$ pelo mapa (ou use os deslizantes). Por qualquer lugar que
+ele passe, uma curva tracejada e uma só passa por ele: a curva de nível do
+valor $h(P)$.
+
+<MapaDeNivel
+  explorer="nivel-unica"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  levels={[100, 200, 300, 400]}
+  n={90}
+  fname="h"
+  drag={{at: [1.5, 1], level: true, gradient: false, label: 'P', snap: 0.05, readout: (x, y) => `\\text{a curva tracejada é } h(x, y) = ${virgula(morro(x, y))}`}}
+  caption="Arraste P. A curva tracejada (verde) é a curva de nível que passa por P, de valor h(P). Ela fica entre as curvas desenhadas e nunca cruza nenhuma delas."
+/>
+
+> **Fato.** Se $c \neq d$, as curvas de nível $c$ e $d$ de uma função $f$ não
+> têm nenhum ponto em comum. Cada ponto do domínio está em **exatamente uma**
+> curva de nível: a do valor $f(x, y)$.
+
+O fato vale para qualquer função, contínua ou não, porque usa só a definição
+de função. Ele tem dois limites, e os dois aparecem nos mapas:
+
+- **Uma mesma curva de nível pode se cruzar.** O fato fala de curvas de
+  valores **diferentes**. Para $f(x, y) = xy$, a curva de nível 0 é
+  $xy = 0$, que vale quando $x = 0$ ou quando $y = 0$: são os dois eixos, que
+  se cruzam na origem. A origem está numa curva só, a de nível 0. A seção da
+  sela volta a esse exemplo.
+- **Um penhasco vertical.** Nos mapas de montanha, num paredão de pedra, as
+  curvas de vários níveis aparecem encostadas umas nas outras. Ali, o mesmo
+  ponto do chão tem vários pontos da rocha em cima dele, um em cada altura da
+  parede: a altitude deixa de ser uma função da posição. O fato continua
+  verdadeiro para funções; é o terreno que deixou de ser o gráfico de uma.
+
+<details>
+<summary>Confira: um colega desenhou à mão um mapa em que a curva de 20 °C e a curva de 25 °C de temperatura se cruzam no ponto Q. O que está errado?</summary>
+
+No ponto $Q$, a temperatura teria de ser 20 °C (porque $Q$ está na primeira
+curva) e 25 °C (porque está na segunda). Uma temperatura num ponto é um
+número só. Então pelo menos uma das curvas foi desenhada errada perto de $Q$.
+
+</details>
+
+## Curvas próximas querem dizer subida íngreme, se os níveis são igualmente espaçados
+
+No mapa do parque, as curvas ficam espremidas do lado oeste e folgadas do
+lado leste. A figura abaixo mostra o que isso quer dizer para quem anda. Em
+cima, uma faixa do mapa, com uma trilha reta (laranja) que atravessa o morro
+de oeste a leste. Embaixo, o **perfil** dessa trilha: a altitude em cada
+ponto dela, desenhada com a mesma escala horizontal do mapa. O perfil é uma
+fatia, como as da 9.29: a trilha fixa a entrada $y = 0$, e o perfil é o
+gráfico da função de uma variável $h(x, 0)$. As linhas
+tracejadas verticais levam cada cruzamento da trilha com uma curva até a
+mesma altitude no perfil.
+
+Ande pela trilha com o deslizante. Entre duas curvas vizinhas de valores
+diferentes, a figura pinta o trecho no mapa e um triângulo no perfil: a base
+é a distância entre as curvas, e a altura é o desnível de 100 m.
+
+<NivelPerfil
+  explorer="nivel-perfil"
+  initial={2}
+  caption="Em cima, o mapa; embaixo, o perfil da trilha reta y = 0. Entre duas curvas vizinhas de valores diferentes, a subida é sempre de 100 m. Onde as curvas estão juntas, a base do triângulo é curta e o perfil fica íngreme."
+/>
+
+Comece em $x = 2$ km, do lado leste. O caminhante está entre as curvas de 200
+e de 300 m, que cruzam a trilha a uns 594 m uma da outra. Nesse trecho, a
+trilha sobe 100 m em 594 m: em média, $100 \div 594 \approx 0{,}17$ m por
+metro, uma rampa de 17%. Agora leve o caminhante para $x = -0{,}8$ km, do
+lado oeste, entre as mesmas duas curvas. Elas estão a uns 243 m uma da
+outra. A trilha sobe os mesmos 100 m em 243 m: $100 \div 243 \approx 0{,}41$,
+uma rampa de 41%, bem mais íngreme.
+
+**A ponte para os símbolos.** Entre dois cruzamentos vizinhos, a trilha sai
+de uma curva de nível $c$ e chega à curva vizinha, de nível $c + \Delta c$
+(ou $c - \Delta c$). A altitude varia $\Delta c$ enquanto a posição varia $d$,
+a distância entre os cruzamentos. Isso é a taxa média de variação da 5.17,
+aplicada ao perfil:
+
+$$
+\text{subida média} = \frac{\Delta c}{d}.
+$$
+
+Quando os níveis são igualmente espaçados, o numerador $\Delta c$ é o mesmo em
+todos os trechos. Então só o denominador muda de um trecho para outro, e
+quanto menor $d$, maior a subida média.
+
+> **Leitura do espaçamento.** Num mapa com níveis igualmente espaçados (de
+> $\Delta c$ em $\Delta c$), se um caminho reto vai de uma curva à curva
+> vizinha andando a distância $d$, a subida média nesse caminho é
+> $\frac{\Delta c}{d}$. Curvas próximas querem dizer subida média grande, e
+> curvas afastadas, subida média pequena.
+
+**Exemplo.** No mapa do parque, $\Delta c = 100$ m. Do lado oeste, com
+$d \approx 243$ m, a subida média é $\approx 0{,}41$; do lado leste, com
+$d \approx 594$ m, é $\approx 0{,}17$.
+
+A leitura tem três condições, e cada uma tem um caso que a quebra:
+
+1. **Os níveis precisam ser igualmente espaçados.** Num mapa com os níveis
+   100, 200 e 400, as curvas de 200 e de 400 podem estar à mesma distância que
+   as de 100 e de 200, e mesmo assim a subida no segundo trecho é o dobro:
+   200 m no lugar de 100 m. Distâncias iguais só querem dizer subidas iguais
+   quando os desníveis também são iguais.
+2. **A distância é a do caminho que vai direto de uma curva à vizinha.** Quem
+   anda ao longo de uma curva de nível não sobe nada: todos os pontos dela têm
+   a mesma altura. Quem atravessa as curvas na diagonal anda mais para subir
+   os mesmos $\Delta c$, e encontra uma rampa mais suave. A rampa mais
+   íngreme entre duas curvas vizinhas está no caminho mais curto entre elas.
+   O Exemplo 2 mostra um caso em que medir na direção errada engana.
+3. **É uma subida média.** Entre duas curvas de 100 e de 200 m, o terreno
+   pode ter um morrinho que sobe até 190 m e desce de novo, sem chegar a
+   200 m. O mapa não mostra esse morrinho, porque ele não alcança o próximo
+   nível. A conta $\frac{\Delta c}{d}$ dá a subida média do trecho, e não a
+   rampa em cada ponto dele.
+
+<details>
+<summary>Confira: na trilha da figura, a subida é mais suave perto do cume ou no meio da encosta? E onde ficam as curvas mais juntas?</summary>
+
+Perto do cume. Entre as duas curvas de 400 m não há outra curva: o topo do
+morro é largo e quase plano. Do lado leste, entre 400 m e o cume, são 100 m
+de subida em cerca de 1,16 km, contra 100 m em 594 m no meio da encosta. As curvas mais juntas ficam no meio da encosta
+oeste, entre 200 e 400 m, e não no alto. Curva junta quer dizer rampa
+íngreme, e não lugar alto.
+
+</details>
+
+## Uma rampa tem retas paralelas igualmente espaçadas
+
+Agora as curvas da geometria analítica voltam, uma por seção. A primeira é a
+reta. Na compra de frutas da seção “Para que isso serve?”, com banana a
+R\$ 2 o quilo e laranja a R\$ 3 o quilo, o custo de $x$ kg de banana e $y$ kg
+de laranja é
+
+$$
+f(x, y) = 2x + 3y \quad \text{reais}.
+$$
+
+A curva de nível 12 junta todas as compras de R\$ 12. Pela equação
+$2x + 3y = 12$, ela é uma reta, a mesma que você isolou na pergunta 3 das
+ideias anteriores: $y = 4 - \frac{2}{3}x$. Na figura, arraste a compra $P$.
+A curva tracejada mostra todas as compras com o mesmo custo de $P$.
+
+<MapaDeNivel
+  explorer="nivel-retas"
+  f={(x, y) => 2 * x + 3 * y}
+  x={[0, 7]}
+  y={[0, 5]}
+  levels={[6, 12, 18, 24]}
+  bands
+  step={1}
+  drag={{at: [3, 2], level: true, gradient: false, label: 'P', snap: 0.5, readout: (x, y) => `\\text{custo} = 2 \\times ${virgula(x)} + 3 \\times ${virgula(y)} = ${virgula(2 * x + 3 * y)}\\text{ reais}`}}
+  caption="Curvas de nível do custo 2x + 3y: as compras de R$ 6, 12, 18 e 24 (x em kg de banana, y em kg de laranja). Arraste P: a reta tracejada junta as compras com o mesmo custo de P."
+/>
+
+Duas coisas se veem no mapa, e as duas têm explicação:
+
+- **As retas são paralelas.** Cada nível $c$ dá a reta $2x + 3y = c$, ou
+  $y = \frac{c}{3} - \frac{2}{3}x$. O coeficiente angular é $-\frac{2}{3}$
+  para todo $c$; só o ponto de corte do eixo $y$, $\frac{c}{3}$, muda com o
+  nível. Retas com a mesma inclinação são paralelas (7.12).
+- **As retas estão igualmente espaçadas.** Andar 1 kg a mais de banana
+  aumenta o custo em R\$ 2, em qualquer ponto do mapa. Para ir de uma curva à
+  seguinte, o custo precisa subir R\$ 6. Por isso, andando só em $x$, é
+  preciso acrescentar $6 \div 2 = 3$ kg, sempre os mesmos 3 kg. A distância horizontal entre
+  duas curvas vizinhas é 3 em todo lugar. Do mesmo jeito, a distância
+  vertical é sempre $6 \div 3 = 2$.
+
+O gráfico de $z = 2x + 3y$ é uma superfície plana e inclinada, como uma
+rampa: a inclinação é a mesma em todo ponto. A leitura do espaçamento confirma
+isso pelo mapa: níveis igualmente espaçados com curvas igualmente espaçadas
+querem dizer a mesma subida média em todos os trechos.
+
+**Exemplo.** As compras $(6,\ 0)$, $(3,\ 2)$ e $(0,\ 4)$ custam R\$ 12 cada
+uma: estão na mesma reta de nível.
+
+**Contraexemplo.** A compra $(3,\ 3)$ custa $6 + 9 = 15$ reais. Ela fica
+entre as retas de 12 e de 18, numa reta de nível que o mapa não desenhou.
+
+<details>
+<summary>Confira: qual é a curva de nível 0 de f(x, y) = 2x + 3y? E a de nível 6?</summary>
+
+O nível 0 é $2x + 3y = 0$, a reta $y = -\frac{2}{3}x$, que passa pela origem.
+O nível 6 é $2x + 3y = 6$, a reta $y = 2 - \frac{2}{3}x$, paralela à
+primeira e cortando o eixo $y$ em 2.
+
+</details>
+
+## Uma tigela tem círculos, cada vez mais juntos
+
+A função $f(x, y) = x^2 + y^2$ é o quadrado da distância de $(x,\ y)$ até a
+origem (a fórmula da distância da
+[7.10 Plano cartesiano e distância](../../geometria/plano-cartesiano-e-distancia),
+com o outro ponto na origem). O
+gráfico dela é uma **tigela**: o fundo fica na origem, na altura 0, e a
+parede sobe em todas as direções.
+
+A curva de nível $c$ é $x^2 + y^2 = c$. Para $c > 0$, ela é a circunferência
+de centro na origem e raio $\sqrt{c}$ (7.13). Na figura, mude $c$ e compare o
+raio do círculo com o valor de $c$.
+
+<Superficie3D
+  explorer="nivel-tigela"
+  f={(x, y) => x * x + y * y}
+  x={[-2, 2]}
+  y={[-2, 2]}
+  z={[0, 8]}
+  floor={-2}
+  n={28}
+  view={[30, 22]}
+  aspect={[1, 1, 0.75]}
+  level={{c: 2, sweep: 0.25, slider: [0.25, 4, 0.25], plane: true, connect: 4, label: (c) => `z = ${String(c).replace('.', '{,}')}`, readout: (c) => `\\text{raio} = \\sqrt{${virgula(c)}} ${Number.isInteger(Math.sqrt(c)) ? '=' : '\\approx'} ${virgula(Math.sqrt(c))}`}}
+  caption="A tigela z = x² + y² cortada na altura c. A sombra do corte é a circunferência de raio √c. Para o raio dobrar, c precisa ficar 4 vezes maior."
+/>
+
+O raio cresce mais devagar que o nível: com $c = 1$ o raio é 1, com $c = 4$
+o raio é 2, e com $c = 9$ seria 3. No mapa com os níveis igualmente
+espaçados $1, 2, 3, \ldots, 8$, os raios são $1$, $\sqrt{2} \approx 1{,}41$,
+$\sqrt{3} \approx 1{,}73$, $2$, e assim por diante. A distância de um círculo
+ao seguinte encolhe: $0{,}41$ entre os níveis 1 e 2, e só $0{,}18$ entre os
+níveis 7 e 8.
+
+<MapaDeNivel
+  explorer="nivel-tigela-mapa"
+  f={(x, y) => x * x + y * y}
+  x={[-3, 3]}
+  y={[-3, 3]}
+  levels={[1, 2, 3, 4, 5, 6, 7, 8]}
+  bands
+  n={90}
+  caption="Curvas de nível 1, 2, 3, ..., 8 de x² + y²: círculos cada vez mais juntos à medida que se afastam da origem. A tigela fica mais íngreme longe do fundo."
+/>
+
+Pela leitura do espaçamento, círculos cada vez mais juntos querem dizer
+subida cada vez mais forte. É o que a tigela faz: no corte $y = 0$ ela é a
+parábola $z = x^2$, que sobe 1 de $x = 0$ a $x = 1$ e sobe 3 de $x = 1$ a
+$x = 2$.
+
+**O contraexemplo dos níveis desiguais.** Desenhe agora só os níveis 1, 4, 9
+e 16. Os raios são 1, 2, 3 e 4: os círculos ficam **igualmente** espaçados,
+a 1 unidade um do outro.
+
+<MapaDeNivel
+  explorer="nivel-tigela-desigual"
+  f={(x, y) => x * x + y * y}
+  x={[-4.5, 4.5]}
+  y={[-4.5, 4.5]}
+  levels={[1, 4, 9, 16]}
+  n={90}
+  caption="Os níveis 1, 4, 9 e 16 da mesma tigela: círculos de raios 1, 2, 3 e 4, igualmente espaçados. Os níveis não são igualmente espaçados (os desníveis são 3, 5 e 7), e a tigela não tem inclinação constante."
+/>
+
+Quem lê esse mapa como se os níveis fossem igualmente espaçados conclui que a
+tigela tem inclinação constante, como um cone. Está errado: de um círculo ao
+seguinte, a distância é sempre 1, mas o desnível é 3, depois 5, depois 7. As
+subidas médias são 3, 5 e 7 por unidade andada. Esse é o caso que quebra a
+condição 1 da leitura do espaçamento.
+
+<details>
+<summary>Confira: qual é a curva de nível 9 de x² + y²? E as de nível 0 e −4?</summary>
+
+O nível 9 é a circunferência de centro na origem e raio $\sqrt{9} = 3$. O
+nível 0 é só a origem: o fundo da tigela. O nível $-4$ é vazio, porque
+$x^2 + y^2$ nunca dá um número negativo.
+
+</details>
+
+## A perda de um ajuste de reta tem elipses: modelos com o mesmo erro
+
+**Primeiro, a forma.** A elipse $\frac{x^2}{16} + \frac{y^2}{9} = 1$ da 9.14
+é uma circunferência esticada. Pegue um ponto $(u,\ v)$ da circunferência de
+raio 1, $u^2 + v^2 = 1$, e estique: multiplique a primeira coordenada por 4 e
+a segunda por 3. O ponto vira $(4u,\ 3v)$, e ele satisfaz a equação da
+elipse, porque $\frac{(4u)^2}{16} + \frac{(3v)^2}{9} = u^2 + v^2 = 1$. E o
+caminho de volta também existe: cada ponto $(x,\ y)$ da elipse vem do ponto
+$\left(\frac{x}{4},\ \frac{y}{3}\right)$ da circunferência. Os
+números 4 e 3 são os **semieixos**: a metade da largura e a metade da altura.
+Uma elipse pode também estar inclinada: é o que acontece quando uma matriz
+leva a circunferência numa elipse, como na
+[11.13 Valores singulares](../../algebra-linear/decomposicao-em-valores-singulares).
+
+**Agora, a perda.** Na lição de
+[11.12 Mínimos quadrados](../../algebra-linear/minimos-quadrados), você
+ajustou retas aos três pontos $(0,\ 2)$, $(1,\ 1)$ e $(2,\ 3)$. Cada escolha
+dos números $m$ e $n$ dá uma reta $y = mx + n$, e cada reta tem o seu SQE: a
+soma dos quadrados dos erros nos três pontos. O SQE é uma função de duas
+variáveis, $m$ e $n$. Abrindo os três quadrados e juntando os termos, ela dá
+
+$$
+\text{SQE}(m, n) = (n - 2)^2 + (m + n - 1)^2 + (2m + n - 3)^2 = 5m^2 + 6mn + 3n^2 - 14m - 12n + 14.
+$$
+
+Cada ponto do plano $(m,\ n)$ é uma reta inteira. Por exemplo, o ponto
+$(0,\ 2)$ é a reta horizontal $y = 2$, e o ponto $(1,\ 1)$ é a reta
+$y = x + 1$. Arraste o ponto $P$ e veja a reta e o SQE dela no painel.
+
+<MapaDeNivel
+  explorer="nivel-elipses"
+  f={(m, n) => 5 * m * m + 6 * m * n + 3 * n * n - 14 * m - 12 * n + 14}
+  x={[-1, 2]}
+  y={[0, 3]}
+  levels={[2, 3, 4, 5, 6]}
+  bands
+  n={90}
+  step={0.5}
+  axisLabels={['m', 'n']}
+  fname={'\\text{SQE}'}
+  points={[{at: [0.5, 1.5], label: '\\text{mín}', tone: 3, dx: 26, dy: 4}]}
+  drag={{at: [0, 2], level: true, gradient: false, label: 'P', snap: 0.05, readout: (m, n) => `\\text{reta } y = ${retaTex(m, n)}`}}
+  caption="Curvas de nível do SQE dos pontos (0, 2), (1, 1) e (2, 3), como função de m e n: elipses inclinadas em volta do mínimo, (0,5; 1,5), onde o SQE vale 1,5. Arraste P: cada ponto do mapa é uma reta y = mx + n."
+/>
+
+As curvas de nível são elipses inclinadas, todas em volta do mesmo ponto,
+$(0{,}5;\ 1{,}5)$. Ali o SQE vale 1,5, o menor de todos: é a reta de mínimos
+quadrados $y = 0{,}5x + 1{,}5$ da 11.12. Ler o mapa é ler o treino de um
+modelo:
+
+- **Uma curva de nível junta modelos igualmente bons.** As retas $y = 2$ e
+  $y = x + 1$ são bem diferentes no gráfico, e mesmo assim erram o mesmo
+  total. A primeira prevê 2, 2 e 2, com erros $0$, $-1$ e $1$; a segunda
+  prevê 1, 2 e 3, com erros $1$, $-1$ e $0$. As duas têm SQE $= 2$, e os
+  pontos $(0,\ 2)$ e $(1,\ 1)$ estão na mesma elipse.
+- **Elipses mais para dentro são modelos melhores.** O SQE cresce de dentro
+  para fora, e o melhor modelo é o centro.
+- **Perto no mapa não é o mesmo que perto no erro.** O ponto $(0{,}5;\ 1)$
+  está a $0{,}5$ do mínimo, e o ponto $(0,\ 2)$ está a
+  $\sqrt{0{,}5^2 + 0{,}5^2} \approx 0{,}71$. Mesmo assim, $(0,\ 2)$ erra
+  menos: SQE 2 contra 2,25 (Exemplo 3). As elipses são alongadas, e
+  afastar-se do centro na direção do eixo comprido custa menos que na direção
+  do eixo curto.
+
+**Por que elipses, e não outra curva.** Este parágrafo é o mais difícil da
+lição; se ele não fechar na primeira leitura, siga adiante, que o mapa já
+mostra as elipses. Completando quadrados, como na
+[4.4 Completar o quadrado](../../equacoes/completar-o-quadrado), o SQE pode
+ser reescrito assim:
+
+$$
+\text{SQE}(m, n) = 1{,}5 + 2\left(m - 0{,}5\right)^2 + 3\left(m + n - 2\right)^2.
+$$
+
+Confira num ponto: em $(0,\ 2)$, a conta dá $1{,}5 + 2 \times 0{,}25 + 3 \times 0 = 2$,
+o mesmo valor de antes. Um ponto só não garante que as duas fórmulas são
+iguais em todo lugar. Para isso, abra os dois quadrados:
+$2(m - 0{,}5)^2 = 2m^2 - 2m + 0{,}5$ e
+$3(m + n - 2)^2 = 3m^2 + 6mn + 3n^2 - 12m - 12n + 12$. Somando os dois com
+$1{,}5$, volta $5m^2 + 6mn + 3n^2 - 14m - 12n + 14$. Escreva $u = m - 0{,}5$ e $v = m + n - 2$. A curva de
+nível $c$, com $c > 1{,}5$, vira $2u^2 + 3v^2 = c - 1{,}5$: nas letras $u$ e
+$v$, uma elipse sem inclinação, com semieixos $\sqrt{\frac{c - 1{,}5}{2}}$ e
+$\sqrt{\frac{c - 1{,}5}{3}}$: a circunferência de raio 1 esticada por uma
+matriz diagonal, como a elipse da 9.14. Voltar de $(u,\ v)$ para $(m,\ n)$
+($m = u + 0{,}5$ e $n = v - u + 1{,}5$) é aplicar mais uma matriz invertível,
+$\begin{bmatrix} 1 & 0 \\ -1 & 1 \end{bmatrix}$, e deslocar. As duas
+matrizes, uma depois da outra, são uma matriz invertível só (o produto da
+11.7), e a 11.13 mostrou que uma matriz invertível leva a circunferência numa
+elipse. Por isso a curva no plano $(m,\ n)$ é uma elipse, agora inclinada.
+Para $c = 1{,}5$, a “curva” é o ponto do mínimo; para $c < 1{,}5$, ela é
+vazia.
+
+<details>
+<summary>Confira: a reta y = x + 0,5 corresponde a que ponto do mapa? Qual é o SQE dela, e entre quais curvas desenhadas esse ponto fica?</summary>
+
+É o ponto $(m,\ n) = (1;\ 0{,}5)$. As previsões são $0{,}5$, $1{,}5$ e
+$2{,}5$, e os erros (observado menos previsto) são $1{,}5$, $-0{,}5$ e
+$0{,}5$. O SQE é $2{,}25 + 0{,}25 + 0{,}25 = 2{,}75$. O ponto fica entre as
+elipses de 2 e de 3.
+
+</details>
+
+## A sela vista de cima tem hipérboles
+
+A última família é a de $f(x, y) = xy$. O gráfico dela é uma **sela**, como a
+de montar a cavalo. Andando pela diagonal $y = x$, a altura é
+$f(x, x) = x^2$: sobe para os dois lados, como uma parábola de boca para
+cima. Andando pela outra diagonal, $y = -x$, a altura é $f(x, -x) = -x^2$:
+desce para os dois lados. No meio, a origem é o ponto mais baixo de um
+caminho e o mais alto do outro.
+
+A curva de nível $c$ é $xy = c$. Para $c \neq 0$, ela é $y = \frac{c}{x}$,
+com dois ramos. Com $c > 0$, os ramos ficam no 1º e no 3º quadrantes, onde
+$x$ e $y$ têm o mesmo sinal; com $c < 0$, no 2º e no 4º. Na figura, mude $c$
+e passe pelo zero.
+
+<Superficie3D
+  explorer="nivel-sela"
+  f={(x, y) => x * y}
+  x={[-2, 2]}
+  y={[-2, 2]}
+  z={[-4, 4]}
+  floor={-6}
+  n={28}
+  view={[25, 24]}
+  aspect={[1, 1, 0.75]}
+  level={{c: 1, sweep: 3, slider: [-3, 3, 0.25], plane: true, label: (c) => `z = ${String(c).replace('.', '{,}')}`, readout: (c) => (c === 0 ? '\\text{nível } 0\\text{: os dois eixos, } x = 0 \\text{ ou } y = 0' : `\\text{nível } {${virgula(c)}}\\text{: } y = \\dfrac{${virgula(c)}}{x}`)}}
+  caption="A sela z = xy cortada na altura c. Com c positivo, a sombra tem dois ramos, no 1º e no 3º quadrantes; com c negativo, no 2º e no 4º; com c = 0, a sombra são os dois eixos."
+/>
+
+Visto de cima, o mapa da sela é feito de hipérboles. Os níveis positivos e os
+negativos ficam em quadrantes alternados, e o nível 0, em laranja, separa uns
+dos outros.
+
+<MapaDeNivel
+  explorer="nivel-sela-mapa"
+  f={(x, y) => x * y}
+  x={[-3, 3]}
+  y={[-3, 3]}
+  levels={[-4, -2, -1, {c: 0, tone: 2, label: '0'}, 1, 2, 4]}
+  bands
+  n={90}
+  caption="Curvas de nível de xy: hipérboles. Os níveis 1, 2 e 4 ficam no 1º e no 3º quadrantes; os níveis −1, −2 e −4, no 2º e no 4º. O nível 0 (laranja) são os dois eixos."
+/>
+
+**Por que o nome hipérbole.** A curva $X^2 - Y^2 = 1$ da 6.9 é uma hipérbole.
+A curva $xy = \frac{1}{2}$ é a mesma curva, girada de 45°. Para conferir, use
+as coordenadas giradas $X = \frac{x + y}{\sqrt{2}}$ e
+$Y = \frac{y - x}{\sqrt{2}}$ (o eixo do novo $X$ é a diagonal $y = x$, e o do
+novo $Y$ é a diagonal $y = -x$):
+
+$$
+X^2 - Y^2 = \frac{(x + y)^2 - (y - x)^2}{2} = \frac{4xy}{2} = 2xy.
+$$
+
+Então $xy = \frac{1}{2}$ é o mesmo que $X^2 - Y^2 = 1$. Um teste com números:
+o ponto $(1;\ 0{,}5)$ tem $xy = 0{,}5$; nas coordenadas giradas,
+$X = \frac{1{,}5}{\sqrt{2}}$ e $Y = \frac{-0{,}5}{\sqrt{2}}$, e
+$X^2 - Y^2 = \frac{2{,}25 - 0{,}25}{2} = 1$.
+
+**O nível 0 se cruza, e isso não contradiz a seção anterior.** A curva de
+nível 0 é formada pelos dois eixos, que se cruzam na origem. Mas é uma curva
+de um valor só, e a origem está nela e em nenhuma outra: $f(0, 0) = 0$. As
+hipérboles de níveis diferentes continuam sem se tocar. Elas se aproximam dos
+eixos, mas nunca chegam neles, porque em cima de um eixo o produto $xy$ vale
+0, e não 1 nem $-1$.
+
+A [9.40 Pontos críticos](./pontos-criticos) mostra como distinguir, com
+contas, uma sela como esta de um fundo de tigela ou de um topo de morro.
+
+<details>
+<summary>Confira: o ponto (2, −3) está em que curva de nível de xy? E o ponto (−2, 3)?</summary>
+
+$f(2, -3) = -6$ e $f(-2, 3) = -6$. Os dois estão na curva de nível $-6$, a
+hipérbole $y = -\frac{6}{x}$, um no 4º quadrante e outro no 2º: os dois ramos
+da mesma curva.
+
+</details>
+
+## Resolvendo o problema das trilhas
+
+Volte ao mapa do Morro do Cume. As distâncias abaixo foram medidas sobre as
+trilhas, com a escala do mapa em km.
+
+<Superficie3D
+  explorer="nivel-trilhas"
+  f={morro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  z={[30, 500]}
+  floor={0}
+  n={30}
+  view={[-80, 32]}
+  aspect={[1, 1, 0.6]}
+  axisLabels={['x', 'y', 'z']}
+  curves={[
+    {x: (t) => t, y: (t) => 0, t: [-1.2686, 0], tone: 2, label: '\\text{oeste}', labelAt: 0.1, dx: -10, dy: -16},
+    {x: (t) => t, y: (t) => 0, t: [0, 3.1075], tone: 3, label: '\\text{leste}', labelAt: 0.85, dx: 0, dy: -18},
+  ]}
+  points={[{at: [0, 0], label: '\\text{cume}', tone: 1, dx: 34, dy: -12}]}
+  caption="As duas trilhas sobre o morro: a oeste (laranja) é curta e íngreme; a leste (verde) é longa e suave. As duas sobem do nível 100 m até o cume, a 500 m."
+/>
+
+**1. Quanto sobe cada trilha.** As duas começam sobre a curva de 100 m ($A$ e
+$B$ estão nela) e terminam no cume, a 500 m. No caminho, cada uma cruza as
+curvas de 200, 300 e 400 m. As duas sobem $500 - 100 = 400$ m. O mapa
+mostra isso sem nenhuma conta de distância: as duas cruzam as mesmas curvas.
+
+**2. Qual é mais íngreme.** Pela escala do mapa, a trilha oeste tem cerca de
+1,27 km, e a leste, cerca de 3,11 km. As subidas médias da trilha inteira são
+
+$$
+\frac{400}{1\,269} \approx 0{,}32 \quad \text{(oeste)}, \qquad \frac{400}{3\,108} \approx 0{,}13 \quad \text{(leste)}.
+$$
+
+A trilha oeste é a mais íngreme: os mesmos 400 m em menos da metade do
+caminho. Trecho por trecho, com $\Delta c = 100$ m:
+
+| Trecho | $d$ na trilha oeste | subida média | $d$ na trilha leste | subida média |
+|---|---|---|---|---|
+| de 100 a 200 m | 311 m | $\approx 0{,}32$ | 763 m | $\approx 0{,}13$ |
+| de 200 a 300 m | 243 m | $\approx 0{,}41$ | 594 m | $\approx 0{,}17$ |
+| de 300 a 400 m | 242 m | $\approx 0{,}41$ | 594 m | $\approx 0{,}17$ |
+
+O trecho mais duro de cada trilha fica no meio da encosta, entre 200 e
+400 m, onde as curvas estão mais juntas: cerca de 41% na oeste e 17% na leste.
+O último trecho, de 400 m até o cume, é mais suave nas duas (o topo é largo).
+Ele não entra na tabela porque o cume não é uma curva desenhada: o mapa só
+marca a altitude dele, 500 m.
+
+**3. A altitude do mirante.** $P$ fica na faixa entre as curvas de 200 e de
+300 m. Pelo argumento da seção do mapa (o terreno não tem degraus), a
+altitude de $P$ está entre 200 e 300 m. O mapa não garante mais que isso. A
+figura da seção sobre as curvas que não se cruzam, que usa a fórmula do
+morro, mostra $h(P) \approx 267{,}63$ m.
+
+## A notação dos livros e dos artigos
+
+Fora deste curso, a curva de nível aparece com outros nomes e outra escrita:
+
+- **conjunto de nível** (em inglês, *level set*), o nome que serve também
+  quando o conjunto é um ponto, é vazio ou é uma região;
+- $\{\mathbf{x} : f(\mathbf{x}) = c\}$, com o vetor $\mathbf{x}$ em negrito no
+  lugar do par $(x,\ y)$;
+- $f^{-1}(c)$ ou $f^{-1}(\{c\})$, lido “a **pré-imagem** de $c$”: o conjunto
+  das entradas que $f$ leva em $c$. Cuidado: aqui o $f^{-1}$ **não** é a
+  função inversa da [5.11 Função inversa](../../funcoes/funcao-inversa). Uma função como $x^2 + y^2$ leva muitos pontos no
+  mesmo número, e por isso não tem inversa. A pré-imagem existe mesmo assim:
+  $f^{-1}(4)$ é a circunferência de raio 2.
+
+Com três entradas, a mesma ideia dá uma **superfície de nível**:
+$f(x, y, z) = c$. Para $f(x, y, z) = x^2 + y^2 + z^2$, a superfície de nível
+4 é a esfera de centro na origem e raio 2. Com mais entradas ainda, como a
+perda de uma rede com milhões de pesos, o conjunto de nível existe do mesmo
+jeito, mas não há como desenhá-lo; os mapas de perda que aparecem nos artigos
+mostram cortes com duas direções escolhidas.
+
+## Exemplos resolvidos
+
+### Exemplo 1: um círculo fora do lugar
+
+Descreva as curvas de nível 5, $-4$ e $-5$ de $f(x, y) = x^2 + y^2 - 4x$.
+
+Previsão: o termo $-4x$ empurra o fundo da tigela para o lado dos $x$
+positivos. Espere círculos com centro fora da origem, e um nível em que o
+círculo encolhe até virar um ponto.
+
+<details>
+<summary>Solução</summary>
+
+Complete o quadrado em $x$, como na
+[4.4 Completar o quadrado](../../equacoes/completar-o-quadrado): $x^2 - 4x = (x - 2)^2 - 4$. Então
+$f(x, y) = (x - 2)^2 + y^2 - 4$, e a curva de nível $c$ é
+$(x - 2)^2 + y^2 = c + 4$.
+
+- Nível 5: $(x - 2)^2 + y^2 = 9$, a circunferência de centro $(2,\ 0)$ e raio
+  3.
+- Nível $-4$: $(x - 2)^2 + y^2 = 0$, só o ponto $(2,\ 0)$, o fundo da tigela.
+- Nível $-5$: $(x - 2)^2 + y^2 = -1$, vazio.
+
+Conferência: o ponto $(5,\ 0)$ está no círculo do nível 5, e
+$f(5, 0) = 25 - 20 = 5$.
+
+</details>
+
+### Exemplo 2: parábolas, e a distância medida na direção certa
+
+Pause e tente. Descreva as curvas de nível de $f(x, y) = y - x^2$ para os
+níveis $-1$, $0$, $1$ e $2$. A distância vertical entre duas curvas vizinhas
+muda de um lugar para outro? E a subida fica igual em todo lugar?
+
+Previsão: isolando $y$, cada curva vai ser uma parábola. Como só o nível
+muda, as parábolas devem ser cópias umas das outras, deslocadas na vertical.
+
+<details>
+<summary>Solução</summary>
+
+$y - x^2 = c$ dá $y = x^2 + c$: a parábola $y = x^2$ deslocada $c$ unidades
+para cima. Os níveis $-1$, $0$, $1$ e $2$ dão quatro cópias da mesma
+parábola, uma acima da outra. Elas nunca se cruzam: para o mesmo $x$, cada
+nível dá um $y$ diferente.
+
+Medida na vertical, a distância entre duas vizinhas é sempre 1, em qualquer
+$x$. Mas a vertical só se parece com o caminho mais curto entre elas na
+região de $x = 0$, onde as parábolas estão deitadas. Longe do eixo, as parábolas ficam quase em
+pé, e um caminho horizontal chega antes à vizinha. Na altura $y = 5$, por
+exemplo, a parábola de nível 0 ($y = x^2$) passa em $x = \sqrt{5} \approx 2{,}24$,
+e a de nível 1 ($y = x^2 + 1$) passa em $x = 2$. Andando na horizontal de
+$(2,\ 5)$ até $(2{,}24;\ 5)$, você troca de curva depois de só $0{,}24$ de
+caminho.
+
+Então a subida **não** é igual em todo lugar. Perto de $x = 2$, o desnível
+de 1 é vencido em $0{,}24$ de caminho (ou menos), uma subida média de pelo
+menos $1 \div 0{,}24 \approx 4{,}2$. Saindo do ponto $(0,\ 0)$, o fundo da
+parábola de nível 0, o caminho mais curto até a vizinha é o vertical, de
+comprimento 1, e a subida média é 1. A distância vertical
+constante engana, porque ela não é a distância entre as curvas (condição 2
+da leitura do espaçamento).
+
+</details>
+
+### Exemplo 3: duas retas, dois pontos do mapa
+
+Pause e tente. Para os três pontos $(0,\ 2)$, $(1,\ 1)$ e $(2,\ 3)$, qual
+reta erra menos: $y = 2$ ou $y = 0{,}5x + 1$? Qual dos dois pontos do mapa,
+$(0,\ 2)$ ou $(0{,}5;\ 1)$, está mais perto do mínimo $(0{,}5;\ 1{,}5)$?
+
+Previsão: no mapa das elipses, $(0{,}5;\ 1)$ parece mais perto do centro.
+Mas as elipses são alongadas, e o que decide é em qual elipse cada ponto
+está.
+
+<details>
+<summary>Solução</summary>
+
+A reta $y = 2$ prevê 2, 2 e 2; os erros são $0$, $-1$ e $1$, e o SQE é 2. A
+reta $y = 0{,}5x + 1$ prevê 1, 1,5 e 2; os erros são $1$, $-0{,}5$ e $1$, e o
+SQE é $1 + 0{,}25 + 1 = 2{,}25$. Conferindo pela fórmula:
+$\text{SQE}(0{,}5;\ 1) = 1{,}25 + 3 + 3 - 7 - 12 + 14 = 2{,}25$.
+
+A reta $y = 2$ erra menos. As distâncias no mapa até o mínimo são
+$\sqrt{0{,}5^2 + 0{,}5^2} \approx 0{,}71$ para $(0,\ 2)$ e $0{,}5$ para
+$(0{,}5;\ 1)$. O ponto mais perto do mínimo é o que erra mais. O ponto
+$(0{,}5;\ 1)$ se afastou do centro na direção em que as elipses são
+estreitas, e ali o SQE cresce depressa.
+
+</details>
+
+### Exemplo 4: a elipse da 9.14 e as vizinhas dela
+
+Pause e tente. Descreva as curvas de nível 1 e 4 de
+$f(x, y) = \frac{x^2}{16} + \frac{y^2}{9}$.
+
+Previsão: o nível 1 é a elipse da 9.14. No nível 4, os valores de $x$ e de $y$
+podem ser maiores; espere uma elipse do mesmo formato, maior.
+
+<details>
+<summary>Solução</summary>
+
+O nível 1 é $\frac{x^2}{16} + \frac{y^2}{9} = 1$: semieixos 4 (na
+horizontal) e 3 (na vertical). O nível 4 é
+$\frac{x^2}{16} + \frac{y^2}{9} = 4$. Dividindo os dois lados por 4,
+$\frac{x^2}{64} + \frac{y^2}{36} = 1$: semieixos $\sqrt{64} = 8$ e
+$\sqrt{36} = 6$. É a mesma elipse com o tamanho dobrado, porque
+$\sqrt{4} = 2$. Conferência: $(8,\ 0)$ dá $\frac{64}{16} = 4$.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: tomar a curva de nível pelo gráfico de uma função.** A curva
+> $x^2 + y^2 = 4$ mora no plano das **entradas**: cada ponto dela é um par
+> $(x,\ y)$ que você pode dar à função, e a altura não aparece no desenho. Ela
+> também não é o gráfico de nenhuma função $y = g(x)$: o valor $x = 0$
+> corresponde a dois pontos dela, $(0,\ 2)$ e $(0,\ -2)$. O gráfico de
+> $f(x, y) = x^2 + y^2$ é a tigela, no espaço.
+
+> **Erro 2: achar que curvas juntas querem dizer lugar alto.** O espaçamento
+> fala da rampa, e não da altura. No Morro do Cume, as curvas mais juntas
+> ficam no meio da encosta oeste, entre 200 e 400 m. No topo, entre as duas
+> curvas de 400 m, há mais de 1,6 km sem nenhuma curva.
+
+> **Erro 3: ler o espaçamento sem olhar os níveis.** Os círculos dos níveis
+> 1, 4, 9 e 16 de $x^2 + y^2$ estão igualmente espaçados, e a tigela não tem
+> inclinação constante: as subidas médias são 3, 5 e 7. Antes de comparar
+> distâncias, confira se os níveis sobem sempre a mesma quantidade.
+
+> **Erro 4: medir a distância entre curvas numa direção qualquer.** Nas
+> parábolas $y = x^2 + c$ do Exemplo 2, a distância vertical entre vizinhas é
+> sempre 1, e mesmo assim a subida fica mais forte longe do eixo. A distância
+> que conta é a do caminho mais curto de uma curva até a outra.
+
+> **Erro 5: achar que toda curva fechada é um pico.** Uma curva fechada de
+> nível 300 pode cercar um morrinho ou um buraco. Só os valores em volta, as
+> faixas ou uma marca no mapa decidem. As funções $x^2 + y^2$ e
+> $10 - (x^2 + y^2)$ têm as mesmas circunferências como curvas de nível; numa,
+> o centro é o fundo, e na outra, o topo.
+
+> **Erro 6: ler $f^{-1}(c)$ como função inversa.** Nos artigos, $f^{-1}(c)$
+> é a pré-imagem, o conjunto de nível, e existe para qualquer função. A
+> função $x^2 + y^2$ não tem inversa, e $f^{-1}(4)$ é uma circunferência
+> inteira, não um número.
+
+## Perguntas de verificação
+
+1. Por que a curva de nível fica no plano das entradas, e não sobre a
+   superfície?
+2. Por que duas curvas de nível de valores diferentes nunca se cruzam, e por
+   que isso não impede a curva de nível 0 de $xy$ de se cruzar?
+3. Num mapa com níveis de 10 em 10 m, duas curvas vizinhas estão a 50 m
+   uma da outra num lugar e a 200 m em outro. O que dá para dizer das duas
+   rampas, e o que não dá?
+4. Por que as curvas de nível de $2x + 3y$ são retas paralelas e igualmente
+   espaçadas, enquanto as de $x^2 + y^2$ (com níveis igualmente espaçados)
+   ficam cada vez mais juntas?
+5. No mapa do SQE, o que quer dizer dois pontos estarem na mesma elipse? E
+   estar numa elipse mais para dentro?
+6. Uma função tem curva de nível 3 vazia. O que isso diz sobre o gráfico dela
+   e o plano $z = 3$?
+7. Um mapa mostra uma região grande sem nenhuma curva, entre as curvas de 100
+   e de 200 m. O terreno ali é plano?
+
+<details>
+<summary>Respostas</summary>
+
+1. A curva de nível junta **entradas**: os pontos $(x,\ y)$ do chão em que a
+   função vale $c$. O corte da superfície pelo plano $z = c$ é uma curva no
+   espaço, na altura $c$; a curva de nível é a sombra dela no chão. Guardar
+   só a sombra é o que permite desenhar a superfície num papel plano.
+2. Um ponto em duas curvas de valores $c \neq d$ teria $f = c$ e $f = d$ ao
+   mesmo tempo, e uma função dá uma saída só para cada entrada. O fato fala
+   de valores diferentes: a curva de nível 0 de $xy$ são os dois eixos, que
+   se cruzam na origem, e a origem está numa curva só, a de valor 0.
+3. Com $\Delta c = 10$ m igual em todo o mapa, as subidas médias são
+   $10 \div 50 = 0{,}2$ e $10 \div 200 = 0{,}05$: a primeira rampa é, em média,
+   quatro vezes mais íngreme. Não dá para dizer a rampa em cada ponto (é uma
+   média), nem qual dos dois lugares é mais alto: o espaçamento fala de
+   inclinação, e não de altura.
+4. Na rampa $2x + 3y$, a inclinação é a mesma em todo lugar: andar 1 em $x$
+   sempre sobe 2. Por isso, para subir o mesmo $\Delta c$, a distância é a
+   mesma em todo lugar, e as retas são paralelas porque têm o mesmo
+   coeficiente angular. Na tigela, a parede fica mais íngreme longe do fundo,
+   e o mesmo $\Delta c$ é vencido numa distância cada vez menor: o raio
+   $\sqrt{c}$ cresce cada vez mais devagar.
+5. Na mesma elipse, as duas retas têm o mesmo SQE: erram o mesmo total, e
+   para o critério dos mínimos quadrados são igualmente boas. Numa elipse
+   mais para dentro, o SQE é menor: a reta é melhor. O centro é a melhor
+   reta.
+6. Nenhum ponto do domínio tem $f = 3$. Então o plano $z = 3$ não toca o
+   gráfico. Numa função contínua com domínio “inteiro”, como um disco ou o
+   plano todo, o gráfico fica todo abaixo do plano ou todo acima dele. Numa
+   função com saltos, ou com o domínio em pedaços separados, o gráfico pode
+   ter partes acima e partes abaixo, sem nunca tocar no plano.
+7. Não necessariamente. Sem curva, o mapa só garante que a altitude fica
+   entre 100 e 200 m (para um terreno contínuo). O terreno pode subir e
+   descer dentro dessa faixa, com morrinhos de menos de 100 m que não chegam
+   ao nível seguinte.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Associe cada função à forma das suas curvas de nível (com $c$ no lugar
+   certo para a curva existir): a) $x^2 + y^2$; b) $3x - y$; c) $xy$;
+   d) $x^2 + 4y^2$. Formas: retas paralelas; circunferências com o mesmo
+   centro; hipérboles; elipses com o mesmo centro.
+2. Para $f(x, y) = x^2 + y^2$, diga quais destes pontos estão na curva de
+   nível 10: $(1,\ 3)$, $(3,\ -1)$, $(2,\ 2)$, $(-\sqrt{10},\ 0)$.
+3. Num mapa, a curva de 300 m e a curva de 350 m se tocam num ponto. Isso é
+   possível num mapa de altitude bem desenhado?
+
+### 2. Explicação
+
+4. Explique com as suas palavras por que, num mapa com níveis igualmente
+   espaçados, curvas vizinhas próximas querem dizer rampa média íngreme.
+   Use a taxa média de variação.
+5. Um colega olha o mapa dos níveis 4, 16, 36 e 64 de $x^2 + y^2$ e diz: “os
+   círculos estão igualmente espaçados, então a tigela tem a mesma
+   inclinação em todo lugar”. Onde está o erro? Dê os números.
+
+### 3. Aplicação direta
+
+6. Descreva as curvas de nível 5, 1 e 0 de $f(x, y) = x^2 + y^2 + 1$.
+7. Escreva as curvas de nível 0 e 6 de $f(x, y) = 3x - y$ na forma
+   $y = ax + b$. São paralelas?
+8. A curva de nível 6 de $g(x, y) = xy$ passa por quais destes pontos:
+   $(1,\ 6)$, $(2,\ 3)$, $(-2,\ -3)$, $(-2,\ 3)$, $(3,\ 3)$? Em que quadrantes
+   ficam os ramos dela?
+
+### 4. Variação
+
+9. Complete o quadrado e descreva as curvas de nível 7, $-9$ e $-10$ de
+   $f(x, y) = x^2 + y^2 - 6y$.
+10. Descreva as curvas de nível 4 e 16 de $f(x, y) = 4x^2 + y^2$: que curva
+    é cada uma, e quais são os semieixos?
+11. Descreva as curvas de nível de $f(x, y) = x - y^2$. Duas delas podem se
+    cruzar?
+
+### 5. Problema misto
+
+12. Um mapa topográfico na escala $1 : 50\,000$ tem curvas de 20 em 20 m.
+    Numa estrada, duas curvas vizinhas estão a 3 mm uma da outra, e em outro
+    trecho, a 1 cm.
+    a) Qual é a distância no chão entre as curvas em cada trecho?
+    b) Qual é a subida média de cada trecho, em porcentagem?
+    c) Um ciclista aguenta rampas médias de até 12%. Em qual trecho ele sobe?
+13. Para os pontos $(0,\ 2)$, $(1,\ 1)$ e $(2,\ 3)$, calcule o SQE das retas
+    $y = 2{,}5$, $y = 1{,}5$, $y = x + 1{,}5$ e $y = 0{,}5x + 1{,}5$.
+    Quais ficam na mesma curva de nível do SQE? Qual é a melhor?
+14. Na lição 1.2 do deep learning, o aquecedor foi ajustado pelo modelo
+    $\hat{y} = wx$, com um parâmetro só. Com dois parâmetros, a reta
+    $\hat{y} = wx + b$, a perda média quadrática dos mesmos dados é
+    $L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$.
+    a) Calcule $L(1{,}5;\ 0)$, a perda do modelo $\hat{y} = 1{,}5x$ da lição
+    1.2, e $L(1{,}47;\ 0{,}11)$.
+    b) Os dois pontos estão na mesma curva de nível? Qual modelo erra menos?
+    c) Calcule $L(0,\ 0)$. Num mapa dessa perda com níveis de 0,05 em 0,05
+    (0,05, 0,1, 0,15, ...), pelo menos quantas curvas um caminho da origem
+    até $(1{,}47;\ 0{,}11)$ precisa cruzar?
+
+### 6. Justificativa
+
+15. Mostre que, para $a$ e $b$ que não são os dois zero, todas as curvas de
+    nível de $f(x, y) = ax + by$ são retas paralelas. O que acontece se
+    $a = b = 0$?
+16. Prove que um ponto do domínio está em exatamente uma curva de nível. Por
+    que a prova não precisa que a função seja contínua?
+17. Na tigela $x^2 + y^2$, com níveis $1, 2, 3, \ldots$, mostre que a
+    distância entre os círculos dos níveis $k$ e $k + 1$ é
+    $\sqrt{k + 1} - \sqrt{k}$, e que ela diminui quando $k$ cresce. O que
+    isso diz sobre a tigela?
+
+<details>
+<summary>Dica para o 11</summary>
+
+Isole $x$, e não $y$: $x = y^2 + c$. Que curva é $x = y^2$? E o que o $c$ faz
+com ela?
+
+</details>
+
+<details>
+<summary>Dica para o 17</summary>
+
+O círculo do nível $k$ tem raio $\sqrt{k}$. Para ver que a diferença
+diminui, multiplique e divida $\sqrt{k + 1} - \sqrt{k}$ por
+$\sqrt{k + 1} + \sqrt{k}$, como na
+[3.9 Racionalizar denominadores](../../algebra/racionalizacao).
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. a) circunferências com o mesmo centro (a origem), para $c > 0$;
+   b) retas paralelas, $y = 3x - c$; c) hipérboles, para $c \neq 0$ (o nível
+   0 são os dois eixos); d) elipses com o mesmo centro, para $c > 0$:
+   $x^2 + 4y^2 = c$ é um círculo achatado na vertical, com semieixo
+   $\sqrt{c}$ em $x$ e $\frac{\sqrt{c}}{2}$ em $y$.
+2. $(1,\ 3)$: $1 + 9 = 10$, está. $(3,\ -1)$: $9 + 1 = 10$, está.
+   $(2,\ 2)$: $4 + 4 = 8$, não está. $(-\sqrt{10},\ 0)$: $10 + 0 = 10$, está.
+3. Não. O ponto em comum teria altitude 300 m e 350 m ao mesmo tempo. Num
+   mapa real, curvas encostadas aparecem só num paredão vertical, onde a
+   altitude deixa de ser uma função da posição.
+4. Entre duas curvas vizinhas, a altitude muda sempre $\Delta c$ (os níveis
+   são igualmente espaçados). Num caminho de comprimento $d$ de uma curva à
+   outra, a taxa média de variação da altitude é $\frac{\Delta c}{d}$. Com o
+   numerador fixo, um $d$ menor dá uma taxa maior: rampa média mais íngreme.
+5. Os raios são 2, 4, 6 e 8, e os círculos estão mesmo igualmente
+   espaçados, a 2 unidades um do outro. Mas os níveis 4, 16, 36 e 64 não são
+   igualmente espaçados: os desníveis entre vizinhos são 12, 20 e 28, sempre
+   na mesma distância 2. As subidas médias são $12 \div 2 = 6$,
+   $20 \div 2 = 10$ e $28 \div 2 = 14$ por unidade, e a tigela fica mais
+   íngreme longe do fundo. Se você concordou com o colega, comparou
+   distâncias sem olhar os desníveis.
+6. A curva de nível $c$ é $x^2 + y^2 + 1 = c$, ou $x^2 + y^2 = c - 1$.
+   Nível 5: $x^2 + y^2 = 4$, circunferência de centro na origem e raio 2.
+   Nível 1: $x^2 + y^2 = 0$, só a origem (o fundo da tigela, que agora fica
+   na altura 1). Nível 0: $x^2 + y^2 = -1$, vazio. Se você achou raio
+   $\sqrt{5}$, esqueceu de passar o $+1$ para o outro lado antes de tirar a
+   raiz.
+7. Nível 0: $3x - y = 0$, $y = 3x$. Nível 6: $3x - y = 6$, $y = 3x - 6$. As
+   duas têm coeficiente angular 3: são paralelas. Se você escreveu
+   $y = 3x + 6$, errou o sinal ao isolar $y$: de $3x - y = 6$ vem
+   $-y = 6 - 3x$, e só então $y = 3x - 6$.
+8. Passa por $(1,\ 6)$, $(2,\ 3)$ e $(-2,\ -3)$, que dão produto 6. Não passa
+   por $(-2,\ 3)$ (produto $-6$, está no nível $-6$) nem por $(3,\ 3)$
+   (produto 9). Os ramos ficam no 1º e no 3º quadrantes, onde $x$ e $y$ têm
+   o mesmo sinal.
+9. $y^2 - 6y = (y - 3)^2 - 9$, então $f = x^2 + (y - 3)^2 - 9$ e o nível $c$
+   é $x^2 + (y - 3)^2 = c + 9$. Nível 7: circunferência de centro $(0,\ 3)$ e
+   raio 4. Nível $-9$: só o ponto $(0,\ 3)$. Nível $-10$: vazio. Se você
+   achou raio $\sqrt{7}$, esqueceu de levar o $-9$ do quadrado completado
+   para o outro lado.
+10. Nível 4: $4x^2 + y^2 = 4$, ou $x^2 + \frac{y^2}{4} = 1$, elipse de
+    semieixos 1 (em $x$) e 2 (em $y$). Nível 16: $\frac{x^2}{4} + \frac{y^2}{16} = 1$,
+    semieixos 2 e 4. Mais alta do que larga, nos dois casos. Se você achou
+    semieixo 2 em $x$ no nível 4, tirou a raiz do nível sem dividir pelo 4
+    que multiplica $x^2$: com $y = 0$, $4x^2 = 4$ dá $x^2 = 1$ e $x = \pm 1$.
+11. $x - y^2 = c$ dá $x = y^2 + c$: a parábola $x = y^2$, deitada e com a boca
+    para a direita, deslocada $c$ unidades para a direita (ou para a
+    esquerda, se $c < 0$). Duas delas não se cruzam: para o mesmo $y$, níveis
+    diferentes dão $x$ diferentes. É o fato geral: valores diferentes, curvas
+    sem ponto em comum.
+12. a) 3 mm no mapa são $3 \times 50\,000 = 150\,000$ mm $= 150$ m no chão;
+    1 cm são $50\,000$ cm $= 500$ m. b) $20 \div 150 \approx 0{,}133$, ou
+    cerca de 13,3%; $20 \div 500 = 0{,}04$, ou 4%. c) Só no segundo trecho
+    (4%): o primeiro, com 13,3%, passa dos 12%. Se você achou rampas
+    impossíveis, como $20 \div 3 \approx 6{,}67$ (667%), dividiu os 20 m pela
+    medida no mapa, e não pela distância no chão.
+13. $y = 2{,}5$ ($m = 0$, $n = 2{,}5$): erros $-0{,}5$, $-1{,}5$, $0{,}5$; SQE
+    $2{,}75$. $y = 1{,}5$: erros $0{,}5$, $-0{,}5$, $1{,}5$; SQE $2{,}75$.
+    $y = x + 1{,}5$: erros $0{,}5$, $-1{,}5$, $-0{,}5$; SQE $2{,}75$.
+    $y = 0{,}5x + 1{,}5$: erros $0{,}5$, $-1$, $0{,}5$; SQE $1{,}5$. As três
+    primeiras estão na mesma curva de nível, a de 2,75. A melhor é a última,
+    o mínimo. Se você achou SQE $4{,}25$ para $y = 1{,}5$, trocou os papéis
+    dos números: a reta horizontal $y = 1{,}5$ tem $m = 0$ e $n = 1{,}5$. Com
+    $m = 1{,}5$ e $n = 0$, a reta seria $y = 1{,}5x$, que prevê 0, 1,5 e 3 e
+    erra $2$, $-0{,}5$ e $0$.
+14. a) $L(1{,}5;\ 0) = 11 \times 2{,}25 - 33 \times 1{,}5 + 24{,}772 = 24{,}75 - 49{,}5 + 24{,}772 = 0{,}022$,
+    o mesmo valor da lição 1.2 (com $b = 0$, o modelo é o mesmo).
+    $L(1{,}47;\ 0{,}11) = 0{,}0198$, o menor valor de $L$, como a 9.41
+    vai mostrar. b) Não: os valores são diferentes, e curvas de valores
+    diferentes não têm ponto em comum. O modelo
+    $\hat{y} = 1{,}47x + 0{,}11$ erra menos, por pouco. c)
+    $L(0,\ 0) = 24{,}772$. Os níveis $0{,}05 \times k$ entre $0{,}0198$ e
+    $24{,}772$ vão de $k = 1$ até $k = 495$ ($0{,}05 \times 495 = 24{,}75$).
+    Ao longo de qualquer caminho sem saltos, $L$ muda sem saltos de $24{,}772$ até
+    $0{,}0198$ e, pelo teorema do valor intermediário, passa por cada um
+    desses 495 níveis: são pelo menos 495 curvas. É de lá, da origem, que
+    parte a descida da 9.41.
+15. A curva de nível $c$ é $ax + by = c$. Se $b \neq 0$,
+    $y = \frac{c}{b} - \frac{a}{b}x$: inclinação $-\frac{a}{b}$, a mesma
+    para todo $c$. Se $b = 0$ (e então $a \neq 0$), $x = \frac{c}{a}$: retas
+    verticais, também paralelas. Em todos os casos, níveis diferentes dão
+    retas diferentes. Se $a = b = 0$, $f$ é a constante 0: o nível 0 é o plano
+    inteiro, e os outros níveis são vazios. Não há retas.
+16. Dado um ponto $(x_0,\ y_0)$ do domínio, seja $c_0 = f(x_0, y_0)$. Ele está
+    na curva de nível $c_0$, pela definição. Se estivesse também na curva de
+    nível $d$, teria $f(x_0, y_0) = d$, e então $d = c_0$. A prova só usa que
+    $f$ dá uma saída para cada entrada, que é a definição de função; a
+    continuidade não aparece em nenhum passo.
+17. Os círculos são concêntricos, com raios $\sqrt{k}$ e $\sqrt{k + 1}$, e a
+    distância entre eles, medida ao longo de um raio, é
+    $\sqrt{k + 1} - \sqrt{k}$. Racionalizando,
+    $\sqrt{k + 1} - \sqrt{k} = \frac{1}{\sqrt{k + 1} + \sqrt{k}}$. O
+    denominador cresce com $k$, então a distância diminui: 0,41 para $k = 1$,
+    0,32 para $k = 2$, 0,18 para $k = 7$. Como o desnível é sempre 1, a
+    subida média $\frac{1}{\sqrt{k + 1} - \sqrt{k}} = \sqrt{k + 1} + \sqrt{k}$
+    cresce: a tigela fica mais íngreme longe do fundo.
+
+</details>
+
+## Revisão curta
+
+- A **curva de nível** $c$ de $f$ é o conjunto
+  $\{(x, y) \in D : f(x, y) = c\}$: os pontos do plano das entradas em que a
+  função vale $c$. É a sombra, no chão, do corte da superfície pelo plano
+  $z = c$. Ela pode ser uma curva, um ponto, o vazio ou uma região inteira.
+- O **mapa de curvas de nível** desenha várias curvas, com o valor de cada
+  uma, e guarda a superfície num papel plano. Entre duas curvas, um terreno
+  contínuo fica entre os dois valores.
+- Curvas de valores diferentes **nunca se cruzam**, porque cada ponto tem uma
+  altura só. Uma mesma curva pode se cruzar, como o nível 0 de $xy$.
+- Com níveis **igualmente espaçados**, a subida média entre duas curvas
+  vizinhas é $\frac{\Delta c}{d}$: curvas juntas, rampa íngreme. A distância
+  $d$ é a do caminho mais curto de uma curva à outra, e a conta dá uma média.
+- As curvas da geometria analítica voltam: retas paralelas na rampa
+  $ax + by$, círculos na tigela $x^2 + y^2$, elipses na perda de um ajuste de
+  reta, hipérboles na sela $xy$.
+
+Antes de seguir, confira se você faz com segurança três movimentos: achar a
+curva de nível de uma função simples resolvendo $f(x, y) = c$; ler num mapa
+em que faixa um ponto está e onde a subida é mais íngreme; e dizer quando a
+leitura do espaçamento não vale.
+
+A trilha reta do perfil andou só no sentido oeste-leste, com $y = 0$ fixo: o
+perfil era uma fatia. A
+próxima lição, [9.31 Derivadas parciais](./derivadas-parciais), faz
+exatamente isso em qualquer ponto: congela todas as entradas menos uma e mede
+a inclinação da fatia com a derivada do Cálculo 1. A troca é esta: em vez da
+subida média entre duas curvas, a inclinação exata num ponto.

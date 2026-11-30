@@ -1,0 +1,1338 @@
+---
+title: Funções de várias variáveis
+---
+
+import FuncVariasCorrida from '@site/src/components/FuncVariasCorrida';
+import FuncVariasMaquina from '@site/src/components/FuncVariasMaquina';
+import FuncVariasLevantar from '@site/src/components/FuncVariasLevantar';
+import FuncVariasDominio from '@site/src/components/FuncVariasDominio';
+import Superficie3D from '@site/src/components/Superficie3D';
+
+export const nf = (v, d = 2) => String(Number(v.toFixed(d))).replace('.', '{,}');
+export const np = (v) => (v < 0 ? `(${nf(v)})` : nf(v));
+export const sp = (v) => (nf(v).includes('{,}') ? ';' : ',');
+export const eqa = (v, d) => (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-9 ? '=' : '\\approx');
+
+# Funções de várias variáveis: a entrada vira um par
+
+## Problema motivador: duas corridas de 10 km, dois preços
+
+Um aplicativo de transporte mostra a tarifa antes de você pedir o carro:
+**R\$ 5,00** de saída, mais **R\$ 2,00 por quilômetro**, mais **R\$ 0,50 por
+minuto** de viagem. Na segunda-feira você fez duas corridas entre os mesmos
+dois endereços, a 10 km um do outro. De manhã cedo, a rua estava livre (corrida
+A). No fim da tarde, o trânsito estava parado (corrida B). A figura mostra o
+taxímetro das duas.
+
+<FuncVariasCorrida />
+
+A corrida A durou 15 minutos e custou R\$ 32,50. A corrida B durou 40 minutos
+e custou R\$ 45,00. A distância foi a mesma, e os preços não.
+
+> **Pergunta central:** o preço da corrida é uma função da distância? Se não
+> é, de que ele é função, e como se escreve, se desenha e se calcula essa
+> função?
+
+Três perguntas práticas vêm junto:
+
+1. Quanto o aplicativo cobra por uma corrida de 12 km que leva 25 minutos?
+2. Quanto custa cada minuto a mais, com a distância parada em 10 km?
+3. Quais corridas custam exatamente R\$ 30?
+
+No capítulo de funções, toda função tinha **uma** entrada: o número de aulas
+da academia, a medida do lado da caixa. Aqui a saída depende de **duas**
+quantidades ao mesmo tempo. Esta lição monta a ferramenta para esse caso, e a
+seção “Resolvendo o problema da corrida” responde às três perguntas.
+
+## Roteiro da lição
+
+1. Quando a saída depende de duas quantidades, a entrada da função passa a
+   ser um **par** de números; a saída continua sendo um número só.
+2. Uma **tabela de dupla entrada** mostra a função em alguns pares: cada linha
+   fixa uma entrada, cada coluna fixa a outra.
+3. Cada par é um ponto do chão. Subindo cada ponto até a altura $f(x, y)$, os
+   pontos formam o **gráfico**, uma superfície no espaço.
+4. Uma superfície é gráfico de uma função só se nenhuma reta vertical a corta
+   mais de uma vez: a esfera não é; a metade de cima dela é.
+5. O **domínio** é uma região do plano, a sombra do gráfico no chão. A
+   condição liga $x$ e $y$, e por isso não se testa uma coordenada de cada
+   vez.
+6. Com $y$ fixo, a superfície vira uma curva: uma **função de uma variável**,
+   onde o Cálculo 1 volta a valer.
+7. A perda de um modelo com dois parâmetros é uma superfície, e uma das fatias
+   dela é a parábola da lição 1.2 do deep learning.
+8. Com três ou mais entradas, a fórmula e a tabela continuam valendo; só o
+   desenho deixa de existir.
+
+## Para que isso serve?
+
+Quase toda quantidade real depende de mais de uma outra. Cada uso abaixo é uma
+função de várias variáveis calculada num ponto.
+
+- **Preço de um serviço.** O preço da corrida depende da distância $d$ e do
+  tempo $t$: com a tarifa do problema, 8 km em 20 minutos custam
+  $5 + 2 \times 8 + 0{,}5 \times 20 = 31$ reais.
+- **Saúde.** O índice de massa corporal depende da massa $m$, em kg, e da
+  altura $h$, em metros: $\text{IMC}(m, h) = \frac{m}{h^2}$. Para 70 kg e
+  1,75 m, $\text{IMC}(70;\ 1{,}75) = \frac{70}{3{,}0625} \approx 22{,}86$.
+- **Dinheiro.** Um investimento que rende 1% ao mês transforma o capital $C$,
+  depois de $n$ meses, em $M(C, n) = C \times 1{,}01^n$. Com R\$ 2 000 por 12
+  meses, $M(2\,000;\ 12) \approx 2\,253{,}65$ reais.
+- **Medida.** O volume de uma lata cilíndrica depende do raio $r$ e da altura
+  $h$: $V(r, h) = \pi r^2 h$. Com $r = 3$ cm e $h = 10$ cm,
+  $V \approx 282{,}7$ cm³.
+- **Treinar um modelo.** Um modelo $\hat{y} = wx + b$ tem dois números
+  ajustáveis, $w$ e $b$, e o erro médio dele nos dados é uma função dos dois.
+  Nos dados do aquecedor da seção da perda, esse erro vale $24{,}772$ com
+  $w = 0$ e $b = 0$, e cai para $0{,}0198$ com $w = 1{,}47$ e $b = 0{,}11$.
+  Treinar o modelo é procurar o ponto mais baixo dessa função.
+- **Dentro da matemática.** Você já usou funções de várias variáveis sem esse
+  nome. A distância do ponto $(x, y)$ até a origem, de
+  [7.10 Plano cartesiano e distância](../../geometria/plano-cartesiano-e-distancia),
+  é $\sqrt{x^2 + y^2}$: entram dois números, sai um. Para $(3,\ 4)$, ela vale
+  $\sqrt{9 + 16} = 5$. O resto do Cálculo 2 (derivadas parciais, gradiente,
+  integrais duplas) estuda funções desse tipo.
+
+## Ideias anteriores que voltam aqui
+
+Seis peças antigas sustentam esta lição. Tente responder cada pergunta antes
+de abrir a resposta. Se uma delas travar, vale reler a lição indicada antes de
+seguir.
+
+**1. Função ([5.2 Funções](../../funcoes/funcoes)).** A academia cobra
+R\$ 50 por mês mais R\$ 10 por aula avulsa: o custo do mês com $x$ aulas é
+$f(x) = 50 + 10x$. Quanto vale $f(3)$? E se o gerente cobrasse por 3 aulas
+“80 ou 90 reais, depende do dia”, essa regra seria uma função do número de
+aulas?
+
+<details>
+<summary>Conferir</summary>
+
+$f(3) = 50 + 10 \times 3 = 80$. A regra do gerente não seria função: uma
+função associa a cada entrada **exatamente uma** saída, e aqui a mesma entrada,
+3 aulas, teria duas saídas possíveis.
+
+</details>
+
+**2. Domínio ([5.4 Domínio e imagem](../../funcoes/dominio-e-imagem)).** Qual
+é o domínio de $f(x) = \sqrt{4 - x}$? E o de $g(x) = \frac{1}{x - 3}$?
+
+<details>
+<summary>Conferir</summary>
+
+A raiz exige radicando maior ou igual a zero: $4 - x \ge 0$, isto é,
+$x \le 4$. O denominador não pode ser zero: $x - 3 \neq 0$, isto é,
+$x \neq 3$, e o domínio é $\mathbb{R} \setminus \{3\}$. São as duas
+restrições da lição 5.4: radicando negativo e denominador zero.
+
+</details>
+
+**3. Gráfico e o teste da reta vertical ([5.2 Funções](../../funcoes/funcoes)).**
+O ponto $(3,\ 9)$ está no gráfico de $f(x) = x^2$? A circunferência
+$x^2 + y^2 = 25$ é o gráfico de alguma função de $x$?
+
+<details>
+<summary>Conferir</summary>
+
+Está, porque $f(3) = 3^2 = 9$: o gráfico é o conjunto dos pontos
+$(x,\ f(x))$. A circunferência não é gráfico de função: a reta vertical
+$x = 3$ corta a circunferência em $(3,\ 4)$ e em $(3,\ -4)$, porque
+$9 + 16 = 25$ nos dois casos. Uma entrada com duas saídas reprova no teste da
+reta vertical.
+
+</details>
+
+**4. Pontos no espaço ([7.34 Vetores no espaço](../../geometria/vetores-no-espaco)).**
+Como se chega ao ponto $(3,\ 4,\ 2)$ a partir da origem? Qual é a sombra dele
+no chão?
+
+<details>
+<summary>Conferir</summary>
+
+Ande 3 na direção do eixo $x$, depois 4 na direção do eixo $y$, ainda no chão,
+e suba 2. A sombra é o ponto do chão logo abaixo dele, $(3,\ 4,\ 0)$: as
+mesmas duas primeiras coordenadas, com altura zero. O chão é o plano $xy$.
+
+</details>
+
+**5. Função afim ([5.6 Função afim](../../funcoes/funcao-afim)).** Em
+$g(d) = 12{,}5 + 2d$, de quanto $g$ sobe a cada unidade a mais de $d$? Como é
+o gráfico?
+
+<details>
+<summary>Conferir</summary>
+
+Sobe 2 a cada unidade: é o coeficiente de $d$, a taxa de variação constante. O
+gráfico é uma reta com inclinação 2 que corta o eixo vertical na altura
+$12{,}5$.
+
+</details>
+
+**6. Listas de números ([11.2 Vetores com muitas coordenadas](../../algebra-linear/vetores-com-muitas-coordenadas)).**
+O que é um vetor de $\mathbb{R}^4$? Os vetores $(1,\ 2,\ 3,\ 4)$ e
+$(4,\ 3,\ 2,\ 1)$ são iguais?
+
+<details>
+<summary>Conferir</summary>
+
+É uma lista ordenada de 4 números reais. Os dois vetores são diferentes: têm
+os mesmos números, mas em posições diferentes, e a posição faz parte do
+vetor.
+
+</details>
+
+## Uma entrada só não basta: a entrada vira um par, e a saída continua um número
+
+Releia a exigência da lição 5.2: uma função associa a cada entrada
+**exatamente uma** saída. Tente usar a distância como entrada do preço. A
+entrada 10 km apareceu duas vezes na segunda-feira, e saiu R\$ 32,50 numa vez
+e R\$ 45,00 na outra. Por isso o preço **não** é uma função da distância
+sozinha. Não há regra que receba só “10 km” e devolva o preço certo.
+
+O aplicativo não está errado. O preço depende de outra quantidade além da
+distância: o tempo. A saída é pôr as duas quantidades juntas na entrada. A
+entrada passa a ser o **par** (distância, tempo):
+
+- a corrida A é o par $(10,\ 15)$, e sai R\$ 32,50;
+- a corrida B é o par $(10,\ 40)$, e sai R\$ 45,00.
+
+Agora não há conflito. São duas entradas diferentes, porque os pares diferem
+no segundo número, e cada uma tem a sua saída. Na figura, mexa nos dois
+deslizantes. Repare que a máquina recebe dois números e devolve **um**.
+
+<FuncVariasMaquina
+  explorer="maquina-corrida"
+  caption="A máquina do preço recebe o par (d, t) e devolve um número só. Fixe d em 10 e mude t: o preço muda, e por isso d sozinho não decide o preço."
+/>
+
+Escrevendo a regra com letras, com $d$ em quilômetros e $t$ em minutos:
+
+$$
+P(d, t) = 5 + 2d + 0{,}5t.
+$$
+
+Leia $P(10, 15)$ como “o preço da corrida de 10 km e 15 minutos”. Trocar as
+letras pelos números dá $P(10, 15) = 5 + 2 \times 10 + 0{,}5 \times 15 = 32{,}5$,
+que são os R\$ 32,50 da corrida A.
+
+> **Definição.** Uma **função de duas variáveis** $f$ associa a cada par
+> ordenado $(x, y)$ de um conjunto $D$ do plano **exatamente um** número
+> real, escrito $f(x, y)$. O conjunto $D$ é o **domínio** de $f$.
+
+Cada pedaço da definição tem um papel:
+
+- $x$ e $y$ são as **variáveis independentes**, as entradas que escolhemos;
+  $z = f(x, y)$ é a **variável dependente**, a saída;
+- “exatamente um” é a mesma exigência da lição 5.2, agora para pares: o par
+  não pode ter duas saídas, nem nenhuma, se está no domínio;
+- “par **ordenado**” quer dizer que a ordem conta. $(10,\ 15)$ é uma corrida
+  de 10 km em 15 minutos; $(15,\ 10)$ é uma corrida de 15 km em 10 minutos, e
+  $P(15, 10) = 5 + 30 + 5 = 40$, outro preço.
+
+Fora deste curso você vai encontrar a mesma função escrita
+$f\colon D \to \mathbb{R}$. Lê-se “$f$ vai de $D$ nos reais”: o que entra é
+um ponto de $D$, e o que sai é um número real. Quando o domínio é o plano
+inteiro, escreve-se $f\colon \mathbb{R}^2 \to \mathbb{R}$, porque
+$\mathbb{R}^2$ é o conjunto de todos os pares de números reais.
+
+**Exemplo.** $f(x, y) = x^2 y - y$ é uma função de duas variáveis definida no
+plano inteiro. No par $(2,\ 1)$, ela vale $2^2 \times 1 - 1 = 3$.
+
+**Contraexemplo.** “O preço da corrida em função da distância” não é uma
+função: a entrada 10 teria duas saídas, 32,50 e 45. O que falta não é uma
+fórmula melhor. Falta uma entrada.
+
+Dois objetos se confundem aqui, como na lição 5.2. $f$ é a regra inteira;
+$f(2, 1)$ é um número, o 3. E o par $(2,\ 1)$ é **uma** entrada só, feita de
+dois números. Não são duas entradas de duas funções diferentes.
+
+<details>
+<summary>Confira: quanto custa uma corrida de 4 km que leva 30 minutos? E P(10, 15) é igual a P(15, 10)?</summary>
+
+$P(4, 30) = 5 + 2 \times 4 + 0{,}5 \times 30 = 5 + 8 + 15 = 28$ reais. E
+não: $P(10, 15) = 32{,}5$, enquanto $P(15, 10) = 5 + 30 + 5 = 40$. O
+primeiro número do par é sempre a distância, e o segundo é sempre o tempo.
+
+</details>
+
+## A tabela de dupla entrada: as linhas fixam o tempo, as colunas fixam a distância
+
+No capítulo de funções, uma tabela tinha uma coluna de entradas e uma de
+saídas. Com duas entradas, a tabela ganha uma dimensão a mais. Os valores de
+uma entrada vão no alto das colunas, os da outra no começo das linhas, e o
+preço fica no cruzamento. É a tabela de distâncias entre cidades de um mapa
+rodoviário, ou a tabela de frete de uma transportadora.
+
+| $P(d, t)$ em reais | $d = 2$ | $d = 5$ | $d = 10$ | $d = 15$ |
+|---|---|---|---|---|
+| $t = 10$ | 14 | 20 | 30 | 40 |
+| $t = 20$ | 19 | 25 | 35 | 45 |
+| $t = 30$ | 24 | 30 | 40 | 50 |
+| $t = 40$ | 29 | 35 | 45 | 55 |
+
+Para ler a tabela, procure a linha do tempo e a coluna da distância. A corrida
+B, de 10 km e 40 minutos, está na linha $t = 40$ e na coluna $d = 10$: 45
+reais. Cada casa foi calculada com a fórmula. Por exemplo, a casa da linha
+$t = 20$ e da coluna $d = 5$ é $P(5, 20) = 5 + 10 + 10 = 25$.
+
+A tabela mostra três coisas que a fórmula esconde à primeira vista:
+
+- **Andando numa linha**, o tempo fica parado e só a distância muda. De
+  $d = 5$ para $d = 10$, o preço sobe 10 reais em qualquer linha: são 5 km a
+  mais, a R\$ 2,00 cada.
+- **Descendo uma coluna**, a distância fica parada e só o tempo muda. Cada 10
+  minutos a mais somam 5 reais, em qualquer coluna.
+- **O mesmo preço aparece em casas diferentes.** R\$ 30 aparece em
+  $(10,\ 10)$ e em $(5,\ 30)$. Isso não atrapalha a função: a lição 5.2 já
+  permitia que duas entradas diferentes tivessem a mesma saída. O proibido é o
+  contrário, uma entrada com duas saídas.
+
+A tabela também tem um limite. Ela mostra a função só nos pares escolhidos. A
+corrida de 7 km e 25 minutos não está lá, e a fórmula dá o preço dela:
+$P(7, 25) = 5 + 14 + 12{,}5 = 31{,}5$ reais.
+
+<details>
+<summary>Confira: em quais duas casas da tabela aparece o preço de 35 reais? Que corridas são essas?</summary>
+
+Na linha $t = 20$, coluna $d = 10$, e na linha $t = 40$, coluna $d = 5$. São
+a corrida de 10 km em 20 minutos e a de 5 km em 40 minutos:
+$P(10, 20) = 5 + 20 + 10 = 35$ e $P(5, 40) = 5 + 10 + 20 = 35$. Duas
+entradas diferentes com a mesma saída.
+
+</details>
+
+## O gráfico é uma superfície: cada par do chão sobe até a altura f(x, y)
+
+Lembre como a lição 5.2 desenhava o gráfico de uma função de uma variável. A
+entrada $x$ é um ponto do eixo horizontal. A partir dele, sobe-se a altura
+$f(x)$, e marca-se o ponto $(x,\ f(x))$. Juntos, esses pontos formam uma
+curva.
+
+Com duas entradas, a entrada é um par, e um par é um ponto do **chão**: o
+plano $xy$ da lição 7.34. A altura continua sendo a saída. O gesto é o mesmo,
+agora no espaço:
+
+1. escolha um par, por exemplo $(d, t) = (10,\ 40)$;
+2. marque esse ponto no chão;
+3. calcule a saída: $P(10, 40) = 45$;
+4. suba 45 na vertical a partir do ponto do chão, e marque o ponto
+   $(10,\ 40,\ 45)$.
+
+A figura faz isso para todos os pares da grade de uma vez.
+
+<FuncVariasLevantar />
+
+No começo, os pares são pontos do chão, como as casas de uma tabela
+espalhadas no plano. Cada ponto sobe até a altura do seu preço. No fim, os
+pontos de cima ficam todos num mesmo plano inclinado. Ele sobe 2 a cada
+quilômetro e 0,5 a cada minuto: a figura mostra as linhas e as colunas da
+tabela em pé. Esse plano é o gráfico de $P$. Por que toda função da forma
+$a + bx + cy$ tem um plano como gráfico é assunto de
+[9.33 Plano tangente](./plano-tangente-e-diferenciabilidade), que ensina a
+equação do plano; aqui a figura serve de ponto de partida.
+
+> **Definição.** O **gráfico** de uma função $f$ de duas variáveis, com
+> domínio $D$, é o conjunto dos pontos $(x,\ y,\ f(x, y))$ do espaço, com
+> $(x, y)$ em $D$. Em símbolos, é o conjunto dos pontos $(x, y, z)$ com
+> $z = f(x, y)$.
+
+Por isso se diz “o gráfico $z = f(x, y)$”: a altura $z$ de cada ponto do
+gráfico é a saída da função no ponto do chão logo abaixo dele.
+
+O gráfico do preço é plano porque a fórmula só soma um número fixo e múltiplos
+de $d$ e de $t$. Quadrados e produtos das letras costumam entortar o gráfico. A figura abaixo é o
+gráfico de $f(x, y) = x^2 + y^2$, uma tigela. Arraste o desenho para girá-lo.
+
+<Superficie3D
+  explorer="tigela"
+  f={(x, y) => x * x + y * y}
+  z={[0, 8]}
+  view={[30, 25]}
+  points={[{at: [1, 1], label: '(1,\\ 1,\\ 2)', drop: true, tone: 2, dx: 30, dy: -10}]}
+  ticks={{x: [1, 2], y: [1, 2], z: [4, 8]}}
+  caption="O gráfico de f(x, y) = x² + y² é uma tigela. O ponto laranja está no gráfico, a 2 de altura, em cima do ponto (1, 1) do chão; o tracejado liga os dois."
+/>
+
+**Exemplo.** O ponto $(1,\ 1,\ 2)$ está no gráfico da tigela, porque
+$f(1, 1) = 1 + 1 = 2$: a altura dele é a saída da função no ponto do chão
+logo abaixo.
+
+**Contraexemplo.** O ponto $(1,\ 1,\ 3)$ não está no gráfico. Ele fica em cima
+do mesmo ponto $(1,\ 1)$ do chão, mas na altura 3, e a função ali vale 2. Ele
+está 1 unidade acima da tigela.
+
+A palavra **superfície** é uma primeira imagem. Ela serve para quase todas as
+funções deste curso, mas não é a definição, e falha quando a função tem
+salto. Uma função com salto tem gráfico rasgado.
+Por exemplo, a função que vale 1 quando $y \ge 0$ e 0 quando $y < 0$ tem como
+gráfico duas metades de plano em alturas diferentes, com um degrau entre elas,
+ao longo do eixo $x$. Mesmo assim ela é uma função de duas variáveis, e aquele
+conjunto de pontos é o gráfico dela. A definição é o conjunto dos pontos
+$(x,\ y,\ f(x, y))$, e não a imagem de uma folha lisa.
+
+<details>
+<summary>Confira: o ponto (2, −1, 5) está no gráfico da tigela? E o ponto (0, 2, 2)?</summary>
+
+O primeiro está: $f(2, -1) = 4 + 1 = 5$, a altura do ponto. O segundo não: em
+cima de $(0,\ 2)$ a tigela está na altura $f(0, 2) = 0 + 4 = 4$, e o ponto está
+na altura 2. Ele fica 2 unidades abaixo da tigela.
+
+</details>
+
+## Uma reta vertical corta o gráfico no máximo uma vez
+
+O teste da reta vertical da lição 5.2 tem uma versão no espaço. Pegue um ponto
+$(a, b)$ do chão e levante uma reta vertical por ele. Se $(a, b)$ está no
+domínio, a reta encontra o gráfico em **um** ponto só, o
+$(a,\ b,\ f(a, b))$, porque a função tem uma saída só para esse par. Se
+$(a, b)$ está fora do domínio, a reta não encontra o gráfico.
+
+A esfera de raio 1 com centro na origem mostra o que acontece quando o teste
+falha. Ela é o conjunto dos pontos a distância 1 da origem, isto é, dos pontos
+com $x^2 + y^2 + z^2 = 1$ (a distância no espaço da lição 7.34). A reta
+vertical sobre o ponto $(0{,}4;\ 0{,}3)$ do chão corta a esfera duas vezes:
+
+$$
+0{,}4^2 + 0{,}3^2 + z^2 = 1 \quad\Longrightarrow\quad z^2 = 0{,}75 \quad\Longrightarrow\quad z \approx 0{,}87 \ \text{ ou } \ z \approx -0{,}87.
+$$
+
+<Superficie3D
+  explorer="esfera"
+  f={(x, y) => Math.sqrt(1 - x * x - y * y)}
+  x={[-1.2, 1.2]}
+  y={[-1.2, 1.2]}
+  z={[-1.2, 1.2]}
+  equal
+  n={30}
+  view={[30, 18]}
+  floorOutline={false}
+  curves={[
+    {x: (s) => Math.sqrt(0.75) * Math.cos(s), y: (s) => Math.sqrt(0.75) * Math.sin(s), z: () => -0.5, t: [0, 2 * Math.PI], samples: 28, tone: 0, dashed: true, width: 1.6},
+    {x: (s) => Math.cos(s), y: () => 0, z: (s) => Math.sin(s), t: [Math.PI, 2 * Math.PI], samples: 14, tone: 0, dashed: true, width: 1.6},
+    {x: () => 0, y: (s) => Math.cos(s), z: (s) => Math.sin(s), t: [Math.PI, 2 * Math.PI], samples: 14, tone: 0, dashed: true, width: 1.6},
+  ]}
+  segments={[{from: [0.4, 0.3, -1.3], to: [0.4, 0.3, 1.3], tone: 2, width: 2}]}
+  points={[
+    {at: [0.4, 0.3, Math.sqrt(0.75)], label: 'Q_1', tone: 2, dx: 16, dy: -8},
+    {at: [0.4, 0.3, -Math.sqrt(0.75)], label: 'Q_2', tone: 2, dx: 16, dy: 8},
+  ]}
+  caption="A esfera de raio 1. A metade de cima está desenhada cheia, e a de baixo só com linhas tracejadas. A reta vertical laranja corta a esfera em Q₁, em cima, e em Q₂, embaixo."
+/>
+
+O par $(0{,}4;\ 0{,}3)$ teria duas saídas. Por isso a esfera **não** é o
+gráfico de nenhuma função de $(x, y)$. Ela pode ser dividida em dois
+gráficos, cada um com uma saída por par:
+
+- a metade de cima é o gráfico de $z = \sqrt{1 - x^2 - y^2}$, a raiz positiva;
+- a metade de baixo é o gráfico de $z = -\sqrt{1 - x^2 - y^2}$.
+
+> **Teste da reta vertical no espaço:** um conjunto de pontos do espaço é o
+> gráfico de uma função de $(x, y)$ se, e somente se, nenhuma reta vertical o
+> corta em mais de um ponto.
+
+Os dois sentidos valem. Se é gráfico, cada par tem uma saída só, e a reta
+vertical sobre ele corta no máximo uma vez. Se nenhuma reta vertical corta
+duas vezes, cada ponto do chão tem no máximo um ponto do conjunto na mesma vertical, e a
+altura desse ponto define a saída.
+
+<details>
+<summary>Confira: o plano horizontal z = 3 é o gráfico de uma função? E o plano vertical x = 2 (uma parede)?</summary>
+
+O plano $z = 3$ é: ele é o gráfico da função constante $f(x, y) = 3$, e cada
+reta vertical o corta exatamente uma vez, na altura 3. A parede $x = 2$ não é:
+a reta vertical sobre o ponto $(2,\ 0)$ do chão fica inteira dentro da parede
+e a corta em infinitos pontos.
+
+</details>
+
+## O domínio é uma região do plano: a sombra do gráfico no chão
+
+Na lição 5.4, o domínio era a lista das entradas que a máquina aceita, e duas
+restrições tiravam números dela: denominador zero e radicando negativo. As
+mesmas restrições valem agora, com uma diferença. A condição envolve as duas
+letras ao mesmo tempo, e o conjunto dos pares que a cumprem é uma **região** do
+plano, e não um intervalo da reta. Quase sempre essa região tem área; mas ela
+pode encolher até uma curva ou um ponto só: em $\sqrt{-x^2 - y^2}$, o único par
+permitido é $(0, 0)$.
+
+Veja a metade de cima da esfera, $f(x, y) = \sqrt{1 - x^2 - y^2}$. A raiz exige
+radicando maior ou igual a zero:
+
+$$
+1 - x^2 - y^2 \ge 0 \quad\Longleftrightarrow\quad x^2 + y^2 \le 1.
+$$
+
+As duas desigualdades dizem o mesmo: a segunda vem da primeira somando
+$x^2 + y^2$ aos dois lados. Agora lembre que $\sqrt{x^2 + y^2}$ é a distância
+do ponto $(x, y)$ até a origem (lição 7.10). Então a condição diz que o ponto
+está a distância no máximo 1 da origem. O domínio é o **disco** de raio 1 com
+centro na origem, com a borda incluída: na borda, o radicando vale 0, e
+$\sqrt{0} = 0$ existe.
+
+<Superficie3D
+  explorer="hemisferio"
+  f={(x, y) => Math.sqrt(1 - x * x - y * y)}
+  x={[-1.2, 1.2]}
+  y={[-1.2, 1.2]}
+  z={[0, 1]}
+  floor={-0.3}
+  n={30}
+  aspect={[1, 1, 0.6]}
+  view={[30, 25]}
+  ticks={{x: [1], y: [1], z: [1]}}
+  curves={[
+    {x: (s) => Math.cos(s), y: (s) => Math.sin(s), z: () => -0.3, t: [0, 2 * Math.PI], tone: 1, width: 2.4},
+    {x: () => Math.cos(-0.6), y: () => Math.sin(-0.6), z: (s) => s, t: [-0.3, 0], samples: 3, tone: 1, dashed: true, width: 1.4},
+    {x: () => Math.cos(0.5), y: () => Math.sin(0.5), z: (s) => s, t: [-0.3, 0], samples: 3, tone: 1, dashed: true, width: 1.4},
+    {x: () => Math.cos(1.6), y: () => Math.sin(1.6), z: (s) => s, t: [-0.3, 0], samples: 3, tone: 1, dashed: true, width: 1.4},
+  ]}
+  caption="A metade de cima da esfera só existe em cima do disco x² + y² ≤ 1. O círculo azul no chão é a borda do domínio, e o tracejado liga a borda da superfície à sombra dela: o domínio é a sombra da superfície no chão."
+/>
+
+A lição 5.4 mostrava o domínio como a sombra do gráfico no eixo horizontal.
+Aqui o domínio é a sombra do gráfico no **chão**. A imagem continua sendo a
+sombra no eixo vertical: as alturas da semiesfera vão de 0, na borda, a 1, no
+centro, e a imagem é o intervalo $[0, 1]$.
+
+Com símbolos, o domínio se escreve
+
+$$
+D(f) = \{(x, y) \in \mathbb{R}^2 : x^2 + y^2 \le 1\}.
+$$
+
+Lê-se: “o conjunto dos pares $(x, y)$ do plano tais que
+$x^2 + y^2 \le 1$”. As chaves abrem e fecham o conjunto, o $\in$ diz “que
+pertencem a”, e os dois-pontos dizem “tais que”.
+
+**Este é o ponto que mais confunde no domínio.** É tentador pensar assim:
+“$x^2$ não pode passar de 1, então $x$ fica entre $-1$ e $1$; o mesmo vale
+para $y$”. Essa conta dá o quadrado de lado 2, e não o disco. Teste o ponto
+$(0{,}9;\ 0{,}9)$, que tem as duas coordenadas entre $-1$ e $1$:
+
+$$
+1 - 0{,}9^2 - 0{,}9^2 = 1 - 0{,}81 - 0{,}81 = -0{,}62 < 0.
+$$
+
+O radicando é negativo, e o ponto está fora do domínio. Cada coordenada
+sozinha passou no teste; o par não passou. A condição é sobre $x^2 + y^2$, as
+duas juntas, e por isso o teste se faz com o par inteiro.
+
+Na figura, arraste o ponto $P$ (ou use os deslizantes) e escolha a função nos
+botões. O painel faz o teste com os números de $P$.
+
+<FuncVariasDominio
+  caption="O domínio de cada função está pintado de azul. Linha cheia: a borda pertence ao domínio. Linha verde tracejada: a reta fica de fora. P cheio está no domínio; P vazado, fora."
+/>
+
+As outras duas funções da figura mostram domínios de outras formas:
+
+- $g(x, y) = \sqrt{y - x^2}$ exige $y - x^2 \ge 0$, isto é, $y \ge x^2$: a
+  região em cima da parábola $y = x^2$, com a parábola incluída;
+- $h(x, y) = \frac{1}{x - y}$ exige $x - y \neq 0$, isto é, $y \neq x$: o
+  plano inteiro menos a reta $y = x$. Um domínio pode ser quase o plano todo.
+
+Como na lição 5.4, o problema também pode restringir o domínio. A fórmula do
+preço aceita $d = -3$, mas não existe corrida de $-3$ km. Na corrida, o
+domínio é $d \ge 0$ e $t \ge 0$: o canto do plano com as duas coordenadas
+maiores ou iguais a zero.
+
+<details>
+<summary>Confira: o ponto (2, 2) está no domínio de h(x, y) = 1/(x − y)? E o ponto (2, −2)?</summary>
+
+$(2,\ 2)$ está fora: $x - y = 0$, e não existe divisão por zero. Ele está na
+reta $y = x$. $(2,\ -2)$ está dentro: $x - y = 2 - (-2) = 4$, e
+$h(2, -2) = \frac{1}{4}$.
+
+</details>
+
+## Com y fixo, a superfície vira uma curva: uma função de uma variável
+
+Volte à corrida e congele o tempo em 15 minutos. Trocando $t$ por 15 na
+fórmula, sobra uma fórmula só em $d$:
+
+$$
+P(d, 15) = 5 + 2d + 0{,}5 \times 15 = 12{,}5 + 2d.
+$$
+
+É uma função afim de $d$ (lição 5.6), com inclinação 2: com o tempo parado,
+cada quilômetro a mais soma R\$ 2,00. Com o tempo congelado em 40 minutos,
+sai outra função afim, $P(d, 40) = 25 + 2d$. A inclinação é a mesma, e o ponto
+de partida é outro.
+
+No desenho, congelar $y$ num número $b$ é cortar a superfície com o plano
+vertical $y = b$, uma parede paralela ao eixo $x$. A parede corta a superfície
+numa curva, a **fatia**. O gesto, com a mão:
+
+1. escolha um número para $y$, por exemplo $y = 1$;
+2. troque $y$ por esse número em **toda** a fórmula;
+3. sobra uma fórmula com uma letra só, o $x$;
+4. desenhe essa fórmula de uma variável: é a curva onde a parede $y = 1$ corta
+   a superfície.
+
+A figura faz isso com a sela $f(x, y) = x^2 - y^2$. Mova a parede com o
+deslizante e veja a fatia mudar.
+
+<Superficie3D
+  explorer="sela-fatia-y"
+  f={(x, y) => x * x - y * y}
+  view={[-60, 25]}
+  slice={{
+    y: 1,
+    sweep: -1.8,
+    range: [-1.8, 1.8],
+    step: 0.1,
+    label: (b) => (nf(b * b) === '0' ? 'x^2' : `x^2 - ${nf(b * b)}`),
+    dy: -14,
+    readout: (b) => `\\text{fatia } y = ${nf(b)}: \\quad g(x) = f(x${sp(b)}\\ ${nf(b)}) = x^2 - ${np(b)}^2 = ${nf(b * b) === '0' ? 'x^2' : `x^2 - ${nf(b * b)}`}`,
+  }}
+  ticks={{x: [1], y: [1], z: [2, 4]}}
+  caption="A sela z = x² − y² cortada pela parede y = b (laranja). A fatia é a parábola x² − b²: ela abre para cima em toda parede, e desce quando a parede se afasta de y = 0."
+/>
+
+Toda fatia $y = b$ da sela é a parábola $g(x) = x^2 - b^2$, que abre para
+cima. Mudar $b$ só move a parábola na vertical: ela desce quando $b$ se
+afasta de 0. Agora corte na outra direção, com a
+parede $x = a$, paralela ao eixo $y$. Trocando $x$ por $a$, sai
+$h(y) = a^2 - y^2$: uma parábola que abre **para baixo**.
+
+<Superficie3D
+  explorer="sela-fatia-x"
+  f={(x, y) => x * x - y * y}
+  view={[25, 25]}
+  slice={{
+    x: 1,
+    sweep: -1.8,
+    range: [-1.8, 1.8],
+    step: 0.1,
+    label: (a) => (nf(a * a) === '0' ? '-y^2' : `${nf(a * a)} - y^2`),
+    dy: -14,
+    readout: (a) => `\\text{fatia } x = ${nf(a)}: \\quad h(y) = f(${nf(a)}${sp(a)}\\ y) = ${np(a)}^2 - y^2 = ${nf(a * a) === '0' ? '-y^2' : `${nf(a * a)} - y^2`}`,
+  }}
+  ticks={{x: [1], y: [1], z: [2, 4]}}
+  caption="A mesma sela cortada pela parede x = a. Agora a fatia é a parábola a² − y², que abre para baixo. Por isso a superfície tem a forma de uma sela de cavalo."
+/>
+
+As duas famílias de fatias são diferentes, e é isso que dá à superfície a
+forma de sela: andando na direção $x$ ela sobe dos dois lados, andando na
+direção $y$ ela desce dos dois lados.
+
+Com símbolos: fixado um número $b$, a fatia $y = b$ é a função de uma variável
+
+$$
+g(x) = f(x, b).
+$$
+
+O $b$ é um número escolhido antes, e não muda enquanto $x$ varia. O domínio da
+fatia são os $x$ para os quais o par $(x, b)$ está no domínio de $f$. Às vezes
+ele é menor que o eixo inteiro. Na semiesfera, a fatia $y = 0{,}6$ é
+$g(x) = \sqrt{1 - x^2 - 0{,}36} = \sqrt{0{,}64 - x^2}$, com domínio
+$-0{,}8 \le x \le 0{,}8$. A fatia $y = 1{,}2$ nem existe: a parede $y = 1{,}2$
+passa fora do disco, e nenhum $x$ serve.
+
+Por que a fatia importa: ela é uma função de **uma** variável, e o Cálculo 1
+inteiro vale para ela. A inclinação da fatia num ponto é uma derivada do
+Cálculo 1, a da lição [9.7 A derivada](../calculo-1/a-derivada). Na corrida, a fatia $t = 15$ tem inclinação 2 em todo ponto: é o
+preço de cada quilômetro a mais com o tempo parado. Essa inclinação da fatia é
+a **derivada parcial**, o assunto de
+[9.31 Derivadas parciais](./derivadas-parciais).
+
+Uma fatia sozinha não conhece a função inteira. A tigela $x^2 + y^2$ e a sela
+$x^2 - y^2$ têm a mesma fatia $y = 0$, a parábola $x^2$, e são funções bem
+diferentes: em $(0,\ 1)$, uma vale 1 e a outra vale $-1$. Todas as fatias
+juntas, uma para cada $b$, conhecem a função inteira, porque cada ponto
+$(x, y)$ do domínio está em exatamente uma delas, a de $b = y$.
+
+Separe agora dois cortes que se confundem. A **fatia** corta a superfície com
+uma parede **vertical** ($y$ fixo, ou $x$ fixo) e dá uma curva que sobe e
+desce, desenhada na parede. A **curva de nível**, assunto da próxima lição,
+corta a superfície com um plano **horizontal** (a altura $z$ fixa) e dá uma
+curva desenhada no chão. A primeira fixa uma entrada; a segunda fixa a saída.
+
+<details>
+<summary>Confira: para f(x, y) = x²y + 3y, escreva a fatia y = 2 e a fatia x = 1. Que forma tem cada uma?</summary>
+
+Fatia $y = 2$: troque $y$ por 2 nos dois termos, $g(x) = 2x^2 + 3 \times 2 = 2x^2 + 6$,
+uma parábola que abre para cima. Fatia $x = 1$: troque $x$ por 1,
+$h(y) = 1^2 \times y + 3y = 4y$, uma reta pela origem com inclinação 4. Se você
+escreveu $g(x) = 2x^2 + 3y$, faltou trocar o $y$ do segundo termo: na fatia,
+o $y$ some de **toda** a fórmula.
+
+</details>
+
+## A perda de um modelo com dois parâmetros é uma superfície
+
+A lição [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos)
+do deep learning ajusta uma regra aos dados de uma tomada inteligente, que
+mediu quanto um aquecedor gastou em cinco usos:
+
+| Uso $i$ | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| horas ligado, $x_i$ | 1 | 2 | 3 | 4 | 5 |
+| consumo em kWh, $y_i$ | 1,7 | 2,8 | 4,6 | 6,1 | 7,4 |
+
+Lá, a regra tinha um número ajustável só, $\hat{y} = wx$. Agora dê a ela dois:
+a reta $\hat{y} = wx + b$, em que $w$ é a inclinação e $b$ é a altura em que a
+reta corta o eixo vertical. Para medir quanto uma escolha de $(w, b)$ erra,
+use a média dos quadrados dos erros nos cinco usos:
+
+$$
+L(w, b) = \frac{1}{5}\sum_{i=1}^{5} (wx_i + b - y_i)^2.
+$$
+
+O $\sum$ manda somar a parcela para $i = 1, 2, 3, 4, 5$, trocando $x_i$ e
+$y_i$ pelos números do uso $i$. Repare em quem é entrada aqui. Os dados $x_i$
+e $y_i$ são números fixos. O que varia são $w$ e $b$: escolhido o par
+$(w, b)$, sai um número, o erro médio. Então $L$ é uma função de duas
+variáveis, e o gráfico dela é uma superfície.
+
+Abrindo os cinco quadrados e juntando as parcelas parecidas, a fórmula vira
+
+$$
+L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772.
+$$
+
+Confira num ponto. Com $w = 0$ e $b = 0$, a reta prevê 0 sempre, e cada erro é
+o próprio consumo:
+$\frac{1{,}7^2 + 2{,}8^2 + 4{,}6^2 + 6{,}1^2 + 7{,}4^2}{5} = \frac{123{,}86}{5} = 24{,}772$,
+o termo sem letra da fórmula.
+
+<Superficie3D
+  explorer="perda-aquecedor"
+  f={(w, b) => 11 * w * w + 6 * w * b + b * b - 33 * w - 9.04 * b + 24.772}
+  x={[0, 3]}
+  y={[-1, 1]}
+  z={[0, 35]}
+  axes={false}
+  view={[-55, 28]}
+  aspect={[1.2, 1, 0.8]}
+  segments={[
+    {from: [0, -1, 0], to: [3.3, -1, 0], tone: 0, width: 1.4},
+    {from: [3, -1, 0], to: [3, 1.25, 0], tone: 0, width: 1.4},
+    {from: [0, -1, 0], to: [0, -1, 35], tone: 0, width: 1.4},
+  ]}
+  labels={[
+    {at: [3.3, -1, 0], math: 'w', dx: 12, dy: 4},
+    {at: [3, 1.25, 0], math: 'b', dx: 10, dy: -6},
+    {at: [0, -1, 35], math: 'L', dy: -14},
+    {at: [1, -1, 0], math: '1', dy: 14, fontSize: 12},
+    {at: [2, -1, 0], math: '2', dy: 14, fontSize: 12},
+    {at: [3, -1, 0], math: '3', dy: 14, fontSize: 12},
+    {at: [3, 0, 0], math: '0', dx: 12, dy: 8, fontSize: 12},
+    {at: [3, 1, 0], math: '1', dx: 12, dy: 8, fontSize: 12},
+    {at: [0, -1, 10], math: '10', dx: -16, fontSize: 12},
+    {at: [0, -1, 20], math: '20', dx: -16, fontSize: 12},
+    {at: [0, -1, 30], math: '30', dx: -16, fontSize: 12},
+  ]}
+  points={[{at: [1.47, 0.11], label: '\\text{mínimo}', tone: 3, dx: 44, dy: 16}]}
+  slice={{
+    y: 0,
+    sweep: -1,
+    range: [-1, 1],
+    step: 0.01,
+    readout: (b) => {
+      const c = b * b - 9.04 * b + 24.772;
+      const k = 33 - 6 * b;
+      const wm = k / 22;
+      const lm = c - (k * k) / 44;
+      return `L(w${sp(b)}\\ ${nf(b)}) = 11w^2 - ${nf(k)}w + ${nf(c, 4)} \\qquad \\text{fundo da fatia em } w ${eqa(wm, 2)} ${nf(wm)}, \\ L ${eqa(lm, 4)} ${nf(lm, 4)}`;
+    },
+  }}
+  caption="A perda L(w, b) dos dados do aquecedor. A parede laranja fixa b (o controle “Mover o corte” chama esse eixo de y); em b = 0, a fatia é a parábola da lição 1.2. O ponto verde é o fundo da superfície."
+/>
+
+Com o deslizante em $b = 0$, a fatia é
+
+$$
+L(w, 0) = 11w^2 - 33w + 24{,}772,
+$$
+
+exatamente a função da lição 1.2: o modelo sem o $b$ é o modelo com $b = 0$.
+O fundo dessa fatia está em $w = 1{,}5$, onde $L(1{,}5;\ 0) = 0{,}022$. A
+lição 1.2 achou esse fundo com o Cálculo 1: a derivada da fatia,
+$22w - 33$, zera em $w = 1{,}5$ (lição
+[9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos)). Mas a
+superfície desce mais em outras fatias. Mova o deslizante até $b = 0{,}11$: o
+fundo dessa fatia está em $w = 1{,}47$, com $L(1{,}47;\ 0{,}11) = 0{,}0198$,
+menor que $0{,}022$. Com o segundo parâmetro, o modelo erra menos. Achar o
+ponto mais baixo de uma superfície sem testar fatia por fatia é o assunto da
+[9.41 Descida do gradiente](./descida-do-gradiente).
+
+Uma rede neural de verdade faz a mesma coisa com muito mais parâmetros, e a
+perda continua sendo um número que depende de todos eles. A próxima seção
+trata desse caso.
+
+<details>
+<summary>Confira: na fatia b = 0, compare L(1, 0) e L(2, 0). Por que os dois dão o mesmo número?</summary>
+
+$L(1, 0) = 11 - 33 + 24{,}772 = 2{,}772$ e
+$L(2, 0) = 44 - 66 + 24{,}772 = 2{,}772$. A fatia $b = 0$ é uma parábola com
+fundo em $w = 1{,}5$, e uma parábola é simétrica em torno do eixo que passa
+pelo vértice (lição [5.7 Função quadrática](../../funcoes/funcao-quadratica)).
+Os pontos $w = 1$ e $w = 2$ estão a 0,5 do vértice, um de cada lado.
+
+</details>
+
+## Com mais de duas entradas, a fórmula e a tabela continuam; só o desenho acaba
+
+No horário de pico, o aplicativo multiplica o preço por um fator $m$, a
+tarifa dinâmica: $m = 1$ é o preço normal, e $m = 1{,}6$ cobra 60% a mais. O
+preço passa a depender de três números:
+
+$$
+P(d, t, m) = m \times (5 + 2d + 0{,}5t).
+$$
+
+A corrida A no pico, com $m = 1{,}6$, custa
+$P(10;\ 15;\ 1{,}6) = 1{,}6 \times 32{,}5 = 52$ reais.
+
+<FuncVariasMaquina
+  entradas={3}
+  explorer="maquina-dinamica"
+  caption="Com a tarifa dinâmica, entram três números e sai um. A máquina e a fórmula funcionam do mesmo jeito que com dois."
+/>
+
+A fórmula funciona igual. A tabela também: uma tabela de dupla entrada para
+cada valor de $m$. O que acaba é o desenho. O gráfico seria o conjunto dos
+pontos $(d,\ t,\ m,\ P)$, com quatro coordenadas, e o espaço em que vivemos
+só tem três direções. Não há como desenhar. Mesmo assim, a função existe e se
+calcula, do mesmo jeito que um vetor de $\mathbb{R}^5$ existe sem que haja uma
+seta para desenhá-lo (lição 11.2).
+
+Com $n$ entradas, a função se escreve $f(x_1, x_2, \ldots, x_n)$. As $n$
+entradas formam uma lista ordenada, um vetor $\vec{x} = (x_1, \ldots, x_n)$
+de $\mathbb{R}^n$, e por isso também se escreve $f(\vec{x})$. As duas escritas
+dizem o mesmo: $f(\vec{x})$ é $f(x_1, \ldots, x_n)$ com a lista guardada numa
+letra só. Na tarifa dinâmica, $\vec{x} = (10;\ 15;\ 1{,}6)$ e
+$P(\vec{x}) = 52$.
+
+> **Definição.** Uma **função de $n$ variáveis** associa a cada vetor
+> $\vec{x} = (x_1, \ldots, x_n)$ de um conjunto $D$ de $\mathbb{R}^n$
+> **exatamente um** número real $f(\vec{x})$. Escreve-se
+> $f\colon D \to \mathbb{R}$.
+
+Tudo o que esta lição fez com duas entradas continua valendo, menos o
+desenho. O domínio é um conjunto de $\mathbb{R}^n$. E a fatia também existe:
+fixando todas as entradas menos uma, sobra uma função de uma variável. Na
+tarifa dinâmica, fixar $d = 10$ e $m = 1{,}6$ deixa
+$P(10;\ t;\ 1{,}6) = 1{,}6 \times (25 + 0{,}5t) = 40 + 0{,}8t$, uma função
+afim do tempo.
+
+Em deep learning, o caso de muitas variáveis é o caso normal. Uma rede com um
+milhão de pesos tem uma perda $L(\vec{w})$ que depende de um vetor $\vec{w}$
+de $\mathbb{R}^{1\,000\,000}$. Ninguém desenha essa superfície, e mesmo assim
+o treino procura pontos baixos dela, com as ferramentas que as próximas lições
+constroem: derivadas parciais, gradiente e descida do gradiente.
+
+<details>
+<summary>Confira: o volume de uma caixa com arestas a, b e c é V(a, b, c) = abc. Quantas variáveis tem V, quanto vale V(2, 3, 4), e quantas coordenadas teria cada ponto do gráfico?</summary>
+
+Três variáveis. $V(2, 3, 4) = 2 \times 3 \times 4 = 24$. Cada ponto do gráfico
+seria $(a,\ b,\ c,\ V)$, com quatro coordenadas: o gráfico vive em
+$\mathbb{R}^4$, e não pode ser desenhado.
+
+</details>
+
+## Resolvendo o problema da corrida
+
+A pergunta central era se o preço é uma função da distância. Não é: a entrada
+10 km teve duas saídas. O preço é uma função do **par** (distância, tempo),
+
+$$
+P(d, t) = 5 + 2d + 0{,}5t, \qquad d \ge 0,\ t \ge 0.
+$$
+
+As corridas A e B não são a mesma entrada com duas saídas. São duas entradas
+diferentes, $(10,\ 15)$ e $(10,\ 40)$, e cada uma tem a sua saída:
+$P(10, 15) = 32{,}5$ e $P(10, 40) = 45$. A tabela de dupla entrada, a
+superfície e a fórmula são três jeitos de mostrar essa mesma função.
+
+**1. Uma corrida de 12 km em 25 minutos.** Estimativa primeiro, a partir da
+corrida A (10 km, 15 min, R\$ 32,50). São 2 km e 10 minutos a mais que a A.
+Pela tabela, 2 km somam R\$ 4 e 10 minutos somam R\$ 5, então o preço deve
+ficar uns R\$ 9 acima de R\$ 32,50. A conta: $P(12, 25) = 5 + 24 + 12{,}5 = 41{,}50$ reais, os R\$ 9 a mais da
+estimativa.
+
+**2. O preço de cada minuto com a distância parada.** Fixar $d = 10$ é tomar a
+fatia $d = 10$: $P(10, t) = 25 + 0{,}5t$, uma função afim do tempo com
+inclinação $0{,}5$. Cada minuto a mais custa R\$ 0,50. Os recibos confirmam
+sem a fórmula: de A para B, a distância ficou igual, o tempo subiu 25 minutos
+e o preço subiu $45 - 32{,}50 = 12{,}50$ reais, e
+$12{,}50 \div 25 = 0{,}50$. A lição 9.31 dá o nome a essa inclinação.
+
+**3. As corridas de R\$ 30.** São os pares com $P(d, t) = 30$:
+
+$$
+5 + 2d + 0{,}5t = 30 \quad\Longleftrightarrow\quad 2d + 0{,}5t = 25.
+$$
+
+Há muitas. A tabela já mostrava duas, $(10,\ 10)$ e $(5,\ 30)$. Outra:
+$d = 2{,}5$ e $t = 40$, porque $5 + 20 = 25$. Na figura, o plano horizontal na
+altura 30 corta o gráfico do preço numa reta, e a sombra dessa reta no chão
+junta todas as corridas de R\$ 30. Mova a altura com o deslizante.
+
+<Superficie3D
+  explorer="corrida-nivel"
+  f={(d, t) => 5 + 2 * d + 0.5 * t}
+  x={[0, 10]}
+  y={[0, 40]}
+  z={[0, 50]}
+  axisLabels={['d', 't', 'P']}
+  aspect={[1.25, 1.1, 1]}
+  view={[-62, 22]}
+  opacity={0.6}
+  ticks={{x: [5, 10], y: [20, 40], z: [25, 50]}}
+  level={{
+    c: 30,
+    slider: [6, 44, 1],
+    plane: true,
+    connect: 3,
+    label: (c) => `P = ${nf(c)}`,
+    labelAt: 0.6,
+    readout: (c) => `5 + 2d + 0{,}5t = ${nf(c)} \\quad \\Longleftrightarrow \\quad 2d + 0{,}5t = ${nf(c - 5)}`,
+  }}
+  caption="O gráfico do preço cortado por um plano horizontal, no começo na altura P = 30. A linha verde junta os pontos do gráfico nessa altura; a sombra dela no chão junta todas as corridas com esse preço."
+/>
+
+Essa linha no chão, que junta as entradas com a mesma saída, é uma **curva de
+nível**. No preço ela é uma reta. Em outras funções ela é um círculo, uma
+elipse, uma hipérbole. Desenhar várias delas no mesmo chão dá o mapa
+topográfico da função, o assunto da próxima lição.
+
+## Exemplos resolvidos
+
+### Exemplo 1: calcular valores e respeitar a ordem do par
+
+Para $f(x, y) = x^2 y - y$, calcule $f(2, 1)$, $f(1, 2)$, $f(-1, 3)$ e
+$f(0, 5)$.
+
+Previsão: a fórmula se escreve $y(x^2 - 1)$, pondo o $y$ em evidência. Então
+ela vale zero sempre que $x^2 = 1$, isto é, $x = 1$ ou $x = -1$. Os pares
+$(1,\ 2)$ e $(-1,\ 3)$ devem dar zero.
+
+- $f(2, 1) = 2^2 \times 1 - 1 = 4 - 1 = 3$;
+- $f(1, 2) = 1^2 \times 2 - 2 = 0$;
+- $f(-1, 3) = (-1)^2 \times 3 - 3 = 3 - 3 = 0$;
+- $f(0, 5) = 0 - 5 = -5$.
+
+Os pares $(2,\ 1)$ e $(1,\ 2)$ usam os mesmos números em ordem trocada e dão
+3 e 0: a ordem do par muda a entrada.
+
+### Exemplo 2: domínio com duas exigências
+
+Pause e tente antes de ler. Descreva o domínio de
+$g(x, y) = \frac{\sqrt{x + y}}{x - 1}$ e decida se $(2,\ 0)$, $(1,\ 3)$ e
+$(0,\ -1)$ estão nele.
+
+Previsão da forma: há uma raiz e um denominador, então haverá duas
+exigências, e o domínio é o conjunto dos pares que cumprem **as duas** (o Erro 5
+da lição 5.4).
+
+- A raiz exige $x + y \ge 0$, isto é, $y \ge -x$: a região em cima da reta
+  $y = -x$, com a reta.
+- O denominador exige $x - 1 \neq 0$, isto é, $x \neq 1$: tira a reta
+  vertical $x = 1$.
+
+O domínio é a região $y \ge -x$ sem os pontos da reta $x = 1$. Testando os
+pares:
+
+- $(2,\ 0)$: $2 + 0 = 2 \ge 0$ e $2 \neq 1$. Está no domínio, e
+  $g(2, 0) = \frac{\sqrt{2}}{1} \approx 1{,}414$;
+- $(1,\ 3)$: $1 + 3 = 4 \ge 0$, mas $x = 1$ zera o denominador. Está fora;
+- $(0,\ -1)$: $0 + (-1) = -1 < 0$. Está fora, pela raiz.
+
+### Exemplo 3: raiz no denominador
+
+Pause e tente antes de ler. Qual é o domínio de
+$h(x, y) = \frac{1}{\sqrt{4 - x^2 - y^2}}$? O ponto $(0,\ 2)$ está nele?
+
+Previsão: parecido com a semiesfera, mas a raiz está no denominador, então a
+borda deve sair (o Erro 2 da lição 5.4).
+
+A raiz exige $4 - x^2 - y^2 \ge 0$, e o denominador exige
+$\sqrt{4 - x^2 - y^2} \neq 0$. Juntas, as duas dão
+$4 - x^2 - y^2 > 0$, isto é, $x^2 + y^2 < 4$: o disco de raio 2 com centro na
+origem, **sem** a borda. O ponto $(0,\ 2)$ está na borda,
+$4 - 0 - 4 = 0$, e fica de fora. Já $(1,\ 1)$ está dentro:
+$4 - 1 - 1 = 2 > 0$, e $h(1, 1) = \frac{1}{\sqrt{2}} \approx 0{,}707$.
+
+### Exemplo 4: duas fatias da mesma função
+
+Pause e tente antes de ler. Para $f(x, y) = x^2 + xy$, escreva a fatia
+$y = 2$ e a fatia $x = 1$, e diga a forma de cada uma.
+
+Previsão: com $y$ fixo, sobra $x^2$ mais um múltiplo de $x$, uma parábola. Com
+$x$ fixo, o $x^2$ vira número e o $xy$ vira múltiplo de $y$, uma reta.
+
+- Fatia $y = 2$: $g(x) = x^2 + x \times 2 = x^2 + 2x$. Uma parábola que abre
+  para cima, com raízes $x = 0$ e $x = -2$ e vértice em $x = -1$, onde
+  $g(-1) = 1 - 2 = -1$.
+- Fatia $x = 1$: $h(y) = 1^2 + 1 \times y = 1 + y$. Uma reta com inclinação 1.
+
+Conferindo num ponto comum às duas fatias, o par $(1,\ 2)$: $g(1) = 1 + 2 = 3$,
+$h(2) = 1 + 2 = 3$, e $f(1, 2) = 1 + 2 = 3$.
+
+### Exemplo 5: montar a função a partir de um problema
+
+Pause e tente antes de ler. Uma caixa sem tampa tem base quadrada de lado $x$
+e altura $y$, em centímetros. Escreva a área de papelão $A(x, y)$ e o volume
+$V(x, y)$, diga o domínio que o problema impõe e calcule os dois para
+$x = 10$ e $y = 5$.
+
+O papelão é o fundo, um quadrado $x \times x$, mais quatro laterais
+retangulares $x \times y$:
+
+$$
+A(x, y) = x^2 + 4xy, \qquad V(x, y) = x^2 y.
+$$
+
+As fórmulas aceitam qualquer par, mas uma caixa precisa de medidas positivas.
+O domínio do problema é $x > 0$ e $y > 0$. Com $x = 10$ e $y = 5$:
+$A(10, 5) = 100 + 200 = 300$ cm² e $V(10, 5) = 100 \times 5 = 500$ cm³.
+
+Outra caixa com o mesmo volume, $x = 5$ e $y = 20$
+($V = 25 \times 20 = 500$), gasta $A(5, 20) = 25 + 400 = 425$ cm². O mesmo
+volume pode custar mais ou menos papelão, conforme o par escolhido.
+
+## Erros comuns
+
+> **Erro 1: trocar a ordem do par.** $f(x, y)$ e $f(y, x)$ são, em geral,
+> números diferentes. Em $f(x, y) = x^2 y - y$, $f(2, 1) = 3$ e $f(1, 2) = 0$.
+> Na corrida, $P(10, 15) = 32{,}5$ e $P(15, 10) = 40$. Antes de calcular,
+> confira qual letra recebe qual número.
+
+> **Erro 2: testar o domínio uma coordenada de cada vez.** Para
+> $\sqrt{1 - x^2 - y^2}$, “$x$ entre $-1$ e $1$ e $y$ entre $-1$ e $1$” dá
+> um quadrado, e o domínio é um disco. O ponto $(0{,}9;\ 0{,}9)$ passa no teste
+> de cada coordenada e dá radicando $-0{,}62$. A condição envolve as duas
+> letras juntas, e se testa com o par inteiro.
+
+> **Erro 3: confundir o gráfico de $f(x, y)$ com uma curva do plano.** O
+> gráfico de $f(x, y) = 2x + 3y$ não é a reta $2x + 3y = 6$. O gráfico é um
+> plano inclinado no **espaço**, o conjunto dos pontos
+> $(x,\ y,\ 2x + 3y)$. A reta $2x + 3y = 6$ é outra coisa: são os pontos do
+> chão em que a função vale 6, uma curva de nível.
+
+> **Erro 4: na fatia, trocar a letra em só uma parte da fórmula.** Na fatia
+> $y = 2$ de $x^2 + xy$, escrever $x^2 + x$ esquece o 2 do segundo termo.
+> Teste em $x = 1$: a função dá $f(1, 2) = 1 + 2 = 3$, e $x^2 + x$ dá 2. A
+> fatia certa é $x^2 + 2x$, que dá 3.
+
+> **Erro 5: confundir fatia com curva de nível.** A fatia fixa uma **entrada**
+> e corta com uma parede vertical: é uma curva desenhada na parede, com
+> altura variando. A curva de nível fixa a **saída** e corta com um plano
+> horizontal: é uma curva desenhada no chão, com altura constante. Na corrida,
+> a fatia $t = 15$ é a reta $P = 12{,}5 + 2d$; a curva de nível $P = 30$ é a
+> reta $2d + 0{,}5t = 25$ do chão.
+
+> **Erro 6: esquecer o domínio que vem do problema.** A fórmula do preço dá
+> $P(-3, 10) = 5 - 6 + 5 = 4$, mas não existe corrida de $-3$ km. Num
+> problema aplicado, pergunte também que pares fazem sentido na situação.
+
+## Perguntas de verificação
+
+1. Por que o preço da corrida não é uma função da distância, e o que muda
+   quando a entrada passa a ser o par (distância, tempo)?
+2. A tabela de dupla entrada mostrou o preço de 30 reais em duas casas. Isso
+   impede o preço de ser uma função? Por quê?
+3. Como se acha, a partir de um ponto $(a, b)$ do chão, o ponto do gráfico que
+   fica em cima dele?
+4. Por que a esfera não é o gráfico de uma função de $(x, y)$, e a metade de
+   cima dela é?
+5. Por que o domínio de $\sqrt{1 - x^2 - y^2}$ é um disco, e não um quadrado?
+6. O que é a fatia $y = b$ de uma função de duas variáveis, e por que ela
+   deixa usar o Cálculo 1?
+7. Na perda do aquecedor, por que a fatia $b = 0$ é a função da lição 1.2, e
+   por que o fundo da superfície não precisa estar nessa fatia?
+8. O que continua valendo, e o que deixa de existir, quando a função tem três
+   ou mais entradas?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a mesma distância, 10 km, apareceu com dois preços, e uma função
+   tem exatamente uma saída por entrada. Com o par como entrada, as corridas
+   A e B viram entradas diferentes, $(10,\ 15)$ e $(10,\ 40)$, cada uma com
+   a sua saída. O conflito some porque o que faltava na entrada era o tempo.
+2. Não impede. Uma função proíbe uma entrada com duas saídas; duas entradas
+   com a mesma saída são permitidas, como já era na lição 5.2. As corridas
+   $(10,\ 10)$ e $(5,\ 30)$ são entradas diferentes que custam o mesmo.
+3. Calcule $f(a, b)$ e suba essa altura na vertical a partir de $(a, b)$. O
+   ponto do gráfico é $(a,\ b,\ f(a, b))$. Se $(a, b)$ está fora do domínio,
+   não há ponto do gráfico em cima dele.
+4. A reta vertical sobre um ponto de dentro do disco, como $(0{,}4;\ 0{,}3)$,
+   corta a esfera duas vezes, e uma função teria duas saídas para esse par. A
+   metade de cima só guarda o ponto de cima de cada reta, a raiz positiva
+   $\sqrt{1 - x^2 - y^2}$, e passa no teste.
+5. Porque a condição é $x^2 + y^2 \le 1$, que envolve as duas coordenadas
+   juntas: diz que o ponto está a distância no máximo 1 da origem. O quadrado
+   vem de testar cada coordenada sozinha, e contém pontos como
+   $(0{,}9;\ 0{,}9)$, em que o radicando é negativo.
+6. É a função de uma variável $g(x) = f(x, b)$, obtida trocando $y$ pelo
+   número $b$ em toda a fórmula. No desenho, é a curva em que a parede
+   vertical $y = b$ corta a superfície. Como só $x$ varia, ela é uma função
+   do Cálculo 1, e a inclinação dela num ponto é uma derivada do Cálculo 1.
+7. Porque o modelo da lição 1.2, $\hat{y} = wx$, é o modelo $\hat{y} = wx + b$
+   com $b = 0$, e trocar $b$ por 0 na fórmula de $L$ dá
+   $11w^2 - 33w + 24{,}772$. O fundo da superfície é o menor valor entre
+   **todas** as fatias; a fatia $b = 0{,}11$ desce até $0{,}0198$, abaixo do
+   fundo $0{,}022$ da fatia $b = 0$.
+8. Continuam a definição (exatamente uma saída por entrada), a fórmula, a
+   tabela (uma para cada valor das entradas extras), o domínio, agora um
+   conjunto de $\mathbb{R}^n$, e as fatias, fixando todas as entradas menos
+   uma. Deixa de existir o desenho do gráfico, porque ele precisaria de
+   $n + 1$ eixos.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+**1.** Quais destas regras são funções de duas variáveis, com saída um
+número? Justifique as que não são.
+
+- (a) a área de um retângulo, em função da base e da altura;
+- (b) a regra que, a cada par $(x, y)$, associa os números $z$ com
+  $z^2 = x^2 + y^2$;
+- (c) $f(x, y) = 7$ para todo par $(x, y)$;
+- (d) o consumo de energia de um aparelho, em função só do número de dias de
+  uso, sabendo que alguns aparelhos ficam ligados mais horas por dia que
+  outros.
+
+**2.** Quais destes pontos estão no gráfico de $f(x, y) = xy + 1$?
+$(2,\ 3,\ 7)$, $(3,\ 2,\ 6)$, $(0,\ 5,\ 1)$ e $(-1,\ 4,\ -3)$.
+
+### 2. Explicação
+
+**3.** Explique, com as suas palavras, por que o teste da reta vertical decide
+se um conjunto de pontos do espaço é o gráfico de uma função de $(x, y)$.
+
+**4.** Um colega diz: “o domínio de $\sqrt{4 - x^2 - y^2}$ é
+$-2 \le x \le 2$ e $-2 \le y \le 2$”. Explique o erro, dê um ponto que o
+desmente e escreva o domínio certo.
+
+### 3. Aplicação direta
+
+**5.** Para $f(x, y) = 2x^2 - 3y + 1$, calcule $f(1, 2)$, $f(-2, 0)$ e
+$f(0, -1)$.
+
+**6.** Monte a tabela de dupla entrada de $g(x, y) = xy - x$, com
+$x = 1, 2, 3$ nas colunas e $y = 0, 1, 2$ nas linhas. O que a linha $y = 1$
+tem de especial, e o que ela diz sobre a fatia $y = 1$?
+
+**7.** Descreva o domínio de cada função e diga se o ponto $(1,\ 2)$ está
+nele.
+
+- (a) $f(x, y) = \sqrt{x - y}$;
+- (b) $g(x, y) = \frac{1}{x^2 + y^2}$;
+- (c) $h(x, y) = \ln(xy)$.
+
+<details>
+<summary>Dica para o 7(c)</summary>
+
+O logaritmo só aceita número positivo. Para quais pares o produto $xy$ é
+positivo? Pense nos sinais de $x$ e de $y$ em cada quadrante.
+
+</details>
+
+### 4. Variação
+
+**8.** Na semiesfera $f(x, y) = \sqrt{1 - x^2 - y^2}$:
+
+- (a) escreva a fatia $y = 0{,}8$, o domínio dela e o maior valor que ela
+  atinge;
+- (b) escreva a fatia $y = 1$. Qual é o domínio dela?
+- (c) para quais números $b$ a fatia $y = b$ tem pelo menos um ponto?
+
+**9.** Outro aplicativo cobra R\$ 3,00 de saída, R\$ 2,50 por km e
+R\$ 0,30 por minuto: $Q(d, t) = 3 + 2{,}5d + 0{,}3t$. Compare $P$ e $Q$ nas
+corridas $(10,\ 15)$, $(10,\ 40)$ e $(20,\ 15)$. É possível dizer qual
+aplicativo é mais barato olhando só a distância?
+
+**10.** Na perda do aquecedor,
+$L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$, escreva a fatia
+$w = 1{,}5$ como função de $b$, e ache o $b$ do fundo dessa fatia e o valor de
+$L$ nele.
+
+<details>
+<summary>Dica para o 10</summary>
+
+Troque $w$ por 1,5 em todos os termos, inclusive no $6wb$. Sobra uma
+parábola em $b$, e o fundo de uma parábola $ab^2 + cb + e$ com $a > 0$ fica em
+$b = -\frac{c}{2a}$ (lição 5.7).
+
+</details>
+
+### 5. Problema misto
+
+**11.** Na caixa sem tampa do Exemplo 5, com $A(x, y) = x^2 + 4xy$ e
+$V(x, y) = x^2 y$, a caixa $x = 20$, $y = 1{,}25$ também tem volume 500 cm³?
+Quanto papelão ela gasta? Entre as três caixas de 500 cm³ desta lição, qual
+gasta menos?
+
+**12.** O índice de massa corporal é $\text{IMC}(m, h) = \frac{m}{h^2}$, com
+$m$ em kg e $h$ em metros.
+
+- (a) Qual é o domínio que o problema impõe?
+- (b) Calcule $\text{IMC}(80;\ 1{,}80)$.
+- (c) Escreva a fatia $h = 1{,}80$. Que tipo de função de $m$ ela é (lição
+  5.6), e quanto o índice sobe a cada quilo a mais?
+
+<details>
+<summary>Dica para o 12(c)</summary>
+
+Com $h$ fixo, $h^2$ é um número. Dividir por um número é multiplicar pelo
+inverso dele.
+
+</details>
+
+### 6. Justificativa
+
+**13.** Explique por que, para qualquer função $f$ de duas variáveis e
+qualquer número $b$, a fatia $g(x) = f(x, b)$ passa no teste da reta vertical
+da lição 5.2 (onde estiver definida).
+
+**14.** Mostre que a esfera $x^2 + y^2 + z^2 = 4$ não é o gráfico de uma
+função de $(x, y)$, e escreva as duas funções cujos gráficos são a metade de
+cima e a metade de baixo. Qual é o domínio delas?
+
+**15.** A lição mostrou que ter a mesma fatia $y = 0$ não garante que duas
+funções sejam iguais. Verdadeiro ou falso: “se duas funções de duas variáveis têm a
+mesma fatia $y = 0$ **e** a mesma fatia $x = 0$, então elas são a mesma
+função”. Justifique com um exemplo ou com um argumento.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) É: $A(b, h) = bh$, um número para cada par. (b) Não é: para
+   $(3,\ 4)$, $z^2 = 25$ dá $z = 5$ e $z = -5$, duas saídas. É o mesmo
+   problema da esfera. (c) É: a função constante, cujo gráfico é o plano
+   horizontal na altura 7. (d) Não é: dois aparelhos com os mesmos dias de uso
+   podem gastar quantidades diferentes. Falta uma entrada (as horas por dia),
+   como faltava o tempo na corrida.
+2. Estão $(2,\ 3,\ 7)$, porque $2 \times 3 + 1 = 7$; $(0,\ 5,\ 1)$, porque
+   $0 + 1 = 1$; e $(-1,\ 4,\ -3)$, porque $-4 + 1 = -3$. O ponto
+   $(3,\ 2,\ 6)$ não está: $f(3, 2) = 7$, e o ponto está na altura 6, uma
+   unidade abaixo do gráfico. Se você marcou $(3,\ 2,\ 6)$, conferiu só que
+   $3 \times 2 = 6$ e esqueceu o $+1$.
+3. Uma reta vertical é o conjunto dos pontos em cima de um mesmo par $(a, b)$
+   do chão. Cada ponto do conjunto que ela corta é uma saída possível para
+   esse par. Uma função exige uma saída só por par: então, para ser gráfico,
+   nenhuma reta vertical pode cortar mais de uma vez. E, se nenhuma corta
+   mais de uma vez, a altura do único ponto (quando existe) define a saída.
+4. O colega testou cada coordenada sozinha. A condição é $x^2 + y^2 \le 4$,
+   sobre as duas juntas. O ponto $(1{,}5;\ 1{,}5)$ cumpre o que ele escreveu,
+   e mesmo assim $4 - 2{,}25 - 2{,}25 = -0{,}5 < 0$: está fora. (Qualquer
+   ponto do quadrado fora do disco serve, como $(2,\ 2)$, com radicando
+   $-4$.) O domínio é o disco de raio 2 com centro na origem, com a borda,
+   $D = \{(x, y) \in \mathbb{R}^2 : x^2 + y^2 \le 4\}$. Ele fica dentro do
+   quadrado do colega sem preenchê-lo.
+5. $f(1, 2) = 2 - 6 + 1 = -3$; $f(-2, 0) = 8 - 0 + 1 = 9$;
+   $f(0, -1) = 0 + 3 + 1 = 4$. Se você achou $f(0, -1) = -2$, fez
+   $-3 \times (-1)$ dar $-3$: menos com menos dá mais.
+6. A tabela, com $g(x, y) = x(y - 1)$:
+
+   | $g(x, y)$ | $x = 1$ | $x = 2$ | $x = 3$ |
+   |---|---|---|---|
+   | $y = 0$ | $-1$ | $-2$ | $-3$ |
+   | $y = 1$ | 0 | 0 | 0 |
+   | $y = 2$ | 1 | 2 | 3 |
+
+   A linha $y = 1$ só tem zeros. Ela diz que a fatia $y = 1$ é a função
+   constante $g(x, 1) = x \times 1 - x = 0$: em cima da reta $y = 1$ do chão,
+   o gráfico fica na altura zero.
+7. (a) $x - y \ge 0$, isto é, $y \le x$: a região abaixo da reta $y = x$, com
+   a reta. $(1,\ 2)$ tem $1 - 2 = -1 < 0$: fora. (b) $x^2 + y^2 \neq 0$, que
+   só falha na origem: o plano inteiro menos o ponto $(0,\ 0)$. $(1,\ 2)$
+   está dentro, com $g(1, 2) = \frac{1}{5}$. (c) $xy > 0$: $x$ e $y$ com o
+   mesmo sinal, isto é, o primeiro e o terceiro quadrantes, sem os eixos.
+   $(1,\ 2)$ tem $xy = 2 > 0$: dentro, com $h(1, 2) = \ln 2 \approx 0{,}693$.
+   Se você incluiu os eixos em (c), lembre que neles $xy = 0$, e $\ln 0$ não
+   existe.
+8. (a) $g(x) = \sqrt{1 - x^2 - 0{,}64} = \sqrt{0{,}36 - x^2}$, com domínio
+   $-0{,}6 \le x \le 0{,}6$ (porque $x^2 \le 0{,}36$). O maior valor é em
+   $x = 0$: $\sqrt{0{,}36} = 0{,}6$. Se você escreveu $\sqrt{0{,}2 - x^2}$,
+   trocou $y^2$ por $0{,}8$ e esqueceu de elevar ao quadrado. (b) $g(x) = \sqrt{1 - x^2 - 1} = \sqrt{-x^2}$,
+   que só existe quando $-x^2 \ge 0$, isto é, $x = 0$. O domínio é o número 0
+   sozinho, e a fatia é um ponto só, com valor 0: a parede $y = 1$ só encosta
+   no disco num ponto, $(0,\ 1)$. (c) A fatia $y = b$ é
+   $\sqrt{1 - b^2 - x^2}$, e o maior radicando possível, com $x = 0$, é
+   $1 - b^2$. Ela tem ponto quando $1 - b^2 \ge 0$, isto é, para
+   $-1 \le b \le 1$: são as paredes que encostam no disco. Para $b = 1{,}2$,
+   por exemplo, o radicando é no máximo $1 - 1{,}44 = -0{,}44$, e a fatia é
+   vazia.
+9. Em $(10,\ 15)$: $P = 32{,}50$ e $Q = 3 + 25 + 4{,}5 = 32{,}50$, empate. Em
+   $(10,\ 40)$: $P = 45$ e $Q = 3 + 25 + 12 = 40$, o $Q$ é mais barato. Em
+   $(20,\ 15)$: $P = 5 + 40 + 7{,}5 = 52{,}50$ e $Q = 3 + 50 + 4{,}5 = 57{,}50$,
+   o $P$ é mais barato. Não dá para decidir só pela distância: as corridas
+   $(10,\ 15)$ e $(10,\ 40)$ têm a mesma distância e dão respostas
+   diferentes. A diferença $Q - P = 0{,}5d - 0{,}2t - 2$ é ela mesma uma
+   função de duas variáveis.
+10. Trocando $w$ por $1{,}5$:
+    $L(1{,}5;\ b) = 11 \times 2{,}25 + 9b + b^2 - 49{,}5 - 9{,}04b + 24{,}772 = b^2 - 0{,}04b + 0{,}022$.
+    O fundo fica em $b = \frac{0{,}04}{2} = 0{,}02$, com
+    $L = 0{,}0004 - 0{,}0008 + 0{,}022 = 0{,}0216$. Se você achou
+    $b^2 - 9{,}04b + 0{,}022$, deixou de fora o termo $6wb$, que com
+    $w = 1{,}5$ vira $9b$.
+11. Tem: $V(20;\ 1{,}25) = 400 \times 1{,}25 = 500$. O papelão é
+    $A(20;\ 1{,}25) = 400 + 4 \times 20 \times 1{,}25 = 400 + 100 = 500$ cm².
+    Das três caixas de 500 cm³, $(10,\ 5)$ gasta 300 cm², $(5,\ 20)$ gasta
+    425 cm² e $(20;\ 1{,}25)$ gasta 500 cm². A que gasta menos é a
+    $(10,\ 5)$.
+12. (a) $m > 0$ e $h > 0$. (b) $\frac{80}{1{,}80^2} = \frac{80}{3{,}24} \approx 24{,}69$.
+    (c) A fatia é $\frac{m}{3{,}24} \approx 0{,}309\,m$, uma função linear de
+    $m$ (afim, com termo constante zero). Cada quilo a mais soma cerca de
+    $0{,}309$ ao índice. Se você achou $\frac{1}{1{,}80} \approx 0{,}556$,
+    esqueceu de elevar a altura ao quadrado.
+13. A fatia recebe um número $x$ e devolve $f(x, b)$. Para cada $x$ em que
+    ela está definida, o par $(x, b)$ é uma entrada só de $f$, e $f$ tem
+    exatamente uma saída para cada par. Então a fatia tem exatamente uma
+    saída para cada $x$, e nenhuma reta vertical corta o gráfico dela duas
+    vezes.
+14. A reta vertical sobre $(0,\ 0)$ corta a esfera em $(0,\ 0,\ 2)$ e em
+    $(0,\ 0,\ -2)$, porque $z^2 = 4$ tem duas soluções. As metades são os
+    gráficos de $z = \sqrt{4 - x^2 - y^2}$ (em cima) e de
+    $z = -\sqrt{4 - x^2 - y^2}$ (embaixo). O domínio das duas é o disco
+    $x^2 + y^2 \le 4$, de raio 2, com a borda.
+15. Falso. As duas fatias mostram a função só em cima de duas retas do chão,
+    os eixos, e nada dizem sobre os outros pontos. Um exemplo:
+    $f(x, y) = x^2 + y^2$ e $g(x, y) = x^2 + y^2 + xy$. O termo $xy$ vale 0
+    sempre que $x = 0$ ou $y = 0$. Por isso as duas têm a fatia $y = 0$ igual
+    a $x^2$ e a fatia $x = 0$ igual a $y^2$. Mesmo assim $f(1, 1) = 2$ e
+    $g(1, 1) = 3$. Para conhecer a função inteira, é preciso a fatia $y = b$
+    para **todo** $b$.
+
+</details>
+
+## Revisão curta
+
+- Uma **função de duas variáveis** associa a cada par $(x, y)$ do domínio
+  $D$ exatamente um número $f(x, y)$. A ordem do par conta. Com $n$ entradas,
+  a entrada é um vetor $\vec{x}$ de $\mathbb{R}^n$ e se escreve $f(\vec{x})$,
+  ou $f\colon D \to \mathbb{R}$.
+- A mesma função tem três representações: a **fórmula**, que calcula em
+  qualquer par; a **tabela de dupla entrada**, que mostra alguns pares; e o
+  **gráfico**, o conjunto dos pontos $(x,\ y,\ f(x, y))$, uma superfície em
+  cima do chão. Um conjunto do espaço é gráfico se, e somente se, nenhuma reta
+  vertical o corta mais de uma vez.
+- O **domínio** é uma região do plano, a sombra do gráfico no chão. As
+  restrições são as da lição 5.4, e a condição se testa com o par inteiro,
+  nunca uma coordenada de cada vez.
+- A **fatia** $y = b$ é a função de uma variável $g(x) = f(x, b)$: a curva em
+  que a parede vertical $y = b$ corta a superfície. Nela, o Cálculo 1 volta a
+  valer. A fatia fixa uma entrada; a curva de nível, da próxima lição, fixa a
+  saída.
+- A perda de um modelo com parâmetros $w$ e $b$ é uma função de duas
+  variáveis, e treinar o modelo é procurar o ponto mais baixo da superfície
+  dela.
+
+Antes de seguir, confira se você faz com segurança três movimentos: calcular
+$f(a, b)$ com cada número na letra certa; descrever o domínio de uma fórmula
+como região do plano, testando pontos; e escrever uma fatia trocando a letra
+fixa em toda a fórmula.
+
+A próxima lição, [9.30 Curvas de nível](./curvas-de-nivel), desenha a
+superfície no chão, como um mapa topográfico: junta os pares de mesma altura,
+como as corridas de R\$ 30. Depois,
+[9.31 Derivadas parciais](./derivadas-parciais) mede a inclinação das fatias
+desta lição, com as regras de derivação do Cálculo 1.

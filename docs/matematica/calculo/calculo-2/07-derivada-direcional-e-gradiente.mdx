@@ -1,0 +1,1675 @@
+---
+title: Derivada direcional e gradiente
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import Superficie3D from '@site/src/components/Superficie3D';
+import {morro} from '@site/src/components/NivelPerfil';
+import DirecionalBussola from '@site/src/components/DirecionalBussola';
+
+export const gradMorro = (x, y) => {
+  const h = morro(x, y);
+  return [-h * (x < 0 ? 2 * x : x / 3), (-h * y) / 2];
+};
+
+export const contra = (x, y) => (x === 0 && y === 0 ? 0 : (x * x * y) / (x * x + y * y));
+
+export const temperatura = (x, y) => 25 - 0.05 * ((x - 7) * (x - 7) + (y - 1) * (y - 1));
+
+export const perda = (w, b) => 11 * w * w + 6 * w * b + b * b - 33 * w - 9.04 * b + 24.772;
+
+export const subida = [
+  [-1, 1], [-0.903, 0.975], [-0.807, 0.948], [-0.711, 0.918], [-0.617, 0.886],
+  [-0.523, 0.851], [-0.432, 0.811], [-0.343, 0.765], [-0.258, 0.713], [-0.179, 0.651],
+  [-0.111, 0.578], [-0.059, 0.493], [-0.025, 0.399], [-0.008, 0.3], [-0.002, 0.2],
+  [0, 0.1], [0, 0],
+];
+
+# Derivada direcional e gradiente
+
+## Problema motivador: na neblina, para que lado o morro sobe mais depressa?
+
+Volte ao Morro do Cume da [9.30 Curvas de nível](./curvas-de-nivel). Você
+saiu da trilha oeste para fotografar e agora está no ponto
+$Q = (-1,\ 1)$: 1 km a oeste e 1 km ao norte do cume, a uns 143 m de
+altura. Desceu uma neblina fechada. O mapa diz onde fica o cume, mas no
+terreno não se enxerga nada a mais de dez metros.
+
+O relógio tem altímetro. Com ele, você faz duas medidas curtas, como as
+conferências da [9.31 Derivadas parciais](./derivadas-parciais):
+
+1. anda 10 m para leste: o altímetro sobe cerca de 2,9 m;
+2. volta a $Q$ e anda 10 m para norte: o altímetro desce cerca de 0,7 m.
+
+Subir 2,9 m em 10 m é subir cerca de 290 m por quilômetro andado. Descer
+0,7 m em 10 m é subir cerca de $-70$ m por quilômetro. São as duas
+inclinações dos eixos: a de quem anda para leste e a de quem anda para
+norte.
+
+<MapaDeNivel
+  explorer="direcional-motivador"
+  f={morro}
+  x={[-2, 2]}
+  y={[-1.5, 2.5]}
+  levels={[100, 200, 300, 400]}
+  bands
+  n={90}
+  fname="h"
+  step={1}
+  arrows={[
+    {from: [-1, 1], vec: [0.4, 0], tone: 2, label: '290', dx: 14, dy: -10},
+    {from: [-1, 1], vec: [0, 0.4], tone: 2, label: '-70', dx: 0, dy: -12},
+    {from: [-1, 1], to: [-0.08, 0.08], tone: 3, dashed: true},
+  ]}
+  labels={[{at: [-0.5, 0.5], math: '\\text{rumo do cume}', tone: 3, dx: 8, dy: 4, anchor: 'start'}]}
+  points={[
+    {at: [-1, 1], label: 'Q', tone: 2, dx: -14, dy: -12},
+    {at: [0, 0], label: '\\text{cume}', tone: 0, dx: 26, dy: 10},
+  ]}
+  caption="O Morro do Cume da lição 9.30, com curvas de 100 em 100 m (eixos em km). Você está em Q, no lado oeste, onde as curvas ficam juntas. As setas laranja são as duas medidas: para leste o terreno sobe cerca de 290 m por km, para norte sobe cerca de −70 m por km (desce). A seta tracejada verde aponta para o cume."
+/>
+
+Com essas duas medidas na mão, você quer responder três perguntas:
+
+1. Andando direto na direção do cume (a sudeste de $Q$), quanto o terreno
+   sobe por quilômetro? Dá para saber sem medir essa direção também?
+2. Em que direção o terreno sobe mais depressa, a partir de $Q$? Quanto ele
+   sobe nessa direção?
+3. A direção mais íngreme é a do cume?
+
+> **Pergunta central:** sabendo a inclinação de uma superfície em duas
+> direções (a dos eixos), como achar a inclinação em qualquer outra
+> direção, e qual delas é a maior?
+
+Na 9.31, as derivadas parciais mediram a inclinação andando só para leste ou
+só para norte. Esta lição trata das outras direções, as inclinadas. A
+resposta junta as duas parciais num vetor só, o **gradiente**, e esse vetor
+responde as três perguntas de uma vez. Voltamos ao ponto $Q$ na seção
+“Resolvendo o problema do morro”.
+
+## Roteiro da lição
+
+1. Andar em linha reta numa direção qualquer corta a superfície numa fatia
+   inclinada. A **derivada direcional** é a inclinação dessa fatia, por
+   unidade de distância andada; por isso a direção é dada por um vetor
+   unitário $\vec{u}$.
+2. Andar na direção $\vec{u} = (u_1,\ u_2)$ é andar $u_1$ para leste e
+   $u_2$ para norte ao mesmo tempo. Pela regra dos caminhos da 9.34, a
+   inclinação é $f_x u_1 + f_y u_2$, desde que $f$ seja diferenciável.
+3. As duas parciais formam um vetor, o gradiente $\nabla f$, e a inclinação
+   na direção $\vec{u}$ é o produto escalar $\nabla f \cdot \vec{u}$.
+4. Pela fórmula do cosseno, essa inclinação é $\lVert \nabla f \rVert \cos\theta$:
+   a maior subida é na direção do gradiente, e vale $\lVert \nabla f \rVert$.
+5. A soma dos caminhos da 9.34 também é um produto escalar: ao longo de uma
+   curva, a taxa é $\nabla f \cdot \vec{r}\,'(t)$.
+6. Quem anda sobre uma curva de nível não sobe nada. Por isso o gradiente é
+   perpendicular à curva de nível.
+7. Sem diferenciabilidade, a fórmula $\nabla f \cdot \vec{u}$ pode errar,
+   mesmo com a inclinação existindo em todas as direções.
+8. Para $f$ diferenciável, gradiente nulo quer dizer chão plano naquele ponto, e não mínimo: pode
+   ser fundo, topo ou sela.
+9. Com $n$ entradas, o gradiente é uma coluna com $n$ parciais, e as mesmas
+   contas valem.
+
+## Para que isso serve?
+
+- **Andar no mato.** No ponto $Q$ do morro, a direção mais íngreme sobe
+  cerca de 295 m por km, uma rampa de 29,5%. Andando direto para o cume, a
+  rampa é de 25,3%. As duas contas saem das duas medidas do relógio, sem
+  medir mais nada (seção “Resolvendo o problema do morro”).
+- **Por onde a chuva escorre.** A água que cai num terreno tende a descer
+  pela direção de descida mais forte, que é a oposta ao gradiente. Em $Q$,
+  essa direção aponta para oeste, uns 14° para o norte, e ali o terreno
+  desce cerca de 295 m por km.
+- **Sensores em movimento.** No galpão da 9.34, o drone que está em
+  $(3,\ 3)$ esquenta mais depressa voando direto para o aquecedor: 0,447 °C
+  por metro voado. Na rota do drone A, a leitura sobe só 0,268 °C por metro
+  (Exemplo 2).
+- **Treinar um modelo.** A perda do aquecedor com dois parâmetros, da 9.29,
+  tem gradiente $(-33;\ -9{,}04)$ na origem $w = 0$, $b = 0$. O tamanho
+  dele é $\lVert \nabla L \rVert \approx 34{,}2$. Andar no sentido contrário
+  ao gradiente, na direção $(0{,}964;\ 0{,}264)$, faz a perda começar a cair
+  a 34,2 por unidade andada, logo ao sair da origem: mais depressa que em
+  qualquer outra direção. A
+  [9.41 Descida do gradiente](./descida-do-gradiente) dá passos assim, um
+  depois do outro, partindo da origem.
+- **Dentro da matemática.** A
+  [9.36 Matriz jacobiana](./matriz-jacobiana) arruma as parciais de várias
+  saídas numa tabela; com uma saída só, a tabela é uma linha com os números
+  do gradiente. A
+  [9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor)
+  calcula gradientes com $n$ entradas sem abrir coordenada por coordenada. A
+  [9.40 Pontos críticos](./pontos-criticos) separa, entre os pontos de
+  gradiente nulo, o fundo, o topo e a sela.
+
+## Ideias anteriores que voltam aqui
+
+Sete peças antigas sustentam esta lição. Tente cada pergunta antes de abrir
+a resposta. Se uma delas travar, vale reler a lição indicada antes de
+seguir.
+
+**1. Módulo e vetor unitário ([7.30 Módulo, direção e componentes](../../geometria/modulo-direcao-e-componentes)).**
+Qual é o módulo de $(3,\ 4)$? Qual é o vetor unitário que aponta para o
+mesmo lado de $(2,\ 1)$? E o vetor unitário que faz 30° com o leste,
+girando para o norte?
+
+<details>
+<summary>Conferir</summary>
+
+$\lVert (3,\ 4) \rVert = \sqrt{9 + 16} = 5$. Para normalizar $(2,\ 1)$,
+divida cada coordenada pelo módulo, $\sqrt{4 + 1} = \sqrt{5} \approx 2{,}236$:
+o resultado é $\left(\frac{2}{\sqrt{5}};\ \frac{1}{\sqrt{5}}\right) \approx (0{,}894;\ 0{,}447)$.
+O vetor unitário de ângulo 30° é
+$(\cos 30^\circ,\ \sen 30^\circ) \approx (0{,}866;\ 0{,}5)$: a ponta dele
+cai sobre o ciclo trigonométrico.
+
+</details>
+
+**2. Produto escalar ([7.31 Produto escalar](../../geometria/produto-escalar)).**
+Calcule $(4,\ 1) \cdot (0{,}6;\ 0{,}8)$. Escreva o produto escalar com o
+cosseno do ângulo entre os vetores. Quando ele dá zero?
+
+<details>
+<summary>Conferir</summary>
+
+$(4,\ 1) \cdot (0{,}6;\ 0{,}8) = 4 \times 0{,}6 + 1 \times 0{,}8 = 2{,}4 + 0{,}8 = 3{,}2$.
+Com o ângulo $\theta$ entre dois vetores não nulos,
+$\vec{u} \cdot \vec{v} = \lVert \vec{u} \rVert \, \lVert \vec{v} \rVert \cos\theta$.
+Para vetores não nulos, o produto dá zero exatamente quando
+$\cos\theta = 0$, isto é, quando $\theta = 90^\circ$: os vetores são
+perpendiculares.
+
+</details>
+
+**3. Derivadas parciais ([9.31 Derivadas parciais](./derivadas-parciais)).**
+Calcule $f_x$ e $f_y$ para $f(x, y) = x^2 + 3xy$ no ponto $(1,\ 2)$.
+
+<details>
+<summary>Conferir</summary>
+
+Em $x$, com $y$ tratado como número: $f_x = 2x + 3y$, que em $(1,\ 2)$ vale
+$2 + 6 = 8$. Em $y$, com $x$ tratado como número: $f_y = 3x$, que vale 3.
+
+</details>
+
+**4. Aproximação linear ([9.33 Plano tangente](./plano-tangente-e-diferenciabilidade)).**
+Na tarifa da corrida da 9.31, $Q(d, t) = 5 + 2d + 0{,}5t + 0{,}01t^2$, as
+parciais em $(10,\ 15)$ valem $2$ e $0{,}8$. Estime quanto o preço muda de
+$(10,\ 15)$ para $(11,\ 16)$, e compare com a conta exata. O que quer dizer
+“$f$ é diferenciável no ponto”?
+
+<details>
+<summary>Conferir</summary>
+
+A aproximação linear soma a contribuição de cada entrada:
+$2 \times 1 + 0{,}8 \times 1 = 2{,}8$ reais. A conta exata dá
+$Q(11, 16) - Q(10, 15) = 37{,}56 - 34{,}75 = 2{,}81$. Ser diferenciável no
+ponto quer dizer que o erro dessa aproximação, dividido pelo tamanho do
+passo, vai a zero quando o passo vai a zero. O teste prático da 9.33: se as
+parciais existem e são contínuas perto do ponto, a função é diferenciável
+ali.
+
+</details>
+
+**5. Regra dos caminhos ([9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos)).**
+No galpão, a temperatura é $T(x, y) = 25 - 0{,}05[(x - 7)^2 + (y - 1)^2]$, e
+o drone A voa na rota $(1 + 2t,\ 2 + t)$. Em $t = 1$ ele está em
+$(3,\ 3)$, onde as parciais valem $0{,}4$ e $-0{,}2$. A que ritmo a leitura
+muda nesse instante?
+
+<details>
+<summary>Conferir</summary>
+
+Um produto por caminho, caminhos somados:
+$\frac{dz}{dt} = 0{,}4 \times 2 + (-0{,}2) \times 1 = 0{,}6$ °C por segundo.
+O 2 e o 1 são as derivadas da rota, $x'(t) = 2$ e $y'(t) = 1$: o vetor
+velocidade $(2,\ 1)$.
+
+</details>
+
+**6. Curvas de nível ([9.30 Curvas de nível](./curvas-de-nivel)).**
+Quanto muda a altitude de quem anda sobre uma curva de nível? E num mapa com
+níveis de 100 em 100 m, o que quer dizer duas curvas vizinhas muito juntas?
+
+<details>
+<summary>Conferir</summary>
+
+Nada: todos os pontos de uma curva de nível têm a mesma altura. Curvas
+vizinhas juntas querem dizer subida íngreme, porque os mesmos 100 m de
+desnível acontecem numa distância curta.
+
+</details>
+
+**7. Derivada zero num extremo ([9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos)).**
+O teorema de Fermat diz o quê? A derivada de $x^3$ zera em $x = 0$: lá há
+máximo ou mínimo?
+
+<details>
+<summary>Conferir</summary>
+
+Se $f$ tem máximo ou mínimo local num ponto $a$ do **interior** do
+intervalo, e $f'(a)$ existe, então $f'(a) = 0$. A volta é falsa: $x^3$ tem
+derivada $3x^2$, que zera em $0$, e mesmo assim $x^3$ cresce dos dois lados
+do zero. Não há máximo nem mínimo ali.
+
+</details>
+
+## Andar numa direção inclinada corta a superfície numa fatia inclinada
+
+Na 9.31, congelar uma entrada cortava a superfície com um plano vertical
+paralelo a um eixo. Andar numa direção inclinada faz o mesmo com um plano
+vertical inclinado. Em passos, saindo de $Q$:
+
+1. escolha a direção em que vai andar, como um vetor unitário
+   $\vec{u} = (u_1,\ u_2)$, isto é, de módulo 1 (7.30);
+2. ande $s$ km em linha reta nessa direção: você chega ao ponto
+   $Q + s\vec{u}$, como na caminhada da
+   [7.33 Retas com vetores](../../geometria/retas-com-vetores);
+3. anote a altitude ali, $h(Q + s\vec{u})$. Ela depende só de $s$: é uma
+   função de uma variável, o **perfil** da caminhada;
+4. a inclinação desse perfil no começo, em $s = 0$, é quanto o terreno sobe
+   por quilômetro, logo que você sai de $Q$ nessa direção.
+
+Na superfície, os pontos acima da linha da caminhada formam uma parede
+vertical, e a parede corta o morro na curva do perfil. A figura mostra a
+caminhada na direção do cume.
+
+<Superficie3D
+  explorer="direcional-fatia-3d"
+  f={morro}
+  x={[-2, 1]}
+  y={[-1, 2]}
+  z={[0, 520]}
+  floor={-120}
+  n={30}
+  view={[-120, 26]}
+  aspect={[1, 1, 0.9]}
+  axisLabels={['x', 'y', 'h']}
+  curves={[
+    {x: (s) => -1 + 0.70711 * s, y: (s) => 1 - 0.70711 * s, t: [-0.8, 1.414], tone: 2, width: 3},
+  ]}
+  segments={[{from: [-1.35355, 1.35355, 16.63], to: [-0.64645, 0.64645, 269.87], tone: 3, width: 2.6}]}
+  points={[
+    {at: [-1, 1], label: 'Q', tone: 2, dx: -16, dy: -6},
+    {at: [0, 0], label: '\\text{cume}', tone: 0, dy: -18},
+  ]}
+  caption="O morro e a caminhada que sai de Q na direção do cume. A curva laranja é o perfil: a altitude em cada ponto da caminhada, onde a parede vertical acima da linha reta do mapa corta o morro. A reta verde é a tangente ao perfil em Q: a inclinação dela é a derivada direcional. Arraste para girar."
+/>
+
+Na próxima figura, o mapa fica à esquerda (no celular, em cima), com a seta
+$\vec{u}$ saindo de $Q$. A ponta da seta corre sobre o círculo pontilhado de
+raio 1 km, porque $\vec{u}$ é unitário. Gire a seta. Ao lado (no celular, embaixo) fica o perfil
+da caminhada nessa direção, com $s$ de $-1$ a $1$ km: $s$ negativo é andar
+de costas, no sentido oposto. A reta verde é a tangente ao perfil em $Q$, e
+o painel mostra a inclinação dela, medida no próprio perfil.
+
+<DirecionalBussola
+  explorer="direcional-perfil"
+  f={morro}
+  at={[-1, 1]}
+  x={[-2.2, 0.8]}
+  y={[-0.6, 2.4]}
+  levels={[100, 200, 300, 400]}
+  levelLabels={[{c: 100, at: [-1.256, -0.35]}, {c: 200, at: [0.6, 1.85]}, {c: 300, at: [0.6, 1.343]}, {c: 400, at: [0.6, 0.808]}]}
+  points={[{at: [0, 0], label: '\\text{cume}', dx: 22, dy: 15}]}
+  mode="perfil"
+  phi={315}
+  fname="h"
+  pointLabel="Q"
+  sLabel="s\ (\text{km})"
+  rateUnit="\text{ m por km}"
+  caption="No mapa, a região perto de Q, com as curvas de 100, 200, 300 e 400 m; a seta laranja é a direção u, e a linha tracejada é a caminhada. No gráfico, o perfil h(Q + su) dessa caminhada e a tangente em Q (verde). Comece no rumo do cume (315°) e gire a seta: a inclinação muda com a direção."
+/>
+
+O ângulo $\varphi$ do painel é o ângulo da seta, medido a partir do leste e
+girando para o norte, como na 7.30. Assim, $90^\circ$ é norte, $180^\circ$ é
+oeste, e $315^\circ$ é $45^\circ$ para o sul do leste: o rumo do cume. Três
+coisas para reparar enquanto gira:
+
+- Com $\varphi = 0^\circ$ (leste), a inclinação é a parcial em $x$, cerca de
+  286,5 m por km. Com $\varphi = 90^\circ$ (norte), é a parcial em $y$, cerca
+  de $-71{,}6$.
+- No rumo do cume, $\varphi = 315^\circ$, ela é cerca de 253,2 m por km:
+  menos que andando para leste, embora o cume esteja a sudeste.
+- Girando a seta meia volta, a inclinação troca de sinal e mantém o tamanho.
+  Andar para o lado oposto é ver o mesmo perfil de trás para a frente.
+
+**Por que o vetor precisa ser unitário.** A conta mede quanto a altitude
+muda por quilômetro andado. Andar $s$ vezes o vetor $\vec{v}$ leva a uma
+distância $\lvert s \rvert \times \lVert \vec{v} \rVert$ (7.30). Só quando
+$\lVert \vec{v} \rVert = 1$ essa distância é o próprio $\lvert s \rvert$.
+Com o vetor $(1,\ -1)$, que aponta para o cume mas mede $\sqrt{2} \approx 1{,}41$,
+cada unidade de $s$ anda 1,41 km, e a conta daria cerca de
+$253{,}2 \times \sqrt{2} \approx 358$ “m por unidade de $s$”. O terreno não
+ficou mais íngreme: a régua é que mudou.
+
+> **Definição.** Seja $f$ uma função de duas variáveis, definida em todos os
+> pontos perto de $(a, b)$, e seja $\vec{u} = (u_1,\ u_2)$ um vetor
+> **unitário**. A **derivada direcional** de $f$ em $(a, b)$ na direção
+> $\vec{u}$ é
+>
+> $$
+> D_{\vec{u}} f(a, b) = \lim_{h \to 0} \frac{f(a + h u_1,\ b + h u_2) - f(a,\ b)}{h},
+> $$
+>
+> desde que esse limite exista. Ela é a derivada, em $s = 0$, da função de
+> uma variável $s \mapsto f(a + s u_1,\ b + s u_2)$: o perfil da caminhada.
+
+Lendo os símbolos: $D$ é de “derivada”, e o $\vec{u}$ embaixo diz em que
+direção se anda. As duas parciais são casos dela. Com $\vec{u} = (1,\ 0)$, o
+passo $h$ entra só no $x$, e a conta é a definição de $f_x$ da 9.31; com
+$\vec{u} = (0,\ 1)$, é a de $f_y$.
+
+**Exemplo.** Para $f(x, y) = x^2 y$ no ponto $(1,\ 2)$, com
+$\vec{u} = (0{,}6;\ 0{,}8)$ (unitário, porque $0{,}36 + 0{,}64 = 1$), o
+ponto depois do passo é $(1 + 0{,}6h;\ 2 + 0{,}8h)$. Abrindo a conta,
+$f(1 + 0{,}6h;\ 2 + 0{,}8h) = (1 + 0{,}6h)^2 (2 + 0{,}8h) = 2 + 3{,}2h + 1{,}68h^2 + 0{,}288h^3$.
+Tirando $f(1, 2) = 2$ e dividindo por $h$ (com $h \neq 0$), sobra
+$3{,}2 + 1{,}68h + 0{,}288h^2$, que vai a $3{,}2$. Então
+$D_{\vec{u}} f(1, 2) = 3{,}2$.
+
+**Contraexemplo: a derivada direcional pode não existir.** Volte a
+$f(x, y) = \lvert x \rvert + y$, a função da 9.31 com um bico, no ponto
+$(0,\ 0)$, e ande na direção $(0{,}6;\ 0{,}8)$. O quociente é
+$\frac{\lvert 0{,}6h \rvert + 0{,}8h}{h}$. Para $h > 0$, ele vale
+$0{,}6 + 0{,}8 = 1{,}4$; para $h < 0$, vale $-0{,}6 + 0{,}8 = 0{,}2$. Os dois
+lados não se aproximam do mesmo número, e o limite não existe: o perfil
+dessa caminhada tem um bico em $s = 0$.
+
+<details>
+<summary>Confira: pela definição, calcule a derivada direcional de f(x, y) = 2x + 3y em qualquer ponto (a, b), na direção (0,6; 0,8).</summary>
+
+O quociente é
+$\frac{2(a + 0{,}6h) + 3(b + 0{,}8h) - 2a - 3b}{h} = \frac{1{,}2h + 2{,}4h}{h} = 3{,}6$
+para todo $h \neq 0$. O limite é $3{,}6$, em qualquer ponto: a rampa
+$2x + 3y$ sobe o mesmo tanto em todo lugar, como a 9.30 viu pelas retas
+igualmente espaçadas.
+
+</details>
+
+## Na direção u, a inclinação é $f_x u_1 + f_y u_2$, se f é diferenciável
+
+Medir a inclinação em cada direção, uma por uma, daria um trabalho sem fim.
+A pergunta 1 do problema pede outra coisa: calcular a inclinação no rumo do
+cume a partir das duas medidas que já existem.
+
+A ideia vem da 7.30: andar em linha reta ou andar em L leva ao mesmo lugar.
+Andar 1 km na direção $\vec{u} = (u_1,\ u_2)$ é o mesmo que andar $u_1$ km
+para leste e $u_2$ km para norte. A figura mostra isso no rumo do cume,
+$\vec{u} \approx (0{,}707;\ -0{,}707)$: a caminhada inclinada termina no
+mesmo ponto que o L de 0,707 km para leste e 0,707 km para sul.
+
+<MapaDeNivel
+  explorer="direcional-decomposicao"
+  f={morro}
+  x={[-1.4, 0.2]}
+  y={[-0.1, 1.3]}
+  levels={[100, 150, 200, 250, 300, 350, 400, 450]}
+  lineTone={0}
+  n={80}
+  fname="h"
+  step={0.5}
+  arrows={[
+    {from: [-1, 1], to: [-0.29289, 0.29289], tone: 2, width: 3},
+    {from: [-1, 1], to: [-0.29289, 1], tone: 1, dashed: true, label: 'u_1 \\approx 0{,}707', dx: 2, dy: -14},
+    {from: [-0.29289, 1], to: [-0.29289, 0.29289], tone: 1, dashed: true, label: 'u_2 \\approx -0{,}707', dx: 10, dy: 14},
+  ]}
+  labels={[{at: [-0.646, 0.646], math: '\\vec{u}', tone: 2, dx: 16, dy: -10, fontSize: 16}]}
+  points={[{at: [-1, 1], label: 'Q', tone: 2, dx: -14, dy: -10}]}
+  caption="Perto de Q, com curvas de 50 em 50 m. A seta laranja é a caminhada de 1 km no rumo do cume. As setas tracejadas azuis são o L com o mesmo começo e o mesmo fim: 0,707 km para leste e 0,707 km para sul (u₂ negativo)."
+/>
+
+Agora junte isso com a regra dos caminhos da 9.34. Quem sai de $Q$ e anda
+na direção $\vec{u}$, 1 km por hora, está no instante $s$ (em horas) no
+ponto
+
+$$
+x(s) = -1 + s\,u_1, \qquad y(s) = 1 + s\,u_2.
+$$
+
+É uma rota como as do drone: uma conta para cada coordenada. As derivadas
+das contas são $x'(s) = u_1$ e $y'(s) = u_2$, porque $u_1$ e $u_2$ são
+números fixos. A altitude ao longo da rota é $z(s) = h(x(s),\ y(s))$, e pela
+regra dos caminhos
+
+$$
+z'(0) = \frac{\partial h}{\partial x}\,u_1 + \frac{\partial h}{\partial y}\,u_2,
+$$
+
+com as parciais calculadas em $Q$. Mas $z'(0)$ é a inclinação do perfil em
+$s = 0$, que é a definição de $D_{\vec{u}} h(Q)$. O caminho por $x$
+contribui com a parcial em $x$ vezes o quanto se anda para leste por
+quilômetro; o caminho por $y$, com a parcial em $y$ vezes o quanto se anda
+para norte.
+
+A regra dos caminhos tem uma hipótese, e ela vem junto: a função precisa
+ser diferenciável no ponto (9.34). A rota, aqui, é uma reta, derivável em
+todo instante.
+
+> **Teorema.** Se $f$ é diferenciável em $(a, b)$, então a derivada
+> direcional existe em **toda** direção unitária $\vec{u} = (u_1,\ u_2)$, e
+>
+> $$
+> D_{\vec{u}} f(a, b) = \frac{\partial f}{\partial x}(a, b)\,u_1 + \frac{\partial f}{\partial y}(a, b)\,u_2.
+> $$
+
+O que o teorema permite: com **duas** medidas, as dos eixos, sabe-se a
+inclinação em **todas** as direções. É a resposta “sim” da pergunta 1, para
+funções diferenciáveis. Sem a hipótese, a fórmula pode falhar, e a seção
+“Sem diferenciabilidade, a fórmula do gradiente pode errar” mostra um caso.
+
+**As parciais exatas do morro.** Para fazer as contas, o parque publica a
+fórmula do lado oeste do morro, onde $x \le 0$ (o lado leste tem outra, logo
+abaixo):
+
+$$
+h(x, y) = 500\,e^{-x^2 - y^2/4} \quad (\text{em m, com } x \text{ e } y \text{ em km}).
+$$
+
+Derive em $x$, tratando o $y$ como número. A função de fora é $500e^{u}$, e
+a de dentro é $u = -x^2 - \frac{y^2}{4}$, cuja derivada em $x$ é $-2x$
+(regra da cadeia, [9.11](../calculo-1/regra-da-cadeia), e derivada da
+exponencial, [9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo)).
+Então $h_x = 500e^{u} \times (-2x) = -2x\,h$. Do mesmo jeito,
+$h_y = -\frac{y}{2}\,h$. Em $Q = (-1,\ 1)$:
+
+$$
+h(Q) = 500\,e^{-1{,}25} \approx 143{,}25, \qquad h_x(Q) = -2 \times (-1) \times 143{,}25 \approx 286{,}5, \qquad h_y(Q) = -0{,}5 \times 143{,}25 \approx -71{,}6.
+$$
+
+As medidas do relógio, cerca de 290 e cerca de $-70$, eram estas duas
+parciais vistas com um passo de 10 m: a conferência com um passo pequeno
+da 9.31, aqui de 0,01 km. (A letra $h$ já é a altitude, e por isso o passo
+do morro fica sem letra.)
+
+Do lado leste, onde $x \ge 0$, o morro desce mais devagar, e a fórmula é
+$h = 500\,e^{-x^2/6 - y^2/4}$. A mesma conta dá $h_x = -\frac{x}{3}\,h$ e
+$h_y = -\frac{y}{2}\,h$ ali.
+
+O morro é diferenciável em todo ponto, pelo teste da 9.33. De cada lado as
+parciais são produtos e composições de polinômios e exponenciais, contínuas.
+Na linha $x = 0$, onde a fórmula troca, a parcial em $x$ dá zero pelas duas
+fórmulas, e a parcial em $y$ é a mesma dos dois lados. Então as parciais são
+contínuas também ali.
+
+**A conta no rumo do cume.** *Previsão:* o rumo do cume tem um pedaço para
+leste, que sobe muito (286,5 por km), e um pedaço para sul, que também
+sobe (para norte desce 71,6, então para sul sobe 71,6). As duas
+contribuições somam, e cada uma entra multiplicada por 0,707. O resultado
+deve ficar perto de $0{,}7 \times (286{,}5 + 71{,}6) \approx 250$.
+
+$$
+D_{\vec{u}} h(Q) \approx 286{,}5 \times 0{,}707 + (-71{,}6) \times (-0{,}707) \approx 202{,}6 + 50{,}6 = 253{,}2 \text{ m por km}.
+$$
+
+Conferindo pela definição com um passo de 0,001 km (1 m de caminhada no
+rumo do cume), o quociente dá 253,4. Na figura, ligue a soma e gire a seta: as
+duas linhas do painel, a inclinação medida no perfil e a soma das
+contribuições, andam juntas em todas as direções.
+
+<DirecionalBussola
+  explorer="direcional-soma"
+  f={morro}
+  grad={gradMorro}
+  at={[-1, 1]}
+  x={[-2.2, 0.8]}
+  y={[-0.6, 2.4]}
+  levels={[100, 200, 300, 400]}
+  levelLabels={[{c: 100, at: [-1.256, -0.35]}, {c: 200, at: [0.6, 1.85]}, {c: 300, at: [0.6, 1.343]}, {c: 400, at: [0.6, 0.808]}]}
+  points={[{at: [0, 0], label: '\\text{cume}', dx: 22, dy: 15}]}
+  mode="perfil"
+  phi={30}
+  showSum
+  fname="h"
+  pointLabel="Q"
+  sLabel="s\ (\text{km})"
+  rateUnit="\text{ m por km}"
+  caption="A mesma caminhada, agora com a soma das contribuições no painel: a parcial em x vezes u₁ mais a parcial em y vezes u₂. Gire a seta: a soma acompanha a inclinação medida no perfil em toda direção."
+/>
+
+<details>
+<summary>Confira: para f(x, y) = x²y no ponto (1, 2), as parciais valem 4 e 1. Calcule a derivada direcional na direção (0,6; 0,8) pela fórmula e compare com o Exemplo da seção anterior.</summary>
+
+$4 \times 0{,}6 + 1 \times 0{,}8 = 2{,}4 + 0{,}8 = 3{,}2$, o mesmo número que
+o limite deu na seção anterior. A função $x^2 y$ é um polinômio, e por isso
+diferenciável (teste da 9.33): o teorema vale para ela em todo ponto.
+
+</details>
+
+## As duas parciais formam um vetor: o gradiente
+
+A soma $f_x u_1 + f_y u_2$ já apareceu neste curso com outro nome. Ela
+multiplica coordenada por coordenada e soma: é o produto escalar da 7.31
+entre o par $(f_x,\ f_y)$ e o par $(u_1,\ u_2)$. O segundo par é a direção.
+O primeiro par só depende da função e do ponto, e ganha um nome.
+
+> **Definição.** Seja $f$ uma função de duas variáveis cujas parciais
+> existem no ponto $(a, b)$. O **gradiente** de $f$ em $(a, b)$ é o vetor
+> das duas parciais:
+>
+> $$
+> \nabla f(a, b) = \begin{bmatrix} \dfrac{\partial f}{\partial x}(a, b) \\[1.2ex] \dfrac{\partial f}{\partial y}(a, b) \end{bmatrix}.
+> $$
+>
+> Se além disso $f$ é diferenciável em $(a, b)$, então, para todo vetor
+> unitário $\vec{u}$,
+>
+> $$
+> D_{\vec{u}} f(a, b) = \nabla f(a, b) \cdot \vec{u}.
+> $$
+
+Lendo os símbolos:
+
+- $\nabla$ se lê **“nabla”** (ou “gradiente de”): $\nabla f$ é “o gradiente
+  de $f$”. O símbolo é um triângulo de ponta para baixo.
+- **O gradiente é um vetor, e mesmo assim se escreve sem seta.** É uma
+  tradição da maioria dos livros e artigos: o próprio $\nabla$ já avisa que o
+  resultado é um vetor, e uma seta em cima seria repetir o aviso. Você vai
+  encontrar $\nabla f$, e quase nunca $\vec{\nabla} f$. Já o $\vec{u}$ é um
+  vetor comum e continua com seta.
+- **Em pé ou deitado.** Nas contas com matrizes, o curso escreve o
+  gradiente em pé, como uma coluna, e a
+  [9.37](./gradiente-em-relacao-a-um-vetor) fixa essa convenção. No texto
+  corrido, para economizar espaço, o mesmo vetor aparece deitado,
+  $\nabla f(1, 2) = (4,\ 1)$, como qualquer vetor do curso. São os mesmos
+  dois números, na mesma ordem: primeiro a parcial em $x$, depois a em $y$.
+
+Dois pares se confundem aqui, e vale separá-los de frente:
+
+- $\nabla f(a, b)$ é **um vetor**, num ponto; $\nabla f$, sem o ponto, é
+  **uma regra** que põe uma seta em cada ponto do plano, do jeito que $f_x$
+  é uma função e $f_x(1, 2)$ é um número (9.31).
+- **O gradiente vive no plano das entradas**, o chão do mapa, e não na
+  superfície. Para $f(x, y)$, ele tem **duas** coordenadas, uma por entrada,
+  embora o gráfico de $f$ esteja no espaço de três dimensões. A seta do
+  gradiente se desenha no mapa.
+
+A figura mostra o gradiente do morro em $Q$ montado com as duas parciais,
+como a soma de vetores da
+[7.29 Soma e multiplicação por número](../../geometria/soma-de-vetores): a
+parte para leste é $h_x \approx 286{,}5$, e a parte para norte é
+$h_y \approx -71{,}6$ (para baixo, porque é negativa).
+
+<MapaDeNivel
+  explorer="direcional-gradiente-montado"
+  f={morro}
+  x={[-1.6, 0]}
+  y={[0.3, 1.5]}
+  levels={[100, 150, 200, 250, 300]}
+  lineTone={0}
+  n={80}
+  fname="h"
+  step={0.5}
+  arrows={[
+    {from: [-1, 1], to: [-0.28374, 1], tone: 1, dashed: true, label: 'h_x \\approx 286{,}5', dx: -4, dy: -14},
+    {from: [-0.28374, 1], to: [-0.28374, 0.82093], tone: 1, dashed: true},
+    {from: [-1, 1], to: [-0.28374, 0.82093], tone: 1, width: 3},
+  ]}
+  labels={[
+    {at: [-0.28374, 0.91], math: 'h_y \\approx -71{,}6', tone: 1, dx: 8, anchor: 'start'},
+    {at: [-0.64, 0.91], math: '\\nabla h(Q)', tone: 1, dx: -4, dy: 20},
+  ]}
+  points={[{at: [-1, 1], label: 'Q', tone: 2, dx: -14, dy: -10}]}
+  caption="O gradiente do morro em Q (seta azul cheia), montado com as duas parciais: 286,5 para leste e −71,6 para norte (tracejadas). As setas estão encolhidas para 0,0025 km por m/km: o gradiente se mede em m por km, e o mapa, em km."
+/>
+
+**Exemplo.** Para $f(x, y) = x^2 y$, as parciais são $2xy$ e $x^2$
+(9.31), e $\nabla f(1, 2) = (4,\ 1)$: o par que o último “Confira” usou.
+
+**Contraexemplo.** A função $\lvert x \rvert + y$ não tem gradiente na
+origem: a parcial em $x$ não existe ali (9.31), e falta a primeira
+coordenada do vetor.
+
+<details>
+<summary>Confira: no galpão, ∇T(3, 3) = (0,4; −0,2). Qual é a inclinação da temperatura na direção (0,6; 0,8)? E na direção (1, 0)?</summary>
+
+$(0{,}4;\ -0{,}2) \cdot (0{,}6;\ 0{,}8) = 0{,}24 - 0{,}16 = 0{,}08$ °C por
+metro. Na direção $(1,\ 0)$, o produto escalar pega só a primeira
+coordenada: $0{,}4$, que é a parcial em $x$. A temperatura é um polinômio,
+diferenciável, e a fórmula vale.
+
+</details>
+
+## A maior subida é na direção do gradiente, e vale ‖∇f‖
+
+A fórmula $D_{\vec{u}} f = \nabla f \cdot \vec{u}$ põe a pergunta 2 do
+problema numa forma que a 7.31 sabe responder. Com $\theta$ o ângulo entre
+o gradiente e a direção $\vec{u}$, a fórmula do cosseno dá
+
+$$
+D_{\vec{u}} f = \nabla f \cdot \vec{u} = \lVert \nabla f \rVert \, \lVert \vec{u} \rVert \cos\theta = \lVert \nabla f \rVert \cos\theta,
+$$
+
+porque $\lVert \vec{u} \rVert = 1$. Agora siga o que muda quando a seta
+$\vec{u}$ gira:
+
+1. o tamanho $\lVert \nabla f \rVert$ não muda: ele depende só da função e
+   do ponto;
+2. só o $\cos\theta$ muda, e ele fica entre $-1$ e $1$;
+3. o maior valor, $\cos\theta = 1$, acontece com $\theta = 0^\circ$: a seta
+   $\vec{u}$ aponta para o mesmo lado do gradiente. Ali a inclinação vale
+   $\lVert \nabla f \rVert$;
+4. o menor, $\cos\theta = -1$, acontece com $\theta = 180^\circ$: o lado
+   oposto. Ali a inclinação vale $-\lVert \nabla f \rVert$, a descida mais
+   forte;
+5. com $\theta = 90^\circ$, $\cos\theta = 0$: nas duas direções
+   perpendiculares ao gradiente, o terreno não sobe nem desce.
+
+Na figura, a seta azul é o gradiente do morro em $Q$, e a laranja é a
+direção $\vec{u}$. Na entrada, a seta laranja dá uma volta inteira, e o
+gráfico ao lado desenha a inclinação em cada direção. Depois, gire a
+seta você mesmo.
+
+<DirecionalBussola
+  explorer="direcional-cosseno"
+  f={morro}
+  grad={gradMorro}
+  at={[-1, 1]}
+  x={[-2.2, 0.8]}
+  y={[-0.6, 2.4]}
+  levels={[100, 200, 300, 400]}
+  levelLabels={[{c: 100, at: [-1.256, -0.35]}, {c: 200, at: [0.6, 1.85]}, {c: 300, at: [0.6, 1.343]}, {c: 400, at: [0.6, 0.808]}]}
+  points={[{at: [0, 0], label: '\\text{cume}', dx: 22, dy: 15}]}
+  mode="cosseno"
+  phi={315}
+  gradScale={0.0042}
+  fname="h"
+  pointLabel="Q"
+  rateUnit="\text{ m por km}"
+  caption="No mapa, o gradiente de h em Q (azul, encolhido para 0,0042 km por m/km), a direção u (laranja), o ângulo θ entre eles e a curva de nível que passa por Q (verde tracejada). No gráfico, a inclinação em cada direção φ: uma onda de cosseno que vai de −295 a 295. O máximo fica no rumo do gradiente, e os pontos verdes, onde a inclinação é zero, são as duas direções da curva de nível."
+/>
+
+O gráfico é a fórmula desenhada: uma onda de cosseno, com o pico no rumo
+do gradiente e a altura $\lVert \nabla h(Q) \rVert \approx 295{,}3$.
+
+> **Teorema (direção de maior subida).** Seja $f$ diferenciável em $P$, com
+> $\nabla f(P) \neq \vec{0}$. Entre todos os vetores unitários $\vec{u}$:
+>
+> - a derivada direcional $D_{\vec{u}} f(P)$ é a **maior** possível quando
+>   $\vec{u} = \frac{\nabla f(P)}{\lVert \nabla f(P) \rVert}$, e esse maior
+>   valor é $\lVert \nabla f(P) \rVert$;
+> - ela é a **menor** possível quando
+>   $\vec{u} = -\frac{\nabla f(P)}{\lVert \nabla f(P) \rVert}$, e esse menor
+>   valor é $-\lVert \nabla f(P) \rVert$;
+> - ela é zero exatamente nas duas direções unitárias perpendiculares a
+>   $\nabla f(P)$.
+>
+> Se $\nabla f(P) = \vec{0}$, então $D_{\vec{u}} f(P) = 0$ em toda direção.
+
+Duas leituras do teorema:
+
+- **O gradiente aponta para onde a função sobe mais depressa, e o tamanho
+  dele é essa subida.** Por isso $\lVert \nabla f \rVert$ grande quer dizer
+  terreno íngreme naquele ponto, e não terreno alto (Erro 7).
+- **É uma afirmação sobre o ponto, e não sobre o caminho inteiro.** O
+  gradiente diz qual direção sobe mais depressa **logo ao sair** de $P$.
+  Ele não promete que essa direção leve ao ponto mais alto do mapa.
+
+**Exemplo.** Para $f(x, y) = x^2 y$ em $(1,\ 2)$, com
+$\nabla f(1, 2) = (4,\ 1)$: a maior inclinação é
+$\lVert (4,\ 1) \rVert = \sqrt{17} \approx 4{,}12$, na direção
+$\frac{(4,\ 1)}{\sqrt{17}} \approx (0{,}970;\ 0{,}243)$. A inclinação 3,2
+da direção $(0{,}6;\ 0{,}8)$ fica abaixo desse máximo, como tinha de ficar.
+
+**Contraexemplo.** Quando o gradiente é nulo, a frase “a direção do
+gradiente” perde o sentido, porque o vetor nulo não aponta para lado nenhum.
+No cume do morro, $\nabla h(0, 0) = (0,\ 0)$, e toda direção tem inclinação
+zero no começo: o topo é plano no ponto mais alto.
+
+**Um cuidado com as unidades.** No morro, $x$ e $y$ estão os dois em km, e
+“andar 1 km na direção $\vec{u}$” tem sentido. Na tarifa da corrida,
+$Q(d, t)$, uma entrada está em km e a outra em minutos. O gradiente em
+$(10,\ 15)$ é $(2;\ 0{,}8)$, e o vetor unitário na direção dele mistura km
+com minutos. Se o tempo for medido em horas, a parcial do tempo vira
+$0{,}8 \times 60 = 48$ reais por hora, e o gradiente vira $(2,\ 48)$, que
+aponta para outro lado. A direção de maior subida só tem sentido físico
+quando as entradas são medidas na mesma unidade. Quando não são, ela
+depende da escolha das unidades (Exercício 11).
+
+<details>
+<summary>Confira: f é diferenciável e ∇f(P) = (3, 4). Qual é a maior inclinação em P, e em que direção? Qual é a inclinação na direção (0,8; −0,6)?</summary>
+
+A maior inclinação é $\lVert (3,\ 4) \rVert = 5$, na direção
+$\frac{(3,\ 4)}{5} = (0{,}6;\ 0{,}8)$. Na direção $(0{,}8;\ -0{,}6)$, que é
+unitária, a inclinação é $3 \times 0{,}8 + 4 \times (-0{,}6) = 2{,}4 - 2{,}4 = 0$:
+essa direção é perpendicular ao gradiente, e o terreno não sobe nem desce
+logo ao sair de $P$ por ela.
+
+</details>
+
+## Resolvendo o problema do morro
+
+As três perguntas da abertura têm resposta, com o gradiente do morro em
+$Q$, $\nabla h(Q) \approx (286{,}5;\ -71{,}6)$ m por km.
+
+**1. No rumo do cume, quanto o terreno sobe?** O morro é diferenciável, e a
+inclinação em qualquer direção sai das duas parciais. No rumo do cume,
+$\vec{u} \approx (0{,}707;\ -0{,}707)$, ela é cerca de 253,2 m por km: uma
+rampa de 25,3%. Não foi preciso medir essa direção.
+
+**2. Em que direção o terreno sobe mais depressa, e quanto?** Na direção do
+gradiente. Como $\nabla h(Q) = h(Q) \times (2;\ -0{,}5)$, ele aponta para o
+mesmo lado de $(4,\ -1)$, e o vetor unitário é
+$\frac{(4,\ -1)}{\sqrt{17}} \approx (0{,}970;\ -0{,}243)$: leste, uns 14°
+para o sul. Nessa direção o terreno sobe
+
+$$
+\lVert \nabla h(Q) \rVert = \sqrt{286{,}5^2 + 71{,}6^2} \approx 295{,}3 \text{ m por km},
+$$
+
+uma rampa de 29,5%. Com as medidas do relógio (290 e $-70$), a conta daria
+cerca de 298 m por km, num rumo uns 13,6° ao sul do leste: as duas medidas
+curtas já davam a resposta com pouco erro.
+
+**3. A direção mais íngreme é a do cume?** Não. O rumo do cume faz 45° com
+o leste, para o sul, e o gradiente faz 14°. O ângulo entre os dois é de
+cerca de 31°, e a conta confere:
+$295{,}3 \times \cos 31^\circ \approx 295{,}3 \times 0{,}857 \approx 253$, a
+inclinação da pergunta 1.
+
+O motivo está no mapa. Do lado oeste, o morro cai depressa no sentido
+leste-oeste ($x^2$ na fórmula) e devagar no sentido norte-sul
+($\frac{y^2}{4}$). As curvas de nível são ovais achatadas, e não círculos em
+volta do cume. A direção mais íngreme é a que vai mais depressa de uma curva
+para a vizinha, e ela atravessa as curvas em ângulo reto, como a seção
+“O gradiente é perpendicular à curva de nível” vai mostrar. Ela não precisa
+apontar para o cume.
+
+Na figura, a linha laranja é o caminho de quem segue sempre a direção mais
+íngreme, corrigindo o rumo a cada passo. Ela sai de $Q$ quase para leste,
+curva, e chega ao cume vindo do norte, depois de 1,60 km (o caminho reto tem
+1,41 km).
+
+<MapaDeNivel
+  explorer="direcional-resolucao"
+  f={morro}
+  x={[-2, 2]}
+  y={[-1.5, 2.5]}
+  levels={[100, 200, 300, 400]}
+  bands
+  n={90}
+  fname="h"
+  step={1}
+  path={{points: subida, tone: 2, dots: false, width: 3, animate: true, duration: 3}}
+  arrows={[
+    {from: [-1, 1], grad: true, scale: 0.0045, tone: 1, label: '\\nabla h(Q)', dx: 50, dy: 4},
+    {from: [-1, 1], to: [-0.08, 0.08], tone: 3, dashed: true},
+  ]}
+  grad={gradMorro}
+  points={[
+    {at: [-1, 1], label: 'Q', tone: 2, dx: -14, dy: -12},
+    {at: [0, 0], label: '\\text{cume}', tone: 0, dx: 26, dy: 10},
+  ]}
+  caption="Em Q, o gradiente (azul, encolhido para 0,0045 km por m/km) aponta quase para leste; o rumo do cume (verde tracejado) faz uns 31° com ele. A linha laranja é o caminho de maior subida: em cada ponto ela segue o gradiente dali, atravessa as curvas em ângulo reto e chega ao cume pelo norte."
+/>
+
+Um aviso sobre esse caminho. Aqui ele chega ao cume porque o cume é o único
+ponto do morro onde o gradiente é nulo. Num terreno com vários morros, o
+caminho de maior subida leva ao topo do morro em que você já está. Esse
+topo pode não ser o mais alto do mapa. E o caminho pode até parar num ponto
+de gradiente nulo que não é topo nenhum (seção “Gradiente nulo não quer
+dizer mínimo”).
+
+## A soma dos caminhos é um produto escalar: ∇f · r'(t)
+
+A conta da seção sobre $f_x u_1 + f_y u_2$ usou a regra dos caminhos numa
+rota reta e com rapidez 1. Ela vale em qualquer rota. Dê um nome à rota
+inteira, como um vetor que muda com o tempo:
+
+$$
+\vec{r}(t) = (x(t),\ y(t)), \qquad \vec{r}\,'(t) = (x'(t),\ y'(t)).
+$$
+
+O vetor $\vec{r}\,'(t)$ é o **vetor velocidade** da 9.34. Agora releia a
+regra dos caminhos com os dois vetores na mão:
+
+$$
+\frac{dz}{dt} = \frac{\partial f}{\partial x}\,x'(t) + \frac{\partial f}{\partial y}\,y'(t) = \nabla f(\vec{r}(t)) \cdot \vec{r}\,'(t).
+$$
+
+A soma dos dois caminhos é o produto escalar do gradiente, no ponto onde o
+drone está, com a velocidade dele. A hipótese continua a da 9.34: $f$
+diferenciável no ponto $\vec{r}(t)$ e a rota derivável no instante $t$.
+
+**O drone A, outra vez.** Em $t = 1$, o drone está em $(3,\ 3)$, com
+$\nabla T(3, 3) = (0{,}4;\ -0{,}2)$ e $\vec{r}\,'(1) = (2,\ 1)$:
+
+$$
+\frac{dz}{dt} = (0{,}4;\ -0{,}2) \cdot (2,\ 1) = 0{,}8 - 0{,}2 = 0{,}6 \text{ °C por segundo},
+$$
+
+o mesmo número da 9.34. A fórmula do cosseno separa esse número em dois
+fatores com significado:
+
+$$
+\nabla T \cdot \vec{r}\,' = \lVert \vec{r}\,' \rVert \times \left(\nabla T \cdot \frac{\vec{r}\,'}{\lVert \vec{r}\,' \rVert}\right).
+$$
+
+O primeiro fator é a rapidez do drone, $\lVert (2,\ 1) \rVert = \sqrt{5} \approx 2{,}236$
+metros por segundo. O segundo é a derivada direcional na direção do voo,
+$\frac{0{,}6}{\sqrt{5}} \approx 0{,}268$ °C por metro. Em palavras: graus
+por segundo são graus por metro vezes metros por segundo. Voar com o dobro da
+rapidez, na mesma direção, dobra a taxa da leitura, e a temperatura do
+galpão não mudou nada.
+
+<MapaDeNivel
+  explorer="direcional-drone"
+  f={temperatura}
+  grad={(x, y) => [-0.1 * (x - 7), -0.1 * (y - 1)]}
+  x={[0, 10]}
+  y={[0, 7]}
+  levels={[21, 22, 23, 24, 24.5]}
+  bands
+  bandTone={3}
+  lineTone={3}
+  fname="T"
+  axisLabels={['x\\ (\\text{m})', 'y\\ (\\text{m})']}
+  path={{points: [[1, 2], [3, 3], [5, 4], [7, 5], [9, 6]], tone: 2}}
+  arrows={[
+    {from: [3, 3], grad: true, scale: 5, tone: 1, label: '\\nabla T', dx: 10, dy: 12},
+    {from: [3, 3], vec: [2, 1], tone: 2, label: "\\vec{r}\\,'(1)", dx: -4, dy: -16},
+  ]}
+  points={[
+    {at: [7, 1], label: '\\text{aquecedor}', tone: 0, dy: -16},
+    {at: [3, 3], label: 'P(1)', tone: 2, dx: -22, dy: -10},
+  ]}
+  caption="O galpão da 9.34. Em P(1) = (3, 3), a seta azul é o gradiente da temperatura (aumentado 5 vezes), que aponta direto para o aquecedor, e a laranja é a velocidade do drone, (2, 1). A taxa da leitura é o produto escalar das duas: 0,6 °C por segundo."
+/>
+
+Repare na seta azul: no galpão, o gradiente aponta **direto para o
+aquecedor**. As curvas de nível ali são círculos em volta do aquecedor, e a
+direção mais íngreme é a do raio. No morro, com curvas achatadas, isso não
+acontecia.
+
+<details>
+<summary>Confira: um segundo drone passa por (3, 3) com velocidade (−1, 2). A leitura dele sobe ou desce, e a que ritmo?</summary>
+
+$(0{,}4;\ -0{,}2) \cdot (-1,\ 2) = -0{,}4 - 0{,}4 = -0{,}8$ °C por segundo:
+a leitura desce. O drone se afasta do aquecedor nos dois sentidos, para
+oeste e para norte, e os dois caminhos esfriam a leitura.
+
+</details>
+
+## O gradiente é perpendicular à curva de nível
+
+Quem anda sobre uma curva de nível não sobe nada (9.30). Isso já diz em que
+direção o gradiente fica. Siga o argumento:
+
+1. Ande sobre a curva de nível $c$ por uma rota derivável $\vec{r}(t)$.
+   Como você não sai da curva, $f(\vec{r}(t)) = c$ em todo instante.
+2. Uma função constante tem derivada zero. Então a taxa da leitura é zero:
+   $\frac{d}{dt} f(\vec{r}(t)) = 0$.
+3. Pela seção anterior, essa taxa é $\nabla f(\vec{r}(t)) \cdot \vec{r}\,'(t)$.
+   Então $\nabla f(\vec{r}(t)) \cdot \vec{r}\,'(t) = 0$.
+4. Produto escalar zero, com os dois vetores não nulos, é ângulo reto
+   (7.31). A velocidade de quem anda sobre a curva aponta ao longo da curva.
+   Então o gradiente é perpendicular à curva.
+
+O drone do Exemplo 2 da 9.34 fez exatamente isso: voou em círculo em volta
+do aquecedor, sobre uma curva de nível, e os dois caminhos se anularam em
+todo instante. A velocidade dele era tangente ao círculo, e o gradiente
+apontava para o centro, ao longo do raio: um ângulo reto.
+
+Arraste o ponto $Q$ pelo morro (ou use os deslizantes). A curva tracejada é
+a curva de nível que passa por ele, e a seta é o gradiente ali. Em qualquer
+lugar fora do cume (onde o gradiente é nulo e a seta some), a seta cruza a
+curva em ângulo reto. Repare também no tamanho: onde as
+curvas ficam juntas, a seta é comprida.
+
+<MapaDeNivel
+  explorer="direcional-perpendicular"
+  f={morro}
+  grad={gradMorro}
+  x={[-2, 4]}
+  y={[-3, 3]}
+  levels={[100, 200, 300, 400]}
+  bands
+  n={90}
+  fname="h"
+  gradScale={0.004}
+  drag={{at: [-1, 1], level: true, norm: true, label: 'Q', snap: 0.05}}
+  points={[{at: [0, 0], label: '\\text{cume}', tone: 0, dy: -18}]}
+  caption="Arraste Q. A curva tracejada verde é a curva de nível que passa por Q, e a seta laranja é o gradiente ali (encolhido para 0,004 km por m/km). Ela cruza a curva em ângulo reto e é mais comprida onde as curvas estão juntas, do lado oeste."
+/>
+
+> **Teorema.** Seja $f$ diferenciável nos pontos de uma rota derivável
+> $\vec{r}(t)$ que anda sobre uma curva de nível de $f$, isto é,
+> $f(\vec{r}(t)) = c$ para todo $t$. Então
+>
+> $$
+> \nabla f(\vec{r}(t)) \cdot \vec{r}\,'(t) = 0
+> $$
+>
+> em todo instante. Quando o gradiente e a velocidade não são nulos, eles
+> são perpendiculares: o gradiente é perpendicular à curva de nível.
+
+**Exemplo.** Na rampa $f(x, y) = 2x + 3y$ da 9.30, o gradiente é $(2,\ 3)$
+em todo ponto, e as curvas de nível são as retas $2x + 3y = c$. Uma dessas
+retas tem a direção $(3,\ -2)$: andando 3 para a direita e 2 para baixo, o
+custo muda $2 \times 3 + 3 \times (-2) = 0$. E
+$(2,\ 3) \cdot (3,\ -2) = 6 - 6 = 0$: o gradiente é perpendicular às retas
+de nível.
+
+**Contraexemplo: onde o gradiente é nulo, não há direção para ser
+perpendicular.** Na sela $f(x, y) = xy$ da 9.30, a curva de nível 0 são os
+dois eixos, que se cruzam na origem. Ali o gradiente,
+$(y,\ x) = (0,\ 0)$, é nulo. O teorema continua verdadeiro (o produto
+escalar com o vetor nulo dá zero), mas não diz nada: na origem, a “curva”
+de nível nem tem uma direção só. Perto de um ponto onde as parciais são
+contínuas e o gradiente **não** é nulo, a curva de nível é de fato uma curva
+lisa passando pelo ponto. Esse fato fica sem prova aqui: é um teorema de
+cursos mais adiante (o teorema da função implícita), e é ele que garante que a derivação implícita
+da [9.14](../calculo-1/derivacao-implicita) faz sentido.
+
+**O espaçamento das curvas dá o tamanho do gradiente:
+$\Delta c \div d \approx \lVert \nabla f \rVert$.** A 9.30 leu a subida
+média entre duas curvas vizinhas como $\frac{\Delta c}{d}$. Perto de $Q$, o
+caminho mais curto entre as duas curvas vizinhas segue, aproximadamente, a
+direção perpendicular a elas, que é a do gradiente. Saindo de $Q$ e seguindo
+o gradiente, a curva de 100 m fica
+0,162 km para trás e a de 200 m, 0,176 km para a frente: $d \approx 0{,}338$ km.
+A subida média é $\frac{100}{0{,}338} \approx 296$ m por km, perto de
+$\lVert \nabla h(Q) \rVert \approx 295{,}3$. Curvas juntas, gradiente
+comprido.
+
+<details>
+<summary>Confira: para f(x, y) = x² + y², calcule ∇f(3, 4). Mostre que ele é perpendicular à curva de nível que passa por (3, 4).</summary>
+
+$\nabla f = (2x,\ 2y)$, e $\nabla f(3, 4) = (6,\ 8)$. A curva de nível que
+passa por $(3,\ 4)$ é o círculo $x^2 + y^2 = 25$, e a tangente a ele em
+$(3,\ 4)$ tem a direção $(-4,\ 3)$, perpendicular ao raio $(3,\ 4)$. O
+produto $(6,\ 8) \cdot (-4,\ 3) = -24 + 24 = 0$. O gradiente aponta para
+fora, ao longo do raio. No galpão a seta também seguia o raio, mas para
+dentro, porque lá a temperatura cresce em direção ao centro.
+
+</details>
+
+## Sem diferenciabilidade, a fórmula do gradiente pode errar
+
+O teorema da seção sobre $f_x u_1 + f_y u_2$ pede $f$ diferenciável. A
+hipótese parece técnica, mas sem ela a fórmula erra, mesmo numa função
+contínua e com derivada direcional em todas as direções. O caso que mostra
+isso é a função do Exercício 15 da
+[9.33 Plano tangente](./plano-tangente-e-diferenciabilidade), que lá já
+apareceu como contínua e não diferenciável na origem:
+
+$$
+g(x, y) = \frac{x^2 y}{x^2 + y^2} \text{ fora da origem}, \qquad g(0, 0) = 0.
+$$
+
+**A derivada direcional existe em toda direção.** Ande da origem na direção
+unitária $\vec{u} = (u_1,\ u_2)$. Para $h \neq 0$,
+
+$$
+\frac{g(h u_1,\ h u_2) - g(0, 0)}{h} = \frac{1}{h} \times \frac{h^2 u_1^2 \times h u_2}{h^2 (u_1^2 + u_2^2)} = u_1^2\,u_2,
+$$
+
+porque $u_1^2 + u_2^2 = 1$. O quociente nem depende de $h$, e o limite é
+$D_{\vec{u}} g(0, 0) = u_1^2 u_2$. Cada caminhada reta pela origem é uma reta
+inclinada sobre a superfície.
+
+**A fórmula dá outro número.** Nos eixos, $g$ vale zero (o numerador
+$x^2 y$ é zero quando $x = 0$ ou $y = 0$). Por isso as duas parciais na
+origem valem 0, e $\nabla g(0, 0) = (0,\ 0)$. A fórmula diria
+$\nabla g \cdot \vec{u} = 0$ em toda direção. Na diagonal,
+$\vec{u} = \left(\frac{1}{\sqrt{2}};\ \frac{1}{\sqrt{2}}\right)$, a
+inclinação de verdade é $\frac{1}{2} \times \frac{1}{\sqrt{2}} \approx 0{,}354$.
+
+<Superficie3D
+  explorer="direcional-contra-3d"
+  f={contra}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  z={[-0.6, 0.6]}
+  n={28}
+  view={[-35, 24]}
+  aspect={[1, 1, 0.7]}
+  tangentPlane={{at: [0, 0], size: 0.85, opacity: 0.3, point: false}}
+  curves={[
+    {x: (s) => 0.70711 * s, y: (s) => 0.70711 * s, t: [-1.2, 1.2], tone: 2, width: 3},
+    {x: (s) => -0.70711 * s, y: (s) => 0.70711 * s, t: [-1.2, 1.2], tone: 2, width: 3},
+  ]}
+  points={[{at: [0, 0, 0], label: 'O', tone: 0, dx: -14, dy: 8}]}
+  caption="O gráfico de g = x²y/(x² + y²). As duas diagonais (laranja) são retas sobre a superfície, inclinadas: em cada direção a derivada direcional existe. O plano verde é z = 0, o único plano que a fórmula do gradiente permitiria, porque as duas parciais na origem valem zero. As diagonais saem desse plano: nenhum plano contém todas as retas da origem."
+/>
+
+Na figura seguinte, o gráfico ao lado compara as duas coisas em cada
+direção $\varphi$: a inclinação medida (azul) e a que a fórmula daria
+(verde tracejada, sempre zero). Para uma função diferenciável, as duas
+curvas coincidiriam: com este gradiente nulo, as duas seriam a reta zero.
+Aqui a
+curva medida é $\cos^2\varphi\,\sen\varphi$, que não é uma onda de cosseno.
+
+<DirecionalBussola
+  explorer="direcional-contra"
+  f={contra}
+  at={[0, 0]}
+  x={[-1.3, 1.3]}
+  y={[-1.3, 1.3]}
+  levels={[-0.3, -0.2, -0.1, 0.1, 0.2, 0.3]}
+  mode="cosseno"
+  formula
+  normLine={false}
+  showLevel={false}
+  sweep={false}
+  phi={45}
+  fname="g"
+  pointLabel="O"
+  digits={3}
+  tick={0.5}
+  caption="No mapa, curvas de nível de g, de −0,3 a 0,3 de 0,1 em 0,1, e a direção u saindo da origem O. No gráfico, a inclinação medida em cada direção (azul) e a fórmula ∇g(0, 0) · u = 0 (verde tracejada). As duas só coincidem nas quatro direções dos eixos: 0°, 90°, 180° e 270°."
+/>
+
+O que deu errado é a hipótese. Esta $g$ é contínua na origem, porque
+$\lvert g(x, y) \rvert \le \lvert y \rvert$ (a fração
+$\frac{x^2}{x^2 + y^2}$ fica entre 0 e 1), e $\lvert y \rvert$ vai a zero.
+Mesmo assim, $g$ **não** é diferenciável na origem. Se fosse, o teorema
+garantiria $D_{\vec{u}} g = \nabla g \cdot \vec{u} = 0$ em toda direção, e
+a diagonal dá 0,354. Ter derivada em todas as direções não basta: elas
+precisam se encaixar num plano, e é isso que “diferenciável” exige (9.33).
+
+Para as funções deste curso feitas de polinômios, senos, cossenos e
+exponenciais, o teste da 9.33 garante a diferenciabilidade em todo ponto
+onde as fórmulas estão definidas, e a fórmula do gradiente vale. O cuidado
+é com as funções definidas por pedaços, com divisões que dão
+$\frac{0}{0}$ ou com bicos.
+
+<details>
+<summary>Confira: para a mesma g, qual é a derivada direcional na origem na direção (0,6; 0,8)? E na direção (0,8; 0,6)? Por que as duas são diferentes, se o gradiente é o mesmo?</summary>
+
+Pela conta da seção, $D_{\vec{u}} g(0, 0) = u_1^2 u_2$. Na direção
+$(0{,}6;\ 0{,}8)$: $0{,}36 \times 0{,}8 = 0{,}288$. Na direção
+$(0{,}8;\ 0{,}6)$: $0{,}64 \times 0{,}6 = 0{,}384$. Para uma função
+diferenciável, as duas seriam o produto escalar do mesmo gradiente com a
+direção. Aqui o gradiente é $(0,\ 0)$ e o produto daria zero nas duas. A
+fórmula não se aplica, porque $g$ não é diferenciável na origem. Fica a
+relação entre as três ideias: diferenciável implica contínua e com derivada
+em toda direção, mas $g$ mostra que as duas coisas juntas não implicam
+diferenciável.
+
+</details>
+
+## Gradiente nulo não quer dizer mínimo
+
+No cume do morro, o gradiente é nulo. No fundo de uma tigela também. É
+tentador concluir a volta: gradiente nulo, então fundo ou topo. A
+conclusão é falsa, e o caso que a desmonta é a sela $f(x, y) = xy$ da 9.30.
+
+Na origem, $\nabla f(0, 0) = (0,\ 0)$: as duas parciais, $y$ e $x$, valem
+zero. Pelo teorema da maior subida, a inclinação é zero em toda direção, e o
+plano tangente é o horizontal $z = 0$. Mesmo assim:
+
+- andando pela diagonal $y = x$, a altura é $f(t, t) = t^2$, que sobe para
+  os dois lados: a origem é o ponto mais baixo desse caminho;
+- andando pela outra diagonal, $y = -x$, a altura é $f(t, -t) = -t^2$, que
+  desce para os dois lados: a origem é o ponto mais alto desse caminho.
+
+Perto da origem há pontos mais altos e mais baixos que ela. A origem não é
+mínimo nem máximo: é uma **sela**.
+
+<Superficie3D
+  explorer="direcional-sela"
+  f={(x, y) => x * y}
+  x={[-2, 2]}
+  y={[-2, 2]}
+  z={[-4, 4]}
+  n={28}
+  view={[25, 24]}
+  aspect={[1, 1, 0.75]}
+  tangentPlane={{at: [0, 0], size: 1.4, opacity: 0.3, label: '\\nabla f = \\vec{0}', dy: -22}}
+  curves={[
+    {x: (s) => s, y: (s) => s, t: [-1.6, 1.6], tone: 2, width: 3},
+    {x: (s) => s, y: (s) => -s, t: [-1.6, 1.6], tone: 1, width: 3},
+  ]}
+  caption="A sela z = xy. Na origem o gradiente é nulo, e o plano tangente (verde) é horizontal. Pela diagonal y = x (laranja) a superfície sobe dos dois lados; pela diagonal y = −x (azul) ela desce dos dois lados. A origem não é mínimo nem máximo."
+/>
+
+O que vale é a frase no outro sentido, a versão do teorema de Fermat da 9.17
+para duas variáveis:
+
+> **Fato.** Se $f$ é diferenciável em $P$, e $P$ é um ponto de mínimo local
+> ou de máximo local **no interior** do domínio, então $\nabla f(P) = \vec{0}$.
+> A volta é falsa: gradiente nulo não garante mínimo nem máximo.
+
+O porquê é o Fermat de uma variável, aplicado às fatias. Se $P$ é mínimo
+local, a fatia $x \mapsto f(x, b)$ também tem mínimo local em $x = a$, num
+ponto interior, e pela 9.17 a derivada dela ali é zero: $f_x(P) = 0$. A
+fatia em $y$ dá $f_y(P) = 0$. O mesmo vale para máximo.
+
+Um ponto onde o gradiente é nulo se chama **ponto crítico**, como no
+Cálculo 1. A [9.40 Pontos críticos](./pontos-criticos) separa, entre eles,
+o fundo, o topo e a sela.
+
+<details>
+<summary>Confira: a função f(x, y) = x³ + y² tem gradiente nulo na origem? A origem é mínimo?</summary>
+
+$\nabla f = (3x^2,\ 2y)$, que na origem vale $(0,\ 0)$. Mas a origem não é
+mínimo: no eixo $x$, $f(t, 0) = t^3$, que fica negativo para $t < 0$, abaixo
+de $f(0, 0) = 0$. É o $x^3$ da pergunta 7 das ideias anteriores, agora como
+uma fatia.
+
+</details>
+
+## Com n entradas, o gradiente é uma coluna de n parciais
+
+Nada nas contas desta lição dependeu de haver duas entradas. Com $n$
+entradas, $f(x_1, \ldots, x_n)$, a definição da derivada direcional é a
+mesma, com $\vec{u}$ unitário em $\mathbb{R}^n$, e a regra dos caminhos da
+9.34 tem uma parcela por entrada. O gradiente ganha uma coordenada por
+entrada:
+
+$$
+\nabla f(\vec{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1}(\vec{x}) \\[1.2ex] \vdots \\[0.6ex] \dfrac{\partial f}{\partial x_n}(\vec{x}) \end{bmatrix},
+\qquad
+D_{\vec{u}} f(\vec{x}) = \nabla f(\vec{x}) \cdot \vec{u} = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}(\vec{x})\,u_i,
+$$
+
+a segunda fórmula com $f$ diferenciável em $\vec{x}$ (a 9.33 dá a mesma
+definição de diferenciável para $n$ entradas). O teorema da maior subida
+também continua valendo: máximo $\lVert \nabla f \rVert$, na direção do
+gradiente. No plano e no espaço (7.34), a prova é a fórmula do cosseno. Em
+$\mathbb{R}^n$, ela se apoia na mesma desigualdade,
+$\lvert \vec{a} \cdot \vec{b} \rvert \le \lVert \vec{a} \rVert \, \lVert \vec{b} \rVert$
+(a desigualdade de Cauchy-Schwarz), que vale em qualquer dimensão. Para dois
+vetores não nulos, o produto $\vec{a} \cdot \vec{b}$ só chega a
+$\lVert \vec{a} \rVert \, \lVert \vec{b} \rVert$ quando eles apontam para o
+mesmo lado.
+
+Em $\mathbb{R}^5$ não há mapa para desenhar, mas o gradiente continua sendo
+um vetor, com cinco números, e continua apontando para onde $f$ sobe mais
+depressa. Com $n = 2$, o caso que dá para desenhar é a perda do aquecedor da
+9.29:
+
+$$
+L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772,
+\qquad
+\nabla L(w, b) = \begin{bmatrix} 22w + 6b - 33 \\ 6w + 2b - 9{,}04 \end{bmatrix}.
+$$
+
+Na origem, $\nabla L(0, 0) = (-33;\ -9{,}04)$, com tamanho
+$\sqrt{33^2 + 9{,}04^2} \approx 34{,}22$. A perda **desce** mais depressa
+no sentido contrário, $-\nabla L$, na direção unitária
+$\frac{(33;\ 9{,}04)}{34{,}22} \approx (0{,}964;\ 0{,}264)$, com
+inclinação $-34{,}22$. Mexer só no peso $w$ daria $-33$: um pouco menos.
+
+**Qual passo de tamanho dado derruba mais a perda.** O Exercício 12 da
+[9.33](./plano-tangente-e-diferenciabilidade) comparou dois passos de
+tamanho $0{,}1$, um só em $w$ e outro só em $b$, e deixou a pergunta para
+esta lição: entre **todos** os passos de tamanho $0{,}1$, em qualquer
+direção, qual derruba mais? Um passo de tamanho $0{,}1$ na direção unitária
+$\vec{u}$ é $(h, k) = 0{,}1\,\vec{u}$. Pela aproximação linear da 9.33, a
+perda muda cerca de $L_w h + L_b k = 0{,}1 \times (\nabla L \cdot \vec{u})$.
+Pelo teorema da maior subida, esse número é o mais negativo possível com
+$\vec{u}$ no sentido de $-\nabla L$. O passo é
+$0{,}1 \times (0{,}964;\ 0{,}264) \approx (0{,}0964;\ 0{,}0264)$, e a
+aproximação prevê uma queda de $0{,}1 \times 34{,}22 \approx 3{,}42$, contra
+$3{,}3$ do passo $(0{,}1;\ 0)$. Na conta exata, as quedas são $3{,}30$ e
+$3{,}19$: o passo contra o gradiente também ganha. A resposta vale para
+passos pequenos, que é onde a aproximação linear é boa; com passos
+grandes, o termo de erro pesa, e é a 9.41 que trata do tamanho do passo.
+
+<MapaDeNivel
+  explorer="direcional-perda"
+  f={perda}
+  grad={(w, b) => [22 * w + 6 * b - 33, 6 * w + 2 * b - 9.04]}
+  x={[-0.3, 2.1]}
+  y={[-0.9, 1.5]}
+  levels={[0.5, 2, 5, 10, 16, 22]}
+  bands
+  n={90}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  arrows={[{from: [0, 0], vec: [0.9645, 0.2642], tone: 2, width: 3, label: '-\\nabla L', dx: 6, dy: -14}]}
+  points={[
+    {at: [0, 0], label: '(0,\\ 0)', tone: 2, dx: -10, dy: 18},
+    {at: [1.47, 0.11], label: '\\text{mín}', tone: 3, dx: 22, dy: -10},
+  ]}
+  caption="Curvas de nível da perda do aquecedor, L(w, b). Na origem, a seta laranja é a direção de descida mais forte, −∇L, desenhada com 1 unidade de comprimento. As curvas são elipses tão compridas que, nesta janela, aparecem só os trechos do meio. A seta atravessa as curvas em ângulo reto e não aponta exatamente para o mínimo, (1,47; 0,11)."
+/>
+
+É a mesma situação do morro: a direção de descida mais forte é perpendicular
+às curvas, e não aponta para o mínimo (o ângulo entre as duas direções é de
+uns 11°). Um passo curto nessa direção diminui a perda; depois, no ponto novo, o
+gradiente é outro, e o passo seguinte corrige o rumo. É a descida do
+gradiente da
+[1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente),
+agora com dois parâmetros, e a 9.41 faz essa caminhada até o fundo.
+
+<details>
+<summary>Confira: para f(x, y, z) = xyz, calcule ∇f(1, 2, 3) e a maior inclinação nesse ponto.</summary>
+
+As parciais são $yz$, $xz$ e $xy$, e no ponto valem $6$, $3$ e $2$:
+$\nabla f(1, 2, 3) = (6,\ 3,\ 2)$. A maior inclinação é o tamanho do
+gradiente, $\sqrt{36 + 9 + 4} = \sqrt{49} = 7$, na direção
+$\left(\frac{6}{7};\ \frac{3}{7};\ \frac{2}{7}\right)$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma direção dada por um vetor que não é unitário
+
+Para $f(x, y) = x^2 + 3xy$, calcule a inclinação no ponto $(1,\ 2)$ na
+direção do vetor $(3,\ 4)$.
+
+O vetor $(3,\ 4)$ mede 5, e a definição pede um vetor unitário. Normalize
+primeiro: $\vec{u} = \frac{(3,\ 4)}{5} = (0{,}6;\ 0{,}8)$. Pela pergunta 3
+das ideias anteriores, $\nabla f(1, 2) = (8,\ 3)$.
+
+**Previsão:** a maior inclinação possível é
+$\lVert (8,\ 3) \rVert = \sqrt{73} \approx 8{,}54$. A direção $(0{,}6;\ 0{,}8)$
+não é a do gradiente, que aponta mais para leste. A resposta deve ser
+positiva, porque as duas setas estão no primeiro quadrante, a menos de 90°
+uma da outra, e menor que 8,54.
+
+$$
+D_{\vec{u}} f(1, 2) = 8 \times 0{,}6 + 3 \times 0{,}8 = 4{,}8 + 2{,}4 = 7{,}2.
+$$
+
+Conferindo pela definição, com $h = 0{,}001$, o quociente dá 7,2018. Se
+você usasse $(3,\ 4)$ sem normalizar, acharia $8 \times 3 + 3 \times 4 = 36$,
+cinco vezes mais: a inclinação por “passo de 5 unidades”.
+
+### Exemplo 2: para onde o drone esquenta mais depressa
+
+*Pause e tente antes de ler.* O drone está parado em $(3,\ 3)$, no galpão.
+Em que direção ele deve voar para a leitura subir o mais depressa possível
+por metro voado? Quanto ela sobe? E em que direção ele pode voar sem que a
+leitura mude, logo ao sair?
+
+**Previsão:** a temperatura cai com a distância até o aquecedor, em
+$(7,\ 1)$. A direção mais quente deve ser a do aquecedor.
+
+O gradiente é $\nabla T(3, 3) = (0{,}4;\ -0{,}2)$, com tamanho
+$\sqrt{0{,}16 + 0{,}04} = \sqrt{0{,}2} \approx 0{,}447$. A direção de maior
+subida é $\frac{(0{,}4;\ -0{,}2)}{0{,}447} \approx (0{,}894;\ -0{,}447)$. O
+vetor do drone até o aquecedor é $(7 - 3,\ 1 - 3) = (4,\ -2)$, que
+normalizado dá o mesmo $(0{,}894;\ -0{,}447)$: a previsão confere. A
+leitura sobe 0,447 °C por metro nessa direção.
+
+Na rota do drone A, a inclinação era só $0{,}268$ °C por metro (seção do
+$\nabla f \cdot \vec{r}\,'$). As direções sem mudança são as perpendiculares ao
+gradiente: $\pm\frac{(1,\ 2)}{\sqrt{5}} \approx \pm(0{,}447;\ 0{,}894)$.
+Conferindo: $0{,}4 \times 1 + (-0{,}2) \times 2 = 0$. São as direções da
+tangente ao círculo em volta do aquecedor que passa por $(3,\ 3)$.
+
+### Exemplo 3: as direções com uma inclinação dada
+
+*Pause e tente antes de ler.* Para $f(x, y) = x^2 y$ em $(1,\ 2)$, em que
+direções a inclinação vale exatamente 2?
+
+**Previsão da forma:** a inclinação é $\sqrt{17}\cos\theta$, e $\sqrt{17}$
+fica entre 4 e 5. Pedir 2 é pedir $\cos\theta$ um pouco abaixo de $\frac{1}{2}$,
+um ângulo um pouco acima de 60°, para um lado ou para o outro do gradiente:
+**duas** direções.
+
+O gradiente é $(4,\ 1)$, de tamanho $\sqrt{17} \approx 4{,}123$, e faz
+$\arctg\frac{1}{4} \approx 14{,}04^\circ$ com o leste. A condição é
+$\sqrt{17}\cos\theta = 2$, ou $\cos\theta = \frac{2}{\sqrt{17}} \approx 0{,}485$,
+que dá $\theta \approx 60{,}98^\circ$. As duas direções ficam a $60{,}98^\circ$
+do gradiente, uma de cada lado:
+
+- $\varphi \approx 14{,}04^\circ + 60{,}98^\circ = 75{,}02^\circ$, com
+  $\vec{u} \approx (0{,}258;\ 0{,}966)$;
+- $\varphi \approx 14{,}04^\circ - 60{,}98^\circ = -46{,}94^\circ$, com
+  $\vec{u} \approx (0{,}683;\ -0{,}731)$.
+
+Conferindo a primeira: $4 \times 0{,}258 + 0{,}966 = 1{,}998$, e a
+diferença para 2 vem do arredondamento. Uma inclinação de 5, por outro lado,
+não acontece em direção nenhuma, porque passa do máximo $\sqrt{17} \approx 4{,}12$.
+
+### Exemplo 4: três entradas
+
+*Pause e tente antes de ler.* Para $f(x, y, z) = xyz$, calcule a inclinação
+no ponto $(1,\ 2,\ 3)$ na direção do vetor $(2,\ 1,\ 2)$.
+
+O vetor mede $\sqrt{4 + 1 + 4} = 3$, então $\vec{u} = \left(\frac{2}{3};\ \frac{1}{3};\ \frac{2}{3}\right)$.
+O gradiente é $(6,\ 3,\ 2)$ (último “Confira” do corpo), com tamanho 7.
+
+**Previsão:** as coordenadas de $\vec{u}$ são todas positivas, como as do
+gradiente, então a inclinação é positiva e no máximo 7.
+
+$$
+D_{\vec{u}} f = 6 \times \tfrac{2}{3} + 3 \times \tfrac{1}{3} + 2 \times \tfrac{2}{3} = 4 + 1 + \tfrac{4}{3} = \tfrac{19}{3} \approx 6{,}33.
+$$
+
+Com $h = 0{,}001$, o quociente dá 6,335. O ângulo entre $\vec{u}$ e o
+gradiente tem cosseno $\frac{19/3}{7} \approx 0{,}905$: cerca de 25°.
+
+## Erros comuns
+
+> **Erro 1: usar um vetor que não é unitário.** Com a velocidade $(2,\ 1)$
+> do drone A, o produto escalar dá $0{,}6$ graus por **segundo**, e não por
+> metro: a rapidez $\sqrt{5}$ m/s está embutida (seção do
+> $\nabla f \cdot \vec{r}\,'$). Antes de calcular uma derivada direcional,
+> confira se $u_1^2 + u_2^2 = 1$; se não for, divida o vetor pelo módulo
+> dele (Exemplo 1).
+
+> **Erro 2: achar que o gradiente aponta para o ponto mais alto.** Em $Q$,
+> o cume está a 31° do gradiente (“Resolvendo o problema do morro”). Ele
+> aponta para o topo **em todo ponto** só quando as curvas são círculos em
+> volta do topo, como no galpão. No morro, aponta para o cume em alguns
+> pontos, como $(-1,\ 0)$, e em $Q$ não.
+
+> **Erro 3: desenhar o gradiente com três coordenadas.** Para $f(x, y)$, o
+> gradiente tem duas coordenadas, uma por entrada, e mora no mapa (o plano
+> das entradas). $\nabla(x^2 y)(1, 2) = (4,\ 1)$, e não $(4,\ 1,\ 2)$: o 2
+> é a altura $f(1, 2)$, que não faz parte do gradiente.
+
+> **Erro 4: concluir mínimo de um gradiente nulo.** Gradiente nulo só põe o
+> ponto na lista de candidatos: a sela $xy$ (seção “Gradiente nulo não quer
+> dizer mínimo”).
+
+> **Erro 5: usar $\nabla f \cdot \vec{u}$ sem conferir a hipótese.** Antes
+> da fórmula, confira a diferenciabilidade pelo teste da 9.33; numa função
+> definida por pedaços, confira na emenda, como fizemos no morro. Sem ela,
+> a fórmula erra (seção “Sem diferenciabilidade, a fórmula do gradiente pode
+> errar”).
+
+> **Erro 6: trocar o sinal da descida.** A descida mais forte é na direção
+> de $-\nabla f$, com inclinação $-\lVert \nabla f \rVert$. Quem anda **na
+> direção** do gradiente para diminuir uma perda está subindo: em
+> $(0,\ 0)$, $\nabla L = (-33;\ -9{,}04)$, e andar nessa direção (para $w$
+> e $b$ negativos) faz a perda começar a subir a 34,2 por unidade andada.
+
+> **Erro 7: confundir tamanho do gradiente com altura.** $\lVert \nabla f \rVert$
+> mede quão íngreme é o terreno, e não quão alto ele está. No cume do
+> morro, a altura é a maior de todas, e $\lVert \nabla h \rVert = 0$. Em
+> $Q$, a 143 m, $\lVert \nabla h \rVert \approx 295$, mais que em qualquer
+> ponto do lado leste, onde ele não passa de 215.
+
+## Perguntas de verificação
+
+1. Por que duas medidas, as inclinações dos eixos, bastam para saber a
+   inclinação em todas as direções? Quando elas não bastam?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Andar na direção $\vec{u}$ é andar $u_1$ para leste e $u_2$ para norte ao
+   mesmo tempo, e para uma função diferenciável cada parte contribui com a
+   parcial vezes o tamanho da parte (regra dos caminhos). Sem
+   diferenciabilidade, as parciais olham só para os eixos, e a função pode
+   fazer outra coisa nas diagonais: é o caso de
+   $\frac{x^2 y}{x^2 + y^2}$.
+
+   </details>
+
+2. A derivada direcional na direção $-\vec{u}$ tem alguma relação com a da
+   direção $\vec{u}$? Precisa de diferenciabilidade para isso?
+
+   <details>
+   <summary>Resposta</summary>
+
+   $D_{-\vec{u}} f = -D_{\vec{u}} f$, sempre que uma delas existe. Andar
+   para trás percorre o mesmo perfil no sentido contrário. Na definição,
+   trocar $\vec{u}$ por $-\vec{u}$ é trocar $h$ por $-h$, e isso troca o
+   sinal do quociente. Não usa diferenciabilidade: no contraexemplo,
+   $u_1^2 u_2$ também troca de sinal quando $\vec{u}$ troca.
+
+   </details>
+
+3. No galpão, o gradiente aponta para o aquecedor; no morro, não aponta para
+   o cume. O que muda de um caso para o outro?
+
+   <details>
+   <summary>Resposta</summary>
+
+   O formato das curvas de nível. No galpão, elas são círculos em volta do
+   aquecedor, e a direção perpendicular a um círculo é a do raio, que passa
+   pelo centro. No morro, as curvas são ovais achatadas, e a perpendicular a
+   uma oval, em geral, não passa pelo centro dela.
+
+   </details>
+
+4. Uma colega diz: “se $\nabla f(P) = \vec{0}$, a função é constante perto
+   de $P$”. Ela está certa?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Não. Gradiente nulo quer dizer inclinação zero em toda direção **no
+   ponto**, para $f$ diferenciável. Logo ao lado a função pode subir ou
+   descer: $x^2 + y^2$ tem gradiente nulo na origem e sobe em volta, e
+   $xy$ sobe por uma diagonal e desce pela outra.
+
+   </details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Quais destes vetores podem ser a direção $\vec{u}$ na definição de
+   derivada direcional: $(1,\ 1)$; $(0{,}6;\ -0{,}8)$; $(0,\ -1)$;
+   $(0{,}5;\ 0{,}5)$; $\left(\frac{1}{\sqrt{2}};\ -\frac{1}{\sqrt{2}}\right)$?
+2. Uma função diferenciável tem $\nabla f(P) = (3,\ -4)$.
+   a) Em que direção unitária ela sobe mais depressa, e quanto?
+   b) Em que direção desce mais depressa, e quanto?
+   c) Quais destes vetores apontam ao longo da curva de nível que passa por
+   $P$: $(4,\ 3)$, $(3,\ 4)$, $(-4,\ -3)$?
+
+### 2. Explicação
+
+3. Por que a definição de $D_{\vec{u}} f$ pede um vetor unitário? Para que
+   número tende o quociente $\frac{f(P + h\vec{v}) - f(P)}{h}$ com
+   $\vec{v} = (2,\ 0)$, numa função diferenciável?
+4. Explique com palavras, sem fazer conta, por que o gradiente é
+   perpendicular à curva de nível.
+5. Um colega diz: “o gradiente aponta para o ponto mais alto do mapa”. Use o
+   ponto $Q$ do morro para mostrar que não, e diga para onde ele aponta.
+
+### 3. Aplicação direta
+
+6. Para $f(x, y) = x^2 + y^2$ no ponto $(-3,\ 4)$: calcule $\nabla f$; a
+   inclinação nas direções $(1,\ 0)$, $(0{,}6;\ 0{,}8)$ e $(0{,}8;\ 0{,}6)$;
+   e a maior inclinação, com a direção.
+7. Para $f(x, y) = 3x - 2y + 5$: qual é o gradiente num ponto qualquer? Qual
+   é a inclinação na direção $(0{,}6;\ 0{,}8)$? Dê uma direção unitária em
+   que a inclinação é zero.
+8. Para $f(x, y) = x\,e^{y}$ no ponto $(2,\ 0)$: calcule $\nabla f$, a
+   inclinação na direção $(0{,}6;\ 0{,}8)$ (confira com $h = 0{,}001$) e a
+   maior inclinação.
+
+### 4. Variação
+
+9. No galpão, o drone A está em $(5,\ 4)$ no instante $t = 2$, com a mesma
+   velocidade $(2,\ 1)$. Calcule a taxa da leitura com
+   $\nabla T \cdot \vec{r}\,'$ e confira com
+   $z(t) = 23{,}15 + 1{,}1t - 0{,}25t^2$, da 9.34. Qual é a inclinação da
+   temperatura, em °C por metro, na direção do voo?
+10. No galpão, em $(3,\ 3)$, com $\nabla T(3, 3) = (0{,}4;\ -0{,}2)$: em
+    que direções unitárias a temperatura sobe $0{,}2$ °C por metro? Existe
+    direção em que ela sobe $0{,}5$ °C por metro?
+
+<details>
+<summary>Dica para o 10</summary>
+
+Como no Exemplo 3, escreva a inclinação como
+$\lVert \nabla T \rVert \cos\theta$ e procure $\theta$ para os dois lados do
+gradiente. Confira cada direção com o produto escalar.
+
+</details>
+
+11. Na tarifa $Q(d, t) = 5 + 2d + 0{,}5t + 0{,}01t^2$, com $d$ em km e $t$
+    em minutos, $\nabla Q(10, 15) = (2;\ 0{,}8)$. Reescreva a tarifa com o
+    tempo $T$ em horas ($t = 60T$) e calcule o gradiente na mesma corrida,
+    $(10;\ 0{,}25)$. Calcule o ângulo de cada gradiente com o eixo da
+    distância. O que isso diz sobre “a direção de maior subida” da tarifa?
+
+### 5. Problema misto
+
+12. Use a fórmula do lado oeste do morro, $h = 500\,e^{-x^2 - y^2/4}$, no
+    ponto $R = (-0{,}5;\ 1)$.
+    a) Calcule $h(R)$ e $\nabla h(R)$.
+    b) Qual é a maior inclinação em $R$, e em que direção?
+    c) Qual é a inclinação no rumo do cume, e qual é o ângulo entre esse
+    rumo e o gradiente?
+13. Para a perda $L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$,
+    no ponto $(1,\ 0)$:
+    a) calcule $\nabla L(1, 0)$ e a direção unitária de descida mais
+    forte;
+    b) compare a inclinação nessa direção com a de mexer só em $w$;
+    c) confira que $\nabla L(1{,}47;\ 0{,}11) = (0,\ 0)$. Só isso prova que
+    $(1{,}47;\ 0{,}11)$ é o mínimo?
+14. Um ponto anda no círculo $\vec{r}(t) = (\cos t,\ \sen t)$, e
+    $f(x, y) = x^2 y$. Calcule a taxa de $f$ em $t = \frac{\pi}{4}$ com
+    $\nabla f \cdot \vec{r}\,'$ e confira derivando
+    $f(\cos t, \sen t) = \cos^2 t\,\sen t$ direto.
+
+### 6. Justificativa
+
+15. Seja $f$ diferenciável em $P$, com $\nabla f(P) \neq \vec{0}$. Mostre,
+    pela fórmula do cosseno, que entre os vetores unitários o maior valor
+    de $\nabla f(P) \cdot \vec{u}$ é $\lVert \nabla f(P) \rVert$ e o menor é
+    $-\lVert \nabla f(P) \rVert$. Por que, com $\nabla f(P) = \vec{0}$, a
+    pergunta “em que direção sobe mais depressa” não tem resposta?
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Servem $(0{,}6;\ -0{,}8)$ ($0{,}36 + 0{,}64 = 1$), $(0,\ -1)$ e
+   $\left(\frac{1}{\sqrt{2}};\ -\frac{1}{\sqrt{2}}\right)$
+   ($\frac{1}{2} + \frac{1}{2} = 1$). Não servem $(1,\ 1)$, de módulo
+   $\sqrt{2} \approx 1{,}41$, nem $(0{,}5;\ 0{,}5)$, de módulo
+   $\sqrt{0{,}5} \approx 0{,}71$. Se você aceitou $(1,\ 1)$ porque as
+   coordenadas valem 1, lembre que ser unitário é uma condição sobre o
+   tamanho da seta (7.30).
+2. a) $\lVert (3,\ -4) \rVert = 5$; sobe mais depressa na direção
+   $(0{,}6;\ -0{,}8)$, 5 por unidade. b) Na direção $(-0{,}6;\ 0{,}8)$,
+   com inclinação $-5$. c) $(4,\ 3)$ e $(-4,\ -3)$:
+   $3 \times 4 + (-4) \times 3 = 0$. O vetor $(3,\ 4)$ dá
+   $9 - 16 = -7$, que não é zero.
+3. Porque a derivada direcional mede a mudança por unidade de distância
+   andada, e só com $\lVert \vec{u} \rVert = 1$ o número $h$ é a distância
+   andada. Com $\vec{v} = (2,\ 0)$, cada $h$ anda $2h$ para leste, e o
+   quociente tende a $2 f_x(P)$: o dobro da inclinação, sem o terreno ter
+   mudado.
+4. Andando sobre a curva de nível, a função não muda, então a inclinação
+   nessa direção é zero. A inclinação em qualquer direção é o tamanho do
+   gradiente vezes o cosseno do ângulo com ele. Com o gradiente não nulo,
+   esse produto só é zero quando o cosseno é zero, isto é, com ângulo de
+   90°.
+5. Em $Q$, o gradiente aponta uns 14° ao sul do leste, e o cume fica a 45°
+   ao sul do leste: 31° de diferença. O gradiente aponta para a subida mais
+   forte logo ao sair do ponto, que atravessa as curvas de nível em ângulo
+   reto. Como as curvas do morro são achatadas, essa direção não passa pelo
+   cume.
+6. $\nabla f = (2x,\ 2y)$, e $\nabla f(-3, 4) = (-6,\ 8)$. Inclinações:
+   $-6$ na direção $(1,\ 0)$ (para leste, o ponto chega mais perto da
+   origem, e $f$ desce); $-6 \times 0{,}6 + 8 \times 0{,}8 = 2{,}8$ na
+   direção $(0{,}6;\ 0{,}8)$; $-4{,}8 + 4{,}8 = 0$ na direção
+   $(0{,}8;\ 0{,}6)$. A maior é $\lVert (-6,\ 8) \rVert = 10$, na direção
+   $(-0{,}6;\ 0{,}8)$: para fora, ao longo do raio. A direção
+   $(0{,}8;\ 0{,}6)$ é tangente ao círculo de raio 5. Se você achou $6$ na
+   direção $(1,\ 0)$, esqueceu o sinal de $x = -3$ em $2x$.
+7. $\nabla f = (3,\ -2)$ em todo ponto. Na direção $(0{,}6;\ 0{,}8)$:
+   $1{,}8 - 1{,}6 = 0{,}2$. Uma direção com inclinação zero é
+   $\frac{(2,\ 3)}{\sqrt{13}} \approx (0{,}555;\ 0{,}832)$ (ou a oposta),
+   porque $3 \times 2 + (-2) \times 3 = 0$. Se você achou $5{,}2$, somou o
+   $5$ da fórmula: a constante não muda com a direção e não entra no
+   gradiente.
+8. $f_x = e^{y}$ e $f_y = x\,e^{y}$; em $(2,\ 0)$, $\nabla f = (1,\ 2)$.
+   Na direção $(0{,}6;\ 0{,}8)$: $0{,}6 + 1{,}6 = 2{,}2$; com
+   $h = 0{,}001$, o quociente dá 2,2011. A maior inclinação é
+   $\sqrt{5} \approx 2{,}24$. Se você achou $f_y = e^{y}$, esqueceu que o
+   $x$ multiplica: com $x$ parado em 2, a derivada de $2e^{y}$ é $2e^{y}$.
+9. $\nabla T(5, 4) = (-0{,}1 \times (5 - 7);\ -0{,}1 \times (4 - 1)) = (0{,}2;\ -0{,}3)$.
+   A taxa é $(0{,}2;\ -0{,}3) \cdot (2,\ 1) = 0{,}4 - 0{,}3 = 0{,}1$ °C por
+   segundo. Pela composta, $z'(t) = 1{,}1 - 0{,}5t$, que em $t = 2$ vale
+   $0{,}1$. Na direção do voo, a inclinação é
+   $\frac{0{,}1}{\sqrt{5}} \approx 0{,}045$ °C por metro. Se você achou
+   0,1 °C por metro, esqueceu de dividir pela rapidez $\sqrt{5}$ m/s.
+10. $\lVert \nabla T \rVert = \sqrt{0{,}2} \approx 0{,}447$, e
+    $\cos\theta = \frac{0{,}2}{0{,}447} \approx 0{,}447$ dá
+    $\theta \approx 63{,}43^\circ$. O gradiente faz $-26{,}57^\circ$ com o
+    leste, então $\varphi \approx -26{,}57^\circ + 63{,}43^\circ = 36{,}87^\circ$,
+    com $\vec{u} = (0{,}8;\ 0{,}6)$, ou
+    $\varphi \approx -26{,}57^\circ - 63{,}43^\circ = -90^\circ$, com
+    $\vec{u} = (0,\ -1)$. Conferindo:
+    $0{,}4 \times 0{,}8 + (-0{,}2) \times 0{,}6 = 0{,}32 - 0{,}12 = 0{,}2$ e
+    $(-0{,}2) \times (-1) = 0{,}2$. A subida de $0{,}5$ não existe: o máximo
+    é $0{,}447$. Se você achou uma direção só, procurou $\theta$ de um lado
+    só do gradiente.
+11. Com $t = 60T$, a tarifa vira $5 + 2d + 30T + 36T^2$. As parciais são
+    $2$ e $30 + 72T$, que em $(10;\ 0{,}25)$ valem $2$ e $48$:
+    $\nabla = (2,\ 48)$, que é $0{,}8 \times 60$ na segunda coordenada. Os
+    ângulos com o eixo da distância são $\arctg\frac{0{,}8}{2} \approx 21{,}8^\circ$
+    e $\arctg\frac{48}{2} \approx 87{,}6^\circ$. A corrida é a mesma, e a
+    “direção de maior subida” mudou só porque a unidade do tempo mudou.
+    Com entradas de unidades diferentes, essa direção não tem sentido
+    físico: ela depende da unidade escolhida para cada entrada. Trocar
+    minutos por horas multiplica a segunda coordenada por 60 e gira a seta.
+12. a) $h(R) = 500\,e^{-0{,}25 - 0{,}25} = 500\,e^{-0{,}5} \approx 303{,}3$ m.
+    $h_x = -2x\,h = 1 \times h \approx 303{,}3$ e
+    $h_y = -\frac{y}{2}\,h = -0{,}5\,h \approx -151{,}6$: o gradiente é
+    $\nabla h(R) \approx (303{,}3;\ -151{,}6)$ m por km.
+    b) $\lVert \nabla h(R) \rVert = h(R)\sqrt{1 + 0{,}25} \approx 339{,}1$ m
+    por km, na direção $\frac{(2,\ -1)}{\sqrt{5}} \approx (0{,}894;\ -0{,}447)$.
+    c) O rumo do cume é $\frac{(0{,}5;\ -1)}{\sqrt{1{,}25}} \approx (0{,}447;\ -0{,}894)$,
+    e a inclinação é $303{,}3 \times 0{,}447 + (-151{,}6) \times (-0{,}894) \approx 271{,}2$
+    m por km. O cosseno do ângulo é $\frac{271{,}2}{339{,}1} = 0{,}8$, e o
+    ângulo é cerca de $36{,}9^\circ$. Se você achou $h_x$ negativo, esqueceu
+    que $x = -0{,}5$ é negativo: $-2x = +1$.
+13. a) $\nabla L(1, 0) = (22 - 33;\ 6 - 9{,}04) = (-11;\ -3{,}04)$, com
+    tamanho $\sqrt{121 + 9{,}2416} \approx 11{,}41$. A descida mais forte é
+    na direção $\frac{(11;\ 3{,}04)}{11{,}41} \approx (0{,}964;\ 0{,}266)$,
+    com inclinação $-11{,}41$. b) Mexendo só em $w$, a inclinação é a
+    parcial, $-11$: um pouco menos de descida. c)
+    $22 \times 1{,}47 + 6 \times 0{,}11 - 33 = 32{,}34 + 0{,}66 - 33 = 0$ e
+    $6 \times 1{,}47 + 2 \times 0{,}11 - 9{,}04 = 8{,}82 + 0{,}22 - 9{,}04 = 0$.
+    Só isso não prova que é mínimo: gradiente nulo também acontece em topos
+    e selas. A [9.40](./pontos-criticos) mostra como decidir.
+14. $\nabla f = (2xy,\ x^2)$. Em $t = \frac{\pi}{4}$, o ponto é
+    $\left(\frac{\sqrt{2}}{2};\ \frac{\sqrt{2}}{2}\right)$, e
+    $\nabla f = \left(1;\ \frac{1}{2}\right)$. A velocidade é
+    $\vec{r}\,'(t) = (-\sen t,\ \cos t) = \left(-\frac{\sqrt{2}}{2};\ \frac{\sqrt{2}}{2}\right)$.
+    O produto é $-\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{4} = -\frac{\sqrt{2}}{4} \approx -0{,}354$.
+    Direto: a derivada de $\cos^2 t\,\sen t$ é
+    $-2\cos t\,\sen^2 t + \cos^3 t$, que em $\frac{\pi}{4}$ vale
+    $-2 \times \frac{\sqrt{2}}{4} + \frac{\sqrt{2}}{4} = -\frac{\sqrt{2}}{4}$.
+15. Para $\vec{u}$ unitário, com $\theta$ o ângulo entre $\vec{u}$ e
+    $\nabla f(P)$,
+    $\nabla f(P) \cdot \vec{u} = \lVert \nabla f(P) \rVert \cos\theta$.
+    O fator $\lVert \nabla f(P) \rVert$ é positivo e não depende de
+    $\vec{u}$, e $\cos\theta$ vai de $-1$ a $1$. O maior valor é com
+    $\cos\theta = 1$ ($\vec{u}$ no mesmo sentido do gradiente) e o menor com
+    $\cos\theta = -1$. Com $\nabla f(P) = \vec{0}$, o produto escalar dá
+    zero para todo $\vec{u}$: todas as direções empatam, e o vetor nulo nem
+    tem ângulo com outro vetor.
+
+</details>
+
+## Revisão curta
+
+- A **derivada direcional** $D_{\vec{u}} f(a, b)$ é a inclinação do perfil de
+  quem sai de $(a, b)$ andando em linha reta na direção do vetor
+  **unitário** $\vec{u}$. As parciais são os casos $\vec{u} = (1,\ 0)$ e
+  $(0,\ 1)$.
+- O **gradiente** $\nabla f$ é o vetor das parciais, em coluna nas contas
+  com matrizes, escrito sem seta por tradição. Ele vive no plano das
+  entradas e tem uma coordenada por entrada.
+- Se $f$ é **diferenciável**, $D_{\vec{u}} f = \nabla f \cdot \vec{u} = \lVert \nabla f \rVert \cos\theta$.
+  Quando não é nulo, o gradiente aponta para a maior subida, que vale
+  $\lVert \nabla f \rVert$; $-\nabla f$ aponta para a descida mais forte; e
+  o gradiente é perpendicular à curva de nível. Sem diferenciabilidade, a fórmula pode
+  errar ($\frac{x^2 y}{x^2 + y^2}$ na origem).
+- A regra dos caminhos da 9.34 é um produto escalar:
+  $\frac{d}{dt} f(\vec{r}(t)) = \nabla f(\vec{r}(t)) \cdot \vec{r}\,'(t)$.
+- **Gradiente nulo** é necessário para mínimo ou máximo no interior (para
+  $f$ diferenciável), mas não suficiente: a sela $xy$ tem gradiente nulo na
+  origem.
+- **Quando usar:** sempre que se pergunta quanto uma quantidade muda numa
+  direção, qual direção a faz crescer ou cair mais depressa, ou a que ritmo
+  ela muda ao longo de uma rota: terreno, temperatura, custo, e a perda de
+  um modelo, que a descida do gradiente faz cair andando contra $\nabla L$.
+
+Antes de seguir, confira se você faz com segurança quatro movimentos:
+normalizar uma direção antes de calcular; montar o gradiente e fazer o
+produto escalar com a direção; achar a direção e o valor da maior subida; e
+dizer por que a fórmula exige diferenciabilidade.
+
+O gradiente arruma num vetor as parciais de uma função com **uma** saída. A
+próxima lição, [9.36 Matriz jacobiana](./matriz-jacobiana), trata das
+funções com várias saídas: as parciais de todas as saídas formam uma tabela,
+e com uma saída só essa tabela é uma linha, o gradiente deitado. Nessa
+tabela, a regra dos caminhos vira um produto de matrizes.

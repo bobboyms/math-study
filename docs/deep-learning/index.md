@@ -38,11 +38,13 @@ anteriores que voltam aqui” diz exatamente qual lição reler.
 | uma camada de rede neural | [11. Álgebra linear](../matematica/algebra-linear/), em especial [11.7 Produto de matrizes](../matematica/algebra-linear/produto-de-matrizes) |
 | as funções de ativação | [6.9 Função logística e funções hiperbólicas](../matematica/exponenciais-e-logaritmos/funcao-logistica-e-funcoes-hiperbolicas) |
 | como a rede aprende | [9. Cálculo](../matematica/calculo/calculo-1/), em especial [9.7 A derivada](../matematica/calculo/calculo-1/a-derivada) e [9.11 Regra da cadeia](../matematica/calculo/calculo-1/regra-da-cadeia) |
+| o gradiente e a descida com muitos parâmetros | [9.35 Derivada direcional e gradiente](../matematica/calculo/calculo-2/derivada-direcional-e-gradiente) e [9.41 Descida do gradiente](../matematica/calculo/calculo-2/descida-do-gradiente) |
 | o ajuste de um modelo aos dados | [11.12 Mínimos quadrados](../matematica/algebra-linear/minimos-quadrados) |
 | as saídas que são probabilidades | [10.10 Da contagem à probabilidade](../matematica/analise-combinatoria/da-contagem-a-probabilidade) |
 
-Quatro blocos de matemática ainda não foram escritos, e a trilha vai precisar
-deles: cálculo de várias variáveis (o gradiente), probabilidade e estatística,
+O cálculo de várias variáveis (o gradiente) já existe, no
+[Cálculo 2](../matematica/calculo/calculo-2/). Três blocos de matemática ainda
+não foram escritos, e a trilha vai precisar deles: probabilidade e estatística,
 otimização e teoria da informação (a entropia cruzada). Eles entram na trilha
 de matemática, e não aqui. Quando uma lição de deep learning precisar de um
 deles, ela aponta para a lição de matemática correspondente.

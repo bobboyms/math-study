@@ -79,7 +79,7 @@ As lições seguintes estão sendo escritas e entram aqui quando ficarem prontas
 13. Projeto: uma rede que reconhece dígitos escritos à mão.
 
 A partir da lição 4, o capítulo usa derivadas de funções de várias variáveis
-(o gradiente). Essa matemática entra antes, na trilha de matemática.
+(o gradiente). Essa matemática entra antes, na trilha de matemática: [9.35 Derivada direcional e gradiente](../../matematica/calculo/calculo-2/derivada-direcional-e-gradiente) e [9.41 Descida do gradiente](../../matematica/calculo/calculo-2/descida-do-gradiente).
 
 ## Como estudar com o código
 

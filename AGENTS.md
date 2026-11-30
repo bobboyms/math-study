@@ -69,9 +69,11 @@ só de acentuação sem o usuário pedir.
   (capítulo 11); o plano dos dois blocos está em
   `planos/vetores-e-algebra-linear.md`.
 - O capítulo de cálculo é dividido em cursos, um por pasta:
-  `docs/matematica/calculo/calculo-1/` hoje, e `calculo-2/`, `calculo-3/`
-  quando vierem. Na barra lateral, “9. Cálculo” contém a categoria
-  “Cálculo 1”, como os módulos da geometria.
+  `docs/matematica/calculo/calculo-1/` (uma variável, 9.1 a 9.27) e
+  `calculo-2/` (várias variáveis, 9.28 a 9.47, plano em
+  `planos/calculo-2.md`); técnicas de integração e séries ficam para um
+  `calculo-3/`. Na barra lateral, “9. Cálculo” contém as categorias
+  “Cálculo 1” e “Cálculo 2”, como os módulos da geometria.
 - **Endereços antigos redirecionam** (`plugin-client-redirects`, em
   `docusaurus.config.js`): a matemática morava na raiz do site, então
   `/algebra/<lição>` leva a `/matematica/algebra/<lição>`; e o Cálculo 1
@@ -315,6 +317,15 @@ símbolos diferentes significam a mesma coisa:
   `f''(x)`;
 - integral: `\int_a^b f(x)\,dx`, com o `\,` antes de `dx`;
 - variação: `\Delta x` (introduzido em `funcoes/taxa-media-de-variacao`);
+- várias variáveis (Cálculo 2): função `f(x, y)` e `f(x_1, \ldots, x_n)`;
+  derivada parcial `\frac{\partial f}{\partial x}` (principal) e `f_x`
+  (abreviada); gradiente `\nabla f`, que é vetor e por tradição vai **sem
+  seta**, e `\nabla_{\vec{x}} f` quando há mais de uma entrada vetorial;
+  derivada direcional `D_{\vec{u}} f`; jacobiana `J` (ou `J_f`); hessiana `H`
+  (ou `H_f`); segunda ordem mista `\frac{\partial^2 f}{\partial x \partial y}`
+  e `f_{xy}`; produto externo `\vec{u}\,\vec{v}^{\mathsf{T}}`; gradiente em
+  relação a uma matriz `\frac{\partial L}{\partial W}`, do formato de `W`;
+  integral dupla `\iint_R f(x, y)\,dA`; coordenadas polares `(r, \theta)`;
 - vetor: `\vec{v}`; vetor entre pontos `\overrightarrow{AB}`; base
   `\vec{e}_1`, `\vec{e}_2`; coordenadas `(3,\ 4)`, e com decimal
   `(0{,}6;\ 0{,}8)` — ponto e vírgula quando alguma coordenada tem vírgula;

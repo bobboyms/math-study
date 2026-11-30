@@ -1,0 +1,1224 @@
+---
+title: Multiplicadores de Lagrange
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import LagrangeCaixa from '@site/src/components/LagrangeCaixa';
+import LagrangeRestricao from '@site/src/components/LagrangeRestricao';
+import LagrangeSensibilidade from '@site/src/components/LagrangeSensibilidade';
+
+export const volume = (x, h) => x * x * h;
+export const gradVolume = (x, h) => [2 * x * h, x * x];
+export const papelao = (x, h) => x * x + 4 * x * h;
+export const gradPapelao = (x, h) => [2 * x + 4 * h, 4 * x];
+export const sobreRestricao = (x) => [x, (1200 - x * x) / (4 * x)];
+export const niveisCaixa = [1000, 2000, 3000, 6000, 10000];
+
+# Multiplicadores de Lagrange
+
+## Problema motivador: a caixa sem tampa feita com 1 200 cm² de papelão
+
+Uma fábrica de embalagens monta bandejas de frutas: caixas **sem tampa** e
+de **base quadrada**. Cada caixa sai de um pedaço de papelão de exatamente
+$1\,200\text{ cm}^2$. Chame de $x$ o lado da base e de $h$ a altura, os dois
+em centímetros.
+
+O papelão vai para dois lugares. O fundo é um quadrado de lado $x$, com área
+$x^2$. As quatro paredes são retângulos de $x$ por $h$, com área $4xh$ juntas.
+Então as medidas ficam presas pela conta do papelão, e o volume é a área do
+fundo vezes a altura:
+
+$$
+x^2 + 4xh = 1\,200, \qquad V = x^2 h.
+$$
+
+> Entre todas as caixas sem tampa de base quadrada feitas com exatamente
+> $1\,200\text{ cm}^2$ de papelão, quais medidas $x$ e $h$ dão o **maior
+> volume**, e quanto é esse volume?
+
+Mova o lado $x$ e veja a altura se ajustar para gastar sempre os
+$1\,200\text{ cm}^2$. Guarde algumas tentativas na tabela.
+
+<LagrangeCaixa
+  initial={10}
+  caption="A caixa sem tampa em escala. Aumentar o lado x da base gasta mais papelão no fundo, e sobra menos para as paredes: a altura h encolhe. O painel confere que o papelão gasto é sempre 1 200 cm²."
+/>
+
+Com $x = 10$, a altura é $h = \frac{1\,200 - 100}{40} = 27{,}5$ e o volume é
+$100 \times 27{,}5 = 2\,750\text{ cm}^3$: uma caixa alta e estreita. Com
+$x = 30$, $h = \frac{1\,200 - 900}{120} = 2{,}5$ e o volume cai para
+$900 \times 2{,}5 = 2\,250\text{ cm}^3$: uma bandeja rasa. Entre as duas, em
+$x = 20$, o painel mostra $4\,000\text{ cm}^3$. Mas a tabela não garante que
+o melhor lado é exatamente 20.
+
+Na [9.19 Problemas de otimização](../calculo-1/problemas-de-otimizacao), o
+caminho era isolar $h$ e cair numa função de uma variável. Esta lição mantém
+as duas variáveis e olha o problema no **mapa** de $V$, onde a restrição é
+uma curva. A caixa é resolvida em **Resolvendo o problema da caixa**, e os
+dois caminhos são comparados depois.
+
+## Roteiro da lição
+
+1. A restrição é uma curva no mapa de curvas de nível. Quem anda sobre ela
+   atravessa curvas de nível, e o maior valor fica onde uma curva de nível
+   encosta na restrição, sem atravessar.
+2. Encostar é ter os gradientes paralelos, $\nabla f = \lambda \nabla g$,
+   porque os dois gradientes são perpendiculares à mesma curva.
+3. O sistema $\nabla f = \lambda \nabla g$ com $g = c$ dá os candidatos.
+   Quem decide entre eles é a comparação dos valores, porque a condição não
+   separa máximo de mínimo.
+4. A hipótese $\nabla g \neq \vec{0}$ não é detalhe: num bico da restrição,
+   o método perde o ótimo.
+5. O número $\lambda$ diz quanto o melhor valor muda por unidade a mais de
+   $c$.
+6. Substituir (como na 9.19) ou usar Lagrange: cada caminho tem o seu caso.
+
+## Para que isso serve?
+
+- **Embalagem.** A melhor caixa do motivador tem base de 20 por 20 cm e
+  10 cm de altura, com $4\,000\text{ cm}^3$, contra $2\,750\text{ cm}^3$ da
+  caixa alta de $x = 10$. O $\lambda = 5$ da conta diz que
+  $10\text{ cm}^2$ a mais de papelão rendem uns $50\text{ cm}^3$ a mais.
+- **Orçamento.** Uma oficina produz $P = xy$ peças com $x$ horas de máquina
+  (R\$ 2 a hora) e $y$ horas de operador (R\$ 3 a hora), com R\$ 120. O
+  melhor é $x = 30$ e $y = 20$, com 600 peças, e cada real a mais rende
+  umas 10 peças (Exemplo 1).
+- **Deep learning.** A direção de maior subida da
+  [9.35](./derivada-direcional-e-gradiente), a que a descida do gradiente
+  inverte, é um problema com restrição: entre os $\vec{u}$ de módulo 1, qual
+  deixa $3u_1 + 4u_2$ maior? Lagrange responde $(0{,}6;\ 0{,}8)$, com
+  valor $5 = \lVert (3,\ 4) \rVert$. A análise de componentes principais
+  (PCA), que resume dados nas direções de maior variação, é do mesmo tipo,
+  e lá o $\lambda$ é um autovalor (exercício 5.1).
+- **Distância a uma curva.** O ponto da hipérbole $xy = 4$ mais perto da
+  origem é $(2,\ 2)$, a $\sqrt{8} \approx 2{,}83$ dela (Exemplo 2).
+- **Dentro da matemática.** Na
+  [9.40 Pontos críticos](./pontos-criticos), os extremos numa região
+  fechada podiam estar na borda. A borda é uma curva, e Lagrange procura
+  nela sem precisar escrever a borda como uma rota: a temperatura
+  $x^2 + 2y^2 - x$ na beira de um disco de raio 1 chega no máximo a
+  $2{,}25$ (Exemplo 3).
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Eliminar uma variável pela restrição ([9.19 Problemas de otimização](../calculo-1/problemas-de-otimizacao)).**
+Na caixa, isole $h$ na restrição $x^2 + 4xh = 1\,200$ e escreva o volume
+como função só de $x$. Para quais $x$ a fórmula descreve uma caixa de
+verdade?
+
+<details>
+<summary>Conferir</summary>
+
+Passe $x^2$ para o outro lado e divida por $4x$ (que não é zero, porque a
+caixa tem base): $h = \frac{1\,200 - x^2}{4x}$. Então
+
+$$
+V(x) = x^2 \times \frac{1\,200 - x^2}{4x} = \frac{x(1\,200 - x^2)}{4} = 300x - \frac{x^3}{4}.
+$$
+
+A caixa existe quando $x > 0$ e $h > 0$, isto é, quando $x^2 \lt 1\,200$:
+o domínio físico é $]0,\ \sqrt{1\,200}[$, com $\sqrt{1\,200} \approx 34{,}64$.
+
+</details>
+
+**2. O gradiente é perpendicular à curva de nível ([9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)).**
+A restrição da caixa é uma curva de nível: a de valor 1 200 da função
+$g(x, h) = x^2 + 4xh$. Calcule $\nabla g(20,\ 10)$. Em que direção ele
+aponta em relação à curva?
+
+<details>
+<summary>Conferir</summary>
+
+As parciais são $g_x = 2x + 4h$ e $g_h = 4x$. Em $(20,\ 10)$:
+$\nabla g = (40 + 40,\ 80) = (80,\ 80)$. Pelo teorema da 9.35, ele é
+perpendicular à curva $g = 1\,200$ no ponto $(20,\ 10)$ (o ponto está na
+curva: $400 + 800 = 1\,200$).
+
+</details>
+
+**3. A taxa ao longo de uma rota ([9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos) e 9.35).**
+Ande pelo círculo de raio 1 com a rota $\vec{r}(t) = (\cos t,\ \sen t)$ e
+leia $f(x, y) = 3x + 4y$. Calcule a taxa $\frac{d}{dt} f(\vec{r}(t))$ de
+dois jeitos: derivando $3\cos t + 4\sen t$ e pelo produto escalar
+$\nabla f \cdot \vec{r}\,'(t)$.
+
+<details>
+<summary>Conferir</summary>
+
+Derivando direto: $-3\sen t + 4\cos t$. Pelo produto escalar:
+$\nabla f = (3,\ 4)$ e $\vec{r}\,'(t) = (-\sen t,\ \cos t)$, e
+$(3,\ 4) \cdot (-\sen t,\ \cos t) = -3\sen t + 4\cos t$. Os dois batem.
+Em $t = 0$, a taxa é 4: saindo de $(1,\ 0)$ no sentido anti-horário, $f$
+sobe.
+
+</details>
+
+**4. Pontos críticos sem restrição ([9.40 Pontos críticos](./pontos-criticos)).**
+Onde o gradiente de $V(x, h) = x^2 h$ é nulo? Isso ajuda a achar a melhor
+caixa?
+
+<details>
+<summary>Conferir</summary>
+
+$\nabla V = (2xh,\ x^2)$. A segunda coordenada só zera com $x = 0$, e aí a
+primeira também zera: os pontos críticos são os $(0,\ h)$, caixas sem base.
+Não ajudam. Sem restrição, $V$ cresce sem limite; quem cria o problema é o
+papelão fixo, e o ótimo procurado não tem gradiente nulo. Era assim também
+no “Confira” da 9.40: o máximo de $x^2 + y^2$ no disco fica na borda, onde
+o gradiente não é nulo.
+
+</details>
+
+**5. Autovalor ([11.11 Autovalores e autovetores](../../algebra-linear/autovalores-e-autovetores)).**
+Para $A = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$ e
+$\vec{v} = (1,\ 0)$, quanto vale $A\vec{v}$? Que nome tem o número que
+aparece?
+
+<details>
+<summary>Conferir</summary>
+
+$A\vec{v} = (2,\ 0) = 2\vec{v}$: o número 2 é um **autovalor** de $A$, que
+a 11.11 chama de $\lambda$. Nesta lição a mesma letra terá outro
+significado.
+
+</details>
+
+## Sobre a restrição, o maior valor está onde a curva de nível encosta sem atravessar
+
+Cada ponto $(x,\ h)$ do plano é um projeto de caixa. Sem a restrição, todos
+valeriam. Com ela, só servem os pontos da curva $x^2 + 4xh = 1\,200$. Por
+cima dessa curva, desenhe o mapa de curvas de nível de $V = x^2 h$, como na
+[9.30 Curvas de nível](./curvas-de-nivel): cada curva junta as caixas de
+mesmo volume.
+
+Agora siga o ponto $P$ com o dedo:
+
+1. Ponha $P$ sobre a curva da restrição, perto de $x = 9$ (uma caixa alta,
+   com $V \approx 2\,518$).
+2. Ande com $P$ para a direita, sem sair da curva.
+3. A cada curva de nível que $P$ atravessa, leia o volume dela.
+4. Pare quando o volume deixar de subir.
+
+Enquanto $P$ atravessa uma curva de nível, de um lado dela estão as caixas
+com mais volume e do outro as com menos. Então, andando sobre a restrição,
+ainda dá para ganhar volume: $P$ não é o melhor ponto. O volume só para de
+subir num ponto em que a curva de nível que passa por $P$ **encosta** na
+restrição, sem atravessá-la: dos dois lados, a restrição fica toda do lado
+de menos volume.
+
+<LagrangeRestricao
+  explorer="lagrange-encosta"
+  f={volume}
+  grad={gradVolume}
+  g={papelao}
+  gradG={gradPapelao}
+  c={1200}
+  curve={sobreRestricao}
+  t={[8, 34]}
+  step={0.5}
+  at={20}
+  animate={{from: 9, duration: 4}}
+  x={[0, 38]}
+  y={[0, 38]}
+  levels={niveisCaixa}
+  axisLabels={['x', 'h']}
+  fname="V"
+  caption="A curva grossa verde é a restrição do papelão, x² + 4xh = 1 200; as finas azuis são curvas de nível do volume. O ponto P anda sobre a restrição, e a curva tracejada laranja é a curva de nível que passa por ele. Ela atravessa a restrição em todo lugar, menos em x = 20, onde a curva de 4 000 cm³ encosta sem atravessar."
+/>
+
+À esquerda de $x = 20$, andar para a direita aumenta o volume; à direita,
+diminui. As curvas de volume maior, como a de $6\,000$, nem chegam à
+restrição: nenhuma caixa de $1\,200\text{ cm}^2$ tem esse volume.
+
+**Encostar** quer dizer aqui que as duas curvas passam por $P$ na mesma
+direção: a reta tangente às duas é a mesma. Esta é a primeira versão da
+ideia, em desenho. A próxima seção a escreve em gradientes, e a seção sobre
+o método mostra o limite dela: uma curva de nível pode ficar tangente à
+restrição e mesmo assim atravessá-la.
+
+> **A ideia em palavras.** Se, num ponto $P$ da restrição, a curva de nível
+> de $f$ atravessa a restrição em ângulo (sem ficar tangente a ela), então
+> andando sobre a restrição para um lado $f$ sobe e para o outro desce, e
+> $P$ não é máximo nem mínimo de $f$ sobre a restrição. Por isso os extremos
+> sobre a restrição ficam entre os pontos de tangência (e os pontos em que
+> um dos gradientes é nulo, que as próximas seções tratam).
+
+<details>
+<summary>Confira: na caixa de x = 30 (h = 2,5 e V = 2 250), para que lado P precisa andar sobre a restrição para o volume subir?</summary>
+
+Para a esquerda, em direção a $x = 20$. Indo para a direita, a caixa fica
+ainda mais rasa e o volume desce até perto de zero (em
+$x \approx 34{,}64$ a altura vira zero). A curva de nível de $2\,250$ atravessa
+a restrição em $x = 30$, e o lado de mais volume fica para a esquerda.
+
+</details>
+
+## Encostar é ter os gradientes paralelos: ∇f = λ∇g
+
+O desenho da seção anterior pede um teste que dê para calcular. Ele sai de
+um fato da 9.35 usado duas vezes. Repare primeiro que a restrição também é
+uma curva de nível: a de valor $1\,200$ da função $g(x, h) = x^2 + 4xh$.
+Então há duas curvas de nível passando por $P$, uma de $V$ e uma de $g$, e
+cada gradiente é perpendicular à sua.
+
+Siga o argumento, passo a passo:
+
+1. Ande sobre a restrição por uma rota derivável $\vec{r}(t)$, que passa por
+   $P$ em $t = 0$ com velocidade $\vec{r}\,'(0) \neq \vec{0}$. A velocidade
+   aponta ao longo da restrição.
+2. Sobre a restrição, $g(\vec{r}(t)) = c$ o tempo todo. Uma função constante
+   tem derivada zero, e pela regra da 9.35 essa derivada é
+   $\nabla g(P) \cdot \vec{r}\,'(0)$. Então $\nabla g(P) \cdot \vec{r}\,'(0) = 0$.
+3. Agora suponha que $P$ seja um máximo de $f$ sobre a restrição. A leitura
+   $\varphi(t) = f(\vec{r}(t))$ é uma função de uma variável com máximo local
+   em $t = 0$. Pelo teorema de Fermat da
+   [9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos), $\varphi'(0) = 0$,
+   e de novo pela 9.35: $\nabla f(P) \cdot \vec{r}\,'(0) = 0$.
+4. Os dois gradientes são perpendiculares ao mesmo vetor não nulo
+   $\vec{r}\,'(0) = (a,\ b)$. No plano, os vetores perpendiculares a
+   $(a,\ b)$ são os múltiplos de $(-b,\ a)$: uma reta só de direções. Então
+   $\nabla g(P) = s(-b,\ a)$ e $\nabla f(P) = s'(-b,\ a)$ para dois números
+   $s$ e $s'$.
+5. Se $\nabla g(P) \neq \vec{0}$, então $s \neq 0$, e
+   $\nabla f(P) = \frac{s'}{s}\nabla g(P)$. Chame esse número de
+   $\lambda$.
+
+O que muda em relação à 9.40: lá o ponto podia sair em qualquer direção, e
+por isso o gradiente precisava ser nulo. Aqui o ponto só pode andar ao longo
+da restrição. O gradiente de $f$ não precisa ser nulo, só precisa ser
+perpendicular à curva. O caso $\nabla f = \vec{0}$ continua permitido: é o
+$\lambda = 0$.
+
+E se $\nabla f(P)$ **não** é paralelo a $\nabla g(P)$, então
+$\nabla f(P) \cdot \vec{r}\,'(0) \neq 0$, e $\varphi$ sobe para um lado e
+desce para o outro: a curva de nível atravessa a restrição.
+
+Arraste $P$ pela restrição. As duas setas saem de $P$: a laranja é
+$\nabla V$, perpendicular à curva de nível tracejada, e a verde é
+$\nabla g$, perpendicular à restrição. A reta pontilhada cinza é a direção
+da restrição em $P$.
+
+<LagrangeRestricao
+  explorer="lagrange-paralelos"
+  f={volume}
+  grad={gradVolume}
+  g={papelao}
+  gradG={gradPapelao}
+  c={1200}
+  curve={sobreRestricao}
+  t={[8, 34]}
+  step={0.5}
+  at={30}
+  x={[0, 38]}
+  y={[0, 38]}
+  levels={niveisCaixa}
+  axisLabels={['x', 'h']}
+  fname="V"
+  gradients
+  scaleF={0.02}
+  scaleG={0.05}
+  tangent={5}
+  caption="Arraste P pela restrição g = 1 200 (curva grossa verde). A seta laranja é ∇V (encolhida para 0,02 do tamanho) e a verde é ∇g (encolhida para 0,05): os fatores são diferentes, então compare as direções, não os tamanhos. Só em x = 20 as duas setas ficam na mesma reta, e lá ∇V = 5∇g."
+/>
+
+Em $x = 20$ e $h = 10$: $\nabla V = (2xh,\ x^2) = (400,\ 400)$ e
+$\nabla g = (2x + 4h,\ 4x) = (80,\ 80)$. As coordenadas de $\nabla V$ são
+5 vezes as de $\nabla g$: $\nabla V = 5\nabla g$.
+
+> **Definição.** Um número $\lambda$ com $\nabla f(P) = \lambda \nabla g(P)$
+> se chama **multiplicador de Lagrange** no ponto $P$. É o número que
+> multiplica um gradiente para dar o outro. O nome é de Joseph-Louis
+> Lagrange, que publicou o método no fim do século XVIII.
+
+**Exemplo.** Na caixa, em $(20,\ 10)$, o multiplicador é $\lambda = 5$.
+
+**Contraexemplo.** Em $(10;\ 27{,}5)$, também sobre a restrição,
+$\nabla V = (550,\ 100)$ e $\nabla g = (130,\ 40)$. As razões das
+coordenadas são $\frac{550}{130} \approx 4{,}23$ e $\frac{100}{40} = 2{,}5$.
+Nenhum número multiplica as duas coordenadas de $\nabla g$ ao mesmo tempo
+para dar $\nabla V$: ali não há multiplicador, e o ponto não é extremo.
+
+**O $\lambda$ daqui não é o autovalor da 11.11.** A letra é a mesma, e os
+objetos são diferentes. O autovalor é um número que uma **matriz** faz com
+um vetor: $A\vec{v} = \lambda\vec{v}$. O multiplicador de Lagrange é o
+número que leva **um gradiente no outro**, num ponto:
+$\nabla f = \lambda\nabla g$. Na caixa, $\lambda = 5$, e não há matriz
+nenhuma na conta. Há uma família de problemas em que os dois coincidem
+(maximizar uma expressão do tipo $\vec{v}^{\mathsf{T}} A \vec{v}$ sobre o
+círculo de raio 1), e o exercício 5.1 mostra por quê. Nos outros problemas,
+como o da caixa, o $\lambda$ é só a taxa da seção seguinte.
+
+<details>
+<summary>Confira: no passo 5, o que daria errado se fosse ∇g(P) = (0, 0)?</summary>
+
+Seria $s = 0$, e a divisão por $s$ não existiria. O $\nabla f(P)$ poderia
+continuar não nulo, e nenhum $\lambda$ faz $\lambda \times (0,\ 0)$ dar um
+vetor não nulo. A seção do bico mostra um caso em que isso acontece.
+
+</details>
+
+## O sistema ∇f = λ∇g e g = c dá os candidatos; a comparação dos valores decide
+
+O argumento da seção anterior vale para qualquer $f$ e $g$ com as hipóteses
+certas. Ele também vale para um mínimo: no passo 3, um mínimo local de
+$\varphi$ também tem $\varphi'(0) = 0$.
+
+> **Teorema (condição de Lagrange).** Sejam $f$ e $g$ funções com derivadas
+> parciais contínuas perto do ponto $P_0$, e seja $g(P_0) = c$. Suponha que
+> $P_0$ seja um máximo local ou um mínimo local de $f$ **sobre a curva**
+> $g = c$, isto é, comparando $f(P_0)$ só com os valores de $f$ nos pontos
+> da curva perto de $P_0$. Se $\nabla g(P_0) \neq \vec{0}$, então existe um
+> número $\lambda$ com
+>
+> $$
+> \nabla f(P_0) = \lambda \nabla g(P_0).
+> $$
+
+Duas coisas nesse enunciado pedem atenção.
+
+- **A hipótese $\nabla g(P_0) \neq \vec{0}$.** O passo 1 do argumento
+  precisava de uma rota que anda sobre a restrição com velocidade não nula.
+  A 9.35 disse que, perto de um ponto onde as parciais são contínuas e o
+  gradiente não é nulo, a curva de nível é uma curva lisa (é o teorema da
+  função implícita, sem prova aqui). Sem essa hipótese, a rota pode não
+  existir, e a próxima seção mostra o estrago.
+- **O sentido da implicação.** O teorema vai do extremo para a condição.
+  Ele diz que todo extremo (com $\nabla g \neq \vec{0}$) passa no teste, e
+  **não** que todo ponto que passa no teste é extremo. A condição é
+  necessária, não suficiente.
+
+Com duas variáveis, a condição são duas equações, uma por coordenada.
+Junto com a própria restrição, são três equações para três incógnitas,
+$x$, $y$ e $\lambda$:
+
+$$
+\begin{cases}
+f_x(x, y) = \lambda\, g_x(x, y) \\
+f_y(x, y) = \lambda\, g_y(x, y) \\
+g(x, y) = c
+\end{cases}
+$$
+
+O roteiro completo, em passos:
+
+1. Escreva a função $f$ que vai ser maximizada ou minimizada, e a restrição
+   na forma $g(x, y) = c$.
+2. Calcule $\nabla f$ e $\nabla g$.
+3. Monte o sistema de três equações.
+4. Resolva. Antes de dividir uma equação por uma letra, separe o caso em
+   que essa letra é zero.
+5. Acrescente os pontos da curva em que $\nabla g = \vec{0}$, se houver.
+6. Calcule $f$ em todos os candidatos e compare.
+
+O passo 6 pede um cuidado. Se a curva $g = c$ é **fechada e limitada**
+(como um círculo ou uma elipse: contém todos os seus pontos de fronteira e
+cabe num disco) e $f$ é contínua, o teorema de Weierstrass da 9.40 garante
+que o máximo e o mínimo existem. Pelo teorema acima, eles estão na lista de
+candidatos: o maior valor da lista é o máximo, e o menor é o mínimo. Se a
+curva não é limitada, ou se ela perde as pontas, a existência precisa de um
+argumento próprio (a caixa vai precisar de um).
+
+**Exemplo: o maior valor de $3x + 4y$ no círculo $x^2 + y^2 = 1$.** Aqui
+$f = 3x + 4y$, $g = x^2 + y^2$ e $c = 1$. Os gradientes são
+$\nabla f = (3,\ 4)$ e $\nabla g = (2x,\ 2y)$. O sistema:
+
+$$
+3 = 2\lambda x, \qquad 4 = 2\lambda y, \qquad x^2 + y^2 = 1.
+$$
+
+O $\lambda$ não pode ser zero, porque a primeira equação daria $3 = 0$. Então
+dá para dividir por $\lambda$: $x = \frac{3}{2\lambda}$ e
+$y = \frac{2}{\lambda}$. Levando à restrição,
+$\frac{9}{4\lambda^2} + \frac{16}{4\lambda^2} = 1$, ou seja,
+$\lambda^2 = \frac{25}{4}$ e $\lambda = \pm\frac{5}{2}$. Com
+$\lambda = \frac{5}{2}$, o candidato é $(0{,}6;\ 0{,}8)$, com
+$f = 1{,}8 + 3{,}2 = 5$. Com $\lambda = -\frac{5}{2}$, é
+$(-0{,}6;\ -0{,}8)$, com $f = -5$. O gradiente de $g$ só é nulo na origem,
+que não está no círculo. O círculo é fechado e limitado, então o máximo é
+5, em $(0{,}6;\ 0{,}8)$, e o mínimo é $-5$, no ponto oposto.
+
+<MapaDeNivel
+  f={(x, y) => 3 * x + 4 * y}
+  grad={() => [3, 4]}
+  x={[-1.6, 1.6]}
+  y={[-1.6, 1.6]}
+  step={0.5}
+  levels={[{c: -5, tone: 2}, -3, -1, 1, 3, {c: 5, tone: 2}]}
+  constraint={{g: (x, y) => x * x + y * y, c: 1, label: 'x^2 + y^2 = 1', labelAt: [1.0, -1.3]}}
+  arrows={[
+    {from: [0.6, 0.8], vec: [0.36, 0.48], tone: 2, label: '\\nabla f', dx: 4, dy: -14},
+    {from: [0.6, 0.8], vec: [0.24, 0.32], tone: 3, label: '\\nabla g', dx: 20, dy: 6},
+    {from: [-0.6, -0.8], vec: [0.36, 0.48], tone: 2, label: '\\nabla f', dx: -24, dy: -4},
+    {from: [-0.6, -0.8], vec: [-0.24, -0.32], tone: 3, label: '\\nabla g', dx: -18, dy: 6},
+  ]}
+  points={[
+    {at: [0.6, 0.8], label: '\\text{máx}', tone: 2, dx: -26, dy: -10},
+    {at: [-0.6, -0.8], label: '\\text{mín}', tone: 2, dx: 26, dy: 12},
+  ]}
+  caption="As retas 3x + 4y = c e o círculo de raio 1 (verde). As retas de nível 5 e −5 (laranja) encostam no círculo, uma em cima e outra embaixo. Nos dois pontos, ∇f (laranja, 0,12 do tamanho) e ∇g (verde, 0,2 do tamanho) ficam na mesma reta: no de cima, no mesmo sentido; no de baixo, em sentidos opostos."
+/>
+
+Repare que **os dois** candidatos passam no teste. O de cima é o máximo e o
+de baixo é o mínimo, e a condição não separa um do outro: quem separa é a
+comparação $5 > -5$. Isso não é um acaso deste exemplo. O mínimo de $f$ é o
+máximo de $-f$, e $\nabla(-f) = (-\lambda)\nabla g$: a mesma condição, com
+outro multiplicador.
+
+É a maior subida da 9.35, sem o ângulo: para o gradiente $(3,\ 4)$, a
+maior inclinação $3u_1 + 4u_2$ é $5 = \lVert (3,\ 4) \rVert$, na direção
+$(0{,}6;\ 0{,}8)$.
+
+**Contraexemplo: um candidato que não é máximo nem mínimo.** Tome $f = y$
+sobre a curva $y = x^3$, escrita como $g(x, y) = y - x^3 = 0$. Os
+gradientes são $\nabla f = (0,\ 1)$ e $\nabla g = (-3x^2,\ 1)$. A primeira
+equação do sistema é $0 = -3\lambda x^2$, e a segunda, $1 = \lambda$. Então
+$x = 0$, e pela restrição $y = 0$: a origem é o único candidato, com
+$\lambda = 1$ e $\nabla g = (0,\ 1) \neq \vec{0}$. Mas sobre a curva
+$f = x^3$, que sobe sempre: a origem não é máximo nem mínimo, nem local.
+
+<MapaDeNivel
+  f={(x, y) => y}
+  grad={() => [0, 1]}
+  x={[-1.4, 1.4]}
+  y={[-1.4, 1.4]}
+  step={0.5}
+  levels={[-1, -0.5, {c: 0, tone: 2}, 0.5, 1]}
+  constraint={{g: (x, y) => y - x * x * x, c: 0, label: 'y = x^3', labelAt: [0.72, 1.1]}}
+  arrows={[{from: [0, 0], vec: [0, 0.75], tone: 2, label: '\\nabla f = \\nabla g', dx: -52, dy: 12}]}
+  points={[{at: [0, 0], label: '\\text{candidato}', tone: 2, dx: 38, dy: 16}]}
+  caption="As retas horizontais y = c e a curva y = x³ (verde). A reta de nível 0 (laranja) é tangente à curva na origem, e mesmo assim a curva passa de baixo para cima dela: a origem passa no teste de Lagrange e não é extremo."
+/>
+
+A reta de nível 0 é tangente à curva na origem, como pede a condição, e
+mesmo assim a curva atravessa a reta: antes da origem fica embaixo, depois
+fica em cima. É o mesmo desenho da inflexão de $x^3$ na
+[9.20 Segunda derivada e concavidade](../calculo-1/segunda-derivada-e-concavidade).
+A condição de Lagrange enxerga a tangência, e não o “encostar sem
+atravessar” da primeira seção. Por isso ela só produz candidatos.
+
+<details>
+<summary>Confira: no círculo x² + y² = 1, o ponto (0,8; 0,6) passa no teste de Lagrange para f = 3x + 4y?</summary>
+
+Não. Lá $\nabla f = (3,\ 4)$ e $\nabla g = (1{,}6;\ 1{,}2)$, com razões
+$\frac{3}{1{,}6} = 1{,}875$ e $\frac{4}{1{,}2} \approx 3{,}33$, diferentes.
+Então o ponto não é extremo, e de fato
+$f(0{,}8;\ 0{,}6) = 2{,}4 + 2{,}4 = 4{,}8$, menos que o máximo 5.
+
+</details>
+
+## Onde ∇g é nulo, o método fica cego: o bico da restrição
+
+A hipótese $\nabla g(P_0) \neq \vec{0}$ do teorema parece um detalhe técnico.
+O exemplo a seguir mostra o que ela protege.
+
+Procure o menor valor de $f(x, y) = x$ sobre a curva $y^2 = x^3$, escrita
+como $g(x, y) = y^2 - x^3 = 0$. Como $y^2$ nunca é negativo, a curva só tem
+pontos com $x^3 \ge 0$, isto é, $x \ge 0$. Ela é formada pelos dois ramos
+$y = x^{3/2}$ e $y = -x^{3/2}$, que se juntam na origem num **bico**. O menor
+valor de $x$ na curva é 0, na origem, porque todo outro ponto da curva tem
+$x > 0$.
+
+<MapaDeNivel
+  f={(x, y) => x}
+  grad={() => [1, 0]}
+  x={[-0.8, 1.6]}
+  y={[-1.4, 1.4]}
+  step={0.5}
+  levels={[-0.5, {c: 0, tone: 2}, 0.5, 1, 1.5]}
+  constraint={{g: (x, y) => y * y - x * x * x, c: 0, label: 'y^2 = x^3', labelAt: [1.1, 0.35]}}
+  arrows={[{from: [0, 0], vec: [0.45, 0], tone: 2, label: '\\nabla f', dx: 4, dy: 14}]}
+  points={[{at: [0, 0], label: '\\text{mín}', tone: 2, dx: -22, dy: -14}]}
+  caption="As retas verticais x = c e a curva y² = x³ (verde), com um bico na origem. O menor x da curva é 0, na origem. Ali ∇g = (0, 0), e nenhum λ faz λ∇g igual a ∇f = (1, 0)."
+/>
+
+Agora monte o sistema. Os gradientes são $\nabla f = (1,\ 0)$ e
+$\nabla g = (-3x^2,\ 2y)$:
+
+$$
+1 = -3\lambda x^2, \qquad 0 = 2\lambda y, \qquad y^2 = x^3.
+$$
+
+A segunda equação dá $\lambda = 0$ ou $y = 0$. Com $\lambda = 0$, a primeira
+fica $1 = 0$: impossível. Com $y = 0$, a restrição dá $x^3 = 0$, então
+$x = 0$, e a primeira fica $1 = -3\lambda \times 0 = 0$: impossível de novo.
+**O sistema não tem solução**, e o mínimo existe.
+
+O culpado é o gradiente de $g$ na origem: $\nabla g(0, 0) = (0,\ 0)$. Ali a
+curva não tem uma direção só (é um bico), não há rota com velocidade não
+nula passando pelo ponto na direção da curva, e o argumento da seção sobre
+gradientes paralelos não funciona. Nenhum múltiplo de $(0,\ 0)$ dá
+$(1,\ 0)$.
+
+Por isso o passo 5 do roteiro existe: **os pontos da curva onde
+$\nabla g = \vec{0}$ entram na lista de candidatos**, ao lado das soluções do
+sistema. Aqui, $\nabla g = (-3x^2,\ 2y) = (0,\ 0)$ só na origem, que está na
+curva. Com ela na lista, o mínimo é achado. É o mesmo papel que os bicos
+tinham na lista de candidatos da 9.40.
+
+<details>
+<summary>Confira: na caixa, existe algum ponto da restrição x² + 4xh = 1 200 em que ∇g é nulo?</summary>
+
+Não. $\nabla g = (2x + 4h,\ 4x)$ só é nulo com $x = 0$ e $h = 0$, e lá
+$g = 0$, não $1\,200$. A origem não está na restrição. Então, na caixa, o
+passo 5 não acrescenta ninguém: os candidatos são só as soluções do sistema.
+
+</details>
+
+## Resolvendo o problema da caixa
+
+Volte à caixa sem tampa. Pela tabela do motivador, a previsão é um lado
+perto de 20 cm, com uns $4\,000\text{ cm}^3$. Vamos ver se é exatamente isso.
+
+**Passos 1 e 2.** A função é $V(x, h) = x^2 h$, e a restrição é
+$g(x, h) = x^2 + 4xh = 1\,200$, com $x > 0$ e $h > 0$ (medidas de uma caixa
+de verdade). Os gradientes são $\nabla V = (2xh,\ x^2)$ e
+$\nabla g = (2x + 4h,\ 4x)$.
+
+**Passo 3.** O sistema:
+
+$$
+\begin{aligned}
+2xh &= \lambda(2x + 4h) &\quad &(1)\\
+x^2 &= \lambda \times 4x &\quad &(2)\\
+x^2 + 4xh &= 1\,200 &\quad &(3)
+\end{aligned}
+$$
+
+**Passo 4.** A equação (2) tem $x$ dos dois lados. Dividir por $x$ é
+permitido aqui, porque $x > 0$ na caixa (e $x = 0$ nem satisfaz a
+restrição). Dividindo os dois lados por $4x$: $\lambda = \frac{x}{4}$.
+
+Leve esse $\lambda$ à equação (1). Ela fica
+$2xh = \frac{x}{4}(2x + 4h) = \frac{x^2}{2} + xh$. Tirando $xh$ dos dois
+lados, sobra $xh = \frac{x^2}{2}$, e dividindo por $x > 0$:
+
+$$
+h = \frac{x}{2}.
+$$
+
+A altura da melhor caixa é a metade do lado. Falta achar o lado, e para isso
+serve a equação (3), que ainda não foi usada. Trocando $h$ por
+$\frac{x}{2}$: $x^2 + 4x \times \frac{x}{2} = x^2 + 2x^2 = 3x^2 = 1\,200$.
+Então $x^2 = 400$ e $x = 20$ (o $-20$ não é lado de caixa). Daí $h = 10$ e
+$\lambda = \frac{20}{4} = 5$.
+
+**Passo 5.** Pelo último “Confira”, não há ponto da restrição com
+$\nabla g = \vec{0}$. O único candidato é $(20,\ 10)$, com
+$V = 400 \times 10 = 4\,000$.
+
+**Passo 6: é mesmo o máximo?** A restrição aqui não é fechada: o arco vai de
+$x$ perto de 0 até $x$ perto de $\sqrt{1\,200} \approx 34{,}64$, e as duas
+pontas não são caixas. Então o teorema de Weierstrass não se aplica direto,
+e o argumento tem três passos:
+
+1. Perto das duas pontas o volume é pequeno. Com $x$ perto de 0, a base
+   some. Com $x$ perto de $34{,}64$, a altura some. Sobre a restrição,
+   $V = 300x - \frac{x^3}{4}$ (a conta do resgate 1), e $V \ge 2\,000$ só
+   para $x$ entre $6{,}95$ e $30{,}64$, aproximadamente.
+2. O pedaço do arco com $6{,}95 \le x \le 30{,}64$ é fechado e limitado, e
+   $V$ é contínua. Pelo teorema de Weierstrass, $V$ tem um máximo nesse
+   pedaço. Ele não está nas pontas do pedaço (onde $V = 2\,000$), porque
+   $V(20,\ 10) = 4\,000$ é maior. Então é um máximo local sobre a
+   restrição, e pelo teorema de Lagrange ele é um candidato: só pode ser
+   $(20,\ 10)$.
+3. Fora desse pedaço, $V \lt 2\,000$. Logo $(20,\ 10)$ é o maior volume de
+   todo o arco.
+
+**Resposta:** a melhor caixa tem base de **20 cm por 20 cm** e **10 cm de
+altura**, com $4\,000\text{ cm}^3$ (4 litros), batendo as tentativas da
+tabela ($2\,750$ em $x = 10$ e $2\,250$ em $x = 30$). Conferindo o
+papelão: $400 + 4 \times 20 \times 10 = 1\,200$.
+
+Confira como o papelão se divide na melhor caixa: o fundo gasta
+$20^2 = 400\text{ cm}^2$, e as paredes gastam
+$4 \times 20 \times 10 = 800\text{ cm}^2$, o dobro. Sem tampa, só um dos
+dois quadrados horizontais existe, e por isso a altura é a metade do lado.
+Na lata da 9.19, com tampa e fundo, a altura saía igual ao diâmetro. Com uma
+tampa na caixa, a resposta muda de novo (exercício 4.1).
+
+<details>
+<summary>Confira: as três equações do sistema valem em x = 20, h = 10 e λ = 5?</summary>
+
+(1): $2 \times 20 \times 10 = 400$ e $5 \times (40 + 40) = 400$. (2):
+$20^2 = 400$ e $5 \times 4 \times 20 = 400$. (3): $400 + 800 = 1\,200$. As
+três valem.
+
+</details>
+
+## O λ mede quanto o melhor valor muda por unidade a mais de c
+
+O $\lambda = 5$ da caixa não é só um número auxiliar do sistema. Ele tem
+unidade e significado. Pense num passo pequeno $\vec{v}$ saindo do ótimo
+$P$. Pela aproximação linear da
+[9.33 Plano tangente](./plano-tangente-e-diferenciabilidade), o volume muda
+cerca de $\nabla V \cdot \vec{v}$, e o papelão muda cerca de
+$\nabla g \cdot \vec{v}$. Como $\nabla V = 5\nabla g$ em $P$, a primeira
+variação é 5 vezes a segunda: perto do ótimo, cada $\text{cm}^2$ a mais de
+papelão vale uns $5\text{ cm}^3$ a mais de volume.
+
+A versão exata usa a regra da cadeia. Chame de $c$ o papelão disponível,
+de $P^{*}(c)$ a melhor caixa para esse $c$ e de $V^{*}(c) = V(P^{*}(c))$ o
+melhor volume. Suponha que $P^{*}(c)$ mude de modo derivável quando $c$
+muda (é o caso da caixa, como a conta abaixo mostra). Então:
+
+1. Pela regra da cadeia da 9.34,
+   $\frac{dV^{*}}{dc} = \nabla V(P^{*}) \cdot \frac{dP^{*}}{dc}$.
+2. No ótimo, $\nabla V(P^{*}) = \lambda \nabla g(P^{*})$. Então
+   $\frac{dV^{*}}{dc} = \lambda\, \nabla g(P^{*}) \cdot \frac{dP^{*}}{dc}$.
+3. O ótimo está sempre sobre a restrição: $g(P^{*}(c)) = c$ para todo $c$.
+   Derivando os dois lados em $c$, $\nabla g(P^{*}) \cdot \frac{dP^{*}}{dc} = 1$.
+4. Juntando 2 e 3: $\frac{dV^{*}}{dc} = \lambda$.
+
+> **O multiplicador como taxa.** Se o ponto ótimo $P^{*}(c)$ muda de modo
+> derivável com $c$, o multiplicador de Lagrange no ótimo é a derivada do
+> melhor valor em relação a $c$:
+>
+> $$
+> \frac{dV^{*}}{dc} = \lambda.
+> $$
+>
+> A unidade de $\lambda$ é a unidade de $f$ por unidade de $c$. Em economia,
+> ele se chama **preço sombra** da restrição: quanto vale uma unidade a mais
+> do recurso.
+
+Na caixa, a conta da seção anterior vale para qualquer $c$: $h = \frac{x}{2}$
+e $3x^2 = c$, então $x = \sqrt{c/3}$, $V^{*}(c) = x^2 \times \frac{x}{2} = \frac{x^3}{2}$
+e $\lambda = \frac{x}{4}$. Mova $c$ no gráfico e compare a inclinação da
+tangente com o $\lambda$.
+
+<LagrangeSensibilidade
+  initial={1200}
+  caption="O melhor volume V*(c) para cada quantidade c de papelão (azul) e a reta tangente em c (laranja tracejada). A inclinação da tangente é o λ do ótimo: em c = 1 200, vale 5 cm³ por cm²."
+/>
+
+**Conferência numérica.** Com $c = 1\,210$, a melhor caixa tem
+$x = \sqrt{1\,210/3} \approx 20{,}083$ e
+$V^{*} \approx 4\,050{,}10\text{ cm}^3$. O aumento foi de $50{,}10$ para
+$10\text{ cm}^2$ a mais de papelão, e a previsão do $\lambda$ era
+$5 \times 10 = 50$.
+
+**Contraexemplo: o $\lambda$ é uma taxa, não uma regra para qualquer
+aumento.** Dobrando o papelão para $c = 2\,400$, a previsão
+$4\,000 + 5 \times 1\,200 = 10\,000$ é só a reta tangente, uma aproximação,
+e erra. O valor **exato** do melhor volume (a fórmula $V^{*} = \frac{x^3}{2}$
+vale para todo $c$) é $V^{*} = \frac{(\sqrt{800})^3}{2} \approx 11\,313{,}7$.
+É a mesma limitação da reta tangente da 9.33: boa perto do ponto, ruim
+longe dele. Aqui a curva $V^{*}(c)$ se curva para cima, e por isso a
+tangente fica abaixo dela.
+
+<details>
+<summary>Confira: use λ = 5 para estimar o melhor volume com 1 180 cm² de papelão. Depois confira com V* = x³/2.</summary>
+
+A variação é $\Delta c = -20$, e a estimativa é
+$4\,000 + 5 \times (-20) = 3\,900\text{ cm}^3$. A conta exata:
+$x = \sqrt{1\,180/3} \approx 19{,}833$ e $V^{*} = \frac{x^3}{2} \approx 3\,900{,}4$.
+A estimativa erra menos de $0{,}5\text{ cm}^3$.
+
+</details>
+
+## Substituir ou usar Lagrange: cada caminho tem o seu caso
+
+A caixa também sai pelo caminho da 9.19. No resgate 1, a substituição deu
+$V(x) = 300x - \frac{x^3}{4}$ em $]0,\ \sqrt{1\,200}[$. A derivada é
+$V'(x) = 300 - \frac{3x^2}{4}$, que zera em $x^2 = 400$, ou $x = 20$. Uma
+variável, uma derivada, a mesma resposta. Aqui a substituição é mais curta
+que o sistema.
+
+Ela nem sempre é. Isolar uma variável muda a pergunta sem avisar: a fórmula
+de uma variável esquece de onde veio, e o domínio que a curva impunha
+precisa ser recuperado à mão. Um exemplo em que esse esquecimento engana:
+
+**Os pontos da elipse $x^2 + 4y^2 = 4$ mais longe e mais perto do
+centro.** Uma pista de corrida tem essa forma (em centenas de metros), com a
+torre de som na origem. Como na 9.19, em vez da distância use o quadrado
+dela, $f = x^2 + y^2$, que tem os mesmos pontos de máximo e de mínimo.
+
+*Pela substituição.* Da restrição, $y^2 = 1 - \frac{x^2}{4}$, e então
+$f = x^2 + 1 - \frac{x^2}{4} = 1 + \frac{3x^2}{4}$. A derivada $\frac{3x}{2}$
+zera em $x = 0$, com $f = 1$. Quem para aqui acha só o mínimo e ainda pode
+concluir que $1 + \frac{3x^2}{4}$ cresce sem limite, logo “não há ponto mais
+longe”. Está errado: sobre a elipse, $y^2 = 1 - \frac{x^2}{4}$ não pode ser
+negativo, então $x$ só vai de $-2$ a $2$. O máximo está nas pontas desse
+intervalo, $x = \pm 2$, com $f = 4$. A substituição jogou fora a
+informação “$y^2 \ge 0$”, e o intervalo precisou ser lembrado à mão.
+
+*Por Lagrange.* Com $\nabla f = (2x,\ 2y)$ e $\nabla g = (2x,\ 8y)$:
+
+$$
+2x = 2\lambda x, \qquad 2y = 8\lambda y, \qquad x^2 + 4y^2 = 4.
+$$
+
+A primeira equação é $x(1 - \lambda) = 0$, e a segunda, $y(1 - 4\lambda) = 0$.
+Separe os casos, sem dividir por letra que pode ser zero. Se $x = 0$, a
+restrição dá $y = \pm 1$, com $f = 1$. Se $y = 0$, dá $x = \pm 2$, com
+$f = 4$. Se $x$ e $y$ não fossem zero, $\lambda$ teria de valer 1 e
+$\frac{1}{4}$ ao mesmo tempo: impossível. E $\nabla g = (2x,\ 8y)$ só se anula
+na origem, fora da elipse. A elipse é fechada e limitada: o máximo é 4 (a
+200 m da torre), em $(\pm 2,\ 0)$, e o mínimo é 1 (a 100 m), em
+$(0,\ \pm 1)$. Nenhum intervalo precisou ser lembrado.
+
+<MapaDeNivel
+  f={(x, y) => x * x + y * y}
+  grad={(x, y) => [2 * x, 2 * y]}
+  x={[-2.6, 2.6]}
+  y={[-2.3, 2.3]}
+  step={1}
+  levels={[{c: 1, tone: 2}, 2, 3, {c: 4, tone: 2}]}
+  constraint={{g: (x, y) => x * x + 4 * y * y, c: 4, label: 'x^2 + 4y^2 = 4', labelAt: [1.25, -1.15]}}
+  points={[
+    {at: [2, 0], label: '\\text{máx}', tone: 2, dx: 20, dy: -14},
+    {at: [-2, 0], label: '\\text{máx}', tone: 2, dx: -20, dy: -14},
+    {at: [0, 1], label: '\\text{mín}', tone: 2, dx: 0, dy: -16},
+    {at: [0, -1], label: '\\text{mín}', tone: 2, dx: 0, dy: 18},
+  ]}
+  caption="Os círculos x² + y² = c e a elipse (verde). O círculo de nível 1 encosta na elipse por dentro, em (0, ±1): os mínimos. O de nível 4 encosta por fora, em (±2, 0): os máximos."
+/>
+
+Resumo das duas experiências:
+
+| Situação | Caminho melhor | Por quê |
+|---|---|---|
+| a restrição isola uma variável sem raiz e sem casos, e o domínio que sobra é claro (a caixa) | substituição | vira uma variável só, com as ferramentas da 9.17 e da 9.19 |
+| isolar pede raiz com dois sinais, ou não dá para isolar | Lagrange | nenhuma raiz: a curva inteira entra no sistema de uma vez |
+| a curva é fechada, como um círculo ou uma elipse | Lagrange | não há intervalo para recuperar à mão |
+| interessa saber quanto vale relaxar a restrição | Lagrange | o $\lambda$ sai do próprio sistema |
+| há mais de duas variáveis | Lagrange | a condição é a mesma, com mais coordenadas |
+
+<details>
+<summary>Confira: para o maior produto xy com x + y = 10, qual caminho você escolheria?</summary>
+
+A substituição. A restrição dá $y = 10 - x$ sem raiz e sem casos, e o
+produto vira $x(10 - x) = 10x - x^2$, uma parábola com vértice em $x = 5$.
+O maior produto é 25. Lagrange daria o mesmo, com mais contas.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+Livros e artigos costumam juntar as três equações numa função só, a
+**lagrangiana**:
+
+$$
+\mathcal{L}(x, y, \lambda) = f(x, y) - \lambda\,\big(g(x, y) - c\big).
+$$
+
+As parciais de $\mathcal{L}$ em $x$ e em $y$, zeradas, são
+$f_x - \lambda g_x = 0$ e $f_y - \lambda g_y = 0$; a parcial em $\lambda$,
+zerada, é $-(g - c) = 0$, a restrição. A lagrangiana não traz condição nova:
+ela escreve o sistema como a procura de um ponto crítico de $\mathcal{L}$
+(que é uma sela de $\mathcal{L}$, não um mínimo). Alguns autores escrevem
+$f + \lambda(g - c)$: o sinal de $\lambda$ troca, e os candidatos são os
+mesmos.
+
+- **Com $n$ variáveis** e uma restrição $g(\vec{x}) = c$, a condição é a
+  mesma, $\nabla f = \lambda \nabla g$ com $\nabla g \neq \vec{0}$, agora
+  com $n$ coordenadas: $n + 1$ equações (exercício 5.2).
+- **Com $k$ restrições**, a condição é
+  $\nabla f = \lambda_1 \nabla g_1 + \cdots + \lambda_k \nabla g_k$, um
+  multiplicador por restrição, com $\nabla g_1, \ldots, \nabla g_k$
+  linearmente independentes no ponto
+  ([11.5](../../algebra-linear/combinacao-linear-e-independencia)) no
+  lugar de $\nabla g \neq \vec{0}$.
+- **Com desigualdades**, como “a norma dos pesos é no máximo 1”, as
+  condições ganham sinais e casos (condições de Karush, Kuhn e Tucker), um
+  assunto do bloco de otimização, fora deste curso.
+
+## Exemplos resolvidos
+
+### Exemplo 1: a verba da oficina
+
+A oficina do “Para que isso serve” produz $P = xy$ peças com $x$ horas de
+máquina, a R\$ 2 a hora, e $y$ horas de operador, a R\$ 3 a hora. A verba é
+de R\$ 120. Qual divisão dá mais peças?
+
+**Previsão.** A fórmula $P = xy$ trata as duas horas do mesmo jeito: dobrar
+qualquer uma dobra a produção. Um bom palpite é gastar a mesma quantia em
+cada uma: R\$ 60 em máquina ($x = 30$) e R\$ 60 em operador ($y = 20$).
+
+**Solução.** A restrição é $g(x, y) = 2x + 3y = 120$, com $x \ge 0$ e
+$y \ge 0$. Os gradientes são $\nabla P = (y,\ x)$ e $\nabla g = (2,\ 3)$, que
+nunca é nulo. O sistema:
+
+$$
+y = 2\lambda, \qquad x = 3\lambda, \qquad 2x + 3y = 120.
+$$
+
+Levando as duas primeiras à terceira: $6\lambda + 6\lambda = 12\lambda = 120$,
+então $\lambda = 10$, $x = 30$ e $y = 20$, com $P = 600$ peças. A restrição
+aqui é o segmento de $(60,\ 0)$ a $(0,\ 40)$, fechado e limitado. Nas duas
+pontas $P = 0$, então o máximo é o candidato: 600 peças. O palpite acertou.
+
+**O $\lambda$.** Ele vale 10 peças por real. Com R\$ 121, a previsão é
+$600 + 10 = 610$ peças. A conta exata ($x = \frac{121}{4}$,
+$y = \frac{121}{6}$) dá $610{,}04$.
+
+### Exemplo 2: o ponto da hipérbole mais perto da origem
+
+Pause e tente antes de ler. Ache o ponto da hipérbole $xy = 4$ mais perto
+da origem.
+
+**Previsão.** A hipérbole é simétrica em relação à reta $y = x$. O ponto
+mais perto deve estar sobre essa reta, com $x = y$.
+
+**Solução.** Use o quadrado da distância, $f = x^2 + y^2$, com
+$g = xy = 4$. Os gradientes são $\nabla f = (2x,\ 2y)$ e
+$\nabla g = (y,\ x)$, que só é nulo na origem, fora da curva. O sistema:
+
+$$
+2x = \lambda y, \qquad 2y = \lambda x, \qquad xy = 4.
+$$
+
+Multiplique a primeira por $x$ e a segunda por $y$: $2x^2 = \lambda xy$ e
+$2y^2 = \lambda xy$. Então $x^2 = y^2$, isto é, $y = x$ ou $y = -x$. Com
+$y = -x$, $xy = -x^2$ não pode valer 4. Com $y = x$, $x^2 = 4$: os
+candidatos são $(2,\ 2)$ e $(-2,\ -2)$, com $\lambda = 2$ e $f = 8$.
+
+**É mínimo?** A hipérbole não é limitada, então Weierstrass não se aplica.
+Mas há um argumento direto: $(x - y)^2 \ge 0$ dá $x^2 + y^2 \ge 2xy = 8$ em
+toda a curva, com igualdade só quando $x = y$. Então a menor distância é
+$\sqrt{8} = 2\sqrt{2} \approx 2{,}83$, nos dois pontos. Não há ponto mais
+longe: a curva vai para o infinito.
+
+### Exemplo 3: a temperatura na beira de um disco
+
+Pause e tente antes de ler. Uma chapa redonda de raio 1 tem temperatura
+$T(x, y) = x^2 + 2y^2 - x$ (em graus acima da sala). Qual é a maior e a
+menor temperatura na beira da chapa, o círculo $x^2 + y^2 = 1$?
+
+**Previsão.** O termo $2y^2$ pesa mais que o $x^2$, então os pontos de cima
+e de baixo do círculo devem ser mais quentes. O $-x$ esfria o lado direito,
+então o ponto mais frio deve ser $(1,\ 0)$.
+
+**Solução.** $\nabla T = (2x - 1,\ 4y)$ e $\nabla g = (2x,\ 2y)$, que só é
+nulo na origem, fora do círculo. O sistema:
+
+$$
+2x - 1 = 2\lambda x, \qquad 4y = 2\lambda y, \qquad x^2 + y^2 = 1.
+$$
+
+A segunda equação é o lugar da armadilha. Quem divide os dois lados por $y$
+fica com $\lambda = 2$ e perde um caso. O certo é passar tudo para um lado,
+$4y - 2\lambda y = 2y(2 - \lambda) = 0$, e separar: $y = 0$ **ou**
+$\lambda = 2$.
+
+- **Caso $y = 0$.** A restrição dá $x = \pm 1$. Os candidatos são
+  $(1,\ 0)$, com $T = 1 - 1 = 0$, e $(-1,\ 0)$, com $T = 1 + 1 = 2$.
+- **Caso $\lambda = 2$.** A primeira equação fica $2x - 1 = 4x$, então
+  $x = -\frac{1}{2}$, e a restrição dá $y^2 = \frac{3}{4}$,
+  $y = \pm\frac{\sqrt{3}}{2} \approx \pm 0{,}87$. Nos dois pontos,
+  $T = \frac{1}{4} + \frac{3}{2} + \frac{1}{2} = \frac{9}{4} = 2{,}25$.
+
+O círculo é fechado e limitado. Comparando os quatro valores: o máximo é
+$2{,}25$, em $\left(-\frac{1}{2};\ \pm\frac{\sqrt{3}}{2}\right)$, e o mínimo é
+0, em $(1,\ 0)$. A previsão acertou o mais frio; o mais quente fica um
+pouco à esquerda do topo, por causa do $-x$. O candidato $(-1,\ 0)$, com
+$T = 2$, é só um mínimo local sobre o círculo. E quem tivesse dividido por
+$y$ teria perdido $(1,\ 0)$, justamente o mínimo.
+
+## Erros comuns
+
+**Procurar $\nabla f = \vec{0}$ em vez de $\nabla f = \lambda \nabla g$.**
+Com restrição, o ótimo quase nunca tem gradiente nulo. Na caixa,
+$\nabla V = \vec{0}$ só em caixas sem base (resgate 4), e o ótimo
+$(20,\ 10)$ tem $\nabla V = (400,\ 400)$.
+
+**Esquecer a própria restrição no sistema.** As equações
+$\nabla f = \lambda \nabla g$ são duas, para três incógnitas. Sem $g = c$,
+sobram infinitas soluções: na caixa, as equações (1) e (2) dão $h = \frac{x}{2}$
+para qualquer $x$, e é a equação (3) que escolhe $x = 20$.
+
+**Dividir por uma letra que pode ser zero.** Perde candidatos, às vezes
+justamente o ótimo (Exemplo 3). Passe tudo para um lado, fatore e separe os
+casos.
+
+**Tomar todo candidato por máximo.** O mínimo também passa no teste (o
+círculo), e um ponto que não é extremo também ($y = x^3$). Compare os
+valores.
+
+**Esquecer os pontos com $\nabla g = \vec{0}$.** O ótimo pode estar lá (o
+bico de $y^2 = x^3$).
+
+**Confundir o multiplicador com um autovalor.** Mesma letra, objetos
+diferentes (seção sobre gradientes paralelos).
+
+**Usar o $\lambda$ para qualquer aumento de $c$.** Ele é uma derivada:
+dobrando o papelão, a previsão erra em mais de $1\,300\text{ cm}^3$.
+
+## Perguntas de verificação
+
+**1. Num candidato, $\nabla f$ e $\nabla g$ apontam em sentidos opostos
+($\lambda \lt 0$). Ele pode ser um máximo?**
+
+<details>
+<summary>Resposta</summary>
+
+Pode. O sinal de $\lambda$ depende de como a restrição foi escrita: trocar
+$g = c$ por $-g = -c$ descreve a mesma curva e troca o sinal de $\lambda$,
+sem mudar o ponto. No círculo, escrevendo a restrição como
+$-x^2 - y^2 = -1$, o máximo $(0{,}6;\ 0{,}8)$ passa a ter
+$\lambda = -\frac{5}{2}$. Quem decide é a comparação dos valores.
+
+</details>
+
+**2. Uma colega diz: “em $P$, a curva de nível de $f$ é tangente à
+restrição, então $P$ é máximo ou mínimo de $f$ sobre a restrição”. Ela está
+certa?**
+
+<details>
+<summary>Resposta</summary>
+
+Não. Tangente não quer dizer “sem atravessar”. A reta $y = 0$ é tangente à
+curva $y = x^3$ na origem, e a curva passa de baixo para cima dela: $f = y$
+não tem extremo ali. A tangência é o que a condição de Lagrange enxerga, e
+por isso ela só dá candidatos.
+
+</details>
+
+**3. Num candidato, o sistema deu $\lambda = 0$. O que isso diz?**
+
+<details>
+<summary>Resposta</summary>
+
+Que $\nabla f = 0 \times \nabla g = \vec{0}$: o ponto é um ponto crítico de
+$f$ mesmo sem restrição, que por acaso está sobre a curva. E pelo
+significado do $\lambda$, mudar um pouco o $c$ quase não muda o melhor
+valor: a restrição não está “apertando” o ótimo.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1.1. Em cada problema, diga quem é a função $f$, quem é $g$ e quanto vale
+$c$. a) O retângulo de maior área cercado com 40 m de tela nos quatro
+lados. b) O ponto da reta $x + 2y = 5$ mais perto da origem. c) A caixa
+fechada de medidas $x$, $y$ e $z$ com maior volume, feita com
+$600\text{ cm}^2$ de material.
+
+1.2. Em cada ponto $P$ de uma restrição, os gradientes são dados. Pelo
+teorema de Lagrange, $P$ pode ser um extremo de $f$ sobre a restrição?
+a) $\nabla f = (2,\ 6)$ e $\nabla g = (1,\ 3)$. b) $\nabla f = (2,\ 6)$ e
+$\nabla g = (3,\ 1)$. c) $\nabla f = (0,\ 0)$ e $\nabla g = (1,\ 1)$.
+d) $\nabla f = (1,\ 2)$ e $\nabla g = (0,\ 0)$.
+
+### 2. Explicação
+
+2.1. Na oficina do Exemplo 1, o ponto $(15,\ 30)$ está na restrição
+$2x + 3y = 120$, e lá $\nabla P = (30,\ 15)$ e $\nabla g = (2,\ 3)$. Sem
+resolver o sistema, explique por que $(15,\ 30)$ não é o melhor ponto, e
+diga para que lado andar sobre a restrição faz a produção subir.
+
+2.2. No Exemplo 1, o multiplicador da oficina é $\lambda = 10$. Explique o
+que esse número diz a quem administra a oficina, e por que ele não serve
+para prever quantas peças sairiam com o dobro da verba.
+
+### 3. Aplicação direta
+
+3.1. Ache o maior e o menor valor de $f(x, y) = x + y$ sobre o círculo
+$x^2 + y^2 = 8$, e o $\lambda$ de cada candidato.
+
+3.2. Uma gráfica tem 9 horas de máquina para dividir entre dois serviços:
+$x$ horas no A e $y$ horas no B, com $x + y = 9$. A produção é
+$P = xy^2$ (o serviço B rende mais a cada hora a mais). Ache a divisão de
+maior produção. Depois use o $\lambda$ para estimar a maior produção com
+10 horas, e compare com a conta exata.
+
+### 4. Variação
+
+4.1. Refaça a caixa do motivador, agora **com tampa**: a tampa é outro
+quadrado de lado $x$, e o papelão continua sendo $1\,200\text{ cm}^2$. Que
+medidas dão o maior volume? Compare a forma com a da caixa sem tampa.
+
+4.2. Ache o ponto da reta $x + 2y = 5$ mais perto da origem. O método dá um
+candidato só. Ele é o mais perto ou o mais longe? Por que não há ponto mais
+longe?
+
+<details>
+<summary>Dica para o 4.2</summary>
+
+A reta não é limitada, então o teorema de Weierstrass não ajuda. Escreva a
+distância ao quadrado como função de uma variável só (isolando $x$ na
+restrição) e olhe para a forma do gráfico.
+
+</details>
+
+### 5. Problema misto
+
+5.1. (Retoma a 11.11 e a 9.37.) Ache o maior e o menor valor de
+$f(x, y) = 2x^2 + 2xy + 2y^2$ sobre o círculo $x^2 + y^2 = 1$. Mostre que,
+com $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ e
+$\vec{v} = (x,\ y)$, a condição de Lagrange é $A\vec{v} = \lambda\vec{v}$, e
+que o valor de $f$ num candidato é o próprio $\lambda$.
+
+<details>
+<summary>Dica para o 5.1</summary>
+
+Escreva $f = \vec{v}^{\mathsf{T}} A \vec{v}$ e $g = \vec{v}^{\mathsf{T}}\vec{v}$.
+Pela 9.37, com $A$ simétrica, $\nabla(\vec{v}^{\mathsf{T}} A \vec{v}) = 2A\vec{v}$.
+
+</details>
+
+5.2. (Três variáveis.) Uma caixa fechada tem medidas $x$, $y$ e $z$ e é
+feita com $600\text{ cm}^2$ de material: $2xy + 2yz + 2xz = 600$. Use
+$\nabla V = \lambda \nabla g$ em $\mathbb{R}^3$ para achar a de maior volume
+$V = xyz$.
+
+<details>
+<summary>Dica para o 5.2</summary>
+
+As três equações são $yz = 2\lambda(y + z)$, $xz = 2\lambda(x + z)$ e
+$xy = 2\lambda(x + y)$. Multiplique a primeira por $x$ e a segunda por $y$:
+os lados esquerdos ficam iguais.
+
+</details>
+
+### 6. Justificativa
+
+6.1. O círculo $x^2 + y^2 = 1$ também é a curva
+$G(x, y) = (x^2 + y^2 - 1)^2 = 0$. Mostre que, com esse $G$, o sistema de
+Lagrange para $f = 3x + 4y$ não tem solução, embora o máximo 5 exista. O
+que deu errado, e como evitar?
+
+6.2. Para $f = x + y$ sobre a reta $x + y = 1$, mostre que **todo** ponto da
+reta satisfaz a condição de Lagrange. Explique por que isso não é
+contradição.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1.1. a) $f = xy$ (a área), $g = 2x + 2y$, $c = 40$. b) $f = x^2 + y^2$ (o
+quadrado da distância, que tem o mesmo ponto de mínimo), $g = x + 2y$,
+$c = 5$. c) $f = xyz$, $g = 2xy + 2yz + 2xz$, $c = 600$. Se você pôs o
+material como $f$, trocou os papéis: $f$ é o que se quer maior ou menor, e
+$g = c$ é o que está fixo.
+
+1.2. a) Pode: $(2,\ 6) = 2 \times (1,\ 3)$, com $\lambda = 2$. b) Não: as
+razões $\frac{2}{3}$ e $\frac{6}{1}$ são diferentes, então não há
+$\lambda$. c) Pode: $(0,\ 0) = 0 \times (1,\ 1)$, com $\lambda = 0$. d)
+Pode: o teorema não se aplica onde $\nabla g = \vec{0}$, e esses pontos
+entram na lista de candidatos (o bico). Se você respondeu “não” no item d,
+releia a seção do bico.
+
+2.1. Os gradientes não são paralelos ($\frac{30}{2} = 15$ e
+$\frac{15}{3} = 5$), então a curva de nível de $P$ atravessa a restrição
+ali, e andando sobre a restrição para um lado $P$ sobe. A direção da
+restrição é perpendicular a $\nabla g$: $(3,\ -2)$, porque
+$2 \times 3 + 3 \times (-2) = 0$. A taxa nessa direção é
+$\nabla P \cdot (3,\ -2) = 90 - 30 = 60 > 0$: anda-se com $x$ crescendo e
+$y$ caindo (mais horas de máquina, menos de operador). Conferência: em
+$(15 + 3t,\ 30 - 2t)$, $P = 450 + 60t - 6t^2$, que sobe em $t = 0$.
+
+2.2. Que, com a verba perto de R\$ 120, cada real a mais rende umas 10
+peças, e cada real a menos custa umas 10. Ele é uma taxa, uma derivada do
+melhor valor, e vale perto de R\$ 120. Dobrando a verba, a previsão seria
+$600 + 10 \times 120 = 1\,800$ peças, mas o melhor com R\$ 240 é
+$x = 60$, $y = 40$ e $P = 2\,400$ (a mesma conta do Exemplo 1 com 240 no
+lugar de 120). Se você previu 1 800, usou a reta tangente longe do ponto.
+
+3.1. Sistema: $1 = 2\lambda x$, $1 = 2\lambda y$, $x^2 + y^2 = 8$. O
+$\lambda$ não é zero (senão $1 = 0$), então $x = y = \frac{1}{2\lambda}$, e
+$2x^2 = 8$ dá $x = \pm 2$. Candidatos: $(2,\ 2)$, com $f = 4$ e
+$\lambda = \frac{1}{4}$; $(-2,\ -2)$, com $f = -4$ e $\lambda = -\frac{1}{4}$.
+O círculo é fechado e limitado: o máximo é 4 e o mínimo é $-4$. Se você
+achou só $(2,\ 2)$, esqueceu a raiz negativa de $x^2 = 4$.
+
+3.2. $f = xy^2$, $g = x + y = 9$, com $\nabla g = (1,\ 1)$. Sistema:
+$y^2 = \lambda$, $2xy = \lambda$, $x + y = 9$. Igualando,
+$y^2 = 2xy$, isto é, $y(y - 2x) = 0$. Se $y = 0$, então $x = 9$ e $P = 0$.
+Se $y = 2x$, então $3x = 9$, $x = 3$, $y = 6$, $\lambda = 36$ e
+$P = 3 \times 36 = 108$. O segmento ($x, y \ge 0$) é fechado e limitado, e
+nas pontas $(0,\ 9)$ e $(9,\ 0)$ vale $P = 0$: o máximo é 108, com 3 horas
+no A e 6 no B. Com 10 horas, a estimativa é $108 + 36 \times 1 = 144$, e a
+conta exata ($x = \frac{10}{3}$, $y = \frac{20}{3}$) é
+$\frac{10}{3} \times \frac{400}{9} \approx 148{,}15$: o $\lambda$ é uma
+taxa, e a estimativa erra uns 4. Se você achou $x = 6$ e $y = 3$
+($P = 54$), trocou os papéis de $x$ e $y$. Se dividiu por $y$ em
+$y^2 = 2xy$, perdeu o caso $y = 0$ (aqui ele só dá $P = 0$, mas em outros
+problemas o caso perdido é o ótimo, como no Exemplo 3).
+
+4.1. A restrição vira $2x^2 + 4xh = 1\,200$, com
+$\nabla g = (4x + 4h,\ 4x)$. A segunda equação, $x^2 = 4\lambda x$, dá de novo
+$\lambda = \frac{x}{4}$. A primeira fica $2xh = \frac{x}{4}(4x + 4h) = x^2 + xh$,
+então $xh = x^2$ e $h = x$. Na restrição: $6x^2 = 1\,200$,
+$x = \sqrt{200} \approx 14{,}14\text{ cm}$, $h = x$ e
+$V = x^3 \approx 2\,828{,}4\text{ cm}^3$: um cubo. Com tampa, as faces
+horizontais são duas, e a forma equilibra; o volume cai, porque parte do
+papelão vai para a tampa. (O máximo existe pelo mesmo argumento da caixa
+sem tampa: o volume vai a zero perto das duas pontas do arco.)
+
+4.2. $f = x^2 + y^2$, $g = x + 2y = 5$. Sistema: $2x = \lambda$,
+$2y = 2\lambda$, $x + 2y = 5$. Então $y = 2x$, $5x = 5$, $x = 1$, $y = 2$,
+$\lambda = 2$, e a distância é $\sqrt{5} \approx 2{,}24$. Isolando
+$x = 5 - 2y$, $f = (5 - 2y)^2 + y^2 = 5y^2 - 20y + 25$, uma parábola de
+concavidade para cima: o candidato é o mínimo, e $f$ cresce sem limite
+quando $\lvert y \rvert$ cresce. Não há ponto mais longe: o método só dá
+candidatos, e não promete que o máximo existe.
+
+5.1. $f = \vec{v}^{\mathsf{T}} A \vec{v}$ (confira:
+$\vec{v}^{\mathsf{T}} A \vec{v} = 2x^2 + 2xy + 2y^2$). Como $A$ é simétrica,
+$\nabla f = 2A\vec{v} = (4x + 2y,\ 2x + 4y)$, e $\nabla g = 2\vec{v}$. A
+condição $2A\vec{v} = \lambda \times 2\vec{v}$ é $A\vec{v} = \lambda\vec{v}$:
+os candidatos são os autovetores de módulo 1 de $A$, e $\lambda$ é o
+autovalor. Num candidato,
+$f = \vec{v}^{\mathsf{T}}(A\vec{v}) = \lambda\,\vec{v}^{\mathsf{T}}\vec{v} = \lambda$.
+Os autovalores de $A$ são 3, com $\vec{v} = \pm\frac{1}{\sqrt{2}}(1,\ 1)$,
+e 1, com $\vec{v} = \pm\frac{1}{\sqrt{2}}(1,\ -1)$. O círculo é fechado e
+limitado: o máximo é 3 e o mínimo é 1. Aqui o multiplicador **é** um
+autovalor, porque os dois gradientes são “matriz vezes $\vec{v}$” e
+“número vezes $\vec{v}$”. É assim que a PCA chega aos autovetores.
+
+5.2. Multiplicando a primeira equação por $x$ e a segunda por $y$:
+$xyz = 2\lambda(xy + xz)$ e $xyz = 2\lambda(xy + yz)$. Subtraindo,
+$2\lambda z(x - y) = 0$. O $\lambda$ não é zero (senão $yz = 0$, e não há
+caixa), e $z > 0$, então $x = y$. Do mesmo jeito, com a segunda e a
+terceira, $y = z$. Na restrição: $6x^2 = 600$, $x = 10$. É o único candidato. O máximo
+existe: com $xy + yz + xz = 300$, o volume cumpre
+$V \le 300\,\min(x,\ y,\ z)$ (porque $xyz = x \times yz \le x \times 300$,
+e igual para $y$ e $z$), então $V$ vai a zero perto da borda. A melhor
+caixa é o cubo de 10 cm, com $1\,000\text{ cm}^3$, e
+$\lambda = \frac{5}{2}$. Se você
+dividiu direto por $\lambda$ ou por uma medida, confira que ela não podia
+ser zero.
+
+6.1. $\nabla G = \big(4x(x^2 + y^2 - 1),\ 4y(x^2 + y^2 - 1)\big)$, e sobre o
+círculo o parêntese é zero: $\nabla G = (0,\ 0)$ em **todo** ponto da curva.
+A equação $(3,\ 4) = \lambda(0,\ 0)$ não tem solução. A hipótese do teorema
+fala da fórmula $G$, e não só do desenho: a mesma curva escrita com outro
+$G$ pode perder a hipótese em todos os pontos. O conserto é escrever a
+restrição com um $g$ de gradiente não nulo sobre a curva, como
+$g = x^2 + y^2 = 1$. (Pelo passo 5 do roteiro, com $G$ todos os pontos do
+círculo entrariam na lista, e a lista não ajudaria.)
+
+6.2. $\nabla f = (1,\ 1)$ e $\nabla g = (1,\ 1)$: $\nabla f = 1 \times \nabla g$
+em todo ponto, com $\lambda = 1$. Não é contradição: sobre a reta, $f$ vale
+1 em todo ponto. Uma função constante tem cada ponto como máximo e como
+mínimo, e cada um deles passa no teste, como o teorema diz.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** num extremo de $f$ sobre a restrição $g = c$, com
+  $\nabla g \neq \vec{0}$ e parciais contínuas, existe $\lambda$ com
+  $\nabla f = \lambda \nabla g$: a curva de nível de $f$ é tangente à
+  restrição (ou $\nabla f = \vec{0}$). A condição é necessária, não
+  suficiente.
+- **O método:** resolver $f_x = \lambda g_x$, $f_y = \lambda g_y$, $g = c$
+  (separando casos em vez de dividir por letra), juntar os pontos da curva
+  com $\nabla g = \vec{0}$ e comparar os valores. Numa curva fechada e
+  limitada, com $f$ contínua, o máximo e o mínimo existem e estão na lista;
+  fora disso, a existência pede argumento próprio.
+- **O $\lambda$:** é a taxa do melhor valor em relação a $c$, e não o
+  autovalor da 11.11 (os dois coincidem no exercício 5.1). Substituição ou
+  Lagrange: a tabela da seção que compara os dois caminhos.
+- **Com o que se conecta:** a [9.19](../calculo-1/problemas-de-otimizacao),
+  a [9.34](./regra-da-cadeia-com-varios-caminhos), a
+  [9.35](./derivada-direcional-e-gradiente) e a [9.40](./pontos-criticos).
+- **O que vem depois:** esta lição fecha a otimização. A
+  [9.43 Integral dupla](./integral-dupla) abre a última parte do curso, as
+  integrais duplas: a pergunta passa a ser “quanto $f$ soma sobre uma
+  região”, como a chuva que cai num terreno, variando no mapa.

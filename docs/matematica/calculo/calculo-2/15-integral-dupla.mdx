@@ -1,0 +1,1172 @@
+---
+title: Integral dupla
+---
+
+import Superficie3D from '@site/src/components/Superficie3D';
+import IntegralDuplaPrismas from '@site/src/components/IntegralDuplaPrismas';
+import RiemannSum from '@site/src/components/RiemannSum';
+
+export const chuva = (x, y) => 30 - x * x - y * y;
+
+export const saldo = (x, y) => 6 - x * x - y * y;
+
+export const duasFaixas = (x, y) => (x < 1.5 ? 30 : 20);
+
+export const rotulosChuva = {sw: 'canto sudoeste', c: 'centro', ne: 'canto nordeste', rnd: 'ponto sorteado'};
+
+# Integral dupla
+
+## Problema motivador: quanta água caiu na fazenda
+
+Uma fazenda ocupa um retângulo de 3 km por 2 km. Ponha a origem no canto
+sudoeste: $x$ mede quantos quilômetros você andou para leste, e $y$, quantos
+para norte. Uma tempestade passou, e o radar meteorológico entregou o mapa da
+chuva acumulada, em milímetros:
+
+$$
+f(x, y) = 30 - x^2 - y^2 \qquad (0 \le x \le 3,\ 0 \le y \le 2).
+$$
+
+Choveu 30 mm na sede, no canto $(0,\ 0)$, e a chuva foi enfraquecendo para
+longe dela: no canto nordeste, $(3,\ 2)$, caíram $30 - 9 - 4 = 17$ mm. Um
+milímetro de chuva é uma lâmina de água de 1 mm de altura sobre o chão.
+
+A figura mostra o mapa da chuva como uma superfície: sobre cada ponto do chão,
+a altura é a chuva que caiu ali. Os pontos laranja são os cinco pluviômetros
+da fazenda, nos quatro cantos e no centro.
+
+<Superficie3D
+  explorer="chuva-motivador"
+  f={chuva}
+  x={[0, 3]}
+  y={[0, 2]}
+  z={[0, 30]}
+  view={[35, 28]}
+  aspect={[1.5, 1, 0.8]}
+  n={24}
+  ticks={{x: [1, 2, 3], y: [1, 2], z: [10, 20]}}
+  points={[
+    {at: [0, 0], label: '30', drop: true},
+    {at: [3, 0], label: '21', drop: true},
+    {at: [0, 2], label: '26', drop: true},
+    {at: [3, 2], label: '17', drop: true},
+    {at: [1.5, 1], label: '26{,}75', drop: true},
+  ]}
+  caption="O mapa da chuva da fazenda: sobre cada ponto (x, y) do chão (x em km para leste, y em km para norte), a altura é a chuva f(x, y) em milímetros. Os números são as leituras dos cinco pluviômetros. Arraste para girar."
+/>
+
+O agrônomo da fazenda fez duas contas rápidas, multiplicando uma chuva “típica”
+pela área de $3 \times 2 = 6$ km²:
+
+- com a média dos quatro cantos, $\frac{30 + 21 + 26 + 17}{4} = 23{,}5$ mm,
+  ele achou $23{,}5 \times 6 = 141$ (milímetros vezes km²);
+- com o pluviômetro do centro, $26{,}75$ mm, achou $26{,}75 \times 6 = 160{,}5$.
+
+As duas contas discordam em quase 20 unidades, e cada unidade de
+“milímetro vezes km²” são 1 000 m³ de água (veja a seção **Resolvendo o
+problema da chuva**).
+
+> **Pergunta central:** quando a altura muda de ponto para ponto do chão, como
+> somar todas as alturas para achar o volume de água que caiu, e qual das duas
+> contas do agrônomo chega mais perto?
+
+A seção **Resolvendo o problema da chuva** dá o valor exato, 154, e explica
+por que uma conta errou para baixo e a outra para cima.
+
+## Roteiro da lição
+
+1. Com chuva constante, a água é uma caixa: altura vezes área do chão.
+2. Com chuva variável, corte o chão em quadradinhos e finja chuva constante em
+   cada um: a soma das caixas é uma **soma de Riemann dupla**.
+3. Refinando a grade, as somas se aproximam de um número só, qualquer que seja
+   o ponto escolhido em cada quadradinho, desde que $f$ seja contínua. Esse
+   número é a **integral dupla**, $\iint_R f(x, y)\,dA$.
+4. Quando a altura depende de uma letra só, todas as fatias são iguais, e a
+   integral dupla vira uma integral simples vezes a largura.
+5. Altura negativa conta negativo: a integral é o volume de cima menos o volume
+   de baixo, e “volume” é só uma primeira imagem.
+6. A altura média é a altura da caixa de mesmo volume, e ela fica entre a
+   menor e a maior altura.
+
+## Para que isso serve?
+
+- **Água de chuva e materiais espalhados por uma área.** Um milímetro de chuva
+  sobre um metro quadrado é um litro de água ($0{,}001 \times 1 = 0{,}001$ m³).
+  Num telhado plano de 10 m por 8 m, uma chuva de 12 mm igual em todo o telhado
+  enche $12 \times 80 = 960$ litros na cisterna. Quando a chuva (ou a espessura
+  de uma camada de concreto, ou de tinta) muda de ponto para ponto, a conta é
+  uma integral dupla.
+- **Massa de uma chapa que não é igual em toda parte.** Uma chapa de 2 m por
+  1 m, mais grossa de um lado, tem densidade $\rho(x, y) = 10 + 2x$ quilos por
+  metro quadrado. A massa é $\iint_R \rho(x, y)\,dA = 24$ kg (a conta usa a
+  ideia 4 do roteiro: a densidade depende só de $x$). Uma chapa uniforme de 10 kg/m² teria 20 kg.
+- **Probabilidade de duas medidas ao mesmo tempo.** Quando duas grandezas
+  contínuas variam juntas (a altura e o peso de uma pessoa, as duas
+  coordenadas de um ponto numa imagem), a probabilidade é descrita por uma
+  **densidade conjunta** $p(x, y) \ge 0$: a chance de o par cair num retângulo
+  é a integral dupla de $p$ nele, e a integral no plano todo vale 1. Um ponto
+  sorteado por igual no retângulo $[0, 2] \times [0, 1]$, de área 2, tem
+  densidade $p = \frac{1}{2}$; a chance de ele cair na metade da esquerda,
+  de área 1, é $\frac{1}{2} \times 1 = 0{,}5$. O bloco de probabilidade do
+  curso ensina densidades; aqui fica só a conta. Os modelos generativos do
+  deep learning aprendem densidades assim, em milhares de variáveis.
+- **Médias sobre uma região.** A temperatura média de uma chapa, a chuva média
+  de uma bacia e o brilho médio de um trecho de imagem são uma integral dupla
+  dividida pela área. A versão com soma finita aparece nas redes de visão: o
+  *average pooling* troca cada bloco de $2 \times 2$ pixels pela média deles
+  (os brilhos 0,2; 0,4; 0,6 e 0,8 viram 0,5).
+- **Dentro da matemática.** Com altura constante igual a 1, a integral dupla
+  dá a área do retângulo: $\iint_R 1\,dA = 3 \times 2 = 6$ para o chão da
+  fazenda. O mesmo padrão, com caixinhas em três dimensões e uma quarta
+  grandeza no lugar da altura, dá a integral tripla, que fica fora deste curso.
+
+## Ideias anteriores que voltam aqui
+
+**1. A soma de Riemann
+([9.23 A integral como área](../calculo-1/a-integral-como-area)).** Calcule a
+soma de Riemann pela esquerda de $v(t) = t^2$ em $[0, 3]$ com $n = 3$ fatias.
+Para que número as somas se aproximam quando $n$ cresce, e a escolha
+(esquerda, direita, ponto médio) muda esse número?
+
+<details>
+<summary>Conferir</summary>
+
+Com $n = 3$, a largura é $\Delta t = 1$ e as alturas pela esquerda são
+$0^2$, $1^2$ e $2^2$. A soma é $(0 + 1 + 4) \times 1 = 5$. Quando $n$ cresce,
+as somas se aproximam de $\int_0^3 t^2\,dt = 9$. Para uma função contínua no
+intervalo fechado, qualquer escolha de ponto dentro das fatias leva ao mesmo
+9: a 9.23 aceitou esse teorema sem prova, e esta lição faz o mesmo em duas
+variáveis.
+
+</details>
+
+**2. A área com sinal e o valor médio
+([9.24 A integral definida](../calculo-1/a-integral-definida)).** O que quer
+dizer $\int_0^2 (2x - 4)\,dx = -4$? E qual é o valor médio de $x^2$ em
+$[0, 3]$?
+
+<details>
+<summary>Conferir</summary>
+
+A reta $2x - 4$ fica abaixo do eixo em todo o intervalo $[0, 2]$, e a região
+abaixo do eixo entra descontando: a integral é a área de cima menos a de
+baixo. O valor médio é a integral dividida pela largura:
+$\frac{1}{3}\int_0^3 x^2\,dx = \frac{9}{3} = 3$.
+
+</details>
+
+**3. O teorema fundamental
+([9.25 Teorema fundamental](../calculo-1/teorema-fundamental-do-calculo)).**
+Calcule $\int_0^2 y^2\,dy$.
+
+<details>
+<summary>Conferir</summary>
+
+Uma primitiva de $y^2$ é $\frac{y^3}{3}$. Então
+$\int_0^2 y^2\,dy = \Big[\frac{y^3}{3}\Big]_0^2 = \frac{8}{3} - 0 = \frac{8}{3}$.
+
+</details>
+
+**4. Volume de caixas e de pilhas de fatias iguais
+([7.9 Volumes e superfícies](../../geometria/volumes-e-superficies)).** Uma
+caixa-d'água tem base de 2 m por 1,5 m e está com 0,8 m de água. Quantos
+litros ela guarda? E qual é o volume de uma barra cujas fatias são todas
+iguais, de área 9, empilhadas ao longo de 2 de comprimento?
+
+<details>
+<summary>Conferir</summary>
+
+O volume é área da base vezes altura: $2 \times 1{,}5 \times 0{,}8 = 2{,}4$ m³,
+e como $1$ m³ $= 1\,000$ litros, são $2\,400$ litros. A barra de fatias iguais
+é uma pilha de moedas: volume é área da fatia vezes comprimento,
+$9 \times 2 = 18$.
+
+</details>
+
+**5. O gráfico de uma função de duas variáveis
+([9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis)).** No mapa
+da chuva, $f(x, y) = 30 - x^2 - y^2$, que altura fica em cima do ponto
+$(1,\ 2)$ do chão?
+
+<details>
+<summary>Conferir</summary>
+
+A altura é a saída da função: $f(1, 2) = 30 - 1 - 4 = 25$. O ponto
+$(1,\ 2,\ 25)$ está no gráfico, 25 mm acima do chão.
+
+</details>
+
+## Com chuva constante, a água é uma caixa: altura vezes área
+
+Comece pelo caso em que não há nada para somar. Se tivessem caído exatamente
+25 mm em toda a fazenda, a água formaria uma lâmina de altura igual em todo o
+chão. Essa lâmina é uma caixa: base de 3 km por 2 km e altura de 25 mm. O
+volume de uma caixa é área da base vezes altura (7.9), então a água é
+$25 \times 6 = 150$ milímetros vezes km².
+
+O próximo caso ainda não pede conta nova. Suponha que a chuva tenha sido de 30 mm na
+metade oeste da fazenda (de $x = 0$ a $x = 1{,}5$) e de 20 mm na metade leste.
+Agora a água são duas caixas, uma ao lado da outra, cada uma com a sua altura:
+
+1. corte o chão na linha $x = 1{,}5$, em dois retângulos de $1{,}5 \times 2 = 3$ km²;
+2. sobre o retângulo oeste, levante uma caixa de altura 30;
+3. sobre o retângulo leste, levante uma caixa de altura 20;
+4. some os volumes: $30 \times 3 + 20 \times 3 = 90 + 60 = 150$.
+
+<IntegralDuplaPrismas
+  f={duasFaixas}
+  x={[0, 3]}
+  y={[0, 2]}
+  base={[2, 1]}
+  k={1}
+  slider={false}
+  choices={false}
+  chart={false}
+  rotate={false}
+  showSum={false}
+  dots={false}
+  z={[0, 30]}
+  ticks={{x: [0, 1, 2, 3], y: [1, 2], z: [0, 10, 20, 30]}}
+  axisLabels={['x\\ (\\text{km})', 'y\\ (\\text{km})', '\\text{mm}']}
+  caption="Chuva de 30 mm na metade oeste e de 20 mm na metade leste: a água são duas caixas, de 30 × 3 = 90 e 20 × 3 = 60 (milímetros vezes km²), somando 150."
+/>
+
+Repare na unidade. A altura está em milímetros e a área em km², então o
+volume sai em “milímetros vezes km²”. É como medir o tamanho de uma conta de
+luz em “kW vezes horas”: a unidade composta é legítima, e se converte depois.
+A conversão está na seção do problema resolvido.
+
+> **Volume de uma caixa sobre um retângulo do chão:** altura vezes área. Se o
+> chão está cortado em retângulos e a altura é constante em cada um, o volume
+> é a soma, retângulo por retângulo, de altura vezes área.
+
+**Exemplo.** Uma laje de 4 m por 3 m recebeu uma camada de 5 cm de
+contrapiso. O volume é $0{,}05 \times 12 = 0{,}6$ m³.
+
+**Contraexemplo.** Na chuva das duas metades, a média das alturas é
+$\frac{30 + 20}{2} = 25$, e $25 \times 6 = 150$ acertou. Mas isso só aconteceu
+porque as duas metades têm a mesma área. Com 30 mm em 1 km² e 20 mm em 5 km²,
+a média das duas alturas daria $25 \times 6 = 150$, e as caixas dão
+$30 \times 1 + 20 \times 5 = 130$. Cada altura pesa pela área que ela cobre.
+
+<details>
+<summary>Confira: um terreno de 2 km² recebeu 10 mm de chuva em 0,5 km² e 40 mm no resto. Quanto de água caiu, em milímetros vezes km²?</summary>
+
+O resto tem $2 - 0{,}5 = 1{,}5$ km². São duas caixas:
+$10 \times 0{,}5 + 40 \times 1{,}5 = 5 + 60 = 65$.
+
+</details>
+
+## Com chuva variável, corte o chão em quadradinhos e finja chuva constante em cada um
+
+No mapa de verdade, $f(x, y) = 30 - x^2 - y^2$, a chuva muda em todo ponto, e
+não há caixa nenhuma. Mas ela muda **pouco** dentro de um pedaço **pequeno** do
+chão. É a mesma ideia da 9.23, que fingia velocidade constante dentro de um
+trecho curto de tempo.
+
+Lembre como era em uma variável. A figura abaixo é a fatia da chuva ao longo da
+borda sul da fazenda ($y = 0$), a curva $30 - x^2$. A 9.23 cortaria $[0, 3]$
+em pedaços e ergueria um retângulo sobre cada um:
+
+<RiemannSum
+  f={(x) => 30 - x * x}
+  a={0}
+  b={3}
+  n={3}
+  method="mid"
+  yMin={0}
+  yMax={32}
+  yStep={10}
+  xUnit={90}
+  caption="Em uma variável: a curva 30 − x² em [0, 3] e três retângulos de base 1, com a altura lida no ponto médio."
+/>
+
+Em duas variáveis, o pedaço do intervalo vira um quadradinho do chão, e o
+retângulo vira uma caixa. O gesto tem quatro passos:
+
+1. Corte o lado de 3 km em 3 pedaços e o lado de 2 km em 2 pedaços. As retas
+   do corte dividem a fazenda em $3 \times 2 = 6$ quadradinhos de 1 km por
+   1 km.
+2. Em cada quadradinho, escolha um ponto e leia a chuva nele, $f(x, y)$.
+3. Sobre o quadradinho, levante uma caixa com essa altura. O volume dela é
+   altura vezes área do quadradinho.
+4. Some os volumes das 6 caixas.
+
+Escolha o centro de cada quadradinho. Os centros são $(0{,}5;\ 0{,}5)$,
+$(1{,}5;\ 0{,}5)$, $(2{,}5;\ 0{,}5)$, $(0{,}5;\ 1{,}5)$, $(1{,}5;\ 1{,}5)$ e
+$(2{,}5;\ 1{,}5)$, e a área de cada quadradinho é 1:
+
+| quadradinho | centro | chuva no centro | volume da caixa |
+|---|---|---:|---:|
+| oeste, sul | $(0{,}5;\ 0{,}5)$ | $29{,}5$ | $29{,}5$ |
+| meio, sul | $(1{,}5;\ 0{,}5)$ | $27{,}5$ | $27{,}5$ |
+| leste, sul | $(2{,}5;\ 0{,}5)$ | $23{,}5$ | $23{,}5$ |
+| oeste, norte | $(0{,}5;\ 1{,}5)$ | $27{,}5$ | $27{,}5$ |
+| meio, norte | $(1{,}5;\ 1{,}5)$ | $25{,}5$ | $25{,}5$ |
+| leste, norte | $(2{,}5;\ 1{,}5)$ | $21{,}5$ | $21{,}5$ |
+| **total** | | | $155$ |
+
+A figura mostra as seis caixas. Os botões trocam o ponto onde a chuva é lida
+em cada quadradinho (o ponto preto em cima de cada caixa). Como $x$ cresce
+para leste e $y$ para norte, o canto sudoeste é o de menor $x$ e menor $y$, e
+o nordeste, o de maior $x$ e maior $y$.
+
+<IntegralDuplaPrismas
+  explorer="prismas-escolha"
+  f={chuva}
+  x={[0, 3]}
+  y={[0, 2]}
+  base={[3, 2]}
+  k={1}
+  slider={false}
+  chart={false}
+  z={[0, 30]}
+  unit=""
+  choiceLabels={rotulosChuva}
+  ticks={{x: [0, 1, 2, 3], y: [1, 2], z: [0, 10, 20, 30]}}
+  axisLabels={['x\\ (\\text{km})', 'y\\ (\\text{km})', '\\text{mm}']}
+  caption="Seis caixas sobre os quadradinhos de 1 km² da fazenda. A altura de cada caixa é a chuva lida no ponto preto. Pelo centro, a soma é 155; pelo canto sudoeste, 167; pelo canto nordeste, 137."
+/>
+
+As três escolhas dão números diferentes, e a razão é a mesma da 9.23. A chuva
+diminui para leste e para norte. Por isso, em cada quadradinho, o canto
+sudoeste é o ponto de chuva mais forte, e as caixas lidas ali passam por cima
+da superfície: 167. O canto nordeste é o ponto de chuva mais fraca, e as
+caixas ficam por baixo: 137. O centro fica no meio: 155.
+
+Agora a escrita. Numere os pedaços do lado leste-oeste por $i = 1, 2, 3$ e os
+do lado sul-norte por $j = 1, 2$. O quadradinho da coluna $i$ e da linha $j$ se
+chama $R_{ij}$, e o ponto escolhido dentro dele se chama $(x_{ij}^*,\ y_{ij}^*)$
+(o asterisco diz “o ponto que você escolheu”, como na 9.23). A área de cada
+quadradinho é $\Delta A = \Delta x \times \Delta y$, aqui $1 \times 1 = 1$.
+
+> **Soma de Riemann dupla.** Divida o retângulo $R = [a, b] \times [c, d]$ do
+> chão, o conjunto dos pontos $(x, y)$ com $a \le x \le b$ e $c \le y \le d$,
+> cortando $[a, b]$ em $m$ pedaços de largura $\Delta x = \frac{b - a}{m}$ e
+> $[c, d]$ em $n$ pedaços de largura $\Delta y = \frac{d - c}{n}$. Ficam
+> $m \times n$ retângulos $R_{ij}$, cada um de área $\Delta A = \Delta x\,\Delta y$.
+> Escolha um ponto $(x_{ij}^*,\ y_{ij}^*)$ em cada $R_{ij}$. A **soma de
+> Riemann dupla** é
+>
+> $$
+> S_{mn} = \sum_{i=1}^{m} \sum_{j=1}^{n} f(x_{ij}^*,\ y_{ij}^*)\,\Delta A.
+> $$
+
+Aqui o $\times$ de $[a, b] \times [c, d]$ não é multiplicação de números: ele
+junta dois intervalos num retângulo, e se lê “por”, como em “3 km por 2 km”.
+
+Os dois $\sum$ mandam fazer a conta da tabela: para cada coluna $i$, some as
+caixas das linhas $j = 1$ até $n$; depois some os totais das colunas. Numa soma
+finita, a ordem das parcelas não muda o total (propriedade comutativa). Por
+isso dá no mesmo somar linha por linha ou caixa por caixa em qualquer ordem.
+
+**Exemplo.** A tabela acima é $S_{32}$ pelo centro:
+$\sum_{i=1}^{3} \sum_{j=1}^{2} f(x_{ij}^*,\ y_{ij}^*) \times 1 = 155$.
+
+**Contraexemplo.** Corte cada lado em pedaços de 0,5 km. São $6 \times 4 = 24$
+quadradinhos, e cada um tem área $\Delta A = 0{,}5 \times 0{,}5 = 0{,}25$ km².
+Somar só as 24 alturas lidas nos centros dá $617$, um número quatro vezes
+maior que os $154{,}25$ da soma de Riemann. Com os quadradinhos de 1 km² o
+esquecimento não aparecia, porque multiplicar por $\Delta A = 1$ não muda nada.
+Com quadradinhos menores, cada altura precisa ser multiplicada pela área da
+base dela.
+
+<details>
+<summary>Confira: no retângulo [0, 4] × [0, 2], cortado em 4 pedaços no lado de 4 e em 2 no lado de 2, quantos quadradinhos há, e qual é o ΔA?</summary>
+
+São $4 \times 2 = 8$ quadradinhos. As larguras são $\Delta x = \frac{4}{4} = 1$
+e $\Delta y = \frac{2}{2} = 1$, então $\Delta A = 1 \times 1 = 1$.
+
+</details>
+
+## Refinando a grade, as somas chegam a um número só
+
+Com 6 quadradinhos, as caixas ainda são grosseiras: a superfície da chuva é
+curva, e o topo de cada caixa é plano. A saída é a mesma da 9.23: cortar mais
+fino. Com quadradinhos menores, a chuva varia menos dentro de cada um, e a
+caixa acompanha melhor a superfície.
+
+A figura começa com 6 quadradinhos e refina a grade sozinha: cada quilômetro é
+cortado em 2, depois em 3, depois em 4 pedaços. O gráfico de baixo marca o
+valor da soma em cada grade, e a linha verde tracejada é o número de que elas
+se aproximam. Depois da animação, mova o deslizante e troque o ponto de
+leitura.
+
+<IntegralDuplaPrismas
+  explorer="prismas-refinar"
+  f={chuva}
+  x={[0, 3]}
+  y={[0, 2]}
+  base={[3, 2]}
+  k={4}
+  kMax={6}
+  animate
+  sample="sw"
+  exact={154}
+  z={[0, 30]}
+  choiceLabels={rotulosChuva}
+  ticks={{x: [0, 1, 2, 3], y: [1, 2], z: [0, 10, 20, 30]}}
+  axisLabels={['x\\ (\\text{km})', 'y\\ (\\text{km})', '\\text{mm}']}
+  caption="A grade fica mais fina (6, 24, 54, 96 quadradinhos) e as caixas, lidas no canto sudoeste, encostam cada vez mais na superfície da chuva. No gráfico, as somas descem em direção a 154 (linha verde)."
+/>
+
+A tabela junta os valores, para as três escolhas de ponto:
+
+| cada km cortado em | quadradinhos | $\Delta A$ | canto sudoeste | centro | canto nordeste |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 6 | $1$ | $167$ | $155$ | $137$ |
+| 2 | 24 | $0{,}25$ | $161$ | $154{,}25$ | $146$ |
+| 4 | 96 | $0{,}0625$ | $157{,}625$ | $154{,}0625$ | $150{,}125$ |
+| 10 | 600 | $0{,}01$ | $155{,}48$ | $154{,}01$ | $152{,}48$ |
+| 100 | 60 000 | $0{,}0001$ | $154{,}1498$ | $154{,}0001$ | $153{,}8498$ |
+
+As três colunas vão para o mesmo número, 154: o sudoeste desce até ele, o
+nordeste sobe até ele, e o centro já começa perto. Com o ponto sorteado (o
+quarto botão da figura), as somas também chegam a 154. A escolha muda as
+somas de cada grade, mas não muda o número de chegada.
+
+Essa é a exigência da definição. Se uma escolha de ponto levasse a
+um número e outra escolha levasse a outro, a fazenda não teria “um” volume de
+água. A garantia vem de um teorema, que o curso aceita sem prova, como a 9.23
+aceitou a versão de uma variável:
+
+> **Existência da integral dupla.** Se $f$ é contínua no retângulo fechado
+> $R = [a, b] \times [c, d]$ (bordas incluídas), as somas de Riemann
+> duplas $S_{mn}$ se aproximam de um único número quando $m$ e $n$ crescem sem
+> limite, **qualquer que seja** a escolha do ponto $(x_{ij}^*,\ y_{ij}^*)$ em
+> cada $R_{ij}$.
+
+> **Integral dupla.** Quando as somas de Riemann duplas se aproximam de um
+> único número, qualquer que seja a escolha dos pontos, esse número é a
+> **integral dupla** de $f$ sobre $R$:
+>
+> $$
+> \iint_R f(x, y)\,dA = \lim_{m,\,n \to +\infty} \sum_{i=1}^{m} \sum_{j=1}^{n} f(x_{ij}^*,\ y_{ij}^*)\,\Delta A.
+> $$
+>
+> Quando $f(x, y) \ge 0$ em todo o retângulo, a integral dupla é o **volume** do
+> sólido entre o chão $R$ e o gráfico $z = f(x, y)$.
+
+Cada pedaço da escrita guarda a soma de onde veio, como na 9.23:
+
+| símbolo | o que representa | de onde veio |
+|---|---|---|
+| $\iint$ | dois S alongados, de **soma** | os dois $\sum$: um para cada direção do chão |
+| $R$ | o retângulo do chão | o retângulo cortado nos quadradinhos $R_{ij}$ |
+| $f(x, y)$ | a altura sobre cada ponto | a altura $f(x_{ij}^*,\ y_{ij}^*)$ de cada caixa |
+| $dA$ | o pedacinho de área | a área $\Delta A = \Delta x\,\Delta y$ que encolheu |
+
+Lê-se “integral dupla de $f$ sobre $R$”. Você também vai encontrar
+$\iint_R f(x, y)\,dx\,dy$, que lembra que $\Delta A = \Delta x\,\Delta y$. A
+lição [9.44 Integrais iteradas](./integrais-iteradas) explica a relação entre
+as duas escritas.
+
+**Exemplo.** Com chuva constante de 25 mm, toda soma de Riemann vale
+$25 \times \Delta A$ somado em todos os quadradinhos, e a soma dos $\Delta A$ é
+a área da fazenda. Então toda soma vale $25 \times 6 = 150$, e
+$\iint_R 25\,dA = 150$. Em geral, $\iint_R c\,dA = c \times \text{área}(R)$.
+
+**Contraexemplo.** Sem continuidade, a garantia some. A função
+$\frac{1}{x^2 + y^2}$ no quadrado $[0, 1] \times [0, 1]$ não existe na origem,
+um canto do quadrado, e cresce sem limite perto dela. As somas pelo centro,
+com o lado cortado em 10, 100 e 1 000 pedaços, dão cerca de $5{,}5$; $9{,}1$
+e $12{,}8$: cada vez que a grade fica dez vezes mais fina, a soma cresce mais
+uns $3{,}6$, e não para de crescer. Há uma razão mais forte para a falta de número de chegada. Numa mesma grade,
+no quadradinho do canto da origem, escolha um ponto cada vez mais perto de
+$(0,\ 0)$: a altura dele cresce sem limite, e a soma cresce junto. Então a
+soma nem depende só da grade, e nenhum número serve de chegada para todas as
+escolhas. Assim,
+$\iint \frac{1}{x^2 + y^2}\,dA$ nesse quadrado não existe. A continuidade é
+suficiente, mas não é necessária: a chuva das duas metades, com o degrau em
+$x = 1{,}5$, também tem integral (150), pela mesma razão da 9.24 (o degrau
+atinge poucas caixas, e a contribuição delas some quando a grade afina).
+
+<details>
+<summary>Confira: com 100 pedaços por km, a soma pelo canto sudoeste deu 154,1498. Por que não escrever que a água da fazenda é 154,1498?</summary>
+
+Porque $154{,}1498$ é uma soma de Riemann, $S_{mn}$ com uma grade fixa: uma
+aproximação. A integral dupla é o limite das somas, 154. Escrever o valor de
+uma soma no lugar da integral é o mesmo erro de trocar $\int_0^3 t^2\,dt = 9$
+pela soma $8{,}8655$ de 100 retângulos (9.23).
+
+</details>
+
+## Quando a altura depende de uma letra só, a integral dupla vira uma integral simples
+
+As somas da tabela mostram que a integral da chuva é 154, mas não provam: elas
+só chegam perto. Para o valor exato, é preciso uma conta. A
+[9.44 Integrais iteradas](./integrais-iteradas) ensina a conta para qualquer
+$f$ contínua. Aqui vai um caso que já sai com o que você sabe: a altura que
+depende de uma letra só.
+
+Tome $g(x, y) = x^2$ no retângulo $[0, 3] \times [0, 2]$. A altura muda para
+leste, mas não muda para norte. Corte a superfície com um plano $y = $
+constante: a fatia é sempre a mesma parábola $z = x^2$, de $x = 0$ a $x = 3$.
+Mova o corte na figura e confira.
+
+<Superficie3D
+  explorer="fatia-uma-letra"
+  f={(x, y) => x * x}
+  x={[0, 3]}
+  y={[0, 2]}
+  z={[0, 9]}
+  view={[-35, 22]}
+  aspect={[1.5, 1.2, 0.8]}
+  floor={-1.5}
+  axesAt={[0, 0, -1.5]}
+  n={20}
+  ticks={{x: [1, 2, 3], y: [1, 2], z: [3, 6, 9]}}
+  slice={{y: 1, sweep: 0.1, showSlope: false, label: 'z = x^2', readout: () => '\\text{área da fatia: } \\int_0^3 x^2\\,dx = 9'}}
+  caption="A superfície z = x² sobre [0, 3] × [0, 2]. O plano de corte y = constante encontra sempre a mesma parábola (laranja), com área 9 embaixo dela. O sólido é uma pilha de fatias iguais."
+/>
+
+O sólido embaixo de $z = x^2$ é uma pilha de fatias iguais, como a barra da
+7.9. Volume de fatias iguais é área da fatia vezes comprimento: área da fatia,
+$\int_0^3 x^2\,dx = 9$ (9.25), vezes o comprimento de 2 km, dá 18.
+
+A soma de Riemann diz a mesma coisa, sem desenho. Como $g$ é contínua, a
+escolha do ponto não muda o limite, e você pode escolher o centro de cada
+quadradinho. Os centros de uma mesma coluna $i$ têm todos o mesmo $x$, que se
+chama $x_i^*$. Então a coluna $i$ inteira tem a mesma altura, $(x_i^*)^2$, e
+ela sai em evidência ([3.4 Fator comum em evidência](../../algebra/fator-comum-em-evidencia)):
+
+$$
+\sum_{j=1}^{n} (x_i^*)^2\,\Delta x\,\Delta y = (x_i^*)^2\,\Delta x\,(\Delta y + \Delta y + \ldots + \Delta y) = (x_i^*)^2\,\Delta x \times 2.
+$$
+
+Os $n$ pedaços $\Delta y$ juntos dão o lado de 2 km. Somando as colunas, o 2
+sai da soma inteira:
+
+$$
+S_{mn} = 2 \times \sum_{i=1}^{m} (x_i^*)^2\,\Delta x.
+$$
+
+O que sobrou é uma soma de Riemann de uma variável, de $x^2$ em $[0, 3]$.
+Quando a grade afina, ela vai a $\int_0^3 x^2\,dx = 9$, e a soma dupla vai a
+$2 \times 9 = 18$.
+
+> **Altura que depende só de $x$.** Se $g$ é contínua em $[a, b]$, então, no
+> retângulo $R = [a, b] \times [c, d]$,
+>
+> $$
+> \iint_R g(x)\,dA = (d - c) \int_a^b g(x)\,dx.
+> $$
+>
+> Do mesmo jeito, $\iint_R h(y)\,dA = (b - a) \int_c^d h(y)\,dy$ para $h$
+> contínua em $[c, d]$.
+
+Para a chuva, falta uma ferramenta: separar $30 - x^2 - y^2$ em três pedaços.
+Ela vem da soma de Riemann, como na 9.24. Em cada caixa,
+$\big(f + g\big)\,\Delta A = f\,\Delta A + g\,\Delta A$, e um número fixo $c$
+sai de todas as parcelas. As regras passam das somas para o limite:
+
+> **Regras da integral dupla.** Se $f$ e $g$ são contínuas no retângulo $R$ e
+> $c$ é um número:
+>
+> - **soma:** $\iint_R \big(f(x, y) + g(x, y)\big)\,dA = \iint_R f(x, y)\,dA + \iint_R g(x, y)\,dA$;
+> - **constante:** $\iint_R c\,f(x, y)\,dA = c \iint_R f(x, y)\,dA$;
+> - **divisão do retângulo:** se uma reta $x = $ constante (ou $y = $
+>   constante) corta $R$ em dois retângulos $R_1$ e $R_2$, então
+>   $\iint_R f\,dA = \iint_{R_1} f\,dA + \iint_{R_2} f\,dA$.
+
+A divisão do retângulo é a soma das duas caixas da seção sobre chuva
+constante: a água da fazenda é a água da metade oeste mais a da metade leste.
+
+**Exemplo.** Para $h(y) = y^2$ no mesmo retângulo, as fatias são as paralelas
+ao eixo $y$ e o comprimento é o lado de 3 km:
+$\iint_R y^2\,dA = 3 \times \int_0^2 y^2\,dy = 3 \times \frac{8}{3} = 8$.
+
+**Contraexemplo.** A altura $\frac{1}{1 + x + y}$ depende das duas letras ao
+mesmo tempo. Numa coluna $i$, o $x$ é o mesmo, mas a altura muda de caixa para
+caixa, porque o $y$ muda, e nada sai em evidência. As fatias $y = $ constante
+são curvas diferentes. A regra desta seção não serve, e a 9.44 mostra o que
+fazer.
+
+<details>
+<summary>Confira: quanto vale a integral dupla de 2x no retângulo [0, 1] × [0, 5]?</summary>
+
+A altura $2x$ depende só de $x$, e o outro lado mede $5 - 0 = 5$. Então
+$\iint_R 2x\,dA = 5 \times \int_0^1 2x\,dx = 5 \times 1 = 5$. A área sob $2x$
+de 0 a 1 é um triângulo de base 1 e altura 2, de área 1.
+
+</details>
+
+## Resolvendo o problema da chuva
+
+Agora a conta exata. Pela regra da soma, a chuva se separa em três integrais,
+e cada uma tem uma letra só:
+
+$$
+\iint_R (30 - x^2 - y^2)\,dA = \iint_R 30\,dA - \iint_R x^2\,dA - \iint_R y^2\,dA.
+$$
+
+- $\iint_R 30\,dA = 30 \times 6 = 180$ (altura constante vezes a área);
+- $\iint_R x^2\,dA = 2 \times 9 = 18$ (seção anterior);
+- $\iint_R y^2\,dA = 3 \times \frac{8}{3} = 8$ (exemplo da seção anterior).
+
+$$
+\iint_R (30 - x^2 - y^2)\,dA = 180 - 18 - 8 = 154.
+$$
+
+É o 154 de que as somas da tabela se aproximavam. Falta a unidade. Um
+milímetro é $0{,}001$ m, e um km² é $1\,000 \times 1\,000 = 1\,000\,000$ m².
+Então uma unidade de “milímetro vezes km²” vale
+
+$$
+0{,}001 \times 1\,000\,000 = 1\,000 \text{ m}^3,
+$$
+
+e caíram $154 \times 1\,000 = 154\,000$ m³ de água na fazenda, ou 154 milhões
+de litros (7.9: $1$ m³ $= 1\,000$ L).
+
+E as duas contas do agrônomo? A média dos cantos deu 141 000 m³, 13 000 a
+menos. O pluviômetro do centro deu 160 500 m³, 6 500 a mais. A razão está no
+formato da chuva: a superfície é uma cúpula, mais alta no meio e curvada para
+baixo nas bordas. Os cantos estão nas partes baixas da cúpula, e por isso a
+média deles fica abaixo da altura média. O centro fica numa parte alta, e por
+isso a leitura dele fica acima. Nenhum ponto isolado garante a resposta. A
+integral pesa cada ponto da fazenda pela área que ele representa.
+
+## Altura negativa conta negativo: o volume é só uma primeira imagem
+
+Até aqui toda altura era positiva, e a integral era um volume de água. Agora
+mude a pergunta. No mesmo período, evaporaram 24 mm de água em toda a fazenda.
+O **saldo** de água em cada ponto é chuva menos evaporação:
+
+$$
+s(x, y) = (30 - x^2 - y^2) - 24 = 6 - x^2 - y^2.
+$$
+
+Perto da sede o saldo é positivo: em $(0,\ 0)$, sobraram 6 mm. No canto
+nordeste ele é negativo: $s(3, 2) = 6 - 9 - 4 = -7$, a terra perdeu mais água
+do que recebeu. Uma altura negativa desce abaixo do chão.
+
+A soma de Riemann não muda de receita: altura lida no ponto vezes área. Onde a
+altura é negativa, a parcela é negativa, e a caixa desce abaixo do chão (em
+laranja, na figura). A soma junta as caixas de cima com sinal de mais e as de
+baixo com sinal de menos.
+
+<IntegralDuplaPrismas
+  explorer="prismas-saldo"
+  f={saldo}
+  x={[0, 3]}
+  y={[0, 2]}
+  base={[3, 2]}
+  k={2}
+  kMax={6}
+  exact={10}
+  view={[35, 22]}
+  choiceLabels={rotulosChuva}
+  ticks={{x: [0, 1, 2, 3], y: [1, 2], z: [-6, 0, 6]}}
+  axisLabels={['x\\ (\\text{km})', 'y\\ (\\text{km})', '\\text{mm}']}
+  caption="O saldo de água 6 − x² − y²: caixas azuis acima do chão (saldo positivo, perto da sede) e laranja abaixo dele (saldo negativo, no lado nordeste). A soma conta as laranja com sinal de menos e se aproxima de 10."
+/>
+
+Onde foi parar o volume? Ele virou dois. O sólido entre o chão e a parte da
+superfície acima dele tem volume de cerca de $13{,}78$; o sólido entre o chão
+e a parte de baixo tem cerca de $3{,}78$. A integral dupla é a diferença:
+
+$$
+\iint_R (6 - x^2 - y^2)\,dA = 13{,}78 - 3{,}78 = 10.
+$$
+
+O 10 também sai exato pelas regras: $154 - 24 \times 6 = 154 - 144 = 10$. Em
+água, o saldo da fazenda foi de 10 000 m³ a mais.
+
+> **Integral dupla com sinal.** Se $f$ é contínua no retângulo $R$, então
+>
+> $$
+> \iint_R f(x, y)\,dA = V_{\text{acima}} - V_{\text{abaixo}},
+> $$
+>
+> em que $V_{\text{acima}}$ é o volume entre o chão e a parte do gráfico acima
+> dele, e $V_{\text{abaixo}}$, o volume entre o chão e a parte abaixo dele. A
+> integral é um volume só quando $f \ge 0$ em todo $R$.
+
+É a área com sinal da 9.24, uma dimensão acima. “A integral dupla é o volume”
+é uma boa primeira imagem para alturas positivas, e ela falha quando a altura
+fica negativa: a integral pode ser negativa, ou zero, e nenhum volume é
+negativo. Se a pergunta for o total de água que entrou ou saiu, sem descontar,
+a conta é a integral de $\lvert s \rvert$, cerca de $17{,}57$ (a soma dos dois volumes, sem arredondar),
+como a distância percorrida da 9.24.
+
+**Exemplo.** A altura $2 - x$ no retângulo $[0, 4] \times [0, 1]$ fica acima do
+chão de $x = 0$ a $x = 2$ e abaixo de $x = 2$ a $x = 4$. Os dois sólidos são
+cunhas iguais: fatia triangular de base 2 e altura 2 (área 2), vezes o
+comprimento 1. Então $\iint_R (2 - x)\,dA = 2 - 2 = 0$.
+
+**Contraexemplo.** Integral zero não quer dizer superfície rente ao chão: no
+exemplo acima, há uma cunha de volume 2 de cada lado. E uma soma grosseira
+pode até errar o sinal. No saldo, com 6 quadradinhos lidos no canto nordeste,
+a soma dá $-7$, negativa, enquanto a integral é $+10$. Mova o deslizante da
+figura com o canto nordeste escolhido e veja o sinal virar.
+
+<details>
+<summary>Confira: num retângulo, a integral dupla de uma função contínua deu −5. A função é negativa em todo o retângulo?</summary>
+
+Não necessariamente. O $-5$ diz só que o volume de baixo vence o de cima por
+5. A função pode ser positiva numa parte do retângulo, desde que o volume
+abaixo do chão, no resto, seja 5 maior.
+
+</details>
+
+## A altura média é a altura da caixa de mesmo volume
+
+Volte à chuva. Imagine que a água da fazenda pudesse se espalhar até ficar com
+a superfície plana, sem sair nem entrar água. Ela viraria uma caixa sobre o
+chão de 6 km², com o mesmo volume, 154. A altura dessa caixa é a **chuva
+média**:
+
+$$
+f_{\text{méd}} = \frac{154}{6} \approx 25{,}67 \text{ mm}.
+$$
+
+Na figura, o plano verde está a essa altura. A parte da cúpula que passa acima
+do plano tem exatamente o volume que falta para encher os vãos abaixo dele,
+perto das bordas.
+
+<Superficie3D
+  explorer="chuva-media"
+  f={chuva}
+  x={[0, 3]}
+  y={[0, 2]}
+  z={[0, 30]}
+  view={[35, 28]}
+  aspect={[1.5, 1, 0.8]}
+  n={24}
+  ticks={{x: [1, 2, 3], y: [1, 2], z: [10, 20]}}
+  level={{c: 77 / 3, plane: true, floor: false, tone: 3, label: 'z = 25{,}67', labelAt: 0.5}}
+  caption="A chuva da fazenda e o plano z = 25,67, a chuva média. O volume da cúpula acima do plano é igual ao volume dos vãos entre a superfície e o plano, abaixo dele. A curva verde marca os pontos onde choveu exatamente a média."
+/>
+
+> **Valor médio.** O **valor médio** de uma função $f$ contínua no retângulo
+> $R$ é
+>
+> $$
+> f_{\text{méd}} = \frac{1}{\text{área}(R)} \iint_R f(x, y)\,dA.
+> $$
+>
+> Ele é a altura da caixa sobre $R$ com a mesma integral que $f$. E, como $f$
+> é contínua, existe pelo menos um ponto de $R$ onde $f$ vale exatamente
+> $f_{\text{méd}}$ (na figura, toda a curva verde).
+
+O valor médio fica entre a menor e a maior altura. A razão está nas caixas. Se
+$m \le f(x, y) \le M$ em todo $R$, cada caixa da soma de Riemann tem altura
+entre $m$ e $M$, e a soma fica entre $m \times \text{área}(R)$ e
+$M \times \text{área}(R)$. As desigualdades passam ao limite, como na 9.24:
+
+> **Comparação e cotas.** Se $f$ e $g$ são contínuas em $R$ e
+> $f(x, y) \le g(x, y)$ em **todo** ponto de $R$, então
+> $\iint_R f\,dA \le \iint_R g\,dA$. Em particular, se $m \le f(x, y) \le M$ em
+> todo $R$,
+>
+> $$
+> m \times \text{área}(R) \le \iint_R f(x, y)\,dA \le M \times \text{área}(R).
+> $$
+
+**Exemplo.** Na fazenda, a menor chuva é 17 mm (canto nordeste) e a maior é
+30 mm (sede). Então $17 \times 6 = 102 \le 154 \le 180 = 30 \times 6$, e a
+média $25{,}67$ está entre 17 e 30. Uma conta que desse 200 estaria errada, sem
+precisar refazê-la.
+
+**Contraexemplo.** A média dos quatro cantos, $23{,}5$, não é o valor médio:
+ela olha quatro pontos e ignora o resto do chão. É o erro da “média das pontas”
+da 9.24, em duas variáveis.
+
+<details>
+<summary>Confira: o valor médio de uma função contínua num retângulo de área 8 é 3. Quanto vale a integral dupla dela nesse retângulo?</summary>
+
+Pela definição, $f_{\text{méd}} \times \text{área}(R) = \iint_R f\,dA$. Então a
+integral vale $3 \times 8 = 24$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma soma de Riemann e o valor exato pelas regras
+
+Calcule a soma de Riemann de $f(x, y) = x + y$ no quadrado $[0, 2] \times [0, 2]$,
+com 4 quadradinhos de lado 1, pelos centros. Depois calcule
+$\iint_R (x + y)\,dA$.
+
+**Previsão:** a altura vai de 0 (na origem) a 4 (no canto oposto), e a média
+deve ficar no meio, perto de 2. Com área 4, a integral deve dar perto de
+$2 \times 4 = 8$.
+
+Os centros são $(0{,}5;\ 0{,}5)$, $(1{,}5;\ 0{,}5)$, $(0{,}5;\ 1{,}5)$ e
+$(1{,}5;\ 1{,}5)$, com alturas 1, 2, 2 e 3. Cada quadradinho tem $\Delta A = 1$:
+
+$$
+S_{22} = (1 + 2 + 2 + 3) \times 1 = 8.
+$$
+
+Pelas regras, a integral se separa em duas, cada uma com uma letra só:
+
+$$
+\iint_R x\,dA + \iint_R y\,dA = 2 \times \int_0^2 x\,dx + 2 \times \int_0^2 y\,dy = 2 \times 2 + 2 \times 2 = 8.
+$$
+
+Aqui a soma pelos centros já deu o valor exato. Isso acontece porque a
+superfície é um plano: em cada quadradinho, o que a caixa tem a mais de um lado
+do centro ela tem a menos do outro. Numa superfície curva, como a da chuva, o
+centro só chega perto (155 contra 154).
+
+### Exemplo 2: um produto também sai em evidência
+
+*Pause e tente:* calcule $\iint_R xy\,dA$ no quadrado $R = [0, 2] \times [0, 2]$.
+
+**Previsão:** a altura $xy$ vai de 0 a 4, mas fica baixa em boa parte do chão
+(é zero ao longo das duas bordas que passam pela origem). A integral deve ser
+menor que $4 \times 4 = 16$, e talvez perto de $1 \times 4 = 4$.
+
+Escolha o centro de cada quadradinho: na coluna $i$ o $x$ é sempre $x_i^*$, e
+na linha $j$ o $y$ é sempre $y_j^*$. A altura da caixa $(i, j)$ é
+$x_i^* \times y_j^*$. Na coluna $i$, o $x_i^*\,\Delta x$ se repete em todas as
+parcelas e sai em evidência:
+
+$$
+\sum_{j=1}^{n} x_i^*\,y_j^*\,\Delta x\,\Delta y = x_i^*\,\Delta x \sum_{j=1}^{n} y_j^*\,\Delta y.
+$$
+
+A soma que ficou à direita não depende de $i$, e sai da soma das colunas:
+
+$$
+S_{mn} = \Big(\sum_{i=1}^{m} x_i^*\,\Delta x\Big) \times \Big(\sum_{j=1}^{n} y_j^*\,\Delta y\Big).
+$$
+
+São duas somas de Riemann de uma variável. Quando a grade afina, elas vão a
+$\int_0^2 x\,dx = 2$ e a $\int_0^2 y\,dy = 2$, e então
+$\iint_R xy\,dA = 2 \times 2 = 4$. A previsão acertou.
+
+Como conferência, pelo canto sudoeste a soma com 4 quadradinhos é
+$(0 + 0 + 0 + 1) \times 1 = 1$, e com o lado cortado em 100 pedaços ela já é
+$3{,}9204$: as somas sobem para 4.
+
+### Exemplo 3: a simetria da 9.24, em duas variáveis
+
+*Pause e tente:* calcule $\iint_R (x^3 + 1)\,dA$ no retângulo
+$R = [-1, 1] \times [0, 2]$.
+
+**Previsão:** a parcela $x^3$ é negativa à esquerda de $x = 0$ e positiva à
+direita, com os mesmos tamanhos. Ela deve se cancelar, sobrando a caixa de
+altura 1 sobre a área $2 \times 2 = 4$: a integral deve dar 4.
+
+Pela regra da soma, $\iint_R x^3\,dA + \iint_R 1\,dA$. A primeira tem uma letra
+só:
+
+$$
+\iint_R x^3\,dA = 2 \times \int_{-1}^{1} x^3\,dx = 2 \times 0 = 0,
+$$
+
+porque $x^3$ é ímpar e o intervalo $[-1, 1]$ é centrado no zero (9.24). A
+segunda é a área: $\iint_R 1\,dA = 2 \times 2 = 4$. Total: $0 + 4 = 4$.
+
+### Exemplo 4: a temperatura média de uma chapa
+
+*Pause e tente:* uma chapa quadrada de 2 m de lado, $R = [0, 2] \times [0, 2]$,
+está aquecida, com temperatura $T(x, y) = 20 + x^2 + y^2$ graus. Qual é a
+temperatura média? Compare com a média dos quatro cantos.
+
+**Previsão:** a temperatura vai de 20 (canto da origem) a 28 (canto oposto). A
+superfície é uma tigela, curvada para cima: o meio da chapa fica mais frio que
+os cantos. A média deve ficar abaixo da média dos cantos.
+
+Pelas regras, com área $2 \times 2 = 4$:
+
+$$
+\iint_R T\,dA = 20 \times 4 + 2 \times \int_0^2 x^2\,dx + 2 \times \int_0^2 y^2\,dy = 80 + 2 \times \frac{8}{3} + 2 \times \frac{8}{3} = 80 + \frac{32}{3} = \frac{272}{3}.
+$$
+
+$$
+T_{\text{méd}} = \frac{1}{4} \times \frac{272}{3} = \frac{68}{3} \approx 22{,}67 \text{ graus}.
+$$
+
+Os cantos valem 20, 24, 24 e 28, com média 24. A média verdadeira, $22{,}67$,
+ficou abaixo, como previsto: é o espelho da chuva, que era uma cúpula e tinha
+os cantos abaixo da média.
+
+### Exemplo 5: cotas para uma integral que ainda não sabemos calcular
+
+*Pause e tente:* sem calcular o valor exato, prenda $\iint_R \frac{1}{1 + x + y}\,dA$
+entre dois números, no retângulo $R = [0, 1] \times [0, 2]$.
+
+**Previsão:** a altura diminui quando $x$ ou $y$ crescem. A maior altura fica
+na origem e a menor no canto $(1,\ 2)$.
+
+Na origem, $\frac{1}{1 + 0 + 0} = 1$. No canto $(1,\ 2)$,
+$\frac{1}{1 + 1 + 2} = \frac{1}{4}$. Então $\frac{1}{4} \le f(x, y) \le 1$ em
+todo $R$, e a área é $1 \times 2 = 2$. Pelas cotas:
+
+$$
+\frac{1}{4} \times 2 \le \iint_R \frac{1}{1 + x + y}\,dA \le 1 \times 2,
+\qquad \text{isto é,} \qquad 0{,}5 \le \iint_R \frac{1}{1 + x + y}\,dA \le 2.
+$$
+
+Uma soma de Riemann com 16 milhões de quadradinhos dá $0{,}8630$, dentro da
+faixa. Essa altura depende das duas letras ao mesmo tempo (contraexemplo da
+seção da altura de uma letra só), e a conta exata fica para a 9.44.
+
+## Erros comuns
+
+> **Erro 1: somar só as alturas e esquecer o $\Delta A$.** Com quadradinhos de
+> 0,5 km, a soma das alturas da chuva dá 617, e a soma de Riemann dá $154{,}25$.
+> O erro não aparece quando $\Delta A = 1$, e por isso passa despercebido nos
+> primeiros exemplos. Veja o contraexemplo da seção dos quadradinhos.
+
+> **Erro 2: dar o valor de uma soma como se fosse a integral.** $154{,}1498$ é
+> a soma com 60 000 quadradinhos pelo canto sudoeste; a integral é 154. Veja o
+> “Confira” da seção da grade refinada.
+
+> **Erro 3: esquecer a largura do outro lado.** $\iint_R x^2\,dA$ em
+> $[0, 3] \times [0, 2]$ não é $\int_0^3 x^2\,dx = 9$: é $2 \times 9 = 18$. A
+> integral simples é a área de uma fatia; o volume é a fatia vezes o
+> comprimento da pilha. Teste com altura 1: $\iint_R 1\,dA$ é a área 6, e não
+> o lado 3.
+
+> **Erro 4: ler a integral dupla como volume quando a altura muda de sinal.**
+> O saldo de água tem integral 10, mas os dois sólidos têm volumes $13{,}78$ e
+> $3{,}78$. Se a pergunta é “quanto de água entrou ou saiu ao todo”, a conta é
+> a integral de $\lvert s \rvert$, cerca de $17{,}57$.
+
+> **Erro 5: tirar a média de alguns pontos no lugar do valor médio.** A média
+> dos cantos da chuva dá $23{,}5$; a do pluviômetro do centro, $26{,}75$; o
+> valor médio é $25{,}67$. A leitura do centro acerta a média numa superfície
+> que é um plano inclinado (exemplo 1), mas não numa curva como a cúpula da
+> chuva.
+
+> **Erro 6: errar a conversão de unidade.** “Milímetro vezes km²” não é m³.
+> Converta cada fator para metros antes de multiplicar: $0{,}001$ m vezes
+> $1\,000\,000$ m² dá $1\,000$ m³ por unidade. Quem multiplica 154 por $0{,}001$
+> e para ali acha $0{,}154$, um volume de uma caixa-d'água pequena.
+
+## Perguntas de verificação
+
+1. Na soma de Riemann da chuva, o que representa cada fator da parcela
+   $f(x_{ij}^*,\ y_{ij}^*)\,\Delta A$, e em que unidade?
+2. Por que o teorema de existência exige que $f$ seja contínua no retângulo
+   **fechado**? O que acontece com $\frac{1}{x^2 + y^2}$ em $[0, 1] \times [0, 1]$?
+3. Qual é a diferença entre $S_{mn}$ e $\iint_R f(x, y)\,dA$?
+4. Quando a integral dupla é um volume? E quando não é, o que ela mede?
+5. Uma integral dupla deu zero. O que isso diz sobre a superfície?
+6. Por que $\iint_R g(x)\,dA$ é $(d - c)$ vezes uma integral simples? Que
+   ideia da geometria está por trás?
+7. Por que a média dos pluviômetros dos cantos não dá a chuva média?
+8. Qual é a diferença entre $\Delta A$ e $dA$?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. $f(x_{ij}^*,\ y_{ij}^*)$ é a chuva lida no ponto escolhido do quadradinho, em
+   milímetros; $\Delta A$ é a área do quadradinho, em km². O produto é o volume
+   de uma caixa, em milímetros vezes km² (1 000 m³ por unidade).
+2. Porque a garantia do teorema vale para $f$ contínua em todo o retângulo,
+   bordas incluídas. Fora dela a integral pode existir (o degrau da chuva das
+   duas metades) ou não. A função $\frac{1}{x^2 + y^2}$ não existe no canto
+   $(0,\ 0)$ e cresce sem limite perto dele; as somas crescem uns $3{,}6$ a
+   cada grade dez vezes mais fina e não se aproximam de número nenhum.
+3. $S_{mn}$ é a soma das caixas numa grade fixa, uma aproximação que depende da
+   grade e do ponto escolhido. A integral é o limite dessas somas, um número só.
+4. Quando $f \ge 0$ em todo o retângulo. Quando $f$ muda de sinal, a integral é
+   o volume acima do chão menos o volume abaixo dele.
+5. Que o volume acima do chão empata com o volume abaixo dele. A superfície
+   pode estar longe do chão, como as duas cunhas de $2 - x$ em
+   $[0, 4] \times [0, 1]$.
+6. Porque todas as fatias $y = $ constante são a mesma curva, e o sólido é uma
+   pilha de fatias iguais: volume é área da fatia vezes o comprimento $d - c$
+   (7.9). Na soma de Riemann, a altura se repete em toda a coluna e sai em
+   evidência.
+7. Porque quatro pontos não representam o chão todo. Na cúpula da chuva, os
+   cantos estão nas partes baixas, e a média deles fica abaixo do valor médio,
+   que pesa cada ponto pela área.
+8. $\Delta A = \Delta x\,\Delta y$ é a área de um quadradinho de uma grade fixa,
+   um número. $dA$ não é um número: dentro do símbolo $\iint_R \ldots\,dA$, ele
+   lembra que a soma já passou ao limite, com os quadradinhos encolhendo.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. O retângulo $[0, 4] \times [0, 6]$ é cortado em 2 pedaços no lado de 4 e em
+   3 no lado de 6. Quantos retângulos $R_{ij}$ ficam, quanto valem $\Delta x$,
+   $\Delta y$ e $\Delta A$, e quantas parcelas tem a soma
+   $\sum_{i=1}^{2} \sum_{j=1}^{3} f(x_{ij}^*,\ y_{ij}^*)\,\Delta A$?
+2. A espessura da neve num pátio é $e(x, y)$ centímetros, com $x$ e $y$ em
+   metros. Que grandeza mede $\iint_R e(x, y)\,dA$, e em que unidade? Se a
+   integral deu 300, quantos m³ de neve há no pátio?
+
+### 2. Explicação
+
+3. Suponha que a chuva da fazenda fosse $h(x, y) = 10 + x^2 + y^2$ mm, mais
+   forte longe da sede. Em toda grade, qual soma fica acima da integral, a do
+   canto sudoeste ou a do canto nordeste? Explique.
+4. Numa fazenda de 5 km², o saldo de água $s$ é contínuo e
+   $\iint_R s\,dA = 10$ (milímetros vezes km²). Qual é o saldo médio? Existe um
+   ponto onde o saldo foi exatamente esse valor? Dá para concluir que $s > 0$
+   em todo ponto?
+
+### 3. Aplicação direta
+
+5. Calcule a soma de Riemann de $f(x, y) = 2x + y$ no retângulo
+   $[0, 4] \times [0, 2]$, com 2 quadradinhos de lado 2, pelos centros. Depois
+   calcule $\iint_R (2x + y)\,dA$ pelas regras.
+6. Calcule $\iint_R 5\,dA$ e $\iint_R (-5)\,dA$ no retângulo $[1, 4] \times [-1, 1]$.
+7. Calcule o valor médio de $h(x, y) = y^3$ no retângulo $[0, 3] \times [0, 2]$.
+
+### 4. Variação
+
+8. Refaça a soma do exercício 5 lendo a altura no canto de menor $x$ e menor
+   $y$ de cada quadradinho, e depois no canto de maior $x$ e maior $y$. Por que
+   as duas somas ficam tão longe da integral, e o que acontece com a média
+   delas?
+9. Calcule $\iint_R (x - y)\,dA$ no quadrado $[0, 2] \times [0, 2]$. O sólido
+   entre o chão e a superfície tem volume zero? Por que o volume acima do chão
+   é igual ao volume abaixo dele?
+10. Calcule $\iint_R (x^2 + y)\,dA$ no retângulo $[0, 3] \times [0, 1]$.
+
+### 5. Problema misto
+
+11. Um contrapiso de 4 m por 3 m é feito com caimento para o ralo: a espessura
+    é $e(x, y) = 6 - 0{,}5x$ centímetros, com $0 \le x \le 4$ e $0 \le y \le 3$
+    em metros. Quantos m³ de concreto ele leva? A R\$ 500 o m³, quanto custa o
+    concreto?
+12. Calcule $\iint_R \sen x\,dA$ no retângulo $[0, \pi] \times [0, 1]$ e no
+    retângulo $[0, 2\pi] \times [0, 1]$. O segundo resultado quer dizer que não
+    há sólido nenhum entre a superfície e o chão?
+
+### 6. Justificativa
+
+13. Um colega afirma que $\iint_R f\,g\,dA = \big(\iint_R f\,dA\big)\big(\iint_R g\,dA\big)$.
+    Teste a afirmação com $f = g = 1$ em $[0, 2] \times [0, 1]$. Depois explique
+    por que a conta do exemplo 2, que parece um produto, não a prova.
+14. Explique, pela soma de Riemann, por que $f \le g$ em todo o retângulo
+    garante $\iint_R f\,dA \le \iint_R g\,dA$. Que hipótese sobre $\Delta A$
+    a explicação usa?
+15. Para a chuva da fazenda, a diferença entre a soma pelo canto sudoeste e a
+    soma pelo canto nordeste encolhe quando a grade afina (tabela da seção da
+    grade refinada). Explique, com a continuidade de $f$, por que ela tem de
+    encolher.
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+Troque $x$ por $y$: o ponto $(a,\ b)$ do chão vai para $(b,\ a)$. O que
+acontece com a altura $x - y$?
+
+</details>
+
+<details>
+<summary>Dica para o exercício 15</summary>
+
+Dentro de um quadradinho pequeno, o canto sudoeste e o canto nordeste estão
+perto um do outro. Uma função contínua muda quanto entre dois pontos próximos?
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. São $2 \times 3 = 6$ retângulos, com $\Delta x = \frac{4}{2} = 2$,
+   $\Delta y = \frac{6}{3} = 2$ e $\Delta A = 2 \times 2 = 4$. A soma tem 6
+   parcelas, uma por retângulo. Se você achou 5 parcelas, somou os pedaços dos
+   lados ($2 + 3$) no lugar de multiplicá-los.
+2. Mede o volume de neve, em “centímetros vezes m²”. Como $1$ cm $= 0{,}01$ m,
+   cada unidade vale $0{,}01$ m³, e 300 unidades são $300 \times 0{,}01 = 3$ m³.
+   Se você achou 30 000 m³, multiplicou por 100 em vez de dividir.
+3. Agora $h$ cresce para leste e para norte. Então, em cada quadradinho, o canto
+   sudoeste é o ponto de menor altura e o canto nordeste, o de maior. As caixas
+   lidas no sudoeste ficam por baixo da superfície, e a soma do sudoeste fica
+   abaixo da integral; as lidas no nordeste passam por cima, e a soma do
+   nordeste fica acima. É o contrário da chuva da fazenda, que diminuía.
+4. O saldo médio é $\frac{10}{5} = 2$ mm. Como $s$ é contínuo, existe pelo menos
+   um ponto onde $s = 2$ (valor médio). Mas não dá para concluir $s > 0$ em
+   todo ponto: a integral é um saldo, e $s$ pode ser negativo numa parte do
+   retângulo, desde que o volume acima do chão vença o de baixo.
+5. Os centros são $(1,\ 1)$ e $(3,\ 1)$, com alturas $2 + 1 = 3$ e $6 + 1 = 7$;
+   com $\Delta A = 4$, a soma é $(3 + 7) \times 4 = 40$. Pelas regras:
+   $\iint_R 2x\,dA = 2 \times 2 \int_0^4 x\,dx = 4 \times 8 = 32$ (a constante
+   2 sai, e o outro lado mede 2) e $\iint_R y\,dA = 4 \int_0^2 y\,dy = 4 \times 2 = 8$;
+   total 40. A soma pelos centros acertou porque a superfície é um plano. Se
+   você achou 10, esqueceu o $\Delta A = 4$.
+6. A área é $3 \times 2 = 6$. Então $\iint_R 5\,dA = 30$ e
+   $\iint_R (-5)\,dA = -30$: a caixa de altura $-5$ fica abaixo do chão e conta
+   negativa.
+7. A altura $y^3$ depende só de $y$, e o outro lado mede 3:
+   $\iint_R y^3\,dA = 3 \times \int_0^2 y^3\,dy = 3 \times 4 = 12$. A área é
+   $3 \times 2 = 6$, e o valor médio é $\frac{12}{6} = 2$. Se você achou 12,
+   esqueceu de dividir pela área; se achou $\frac{2}{3}$, dividiu a integral
+   simples 4 pela área 6.
+8. Pelo canto de menor $x$ e $y$: $f(0, 0) = 0$ e $f(2, 0) = 4$, soma
+   $(0 + 4) \times 4 = 16$. Pelo canto de maior $x$ e $y$: $f(2, 2) = 6$ e
+   $f(4, 2) = 10$, soma $(6 + 10) \times 4 = 64$. Com só dois quadradinhos de
+   lado 2, a altura muda muito dentro de cada um (de 0 a 6 no primeiro), e o
+   canto escolhido pesa demais. A média das duas é $\frac{16 + 64}{2} = 40$, a
+   integral: como a superfície é um plano, o que um canto tem a mais o oposto
+   tem a menos.
+9. $\iint_R x\,dA - \iint_R y\,dA = 2 \times 2 - 2 \times 2 = 0$. O sólido não
+   tem volume zero: há um pedaço acima do chão (onde $x > y$) e outro abaixo
+   (onde $x < y$). Trocar $x$ por $y$ leva cada ponto do primeiro pedaço a um
+   ponto do segundo e troca o sinal da altura, sem mudar o tamanho. Então os
+   dois volumes são iguais, e a integral, que é a diferença, dá 0.
+10. $\iint_R x^2\,dA = 1 \times \int_0^3 x^2\,dx = 9$ e
+    $\iint_R y\,dA = 3 \times \int_0^1 y\,dy = 3 \times \frac{1}{2} = 1{,}5$.
+    Total: $10{,}5$. Se você achou $9{,}5$, esqueceu o fator 3 na integral de
+    $y$.
+11. Pelas regras, com área $4 \times 3 = 12$:
+    $\iint_R (6 - 0{,}5x)\,dA = 6 \times 12 - 0{,}5 \times 3 \times \int_0^4 x\,dx = 72 - 0{,}5 \times 3 \times 8 = 72 - 12 = 60$
+    centímetros vezes m². Cada unidade vale $0{,}01$ m³, então são $0{,}6$ m³
+    de concreto, e o custo é $0{,}6 \times 500$, R\$ 300. Conferência pelas
+    cotas: a espessura vai de 4 a 6 cm, e o volume tem de ficar entre
+    $0{,}04 \times 12 = 0{,}48$ e $0{,}06 \times 12 = 0{,}72$ m³.
+12. A altura depende só de $x$, e o outro lado mede 1. No primeiro retângulo,
+    $1 \times \int_0^{\pi} \sen x\,dx = \Big[-\cos x\Big]_0^{\pi} = 1 + 1 = 2$. No
+    segundo, $\int_0^{2\pi} \sen x\,dx = -\cos 2\pi + \cos 0 = 0$. O zero não
+    quer dizer que não há sólido: de $\pi$ a $2\pi$ a superfície fica abaixo do
+    chão, com um volume 2 que desconta exatamente o volume 2 de cima.
+13. Com $f = g = 1$, o lado esquerdo é $\iint_R 1\,dA = 2 \times 1 = 2$, e o
+    direito é $2 \times 2 = 4$. Como $2 \neq 4$, a afirmação é falsa. No exemplo
+    2, o que se multiplicou foram duas integrais **simples**, uma em cada letra
+    ($\int_0^2 x\,dx \times \int_0^2 y\,dy$), porque $x$ e $y$ são letras
+    diferentes. As integrais duplas são outras: $\iint_R x\,dA = 4$ e
+    $\iint_R y\,dA = 4$, com produto 16, e $\iint_R xy\,dA = 4$.
+14. Na mesma grade e com os mesmos pontos, cada parcela de $f$ é
+    $f(x_{ij}^*,\ y_{ij}^*)\,\Delta A$, e a de $g$ é $g(x_{ij}^*,\ y_{ij}^*)\,\Delta A$.
+    Como $f \le g$ no ponto e $\Delta A > 0$, cada parcela de $f$ é menor ou
+    igual à de $g$, e a soma também. A desigualdade passa ao limite. A
+    explicação usa $\Delta A > 0$: multiplicar uma desigualdade por um número
+    negativo a inverteria.
+15. Em cada quadradinho, a caixa do sudoeste e a do nordeste diferem por
+    $\big(f(\text{sudoeste}) - f(\text{nordeste})\big)\,\Delta A$. Quando a
+    grade afina, os dois cantos de cada quadradinho ficam cada vez mais perto,
+    e uma função contínua num retângulo fechado muda cada vez menos entre
+    pontos tão próximos, em todos os quadradinhos ao mesmo tempo. A diferença
+    de altura vai a zero, e a soma das diferenças, que é essa diferença vezes
+    os $\Delta A$ somados (a área 6), também vai a zero. Na tabela: 30, 15,
+    7,5, 3 e 0,3.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** a integral dupla $\iint_R f(x, y)\,dA$ soma alturas
+  sobre um retângulo do chão. Ela é o limite das somas de caixas
+  $\sum_{i} \sum_{j} f(x_{ij}^*,\ y_{ij}^*)\,\Delta A$ quando a grade afina, e,
+  para $f$ contínua no retângulo fechado, esse limite existe e não depende do
+  ponto escolhido em cada quadradinho.
+- **Volume com sinal:** com $f \ge 0$, é o volume embaixo da superfície; em
+  geral, é o volume acima do chão menos o volume abaixo dele.
+- **Contas que já saem:** altura constante dá altura vezes área; altura que
+  depende de uma letra só dá integral simples vezes o outro lado; as regras da
+  soma, da constante e da divisão do retângulo separam o resto. As cotas
+  $m \times \text{área}(R) \le \iint_R f\,dA \le M \times \text{área}(R)$
+  conferem qualquer resultado.
+- **Média:** $f_{\text{méd}} = \frac{1}{\text{área}(R)} \iint_R f\,dA$, a altura
+  da caixa de mesmo volume.
+- **Com o que se conecta:** é a soma de Riemann da 9.23 e a área com sinal da
+  9.24, uma dimensão acima; o volume das caixas e das pilhas de fatias iguais
+  da 7.9; e, no bloco de probabilidade, as densidades conjuntas.
+- **O que vem depois:** a [9.44 Integrais iteradas](./integrais-iteradas)
+  calcula a integral fatia por fatia, para qualquer $f$ contínua no retângulo;
+  a [9.45 Integrais em regiões gerais](./regioes-gerais) troca o retângulo
+  por regiões de outros formatos.

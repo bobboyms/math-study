@@ -1,0 +1,1626 @@
+---
+title: Gradiente em relação a um vetor
+---
+
+import GradVetorCompra from '@site/src/components/GradVetorCompra';
+import GradVetorFormato from '@site/src/components/GradVetorFormato';
+import GradVetorDiferencaCentral from '@site/src/components/GradVetorDiferencaCentral';
+import GradVetorCampo from '@site/src/components/GradVetorCampo';
+import GradVetorQuadrados from '@site/src/components/GradVetorQuadrados';
+import GradVetorTabela from '@site/src/components/GradVetorTabela';
+import GradVetorResiduos from '@site/src/components/GradVetorResiduos';
+import FitNormalRows from '@site/src/components/FitNormalRows';
+
+# Gradiente em relação a um vetor: o formato da entrada e quatro regras
+
+## Problema motivador: a nota da compra e o preço justo dos apartamentos
+
+Numa compra você leva 3 pacotes de café, 2 queijos e 5 pães. O café custa
+R\$ 4, o queijo R\$ 10 e o pão R\$ 2. O total é a conta que a lição de
+[7.31 Produto escalar](../../geometria/produto-escalar) chamou de produto
+escalar: quantidade vezes preço em cada linha, e depois a soma.
+
+$$
+T = 3 \times 4 + 2 \times 10 + 5 \times 2 = 42.
+$$
+
+Guarde as quantidades num vetor $\vec{q} = (3,\ 2,\ 5)$ e os preços em
+$\vec{p} = (4,\ 10,\ 2)$. O total é $T(\vec{q}) = \vec{p} \cdot \vec{q}$: uma
+função que recebe **um vetor** e devolve **um número**. A figura põe uma
+unidade a mais de cada item, um de cada vez, com os outros dois parados, e
+anota quanto o total sobe.
+
+<GradVetorCompra />
+
+As três subidas são 4, 10 e 2: os preços. Uma unidade a mais de queijo soma
+R\$ 10 ao total, tenha você 2 queijos ou 20 no carrinho. Esses três números
+são as três derivadas parciais de $T$, uma por coordenada de $\vec{q}$. Juntas,
+elas formam um vetor do mesmo tamanho de $\vec{q}$.
+
+A compra é pequena, e a conta se faz de cabeça. A segunda situação não é. Na
+lição de [11.12 Mínimos quadrados](../../algebra-linear/minimos-quadrados), uma
+corretora procurava a reta $y = mx + n$ que melhor prevê o preço de cinco
+apartamentos pela área. O placar de uma reta era a soma dos quadrados dos
+erros,
+
+$$
+\text{SQE}(\vec{c}) = \lVert \vec{b} - A\vec{c} \rVert^2,
+\qquad
+A = \begin{bmatrix} 40 & 1 \\ 50 & 1 \\ 60 & 1 \\ 70 & 1 \\ 80 & 1 \end{bmatrix},
+\quad
+\vec{b} = \begin{bmatrix} 240 \\ 320 \\ 330 \\ 420 \\ 440 \end{bmatrix},
+\quad
+\vec{c} = \begin{bmatrix} m \\ n \end{bmatrix}.
+$$
+
+O SQE também é uma função que recebe um vetor ($\vec{c}$) e devolve um número.
+A lição 11.12 achou a melhor reta pela **projeção**. A lição
+[1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos),
+do deep learning, achou o melhor parâmetro de um modelo com um número só pelo
+outro caminho: a **derivada igual a zero**.
+
+> 1. Na compra, que vetor guarda as derivadas parciais do total em relação às
+>    quantidades? E em relação aos preços?
+> 2. Nos apartamentos, qual é o vetor das derivadas parciais do SQE em relação
+>    a $\vec{c}$, escrito de uma vez, sem derivar coordenada por coordenada? E
+>    onde ele vale zero?
+
+A segunda pergunta é a que importa para o resto do curso. Uma rede neural tem
+milhares ou milhões de parâmetros. Derivar a perda em relação a cada um, um de
+cada vez, como você fez na lição de
+[9.31 Derivadas parciais](./derivadas-parciais), fica longo demais: com um
+milhão de parâmetros, são um milhão de derivadas, uma por uma. Precisamos de
+regras que deem todas as parciais de uma vez, como $(x^2)' = 2x$ dava a
+derivada de $x^2$ em todo ponto de uma vez no Cálculo 1. A seção “Resolvendo o problema da
+abertura” responde às duas perguntas.
+
+## Roteiro da lição
+
+1. Uma função que recebe um vetor de $\mathbb{R}^n$ e devolve um número tem
+   $n$ derivadas parciais. Empilhadas em **coluna**, elas formam o
+   **gradiente**, que fica com o formato da entrada.
+2. A **diferença central** confere cada coordenada do gradiente com números,
+   sem derivar nada.
+3. Em $\vec{a} \cdot \vec{x}$, cada coordenada aparece uma vez, multiplicada
+   pelo seu peso: o gradiente é $\vec{a}$.
+4. Em $\lVert \vec{x} \rVert^2$, cada coordenada aparece ao quadrado: o
+   gradiente é $2\vec{x}$.
+5. Em $\vec{x}^{\mathsf{T}} A \vec{x}$, a coordenada $x_i$ aparece na linha
+   $i$ e na coluna $i$ da tabela: o gradiente é $(A + A^{\mathsf{T}})\vec{x}$.
+6. Só quando $A$ é **simétrica** essa regra vira $2A\vec{x}$.
+7. Em $\lVert \vec{b} - A\vec{x} \rVert^2$, cada coordenada pode mexer em todos os
+   resíduos: o gradiente é $2A^{\mathsf{T}}(A\vec{x} - \vec{b})$.
+8. Esse gradiente igual a zero são as **equações normais** da lição 11.12:
+   lá elas vieram da projeção, aqui vêm da derivada.
+
+## Para que isso serve?
+
+- **Saber o que cada item pesa num total.** Na compra, o gradiente do total
+  em relação às quantidades é o vetor dos preços: um queijo a mais soma
+  R\$ 10, um pão a mais soma R\$ 2. Em relação aos preços, o gradiente é o
+  vetor das quantidades: se o café subir R\$ 1, o total sobe R\$ 3, porque
+  você leva 3 cafés.
+- **Treinar um modelo com dois parâmetros.** Os dados do aquecedor da lição
+  1.2 do deep learning, ajustados por uma reta $\hat{y} = wx + b$ com perda
+  média quadrática, têm gradiente $(-33;\ -9{,}04)$ no ponto $w = 0$,
+  $b = 0$. A lição de [9.41 Descida do gradiente](./descida-do-gradiente)
+  parte daí. O Exemplo 3 faz essa conta com a regra 4.
+- **Penalizar pesos grandes.** Muitos treinos de redes somam à perda a parcela
+  $\lambda \lVert \vec{w} \rVert^2$, que cresce quando os pesos crescem. Pela
+  regra 2, o gradiente dela é $2\lambda\vec{w}$. Com $\lambda = 0{,}01$ e
+  $\vec{w} = (3,\ -1)$, ele vale $(0{,}06;\ -0{,}02)$.
+- **Medir o risco de uma carteira.** Divida o dinheiro meio a meio entre dois
+  investimentos: $\vec{x} = (0{,}5;\ 0{,}5)$. A matriz de covariâncias deles
+  é $\Sigma = \begin{bmatrix} 0{,}04 & 0{,}01 \\ 0{,}01 & 0{,}09 \end{bmatrix}$.
+  A variância da carteira, que mede o risco, é
+  $\vec{x}^{\mathsf{T}}\Sigma\vec{x} = 0{,}0375$. Pela regra 3 (e porque
+  $\Sigma$ é igual à própria transposta), o gradiente é
+  $2\Sigma\vec{x} = (0{,}05;\ 0{,}10)$. Pôr um pouco mais de dinheiro só no
+  segundo, sem tirar do primeiro, aumenta a variância duas vezes mais
+  depressa que pôr só no primeiro.
+- **Calcular gradientes de redes enormes.** Conferir um gradiente sem regra
+  nenhuma, pela diferença central desta lição, custa duas avaliações da
+  função por coordenada. Com um milhão de pesos, são dois milhões de
+  avaliações da rede para um gradiente só. Uma regra como
+  $2A^{\mathsf{T}}(A\vec{x} - \vec{b})$ dá as $n$ coordenadas numa conta só.
+  É por isso que as bibliotecas de deep learning calculam gradientes por
+  regras (uma regra por operação, ligadas pela regra da cadeia), e usam a
+  diferença central só para conferir.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma delas travar, vale
+reler a lição indicada antes de seguir.
+
+**1. Derivada parcial ([9.31 Derivadas parciais](./derivadas-parciais)).**
+Para $f(x_1, x_2) = x_1^2 x_2 + 5x_2$, calcule
+$\frac{\partial f}{\partial x_1}$ e $\frac{\partial f}{\partial x_2}$ no ponto
+$(1,\ 3)$.
+
+<details>
+<summary>Conferir</summary>
+
+Para derivar em $x_1$, congele $x_2$ e trate-o como um número. Então
+$x_1^2 x_2$ tem derivada $2x_1 x_2$, e $5x_2$ não tem $x_1$, logo tem
+derivada $0$: $\frac{\partial f}{\partial x_1} = 2x_1x_2 = 2 \times 1 \times 3 = 6$.
+Para derivar em $x_2$, congele $x_1$: $x_1^2 x_2$ vira (número) vezes $x_2$,
+com derivada $x_1^2$, e $5x_2$ tem derivada $5$. Então
+$\frac{\partial f}{\partial x_2} = x_1^2 + 5 = 6$.
+
+</details>
+
+**2. Gradiente ([9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)).**
+Para a mesma $f$, qual é $\nabla f(1,\ 3)$? O que esse vetor diz sobre a
+função, e como ele fica em relação à curva de nível que passa pelo ponto?
+
+<details>
+<summary>Conferir</summary>
+
+O gradiente junta as parciais num vetor: $\nabla f(1,\ 3) = (6,\ 6)$. Para
+uma $f$ diferenciável, ele aponta para onde a função sobe mais depressa, e o
+tamanho dele, $\lVert (6,\ 6) \rVert = 6\sqrt{2} \approx 8{,}49$, é a
+inclinação nessa direção. Ele é perpendicular à curva de nível que passa
+pelo ponto. Por tradição, $\nabla f$ se escreve sem a seta, mesmo sendo
+vetor.
+
+</details>
+
+**3. Jacobiana ([9.36 Matriz jacobiana](./matriz-jacobiana)).** A função
+$\vec{g}(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$ tem duas saídas. Escreva a
+jacobiana no ponto $(1,\ 3)$. E se uma função tivesse 3 entradas e 1 saída,
+de que formato seria a jacobiana?
+
+<details>
+<summary>Conferir</summary>
+
+A linha $i$ da jacobiana guarda as parciais da saída $i$. A primeira saída,
+$x_1x_2$, tem parciais $x_2$ e $x_1$; a segunda, $x_1 + x_2$, tem parciais
+$1$ e $1$. No ponto $(1,\ 3)$:
+
+$$
+J_{\vec{g}}(1,\ 3) = \begin{bmatrix} 3 & 1 \\ 1 & 1 \end{bmatrix}.
+$$
+
+Com 3 entradas e 1 saída, a jacobiana tem 1 linha (uma por saída) e 3
+colunas (uma por entrada): é $1 \times 3$.
+
+</details>
+
+**4. Transposta ([11.3 Matrizes](../../algebra-linear/matrizes) e
+[11.7 Produto de matrizes](../../algebra-linear/produto-de-matrizes)).**
+Escreva a transposta de $\begin{bmatrix} 1 & 4 \\ 0 & 2 \end{bmatrix}$. Se
+$A$ é $3 \times 2$ e $B$ é $2 \times 5$, qual é o formato de
+$(AB)^{\mathsf{T}}$, e como ela se escreve com as transpostas de $A$ e $B$?
+
+<details>
+<summary>Conferir</summary>
+
+A transposta troca linhas por colunas: a primeira coluna, $(1,\ 0)$, vira a
+primeira linha, e a segunda, $(4,\ 2)$, vira a segunda:
+$\begin{bmatrix} 1 & 0 \\ 4 & 2 \end{bmatrix}$. $AB$ é $3 \times 5$, então
+$(AB)^{\mathsf{T}}$ é $5 \times 3$, e
+$(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$, com a ordem trocada:
+$(5 \times 2)(2 \times 3)$ dá $5 \times 3$.
+
+</details>
+
+**5. Equações normais ([11.12 Mínimos quadrados](../../algebra-linear/minimos-quadrados)).**
+Que equação dá o $\vec{c}$ da melhor reta, e que condição geométrica ela
+escreve?
+
+<details>
+<summary>Conferir</summary>
+
+As equações normais, $A^{\mathsf{T}}A\vec{c} = A^{\mathsf{T}}\vec{b}$. Elas
+dizem que o resto $\vec{r} = \vec{b} - A\vec{c}$ é perpendicular a cada coluna
+de $A$: a linha $j$ de $A^{\mathsf{T}}\vec{r}$ é o produto escalar da coluna
+$j$ de $A$ com o resto, e todas valem zero. Nos apartamentos, a solução é
+$\vec{c} = (5,\ 50)$, a reta $y = 5x + 50$.
+
+</details>
+
+**6. Vários caminhos ([9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos)).**
+Se $z = u^2 + v^2$, com $u = 2t$ e $v = 3t$, quanto vale $\frac{dz}{dt}$ em
+$t = 1$?
+
+<details>
+<summary>Conferir</summary>
+
+O $t$ chega ao $z$ por dois caminhos, pelo $u$ e pelo $v$, e as duas
+contribuições se somam. Cada contribuição é um produto de derivadas:
+
+$$
+\frac{dz}{dt} = \frac{\partial z}{\partial u}\frac{du}{dt} + \frac{\partial z}{\partial v}\frac{dv}{dt} = 2u \times 2 + 2v \times 3.
+$$
+
+Em $t = 1$, $u = 2$ e $v = 3$: $8 + 18 = 26$. Conferindo pela composta,
+$z = 4t^2 + 9t^2 = 13t^2$, com derivada $26t$, que vale 26 em $t = 1$.
+
+</details>
+
+**7. Derivada igual a zero (lição 1.2 do deep learning).** O risco do
+aquecedor era $L(w) = 11w^2 - 33w + 24{,}772$. Em que $w$ ele é mínimo?
+
+<details>
+<summary>Conferir</summary>
+
+$L'(w) = 22w - 33$, que zera em $w = \frac{33}{22} = 1{,}5$. Como o
+coeficiente de $w^2$ é positivo, a parábola abre para cima, e esse é o
+mínimo global (lição [9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos)).
+
+</details>
+
+## Uma função de um vetor devolve um número, e o gradiente é uma coluna do formato do vetor
+
+Nas lições anteriores, as entradas tinham nomes separados: $x$ e $y$, ou
+$x_1$ e $x_2$. Com três itens na compra, são três entradas. Num modelo de
+deep learning, são milhares. Dar um nome a cada uma não funciona mais. O
+jeito é guardar todas as entradas num vetor só, $\vec{x} = (x_1, \ldots, x_n)$,
+e escrever $f(\vec{x})$.
+
+Nesta lição a saída é sempre **um número**: o total da compra, o placar de
+uma reta, a perda de um modelo. E a pergunta é a de sempre: quanto a saída
+muda quando uma entrada muda, com as outras paradas? Há uma resposta por
+entrada, $n$ derivadas parciais. Precisamos decidir como guardar esses $n$
+números.
+
+A figura mostra os formatos com os números da compra. A entrada é uma coluna
+de 3 números. A saída é um número. A jacobiana da lição 9.36 tem uma linha por
+saída, e aqui há uma saída só: ela é uma linha de 3 números.
+
+<GradVetorFormato />
+
+O gradiente é essa linha posta em pé. Assim ele fica com o mesmo formato da
+entrada, uma coordenada para cada coordenada de $\vec{x}$, na mesma ordem.
+
+> Seja $f$ uma função que recebe um vetor $\vec{x}$ de $\mathbb{R}^n$ e
+> devolve um número, e suponha que as $n$ derivadas parciais de $f$ existem no
+> ponto $\vec{x}$. O **gradiente de $f$ em relação a $\vec{x}$** é o vetor
+> coluna dessas derivadas parciais, na ordem das coordenadas:
+>
+> $$
+> \nabla_{\vec{x}} f(\vec{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1.2ex] \vdots \\[0.6ex] \dfrac{\partial f}{\partial x_n} \end{bmatrix}.
+> $$
+>
+> A coordenada $i$ diz quanto $f$ muda por unidade de $x_i$, perto do ponto,
+> com as outras coordenadas paradas. Visto como matriz, o gradiente é
+> $n \times 1$, como $\vec{x}$. Ele é a transposta da jacobiana:
+> $\nabla_{\vec{x}} f = J_f^{\mathsf{T}}$.
+
+Os símbolos, um por um. O $\nabla$ é o mesmo da lição 9.35, também sem
+seta. O $\vec{x}$ embaixo dele diz **em relação a qual vetor** as derivadas
+foram tomadas. Ele faz falta quando a função tem mais de uma entrada vetorial.
+O total da compra depende das quantidades e dos preços,
+$T(\vec{p}, \vec{q}) = \vec{p} \cdot \vec{q}$, e $\nabla_{\vec{q}} T$ e
+$\nabla_{\vec{p}} T$ são vetores diferentes. Quando só há um vetor de
+entrada, escrevemos $\nabla f$, como na lição 9.35. Muitos artigos escrevem
+o mesmo vetor como $\frac{\partial f}{\partial \vec{x}}$, imitando a derivada
+parcial: são as mesmas $n$ derivadas parciais, e não uma conta nova. Só a
+arrumação (em pé ou deitada) depende do texto, como o aviso abaixo explica;
+neste curso, $\frac{\partial f}{\partial \vec{x}}$ também é coluna.
+
+**Exemplo.** Na compra, $\nabla_{\vec{q}} T = (4,\ 10,\ 2) = \vec{p}$. A
+jacobiana de $T$ em relação a $\vec{q}$ é a linha
+$\begin{bmatrix} 4 & 10 & 2 \end{bmatrix}$, e o gradiente é a coluna com os
+mesmos números.
+
+**Contraexemplo: saída com mais de um número.** A função
+$\vec{g}(\vec{x}) = A\vec{x}$, com $A$ de formato $2 \times 3$, recebe 3
+números e devolve 2. Ela tem $2 \times 3 = 6$ derivadas parciais, uma para
+cada par (saída, entrada). Seis números não cabem num vetor do formato de
+$\vec{x}$. A derivada de $\vec{g}$ é a jacobiana $2 \times 3$ da lição 9.36.
+Neste curso, a palavra “gradiente” fica só para as funções de saída
+numérica, e por isso não falamos em gradiente de $\vec{g}$.
+
+**Coluna aqui, linha em alguns livros.** Arrumar o gradiente em coluna foi uma
+**escolha**, e não um teorema. É a escolha deste curso, e de muitos livros de
+aprendizado de máquina, porque deixa o gradiente com o formato do parâmetro.
+Só que você vai encontrar a outra arrumação: alguns livros e muitos artigos
+escrevem a derivada de uma saída numérica como **linha**, igual à
+jacobiana. Em inglês, as duas arrumações se chamam *denominator
+layout* (coluna) e *numerator layout* (linha). Os números são os mesmos; muda
+só se ficam em pé ou deitados. Antes de juntar uma fórmula de um artigo com
+uma sua, descubra qual arrumação o artigo usa. O Exemplo 4 faz essa tradução.
+
+**Cuidado com uma confusão de escrita.** No texto, escrevemos
+$(4,\ 10,\ 2)$ na linha para economizar espaço. Isso **não** é a matriz linha.
+Desde a lição 11.3, $(4,\ 10,\ 2)$ e
+$\begin{bmatrix} 4 \\ 10 \\ 2 \end{bmatrix}$ são o mesmo vetor, e ele é uma
+coluna. A linha de verdade, a matriz $1 \times 3$, se escreve com colchetes e
+sem vírgulas, $\begin{bmatrix} 4 & 10 & 2 \end{bmatrix}$, ou como transposta,
+$\vec{p}^{\mathsf{T}}$.
+
+<details>
+<summary>Confira: para $f(\vec{x}) = x_1 x_2 x_3$, qual é $\nabla f(1,\ 2,\ 3)$? Qual é o formato dele, e o da jacobiana?</summary>
+
+Para cada coordenada, congele as outras duas. $\frac{\partial f}{\partial x_1} = x_2x_3 = 6$,
+$\frac{\partial f}{\partial x_2} = x_1x_3 = 3$ e
+$\frac{\partial f}{\partial x_3} = x_1x_2 = 2$. Então
+$\nabla f(1,\ 2,\ 3) = (6,\ 3,\ 2)$, uma coluna $3 \times 1$, como a entrada.
+A jacobiana é a linha $\begin{bmatrix} 6 & 3 & 2 \end{bmatrix}$, de formato
+$1 \times 3$.
+
+</details>
+
+## A diferença central confere uma coordenada de cada vez
+
+Cada regra desta lição vai ser deduzida e depois conferida com números. A
+conferência precisa de um jeito de calcular uma derivada parcial sem derivar
+nada: só avaliando a função. A definição da derivada, na lição
+[9.7 A derivada](../calculo-1/a-derivada), já dá um jeito: a razão
+$\frac{f(a + h) - f(a)}{h}$, com $h$ pequeno. Essa razão usa só pontos de um
+lado de $a$. A mesma lição mostrou também a versão **centrada**, que usa
+pontos dos dois lados, $\frac{f(a + h) - f(a - h)}{2h}$, e é mais precisa.
+Aqui ela ganha o nome que tem nos livros e passa a valer para uma coordenada
+de cada vez.
+
+Para mexer só na coordenada $i$, usamos o vetor $\vec{e}_i$ da base: ele tem
+$1$ na posição $i$ e $0$ em todas as outras. Em $\mathbb{R}^3$,
+$\vec{e}_2 = (0,\ 1,\ 0)$. Então $\vec{x} + h\,\vec{e}_i$ é o ponto
+$\vec{x}$ com a coordenada $i$ aumentada em $h$, e as outras paradas.
+
+A conta tem três passos:
+
+1. Ande $h$ para a frente na coordenada $i$ e calcule $f(\vec{x} + h\,\vec{e}_i)$.
+2. Ande $h$ para trás na mesma coordenada e calcule $f(\vec{x} - h\,\vec{e}_i)$.
+3. Divida a diferença pela distância entre os dois pontos, $2h$.
+
+> A **diferença central** na coordenada $i$, com passo $h$, é
+>
+> $$
+> \frac{f(\vec{x} + h\,\vec{e}_i) - f(\vec{x} - h\,\vec{e}_i)}{2h}.
+> $$
+>
+> Ela aproxima $\frac{\partial f}{\partial x_i}(\vec{x})$. Repetida para
+> $i = 1, \ldots, n$, ela aproxima o gradiente inteiro, ao custo de $2n$
+> avaliações de $f$.
+
+Com as outras coordenadas paradas, a função vira uma função de uma variável
+só: a fatia da lição 9.31, que aqui vamos chamar de $g(t)$. A figura desenha uma fatia com a tangente e
+as duas secantes. Mude o $h$.
+
+<GradVetorDiferencaCentral />
+
+Na parábola, a secante central fica paralela à tangente para qualquer $h$. A
+conta mostra por quê. Numa parábola $g(t) = \alpha t^2 + \beta t + \gamma$,
+a diferença $g(a + h) - g(a - h)$ perde o $\gamma$ e o $\alpha h^2$, que
+aparecem nos dois pontos e se cancelam:
+
+$$
+\frac{g(a + h) - g(a - h)}{2h} = \frac{\alpha\,[(a + h)^2 - (a - h)^2] + \beta\,[(a + h) - (a - h)]}{2h} = \frac{4\alpha a h + 2\beta h}{2h} = 2\alpha a + \beta,
+$$
+
+que é exatamente $g'(a)$. A razão de um lado só fica com uma sobra:
+$\frac{g(a + h) - g(a)}{h} = 2\alpha a + \beta + \alpha h$.
+
+As funções das quatro regras desta lição têm uma propriedade em comum: com
+as outras coordenadas paradas, cada fatia é uma reta ou uma parábola. Por
+isso a diferença central vai dar a derivada exata de todas as parciais das
+quatro regras, com qualquer $h$. Fora desse caso, ela é uma aproximação. Na cúbica da figura, ela
+dá $3 + h^2$ no lugar de $3$. Nas funções suaves que o curso usa
+(polinômios, exponenciais, seno e cosseno, longe de qualquer bico), o erro
+da central encolhe como $h^2$ quando $h$ diminui: dividir $h$ por 10 divide
+o erro por cerca de 100. O da razão de um lado só encolhe como $h$: dividir
+$h$ por 10 divide o erro por cerca de 10. Com $h = 0{,}1$, a cúbica dá
+$3{,}01$ pela central e $3{,}31$ por um lado só.
+
+Um aviso prático, que é costume e não teorema: no computador, $h$ não pode ser
+pequeno demais. Com $h = 10^{-12}$, os dois valores de $f$ ficam tão perto
+um do outro que os erros de arredondamento da máquina dominam a diferença.
+Valores como $h = 10^{-3}$ ou $10^{-5}$ costumam funcionar.
+
+**Exemplo.** $f(x_1, x_2) = x_1^2 + 3x_1x_2$ no ponto $(1,\ 2)$, coordenada
+1. Pela regra, $\frac{\partial f}{\partial x_1} = 2x_1 + 3x_2 = 8$. Pela
+diferença central com $h = 0{,}1$:
+$f(1{,}1;\ 2) = 1{,}21 + 6{,}6 = 7{,}81$ e
+$f(0{,}9;\ 2) = 0{,}81 + 5{,}4 = 6{,}21$, então
+$\frac{7{,}81 - 6{,}21}{0{,}2} = 8$. É a parábola da figura, com
+$g(t) = t^2 + 6t$.
+
+**Contraexemplo.** A razão de um lado só, no mesmo ponto, dá
+$\frac{f(1{,}1;\ 2) - f(1,\ 2)}{0{,}1} = \frac{7{,}81 - 7}{0{,}1} = 8{,}1$.
+E a diferença central não é exata em toda função: na cúbica $t^3$, em
+$t = 1$ com $h = 0{,}5$, ela dá $\frac{1{,}5^3 - 0{,}5^3}{1} = 3{,}25$, e a
+derivada é $3$.
+
+<details>
+<summary>Confira: para $f(x_1, x_2) = x_1 x_2^2$ no ponto $(2,\ 1)$, calcule a diferença central na coordenada 2 com $h = 0{,}5$. Ela deve ser exata? Por quê?</summary>
+
+$f(2;\ 1{,}5) = 2 \times 2{,}25 = 4{,}5$ e $f(2;\ 0{,}5) = 2 \times 0{,}25 = 0{,}5$.
+A diferença central é $\frac{4{,}5 - 0{,}5}{2 \times 0{,}5} = 4$. Deve ser
+exata, porque com $x_1 = 2$ parado a fatia é $g(t) = 2t^2$, uma parábola. E
+é: $\frac{\partial f}{\partial x_2} = 2x_1x_2 = 4$.
+
+</details>
+
+## Num produto escalar, cada coordenada aparece uma vez: o gradiente de $\vec{a} \cdot \vec{x}$ é $\vec{a}$
+
+Volte à compra. No total $\vec{p} \cdot \vec{q}$, a quantidade de café aparece
+uma vez só, multiplicada pelo preço do café. Ela não aparece ao quadrado, nem
+multiplicada por outra quantidade. Por isso cada café a mais soma o mesmo
+preço, não importa quantos você já leva. O gradiente não depende do ponto.
+
+**Com $n = 2$, por extenso.** Seja $f(\vec{x}) = \vec{a} \cdot \vec{x} = a_1x_1 + a_2x_2$.
+
+- Derivada em $x_1$: congele $x_2$. A parcela $a_2x_2$ não tem $x_1$, e é uma
+  constante: derivada $0$. A parcela $a_1x_1$ é (número) vezes $x_1$:
+  derivada $a_1$. Então $\frac{\partial f}{\partial x_1} = a_1$.
+- Derivada em $x_2$: pelo mesmo motivo, $\frac{\partial f}{\partial x_2} = a_2$.
+
+Empilhando, $\nabla f = (a_1,\ a_2) = \vec{a}$.
+
+**Com $n$ qualquer, pelo somatório.** Agora
+$f(\vec{x}) = \sum_{j=1}^{n} a_j x_j$. Para derivar em $x_i$, olhe cada
+parcela $a_jx_j$ da soma. Se $j \neq i$, a parcela não tem $x_i$, e a
+derivada dela é $0$. Só a parcela com $j = i$, que é $a_ix_i$, tem $x_i$, e a
+derivada dela é $a_i$. A derivada da soma é a soma das derivadas, então
+$\frac{\partial f}{\partial x_i} = a_i$, para cada $i$ de $1$ a $n$.
+
+**Na forma de vetor.**
+
+> **Regra 1.** Para todo $\vec{a}$ e todo $\vec{x}$ de $\mathbb{R}^n$,
+>
+> $$\nabla_{\vec{x}}(\vec{a} \cdot \vec{x}) = \vec{a}.$$
+>
+> Como $\vec{a} \cdot \vec{x} = \vec{x} \cdot \vec{a}$, a regra também vale
+> para $\nabla_{\vec{x}}(\vec{x} \cdot \vec{a})$.
+
+A figura mostra a regra no plano, com $\vec{a} = (2,\ 1)$. As curvas de nível
+de $2x_1 + x_2$ são retas paralelas, e a seta do gradiente é a mesma em todo
+ponto. Mova o ponto: a seta não muda, e fica perpendicular às retas, como a
+lição 9.35 garante.
+
+<GradVetorCampo
+  kind="linear"
+  caption="Curvas de nível de f = 2x₁ + x₂ (cinza) e o gradiente em vários pontos. Em verde, a curva de nível que passa pelo ponto escolhido; em azul, o gradiente nele. A seta é (2, 1) em todo ponto, perpendicular às retas."
+/>
+
+**A mesma conta, escrita como produto de matrizes.** O produto escalar
+também se escreve como “linha vezes coluna”. Deite a coluna $\vec{a}$: ela
+vira a matriz linha $\vec{a}^{\mathsf{T}}$, de formato $1 \times n$. Pela
+regra linha por coluna da lição 11.7, o produto $\vec{a}^{\mathsf{T}}\vec{x}$
+é $(1 \times n)(n \times 1)$, uma matriz $1 \times 1$: um número só, que é
+$a_1x_1 + \ldots + a_nx_n$. Então
+
+$$
+\vec{a} \cdot \vec{x} = \vec{a}^{\mathsf{T}}\vec{x},
+\qquad
+\nabla_{\vec{x}}(\vec{a}^{\mathsf{T}}\vec{x}) = \vec{a}.
+$$
+
+Os artigos usam muito a forma com a transposta. As próximas regras também.
+
+**Exemplo.** $f(\vec{x}) = 3x_1 - 2x_2 + 5x_3$ é $\vec{a} \cdot \vec{x}$ com
+$\vec{a} = (3,\ -2,\ 5)$. Então $\nabla f = (3,\ -2,\ 5)$ em todo ponto. A
+diferença central no ponto $(1,\ 1,\ 1)$ dá os mesmos três números.
+
+**Contraexemplo.** $g(\vec{x}) = (\vec{a} \cdot \vec{x})^2$ não é um produto
+escalar, e o gradiente dela **não** é $\vec{a}$. Com $\vec{a} = (2,\ 1)$,
+$g = (2x_1 + x_2)^2$. Pela regra da cadeia da lição
+[9.11 Regra da cadeia](../calculo-1/regra-da-cadeia), a derivada em $x_1$ é
+$2(2x_1 + x_2) \times 2$. No ponto $(1,\ 1)$, ela vale $2 \times 3 \times 2 = 12$,
+e a derivada em $x_2$ vale $2 \times 3 \times 1 = 6$. O gradiente é
+$(12,\ 6) = 2(\vec{a} \cdot \vec{x})\,\vec{a}$, e muda de ponto para ponto.
+
+<details>
+<summary>Confira: na compra, qual é $\nabla_{\vec{p}}\, T$, o gradiente do total em relação aos preços? O que diz a primeira coordenada?</summary>
+
+O total é $\vec{p} \cdot \vec{q}$, um produto escalar em que agora a variável
+é $\vec{p}$ e o vetor fixo é $\vec{q}$. Pela regra 1,
+$\nabla_{\vec{p}}\, T = \vec{q} = (3,\ 2,\ 5)$. A primeira coordenada diz que,
+se o café ficar R\$ 1 mais caro, o total sobe R\$ 3, porque você leva 3
+cafés.
+
+</details>
+
+## Cada coordenada ao quadrado cresce pelo dobro dela: o gradiente de $\lVert \vec{x} \rVert^2$ é $2\vec{x}$
+
+O quadrado do módulo é o produto escalar do vetor com ele mesmo (lição 7.31):
+
+$$
+\lVert \vec{x} \rVert^2 = \vec{x} \cdot \vec{x} = x_1^2 + x_2^2 + \ldots + x_n^2.
+$$
+
+Cada coordenada aparece uma vez, **ao quadrado**, e sozinha. A figura desenha
+cada parcela $x_i^2$ como a área de um quadrado de lado $x_i$. Esticar o lado
+de um quadrado, com o outro parado, é mexer numa coordenada só.
+
+<GradVetorQuadrados />
+
+O lado 3 cresce $h$, e a área nova são duas tiras de $3 \times h$ mais um
+quadradinho de $h \times h$: $2 \times 3 \times h + h^2$. Dividindo por $h$,
+sobra $2 \times 3 + h$. Quando $h$ encolhe, o quadradinho some mais depressa
+que as tiras, e a taxa vai para $2 \times 3 = 6$. É a derivada de $x_1^2$ em
+$x_1 = 3$, que é $2x_1$. O outro quadrado não muda, e por isso ele não entra
+nessa derivada. A figura usa lados positivos. Com uma coordenada negativa,
+como $x_1 = -3$, o lado do quadrado é $\lvert x_1 \rvert = 3$, e aumentar
+$x_1$ (de $-3$ para $-2{,}9$) encolhe o quadrado: a taxa $2x_1 = -6$ é
+negativa.
+
+**Com $n = 2$, por extenso.** $f(\vec{x}) = x_1^2 + x_2^2$. Derivando em $x_1$
+com $x_2$ congelado, $x_2^2$ é uma constante (derivada $0$) e $x_1^2$ tem
+derivada $2x_1$. Então $\frac{\partial f}{\partial x_1} = 2x_1$, e do mesmo
+jeito $\frac{\partial f}{\partial x_2} = 2x_2$. Empilhando,
+$\nabla f = (2x_1,\ 2x_2) = 2\vec{x}$.
+
+**Com $n$ qualquer.** $f(\vec{x}) = \sum_{j=1}^{n} x_j^2$. Derivando em $x_i$,
+as parcelas com $j \neq i$ dão $0$, e a parcela $x_i^2$ dá $2x_i$. Então
+$\frac{\partial f}{\partial x_i} = 2x_i$ para cada $i$.
+
+> **Regra 2.** Para todo $\vec{x}$ de $\mathbb{R}^n$,
+>
+> $$\nabla_{\vec{x}} \lVert \vec{x} \rVert^2 = \nabla_{\vec{x}}(\vec{x}^{\mathsf{T}}\vec{x}) = 2\vec{x}.$$
+
+No plano, as curvas de nível de $x_1^2 + x_2^2$ são círculos em volta da
+origem. A regra diz que a seta no ponto $\vec{x}$ é $2\vec{x}$: ela aponta
+para fora, ao longo do raio, e tem o dobro do comprimento de $\vec{x}$. Por
+isso as setas crescem à medida que o ponto se afasta da origem.
+
+<GradVetorCampo
+  kind="norma"
+  caption="Curvas de nível de f = x₁² + x₂²: círculos. Cada seta é 2x, desenhada em escala reduzida: aponta para fora, perpendicular ao círculo, e fica mais comprida longe da origem. Na origem o gradiente é o vetor nulo."
+/>
+
+**Exemplo.** Em $\vec{x} = (3,\ -1,\ 2)$, $\nabla \lVert \vec{x} \rVert^2 = (6,\ -2,\ 4)$.
+A diferença central dá os mesmos números.
+
+**Contraexemplo: sem o quadrado, a regra é outra.** O módulo sozinho,
+$\lVert \vec{x} \rVert = \sqrt{x_1^2 + x_2^2}$, tem outro gradiente. Pela
+regra da cadeia, a derivada em $x_1$ é
+$\frac{1}{2\sqrt{x_1^2 + x_2^2}} \times 2x_1 = \frac{x_1}{\lVert \vec{x} \rVert}$,
+e então $\nabla \lVert \vec{x} \rVert = \frac{\vec{x}}{\lVert \vec{x} \rVert}$,
+um vetor de comprimento 1. Em $(3,\ 4)$, ele vale $(0{,}6;\ 0{,}8)$, e não
+$(6,\ 8)$. E na origem a conta divide por zero: ali o módulo **não tem**
+gradiente. A fatia ao longo do eixo $x_1$ é $\lvert x_1 \rvert$, que tem bico
+em $0$ (lição [9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)).
+Com o quadrado, a fatia vira $x_1^2$, que não tem bico em $0$.
+
+Repare que, na origem, a diferença central não denuncia o problema. Na
+fatia $\lvert x_1 \rvert$, ela dá $\frac{\lvert h \rvert - \lvert -h \rvert}{2h} = 0$
+para todo $h$, um número que parece uma derivada. A diferença central confere
+uma derivada que existe; ela não prova que a derivada existe.
+
+<details>
+<summary>Confira: com $\vec{a} = (1,\ -1)$, qual é o gradiente de $f(\vec{x}) = \lVert \vec{x} \rVert^2 + \vec{a} \cdot \vec{x}$ no ponto $(1,\ 2)$?</summary>
+
+A derivada de uma soma é a soma das derivadas, coordenada por coordenada.
+Então $\nabla f = 2\vec{x} + \vec{a}$, pelas regras 2 e 1. Em $(1,\ 2)$:
+$(2,\ 4) + (1,\ -1) = (3,\ 3)$.
+
+</details>
+
+## Em $\vec{x}^{\mathsf{T}} A \vec{x}$, a coordenada $x_i$ aparece na linha $i$ e na coluna $i$
+
+A terceira expressão aparece em toda parte: no risco de uma carteira, na
+energia de um sistema de molas, na hessiana da lição
+[9.39 Segunda ordem e hessiana](./derivadas-de-segunda-ordem-e-hessiana), e
+dentro do SQE dos mínimos quadrados. Ela é
+
+$$
+f(\vec{x}) = \vec{x}^{\mathsf{T}} A \vec{x},
+$$
+
+com $A$ uma matriz **quadrada** $n \times n$. Leia da direita para a
+esquerda: $A\vec{x}$ é um vetor de $n$ coordenadas, e
+$\vec{x}^{\mathsf{T}}(A\vec{x})$ é o produto escalar de $\vec{x}$ com ele. O
+resultado é um número. Uma função desse tipo, que leva $\vec{x}$ a
+$\vec{x}^{\mathsf{T}} A \vec{x}$, tem um nome: **forma quadrática**.
+
+**Do que ela é feita.** Abra a conta com $n = 2$. Pela leitura por linhas da
+lição 11.3, $A\vec{x} = (a_{11}x_1 + a_{12}x_2,\ a_{21}x_1 + a_{22}x_2)$.
+Fazendo o produto escalar com $\vec{x}$:
+
+$$
+\vec{x}^{\mathsf{T}} A \vec{x} = x_1(a_{11}x_1 + a_{12}x_2) + x_2(a_{21}x_1 + a_{22}x_2) = a_{11}x_1x_1 + a_{12}x_1x_2 + a_{21}x_2x_1 + a_{22}x_2x_2.
+$$
+
+São quatro parcelas, uma para cada casa da matriz. A casa $(j,\ k)$ dá a
+parcela $a_{jk}x_jx_k$: o número da casa, vezes a coordenada da linha, vezes a
+coordenada da coluna. Com $n$ qualquer, são $n^2$ parcelas:
+
+$$
+\vec{x}^{\mathsf{T}} A \vec{x} = \sum_{j=1}^{n} \sum_{k=1}^{n} a_{jk}\,x_j x_k.
+$$
+
+A soma dupla se lê como “some sobre todas as casas da tabela”: o índice $j$
+percorre as linhas e o $k$, as colunas.
+
+**Com $n = 2$, por extenso.** Derive as quatro parcelas em $x_1$, com $x_2$
+congelado:
+
+- $a_{11}x_1^2$ tem derivada $2a_{11}x_1$;
+- $a_{12}x_1x_2$ é (número) vezes $x_1$, com derivada $a_{12}x_2$;
+- $a_{21}x_2x_1$ também, com derivada $a_{21}x_2$;
+- $a_{22}x_2^2$ não tem $x_1$: derivada $0$.
+
+Agora separe o $2a_{11}x_1$ em $a_{11}x_1 + a_{11}x_1$ e junte as parcelas em
+dois grupos:
+
+$$
+\frac{\partial f}{\partial x_1} = \underbrace{(a_{11}x_1 + a_{12}x_2)}_{\text{linha 1 de } A \text{ com } \vec{x}} + \underbrace{(a_{11}x_1 + a_{21}x_2)}_{\text{coluna 1 de } A \text{ com } \vec{x}}.
+$$
+
+O primeiro grupo é a primeira coordenada de $A\vec{x}$. O segundo usa a
+**coluna** 1 de $A$, $(a_{11},\ a_{21})$, que é a linha 1 de
+$A^{\mathsf{T}}$: é a primeira coordenada de $A^{\mathsf{T}}\vec{x}$. A mesma
+conta em $x_2$ dá
+
+$$
+\frac{\partial f}{\partial x_2} = (a_{21}x_1 + a_{22}x_2) + (a_{12}x_1 + a_{22}x_2) = (A\vec{x})_2 + (A^{\mathsf{T}}\vec{x})_2.
+$$
+
+**A tabela mostra o porquê.** Na figura, cada casa guarda a sua parcela, com
+$n = 3$. Escolha uma coordenada e veja quais casas a contêm: a linha dela
+(onde ela é o fator da esquerda) e a coluna dela (onde ela é o fator de
+cima).
+
+<GradVetorTabela />
+
+**Com $n$ qualquer, pelo somatório.** Derivando
+$\sum_j \sum_k a_{jk}x_jx_k$ em $x_i$, cada casa cai num de quatro casos:
+
+1. casa fora da linha $i$ e fora da coluna $i$: não tem $x_i$, derivada $0$;
+2. casa na linha $i$, fora da diagonal ($j = i$, $k \neq i$): a parcela é
+   $a_{ik}x_ix_k$, com derivada $a_{ik}x_k$;
+3. casa na coluna $i$, fora da diagonal ($k = i$, $j \neq i$): a parcela é
+   $a_{ji}x_jx_i$, com derivada $a_{ji}x_j$;
+4. a casa da diagonal ($j = k = i$): a parcela é $a_{ii}x_i^2$, com derivada
+   $2a_{ii}x_i$. Ela está na linha e na coluna, e o 2 dá um $a_{ii}x_i$ para
+   cada uma.
+
+Somando tudo,
+
+$$
+\frac{\partial f}{\partial x_i} = \sum_{k=1}^{n} a_{ik}x_k + \sum_{j=1}^{n} a_{ji}x_j = (A\vec{x})_i + (A^{\mathsf{T}}\vec{x})_i.
+$$
+
+A primeira soma é a linha $i$ de $A$ com $\vec{x}$. A segunda percorre a
+coluna $i$ de $A$, que é a linha $i$ de $A^{\mathsf{T}}$.
+
+> **Regra 3.** Para toda matriz quadrada $A$, de formato $n \times n$, e todo
+> $\vec{x}$ de $\mathbb{R}^n$,
+>
+> $$\nabla_{\vec{x}}(\vec{x}^{\mathsf{T}} A \vec{x}) = A\vec{x} + A^{\mathsf{T}}\vec{x} = (A + A^{\mathsf{T}})\vec{x}.$$
+
+**Exemplo.** O da figura:
+$A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 3 & 1 \\ 2 & 0 & 1 \end{bmatrix}$ e
+$\vec{x} = (1,\ -1,\ 2)$. Pelas linhas, $A\vec{x} = (-1,\ -1,\ 4)$. Pelas
+colunas, $A^{\mathsf{T}}\vec{x} = (5,\ -1,\ 1)$. Então
+$\nabla f = (4,\ -2,\ 5)$. Para conferir por outro caminho, abra a forma
+quadrática num polinômio:
+$f = x_1^2 + 2x_1x_2 + 2x_1x_3 + 3x_2^2 + x_2x_3 + x_3^2$. Derivando à mão,
+$\frac{\partial f}{\partial x_1} = 2x_1 + 2x_2 + 2x_3 = 2 - 2 + 4 = 4$,
+$\frac{\partial f}{\partial x_2} = 2x_1 + 6x_2 + x_3 = 2 - 6 + 2 = -2$ e
+$\frac{\partial f}{\partial x_3} = 2x_1 + x_2 + 2x_3 = 2 - 1 + 4 = 5$.
+Confere.
+
+**Contraexemplo: matriz que não é quadrada.** Com $A$ de formato
+$2 \times 3$, o vetor $\vec{x}$ precisaria ter 3 coordenadas para $A\vec{x}$
+existir, e então $A\vec{x}$ teria 2. O produto escalar de $\vec{x}$ (3
+coordenadas) com $A\vec{x}$ (2 coordenadas) não existe. A forma quadrática só
+tem sentido com $A$ quadrada.
+
+<details>
+<summary>Confira: com $A = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$, quanto vale $\vec{x}^{\mathsf{T}}A\vec{x}$? Calcule o gradiente direto e pela regra 3.</summary>
+
+Só a casa $(1,\ 2)$ não é zero, e ela dá a parcela $1 \times x_1x_2$. Então
+$f = x_1x_2$, e direto: $\nabla f = (x_2,\ x_1)$. Pela regra,
+$A + A^{\mathsf{T}} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$, e
+$(A + A^{\mathsf{T}})\vec{x} = (x_2,\ x_1)$. Confere. Repare que $2A\vec{x}$
+daria $(2x_2,\ 0)$, que está errado: a próxima seção explica por quê.
+
+</details>
+
+## Só com $A$ simétrica a regra vira $2A\vec{x}$
+
+Muitos livros e artigos escrevem $\nabla(\vec{x}^{\mathsf{T}}A\vec{x}) = 2A\vec{x}$.
+A fórmula lembra $(ax^2)' = 2ax$, e é tentadora. Ela é verdadeira só num caso,
+e o motivo aparece quando a mesma função é escrita com matrizes diferentes.
+
+Pegue $f(\vec{x}) = 2x_1^2 + 2x_1x_2 + x_2^2$. A parcela $2x_1x_2$ pode ser
+posta inteira na casa $(1,\ 2)$, inteira na casa $(2,\ 1)$, ou dividida meio a
+meio. As três matrizes abaixo dão a **mesma** função:
+
+| Matriz | $f(1,\ 1)$ | $A + A^{\mathsf{T}}$ | $2A$ |
+|---|---|---|---|
+| $\begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}$ | 5 | $\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$ | $\begin{bmatrix} 4 & 4 \\ 0 & 2 \end{bmatrix}$ |
+| $\begin{bmatrix} 2 & 0 \\ 2 & 1 \end{bmatrix}$ | 5 | $\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$ | $\begin{bmatrix} 4 & 0 \\ 4 & 2 \end{bmatrix}$ |
+| $\begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ | 5 | $\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$ | $\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$ |
+
+O gradiente é da **função**, e não da matriz que alguém escolheu para
+escrevê-la. Então a fórmula certa tem de dar o mesmo resultado com as três
+matrizes. $A + A^{\mathsf{T}}$ dá: a coluna de $A + A^{\mathsf{T}}$ tem a mesma
+matriz nas três linhas da tabela. $2A$ não dá: a coluna de $2A$ muda de
+linha para linha. Logo
+$2A\vec{x}$ não pode ser a regra em geral. Ela acerta só na última linha, a da
+matriz que é igual à própria transposta.
+
+> Uma matriz quadrada $A$ é **simétrica** quando $A^{\mathsf{T}} = A$, isto é,
+> quando $a_{ij} = a_{ji}$ para todos $i$ e $j$: cada casa é igual à sua
+> imagem no espelho da diagonal.
+>
+> Se $A$ é simétrica, $A + A^{\mathsf{T}} = 2A$, e a regra 3 fica
+>
+> $$\nabla_{\vec{x}}(\vec{x}^{\mathsf{T}} A \vec{x}) = 2A\vec{x}.$$
+>
+> Se $A$ não é simétrica, a forma certa é $(A + A^{\mathsf{T}})\vec{x}$.
+
+A figura mostra a diferença no plano, com a primeira matriz da tabela,
+$A = \begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}$. As curvas de nível são
+elipses. Em azul, a seta certa, $(A + A^{\mathsf{T}})\vec{x}$. Em laranja, a
+conta errada, $2A\vec{x}$. Pela lição 9.35, o gradiente é perpendicular à
+curva de nível. Só a seta azul é.
+
+<GradVetorCampo
+  kind="quadratica"
+  showWrong
+  caption="Curvas de nível de f = 2x₁² + 2x₁x₂ + x₂² e, no campo cinza, a direção do gradiente em cada ponto. No ponto escolhido, a seta azul é (A + Aᵀ)x, perpendicular à elipse verde que passa por ele; a laranja é 2Ax, que cruza a elipse em ângulo, sem ficar perpendicular a ela. As setas mostram só a direção: o tamanho está no painel."
+/>
+
+No ponto $(1,\ 1)$, a regra dá $(A + A^{\mathsf{T}})\vec{x} = (6,\ 4)$, e a
+diferença central também. A conta errada dá $2A\vec{x} = (8,\ 2)$.
+
+Duas consequências.
+
+- **A regra 2 é a regra 3 com $A = I$.** Como
+  $\lVert \vec{x} \rVert^2 = \vec{x}^{\mathsf{T}} I \vec{x}$, e a identidade é
+  simétrica, a regra 3 dá $2I\vec{x} = 2\vec{x}$. As duas regras concordam.
+- **Toda forma quadrática pode ser escrita com uma matriz simétrica.** A
+  matriz $S = \frac{1}{2}(A + A^{\mathsf{T}})$ é simétrica e dá a mesma
+  função que $A$ (é a terceira linha da tabela). As matrizes que aparecem em
+  aplicações quase sempre já vêm simétricas: a de covariâncias de uma
+  carteira, a hessiana da lição 9.39 (com a hipótese de lá), e
+  $A^{\mathsf{T}}A$. Esta última é simétrica para qualquer $A$, pela
+  transposta do produto da lição 11.7:
+  $(A^{\mathsf{T}}A)^{\mathsf{T}} = A^{\mathsf{T}}(A^{\mathsf{T}})^{\mathsf{T}} = A^{\mathsf{T}}A$.
+  É por isso que tantos artigos escrevem $2A\vec{x}$ sem aviso: a matriz
+  deles é simétrica. Antes de usar a fórmula curta, confira se a sua também é.
+
+**Exemplo.** $\Sigma = \begin{bmatrix} 0{,}04 & 0{,}01 \\ 0{,}01 & 0{,}09 \end{bmatrix}$,
+a matriz da carteira do início, é simétrica: as casas $(1,\ 2)$ e $(2,\ 1)$
+valem $0{,}01$. Por isso o gradiente da variância é $2\Sigma\vec{x}$.
+
+**Contraexemplo.** Com $A = \begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}$,
+$A^{\mathsf{T}} = \begin{bmatrix} 2 & 0 \\ 2 & 1 \end{bmatrix} \neq A$. Ela não
+é simétrica, e $2A\vec{x}$ erra, como a figura mostrou.
+
+<details>
+<summary>Confira: com $A = \begin{bmatrix} 1 & 3 \\ 1 & 2 \end{bmatrix}$ e $\vec{x} = (1,\ -1)$, calcule o gradiente de $\vec{x}^{\mathsf{T}}A\vec{x}$. Quanto daria a conta errada $2A\vec{x}$?</summary>
+
+$A + A^{\mathsf{T}} = \begin{bmatrix} 2 & 4 \\ 4 & 4 \end{bmatrix}$, e
+$(A + A^{\mathsf{T}})\vec{x} = (2 - 4,\ 4 - 4) = (-2,\ 0)$. A conta errada dá
+$2A\vec{x} = 2\,(1 - 3,\ 1 - 2) = (-4,\ -2)$. Para tirar a dúvida, abra
+$f = x_1^2 + 4x_1x_2 + 2x_2^2$: as parciais são $2x_1 + 4x_2 = -2$ e
+$4x_1 + 4x_2 = 0$.
+
+</details>
+
+## Em $\lVert \vec{b} - A\vec{x} \rVert^2$, cada coordenada pode mexer em todos os resíduos
+
+A quarta regra é a do problema dos apartamentos. Os ingredientes: uma matriz
+$A$ de formato $m \times n$ (uma linha por dado, uma coluna por parâmetro), um
+vetor $\vec{b}$ de $\mathbb{R}^m$ (os valores observados) e o vetor de
+parâmetros $\vec{x}$ de $\mathbb{R}^n$. O **resíduo** é o vetor dos erros,
+observado menos previsto:
+
+$$
+\vec{r} = \vec{b} - A\vec{x}, \qquad r_i = b_i - (a_{i1}x_1 + \ldots + a_{in}x_n).
+$$
+
+E a função é o SQE da lição 11.12,
+$f(\vec{x}) = \lVert \vec{b} - A\vec{x} \rVert^2 = r_1^2 + \ldots + r_m^2$.
+Em livros, o vetor de parâmetros se chama $\vec{x}$; na lição 11.12 ele se
+chamava $\vec{c}$, para não confundir com a área. É o mesmo vetor.
+
+**O que muda quando uma coordenada muda.** A figura usa os três pontos da
+lição 11.12, $(0,\ 2)$, $(1,\ 1)$ e $(2,\ 3)$, com
+$A = \begin{bmatrix} 0 & 1 \\ 1 & 1 \\ 2 & 1 \end{bmatrix}$ e
+$\vec{b} = (2,\ 1,\ 3)$. Para não misturar com o vetor de parâmetros, a
+entrada da reta se chama $t$ aqui: a reta é $y = mt + n$, e o vetor de
+parâmetros é $\vec{c} = (m,\ n)$, o $\vec{x}$ da regra.
+
+O parâmetro $m$ aparece em **todas** as previsões, multiplicado pelo $t$ de
+cada ponto. Cada previsão muda o tanto do número que multiplica o $m$
+naquela linha: a coluna 1 de $A$. Aumentar o $m$ gira a reta em torno do
+ponto em $t = 0$. As previsões em $t = 1$ e $t = 2$ mudam; a de $t = 0$ fica
+parada, porque ali o $m$ multiplica $0$. Já o $n$ multiplica $1$ em todas as
+linhas, e aumentar o $n$ sobe as três previsões juntas.
+
+<GradVetorResiduos />
+
+O parâmetro $x_j$ chega ao SQE por $m$ caminhos, um por resíduo. Ele pode
+mexer em $r_1$, em $r_2$, …, em $r_m$: no resíduo $r_i$, com o peso
+$a_{ij}$, que é zero quando aquele caminho não existe. E cada resíduo entra
+no SQE pelo seu quadrado.
+É a situação da lição 9.34: some a contribuição de cada caminho, e cada
+contribuição é um produto de derivadas.
+
+**Com $n = 2$ e três dados, por extenso.** Os resíduos são
+
+$$
+r_1 = b_1 - a_{11}x_1 - a_{12}x_2, \quad r_2 = b_2 - a_{21}x_1 - a_{22}x_2, \quad r_3 = b_3 - a_{31}x_1 - a_{32}x_2,
+$$
+
+e $f = r_1^2 + r_2^2 + r_3^2$. Derive em $x_1$, com $x_2$ congelado.
+
+1. Cada parcela $r_i^2$ é um quadrado de algo que depende de $x_1$. Pela regra
+   da cadeia da lição 9.11, a derivada é $2r_i$ vezes a derivada de dentro:
+   $\frac{\partial (r_i^2)}{\partial x_1} = 2r_i\,\frac{\partial r_i}{\partial x_1}$.
+2. Cada $r_i$ é um número menos um produto escalar com $\vec{x}$. Pela regra 1,
+   $\frac{\partial r_i}{\partial x_1} = -a_{i1}$.
+3. Somando os três caminhos:
+
+$$
+\frac{\partial f}{\partial x_1} = 2r_1(-a_{11}) + 2r_2(-a_{21}) + 2r_3(-a_{31}) = -2\,(a_{11}r_1 + a_{21}r_2 + a_{31}r_3).
+$$
+
+O parêntese percorre a **coluna 1** de $A$, $(a_{11},\ a_{21},\ a_{31})$,
+fazendo o produto escalar com $\vec{r}$. A coluna 1 de $A$ é a linha 1 de
+$A^{\mathsf{T}}$. Então o parêntese é a primeira coordenada de
+$A^{\mathsf{T}}\vec{r}$. Em $x_2$, a mesma conta percorre a coluna 2:
+$\frac{\partial f}{\partial x_2} = -2\,(A^{\mathsf{T}}\vec{r})_2$.
+
+**Com $m$ e $n$ quaisquer.** $f = \sum_{i=1}^{m} r_i^2$, com
+$r_i = b_i - \sum_{k=1}^{n} a_{ik}x_k$. Derivando em $x_j$, cada resíduo dá
+$2r_i \times (-a_{ij})$, e
+
+$$
+\frac{\partial f}{\partial x_j} = \sum_{i=1}^{m} 2r_i(-a_{ij}) = -2\sum_{i=1}^{m} a_{ij}\,r_i = -2\,(A^{\mathsf{T}}\vec{r})_j.
+$$
+
+Empilhando as $n$ coordenadas, $\nabla f = -2A^{\mathsf{T}}\vec{r} = -2A^{\mathsf{T}}(\vec{b} - A\vec{x})$.
+Para tirar o sinal de fora, troque a ordem dentro do parêntese:
+$-(\vec{b} - A\vec{x}) = A\vec{x} - \vec{b}$.
+
+> **Regra 4.** Para toda matriz $A$ de formato $m \times n$, todo $\vec{b}$ de
+> $\mathbb{R}^m$ e todo $\vec{x}$ de $\mathbb{R}^n$,
+>
+> $$\nabla_{\vec{x}} \lVert \vec{b} - A\vec{x} \rVert^2 = 2A^{\mathsf{T}}(A\vec{x} - \vec{b}).$$
+>
+> A ordem $A\vec{x} - \vec{b}$ (previsto menos observado) já leva o sinal
+> de menos da regra da cadeia.
+
+**Os formatos conferem.** $A^{\mathsf{T}}$ é $n \times m$, e
+$A\vec{x} - \vec{b}$ é $m \times 1$. O produto é $n \times 1$: o formato de
+$\vec{x}$, como todo gradiente desta lição.
+
+**Um caso que volta muito: a distância ao quadrado até um alvo.** Quando
+$A$ é a identidade $I$, a previsão é o próprio vetor, e a função mede quanto
+ele está longe de um alvo fixo. Com as letras que a lição 9.38 vai usar, a
+saída de uma camada é $\vec{z}$ e o alvo é $\vec{y}$. Como
+$\lVert \vec{z} - \vec{y} \rVert^2 = \lVert \vec{y} - I\vec{z} \rVert^2$ (um
+vetor e o oposto dele têm o mesmo módulo), a regra 4 com $A = I$ dá
+
+$$
+\nabla_{\vec{z}} \lVert \vec{z} - \vec{y} \rVert^2 = 2I^{\mathsf{T}}(I\vec{z} - \vec{y}) = 2(\vec{z} - \vec{y}).
+$$
+
+Coordenada por coordenada, é a regra 2 deslocada: a parcela $(z_i - y_i)^2$
+tem derivada $2(z_i - y_i)$ em relação a $z_i$. Com $\vec{z} = (3,\ 1)$ e
+$\vec{y} = (1,\ 2)$, o gradiente é $2\,(2,\ -1) = (4,\ -2)$. Ele aponta do
+alvo para a saída: andar no sentido contrário aproxima $\vec{z}$ de $\vec{y}$.
+
+**Um segundo caminho, pelas regras 1 a 3.** Abra o quadrado do módulo como um
+produto escalar, pela distributiva, como se abre $(p - q)^2$:
+
+$$
+\lVert \vec{b} - A\vec{x} \rVert^2 = \vec{b} \cdot \vec{b} - 2\,\vec{b} \cdot (A\vec{x}) + (A\vec{x}) \cdot (A\vec{x}).
+$$
+
+Cada parcela cai numa regra.
+
+- $\vec{b} \cdot \vec{b}$ não depende de $\vec{x}$: gradiente nulo.
+- $\vec{b} \cdot (A\vec{x}) = \vec{b}^{\mathsf{T}}A\vec{x}$. Pela transposta
+  do produto (lição 11.7), $\vec{b}^{\mathsf{T}}A = (A^{\mathsf{T}}\vec{b})^{\mathsf{T}}$,
+  então essa parcela é $(A^{\mathsf{T}}\vec{b}) \cdot \vec{x}$, um produto
+  escalar com o vetor fixo $A^{\mathsf{T}}\vec{b}$. Pela regra 1, o
+  gradiente é $A^{\mathsf{T}}\vec{b}$.
+- $(A\vec{x}) \cdot (A\vec{x}) = \vec{x}^{\mathsf{T}}A^{\mathsf{T}}A\vec{x}$,
+  uma forma quadrática com a matriz $A^{\mathsf{T}}A$, que é simétrica. Pela
+  regra 3, o gradiente é $2A^{\mathsf{T}}A\vec{x}$.
+
+Juntando: $\nabla f = -2A^{\mathsf{T}}\vec{b} + 2A^{\mathsf{T}}A\vec{x} = 2A^{\mathsf{T}}(A\vec{x} - \vec{b})$.
+O mesmo resultado. O primeiro caminho mostra **de onde** vem cada pedaço (um
+resíduo por caminho). O segundo mostra que as quatro regras não são
+independentes: a quarta sai das três primeiras. Na hora de calcular, use a
+fórmula pronta; na hora de lembrar ou de conferir, qualquer um dos dois
+caminhos a reconstrói.
+
+**Exemplo.** Os três pontos, com $\vec{c} = (1;\ 0{,}5)$, a reta
+$y = t + 0{,}5$. As previsões são $(0{,}5;\ 1{,}5;\ 2{,}5)$, e o resíduo é
+$\vec{r} = (1{,}5;\ -0{,}5;\ 0{,}5)$. Então
+$A^{\mathsf{T}}\vec{r} = (0 \times 1{,}5 + 1 \times (-0{,}5) + 2 \times 0{,}5;\ 1{,}5 - 0{,}5 + 0{,}5) = (0{,}5;\ 1{,}5)$,
+e $\nabla \text{SQE} = -2\,(0{,}5;\ 1{,}5) = (-1,\ -3)$. É a tabela da figura,
+com o primeiro botão. A diferença central dá os mesmos dois números.
+
+**Contraexemplo: o sinal e a transposta.** Duas variações parecem certas e
+não são. A primeira é $2A^{\mathsf{T}}(\vec{b} - A\vec{x})$, com o parêntese
+na ordem de $\vec{r}$: no mesmo ponto, ela dá $(1,\ 3)$, a seta virada ao
+contrário. A segunda é $2A(A\vec{x} - \vec{b})$, sem a transposta: $A$ é
+$3 \times 2$ e o parêntese é $3 \times 1$, e esse produto não existe. Aqui o
+formato denuncia o erro. Com $A$ quadrada e não simétrica, ele passaria pelo
+formato e daria um número errado.
+
+<details>
+<summary>Confira: nos três pontos, com $\vec{c} = (1,\ 1)$, calcule o resíduo e o gradiente do SQE pela regra 4.</summary>
+
+As previsões de $y = t + 1$ são $(1,\ 2,\ 3)$, e o resíduo é
+$\vec{r} = (2 - 1,\ 1 - 2,\ 3 - 3) = (1,\ -1,\ 0)$. Então
+$A^{\mathsf{T}}\vec{r} = (0 - 1 + 0,\ 1 - 1 + 0) = (-1,\ 0)$, e o gradiente
+é $-2\,(-1,\ 0) = (2,\ 0)$. Pela fórmula com $A\vec{c} - \vec{b} = (-1,\ 1,\ 0)$:
+$2A^{\mathsf{T}}(-1,\ 1,\ 0) = 2\,(1,\ 0) = (2,\ 0)$.
+
+</details>
+
+## Gradiente zero dá as equações normais: lá a projeção, aqui a derivada
+
+Na lição 1.2 do deep learning, o melhor parâmetro estava onde a derivada
+zerava. Com um vetor de parâmetros, a condição é que **todas** as derivadas
+parciais zerem ao mesmo tempo: o gradiente é o vetor nulo. Pela regra 4,
+
+$$
+2A^{\mathsf{T}}(A\vec{x} - \vec{b}) = \vec{0}
+\iff A^{\mathsf{T}}A\vec{x} - A^{\mathsf{T}}\vec{b} = \vec{0}
+\iff A^{\mathsf{T}}A\,\vec{x} = A^{\mathsf{T}}\vec{b}.
+$$
+
+O primeiro passo divide os dois lados por 2 e distribui o $A^{\mathsf{T}}$.
+O segundo soma $A^{\mathsf{T}}\vec{b}$ aos dois lados. O resultado são as
+**equações normais** da lição 11.12, letra por letra.
+
+Lá, elas vieram da geometria: o resto $\vec{r}$ precisava ficar perpendicular
+a cada coluna de $A$, e $A^{\mathsf{T}}\vec{r} = \vec{0}$ escrevia as $n$
+perpendiculares de uma vez. Aqui, elas vieram da derivada: o gradiente é
+$-2A^{\mathsf{T}}\vec{r}$, e ele zera exatamente quando
+$A^{\mathsf{T}}\vec{r}$ zera. As duas condições são a mesma equação, lida de
+dois jeitos.
+
+| | Lição 11.12 | Esta lição |
+|---|---|---|
+| a pergunta | o ponto do plano das colunas mais perto de $\vec{b}$ | o $\vec{x}$ que dá o menor SQE |
+| a ferramenta | perpendicular: $\vec{r} \cdot (\text{coluna } j) = 0$ | derivada: $\frac{\partial f}{\partial x_j} = 0$ |
+| para todas as colunas | $A^{\mathsf{T}}\vec{r} = \vec{0}$ | $\nabla f = -2A^{\mathsf{T}}\vec{r} = \vec{0}$ |
+| a equação | $A^{\mathsf{T}}A\vec{x} = A^{\mathsf{T}}\vec{b}$ | $A^{\mathsf{T}}A\vec{x} = A^{\mathsf{T}}\vec{b}$ |
+
+A figura mostra o SQE dos três pontos como função de $\vec{c} = (m,\ n)$. As
+curvas de nível são elipses alongadas em volta do mínimo. Mova o ponto até
+$(0{,}5;\ 1{,}5)$: ali o gradiente vale zero, e a seta some.
+
+<GradVetorCampo
+  kind="residuo"
+  caption="Curvas de nível do SQE dos três pontos, como função de m e n, e a direção do gradiente em cada ponto. No mínimo, (0,5; 1,5), o gradiente é o vetor nulo. As setas ficam perpendiculares às elipses e não apontam para o mínimo: em (1; 0,5), o mínimo fica para cima e para a esquerda, e a seta aponta para baixo e para a esquerda."
+/>
+
+**A lição 1.2 é o caso com um parâmetro só.** O modelo do aquecedor era
+$\hat{y} = wx$, sem o $n$ da reta. A matriz $A$ tem uma coluna só, a coluna
+$\vec{x} = (1,\ 2,\ 3,\ 4,\ 5)$ das horas, e o vetor de parâmetros tem uma
+coordenada, $w$. Cuidado com as letras: na lição 1.2, $x$ (as horas) é o
+dado e $w$ é o parâmetro, e aqui as cinco horas formam o vetor $\vec{x}$. Na
+regra 4, ao contrário, o parâmetro se chamava $\vec{x}$. Com
+$\vec{y}$ no lugar de $\vec{b}$, a regra 4 dá
+
+$$
+\frac{d}{dw}\lVert \vec{y} - w\vec{x} \rVert^2 = 2\vec{x}^{\mathsf{T}}(w\vec{x} - \vec{y}) = 2\,(55\,w - 82{,}5),
+$$
+
+porque $\vec{x}^{\mathsf{T}}\vec{x} = \sum x_i^2 = 55$ e
+$\vec{x}^{\mathsf{T}}\vec{y} = \sum x_iy_i = 82{,}5$. O risco da lição 1.2 é o
+SQE dividido por 5, então $L'(w) = \frac{2}{5}(55w - 82{,}5) = 22w - 33$, a
+derivada que aquela lição calculou abrindo a parábola. A equação normal é
+$55w = 82{,}5$, e $w = 1{,}5$.
+
+**O que o gradiente zero garante, e o que não garante.** Duas ressalvas.
+
+1. **Gradiente zero não quer dizer mínimo, em geral.** A função
+   $x_1^2 - x_2^2$ é a forma quadrática com
+   $A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$. Pela regra 3, o
+   gradiente é $2A\vec{x} = (2x_1,\ -2x_2)$, que zera na origem. Mas ali há
+   uma sela: andando pelo eixo $x_1$ a função sobe, e pelo eixo $x_2$ ela
+   desce. A lição [9.40 Pontos críticos](./pontos-criticos) mostra como
+   separar os casos. Para o SQE, a garantia de que o gradiente zero é o
+   **mínimo global** vem de fora desta lição: é o argumento de Pitágoras da
+   lição 11.12, que mostrou que qualquer outro $\vec{x}$ tem SQE maior ou
+   igual.
+2. **A solução é única só com colunas independentes.** Quando as colunas de
+   $A$ são independentes, as equações normais têm uma solução só (é o caso
+   em que $A^{\mathsf{T}}A$ é invertível, lição
+   [11.8 Matriz inversa](../../algebra-linear/matriz-inversa)). Quando não
+   são (o exemplo da lição 11.12 com todos os apartamentos de 60 m²),
+   infinitos $\vec{x}$ zeram o gradiente, todos com o mesmo SQE.
+
+**Exemplo.** Nos três pontos, $A^{\mathsf{T}}A = \begin{bmatrix} 5 & 3 \\ 3 & 3 \end{bmatrix}$
+e $A^{\mathsf{T}}\vec{b} = (7,\ 6)$. O gradiente zero pede $5m + 3n = 7$ e
+$3m + 3n = 6$. Subtraindo, $2m = 1$: $m = 0{,}5$, e $3n = 6 - 1{,}5$:
+$n = 1{,}5$. É o ponto onde a seta da figura some, a reta
+$y = 0{,}5t + 1{,}5$ da lição 11.12.
+
+**Contraexemplo: a seta não aponta para o mínimo.** Em $(1;\ 0{,}5)$, o
+gradiente é $(-1,\ -3)$, e a direção de maior descida, $-\nabla f$, é
+$(1,\ 3)$. Mas o mínimo fica na direção $(0{,}5;\ 1{,}5) - (1;\ 0{,}5) = (-0{,}5;\ 1)$.
+A seta é perpendicular à curva de nível, e numa elipse alongada isso é
+bem diferente de apontar para o centro. A lição 9.41 volta a essa diferença.
+
+<details>
+<summary>Confira: por que “gradiente zero” e “resto perpendicular às colunas” dão a mesma equação, e não duas equações parecidas?</summary>
+
+Porque o gradiente do SQE é $-2A^{\mathsf{T}}\vec{r}$, e a coordenada $j$
+dele é $-2$ vezes o produto escalar da coluna $j$ de $A$ com o resto.
+Multiplicar por $-2$ não muda quando um número é zero. Então cada derivada
+parcial zera exatamente quando o resto é perpendicular à coluna
+correspondente.
+
+</details>
+
+## Resolvendo o problema da abertura
+
+**Pergunta 1: a compra.** O total é $T = \vec{p} \cdot \vec{q}$, e pela
+regra 1, $\nabla_{\vec{q}}\, T = \vec{p} = (4,\ 10,\ 2)$ e
+$\nabla_{\vec{p}}\, T = \vec{q} = (3,\ 2,\ 5)$. Os dois gradientes são
+constantes, porque o total é um produto escalar: cada quantidade aparece uma
+vez, multiplicada pelo seu preço.
+
+**Pergunta 2: os apartamentos.** Previsão antes da conta: a lição 11.12
+achou a reta $y = 5x + 50$ pela projeção. Se as duas leituras são a mesma
+equação, o gradiente do SQE deve zerar exatamente em $\vec{c} = (5,\ 50)$, e
+não zerar em nenhuma outra reta.
+
+Pela regra 4, sem derivar coordenada por coordenada,
+
+$$
+\nabla \text{SQE}(\vec{c}) = 2A^{\mathsf{T}}(A\vec{c} - \vec{b}).
+$$
+
+Em três retas que a lição 11.12 testou:
+
+| Reta | $\vec{c}$ | $A\vec{c} - \vec{b}$ | $\nabla \text{SQE}$ |
+|---|---|---|---|
+| pelos apartamentos 1 e 2 | $(8,\ -80)$ | $(0,\ 0,\ 70,\ 60,\ 120)$ | $(36\,000,\ 500)$ |
+| pelos apartamentos 1 e 5 | $(5,\ 40)$ | $(0,\ -30,\ 10,\ -30,\ 0)$ | $(-6\,000,\ -100)$ |
+| mínimos quadrados | $(5,\ 50)$ | $(10,\ -20,\ 20,\ -20,\ 10)$ | $(0,\ 0)$ |
+
+Na segunda linha, por exemplo,
+$A^{\mathsf{T}}(A\vec{c} - \vec{b}) = (40 \times 0 - 50 \times 30 + 60 \times 10 - 70 \times 30 + 80 \times 0;\ 0 - 30 + 10 - 30 + 0) = (-3\,000,\ -50)$,
+e o dobro é $(-6\,000,\ -100)$. A diferença central confere as três linhas.
+
+A figura das linhas de $A^{\mathsf{T}}$, da lição 11.12, faz a conta de
+$A^{\mathsf{T}}\vec{r}$ com o resto $\vec{r} = \vec{b} - A\vec{c}$. O
+gradiente é essa conta vezes $-2$: zero com zero, e $(3\,000,\ 50)$ vira
+$(-6\,000,\ -100)$.
+
+<FitNormalRows
+  caption="Cada linha de A transposta é uma coluna de A deitada (laranja), e embaixo dela o resto (verde). A soma de cada fila é uma coordenada de Aᵀr, e o gradiente do SQE é −2 vezes essas somas. Com y = 5x + 50, as duas somas dão zero: o gradiente é nulo. Com y = 5x + 40, dão 3 000 e 50, e o gradiente é (−6 000, −100)."
+/>
+
+O gradiente zero pede as equações normais,
+$\begin{bmatrix} 19\,000 & 300 \\ 300 & 5 \end{bmatrix}\vec{c} = \begin{bmatrix} 110\,000 \\ 1\,750 \end{bmatrix}$,
+que a lição 11.12 resolveu: $m = 5$ e $n = 50$. A previsão estava certa: a
+derivada chega à mesma reta que a projeção. E a conta não dependeu de serem
+dois parâmetros. Com mil parâmetros, a fórmula $2A^{\mathsf{T}}(A\vec{c} - \vec{b})$
+é a mesma linha, e a equação $A^{\mathsf{T}}A\vec{c} = A^{\mathsf{T}}\vec{b}$
+também.
+
+## Exemplos resolvidos
+
+### Exemplo 1: duas regras juntas
+
+Calcule o gradiente de $f(\vec{x}) = \lVert \vec{x} \rVert^2 - 2\,\vec{a} \cdot \vec{x}$,
+com $\vec{a} = (1,\ 2,\ -1)$, no ponto $\vec{x} = (3,\ 0,\ 1)$.
+
+Previsão: $\vec{x}$ tem 3 coordenadas, então o gradiente é uma coluna de 3
+números. Cada parcela tem a sua regra.
+
+<details>
+<summary>Solução</summary>
+
+A derivada de uma soma é a soma das derivadas, e um número que multiplica a
+função multiplica o gradiente. Pela regra 2, $\nabla \lVert \vec{x} \rVert^2 = 2\vec{x}$.
+Pela regra 1, $\nabla(\vec{a} \cdot \vec{x}) = \vec{a}$. Então
+
+$$
+\nabla f = 2\vec{x} - 2\vec{a} = (6,\ 0,\ 2) - (2,\ 4,\ -2) = (4,\ -4,\ 4).
+$$
+
+A diferença central com $h = 0{,}001$ dá $(4,\ -4,\ 4)$.
+
+</details>
+
+### Exemplo 2: uma forma quadrática que não é simétrica
+
+Pause e tente antes de abrir. Com
+$A = \begin{bmatrix} 1 & -1 \\ 3 & 2 \end{bmatrix}$, calcule o gradiente de
+$\vec{x}^{\mathsf{T}}A\vec{x}$ em $\vec{x} = (2,\ 1)$, e compare com a conta
+errada $2A\vec{x}$.
+
+Previsão: $A$ não é simétrica (a casa $(1,\ 2)$ vale $-1$ e a casa
+$(2,\ 1)$ vale $3$), então $2A\vec{x}$ deve dar outro resultado.
+
+<details>
+<summary>Solução</summary>
+
+$A + A^{\mathsf{T}} = \begin{bmatrix} 1 & -1 \\ 3 & 2 \end{bmatrix} + \begin{bmatrix} 1 & 3 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 2 & 4 \end{bmatrix}$,
+e $(A + A^{\mathsf{T}})\vec{x} = (4 + 2,\ 4 + 4) = (6,\ 8)$.
+
+Conferência pelo polinômio. As casas fora da diagonal somam
+$-1 + 3 = 2$, então $f = x_1^2 + 2x_1x_2 + 2x_2^2$. As parciais são
+$2x_1 + 2x_2 = 6$ e $2x_1 + 4x_2 = 8$. Confere.
+
+A conta errada dá $2A\vec{x} = 2\,(2 - 1,\ 6 + 2) = (2,\ 16)$, bem longe.
+
+</details>
+
+### Exemplo 3: o aquecedor com dois parâmetros
+
+Pause e tente. Os dados do aquecedor da lição 1.2 são as horas
+$(1,\ 2,\ 3,\ 4,\ 5)$ e os consumos $\vec{y} = (1{,}7;\ 2{,}8;\ 4{,}6;\ 6{,}1;\ 7{,}4)$.
+Agora o modelo é a reta $\hat{y} = wx + b$, com dois parâmetros, e a perda é a
+média dos erros ao quadrado,
+$L(w, b) = \frac{1}{5}\lVert A\vec{c} - \vec{y} \rVert^2$, com
+$\vec{c} = (w,\ b)$. Calcule $\nabla L$ na origem e ache o ponto onde ele
+zera.
+
+Previsão: na origem as previsões são todas zero, abaixo de todos os
+consumos. Aumentar $w$ ou $b$ diminui a perda, então as duas coordenadas do
+gradiente devem ser negativas.
+
+<details>
+<summary>Solução</summary>
+
+A matriz tem a coluna das horas e a coluna de uns:
+$A = \begin{bmatrix} 1 & 1 \\ 2 & 1 \\ 3 & 1 \\ 4 & 1 \\ 5 & 1 \end{bmatrix}$.
+O fator $\frac{1}{5}$ multiplica o gradiente, e
+$\lVert A\vec{c} - \vec{y} \rVert^2 = \lVert \vec{y} - A\vec{c} \rVert^2$
+(um vetor e o oposto dele têm o mesmo módulo). Pela regra 4,
+
+$$
+\nabla L = \tfrac{2}{5}\,A^{\mathsf{T}}(A\vec{c} - \vec{y}).
+$$
+
+Na origem, $A\vec{c} = \vec{0}$, e
+$A^{\mathsf{T}}\vec{y} = (\sum x_iy_i,\ \sum y_i) = (82{,}5;\ 22{,}6)$. Então
+$\nabla L(0,\ 0) = -\frac{2}{5}(82{,}5;\ 22{,}6) = (-33;\ -9{,}04)$. As duas
+negativas, como previsto.
+
+Gradiente zero: $A^{\mathsf{T}}A\vec{c} = A^{\mathsf{T}}\vec{y}$, com
+$A^{\mathsf{T}}A = \begin{bmatrix} 55 & 15 \\ 15 & 5 \end{bmatrix}$
+($\sum x_i^2 = 55$, $\sum x_i = 15$, e cinco uns). O sistema é
+$55w + 15b = 82{,}5$ e $15w + 5b = 22{,}6$. Multiplicando a segunda por 3,
+$45w + 15b = 67{,}8$; subtraindo da primeira, $10w = 14{,}7$, então
+$w = 1{,}47$. Voltando à segunda, $5b = 22{,}6 - 22{,}05 = 0{,}55$, então
+$b = 0{,}11$. A perda nesse ponto é $0{,}0198$, um pouco menor que os
+$0{,}022$ do modelo sem $b$ da lição 1.2: um parâmetro a mais deixa o modelo
+errar um pouco menos nos dados. A lição 9.41 chega ao mesmo ponto andando
+contra o gradiente, a partir da origem.
+
+</details>
+
+### Exemplo 4: uma fórmula escrita em linha
+
+Pause e tente. Um artigo escreve, para a perda
+$L(\vec{w}) = \lVert X\vec{w} - \vec{y} \rVert^2$, com $X$ de formato
+$100 \times 3$:
+
+$$
+\frac{\partial L}{\partial \vec{w}} = 2\,(X\vec{w} - \vec{y})^{\mathsf{T}} X.
+$$
+
+Qual é o formato dessa expressão? Ela concorda com a regra 4?
+
+Previsão: o artigo deve estar usando a arrumação em linha, e então a
+expressão deve ser a regra 4 deitada.
+
+<details>
+<summary>Solução</summary>
+
+$X\vec{w} - \vec{y}$ é $100 \times 1$, e a transposta dele é $1 \times 100$.
+Vezes $X$, de formato $100 \times 3$, dá $1 \times 3$: uma **linha**. O artigo
+usa a arrumação da jacobiana. Transpondo, pela transposta do produto (ordem
+trocada):
+
+$$
+\big[\,2\,(X\vec{w} - \vec{y})^{\mathsf{T}} X\,\big]^{\mathsf{T}} = 2X^{\mathsf{T}}(X\vec{w} - \vec{y}),
+$$
+
+que é a regra 4 com $A = X$ e $\vec{b} = \vec{y}$, em coluna. As duas
+fórmulas têm os mesmos três números; uma está deitada e a outra em pé. O
+perigo é juntar as duas arrumações na mesma conta, como mostra o Erro 5.
+
+</details>
+
+## Erros comuns
+
+**Erro 1: esquecer o 2.** Escrever $\nabla \lVert \vec{x} \rVert^2 = \vec{x}$,
+ou $\nabla \lVert \vec{b} - A\vec{x} \rVert^2 = A^{\mathsf{T}}(A\vec{x} - \vec{b})$.
+O 2 vem da derivada do quadrado. Teste em $\vec{x} = (3,\ 4)$: a diferença
+central de $x_1^2 + x_2^2$ na coordenada 1 dá $6$, e não $3$. Num treino, a
+fórmula sem o 2 aponta para a direção certa, mas com metade do tamanho, e os
+números que dependem dela saem errados.
+
+**Erro 2: o sinal da regra 4.** Escrever $2A^{\mathsf{T}}(\vec{b} - A\vec{x})$.
+É tentador porque o resíduo se escreve $\vec{b} - A\vec{x}$. Mas a regra da
+cadeia põe um sinal de menos (a derivada de $-a_{ij}x_j$ é $-a_{ij}$), e ele
+troca a ordem do parêntese. Nos três pontos, em $\vec{c} = (1;\ 0{,}5)$, a
+fórmula errada dá $(1,\ 3)$, e a diferença central dá $(-1,\ -3)$. Com o
+sinal trocado, um passo que devia diminuir a perda passa a aumentá-la.
+
+**Erro 3: $2A\vec{x}$ com $A$ não simétrica.** Em
+$A = \begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}$ e $\vec{x} = (1,\ 1)$, a
+fórmula curta dá $(8,\ 2)$, e o gradiente é $(6,\ 4)$. Antes de usar
+$2A\vec{x}$, confira se $A^{\mathsf{T}} = A$.
+
+**Erro 4: $A$ no lugar de $A^{\mathsf{T}}$.** Escrever $2A(A\vec{x} - \vec{b})$.
+Quando $A$ não é quadrada, o formato denuncia: $(m \times n)(m \times 1)$
+não existe. Quando $A$ é quadrada, o formato não denuncia; a diferença central (ou abrir
+o polinômio) acha o erro, a não ser que $A$ seja simétrica, quando as duas
+fórmulas coincidem. Com
+$A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$, $\vec{b} = (1,\ 1)$ e
+$\vec{x} = (0,\ 0)$, a fórmula certa dá $2A^{\mathsf{T}}(-1,\ -1) = (-2,\ -6)$,
+e a errada dá $2A(-1,\ -1) = (-6,\ -2)$.
+
+**Erro 5: misturar linha e coluna.** Um passo de treino, como na lição 1.3
+do deep learning, atualiza o parâmetro por $\vec{x} - \eta\,\nabla f$, com a
+taxa de aprendizado $\eta$. Se $\vec{x}$ é coluna $3 \times 1$ e o
+gradiente veio deitado, $1 \times 3$, de uma fórmula de artigo, a conta não
+tem sentido: não se subtrai uma linha de uma coluna. No papel, isso é um erro
+de formato. No NumPy é pior: a conta roda sem aviso. Um array de forma
+`(3, 1)` menos um de forma `(1, 3)` dá uma tabela de forma `(3, 3)`, porque o
+NumPy estica os dois até a forma `(3, 3)`. O programa segue com uma tabela
+no lugar do vetor. Fixe uma arrumação (aqui, a coluna) e converta toda
+fórmula de fora para ela.
+
+**Erro 6: tirar a raiz e manter a regra.** Usar $2\vec{x}$ como gradiente de
+$\lVert \vec{x} \rVert$, sem o quadrado. O gradiente do módulo é
+$\frac{\vec{x}}{\lVert \vec{x} \rVert}$, de comprimento 1, e não existe na
+origem. Em $(3,\ 4)$, $(0{,}6;\ 0{,}8)$, e não $(6,\ 8)$.
+
+## Perguntas de verificação
+
+**1.** Por que o gradiente de $\vec{a} \cdot \vec{x}$ não depende do ponto, e
+o de $\lVert \vec{x} \rVert^2$ depende?
+
+<details>
+<summary>Resposta</summary>
+
+Em $\vec{a} \cdot \vec{x}$, cada coordenada aparece uma vez, multiplicada por
+um número fixo: mexer em $x_i$ muda a função sempre na mesma taxa $a_i$, em
+qualquer ponto. Em $\lVert \vec{x} \rVert^2$, cada coordenada aparece ao
+quadrado, e a taxa de $x_i^2$ é $2x_i$, que depende de quanto $x_i$ já vale:
+com $x_i$ positivo, o quadrado grande cresce mais depressa (as tiras da
+figura são mais compridas). Com $x_i$ negativo, o lado do quadrado é
+$\lvert x_i \rvert$, e aumentar $x_i$ encolhe o quadrado: a taxa $2x_i$ fica
+negativa.
+
+</details>
+
+**2.** Na regra 3, de onde vem o $A^{\mathsf{T}}$? Responda pela tabela das
+parcelas.
+
+<details>
+<summary>Resposta</summary>
+
+A coordenada $x_i$ aparece em duas listas de casas: na linha $i$, como fator
+da esquerda, e na coluna $i$, como fator de cima. Derivar as casas da linha
+dá a linha $i$ de $A$ com $\vec{x}$, que é $(A\vec{x})_i$. Derivar as casas
+da coluna percorre a coluna $i$ de $A$, que é a linha $i$ de $A^{\mathsf{T}}$:
+dá $(A^{\mathsf{T}}\vec{x})_i$. O $A^{\mathsf{T}}$ é a coluna lida como
+linha.
+
+</details>
+
+**3.** Um colega diz: “$2A\vec{x}$ está certo, porque
+$\vec{x}^{\mathsf{T}}A\vec{x}$ é como $ax^2$, e a derivada de $ax^2$ é
+$2ax$”. Onde a analogia falha?
+
+<details>
+<summary>Resposta</summary>
+
+Numa variável, $a$ é um número só, e $a \times x \times x$ tem um termo só. Com
+vetores, $x_1x_2$ aparece duas vezes, nas casas $(1,\ 2)$ e $(2,\ 1)$, com
+pesos que podem ser diferentes. A mesma função pode ser escrita com várias
+matrizes, e $2A$ muda de uma para a outra enquanto o gradiente não muda. A
+analogia vale só quando $A$ é simétrica.
+
+</details>
+
+**4.** Na regra 4, por que aparece uma **soma** sobre os resíduos na
+derivada em relação a uma coordenada só?
+
+<details>
+<summary>Resposta</summary>
+
+Porque cada coordenada do parâmetro pode entrar em todas as previsões (na
+previsão $i$, com o peso $a_{ij}$), e cada previsão entra no SQE pelo seu
+resíduo ao quadrado. São $m$ caminhos da
+coordenada até o SQE, e a regra da cadeia com vários caminhos (lição 9.34)
+manda somar a contribuição de cada caminho, $2r_i \times (-a_{ij})$.
+
+</details>
+
+**5.** O gradiente do SQE zera em $\vec{c} = (5,\ 50)$. O que garante que
+esse ponto é o **menor** SQE, e não uma sela?
+
+<details>
+<summary>Resposta</summary>
+
+O gradiente zero sozinho não garante: $x_1^2 - x_2^2$ tem gradiente zero na
+origem, e ali há uma sela. Para o SQE, a garantia é o argumento de Pitágoras
+da lição 11.12: o SQE de qualquer outro $\vec{c}\,'$ é o SQE de
+$\vec{c} = (5,\ 50)$ mais $\lVert A(\vec{c} - \vec{c}\,') \rVert^2$, que nunca é negativo.
+
+</details>
+
+**6.** Por que a conferência pela diferença central é exata nesta lição, e
+por que, mesmo assim, ninguém treina uma rede com ela?
+
+<details>
+<summary>Resposta</summary>
+
+É exata porque, com as outras coordenadas paradas, as quatro funções desta
+lição viram retas ou parábolas, e numa parábola a secante central é paralela
+à tangente. Ninguém treina com ela porque custa duas avaliações da função por
+coordenada: com um milhão de parâmetros, dois milhões de avaliações a cada
+passo. A regra dá o gradiente inteiro numa conta só, e a diferença central
+fica para conferir.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Quais destas funções têm um gradiente no sentido desta lição (entrada
+   vetor, saída número), em todo ponto? a) $\vec{a} \cdot \vec{x}$;
+   b) $A\vec{x}$, com $A$ de formato $2 \times 3$; c) $\lVert \vec{x} \rVert$,
+   com $\vec{x}$ em $\mathbb{R}^2$; d) $\vec{x}^{\mathsf{T}}A\vec{x}$, com $A$
+   de formato $3 \times 3$.
+2. Uma função recebe um vetor de $\mathbb{R}^5$ e devolve um número. Qual é o
+   formato do gradiente, na arrumação deste curso? E o da jacobiana?
+3. Diga qual regra se aplica a cada função e escreva o gradiente:
+   a) $3x_1 - x_2 + 4x_3$; b) $x_1^2 + x_2^2 + x_3^2$;
+   c) $(x_1 - 1)^2 + (x_2 + 2)^2$.
+
+### 2. Explicação
+
+4. Explique, com a tabela das parcelas, por que o gradiente de
+   $\vec{x}^{\mathsf{T}}A\vec{x}$ tem $A + A^{\mathsf{T}}$, e não $2A$.
+5. Explique por que a diferença central dá a derivada exata de toda parábola,
+   mas não da cúbica $t^3$.
+6. “O gradiente tem o formato da entrada.” Isso é um teorema? Para que
+   funções a frase faz sentido?
+
+### 3. Aplicação direta
+
+7. Calcule o gradiente de $f(\vec{x}) = 2x_1 - 5x_2 + x_3 + \lVert \vec{x} \rVert^2$
+   no ponto $(1,\ 0,\ -2)$.
+8. Com $A = \begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$, calcule
+   $\nabla(\vec{x}^{\mathsf{T}}A\vec{x})$ em $\vec{x} = (1,\ -1)$.
+9. Com $A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \\ 1 & 1 \end{bmatrix}$ e
+   $\vec{b} = (1,\ 2,\ 3)$, calcule $\nabla \lVert \vec{b} - A\vec{x} \rVert^2$
+   em $\vec{x} = (0,\ 0)$.
+
+### 4. Variação
+
+10. Com $A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$, calcule
+    $\nabla(\vec{x}^{\mathsf{T}}A\vec{x})$ em $\vec{x} = (1,\ 1)$. Quanto
+    daria a conta errada $2A\vec{x}$?
+11. Seja $f(\vec{x}) = \vec{u}^{\mathsf{T}}B\vec{x}$, com
+    $\vec{u} = (1,\ 2)$ e $B = \begin{bmatrix} 1 & 0 & 2 \\ 3 & 1 & 0 \end{bmatrix}$.
+    Escreva $f$ como um produto escalar $\vec{a} \cdot \vec{x}$ e dê o
+    gradiente.
+12. Seja $f(\vec{x}) = \lVert \vec{x} - \vec{p} \rVert^2$, o quadrado da
+    distância de $\vec{x}$ a um ponto fixo $\vec{p}$. Use a regra 4 para achar
+    o gradiente. Com $\vec{p} = (2,\ -1)$, quanto ele vale na origem, e onde
+    ele zera?
+
+### 5. Problema misto
+
+13. Nos três pontos da lição 11.12, some ao SQE uma penalidade sobre o
+    tamanho dos parâmetros:
+    $f(\vec{c}) = \lVert \vec{b} - A\vec{c} \rVert^2 + \lVert \vec{c} \rVert^2$.
+    Escreva o gradiente, a equação “gradiente igual a zero” e resolva.
+    Compare $\lVert \vec{c} \rVert^2$ com o da reta de mínimos quadrados,
+    $(0{,}5;\ 1{,}5)$.
+14. No aquecedor do Exemplo 3, calcule $\nabla L$ no ponto
+    $(w,\ b) = (1{,}5;\ 0)$, o melhor modelo sem $b$ da lição 1.2. O que a
+    primeira coordenada diz? E a segunda?
+15. Uma carteira tem 30% no primeiro investimento e 70% no segundo,
+    $\vec{x} = (0{,}3;\ 0{,}7)$, com a matriz de covariâncias $\Sigma$ da
+    seção “Para que isso serve?”. Calcule a variância e o gradiente dela.
+    Qual investimento, ao receber um pouco mais de dinheiro (sem tirar do
+    outro), aumenta mais a variância, e quantas vezes mais depressa?
+
+### 6. Justificativa
+
+16. Mostre, com $n = 2$ por extenso, que
+    $\vec{x}^{\mathsf{T}}A\vec{x} = \vec{x}^{\mathsf{T}}S\vec{x}$ para
+    $S = \frac{1}{2}(A + A^{\mathsf{T}})$. Use isso para explicar por que o
+    gradiente de uma forma quadrática não pode depender de como a parcela
+    $x_1x_2$ foi dividida entre as casas $(1,\ 2)$ e $(2,\ 1)$.
+17. Abra $\lVert \vec{x} - \vec{p} \rVert^2$ como um produto escalar, pela
+    distributiva, e ache o gradiente pelas regras 1 e 2, sem usar a regra 4.
+    Compare com a resposta do exercício 12. Por que os dois caminhos têm de
+    dar o mesmo vetor?
+18. Nos três pontos da lição 11.12, com $\vec{c} = (1,\ 1)$, o gradiente do
+    SQE é $(2,\ 0)$. Sem calcular o resto, diga a quais colunas de $A$ ele é
+    perpendicular, e por quê. Depois confira com o resto.
+
+<details>
+<summary>Dica para o 13</summary>
+
+O gradiente de uma soma é a soma dos gradientes: regra 4 na primeira
+parcela, regra 2 na segunda. Na equação, junte os termos com $\vec{c}$ do
+mesmo lado. Um $\vec{c}$ sozinho é $I\vec{c}$.
+
+</details>
+
+<details>
+<summary>Dica para o 16</summary>
+
+Escreva os dois lados como polinômios em $x_1$ e $x_2$. Compare o
+coeficiente de $x_1x_2$ de um lado e do outro.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1. Reconhecimento**
+
+1. a) Sim, gradiente $\vec{a}$. b) Não: a saída tem 2 números, e a derivada é
+   a jacobiana $2 \times 3$. c) Não em todo ponto: tem gradiente
+   $\frac{\vec{x}}{\lVert \vec{x} \rVert}$ fora da origem, e na origem não
+   tem (a fatia é $\lvert x_1 \rvert$, com bico). d) Sim,
+   $(A + A^{\mathsf{T}})\vec{x}$.
+2. Gradiente: $5 \times 1$, uma coluna. Jacobiana: $1 \times 5$, uma linha.
+   Se você respondeu $1 \times 5$ para o gradiente, usou a arrumação em linha:
+   os números são os mesmos, mas este curso fixa a coluna.
+3. a) Regra 1, com $\vec{a} = (3,\ -1,\ 4)$: gradiente $(3,\ -1,\ 4)$.
+   b) Regra 2: $2\vec{x} = (2x_1,\ 2x_2,\ 2x_3)$. c) Regra 4, com $A = I$ e
+   $\vec{b} = (1,\ -2)$, porque $(x_1 - 1)^2 + (x_2 + 2)^2 = \lVert \vec{x} - \vec{b} \rVert^2 = \lVert \vec{b} - I\vec{x} \rVert^2$:
+   gradiente $2I^{\mathsf{T}}(I\vec{x} - \vec{b}) = (2x_1 - 2,\ 2x_2 + 4)$. Se
+   você achou $(2x_1 + 2,\ 2x_2 - 4)$, trocou o sinal de $\vec{b}$: o ponto é
+   $(1,\ -2)$, porque $x_2 + 2 = x_2 - (-2)$.
+
+**2. Explicação**
+
+4. A coordenada $x_i$ está em todas as casas da linha $i$ (fator da
+   esquerda) e da coluna $i$ (fator de cima). Derivar a linha dá
+   $(A\vec{x})_i$; derivar a coluna percorre a coluna $i$ de $A$, que é a
+   linha $i$ de $A^{\mathsf{T}}$, e dá $(A^{\mathsf{T}}\vec{x})_i$. A casa da
+   diagonal, $a_{ii}x_i^2$, entra nas duas, e o 2 da derivada dela cobre as
+   duas. $2A$ só aparece quando a coluna $i$ é igual à linha $i$, isto é,
+   quando $A$ é simétrica.
+5. Numa parábola, $g(a + h) - g(a - h)$ cancela o termo constante e o termo
+   com $h^2$, e sobra $(2\alpha a + \beta) \times 2h$; dividindo por $2h$,
+   fica exatamente $g'(a)$. Na cúbica, sobra um termo a mais: com $t^3$, a
+   diferença central é $3a^2 + h^2$, que só chega a $3a^2$ quando $h$ vai a
+   zero.
+6. Não é teorema: é uma convenção (a coluna), escolhida porque deixa o
+   gradiente com o formato do parâmetro. Outros textos usam a linha. E a
+   frase só faz sentido quando a saída é um número; com saída vetorial, a
+   derivada é a jacobiana, uma tabela com uma linha por saída.
+
+**3. Aplicação direta**
+
+7. Regra 1 e regra 2: $\nabla f = (2,\ -5,\ 1) + 2\vec{x} = (2,\ -5,\ 1) + (2,\ 0,\ -4) = (4,\ -5,\ -3)$.
+8. $A$ é simétrica, então $\nabla = 2A\vec{x} = 2\,(3 - 1,\ 1 - 2) = (4,\ -2)$.
+   Pela forma longa, $(A + A^{\mathsf{T}})\vec{x}$ dá o mesmo.
+9. Em $\vec{x} = \vec{0}$, $A\vec{x} - \vec{b} = (-1,\ -2,\ -3)$, e
+   $A^{\mathsf{T}}(-1,\ -2,\ -3) = (-1 + 0 - 3,\ 0 - 4 - 3) = (-4,\ -7)$. O
+   gradiente é $(-8,\ -14)$. Se você achou $(8,\ 14)$, usou
+   $\vec{b} - A\vec{x}$ no parêntese (Erro 2). Se achou $(-4,\ -7)$,
+   esqueceu o 2 (Erro 1).
+
+**4. Variação**
+
+10. $A + A^{\mathsf{T}} = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}$, e o
+    gradiente é $(4,\ 4)$. A conta errada dá $2A\vec{x} = 2\,(3,\ 1) = (6,\ 2)$.
+    Conferência: $f = x_1^2 + 2x_1x_2 + x_2^2$, com parciais
+    $2x_1 + 2x_2 = 4$ e $2x_1 + 2x_2 = 4$.
+11. $\vec{u}^{\mathsf{T}}B\vec{x} = (B^{\mathsf{T}}\vec{u})^{\mathsf{T}}\vec{x} = (B^{\mathsf{T}}\vec{u}) \cdot \vec{x}$,
+    pela transposta do produto. $B^{\mathsf{T}}\vec{u} = (1 + 6,\ 0 + 2,\ 2 + 0) = (7,\ 2,\ 2)$.
+    Pela regra 1, o gradiente é $(7,\ 2,\ 2)$ em todo ponto. Se você achou
+    $(1,\ 2)$, usou o $\vec{u}$ como se fosse o $\vec{a}$ da regra 1 e
+    esqueceu o $B$. Se achou um vetor de 2 coordenadas que depende de
+    $\vec{x}$, como $B\vec{x}$, derivou em relação a $\vec{u}$: o formato
+    tem de ser o de $\vec{x}$, 3 coordenadas.
+12. $\lVert \vec{x} - \vec{p} \rVert^2 = \lVert \vec{p} - I\vec{x} \rVert^2$,
+    a regra 4 com $A = I$ e $\vec{b} = \vec{p}$. Gradiente:
+    $2(\vec{x} - \vec{p})$. Na origem, $2\,(-2,\ 1) = (-4,\ 2)$. Zera em
+    $\vec{x} = \vec{p} = (2,\ -1)$, o próprio ponto, onde a distância é zero.
+
+**5. Problema misto**
+
+13. $\nabla f = 2A^{\mathsf{T}}(A\vec{c} - \vec{b}) + 2\vec{c}$. Igualando a
+    zero e dividindo por 2: $A^{\mathsf{T}}A\vec{c} + \vec{c} = A^{\mathsf{T}}\vec{b}$,
+    isto é, $(A^{\mathsf{T}}A + I)\vec{c} = A^{\mathsf{T}}\vec{b}$. Com os
+    números,
+    $\begin{bmatrix} 6 & 3 \\ 3 & 4 \end{bmatrix}\vec{c} = \begin{bmatrix} 7 \\ 6 \end{bmatrix}$.
+    Multiplicando a primeira equação por 4 e a segunda por 3 e subtraindo:
+    $24m - 9m = 28 - 18$, então $m = \frac{10}{15} = \frac{2}{3}$; e
+    $4n = 6 - 3 \times \frac{2}{3} = 4$, então $n = 1$. A penalidade diminui
+    $\lVert \vec{c} \rVert^2$ de $0{,}25 + 2{,}25 = 2{,}5$ para
+    $\frac{4}{9} + 1 \approx 1{,}44$, mesmo com o $m$ tendo aumentado: ela
+    encolhe o vetor inteiro, não cada coordenada. Se você achou
+    $(A^{\mathsf{T}}A + 2I)$, esqueceu de dividir o $2\vec{c}$ por 2 junto com
+    o resto.
+14. Em $(1{,}5;\ 0)$, $A\vec{c} - \vec{y} = (-0{,}2;\ 0{,}2;\ -0{,}1;\ -0{,}1;\ 0{,}1)$.
+    A primeira coordenada de $A^{\mathsf{T}}(\ldots)$ é
+    $-0{,}2 + 0{,}4 - 0{,}3 - 0{,}4 + 0{,}5 = 0$; a segunda é a soma,
+    $-0{,}1$. Então $\nabla L = \frac{2}{5}(0;\ -0{,}1) = (0;\ -0{,}04)$. A
+    primeira coordenada zero diz que, com $b = 0$, o $w = 1{,}5$ já é o
+    melhor: é a equação normal da lição 1.2. A segunda, negativa, diz que
+    aumentar um pouco o $b$ diminui a perda. Por isso $(1{,}5;\ 0)$ não é o
+    mínimo com dois parâmetros: o gradiente não é nulo ali. O mínimo é
+    $(1{,}47;\ 0{,}11)$, do Exemplo 3.
+15. $\vec{x}^{\mathsf{T}}\Sigma\vec{x} = 0{,}04 \times 0{,}09 + 2 \times 0{,}01 \times 0{,}21 + 0{,}09 \times 0{,}49 = 0{,}0036 + 0{,}0042 + 0{,}0441 = 0{,}0519$
+    (os números $0{,}09$, $0{,}21$ e $0{,}49$ são $0{,}3^2$,
+    $0{,}3 \times 0{,}7$ e $0{,}7^2$). $\Sigma$ é simétrica, então o
+    gradiente é
+    $2\Sigma\vec{x} = 2\,(0{,}012 + 0{,}007;\ 0{,}003 + 0{,}063) = 2\,(0{,}019;\ 0{,}066) = (0{,}038;\ 0{,}132)$.
+    O segundo investimento aumenta mais a variância, cerca de 3,5 vezes mais
+    depressa que o primeiro ($0{,}132 \div 0{,}038 \approx 3{,}47$). Se você
+    achou $(0{,}019;\ 0{,}066)$, esqueceu o 2 (Erro 1). Com o orçamento
+    fixo, passar um pouco de dinheiro do primeiro para o segundo também
+    aumenta a variância, à taxa $0{,}132 - 0{,}038 = 0{,}094$.
+
+**6. Justificativa**
+
+16. $\vec{x}^{\mathsf{T}}A\vec{x} = a_{11}x_1^2 + (a_{12} + a_{21})x_1x_2 + a_{22}x_2^2$.
+    A matriz $S$ tem diagonal $a_{11}$ e $a_{22}$ e as duas casas de fora
+    iguais a $\frac{a_{12} + a_{21}}{2}$, então
+    $\vec{x}^{\mathsf{T}}S\vec{x} = a_{11}x_1^2 + 2 \times \frac{a_{12} + a_{21}}{2}\,x_1x_2 + a_{22}x_2^2$,
+    o mesmo polinômio. A função depende só da soma $a_{12} + a_{21}$. Dividir essa
+    soma de outro jeito entre as duas casas não muda a função, e então não
+    pode mudar o gradiente. A fórmula $(A + A^{\mathsf{T}})\vec{x}$ usa só
+    essa soma; $2A\vec{x}$ usa as casas separadas, e por isso falha.
+17. $\lVert \vec{x} - \vec{p} \rVert^2 = (\vec{x} - \vec{p}) \cdot (\vec{x} - \vec{p}) = \vec{x} \cdot \vec{x} - 2\,\vec{p} \cdot \vec{x} + \vec{p} \cdot \vec{p}$.
+    A primeira parcela tem gradiente $2\vec{x}$ (regra 2). A segunda é
+    $-2$ vezes um produto escalar com o vetor fixo $\vec{p}$, e tem gradiente
+    $-2\vec{p}$ (regra 1). A terceira não depende de $\vec{x}$: gradiente
+    nulo. Somando, $2\vec{x} - 2\vec{p} = 2(\vec{x} - \vec{p})$, o mesmo do
+    exercício 12. Os dois caminhos têm de concordar porque escrevem a mesma
+    função, e o gradiente é da função, não do jeito de escrevê-la (a mesma
+    razão da tabela das três matrizes).
+18. Pela regra 4, $\nabla \text{SQE} = -2A^{\mathsf{T}}\vec{r}$, e a
+    coordenada $j$ é $-2$ vezes o produto escalar da coluna $j$ de $A$ com
+    $\vec{r}$. Um número é zero se e somente se $-2$ vezes ele é zero. A
+    segunda coordenada do gradiente é $0$, então o resto é perpendicular à
+    coluna 2, a de uns. A primeira é $2$, e não $0$, então o resto **não** é
+    perpendicular à coluna 1. Conferindo: o resto é $(1,\ -1,\ 0)$;
+    $(1,\ 1,\ 1) \cdot (1,\ -1,\ 0) = 0$ e
+    $(0,\ 1,\ 2) \cdot (1,\ -1,\ 0) = -1$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia.** Quando a entrada é um vetor $\vec{x}$ de $\mathbb{R}^n$ e a
+  saída é um número, as $n$ derivadas parciais formam o gradiente
+  $\nabla_{\vec{x}} f$, que este curso arruma em coluna, com o formato de
+  $\vec{x}$. É a transposta da jacobiana de uma saída só. Outros textos
+  arrumam em linha: converta antes de misturar.
+- **As quatro regras.**
+  $\nabla(\vec{a} \cdot \vec{x}) = \vec{a}$;
+  $\nabla \lVert \vec{x} \rVert^2 = 2\vec{x}$;
+  $\nabla(\vec{x}^{\mathsf{T}}A\vec{x}) = (A + A^{\mathsf{T}})\vec{x}$, que é
+  $2A\vec{x}$ só com $A$ simétrica;
+  $\nabla \lVert \vec{b} - A\vec{x} \rVert^2 = 2A^{\mathsf{T}}(A\vec{x} - \vec{b})$.
+  Cada uma sai de derivar coordenada por coordenada e reconhecer o resultado
+  como produto de matrizes.
+- **Como conferir.** O formato (o gradiente tem o formato de $\vec{x}$) acha
+  muitos erros, mas não o sinal nem o 2. A diferença central, coordenada por
+  coordenada, acha todos, desde que o ponto de teste não seja especial. Na
+  origem, $\vec{x}$ e $2\vec{x}$ valem zero os dois. Onde o gradiente zera,
+  as fórmulas sem o 2 ou com o sinal trocado também dão zero. Nesses pontos,
+  uma fórmula errada coincide com a certa; teste num ponto qualquer, com
+  coordenadas diferentes entre si.
+- **Com o que se conecta.** O gradiente da regra 4 igual a zero são as
+  equações normais da lição 11.12: a derivada e a projeção dão a mesma
+  resposta, e a lição 1.2 do deep learning é o caso com um parâmetro. A lição
+  9.41 vai usar essas regras para andar contra o gradiente, um passo de cada
+  vez, em vez de resolver a equação “gradiente igual a zero” de uma vez.
+- **O próximo passo.** Numa camada de rede neural, os parâmetros não formam
+  um vetor, e sim uma matriz de pesos $W$. A pergunta continua a mesma:
+  quanto a perda muda quando um peso só muda? A lição
+  [9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz)
+  responde, com uma tabela do formato de $W$.

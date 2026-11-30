@@ -1,0 +1,1163 @@
+---
+title: Derivadas parciais
+---
+
+import Superficie3D from '@site/src/components/Superficie3D';
+import ParcialSecante from '@site/src/components/ParcialSecante';
+
+# Derivadas parciais
+
+## Problema motivador: quanto custa um minuto a mais de corrida?
+
+Volte ao aplicativo de transporte da
+[9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis). A tarifa
+dele era R\$ 5,00 de saída, mais R\$ 2,00 por quilômetro, mais R\$ 0,50 por
+minuto:
+
+$$
+P(d, t) = 5 + 2d + 0{,}5t \quad \text{(em reais; } d \text{ em km, } t \text{ em minutos)}.
+$$
+
+Com essa tarifa, a pergunta “quanto custa um minuto a mais, com a distância
+parada?” tinha a resposta escrita na fórmula: R\$ 0,50, em qualquer corrida.
+
+Agora o aplicativo mudou a tarifa. Para compensar o motorista parado no
+trânsito, ele soma um **adicional de trânsito** de $0{,}01t^2$ reais, que é
+pequeno nas corridas rápidas e pesa nas demoradas. A tarifa nova é
+
+$$
+Q(d, t) = 5 + 2d + 0{,}5t + 0{,}01t^2.
+$$
+
+Refaça as duas corridas da 9.29, ambas de 10 km:
+
+- **corrida A** (rua livre, 15 minutos): o adicional é
+  $0{,}01 \times 15^2 = 2{,}25$, e o preço vai de R\$ 32,50 para
+  $32{,}50 + 2{,}25 = 34{,}75$ reais;
+- **corrida B** (trânsito parado, 40 minutos): o adicional é
+  $0{,}01 \times 40^2 = 16$, e o preço vai de R\$ 45,00 para
+  $45 + 16 = 61$ reais.
+
+Na tarifa nova, o minuto não tem mais um preço fixo. Um minuto a mais pesa
+pouco na corrida A e muito na corrida B, e a fórmula não mostra esses
+números diretamente.
+
+<Superficie3D
+  explorer="corrida-pergunta"
+  f={(d, t) => 5 + 2 * d + 0.5 * t + 0.01 * t * t}
+  x={[0, 20]}
+  y={[0, 45]}
+  z={[0, 90]}
+  axisLabels={['d', 't', 'Q']}
+  fname="Q"
+  view={[-140, 28]}
+  ticks={{x: [10, 20], y: [15, 40]}}
+  points={[
+    {at: [10, 15], label: 'A', drop: true, dx: -18, dy: 6},
+    {at: [10, 40], label: 'B', drop: true, dx: -18, dy: -8},
+  ]}
+  caption="A tarifa nova como superfície: d é a distância (km), t é o tempo (min) e a altura é o preço (reais). O ponto A é a corrida de 10 km em 15 minutos (34,75 reais); o ponto B, a de 10 km em 40 minutos (61 reais). As duas têm a mesma distância. Arraste para girar."
+/>
+
+> **Pergunta central:** com a distância parada em 10 km, quanto o preço sobe
+> por minuto a mais na corrida A? E na corrida B?
+
+No Cálculo 1, uma pergunta do tipo “quanto sobe por unidade a mais” era
+respondida pela derivada. Mas aquela derivada era de uma função com uma
+entrada só, e $Q$ tem duas. Esta lição mostra como fazer a pergunta a uma
+entrada de cada vez: congelamos a distância e derivamos no tempo. Voltamos à
+corrida na seção “Resolvendo o problema da corrida”.
+
+## Roteiro da lição
+
+1. Congelar uma entrada é cortar a superfície com um plano vertical: o corte
+   é uma curva, o gráfico de uma função de uma variável só.
+2. A derivada parcial é a derivada dessa fatia: o $h$ do Cálculo 1 entra numa
+   coordenada só.
+3. Para calcular a parcial em $x$, o $y$ vira um número, e as regras do
+   Cálculo 1 valem como estão.
+4. Cada entrada tem a sua parcial, e as duas medem inclinações diferentes no
+   mesmo ponto.
+5. Uma parcial se confere com um $h$ pequeno, somado só na entrada em
+   relação à qual se deriva.
+6. Com três ou mais entradas, a ideia é a mesma: anda uma, as outras ficam
+   paradas.
+7. As parciais existirem num ponto não garante que a função seja contínua
+   nele.
+
+## Para que isso serve?
+
+- **Preço e custo.** Na tarifa nova da corrida, com 10 km fixos, cada minuto
+  a mais custa cerca de R\$ 0,80 perto dos 15 minutos e cerca de R\$ 1,30
+  perto dos 40 minutos. Com o tempo fixo, cada quilômetro a mais custa
+  R\$ 2,00.
+- **Medidas de um objeto.** Uma lata cilíndrica tem volume $V = \pi r^2 H$.
+  Com raio $r = 3$ cm e altura $H = 10$ cm, aumentar só o raio faz o volume
+  crescer a uma taxa de $2\pi \times 3 \times 10 = 60\pi \approx 188{,}5$ cm³
+  por centímetro; aumentar só a altura, a uma taxa de
+  $\pi \times 3^2 = 9\pi \approx 28{,}3$ cm³ por centímetro. Perto dessas
+  medidas, o raio rende mais de seis vezes mais.
+- **Treinar um modelo.** Em
+  [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos),
+  o aquecedor foi descrito pelo modelo $\hat{y} = wx$. Com um parâmetro a
+  mais, $\hat{y} = wx + b$, a perda vira uma função de duas entradas, $L(w, b)$.
+  No ponto $w = 0$, $b = 0$, as parciais valem $-33$ em $w$ e $-9{,}04$ em
+  $b$. As duas são negativas: subir um pouco qualquer um dos dois parâmetros,
+  com o outro parado, baixa a perda. A descida do gradiente de
+  [1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+  já calculou o $-33$: é a derivada $L'(0)$ da perda daquela lição, que é a
+  fatia $b = 0$ desta (Exercício 12).
+- **Dentro da matemática.** As parciais são as peças das próximas lições. O
+  plano tangente da [9.33](./plano-tangente-e-diferenciabilidade) é montado
+  com as duas parciais; o gradiente da
+  [9.35](./derivada-direcional-e-gradiente) junta as parciais num vetor; a
+  matriz jacobiana da [9.36](./matriz-jacobiana) arruma numa tabela as
+  parciais de várias saídas.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma delas travar, vale
+reler a lição indicada antes de seguir.
+
+**1. A derivada pela definição ([9.7 A derivada](../calculo-1/a-derivada)).**
+Para $g(x) = x^2$, escreva o quociente $\frac{g(3 + h) - g(3)}{h}$,
+simplifique e calcule $g'(3)$.
+
+<details>
+<summary>Conferir</summary>
+
+$g(3 + h) - g(3) = 9 + 6h + h^2 - 9 = 6h + h^2$. Para $h \neq 0$, dividindo
+por $h$ sobra $6 + h$. Quando $h$ vai a zero, $6 + h$ vai a 6. Então
+$g'(3) = 6$: a inclinação da tangente à parábola no ponto $(3,\ 9)$.
+
+</details>
+
+**2. Conferir uma derivada com um $h$ pequeno ([9.7 A derivada](../calculo-1/a-derivada)).**
+A derivada de $x^3$ em $x = 2$ é $3 \times 2^2 = 12$. Confira com o quociente
+$\frac{g(2 + h) - g(2)}{h}$ e $h = 0{,}001$.
+
+<details>
+<summary>Conferir</summary>
+
+$2{,}001^3 = 8{,}012006001$. Então o quociente é
+$\frac{8{,}012006001 - 8}{0{,}001} = 12{,}006001$. Ele difere de 12 em só seis
+milésimos. A sobra, $0{,}006$, existe porque o quociente é a inclinação
+de uma secante, e não da tangente.
+
+</details>
+
+**3. As regras de derivação ([9.9 Regras de derivação](../calculo-1/regras-de-derivacao)).**
+Derive $5x^3$, $7$ e $3x^2 + 4$.
+
+<details>
+<summary>Conferir</summary>
+
+$(5x^3)' = 5 \times 3x^2 = 15x^2$: a constante que multiplica fica
+multiplicando. $(7)' = 0$: uma constante parada não varia. E
+$(3x^2 + 4)' = 6x + 0 = 6x$: a soma se deriva parcela por parcela.
+
+</details>
+
+**4. A regra da cadeia ([9.11 Regra da cadeia](../calculo-1/regra-da-cadeia)).**
+Derive $(3x - 1)^2$ e $e^{2x}$.
+
+<details>
+<summary>Conferir</summary>
+
+Em $(3x - 1)^2$, a função de fora é “elevar ao quadrado” e a de dentro é
+$3x - 1$. A derivada é $2(3x - 1) \times 3 = 6(3x - 1)$. Em $e^{2x}$, a
+de fora é $e^{u}$, cuja derivada é ela mesma
+([9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo)), e a de dentro é
+$2x$: a derivada é $e^{2x} \times 2 = 2e^{2x}$.
+
+</details>
+
+**5. A fatia da superfície ([9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis)).**
+Para $f(x, y) = x^2 y$, o que sobra quando o $y$ fica fixo em 3? Que forma
+tem o gráfico dessa função de $x$?
+
+<details>
+<summary>Conferir</summary>
+
+Com $y = 3$, sobra $f(x, 3) = 3x^2$, uma função de $x$ só. O gráfico é uma
+parábola. Na superfície $z = x^2 y$, essa parábola é a curva que o plano
+vertical $y = 3$ corta: a fatia com $y$ fixo, que a 9.29 deixou anunciada
+para esta lição.
+
+</details>
+
+## Congelar uma entrada corta a superfície numa curva
+
+As corridas A e B têm a mesma distância, 10 km. Se a distância fica parada
+em $d = 10$, a parte da distância na tarifa vira um número fixo:
+$2 \times 10 = 20$. O preço passa a depender só do tempo:
+
+$$
+Q(10, t) = 5 + 20 + 0{,}5t + 0{,}01t^2 = 25 + 0{,}5t + 0{,}01t^2.
+$$
+
+Isso é uma função de uma variável, do tipo que o Cálculo 1 estudou: uma
+parábola em $t$.
+
+Na superfície, congelar a distância tem um desenho, o mesmo da 9.29. Os
+pontos com $d = 10$ formam um plano vertical, de pé sobre a reta $d = 10$ do
+chão. Esse plano corta a superfície numa curva: a **fatia** $d = 10$. A fatia
+é o gráfico de $Q(10, t)$, e as corridas A e B estão as duas sobre ela. A
+figura faz o corte andar desde $d = 0$ até $d = 10$.
+
+<Superficie3D
+  explorer="corrida-fatia"
+  f={(d, t) => 5 + 2 * d + 0.5 * t + 0.01 * t * t}
+  grad={(d, t) => [2, 0.5 + 0.02 * t]}
+  x={[0, 20]}
+  y={[0, 45]}
+  z={[0, 90]}
+  axisLabels={['d', 't', 'Q']}
+  fname="Q"
+  view={[-140, 28]}
+  ticks={{x: [10, 20], y: [15, 40]}}
+  slice={{
+    x: 10,
+    sweep: 0,
+    slider: false,
+    tangent: 15,
+    tangentLength: 13,
+    pointLabel: 'A',
+    showSlope: false,
+    readout: (a) => {
+      const v = Number(a.toFixed(1));
+      const s = String(v).replace('.', '{,}');
+      const c = String(Number((5 + 2 * v).toFixed(1))).replace('.', '{,}');
+      return `\\begin{gathered} Q(${s}${s.includes(',') ? ';' : ','}\\ t) = ${c} + 0{,}5t + 0{,}01t^2 \\\\ \\text{inclinação da tangente em } t = 15\\text{: } 0{,}8 \\end{gathered}`;
+    },
+  }}
+  caption="O plano laranja é o corte d = 10; a curva laranja, onde ele encontra a superfície, é a fatia Q(10, t). A reta verde é a tangente à fatia no ponto A, onde t = 15. Clique em “Ver de novo” e acompanhe o painel: enquanto o corte anda, a fatia sobe, e a inclinação da tangente em t = 15 continua 0,8."
+/>
+
+A fatia é uma curva de verdade, de uma entrada só. Por isso tudo o que o
+Cálculo 1 sabe fazer com curvas vale para ela. Em particular, como essa
+fatia é uma parábola, ela tem reta tangente no ponto A, e a inclinação dessa tangente diz quanto o preço sobe
+por minuto, ali, com a distância parada. Essa inclinação é a resposta da
+pergunta central para a corrida A. Na corrida B, mais adiante na mesma
+fatia, a parábola está mais inclinada, e a resposta vai ser outra. A próxima
+seção dá a essa inclinação um nome e uma definição.
+
+Dois objetos aqui se confundem com facilidade. A **superfície** é o gráfico
+de $Q$, com duas entradas. A **fatia** é uma curva dentro dela, com uma
+entrada, e existe uma fatia para cada valor em que se congela a distância.
+
+<details>
+<summary>Confira: congele agora o tempo em 15 minutos. Que função de $d$ sobra, e que forma tem a fatia?</summary>
+
+Com $t = 15$, a parte do tempo vira $0{,}5 \times 15 + 0{,}01 \times 225 = 7{,}5 + 2{,}25 = 9{,}75$.
+Sobra $Q(d, 15) = 5 + 2d + 9{,}75 = 14{,}75 + 2d$. A fatia $t = 15$ é uma
+reta, com inclinação 2: com o tempo parado, cada quilômetro a mais custa
+R\$ 2,00, sempre, como na tarifa da 9.29.
+
+</details>
+
+## A derivada parcial é a derivada da fatia: o h entra numa coordenada só
+
+Para ver a definição com uma curva bem visível, troque a tarifa por
+$f(x, y) = x^2 y$ e olhe o ponto $(1,\ 2)$, onde $f(1, 2) = 1 \times 2 = 2$.
+Congelando $y = 2$, a fatia é $f(x, 2) = 2x^2$.
+
+A derivada dessa fatia em $x = 1$ se calcula como na
+[9.7](../calculo-1/a-derivada), com secantes:
+
+1. marque o ponto $A = (1,\ f(1, 2))$ na fatia;
+2. ande um passo $h$ **só no $x$**, até $x = 1 + h$, com o $y$ parado em 2,
+   e marque o ponto $B = (1 + h,\ f(1 + h, 2))$;
+3. trace a secante de $A$ até $B$; a inclinação dela é
+   $\frac{f(1 + h,\ 2) - f(1,\ 2)}{h}$;
+4. faça $h$ encolher e veja a secante girar até a tangente.
+
+<ParcialSecante
+  explorer="parcial-secante-x2y"
+  f={(x, y) => x * x * y}
+  at={[1, 2]}
+  along="x"
+  slope={4}
+  hMin={-1}
+  hMax={1.5}
+  hStep={0.05}
+  hInitial={1}
+  xMin={-1}
+  xMax={3}
+  yMin={-0.5}
+  yMax={13}
+  xUnit={95}
+  yUnit={22}
+  caption="A fatia y = 2 de f(x, y) = x²y, que é a parábola 2x². Arraste h para perto de zero, pelos dois lados: a inclinação da secante (laranja) se aproxima de 4, a inclinação da tangente tracejada."
+/>
+
+Em $h = 1$, a secante vai de $(1,\ 2)$ a $(2,\ 8)$ e tem inclinação
+$\frac{8 - 2}{1} = 6$. Em $h = 0{,}1$, a inclinação é $4{,}2$. Em
+$h = -0{,}1$, é $3{,}8$. Os dois lados se aproximam de 4. A conta mostra
+por quê:
+
+$$
+\frac{f(1 + h,\ 2) - f(1,\ 2)}{h} = \frac{2(1 + h)^2 - 2}{h} = \frac{4h + 2h^2}{h} = 4 + 2h \quad (h \neq 0),
+$$
+
+e $4 + 2h$ vai a 4 quando $h$ vai a zero.
+
+O que é novo aqui está no passo 2. O ponto tem duas coordenadas, e o $h$ foi
+somado **só na primeira**. A segunda ficou igual a 2 nos dois pontos. É isso
+que mantém os dois pontos dentro da fatia $y = 2$.
+
+> **Definição.** Seja $f(x, y)$ definida em todos os pontos perto de
+> $(a, b)$. A **derivada parcial de $f$ em relação a $x$** no ponto $(a, b)$
+> é
+>
+> $$
+> \frac{\partial f}{\partial x}(a, b) = \lim_{h \to 0} \frac{f(a + h,\ b) - f(a,\ b)}{h},
+> $$
+>
+> desde que esse limite exista. A **derivada parcial em relação a $y$** é
+>
+> $$
+> \frac{\partial f}{\partial y}(a, b) = \lim_{h \to 0} \frac{f(a,\ b + h) - f(a,\ b)}{h},
+> $$
+>
+> também desde que o limite exista. Em cada uma, o $h$ entra numa coordenada
+> só; a outra fica parada.
+
+Lendo os símbolos:
+
+- $\partial$ é um “d” arredondado. Ele avisa que a função tem outras
+  entradas, e que elas estão paradas. Com uma entrada só, escreve-se $d$, como
+  no Cálculo 1.
+- $\frac{\partial f}{\partial x}(a, b)$ se lê “derivada parcial de $f$ em
+  relação a $x$ no ponto $(a, b)$”. Há quem leia “d rond f, d rond x”.
+- A forma curta é $f_x(a, b)$: o índice $x$ diz em relação a que entrada se
+  deriva. Do mesmo jeito, $f_y(a, b) = \frac{\partial f}{\partial y}(a, b)$.
+  Em alguns textos aparece também $\partial_x f$.
+- Com a letra da função trocada, a escrita acompanha: na tarifa nova,
+  $\frac{\partial Q}{\partial t}$; na perda de um modelo, $\frac{\partial L}{\partial w}$.
+
+Mais um par que se confunde: $f_x(1, 2) = 4$ é **um número**, a inclinação
+num ponto. Já $f_x$, sem o ponto, é **uma função** de duas entradas, que a
+cada ponto $(x, y)$ associa a inclinação da fatia ali, do mesmo jeito que
+$f'$ é uma função no Cálculo 1. A próxima seção calcula essa função.
+
+**Exemplo.** Na tarifa nova, $\frac{\partial Q}{\partial t}(10, 15)$ é a
+inclinação da fatia $d = 10$ no tempo $t = 15$: a reta verde da figura da
+seção anterior. A seção “Resolvendo o problema da corrida” mostra que ela
+vale $0{,}8$. Na tarifa da 9.29, $\frac{\partial P}{\partial t} = 0{,}5$ em
+todo ponto, porque ali cada fatia $d$ fixo é uma reta de inclinação $0{,}5$.
+
+**Contraexemplo: uma parcial pode existir e a outra não.** Tome
+$f(x, y) = \lvert x \rvert + y$ no ponto $(0,\ 0)$. Na direção de $y$,
+$\frac{f(0,\ h) - f(0,\ 0)}{h} = \frac{h}{h} = 1$ para todo $h \neq 0$, e
+$f_y(0, 0) = 1$. Na direção de $x$, a fatia $y = 0$ é $\lvert x \rvert$, que
+tem um bico na origem ([9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)).
+O quociente $\frac{\lvert h \rvert}{h}$ vale $1$ para $h > 0$ e $-1$ para
+$h < 0$, e não se aproxima de um número só. Então $f_x(0, 0)$ não existe.
+
+<details>
+<summary>Confira: calcule $\frac{\partial f}{\partial y}(1, 2)$ para $f(x, y) = x^2 y$ pela definição.</summary>
+
+Agora o $h$ vai para o $y$, e o $x$ fica parado em 1:
+$f(1,\ 2 + h) = 1^2 \times (2 + h) = 2 + h$. O quociente é
+$\frac{(2 + h) - 2}{h} = \frac{h}{h} = 1$ para todo $h \neq 0$. Então
+$\frac{\partial f}{\partial y}(1, 2) = 1$. A fatia $x = 1$ é a reta
+$z = y$, e a inclinação dela é 1 em todo ponto.
+
+</details>
+
+## Para derivar em x, o y vira um número
+
+Calcular cada parcial pelo limite seria longo. Esta seção mostra um caminho
+mais curto, e ele sai da própria definição. Faça
+a conta da seção anterior num ponto qualquer $(a, b)$ de $f(x, y) = x^2 y$:
+
+$$
+\frac{f(a + h,\ b) - f(a,\ b)}{h} = \frac{(a + h)^2 b - a^2 b}{h} = b \times \frac{(a + h)^2 - a^2}{h}.
+$$
+
+O $b$ saiu da conta como um fator fixo, porque ele não muda quando o $h$
+muda. O que sobrou, $\frac{(a + h)^2 - a^2}{h}$, é o quociente da derivada de
+$x^2$ em $a$, que vai a $2a$. Então $f_x(a, b) = b \times 2a = 2ab$.
+
+Esse é o mesmo resultado de derivar $b\,x^2$ no Cálculo 1, com $b$ fazendo o
+papel de um número qualquer: a constante que multiplica fica multiplicando
+([9.9](../calculo-1/regras-de-derivacao)). E não é coincidência deste
+exemplo. A parcial em $x$ é, por definição, a derivada comum da fatia
+$x \mapsto f(x, b)$, uma função de uma variável. Por isso toda regra do
+Cálculo 1 vale para ela, com o $y$ tratado como um número.
+
+> **Como calcular uma parcial.** Para obter $\frac{\partial f}{\partial x}$,
+> derive $f$ em relação a $x$ com as regras do Cálculo 1, tratando cada
+> outra letra como um número fixo. Para $\frac{\partial f}{\partial y}$, troque
+> os papéis. Isso vale num ponto quando a mesma fórmula de $f$ vale também
+> em todos os pontos perto dele. Num ponto em que o valor de $f$ foi escolhido
+> à parte, ou em que a fórmula obtida não vale (porque dá $\frac{0}{0}$, por
+> exemplo), volte à definição com o limite.
+
+Em $f(x, y) = x^2 y$, as duas parciais, passo a passo:
+
+$$
+\begin{array}{lll}
+\dfrac{\partial}{\partial x}\left(x^2\,y\right) & = y \times \dfrac{d}{dx}\left(x^2\right) = y \times 2x = 2xy & (y \text{ é o número que multiplica}) \\[2ex]
+\dfrac{\partial}{\partial y}\left(x^2\,y\right) & = x^2 \times \dfrac{d}{dy}\left(y\right) = x^2 \times 1 = x^2 & (x^2 \text{ é o número que multiplica})
+\end{array}
+$$
+
+No ponto $(1,\ 2)$: $f_x = 2 \times 1 \times 2 = 4$ e $f_y = 1^2 = 1$, os
+mesmos números que os limites deram.
+
+A figura mostra o que o $y$ faz dentro de $2xy$. O corte agora é $y = b$, e
+a fatia é a parábola $b\,x^2$. A tangente fica sempre em $x = 1$. Mova o
+corte: quanto maior o $b$, mais fechada a parábola, e mais inclinada a
+tangente.
+
+<Superficie3D
+  explorer="x2y-corte"
+  f={(x, y) => x * x * y}
+  grad={(x, y) => [2 * x * y, x * x]}
+  x={[-2, 2]}
+  y={[0, 3]}
+  z={[0, 12]}
+  view={[-100, 22]}
+  ticks={{x: [-1, 1]}}
+  slice={{
+    y: 2,
+    sweep: 0,
+    range: [0, 3],
+    step: 0.1,
+    tangent: 1,
+    tangentLength: 0.9,
+    pointLabel: 'P',
+    label: (b) => {
+      const c = Number(b.toFixed(2));
+      if (c === 0) return 'z = 0';
+      if (c === 1) return 'z = x^2';
+      return `z = ${String(c).replace('.', '{,}')}\\,x^2`;
+    },
+  }}
+  caption="z = x²y cortada pelo plano y = b. A fatia laranja é a parábola bx², e a reta verde é a tangente a ela em x = 1. O painel mostra a inclinação: 2b. Ela muda com o corte, e por isso a parcial em x não pode ser 2x."
+/>
+
+Na figura, a parcial em $x$ no ponto $(1,\ b)$ vale $2 \times 1 \times b = 2b$:
+$0$ com o corte em $y = 0$ (a fatia é o próprio chão), $2$ em $y = 1$, $4$ em
+$y = 2$, $6$ em $y = 3$. A resposta depende do $y$, mesmo sendo uma derivada
+“em $x$”. O $y$ parado não some da conta: ele decide qual fatia está sendo
+derivada.
+
+Quando a parcela não tem nenhum $x$, ela não muda quando o $x$ anda. Em
+$\frac{\partial}{\partial x}(y^3)$, a fatia $x \mapsto b^3$ é uma reta horizontal, e a derivada é 0, como a de
+qualquer constante parada.
+
+<details>
+<summary>Confira: calcule as duas parciais de $f(x, y) = 3x + 5y^2 + xy$.</summary>
+
+Em $x$: $3x$ dá 3; $5y^2$ não tem $x$ e dá 0; $xy$ é $y$ vezes $x$ e dá $y$.
+Então $f_x = 3 + y$. Em $y$: $3x$ não tem $y$ e dá 0; $5y^2$ dá $10y$; $xy$
+é $x$ vezes $y$ e dá $x$. Então $f_y = 10y + x$.
+
+</details>
+
+## Cada entrada tem a sua parcial, e elas medem inclinações diferentes
+
+Pelo ponto $P$ da superfície $z = x^2 y$ acima de $(1,\ 2)$ passam duas
+fatias. A fatia $y = 2$ corre na direção do eixo $x$ e tem inclinação
+$f_x(1, 2) = 4$. A fatia $x = 1$ corre na direção do eixo $y$ e tem inclinação
+$f_y(1, 2) = 1$. No mesmo ponto, a superfície sobe 4 por unidade andando em
+$x$ e 1 por unidade andando em $y$.
+
+<Superficie3D
+  explorer="x2y-duas-fatias"
+  f={(x, y) => x * x * y}
+  x={[0, 2]}
+  y={[0, 3]}
+  z={[0, 12]}
+  view={[-135, 28]}
+  ticks={{x: [1, 2], y: [1, 2, 3]}}
+  curves={[
+    {x: (s) => s, y: () => 2, t: [0, 2], tone: 2},
+    {x: () => 1, y: (s) => s, t: [0, 3], tone: 3},
+  ]}
+  segments={[
+    {from: [0.6, 2, 0.4], to: [2, 2, 6], tone: 2, width: 2.4, dashed: true},
+    {from: [1, 1, 1], to: [1, 3, 3], tone: 3, width: 2.4},
+  ]}
+  points={[{at: [1, 2], label: 'P', tone: 2, dx: -16, dy: 4}]}
+  labels={[
+    {at: [2, 2, 6], math: 'f_x = 4', tone: 2, dx: 10, dy: 4, anchor: 'start'},
+    {at: [1, 3, 3], math: 'f_y = 1', tone: 3, dx: -10, dy: 4, anchor: 'end'},
+  ]}
+  caption="As duas fatias de z = x²y que passam por P, acima de (1, 2). A fatia laranja (y = 2) é a parábola 2x², e a reta laranja tracejada é a tangente a ela em P, com inclinação 4. A fatia verde (x = 1) é a reta z = y, que é a sua própria tangente, com inclinação 1. Gire a figura para ver as duas direções."
+/>
+
+Uma superfície não tem “a” inclinação num ponto, como a curva tinha. Ela pode
+ter uma inclinação diferente em cada direção em que se anda. As duas parciais medem duas
+dessas direções: a do eixo $x$ e a do eixo $y$. As direções inclinadas
+ficam para a [9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente).
+
+As unidades também ajudam a separar as duas. Na tarifa da corrida,
+$\frac{\partial Q}{\partial d}$ se mede em reais por quilômetro, e
+$\frac{\partial Q}{\partial t}$ em reais por minuto. Não faz sentido dizer
+que uma é “maior” que a outra sem dizer quanto vale um quilômetro em minutos.
+
+<details>
+<summary>Confira: para $f(x, y) = x^2 y$ no ponto $(2,\ 1)$, qual fatia sobe mais depressa, a de $y$ fixo ou a de $x$ fixo?</summary>
+
+$f_x(2, 1) = 2 \times 2 \times 1 = 4$ e $f_y(2, 1) = 2^2 = 4$. Neste ponto as
+duas fatias sobem igual: 4 por unidade. No ponto $(1,\ 2)$ eram 4 e 1. As
+parciais mudam de um ponto para outro, cada uma do seu jeito.
+
+</details>
+
+## Confira a conta com um h pequeno, somado numa entrada só
+
+A derivada feita à mão pode ter um erro de regra. O limite da definição dá um
+jeito de conferir: em vez de fazer $h$ ir a zero, use um $h$ pequeno e
+calcule o quociente com a calculadora (ou com uma linha de Python). É a
+conferência da [9.7](../calculo-1/a-derivada), com um cuidado a mais.
+
+Para conferir $\frac{\partial f}{\partial x}(a, b)$:
+
+1. escolha $h = 0{,}001$;
+2. some o $h$ **só na entrada em relação à qual se deriva** (aqui, o $x$): o
+   ponto novo é $(a + h,\ b)$;
+3. calcule $f$ no ponto novo e no ponto original;
+4. subtraia e divida por $h$:
+   $\frac{f(a + h,\ b) - f(a,\ b)}{h}$;
+5. compare com o valor da conta à mão.
+
+Para $\frac{\partial f}{\partial y}$, o passo 2 muda: o ponto novo é
+$(a,\ b + h)$.
+
+Em $f(x, y) = x^2 y$ no ponto $(1,\ 2)$, onde a conta à mão deu $f_x = 4$ e
+$f_y = 1$:
+
+| $h$ | $\frac{f(1 + h,\ 2) - f(1,\ 2)}{h}$ | $\frac{f(1,\ 2 + h) - f(1,\ 2)}{h}$ |
+|---|---|---|
+| $0{,}1$ | $\frac{2{,}42 - 2}{0{,}1} = 4{,}2$ | $\frac{2{,}1 - 2}{0{,}1} = 1$ |
+| $0{,}01$ | $4{,}02$ | $1$ |
+| $0{,}001$ | $4{,}002$ | $1$ |
+
+Com $h = 0{,}001$, o quociente em $x$ dá $4{,}002$. Ele difere do 4 da
+conta à mão em só dois milésimos. A sobra, $0{,}002$, é o $2h$ da
+fórmula $4 + 2h$ da seção da definição: a secante ainda não é a tangente. Na
+direção de $y$ o quociente dá exatamente 1, porque a fatia $x = 1$ é uma
+reta, e a secante de uma reta é a própria reta.
+
+Como ler o resultado da conferência:
+
+- **bateu:** a diferença é pequena, de milésimos ou de poucos centésimos
+  (como $4{,}002$ contra 4). A conta à mão passou no teste;
+- **discordou:** a diferença é grande, de meia unidade ou mais (como 2 ou 5
+  contra $4{,}002$). Há um erro na conta à mão, e a seção “Erros comuns”
+  lista os mais prováveis;
+- **ficou no meio:** refaça com $h = 0{,}0001$. Se a conta à mão estiver
+  certa, a diferença encolhe junto com o $h$.
+
+Esses tamanhos valem para parciais de poucas unidades ou dezenas, como as
+desta lição. Quando a parcial é grande, de centenas ou milhares, a sobra da
+secante pode crescer junto, e uma diferença de meia unidade pode ser só ela.
+Em $e^{xy}$ no ponto $(3,\ 3)$, por exemplo, a parcial em $x$ vale
+$3e^9 \approx 24\,309$, e o quociente com $h = 0{,}001$ passa dela em mais
+de 30, sem erro nenhum na conta; com $h = 0{,}0001$, a diferença cai para
+menos de 4. Nesse
+caso, use o teste do terceiro item: com a conta à mão certa, a diferença
+encolhe junto com o $h$; com a conta errada, ela não encolhe.
+
+A conferência testa uma conta. Ela não prova que a parcial existe. Na função
+$\lvert x \rvert + y$ do contraexemplo da seção anterior, em $(0,\ 0)$, o
+quociente em $x$ com $h = 0{,}001$ dá 1, e com $h = -0{,}001$ dá $-1$. Um
+teste feito só com o $h$ positivo levaria a acreditar numa parcial que não
+existe. Quando há suspeita de bico, teste também um $h$ negativo.
+
+<details>
+<summary>Confira: na tarifa nova, confira $\frac{\partial Q}{\partial d}(10, 15) = 2$ com $h = 0{,}001$. Em que entrada entra o $h$?</summary>
+
+O $h$ entra na distância, e o tempo fica em 15.
+$Q(10{,}001;\ 15) = 5 + 20{,}002 + 7{,}5 + 2{,}25 = 34{,}752$. O quociente é
+$\frac{34{,}752 - 34{,}75}{0{,}001} = 2$, exatamente. Como na fatia $x = 1$
+acima, a fatia $t = 15$ é uma reta, e a secante coincide com ela.
+
+</details>
+
+## Resolvendo o problema da corrida
+
+A pergunta central era: com a distância parada em 10 km, quanto o preço sobe
+por minuto a mais nas corridas A (15 minutos) e B (40 minutos)? Em símbolos,
+ela pede $\frac{\partial Q}{\partial t}(10, 15)$ e
+$\frac{\partial Q}{\partial t}(10, 40)$.
+
+**Previsão.** Sem o adicional, cada minuto custaria R\$ 0,50, como na 9.29.
+O adicional encarece o minuto à medida que $t$ cresce. Então as duas
+respostas devem passar de R\$ 0,50, e a de B deve ser bem maior que a de A.
+
+**A conta.** Para derivar em $t$, a distância é um número. Parcela por
+parcela:
+
+$$
+\frac{\partial Q}{\partial t} = \underbrace{0}_{5} + \underbrace{0}_{2d} + \underbrace{0{,}5}_{0{,}5t} + \underbrace{0{,}01 \times 2t}_{0{,}01t^2} = 0{,}5 + 0{,}02t.
+$$
+
+O 5 e o $2d$ dão zero: com o tempo andando e a distância parada, eles não
+mudam. Nas duas corridas:
+
+$$
+\frac{\partial Q}{\partial t}(10, 15) = 0{,}5 + 0{,}02 \times 15 = 0{,}8,
+\qquad
+\frac{\partial Q}{\partial t}(10, 40) = 0{,}5 + 0{,}02 \times 40 = 1{,}3.
+$$
+
+Na corrida A, o preço sobe **R\$ 0,80 por minuto**; na corrida B, **R\$ 1,30
+por minuto**. Os R\$ 0,50 da tarifa antiga viraram uma taxa que depende do
+ponto, e por isso a resposta pedia uma derivada.
+
+**A conferência com $h = 0{,}001$.** Na corrida A, o $h$ entra no tempo:
+$Q(10;\ 15{,}001) = 25 + 0{,}5 \times 15{,}001 + 0{,}01 \times 15{,}001^2 = 34{,}75080001$.
+O quociente é $\frac{34{,}75080001 - 34{,}75}{0{,}001} = 0{,}80001$. Bate.
+
+**O que o número quer dizer.** O 16º minuto inteiro custa um pouco mais:
+$Q(10, 16) - Q(10, 15) = 35{,}56 - 34{,}75 = 0{,}81$. A diferença existe
+porque o preço do minuto continua subindo durante esse minuto. A derivada
+parcial é a taxa **no instante** $t = 15$, como a velocidade do velocímetro
+da 9.7; o minuto inteiro é uma secante.
+
+Repare também que $0{,}5 + 0{,}02t$ não tem $d$. Na figura do corte, o plano
+andou de $d = 0$ até $d = 10$, a fatia subiu inteira, e a inclinação em
+$t = 15$ ficou $0{,}8$. A razão está na fórmula: a distância entra só na
+parcela $2d$, que não muda quando o tempo anda.
+
+**E a outra entrada.** Do mesmo jeito, $\frac{\partial Q}{\partial d} = 2$ em
+todo ponto: com o tempo parado, cada quilômetro custa R\$ 2,00, como na 9.29.
+Uma corrida de 11 km em 16 minutos tem 1 km e 1 minuto a mais que a A. As
+duas parciais estimam a subida: $2 \times 1 + 0{,}8 \times 1 = 2{,}8$ reais.
+A conta exata dá $Q(11, 16) - Q(10, 15) = 37{,}56 - 34{,}75 = 2{,}81$. A
+[9.33 Plano tangente e diferenciabilidade](./plano-tangente-e-diferenciabilidade)
+transforma essa soma numa ferramenta, a aproximação linear, e diz quando ela
+funciona.
+
+## Com mais entradas, a ideia é a mesma: anda uma, as outras ficam paradas
+
+Uma caixa tem comprimento $x$, largura $y$ e altura $z$, em centímetros. O
+volume é $V(x, y, z) = xyz$. Numa caixa de $30 \times 20 \times 10$, o volume
+é 6 000 cm³. Quanto o volume cresce por centímetro a mais de altura, com o
+fundo parado?
+
+Para derivar em $z$, o comprimento e a largura viram números. Então
+$V = (xy) \times z$ é um número vezes $z$, e
+$\frac{\partial V}{\partial z} = xy$. Na caixa, $30 \times 20 = 600$ cm³ por
+centímetro de altura. O número tem um desenho: $xy$ é a área do fundo, e
+subir a altura 1 cm acrescenta uma camada com a área do fundo e 1 cm de
+espessura.
+
+| Derivar em | Ficam paradas | O que sobra é | Parcial | Na caixa $(30,\ 20,\ 10)$ |
+|---|---|---|---|---|
+| $x$ | $y$ e $z$ | $(yz) \times x$ | $yz$ | $200$ cm³ por cm |
+| $y$ | $x$ e $z$ | $(xz) \times y$ | $xz$ | $300$ cm³ por cm |
+| $z$ | $x$ e $y$ | $(xy) \times z$ | $xy$ | $600$ cm³ por cm |
+
+Com $n$ entradas, $f(x_1, x_2, \ldots, x_n)$, existe uma parcial para cada
+entrada. Na parcial em relação a $x_i$, o $h$ entra só na posição $i$:
+
+$$
+\frac{\partial f}{\partial x_i}(x_1, \ldots, x_n) = \lim_{h \to 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_n)}{h},
+$$
+
+desde que $f$ esteja definida perto do ponto e o limite exista. Escrevendo as
+entradas como um vetor $\vec{x} = (x_1, \ldots, x_n)$, o ponto novo é
+$\vec{x} + h\,\vec{e}_i$, em que $\vec{e}_i$ é o vetor com 1 na posição $i$
+e 0 nas outras ([11.3 Matrizes](../../algebra-linear/matrizes)). Somar
+$h\,\vec{e}_i$ é somar $h$ numa coordenada só. Por isso a definição também
+se escreve
+
+$$
+\frac{\partial f}{\partial x_i}(\vec{x}) = \lim_{h \to 0} \frac{f(\vec{x} + h\,\vec{e}_i) - f(\vec{x})}{h}.
+$$
+
+É essa a forma que aparece nos artigos. Numa rede neural, cada peso e cada
+viés é uma entrada da perda, com a sua parcial, e são milhões ou bilhões de
+entradas.
+
+<details>
+<summary>Confira: para $f(x_1, x_2, x_3) = x_1 x_2 + x_3^2$, quanto vale $\frac{\partial f}{\partial x_3}$ no ponto $(4,\ 5,\ 1)$?</summary>
+
+Com $x_1$ e $x_2$ parados, $x_1 x_2$ é uma constante e dá 0, e $x_3^2$ dá
+$2x_3$. Então $\frac{\partial f}{\partial x_3} = 2x_3$, que no ponto vale 2.
+
+</details>
+
+## As parciais existirem num ponto não garante que a função seja contínua ali
+
+No Cálculo 1, derivável implica contínua
+([9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)):
+se $f$ tem derivada num ponto, o gráfico não salta ali. É natural esperar o
+mesmo com duas entradas: se as duas parciais existem num ponto, a superfície
+não deveria ter um salto nele. **Essa expectativa é falsa.** O exemplo é
+
+$$
+f(x, y) = \frac{xy}{x^2 + y^2} \ \text{ fora da origem}, \qquad f(0, 0) = 0.
+$$
+
+A fórmula não vale na origem, porque daria $\frac{0}{0}$. Por isso o valor
+ali foi escolhido à parte: 0.
+
+**As duas parciais na origem existem e valem 0.** Sobre o eixo $x$, fora da
+origem, $f(h, 0) = \frac{h \times 0}{h^2 + 0} = 0$. A fatia $y = 0$ é a
+reta $z = 0$, inteira. O quociente da definição é
+$\frac{f(h,\ 0) - f(0,\ 0)}{h} = \frac{0 - 0}{h} = 0$ para todo $h \neq 0$, e
+$f_x(0, 0) = 0$. Pela mesma conta no eixo $y$, $f_y(0, 0) = 0$.
+
+**E a função não é contínua na origem.** A definição de continuidade com
+duas entradas fica para a próxima lição. Por enquanto, use a ideia da
+[9.5 Continuidade](../calculo-1/continuidade): se $f$ fosse contínua na
+origem, os pontos muito perto da origem teriam valores muito perto de
+$f(0, 0) = 0$. Agora ande pela diagonal $y = x$. Para todo $t \neq 0$,
+
+$$
+f(t, t) = \frac{t \times t}{t^2 + t^2} = \frac{t^2}{2t^2} = \frac{1}{2}.
+$$
+
+Há pontos tão perto da origem quanto se queira, como $(0{,}001;\ 0{,}001)$,
+com valor $\frac{1}{2}$. O valor na origem é 0. A superfície salta.
+
+<Superficie3D
+  explorer="parciais-sem-continuidade"
+  f={(x, y) => (x === 0 && y === 0 ? 0 : (x * y) / (x * x + y * y))}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  z={[-0.5, 0.5]}
+  n={30}
+  view={[30, 48]}
+  aspect={[1, 1, 0.55]}
+  ticks={{z: [0.5]}}
+  curves={[
+    {x: (s) => s, y: () => 0, t: [-1, 1], tone: 3},
+    {x: () => 0, y: (s) => s, t: [-1, 1], tone: 3},
+    {x: (s) => s, y: (s) => s, t: [0.04, 1], tone: 2, label: 'z = \\tfrac{1}{2}', dx: 10, dy: -10},
+    {x: (s) => s, y: (s) => s, t: [-1, -0.04], tone: 2},
+  ]}
+  points={[
+    {at: [0, 0, 0], label: 'O', tone: 3, dx: 14, dy: 14, hidden: false},
+    {at: [0, 0, 0.5], tone: 2, hidden: true},
+  ]}
+  caption="z = xy/(x² + y²), com valor 0 na origem O. Sobre os dois eixos (verde) a superfície está na altura 0: por isso as duas parciais em O valem 0. Sobre a diagonal y = x (laranja) ela está na altura 1/2 e chega tão perto quanto se queira do ponto acima da origem (bolinha vazada); o valor na origem é 0 (ponto cheio O, embaixo)."
+/>
+
+A figura mostra onde está o defeito. As parciais olham para a superfície só
+ao longo de duas retas, os eixos $x$ e $y$. Sobre essas retas a função é
+zero, e nada de errado aparece. O salto está nas outras direções, que as
+parciais não enxergam.
+
+A conclusão é um enunciado com o sentido certo:
+
+> Com duas ou mais entradas, as parciais existirem num ponto **não**
+> implica que a função seja contínua nesse ponto.
+
+A [9.32 Limite e continuidade](./limite-e-continuidade) define limite e
+continuidade com duas entradas e volta a esta função, chegando à origem por
+vários caminhos. A [9.33 Plano tangente e diferenciabilidade](./plano-tangente-e-diferenciabilidade)
+apresenta uma condição mais forte que a existência das parciais: ser
+**diferenciável**. Uma função diferenciável num ponto é contínua nele, como
+no Cálculo 1. Por isso a função deste exemplo não é diferenciável na origem.
+
+<details>
+<summary>Confira: na reta $y = 2x$, quanto vale $f(t, 2t)$ para $t \neq 0$? Isso muda a conclusão?</summary>
+
+$f(t, 2t) = \frac{2t^2}{t^2 + 4t^2} = \frac{2t^2}{5t^2} = \frac{2}{5}$. Mais uma
+reta com pontos tão perto da origem quanto se queira e valor longe de 0. A
+conclusão não muda: a função não é contínua na origem, embora as duas
+parciais existam ali.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: um polinômio
+
+Calcule as parciais de $f(x, y) = 3x^2 + 2xy - y^3 + 5$ no ponto $(1,\ 2)$.
+
+**Previsão.** Em $x$, perto de $(1,\ 2)$, as parcelas com $x$ são positivas
+e crescem com $x$: a parcial em $x$ deve ser positiva. Em $y$, o $2xy$ sobe 2 por unidade
+de $y$ (com $x = 1$), e o $-y^3$ cai bem mais depressa que isso perto de
+$y = 2$: a parcial em $y$ deve ser negativa.
+
+**Em $x$** (o $y$ é um número): $3x^2$ dá $6x$; $2xy$ é $2y$ vezes $x$ e dá
+$2y$; $-y^3$ e $5$ não têm $x$ e dão 0. Então $f_x = 6x + 2y$, e
+$f_x(1, 2) = 6 + 4 = 10$.
+
+**Em $y$** (o $x$ é um número): $3x^2$ dá 0; $2xy$ é $2x$ vezes $y$ e dá
+$2x$; $-y^3$ dá $-3y^2$; $5$ dá 0. Então $f_y = 2x - 3y^2$, e
+$f_y(1, 2) = 2 - 12 = -10$.
+
+**Conferência com $h = 0{,}001$.** $f(1, 2) = 3 + 4 - 8 + 5 = 4$. Em $x$, o
+quociente dá $10{,}003$; em $y$, dá $-10{,}006$. As duas previsões de sinal
+se confirmaram.
+
+### Exemplo 2: a conta dividida
+
+Pause e tente antes de ler. Uma conta de $x$ reais é dividida igualmente
+entre $y$ pessoas: cada uma paga $f(x, y) = \frac{x}{y}$, com $y > 0$. Com
+uma conta de R\$ 120 e 4 pessoas, cada uma paga R\$ 30. Calcule as duas
+parciais nesse ponto e diga o que cada uma significa.
+
+**Previsão.** Uma conta maior aumenta a parte de cada um; mais gente diminui.
+Então $f_x > 0$ e $f_y < 0$.
+
+**Em $x$.** Com $y$ parado, $\frac{x}{y} = \frac{1}{y} \times x$ e
+$f_x = \frac{1}{y}$. No ponto: $\frac{1}{4} = 0{,}25$. Cada real a mais na
+conta aumenta a parte de cada pessoa em R\$ 0,25.
+
+**Em $y$.** Com $x$ parado, $\frac{x}{y} = x \times y^{-1}$, e pela regra da
+potência ([9.9](../calculo-1/regras-de-derivacao)),
+$f_y = x \times (-1)\,y^{-2} = -\frac{x}{y^2}$. No ponto:
+$-\frac{120}{16} = -7{,}5$. Perto de 4 pessoas, a parte de cada uma cai a
+uma taxa de R\$ 7,50 por pessoa a mais.
+
+**Conferência.** Com $h = 0{,}001$, os quocientes dão $0{,}25$ e
+$-7{,}498$. Repare que trocar 4 pessoas por 5 faz a parte cair de R\$ 30
+para R\$ 24, só R\$ 6. A taxa de $-7{,}5$ vale exatamente em $y = 4$; ao
+longo do passo inteiro, de 4 para 5, ela vai ficando menor em tamanho.
+
+### Exemplo 3: regra da cadeia dentro de uma parcial
+
+Pause e tente antes de ler. Calcule as parciais de $f(x, y) = e^{xy}$ no ponto
+$(1,\ 2)$.
+
+**Previsão da forma.** A função de fora é $e^{u}$, e a de dentro é
+$u = xy$. Pela regra da cadeia ([9.11](../calculo-1/regra-da-cadeia)), cada
+parcial vai ser $e^{xy}$ vezes a parcial de dentro.
+
+**Em $x$.** Com $y$ parado, a de dentro, $xy$, tem derivada $y$. Então
+$f_x = e^{xy} \times y = y\,e^{xy}$, e $f_x(1, 2) = 2e^2 \approx 14{,}778$.
+
+**Em $y$.** Com $x$ parado, $xy$ tem derivada $x$. Então
+$f_y = x\,e^{xy}$, e $f_y(1, 2) = e^2 \approx 7{,}389$.
+
+**Conferência com $h = 0{,}001$.** Os quocientes dão $14{,}793$ e $7{,}393$.
+A diferença para os valores exatos é de poucos centésimos, maior que nos
+exemplos anteriores. O motivo é a curvatura: a fatia $y = 2$ é $e^{2x}$, e a
+segunda derivada dela em $x = 1$ é $4e^2 \approx 29{,}6$, um número grande. Com $h = 0{,}0001$, os quocientes dão $14{,}780$ e $7{,}389$.
+
+### Exemplo 4: a perda de um modelo
+
+Pause e tente antes de ler. Um modelo $\hat{y} = wx + b$ recebe um único
+exemplo, com entrada $x = 2$ e resposta certa $y = 5$. A perda desse exemplo
+é o erro ao quadrado, $L(w, b) = (2w + b - 5)^2$. Calcule as parciais no
+ponto $w = 1$, $b = 1$.
+
+**Previsão.** Em $(1,\ 1)$, a previsão é $2 + 1 = 3$, abaixo da resposta 5.
+Aumentar $w$ ou $b$ aproxima a previsão de 5, então as duas parciais devem
+ser negativas: a perda cai quando cada parâmetro sobe.
+
+**Em $w$.** A função de fora é o quadrado; a de dentro, $2w + b - 5$, tem
+derivada 2 em $w$ (o $b$ é um número). Então
+$\frac{\partial L}{\partial w} = 2(2w + b - 5) \times 2$. No ponto:
+$2 \times (-2) \times 2 = -8$.
+
+**Em $b$.** A de dentro tem derivada 1 em $b$. Então
+$\frac{\partial L}{\partial b} = 2(2w + b - 5)$, e no ponto: $-4$.
+
+**Conferência com $h = 0{,}001$.** $L(1{,}001;\ 1) = (-1{,}998)^2 = 3{,}992004$,
+e o quociente é $\frac{3{,}992004 - 4}{0{,}001} = -7{,}996$. Em $b$, o
+quociente dá $-3{,}999$. Batem. O $w$ derruba a perda duas vezes mais depressa
+que o $b$, porque ele vem multiplicado pela entrada $x = 2$.
+
+## Erros comuns
+
+> **Erro 1: derivar o $y$ como se ele também andasse.** Em
+> $\frac{\partial}{\partial x}(x^2 y)$, é tentador usar a regra do produto
+> ([9.10](../calculo-1/regras-do-produto-e-do-quociente)) e escrever
+> $2x \times y + x^2 \times 1 = 2xy + x^2$, como se a derivada de $y$ fosse 1.
+> Mas na parcial em $x$ o $y$ está parado, e a derivada dele é 0. Teste em
+> $(1,\ 2)$: a conta errada dá $4 + 1 = 5$; o quociente com $h = 0{,}001$ dá
+> $4{,}002$. O certo é $2xy = 4$.
+
+> **Erro 2: esquecer o $y$ que multiplica.** É o erro oposto:
+> $\frac{\partial}{\partial x}(x^2 y) = 2x$, como se o $y$ sumisse. Ele não
+> some, porque é um número multiplicando, e a constante que multiplica fica.
+> Teste em $(1,\ 3)$: $2x$ daria 2, mas o quociente com $h = 0{,}001$ dá
+> $\frac{3 \times 1{,}001^2 - 3}{0{,}001} = 6{,}003$. O certo é
+> $2xy = 6$. Na figura do corte $y = b$, a inclinação muda com o $b$; uma
+> resposta sem $y$ não poderia mudar.
+
+> **Erro 3: derivar uma parcela que não tem a variável.** Em
+> $\frac{\partial}{\partial x}(y^3 + x)$, escrever $3y^2 + 1$ é derivar o
+> $y^3$ como se fosse a variável. Com $y$ parado, $y^3$ é uma constante, e
+> dá 0. Teste em $(1,\ 2)$: a conta errada dá 13, e o quociente dá
+> $\frac{(8 + 1{,}001) - (8 + 1)}{0{,}001} = 1$.
+
+> **Erro 4: somar o $h$ nas duas entradas.** Escrever
+> $\frac{f(a + h,\ b + h) - f(a,\ b)}{h}$ é andar na diagonal, e isso não é
+> nenhuma das duas parciais. Teste com $f = x^2 y$ em $(1,\ 2)$ e
+> $h = 0{,}001$: $\frac{f(1{,}001;\ 2{,}001) - 2}{0{,}001} \approx 5{,}004$,
+> perto de $f_x + f_y = 4 + 1$, e não de $f_x = 4$. Na parcial, o $h$ entra
+> numa coordenada só.
+
+> **Erro 5: concluir continuidade a partir das parciais.** As parciais de
+> $\frac{xy}{x^2 + y^2}$ (com 0 na origem) existem na origem, e a função não
+> é contínua ali. Com uma entrada, derivável implica contínua; com duas, as
+> parciais existirem não basta. Uma condição que garante continuidade é ser
+> diferenciável, na 9.33.
+
+> **Erro 6: usar a regra da potência quando a letra que anda está no
+> expoente.** Em $x^y$ (com $x > 0$), a regra certa depende de qual letra
+> anda. Na parcial em $x$, o expoente $y$ está parado, e $x^y$ é uma potência
+> de expoente fixo: pela regra da potência
+> ([9.9](../calculo-1/regras-de-derivacao)),
+> $\frac{\partial}{\partial x}(x^y) = y\,x^{y - 1}$. Na parcial em $y$, quem
+> está parada é a base $x$, e $x^y$ é uma exponencial de base fixa: pela
+> [9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo),
+> $\frac{\partial}{\partial y}(x^y) = x^y \ln x$. Escrever $y\,x^{y - 1}$
+> também para a parcial em $y$ é usar a regra da potência com a letra que
+> anda no expoente. Teste em $(2,\ 3)$: a conta errada dá $3 \times 2^2 = 12$;
+> o quociente $\frac{2^{3{,}001} - 2^3}{0{,}001}$ dá $5{,}547$, perto de
+> $8 \ln 2 \approx 5{,}545$.
+
+## Perguntas de verificação
+
+1. Por que a derivada parcial em $x$ pode ser calculada com as regras do
+   Cálculo 1?
+2. Na definição de $\frac{\partial f}{\partial x}(a, b)$, o que muda entre os
+   dois pontos do quociente, e o que fica igual?
+3. Em $\frac{\partial}{\partial x}(x^2 y) = 2xy$, a resposta tem $y$. Se o
+   $y$ está parado, por que ele aparece?
+4. Qual é a diferença entre $f_x(1, 2)$ e $f_x$?
+5. Por que uma superfície tem duas parciais num ponto, e uma curva tinha uma
+   derivada só?
+6. A conferência com $h = 0{,}001$ deu $4{,}002$ para uma parcial que vale 4.
+   De onde vem o $0{,}002$?
+7. Por que as parciais de $\frac{xy}{x^2 + y^2}$ (com 0 na origem) não
+   “veem” o salto na origem?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a parcial em $x$ no ponto $(a, b)$ é, por definição, a derivada
+   comum da fatia $x \mapsto f(x, b)$. A fatia é uma função de uma variável,
+   e o $y$ dentro dela é o número $b$. Toda regra do Cálculo 1 vale para ela.
+2. Muda só a primeira coordenada: $a$ num ponto, $a + h$ no outro. A segunda
+   coordenada é $b$ nos dois. É isso que faz o quociente medir a inclinação
+   dentro da fatia $y = b$.
+3. Porque o $y$ escolhe a fatia. Com $y = b$, a fatia é a parábola $b\,x^2$,
+   e parábolas diferentes têm inclinações diferentes em $x = 1$: $2b$. O $y$
+   não varia durante a derivada, mas o valor em que ele foi congelado decide
+   qual curva está sendo derivada.
+4. $f_x(1, 2)$ é um número: a inclinação da fatia $y = 2$ em $x = 1$. Já
+   $f_x$ é uma função de duas entradas, que dá essa inclinação em cada ponto.
+   Para $f = x^2 y$, $f_x$ é $2xy$, e $f_x(1, 2) = 4$.
+5. Porque numa superfície se pode andar em muitas direções a partir do ponto,
+   e cada direção tem a sua inclinação. As duas parciais medem as direções
+   dos eixos. Numa curva só há uma direção para andar (para a frente ou para
+   trás no eixo $x$), e por isso uma derivada.
+6. O quociente é a inclinação de uma secante, e não da tangente. Para
+   $x^2 y$ em $(1,\ 2)$, o quociente vale $4 + 2h$, e com $h = 0{,}001$ a
+   sobra é $2h = 0{,}002$.
+7. Porque cada parcial olha a função ao longo de uma reta só, um dos eixos,
+   e sobre os dois eixos a função vale 0. O salto aparece em outras direções,
+   como a diagonal, onde a função vale $\frac{1}{2}$ perto da origem.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Qual destes quocientes, com $h$ indo a zero, dá
+   $\frac{\partial f}{\partial y}(2, 5)$?
+   a) $\frac{f(2 + h,\ 5) - f(2,\ 5)}{h}$;
+   b) $\frac{f(2,\ 5 + h) - f(2,\ 5)}{h}$;
+   c) $\frac{f(2 + h,\ 5 + h) - f(2,\ 5)}{h}$.
+2. Em $f(x, y) = 4x^3 y^2 + 7y$, para calcular $f_x$: que parte de
+   $4x^3 y^2$ faz papel de número? E o que acontece com $7y$?
+3. O que diz, em palavras, a frase $f_y(1, 3) = 5$?
+
+### 2. Explicação
+
+4. Explique, com a figura do corte $y = b$, por que
+   $\frac{\partial}{\partial x}(x^2 y)$ depende de $y$.
+5. Na tarifa nova $Q(d, t) = 5 + 2d + 0{,}5t + 0{,}01t^2$, a parcial em $t$
+   não depende de $d$. O que isso diz sobre as fatias $d = 4$, $d = 8$ e
+   $d = 12$?
+
+### 3. Aplicação direta
+
+6. Para $f(x, y) = x^3 - 4xy + 2y^2$, calcule $f_x$ e $f_y$ e os valores no
+   ponto $(2,\ 1)$.
+7. Para $g(x, y) = 5x^2 y^3$, calcule $g_x$ e $g_y$ no ponto $(1,\ -1)$.
+8. Confira o $f_x(2, 1)$ do Exercício 6 com o quociente da definição e
+   $h = 0{,}001$. Escreva os dois pontos em que $f$ é calculada.
+
+### 4. Variação
+
+9. a) Para $q(x, y) = \sen(xy)$, calcule $q_x$ e $q_y$ no ponto $\left(\frac{\pi}{2},\ 2\right)$.
+   b) Para $p(x, y) = y^x$, com $y > 0$, calcule $p_x$ e $p_y$ no ponto
+   $(2,\ 5)$.
+10. Para $f(x, y, z) = x^2 + yz^3 - 2xz$, calcule as três parciais no ponto
+    $(1,\ 2,\ 1)$.
+11. A distância de $(x, y)$ até a origem é $r(x, y) = \sqrt{x^2 + y^2}$.
+    a) Calcule $r_x$ e $r_y$ no ponto $(3,\ 4)$.
+    b) Existe $r_x(0, 0)$? (Olhe a fatia $y = 0$.)
+
+### 5. Problema misto
+
+12. No aquecedor de [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos),
+    com o modelo $\hat{y} = wx + b$, a perda (a média dos cinco erros ao
+    quadrado) é
+    $L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$.
+    a) Calcule $\frac{\partial L}{\partial w}$ e $\frac{\partial L}{\partial b}$.
+    b) Calcule as duas no ponto $(0,\ 0)$.
+    c) Na [1.3](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente),
+    sem o $b$, a perda era $L(w) = 11w^2 - 33w + 24{,}772$, com o mínimo em
+    $w = 1{,}5$. Mostre que essa é a fatia $b = 0$ de $L(w, b)$.
+    d) Calcule as duas parciais em $(1{,}5;\ 0)$. O ponto $(1{,}5;\ 0)$ é o
+    fundo da superfície inteira? Explique com os números.
+13. Uma lata tem volume $V = \pi r^2 H$, com raio $r$ e altura $H$ em
+    centímetros. Com $r = 4$ e $H = 10$, o fabricante pode aumentar o raio em
+    $0{,}1$ cm ou a altura em $0{,}1$ cm. Use as parciais para estimar quanto
+    volume cada opção acrescenta, e diga qual rende mais.
+
+### 6. Justificativa
+
+14. Pela definição (com o limite), mostre que, para $f(x, y) = xy^2$, vale
+    $\frac{\partial f}{\partial y}(a, b) = 2ab$.
+15. Para $f(x, y) = \frac{xy}{x^2 + y^2}$ fora da origem e $f(0, 0) = 0$,
+    explique por que $f_y(0, 0) = 0$ usando só a definição, e por que isso
+    não contradiz a função ter um salto na origem.
+16. Um colega diz: “a derivada parcial é uma operação nova, com regras
+    próprias, que precisam ser decoradas”. Explique por que ele está errado.
+
+<details>
+<summary>Dica para o Exercício 12 d)</summary>
+
+O fundo da superfície precisa ser um fundo em todas as direções. Olhe o sinal
+de $\frac{\partial L}{\partial b}$ no ponto: o que acontece com a perda se o
+$b$ subir um pouco?
+
+</details>
+
+<details>
+<summary>Dica para o Exercício 14</summary>
+
+Escreva $f(a,\ b + h) = a(b + h)^2$, expanda o quadrado e subtraia $ab^2$.
+Todo termo que sobra tem um $h$ para cancelar.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. b). O $h$ entra só na segunda coordenada, a do $y$. O a) dá $f_x(2, 5)$, e
+   o c) anda na diagonal, que não é nenhuma das parciais.
+2. O $4y^2$ é o número que multiplica $x^3$; a parcela dá
+   $4y^2 \times 3x^2 = 12x^2 y^2$. O $7y$ não tem $x$, é uma constante na
+   fatia, e dá 0. Então $f_x = 12x^2 y^2$.
+3. No ponto $(1,\ 3)$, com o $x$ parado em 1, a função sobe a uma taxa de 5
+   por unidade de $y$. No gráfico de $f$, a fatia $x = 1$ tem tangente com inclinação
+   5 em $y = 3$.
+4. O corte $y = b$ produz a fatia $b\,x^2$, e a tangente em $x = 1$ tem
+   inclinação $2b$. Cortes diferentes dão parábolas diferentes, com
+   inclinações diferentes. Então a parcial em $x$ depende de qual corte foi
+   feito, isto é, do valor de $y$: $2xy$.
+5. As três fatias são a mesma parábola em alturas diferentes: a de $d = 8$
+   fica 8 reais acima da de $d = 4$ (4 km a mais, a R\$ 2,00 por
+   km), e a de $d = 12$, mais 8 reais acima. Num mesmo tempo $t$, as três
+   têm a mesma inclinação, $0{,}5 + 0{,}02t$.
+6. $f_x = 3x^2 - 4y$ e $f_y = -4x + 4y$. Em $(2,\ 1)$: $f_x = 12 - 4 = 8$ e
+   $f_y = -8 + 4 = -4$. Se você encontrou $f_x = 3x^2 - 4y - 4x$, derivou o
+   $-4xy$ como produto de duas variáveis (Erro 1). Se encontrou
+   $f_y = -4x + 4y + 3x^2$, derivou o $x^3$ como se tivesse $y$ (Erro 3).
+7. $g_x = 10xy^3$ e $g_y = 15x^2 y^2$. Em $(1,\ -1)$:
+   $g_x = 10 \times 1 \times (-1) = -10$ e $g_y = 15 \times 1 \times 1 = 15$.
+   Se o sinal de $g_x$ saiu positivo, confira $(-1)^3 = -1$.
+8. Os pontos são $(2,\ 1)$ e $(2{,}001;\ 1)$: o $h$ entra só no $x$.
+   $f(2, 1) = 8 - 8 + 2 = 2$ e $f(2{,}001;\ 1) = 2{,}008006001$. O quociente é
+   $\frac{2{,}008006001 - 2}{0{,}001} \approx 8{,}006$. Bate com o 8. Se você
+   calculou em $(2{,}001;\ 1{,}001)$, somou o $h$ nas duas entradas (Erro 4).
+9. a) Pela regra da cadeia: $q_x = \cos(xy) \times y$ e
+   $q_y = \cos(xy) \times x$. Em $\left(\frac{\pi}{2},\ 2\right)$, o produto é
+   $xy = \pi$ e $\cos\pi = -1$: $q_x = 2 \times (-1) = -2$ e
+   $q_y = \frac{\pi}{2} \times (-1) = -\frac{\pi}{2} \approx -1{,}57$. Se você
+   encontrou $q_x = -1$, usou $\cos(xy)$ sem multiplicar pela derivada de
+   dentro, o $y$.
+   b) Em $x$, a base $y$ está parada, e $y^x$ é uma exponencial de base fixa:
+   $p_x = y^x \ln y$. Em $y$, o expoente $x$ está parado, e $y^x$ é uma
+   potência de expoente fixo: $p_y = x\,y^{x - 1}$. Em $(2,\ 5)$:
+   $p_x = 25 \ln 5 \approx 40{,}24$ e $p_y = 2 \times 5 = 10$. Com
+   $h = 0{,}001$, os quocientes dão $40{,}27$ e $10{,}001$. Se $p_x$ deu 10,
+   você usou a regra da potência com a letra que anda no expoente (Erro 6);
+   se $p_y$ deu $40{,}24$, trocou as regras no outro sentido.
+10. $f_x = 2x - 2z$, $f_y = z^3$ e $f_z = 3yz^2 - 2x$. Em $(1,\ 2,\ 1)$:
+    $f_x = 0$, $f_y = 1$ e $f_z = 6 - 2 = 4$. Com $h = 0{,}001$, os quocientes
+    dão $0{,}001$, $1$ e $4{,}006$.
+11. a) Pela regra da cadeia, $r_x = \frac{1}{2\sqrt{x^2 + y^2}} \times 2x = \frac{x}{\sqrt{x^2 + y^2}}$,
+    e do mesmo jeito $r_y = \frac{y}{\sqrt{x^2 + y^2}}$. Em $(3,\ 4)$, onde
+    $\sqrt{9 + 16} = 5$: $r_x = 0{,}6$ e $r_y = 0{,}8$.
+    b) Não existe. A fatia $y = 0$ é $r(x, 0) = \sqrt{x^2} = \lvert x \rvert$,
+    que tem bico em $x = 0$: o quociente $\frac{\lvert h \rvert}{h}$ vale 1
+    pela direita e $-1$ pela esquerda. A fórmula $\frac{x}{\sqrt{x^2 + y^2}}$
+    dá $\frac{0}{0}$ na origem, mas isso sozinho não decide nada: em
+    $\frac{xy}{x^2 + y^2}$ a fórmula também falha na origem, e a parcial
+    existe. Quem decide é a fatia, pela definição.
+12. a) $\frac{\partial L}{\partial w} = 22w + 6b - 33$ e
+    $\frac{\partial L}{\partial b} = 6w + 2b - 9{,}04$.
+    b) Em $(0,\ 0)$: $-33$ e $-9{,}04$.
+    c) Com $b = 0$, as parcelas $6wb$, $b^2$ e $-9{,}04b$ valem 0, e sobra
+    $L(w, 0) = 11w^2 - 33w + 24{,}772$, a perda da 1.3.
+    d) Em $(1{,}5;\ 0)$: $\frac{\partial L}{\partial w} = 33 + 0 - 33 = 0$ e
+    $\frac{\partial L}{\partial b} = 9 + 0 - 9{,}04 = -0{,}04$. A parcial em
+    $w$ zera, porque $w = 1{,}5$ é o fundo da fatia $b = 0$. Mas a parcial em
+    $b$ é negativa: subir um pouco o $b$ ainda baixa a perda. Então
+    $(1{,}5;\ 0)$ não é o fundo da superfície inteira. Se você respondeu “é
+    o fundo, porque a derivada zerou”, olhou só uma das duas parciais.
+13. $\frac{\partial V}{\partial r} = 2\pi r H = 80\pi \approx 251{,}3$ cm³ por
+    cm, e $\frac{\partial V}{\partial H} = \pi r^2 = 16\pi \approx 50{,}3$ cm³
+    por cm. Com passos de $0{,}1$ cm: o raio acrescenta cerca de
+    $25{,}1$ cm³, e a altura cerca de $5{,}03$ cm³. O raio rende cerca de cinco
+    vezes mais. (A conta exata para o raio dá
+    $\pi(4{,}1^2 - 4^2) \times 10 \approx 25{,}4$ cm³; para a altura, a
+    estimativa já é exata, porque a fatia com $r$ fixo é uma reta em $H$.)
+14. $f(a,\ b + h) - f(a,\ b) = a(b^2 + 2bh + h^2) - ab^2 = 2abh + ah^2$. Para
+    $h \neq 0$, dividindo por $h$: $2ab + ah$. Quando $h$ vai a zero, isso
+    vai a $2ab$. Então $\frac{\partial f}{\partial y}(a, b) = 2ab$, o mesmo
+    que derivar $a\,y^2$ com $a$ fazendo papel de número.
+15. Na definição, só o $y$ anda: os pontos são $(0,\ 0)$ e $(0,\ h)$. Para
+    $h \neq 0$, $f(0, h) = \frac{0}{h^2} = 0$, e o quociente é
+    $\frac{0 - 0}{h} = 0$; o limite é 0. Não há contradição, porque a parcial
+    só usa os pontos do eixo $y$, e ali a função é zero. O salto aparece em
+    pontos fora dos eixos, como os da diagonal, onde a função vale
+    $\frac{1}{2}$. A parcial não olha esses pontos.
+16. A parcial em $x$ é a derivada comum da fatia $x \mapsto f(x, b)$, uma
+    função de uma variável. Por isso as regras são as do Cálculo 1, sem
+    nenhuma nova. O que é novo é uma decisão antes de derivar: qual entrada
+    anda e quais ficam paradas.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** a derivada parcial congela todas as entradas menos uma
+  e deriva como no Cálculo 1. Na superfície, é a inclinação da tangente à
+  fatia cortada por um plano vertical.
+- **A definição:**
+  $\frac{\partial f}{\partial x}(a, b) = \lim_{h \to 0} \frac{f(a + h,\ b) - f(a,\ b)}{h}$,
+  com o $h$ numa coordenada só. Forma curta: $f_x$. Com $n$ entradas, o ponto
+  novo é $\vec{x} + h\,\vec{e}_i$.
+- **O cálculo:** as regras do Cálculo 1, com as outras letras tratadas como
+  números. $\frac{\partial}{\partial x}(x^2 y) = 2xy$, e não $2x$ nem
+  $2xy + x^2$.
+- **A conferência:** o quociente com $h = 0{,}001$, com o $h$ somado só na
+  entrada em relação à qual se deriva, deve diferir da conta à mão só em
+  milésimos ou poucos centésimos, quando a parcial tem poucas unidades ou
+  dezenas. Na dúvida, refaça com $h = 0{,}0001$: com a conta certa, a
+  diferença encolhe.
+- **O cuidado:** as parciais existirem num ponto não garante continuidade
+  ali, como mostra $\frac{xy}{x^2 + y^2}$ com 0 na origem.
+- **Com o que se conecta:** a derivada da [9.7](../calculo-1/a-derivada) e as
+  regras da [9.9](../calculo-1/regras-de-derivacao) à
+  [9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo); a fatia da
+  [9.29](./funcoes-de-varias-variaveis); adiante, o plano tangente, o
+  gradiente e a jacobiana.
+
+A próxima lição, [9.32 Limite e continuidade](./limite-e-continuidade), dá a
+definição de limite com duas entradas e mostra por que, na função
+$\frac{xy}{x^2 + y^2}$, o valor perto da origem depende do caminho por onde
+se chega.

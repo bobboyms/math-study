@@ -1,0 +1,1117 @@
+---
+title: Descida do gradiente
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import DescidaComponentes from '@site/src/components/DescidaComponentes';
+
+export const perda = (w, b) => 11 * w * w + 6 * w * b + b * b - 33 * w - 9.04 * b + 24.772;
+
+export const gradPerda = (w, b) => [22 * w + 6 * b - 33, 6 * w + 2 * b - 9.04];
+
+export const anguloAteM = (w, b) => {
+  const g = gradPerda(w, b);
+  const d = [1.47 - w, 0.11 - b];
+  const ng = Math.hypot(g[0], g[1]);
+  const nd = Math.hypot(d[0], d[1]);
+  if (ng < 1e-9 || nd < 1e-9) return '\\text{você está no mínimo } M';
+  const c = Math.max(-1, Math.min(1, (-g[0] * d[0] - g[1] * d[1]) / (ng * nd)));
+  const a = (Math.acos(c) * 180) / Math.PI;
+  return `\\text{ângulo entre } -\\nabla L \\text{ e o rumo de } M \\approx ${a.toFixed(0)}^\\circ`;
+};
+
+export const sela = (x, y) => (1 - x * y) * (1 - x * y);
+
+export const gradSela = (x, y) => [-2 * y * (1 - x * y), -2 * x * (1 - x * y)];
+
+# Descida do gradiente
+
+## Problema motivador: a receita de um parâmetro, agora com dois
+
+Na lição [1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+do deep learning, o modelo do aquecedor tinha um parâmetro só, a potência
+$w$. A descida partiu de $w_0 = 0$ com a taxa $\eta = 0{,}04$ e, em cinco
+passos, chegou a $1{,}49996$ kW, a menos de $0{,}0001$ do fundo $1{,}5$.
+
+Depois, o modelo ganhou um segundo parâmetro: a previsão de consumo passou a
+ser $\hat{y} = wx + b$, com $x$ em horas
+([9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis)). A perda
+média nos cinco usos virou uma função de duas variáveis,
+
+$$
+L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772,
+$$
+
+e a lição [9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor)
+achou o fundo resolvendo o sistema “gradiente igual a zero”:
+$M = (1{,}47;\ 0{,}11)$, com $L(M) = 0{,}0198$. Uma rede neural não tem esse
+sistema para resolver (a 1.3 explica por quê). Ela tem só o gradiente no
+ponto onde está.
+
+Então aplique a mesma receita da 1.3, com os dois parâmetros: parta da
+origem, onde $L(0, 0) = 24{,}772$, e dê cinco passos com $\eta = 0{,}04$,
+cada parâmetro andando contra a sua derivada. A figura mostra o resultado.
+
+<MapaDeNivel
+  explorer="descida-motivador"
+  f={perda}
+  grad={gradPerda}
+  x={[-0.2, 2.2]}
+  y={[-1, 1.2]}
+  levels={[0.05, 0.5, 2, 5, 10, 20]}
+  bands
+  n={100}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  descent={{from: [0, 0], eta: 0.04, steps: 5}}
+  points={[{at: [1.47, 0.11], label: 'M', tone: 3, dx: 14, dy: -14}]}
+  caption="Curvas de nível da perda do aquecedor com dois parâmetros, L(w, b), e cinco passos da descida com η = 0,04 a partir da origem (laranja). O primeiro passo é longo; os outros quatro quase não saem do lugar. Depois de cinco passos, o ponto ainda está longe do mínimo M."
+/>
+
+Depois de cinco passos, o ponto está em $(1{,}3986;\ 0{,}3678)$, a uns
+$0{,}27$ de $M$, com perda $0{,}0319$. É pior que os $0{,}022$ do modelo de
+um parâmetro só, que tinha $b = 0$. O primeiro passo andou muito, e os
+outros quatro, quase nada.
+
+> **Pergunta central:** com dois parâmetros, para onde aponta o passo contra
+> o gradiente, por que a mesma taxa que funcionava tão bem com um parâmetro
+> agora anda tão devagar, e que taxas fazem a descida chegar a $M$?
+
+A seção **Resolvendo o problema do aquecedor** responde com um número que a
+lição [9.39 Segunda ordem e hessiana](./derivadas-de-segunda-ordem-e-hessiana)
+já calculou: a maior curvatura da perda, $\approx 23{,}66$.
+
+## Roteiro da lição
+
+1. Com dois parâmetros, cada um anda contra a sua derivada parcial, os dois
+   ao mesmo tempo: $\vec{p}_{k+1} = \vec{p}_k - \eta\,\nabla L(\vec{p}_k)$.
+2. O passo vai na direção de maior descida da 9.35. Essa direção é
+   perpendicular à curva de nível, e por isso não aponta para o mínimo.
+3. Repetido, o passo desenha uma trajetória: rápida através do vale das
+   elipses, lenta ao longo dele.
+4. A taxa esbarra na direção mais curva: perto do limite a trajetória faz
+   zigue-zague, e acima dele diverge.
+5. Numa perda quadrática, cada direção de autovetor da hessiana tem o seu
+   fator, $1 - \eta\lambda$. Por isso a descida converge, partindo de
+   qualquer ponto, se e somente se $0 < \eta < \frac{2}{\lambda_{\max}}$, e
+   a velocidade depende da razão entre a maior e a menor curvatura.
+6. A descida para onde o gradiente é zero, e esse ponto pode ser uma sela.
+
+## Para que isso serve?
+
+- **Treinar qualquer modelo com muitos parâmetros.** A regra é a mesma linha
+  com dois ou com um bilhão de parâmetros: cada um anda contra a sua parcial,
+  com a mesma taxa. Na
+  [9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz),
+  um passo com $\eta = 0{,}01$ nos oito parâmetros de uma camada levou a
+  perda de 5 para $2{,}45$.
+- **Escolher a taxa de aprendizado.** Na perda do aquecedor, a descida
+  converge com $\eta < 0{,}08452$ (cerca de $0{,}0845$) e diverge acima. O número vem da hessiana:
+  $\frac{2}{23{,}66} \approx 0{,}0845$. Com um parâmetro só, o limite era
+  $\frac{2}{22} \approx 0{,}0909$.
+- **Preparar os dados antes de treinar.** Medindo as horas a partir da média
+  (o meio do dia de uso, $x = 3$, vira $x' = 0$), o modelo
+  $\hat{y} = wx' + b'$ tem hessiana
+  $\begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}$, com curvaturas 4 e 2 no
+  lugar de $23{,}66$ e $0{,}338$. Com $\eta = \frac{1}{3}$, a descida chega
+  a $\lVert \nabla L \rVert$ menor que $0{,}001$ em 9 passos, contra 167 dos
+  dados originais com $\eta = 0{,}08$ (seção do problema resolvido). Centrar e reescalar as
+  entradas é um **costume da área** com esse motivo: deixar as curvaturas
+  parecidas.
+- **Dentro da matemática.** A descida é um jeito de resolver sistemas
+  lineares grandes: o mínimo do aquecedor é a solução das equações normais
+  da [11.12 Mínimos quadrados](../../algebra-linear/minimos-quadrados), e a
+  descida chega a ele sem escalonar nada.
+
+## Ideias anteriores que voltam aqui
+
+**1. A descida com um parâmetro
+([1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)).**
+Na perda $L(w) = 11w^2 - 33w + 24{,}772$, por quanto cada passo multiplica a
+distância ao fundo? Para que taxas a descida converge, e de onde vem o 22?
+
+<details>
+<summary>Conferir</summary>
+
+Por $1 - 22\eta$, porque $w_{k+1} - 1{,}5 = (1 - 22\eta)(w_k - 1{,}5)$. A
+descida converge, partindo de qualquer $w_0 \neq 1{,}5$, se e somente se o
+tamanho desse fator é menor que 1, isto é, $0 < \eta < \frac{2}{22} = \frac{1}{11}$.
+O 22 é a segunda derivada, $L''(w) = 22$: a curvatura.
+
+</details>
+
+**2. A direção de maior descida
+([9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)).**
+Num ponto onde $f$ é diferenciável e $\nabla f = (3,\ 4)$, em que direção
+unitária $f$ desce mais depressa, e quanto? Como essa direção fica em relação
+à curva de nível que passa pelo ponto?
+
+<details>
+<summary>Conferir</summary>
+
+Na direção $-\frac{(3,\ 4)}{5} = (-0{,}6;\ -0{,}8)$, com inclinação
+$-\lVert (3,\ 4) \rVert = -5$. Ela é perpendicular à curva de nível, porque o
+gradiente é.
+
+</details>
+
+**3. Curvatura numa direção e autovetores
+([9.39 Segunda ordem e hessiana](./derivadas-de-segunda-ordem-e-hessiana) e
+[11.11 Autovalores e autovetores](../../algebra-linear/autovalores-e-autovetores)).**
+A hessiana da perda do aquecedor é
+$H = \begin{bmatrix} 22 & 6 \\ 6 & 2 \end{bmatrix}$. Confira que
+$\vec{u} = (0{,}9637;\ 0{,}2669)$ é, com quatro casas, um autovetor de
+autovalor $\approx 23{,}66$.
+
+<details>
+<summary>Conferir</summary>
+
+$H\vec{u} = (22 \times 0{,}9637 + 6 \times 0{,}2669;\ 6 \times 0{,}9637 + 2 \times 0{,}2669) \approx (22{,}803;\ 6{,}316)$,
+e $23{,}66 \times \vec{u} \approx (22{,}803;\ 6{,}315)$. O vetor só mudou de
+tamanho: é autovetor. Pela 9.39, $23{,}66$ é a maior curvatura da perda, na
+direção de $\vec{u}$; a menor, $\approx 0{,}338$, fica na direção
+perpendicular, $(0{,}2669;\ -0{,}9637)$.
+
+</details>
+
+**4. O gradiente da perda
+([9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor)).**
+Quanto vale $\nabla L$ na origem? E em $M = (1{,}47;\ 0{,}11)$?
+
+<details>
+<summary>Conferir</summary>
+
+As parciais são $L_w = 22w + 6b - 33$ e $L_b = 6w + 2b - 9{,}04$. Na origem,
+$\nabla L(0, 0) = (-33;\ -9{,}04)$. Em $M$:
+$22 \times 1{,}47 + 6 \times 0{,}11 - 33 = 32{,}34 + 0{,}66 - 33 = 0$ e
+$6 \times 1{,}47 + 2 \times 0{,}11 - 9{,}04 = 8{,}82 + 0{,}22 - 9{,}04 = 0$.
+
+</details>
+
+**5. Pontos críticos ([9.40 Pontos críticos](./pontos-criticos)).**
+A função $f(x, y) = x^2 - y^2$ tem gradiente nulo na origem. A origem é
+mínimo?
+
+<details>
+<summary>Conferir</summary>
+
+Não. Pelo eixo $x$, $f(t, 0) = t^2$ sobe para os dois lados; pelo eixo $y$,
+$f(0, t) = -t^2$ desce. A origem é uma sela. Gradiente nulo é condição
+necessária para mínimo (de função diferenciável, no interior do domínio), e
+não suficiente.
+
+</details>
+
+Se alguma dessas perguntas não saiu, releia a lição correspondente antes de
+seguir.
+
+## Com dois parâmetros, cada um anda contra a sua parcial, ao mesmo tempo
+
+Na 1.3, o passo era $-\eta\,L'(w)$: a derivada dizia o lado e o tamanho. Com
+dois parâmetros, cada um tem a sua derivada, a parcial. A receita que você
+aplicou no motivador faz assim:
+
+1. No ponto atual $(w_k,\ b_k)$, calcule as duas parciais, $L_w$ e $L_b$.
+2. Multiplique cada uma pela mesma taxa $\eta$.
+3. Subtraia $\eta L_w$ do $w$ e $\eta L_b$ do $b$, **usando as parciais do
+   passo 1 nas duas contas**.
+4. Repita a partir do ponto novo.
+
+As duas parciais juntas são o gradiente (9.35). Por isso os passos 2 e 3 são
+uma conta só, com vetores: o ponto novo é o ponto atual menos $\eta$ vezes o
+gradiente.
+
+> **Descida do gradiente.** Seja $L\colon \mathbb{R}^n \to \mathbb{R}$
+> diferenciável. Escolha um ponto de partida $\vec{p}_0$ e uma taxa de
+> aprendizado $\eta > 0$. Para $k = 0, 1, 2, \ldots$, calcule
+>
+> $$
+> \vec{p}_{k+1} = \vec{p}_k - \eta\,\nabla L(\vec{p}_k).
+> $$
+
+Com dois parâmetros, $\vec{p}_k = (w_k,\ b_k)$, e a regra são duas contas
+lado a lado:
+
+$$
+w_{k+1} = w_k - \eta\,L_w(w_k, b_k), \qquad b_{k+1} = b_k - \eta\,L_b(w_k, b_k).
+$$
+
+**Dois passos à mão**, com $\eta = 0{,}02$, a taxa da tabela do laço da 1.3.
+Previsão: as duas parciais na origem são negativas, então os dois parâmetros
+devem aumentar; o $w$ deve andar uns 3,6 vezes o que o $b$ anda, porque
+$33 \div 9{,}04 \approx 3{,}65$.
+
+- Passo 1: $\nabla L(0, 0) = (-33;\ -9{,}04)$. O passo é
+  $-0{,}02 \times (-33;\ -9{,}04) = (0{,}66;\ 0{,}1808)$, e
+  $\vec{p}_1 = (0{,}66;\ 0{,}1808)$. A perda caiu de $24{,}772$ para
+  $6{,}8978$.
+- Passo 2: $L_w = 22 \times 0{,}66 + 6 \times 0{,}1808 - 33 = -17{,}3952$ e
+  $L_b = 6 \times 0{,}66 + 2 \times 0{,}1808 - 9{,}04 = -4{,}7184$. O passo é
+  $(0{,}347904;\ 0{,}094368)$, e
+  $\vec{p}_2 \approx (1{,}0079;\ 0{,}2752)$, com perda $1{,}9380$.
+
+Na figura, a seta laranja é o primeiro passo, e as duas tracejadas são as
+suas partes: $0{,}66$ em $w$ e $0{,}1808$ em $b$.
+
+<MapaDeNivel
+  explorer="descida-um-passo"
+  f={perda}
+  x={[-0.2, 1.8]}
+  y={[-0.6, 0.9]}
+  levels={[0.5, 2, 5, 10, 20]}
+  bands
+  n={90}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  arrows={[{from: [0, 0], to: [0.66, 0.1808], tone: 2, width: 3}]}
+  segments={[
+    {from: [0, 0], to: [0.66, 0], tone: 1, dashed: true},
+    {from: [0.66, 0], to: [0.66, 0.1808], tone: 1, dashed: true},
+  ]}
+  labels={[
+    {at: [0.3, 0.09], math: '-\\eta \\nabla L', tone: 2, dx: -6, dy: -16, fontSize: 14},
+    {at: [0.25, 0], math: '0{,}66', tone: 1, dy: 16, fontSize: 13},
+    {at: [0.66, 0.09], math: '0{,}1808', tone: 1, dx: 34, fontSize: 13},
+  ]}
+  points={[
+    {at: [0, 0], label: '\\vec{p}_0', tone: 2, dx: -16, dy: -14},
+    {at: [0.66, 0.1808], label: '\\vec{p}_1', tone: 2, dx: 12, dy: -16},
+    {at: [1.47, 0.11], label: 'M', tone: 3, dx: 14, dy: -14},
+  ]}
+  caption="O primeiro passo com η = 0,02 a partir da origem. A seta laranja é −η∇L = (0,66; 0,1808); as tracejadas azuis são as duas partes dela, uma por parâmetro. Cada parâmetro andou contra a sua parcial, e os dois andaram ao mesmo tempo."
+/>
+
+**Exemplo.** O cálculo acima: de $(0,\ 0)$ para $(0{,}66;\ 0{,}1808)$ e para
+$(1{,}0079;\ 0{,}2752)$, com a perda caindo a cada passo.
+
+**Contraexemplo: um parâmetro de cada vez.** Uma variante tentadora faz o
+passo 3 em sequência: anda o $w$ primeiro e calcula a parcial do $b$ já no
+ponto com o $w$ novo. Partindo da origem, o $w$ vai a $0{,}66$ como antes,
+mas a parcial em $b$ passa a ser calculada em $(0{,}66;\ 0)$, onde vale
+$6 \times 0{,}66 - 9{,}04 = -5{,}08$, e o $b$ vai a $0{,}1016$ em vez de
+$0{,}1808$. Esse método existe e às vezes funciona, mas é outro algoritmo,
+com outras contas de convergência. A descida do gradiente usa um gradiente
+só por passo, calculado antes de mexer em qualquer parâmetro.
+
+<details>
+<summary>Confira: a partir de (1; 0,5), com η = 0,05, qual é o ponto seguinte?</summary>
+
+$L_w(1;\ 0{,}5) = 22 + 3 - 33 = -8$ e $L_b(1;\ 0{,}5) = 6 + 1 - 9{,}04 = -2{,}04$.
+O ponto novo é $(1 + 0{,}05 \times 8;\ 0{,}5 + 0{,}05 \times 2{,}04) = (1{,}4;\ 0{,}602)$.
+A perda cai de $1{,}502$ para $\approx 0{,}1091$.
+
+</details>
+
+## O passo vai na direção de maior descida, e ela não aponta para o mínimo
+
+A regra subtrai $\eta\,\nabla L$. Por que essa direção, e não outra?
+O teorema da maior subida da 9.35 responde, para um ponto onde $L$ é
+diferenciável e $\nabla L \neq \vec{0}$:
+
+- entre todas as direções unitárias, a perda cai mais depressa, logo ao sair
+  do ponto, na direção $-\frac{\nabla L}{\lVert \nabla L \rVert}$, a uma taxa
+  de $\lVert \nabla L \rVert$ por unidade andada;
+- por isso, entre todos os passos **pequenos** de um mesmo tamanho, o passo
+  contra o gradiente é o que mais derruba a perda. A palavra “pequenos”
+  importa: a comparação usa a aproximação linear da
+  [9.33 Plano tangente](./plano-tangente-e-diferenciabilidade), que vale
+  perto do ponto.
+
+Na origem, $\lVert \nabla L \rVert \approx 34{,}2$: a perda começa a cair a
+34,2 por unidade andada, e nenhuma outra direção começa caindo mais depressa.
+
+Agora o ponto que confunde. A direção de maior descida é perpendicular à
+curva de nível (9.35). Numa tigela redonda, a perpendicular aponta para o
+centro. Numa elipse comprida, não: na origem, o rumo de $-\nabla L$ e o rumo
+de $M$ fazem um ângulo de uns $11^\circ$. Arraste o ponto $P$ e veja o
+ângulo mudar.
+
+<MapaDeNivel
+  explorer="descida-direcao"
+  f={perda}
+  grad={gradPerda}
+  gradScale={-0.02}
+  x={[-0.2, 2.2]}
+  y={[-1, 1.2]}
+  levels={[0.05, 0.5, 2, 5, 10, 20]}
+  bands
+  n={100}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  drag={{at: [0, 0], snap: 0.05, label: 'P', level: true, readout: anguloAteM}}
+  points={[{at: [1.47, 0.11], label: 'M', tone: 3, dx: 14, dy: -14}]}
+  caption="Arraste P. A seta laranja é o passo −0,02 ∇L(P), contra o gradiente (o painel mostra o próprio ∇L(P)). A curva verde tracejada é a curva de nível que passa por P, e a seta a atravessa em ângulo reto. O painel dá o ângulo entre a seta e o rumo do mínimo M: só é zero sobre os dois eixos das elipses."
+/>
+
+O ângulo fica pequeno quando $P$ está sobre o eixo maior ou o eixo menor
+das elipses, onde a perpendicular à curva passa pelo centro. Fora deles ele
+cresce, e pode passar de $50^\circ$. Mesmo assim, a perda cai: descer mais
+depressa agora não é o mesmo que ir na direção do fundo.
+
+**Exemplo.** Na origem, $-\nabla L = (33;\ 9{,}04)$, e o rumo de $M$ é
+$(1{,}47;\ 0{,}11)$. Os ângulos que cada um faz com o eixo $w$ são
+$\arctg\frac{9{,}04}{33} \approx 15{,}3^\circ$ e
+$\arctg\frac{0{,}11}{1{,}47} \approx 4{,}3^\circ$: uma diferença de
+$11^\circ$.
+
+**Contraexemplo.** Se as curvas de nível fossem círculos, o gradiente
+apontaria para o centro. Em $f(w, b) = (w - 1)^2 + (b - 2)^2$, o gradiente é
+$(2(w - 1),\ 2(b - 2))$, que é 2 vezes o vetor que vai do centro $(1,\ 2)$
+até o ponto. Lá, $-\nabla f$ aponta exatamente para o mínimo. O aquecedor não
+é assim, porque as suas duas curvaturas são diferentes.
+
+<details>
+<summary>Confira: em P = (1; 0,5), o passo contra o gradiente aumenta ou diminui o b? E o mínimo M tem b maior ou menor que 0,5?</summary>
+
+$-\nabla L(1;\ 0{,}5) = (8;\ 2{,}04)$: o $b$ **aumenta**. Mas o mínimo tem
+$b = 0{,}11$, menor que $0{,}5$. O passo afasta o $b$ do valor do mínimo, e
+mesmo assim a perda cai: com $\eta = 0{,}02$, de $1{,}502$ para
+$\approx 0{,}4612$. O ângulo entre os dois rumos, ali, é de uns $54^\circ$.
+
+</details>
+
+## Repetindo o passo: rápido através do vale, devagar ao longo dele
+
+Agora deixe a regra correr. Previsão: o primeiro passo é longo, porque o
+gradiente na origem é grande. Perto do vale das elipses, o gradiente encolhe,
+e os passos também, como na 1.3.
+
+<MapaDeNivel
+  explorer="descida-trajetoria"
+  f={perda}
+  grad={gradPerda}
+  x={[-0.2, 2.2]}
+  y={[-1, 1.2]}
+  levels={[0.05, 0.5, 2, 5, 10, 20]}
+  bands
+  n={100}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  descent={{from: [0, 0], eta: 0.02, steps: 40}}
+  points={[{at: [1.47, 0.11], label: 'M', tone: 3, dx: 14, dy: -14}]}
+  caption="Quarenta passos com η = 0,02 a partir da origem. Os primeiros cinco atravessam o vale e chegam perto do fundo dele; os outros trinta e cinco escorregam devagar ao longo do vale, em direção a M, e quase se sobrepõem."
+/>
+
+A tabela mostra alguns passos, com a perda e o tamanho do gradiente.
+
+| $k$ | $w_k$ | $b_k$ | $L(w_k, b_k)$ | $\lVert \nabla L \rVert$ |
+|---:|---:|---:|---:|---:|
+| 0 | $0$ | $0$ | $24{,}772$ | $34{,}22$ |
+| 1 | $0{,}66$ | $0{,}1808$ | $6{,}8978$ | $18{,}02$ |
+| 2 | $1{,}0079$ | $0{,}2752$ | $1{,}9380$ | $9{,}49$ |
+| 5 | $1{,}3396$ | $0{,}3611$ | $0{,}0734$ | $1{,}39$ |
+| 10 | $1{,}3963$ | $0{,}3673$ | $0{,}0320$ | $0{,}107$ |
+| 50 | $1{,}4155$ | $0{,}3066$ | $0{,}0268$ | $0{,}069$ |
+| 200 | $1{,}4503$ | $0{,}1811$ | $0{,}0207$ | $0{,}025$ |
+
+Duas fases aparecem. Nos primeiros 10 passos, a perda cai de $24{,}772$ para
+$0{,}032$. Nos 190 seguintes, cai só de $0{,}032$ para $0{,}0207$, e o $b$ ainda
+está em $0{,}18$, longe dos $0{,}11$ do mínimo.
+
+O motivo é a forma da tigela. Através do vale (a direção de curvatura
+$23{,}66$ da 9.39), as paredes são íngremes, o gradiente é grande e o passo
+também. Ao longo do vale (curvatura $0{,}338$), o chão é quase plano, o
+gradiente é pequeno e o passo, minúsculo. A 9.39 já tinha dito: mudar $w$
+para cima e $b$ para baixo, na proporção certa, quase não muda a perda. É
+exatamente nessa direção que falta andar.
+
+<details>
+<summary>Confira: entre o passo 10 e o passo 200, quanto o w andou, e quanto o b andou? Em que proporção?</summary>
+
+O $w$ foi de $1{,}3963$ a $1{,}4503$: andou $+0{,}054$. O $b$ foi de
+$0{,}3673$ a $0{,}1811$: andou $-0{,}186$. A proporção é de uns $0{,}29$ em
+$w$ para cada $-1$ em $b$, perto da direção do fundo do vale,
+$(0{,}2669;\ -0{,}9637)$, em que $0{,}2669 \div 0{,}9637 \approx 0{,}28$.
+
+</details>
+
+## A taxa esbarra na direção mais curva: zigue-zague e divergência
+
+Para andar mais depressa ao longo do vale, a primeira ideia é aumentar a taxa.
+Mexa no deslizante. A figura começa em $\eta = 0{,}08$.
+
+<MapaDeNivel
+  explorer="descida-taxa"
+  f={perda}
+  grad={gradPerda}
+  x={[-0.2, 2.9]}
+  y={[-1, 1.2]}
+  levels={[0.05, 0.5, 2, 5, 10, 20]}
+  bands
+  n={100}
+  step={0.5}
+  axisLabels={['w', 'b']}
+  fname="L"
+  descent={{from: [0, 0], eta: 0.08, steps: 20, slider: [0.005, 0.095, 0.0005]}}
+  points={[{at: [1.47, 0.11], label: 'M', tone: 3, dx: 14, dy: -14}]}
+  caption="Vinte passos a partir da origem, com a taxa do deslizante. Com η = 0,08 cada passo atravessa o vale e cai do outro lado, um pouco mais perto do fundo: um vaivém que vai fechando, quase sempre sobre a mesma reta inclinada. Com η acima de 0,08452 (cerca de 0,0845) o vaivém abre, e a trajetória sai do mapa."
+/>
+
+Com $\eta = 0{,}08$, o primeiro passo leva a origem a $(2{,}64;\ 0{,}7232)$,
+do outro lado do vale; o segundo volta a $(0{,}2865;\ 0{,}0635)$; e assim por
+diante. Cada travessia cai um pouco mais perto do fundo. As idas e voltas
+ficam quase sobre a mesma reta porque o gradiente na origem já aponta quase
+na direção que atravessa o vale, a do autovetor $(0{,}9637;\ 0{,}2669)$ da
+9.39; o ponto se desloca devagar ao longo do vale enquanto vai e volta. Os números de 200
+passos, todos a partir da origem:
+
+| $\eta$ | ponto depois de 200 passos | $L$ | comportamento |
+|---:|---|---:|---|
+| $0{,}02$ | $(1{,}4503;\ 0{,}1811)$ | $0{,}0207$ | sem zigue-zague, lento ao longo do vale |
+| $0{,}05$ | $(1{,}4675;\ 0{,}1191)$ | $0{,}0198$ | zigue-zague curto, perto de $M$ |
+| $0{,}08$ | $(1{,}4697;\ 0{,}1111)$ | $0{,}0198$ | zigue-zague longo, ainda mais perto de $M$ |
+| $0{,}085$ | $(-11{,}6174;\ -3{,}5141)$ | $2\,181{,}8$ | zigue-zague que abre: diverge |
+
+Repare em duas coisas. A primeira: entre $0{,}02$ e $0{,}08$, taxa maior
+chegou mais perto, porque andou mais depressa ao longo do vale. A segunda:
+de $0{,}08$ para $0{,}085$, uma mudança pequena, a descida passou de
+convergir a divergir. Quem decide esse limite não é o vale comprido, e sim
+a parede íngreme. Através do vale, a curvatura é $23{,}66$, e a 1.3 já
+mostrou o que acontece numa parábola de curvatura $c$ quando $\eta$ passa de
+$\frac{2}{c}$: cada passo cai do outro lado, mais longe. Aqui
+$\frac{2}{23{,}66} \approx 0{,}0845$, e $0{,}085$ está acima.
+
+Assim, com dois parâmetros, a taxa fica presa entre duas exigências. Ela
+precisa ser pequena para a direção mais curva não divergir, e é essa taxa
+pequena que torna lenta a direção menos curva.
+
+<details>
+<summary>Confira: no deslizante, que taxa faz a trajetória atravessar o vale sem voltar, como uma escada que só sobe?</summary>
+
+As taxas pequenas, como $0{,}02$ e $0{,}03$. Através do vale, o fator da 1.3
+é $1 - 23{,}66\,\eta$ (a próxima seção mostra por quê). Ele é positivo
+enquanto $\eta < \frac{1}{23{,}66} \approx 0{,}042$: até aí, a trajetória
+chega ao vale sem passar para o outro lado. Acima disso, ela passa e volta.
+
+</details>
+
+## Numa perda quadrática, cada direção de autovetor tem o seu fator
+
+Esta é a seção mais difícil da lição. Se ela não fechar na primeira leitura,
+siga em frente e volte depois do Exemplo 3.
+
+Na 1.3, o truque foi escrever a derivada em termos da distância ao fundo,
+$L'(w) = 22(w - 1{,}5)$. Aqui, faça o mesmo com o gradiente.
+
+**O gradiente em termos da distância a $M$.** As parciais são
+$L_w = 22w + 6b - 33$ e $L_b = 6w + 2b - 9{,}04$. A parte com $w$ e $b$ é a
+hessiana vezes o ponto: $H\vec{p}$, com
+$H = \begin{bmatrix} 22 & 6 \\ 6 & 2 \end{bmatrix}$. A parte fixa é
+$(33;\ 9{,}04)$, e esse vetor é $H\vec{m}$, com $\vec{m} = (1{,}47;\ 0{,}11)$:
+$22 \times 1{,}47 + 6 \times 0{,}11 = 33$ e
+$6 \times 1{,}47 + 2 \times 0{,}11 = 9{,}04$. Então
+
+$$
+\nabla L(\vec{p}) = H\vec{p} - H\vec{m} = H(\vec{p} - \vec{m}).
+$$
+
+Chame de $\vec{d}_k = \vec{p}_k - \vec{m}$ a distância com sinal ao mínimo,
+agora um vetor. Subtraia $\vec{m}$ dos dois lados da regra:
+
+$$
+\vec{d}_{k+1} = \vec{d}_k - \eta H\vec{d}_k.
+$$
+
+**Nas direções dos autovetores, a matriz vira um número.** Pela 9.39 e pela
+11.11, $H$ tem dois autovetores: $\vec{u}_1 \approx (0{,}9637;\ 0{,}2669)$,
+através do vale, com $\lambda_1 = 12 + \sqrt{136} \approx 23{,}66$; e
+$\vec{u}_2 \approx (0{,}2669;\ -0{,}9637)$, ao longo do vale, com
+$\lambda_2 = 12 - \sqrt{136} \approx 0{,}338$. (São as raízes de
+$\lambda^2 - 24\lambda + 8 = 0$: o 24 é a soma da diagonal, e o 8 é o
+determinante, $44 - 36$.) Os dois são perpendiculares:
+$0{,}9637 \times 0{,}2669 + 0{,}2669 \times (-0{,}9637) = 0$. Isso vale para
+toda matriz simétrica com autovalores diferentes, e é um fato da álgebra
+linear que esta lição usa sem demonstrar.
+
+Como $\vec{u}_1$ e $\vec{u}_2$ são perpendiculares e têm comprimento 1, todo
+vetor se escreve com eles: $\vec{d} = c_1\vec{u}_1 + c_2\vec{u}_2$, com
+$c_1 = \vec{d} \cdot \vec{u}_1$ e $c_2 = \vec{d} \cdot \vec{u}_2$ (as
+projeções da [7.32 Projeção ortogonal](../../geometria/projecao-ortogonal)).
+Aplicando $H$, cada parte só muda de tamanho:
+$H\vec{d} = \lambda_1 c_1\vec{u}_1 + \lambda_2 c_2\vec{u}_2$. Então
+
+$$
+\vec{d}_{k+1} = (1 - \eta\lambda_1)\,c_1\vec{u}_1 + (1 - \eta\lambda_2)\,c_2\vec{u}_2.
+$$
+
+O que mudou na escrita: a matriz $I - \eta H$ virou dois números. O que
+permaneceu: é a conta da 1.3, $w_{k+1} - 1{,}5 = (1 - 22\eta)(w_k - 1{,}5)$,
+feita duas vezes, uma por direção, com $\lambda_1$ e $\lambda_2$ no lugar do
+22. Na origem, $\vec{d}_0 = (-1{,}47;\ -0{,}11)$, e as partes são
+$c_1 \approx -1{,}446$ e $c_2 \approx -0{,}286$.
+
+Na figura, cada barra é a parte que sobra de $c_1$ (em cima) e de $c_2$
+(embaixo) depois de $k$ passos, como fração da parte inicial. As barras vêm
+do laço de verdade, sem usar a fórmula.
+
+<DescidaComponentes initial={0.08} caption="Descida a partir da origem, vista nas duas direções dos autovetores da hessiana. Em cima, através do vale: com η = 0,08 o fator é cerca de −0,89, e a barra troca de lado e encolhe. Embaixo, ao longo do vale: o fator é cerca de 0,97, e a barra quase não encolhe. O painel compara a razão entre as duas primeiras barras com 1 − ηλ. Com η = 0,09, a barra de cima cresce." />
+
+Cada direção se comporta como uma descida de um parâmetro, com a sua
+curvatura. As duas convergem quando os dois fatores têm tamanho menor que
+1. Com $\lambda_1$ e $\lambda_2$ positivos, a condição
+$\lvert 1 - \eta\lambda \rvert < 1$ é $0 < \eta < \frac{2}{\lambda}$ (a mesma
+conta da 1.3), e a mais exigente é a do maior autovalor.
+
+> **Convergência numa perda quadrática.** Seja $L$ um polinômio de grau 2
+> em $\vec{p} \in \mathbb{R}^n$ cuja hessiana $H$ (a mesma em todo ponto,
+> simétrica) tem todos os autovalores positivos, o maior deles
+> $\lambda_{\max}$. Então $L$ tem um único ponto de mínimo $\vec{m}$, e a
+> descida do gradiente com taxa fixa $\eta > 0$ dá
+> $\vec{p}_{k+1} - \vec{m} = (I - \eta H)(\vec{p}_k - \vec{m})$. Ela se
+> aproxima de $\vec{m}$ tanto quanto se queira, **partindo de qualquer
+> ponto**, se e somente se
+>
+> $$
+> 0 < \eta < \frac{2}{\lambda_{\max}}.
+> $$
+
+Para o aquecedor, $\frac{2}{\lambda_{\max}} = \frac{2}{12 + \sqrt{136}} \approx 0{,}0845$.
+A demonstração acima foi feita para $n = 2$. Com $n$ parâmetros, a conta é a
+mesma com $n$ autovetores perpendiculares, que toda matriz simétrica tem (o
+**teorema espectral**, de álgebra linear, não demonstrado aqui).
+
+Quatro cuidados com o enunciado.
+
+- **O “somente se” e o limite exato.** Com $\eta \geq \frac{2}{\lambda_{\max}}$,
+  o fator $1 - \eta\lambda_{\max}$ tem tamanho 1 ou mais, e a parte
+  $c_1$ não vai a zero. Com $\eta = \frac{2}{\lambda_{\max}}$ exatamente, o
+  fator é $-1$: a parte troca de lado e mantém o tamanho, e a descida oscila
+  sem nunca chegar (partindo da origem, onde $c_1 \neq 0$). Por isso a
+  desigualdade é estrita.
+- **“Partindo de qualquer ponto.”** Se uma parte começa em zero, ela fica em
+  zero, e o fator dela não importa. Partindo da origem as duas partes não
+  são zero ($-1{,}446$ e $-0{,}286$), então a condição vale também para
+  esta partida.
+- **Autovalores positivos.** É o que faz de $\vec{m}$ o fundo de uma tigela.
+  Com um autovalor negativo, o fator dele, $1 - \eta\lambda$, é maior que 1
+  para todo $\eta > 0$: aquela parte cresce, e a descida foge do ponto
+  crítico (a seção da sela mostra o caso).
+- **Só para quadrática.** Numa perda qualquer, a hessiana muda de ponto a
+  ponto, e não há fator fixo. Vale um teorema mais fraco, que esta lição não
+  demonstra: se a função tem segundas derivadas contínuas e, em **todo**
+  ponto, a curvatura em toda direção fica abaixo de um número $C$, então toda
+  taxa $0 < \eta < \frac{2}{C}$ faz a perda diminuir a cada passo em que
+  $\nabla L \neq \vec{0}$. Ele não garante chegar a um mínimo. A teoria geral
+  da convergência fica para o bloco de otimização do curso.
+
+**A velocidade depende da razão entre as curvaturas.** O fator ao longo do
+vale é $1 - 0{,}338\,\eta$. Com a maior taxa permitida, quase
+$\frac{2}{23{,}66}$, ele fica perto de $1 - \frac{2 \times 0{,}338}{23{,}66} \approx 0{,}971$:
+a parte $c_2$ encolhe menos de 3% por passo, qualquer que seja a taxa
+convergente. A melhor taxa iguala os dois fatores em tamanho,
+$\eta = \frac{2}{\lambda_1 + \lambda_2} = \frac{2}{24} = \frac{1}{12}$, e
+mesmo ela deixa os dois fatores com tamanho
+$\frac{\lambda_1 - \lambda_2}{\lambda_1 + \lambda_2} = \frac{\sqrt{136}}{12} \approx 0{,}972$.
+A razão $\frac{\lambda_{\max}}{\lambda_{\min}} \approx 70$ se chama
+**número de condição** da hessiana. Quanto maior, mais comprida a elipse e
+mais lenta a descida.
+
+**Exemplo.** Com $\eta = 0{,}08$, os fatores são
+$1 - 0{,}08 \times 23{,}66 \approx -0{,}893$ e
+$1 - 0{,}08 \times 0{,}338 \approx 0{,}973$. Previsão: através do vale, troca
+de lado a cada passo e encolhe uns 11%; ao longo, encolhe uns 3%, sempre do
+mesmo lado. O laço dá, para $c_1$: $-1{,}446$; $1{,}291$; $-1{,}153$; e para
+$c_2$: $-0{,}2864$; $-0{,}2786$; $-0{,}2711$. As razões são $-0{,}893$ e
+$0{,}973$.
+
+**Contraexemplo.** A sela $f(x, y) = x^2 - y^2$ tem hessiana
+$\begin{bmatrix} 2 & 0 \\ 0 & -2 \end{bmatrix}$, com um autovalor negativo.
+O teorema não se aplica: na direção $y$, o fator é $1 + 2\eta$, maior que 1
+para toda taxa positiva. Nenhuma taxa faz a descida convergir para a origem
+partindo de qualquer ponto.
+
+<details>
+<summary>Confira: com η = 0,05, quais são os dois fatores? A descida converge? Em qual direção ela oscila?</summary>
+
+$1 - 0{,}05 \times 23{,}66 \approx -0{,}183$ e
+$1 - 0{,}05 \times 0{,}338 \approx 0{,}983$. Os dois têm tamanho menor que
+1: converge (e $0{,}05 < 0{,}0845$, como o teorema pede). Oscila através do
+vale, onde o fator é negativo; ao longo dele, encolhe devagar, sem trocar de
+lado.
+
+</details>
+
+## A descida para onde o gradiente é zero, e esse ponto pode ser uma sela
+
+Se a descida converge para um ponto $\vec{q}$, e $\nabla L$ é contínuo, então
+$\nabla L(\vec{q}) = \vec{0}$: os passos $\eta\,\nabla L(\vec{p}_k)$ ficam cada
+vez menores, e por isso o gradiente perto de $\vec{q}$ fica cada vez mais
+perto de zero. A descida para num **ponto crítico**. Mas a
+[9.40 Pontos críticos](./pontos-criticos) mostrou que um ponto crítico pode
+ser mínimo, máximo ou sela.
+
+Um caso pequeno, com cara de rede. Uma rede com dois pesos em série,
+$w_1$ e $w_2$, recebe a entrada 1 e devolve $w_2 \times w_1 \times 1$. O
+alvo é 1. A perda é
+
+$$
+f(w_1, w_2) = (1 - w_1 w_2)^2, \qquad \nabla f = \big(-2w_2(1 - w_1w_2),\ -2w_1(1 - w_1w_2)\big).
+$$
+
+Os mínimos são todos os pontos com $w_1 w_2 = 1$ (perda zero). Na origem, o
+gradiente também é nulo, e a hessiana lá é
+$\begin{bmatrix} 0 & -2 \\ -2 & 0 \end{bmatrix}$, com autovalores $2$ e $-2$:
+uma sela, com perda 1.
+
+<MapaDeNivel
+  explorer="descida-sela"
+  f={sela}
+  grad={gradSela}
+  x={[-0.4, 2]}
+  y={[-1.8, 1.4]}
+  levels={[0.1, 0.5, 1, 2, 4]}
+  bands
+  n={100}
+  step={0.5}
+  axisLabels={['w_1', 'w_2']}
+  fname="f"
+  paths={[
+    {points: [[1.5, -1.5], [0.525, -0.525], [0.3911, -0.3911], [0.3009, -0.3009], [0.2353, -0.2353], [0.1856, -0.1856], [0.1472, -0.1472], [0.1171, -0.1171], [0.09338, -0.09338], [0.07454, -0.07454], [0.05955, -0.05955], [0.0476, -0.0476], [0.03806, -0.03806], [0.03043, -0.03043], [0.02434, -0.02434], [0.01947, -0.01947], [0.01557, -0.01557], [0.01246, -0.01246], [0.009967, -0.009967], [0.007973, -0.007973], [0.006379, -0.006379]], tone: 2, animate: true, label: 'A', labelAt: 2, dx: -16, dy: 14},
+    {points: [[1.5, -1.45], [0.5793, -0.4975], [0.4511, -0.3483], [0.3705, -0.2439], [0.3173, -0.1631], [0.283, -0.09634], [0.2632, -0.0382], [0.2555, 0.01497], [0.2585, 0.06587], [0.2714, 0.1167], [0.294, 0.1692], [0.3262, 0.2251], [0.3679, 0.2856], [0.419, 0.3514], [0.4789, 0.4229], [0.5464, 0.4993], [0.619, 0.5787], [0.6933, 0.6582], [0.7649, 0.7336], [0.8293, 0.8007], [0.8831, 0.8564], [0.9248, 0.8995], [0.9551, 0.9306], [0.9758, 0.9518], [0.9893, 0.9657], [0.9979, 0.9746], [1.003, 0.98], [1.007, 0.9834]], tone: 3, animate: true, label: 'B', labelAt: 16, dx: 16, dy: 4},
+  ]}
+  points={[{at: [0, 0], label: '\\text{sela}', tone: 0, dx: -26, dy: -12}]}
+  caption="Curvas de nível da perda (1 − w₁w₂)² e duas descidas com η = 0,1. A trajetória A parte de (1,5; −1,5), sobre a reta w₂ = −w₁, e termina na sela da origem, com perda 1. A trajetória B parte de (1,5; −1,45), um pouco fora dessa reta: passa perto da sela, demora ali, e escapa para um mínimo, perto de (1,01; 0,99)."
+/>
+
+A trajetória A anda sobre a reta $w_2 = -w_1$ do começo ao fim. Nessa reta,
+o gradiente $(2t(1 + t^2),\ -2t(1 + t^2))$, no ponto $(t,\ -t)$, aponta ao
+longo da própria reta, e o passo nunca sai dela. Depois de 60 passos o ponto
+está na origem, nas quatro casas, com gradiente zero e perda 1: a descida
+parou numa sela.
+
+A trajetória B começa um pouco fora da reta, com $w_2 = -1{,}45$ em vez de
+$-1{,}5$. Ela também é puxada para a sela, mas
+na direção do autovalor negativo a parte que a separa da reta cresce a cada
+passo, e ela escapa. Depois de 40 passos está em $(1{,}0116;\ 0{,}9885)$, com
+perda praticamente zero. Perto da sela o gradiente é pequeno, e os passos
+ficam curtos: a descida perde muitos passos ali antes de sair.
+
+Duas lições ficam. Parar com gradiente zero não prova que se chegou a um
+mínimo: é preciso olhar a hessiana, como na 9.40. E partir exatamente sobre
+a reta especial é um caso raro: qualquer desvio, por menor que seja, cresce
+na direção do autovalor negativo. Mas raro não é impossível, e perto de uma
+sela a descida anda devagar. Quantas selas a perda de uma rede de verdade
+tem, e quanto elas atrasam o treino, são perguntas de experimento, e não
+teoremas.
+
+Com vários vales separados, a descida também pode parar num mínimo local
+que não é o global, como na perda de dois vales da 1.3. O ponto de partida
+decide em qual.
+
+<details>
+<summary>Confira: na perda do aquecedor, a descida pode parar numa sela?</summary>
+
+Não. O único ponto crítico do aquecedor é $M$, onde o gradiente zera (a
+9.37 resolveu o sistema, que tem uma solução só). E a hessiana tem os dois
+autovalores positivos, então $M$ é o fundo de uma tigela, o mínimo global.
+Quando a descida converge (com $0 < \eta < \frac{2}{\lambda_{\max}}$), ela converge para $M$.
+
+</details>
+
+## Resolvendo o problema do aquecedor
+
+A pergunta tinha três partes.
+
+**Para onde aponta o passo?** Para a direção de maior descida, perpendicular
+à curva de nível. Na origem, ela faz $11^\circ$ com o rumo de $M$; na
+figura do motivador, o primeiro passo com $\eta = 0{,}04$ foi parar em
+$(1{,}32;\ 0{,}3616)$, ao lado do vale, e não em cima de $M$.
+
+**Por que a taxa da 1.3 anda devagar?** Com $\eta = 0{,}04$, os fatores são
+$1 - 0{,}04 \times 23{,}66 \approx 0{,}054$ através do vale e
+$1 - 0{,}04 \times 0{,}338 \approx 0{,}986$ ao longo dele. A parte $c_1$
+quase some no primeiro passo; é o primeiro passo longo da figura. A parte
+$c_2$ encolhe menos de 2% por passo; são os quatro passos curtos. Na 1.3, com
+um parâmetro só, só existia a primeira parte. A partir da origem, com
+$\eta = 0{,}04$, a descida precisa de 336 passos para chegar a
+$\lVert \nabla L \rVert$ menor que $0{,}001$.
+
+**Que taxas chegam a $M$?** Pelo teorema, todas as taxas com
+$0 < \eta < \frac{2}{\lambda_{\max}} \approx 0{,}0845$, e só elas. Escolha
+$\eta = 0{,}08$, perto do limite. Previsão: o fator ao longo do vale é
+$0{,}973$, então serão uns 150 ou 200 passos, e não 5. Rodando a descida da
+origem até $\lVert \nabla L \rVert$ ficar menor que $0{,}001$:
+
+| $\eta$ | passos | ponto final | $L$ |
+|---:|---:|---|---:|
+| $0{,}02$ | 674 | $(1{,}4692;\ 0{,}1129)$ | $0{,}019801$ |
+| $0{,}04$ | 336 | $(1{,}4692;\ 0{,}1128)$ | $0{,}019801$ |
+| $0{,}08$ | 167 | $(1{,}4692;\ 0{,}1128)$ | $0{,}019801$ |
+
+A descida achou $(1{,}47;\ 0{,}11)$ da 9.37 sem resolver nenhum sistema,
+a uns $0{,}003$ de $M$. Um detalhe: o critério de
+parada da 1.3 garantia mais que isso. Lá, $\lvert L'(w) \rvert = 22\,\lvert w - 1{,}5 \rvert$,
+e derivada pequena obrigava distância pequena. Aqui, ao longo do vale o
+gradiente é só $0{,}338$ vezes a distância ($\nabla L = H\vec{d}$, e nessa
+direção $H$ multiplica por $0{,}338$). Por isso, com
+$\lVert \nabla L \rVert < 0{,}001$, a distância a $M$ pode chegar a
+$\frac{0{,}001}{0{,}338} \approx 0{,}003$. Num vale quase plano, gradiente
+pequeno não quer dizer “muito perto”.
+
+## A notação dos artigos
+
+Nos artigos de deep learning, a regra aparece como
+
+$$
+\theta_{t+1} = \theta_t - \eta\,\nabla_{\theta} L(\theta_t)
+\qquad \text{ou} \qquad
+\theta \leftarrow \theta - \eta\,\nabla L(\theta).
+$$
+
+A 1.3 apresentou essa escrita como prévia. Agora cada símbolo está
+ensinado:
+
+| Nesta lição | Nos artigos | Como ler |
+|---|---|---|
+| $\vec{p}_k = (w_k,\ b_k)$ | $\theta_t$ | todos os parâmetros, num vetor só; o $t$ conta os passos |
+| $\nabla L(\vec{p}_k)$ | $\nabla_{\theta} L(\theta_t)$ | o gradiente em relação aos parâmetros (9.37), do formato de $\theta$ |
+| $\lambda_{\max}$, $\lambda_{\min}$ | $\lambda_{\max}(\nabla^2 L)$, $L$-smooth, $\mu$ | maior e menor curvatura; $\nabla^2 L$ é a hessiana (9.39) |
+| $\frac{\lambda_{\max}}{\lambda_{\min}}$ | $\kappa$ (“capa”) | o número de condição |
+
+Duas armadilhas de leitura. Em textos de otimização, “$L$-smooth” usa a
+letra $L$ para a maior curvatura, e não para a perda: a condição de taxa
+aparece como $\eta < \frac{2}{L}$. E quando os parâmetros são uma matriz de
+pesos, a regra é $W \leftarrow W - \eta\,\frac{\partial L}{\partial W}$, com
+a tabela da 9.38, do mesmo formato de $W$: cada peso anda contra a sua
+parcial, como no aquecedor.
+
+## Exemplos resolvidos
+
+### Exemplo 1: dois passos que atravessam o vale
+
+Na perda do aquecedor, parta de $(2;\ 1)$ com $\eta = 0{,}05$. Calcule dois
+passos e a perda em cada ponto.
+
+**Previsão.** Com $\eta = 0{,}05$, o fator através do vale é
+$\approx -0{,}183$: o primeiro passo deve passar para o outro lado do vale, e
+a parcial $L_w$ deve trocar de sinal.
+
+**Passo 1.** $L_w = 44 + 6 - 33 = 17$ e $L_b = 12 + 2 - 9{,}04 = 4{,}96$. O
+ponto novo é $(2 - 0{,}85;\ 1 - 0{,}248) = (1{,}15;\ 0{,}752)$. A perda cai de
+$6{,}732$ para $\approx 0{,}3257$.
+
+**Passo 2.** $L_w = 25{,}3 + 4{,}512 - 33 = -3{,}188$ e
+$L_b = 6{,}9 + 1{,}504 - 9{,}04 = -0{,}636$. O ponto novo é
+$(1{,}15 + 0{,}1594;\ 0{,}752 + 0{,}0318) = (1{,}3094;\ 0{,}7838)$, com perda
+$\approx 0{,}1082$.
+
+**Conferência.** $L_w$ passou de $17$ para $-3{,}188$: trocou de sinal, como
+previsto. E a razão $-3{,}188 \div 17 \approx -0{,}19$ está perto do fator
+$-0{,}183$, porque quase todo o gradiente está na direção através do vale. ✓
+
+### Exemplo 2: elipses alinhadas com os eixos
+
+Para $f(x, y) = 2x^2 + 8y^2$, a partir de $(1,\ 1)$: qual é a maior taxa que
+converge? O que acontece com $\eta = 0{,}1$ e com $\eta = 0{,}13$? Pause e
+tente antes de ler.
+
+<details>
+<summary>Solução</summary>
+
+**Hessiana.** $f_{xx} = 4$, $f_{yy} = 16$, $f_{xy} = 0$:
+$H = \begin{bmatrix} 4 & 0 \\ 0 & 16 \end{bmatrix}$. Os autovetores são os
+eixos, e os autovalores, 4 e 16. O limite é $\frac{2}{16} = 0{,}125$.
+
+**Com $\eta = 0{,}1$.** O gradiente é $(4x,\ 16y)$, então
+$x_{k+1} = (1 - 0{,}4)x_k = 0{,}6\,x_k$ e
+$y_{k+1} = (1 - 1{,}6)y_k = -0{,}6\,y_k$. Os pontos: $(0{,}6;\ -0{,}6)$,
+$(0{,}36;\ 0{,}36)$, $(0{,}216;\ -0{,}216)$. Converge, com o $y$ trocando de
+lado.
+
+**Com $\eta = 0{,}13$.** Os fatores são $1 - 0{,}52 = 0{,}48$ e
+$1 - 2{,}08 = -1{,}08$. O $x$ converge, mas o $y$ diverge:
+$(0{,}48;\ -1{,}08)$, $(0{,}2304;\ 1{,}1664)$, $(0{,}1106;\ -1{,}2597)$. A
+taxa passou do limite da direção mais curva, $0{,}125$, e uma direção que
+diverge já faz a descida inteira divergir.
+
+</details>
+
+### Exemplo 3: nenhuma taxa acerta em um passo
+
+Na 1.3, $\eta = \frac{1}{22}$ levava ao fundo em um passo. No aquecedor,
+existe uma taxa assim? Teste $\eta = \frac{1}{\lambda_1} \approx 0{,}0423$,
+que zera o fator através do vale. Pause e tente antes de ler.
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** O fator através do vale vira $1 - 1 = 0$: a parte $c_1$ some
+no primeiro passo. O fator ao longo do vale é
+$1 - \frac{0{,}338}{23{,}66} \approx 0{,}986$: a parte $c_2$ quase não muda.
+
+**Conta.** De $\vec{d}_0$ sobra só $0{,}986 \times c_2\,\vec{u}_2$, com
+$c_2 \approx -0{,}2864$:
+$\vec{p}_1 \approx (1{,}47;\ 0{,}11) - 0{,}2823 \times (0{,}2669;\ -0{,}9637) \approx (1{,}3946;\ 0{,}3820)$.
+O laço, calculando $\vec{p}_1 = -0{,}0423 \times (-33;\ -9{,}04)$ direto, dá o
+mesmo ponto, com perda $\approx 0{,}0333$.
+
+**Conclusão.** Para acertar em um passo, os dois fatores teriam de ser zero
+ao mesmo tempo: $\eta = \frac{1}{23{,}66}$ e $\eta = \frac{1}{0{,}338}$.
+Uma taxa só não pode valer os dois números. Isso só acontece quando as duas
+curvaturas são iguais, isto é, quando as curvas de nível são círculos.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: usar a taxa de um parâmetro de cada vez.** A fatia em $w$ tem
+> curvatura $L_{ww} = 22$, e a 1.3 dizia “converge com $\eta < \frac{1}{11}$”.
+> Então $\eta = \frac{1}{11} \approx 0{,}0909$ parece seguro. Não é: a maior
+> curvatura não está no eixo $w$, e sim na direção inclinada $\vec{u}_1$, onde
+> vale $23{,}66$, mais que 22. Com $\eta = \frac{1}{11}$, a partir da origem:
+> $(3;\ 0{,}822)$ com perda $32{,}8$, depois $(-0{,}448;\ -0{,}142)$ com
+> perda $43{,}5$, e no passo 10 a perda já passa de 400. A taxa limite vem
+> do maior autovalor da hessiana, que é pelo menos o maior número da
+> diagonal, e pode ser maior.
+
+> **Erro 2: atualizar um parâmetro e já usar o valor novo no outro.** É
+> outro algoritmo, com outros números (contraexemplo da primeira seção). Na
+> descida do gradiente, as duas parciais são calculadas no mesmo ponto,
+> antes de qualquer mudança.
+
+> **Erro 3: achar que $-\nabla L$ aponta para o mínimo.** Ele aponta para a
+> descida mais forte, perpendicular à curva de nível. Nas elipses do
+> aquecedor, o ângulo com o rumo do mínimo vai de $0^\circ$ a mais de
+> $50^\circ$ (seção da direção).
+
+> **Erro 4: ler “parou” como “chegou ao mínimo”.** A descida para em ponto
+> crítico, que pode ser sela (trajetória A da seção da sela) ou mínimo local;
+> e, num vale quase plano, gradiente pequeno ainda deixa o ponto longe
+> (seção do problema resolvido).
+
+## Perguntas de verificação
+
+1. Por que, com $\eta = 0{,}02$, a trajetória faz uma curva em vez de ir em
+   linha reta até $M$?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Porque cada passo segue a perpendicular à curva de nível do ponto onde
+   está, e nas elipses do aquecedor essa direção não aponta para o centro.
+   No começo, a parte através do vale domina o gradiente e é quase apagada
+   em poucos passos. Depois sobra a parte ao longo do vale, que encolhe
+   devagar. As duas fases têm direções diferentes, e o caminho dobra.
+
+   </details>
+
+2. O limite da taxa depende de $\lambda_{\max}$, e a velocidade, de
+   $\lambda_{\min}$. Por que cada uma depende de uma curvatura diferente?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Divergir é um problema da direção mais curva: é nela que um passo longo
+   passa do fundo e cai mais longe, e o fator $1 - \eta\lambda_{\max}$ é o
+   primeiro a passar de $-1$. Andar devagar é um problema da direção menos
+   curva: nela o gradiente é pequeno, e o fator $1 - \eta\lambda_{\min}$ fica
+   perto de 1 para toda taxa que a direção mais curva permite.
+
+   </details>
+
+3. Se a hessiana de uma perda quadrática tivesse os dois autovalores iguais a
+   5, como seriam as curvas de nível, a trajetória e a melhor taxa?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Círculos em volta do mínimo. O gradiente seria $5(\vec{p} - \vec{m})$ e
+   apontaria para o centro, então a trajetória seria uma reta até $\vec{m}$.
+   Com $\eta = \frac{1}{5}$, os dois fatores seriam zero, e um passo chegaria ao centro.
+   O número de condição seria 1.
+
+   </details>
+
+4. A descida terminou num ponto com gradiente zero. O que falta para dizer
+   que é um mínimo?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Olhar a curvatura ali: se a hessiana tem autovalores positivos, é mínimo
+   local (9.40); se algum é negativo, é sela, como a origem da perda
+   $(1 - w_1w_2)^2$. E, mesmo sendo mínimo local, pode não ser o global, se a
+   perda tiver vários vales.
+
+   </details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1.1. Três descidas na perda do aquecedor, todas da origem, com
+$\eta = 0{,}02$, $0{,}08$ e $0{,}09$. Associe cada taxa à descrição: (a) um
+zigue-zague que abre e sai do mapa; (b) um caminho sem zigue-zague que dobra
+e escorrega pelo vale; (c) um zigue-zague que fecha devagar.
+
+1.2. Em $\vec{p} = (1;\ 0{,}5)$, $\nabla L = (-8;\ -2{,}04)$. Qual destes é o
+passo com $\eta = 0{,}1$: $(-0{,}8;\ -0{,}204)$, $(0{,}8;\ 0{,}204)$ ou
+$(0{,}8;\ -0{,}204)$?
+
+### 2. Explicação
+
+2.1. Explique com as suas palavras por que aumentar a taxa de $0{,}02$ para
+$0{,}08$ acelerou a descida do aquecedor, e por que ir de $0{,}08$ para
+$0{,}09$ a estragou.
+
+2.2. Um colega diz: “o gradiente aponta para longe do mínimo, então
+$-\nabla L$ aponta para o mínimo”. Diga o que está certo e o que está errado
+na frase.
+
+### 3. Aplicação direta
+
+3.1. Na perda do aquecedor, dê dois passos a partir de $(1;\ 0)$ com
+$\eta = 0{,}04$.
+
+3.2. Uma perda quadrática tem hessiana
+$H = \begin{bmatrix} 6 & 2 \\ 2 & 3 \end{bmatrix}$. Ache os autovalores e a
+maior taxa que garante convergência partindo de qualquer ponto.
+
+### 4. Variação
+
+4.1. Para $f(x, y) = x^2 + 9y^2$, a partir de $(3,\ 1)$: dê três passos com
+$\eta = 0{,}1$. Depois, sem fazer os passos, diga o que acontece com
+$\eta = 0{,}12$.
+
+4.2. Para a mesma $f$, que taxa iguala o tamanho dos dois fatores? Quanto vale
+esse tamanho?
+
+### 5. Problema misto
+
+5.1. A tomada passou a medir o tempo em **meias horas**: os cinco usos viram
+$x = 2, 4, 6, 8, 10$, com os mesmos consumos
+$y = 1{,}7;\ 2{,}8;\ 4{,}6;\ 6{,}1;\ 7{,}4$, e o modelo é $\hat{y} = wx + b$.
+(a) Use a hessiana $\frac{2}{5}A^{\mathsf{T}}A$ da 9.39, com as colunas de
+$A$ sendo os $x_i$ e os uns, para achar a hessiana nova. (b) Ache os
+autovalores e o limite da taxa. (c) A taxa $\eta = 0{,}04$, que convergia
+com as horas, ainda converge?
+
+<details>
+<summary>Dica</summary>
+
+Com $x$ dobrado, $\sum x_i^2$ fica 4 vezes maior e $\sum x_i$, 2 vezes. Para
+os autovalores de uma matriz $2 \times 2$, use a soma da diagonal e o
+determinante, como na seção dos fatores.
+
+</details>
+
+5.2. Na sela $f(x, y) = x^2 - y^2$, a descida com $\eta = 0{,}1$ parte de
+$(1;\ 0{,}01)$. (a) Mostre que cada passo multiplica o $x$ por $0{,}8$ e o
+$y$ por $1{,}2$. (b) Em quantos passos o $y$ passa de 1? Use o logaritmo da
+[6.5 O logaritmo](../../exponenciais-e-logaritmos/logaritmo).
+
+### 6. Justificativa
+
+6.1. Mostre que, se a descida com taxa fixa $\eta > 0$ converge para um ponto
+$\vec{q}$ e $\nabla L$ é contínuo, então $\nabla L(\vec{q}) = \vec{0}$.
+
+6.2. Mostre que, se $H = \lambda I$ com $\lambda > 0$ (perda quadrática de
+curvas de nível circulares), $-\nabla L$ aponta exatamente para o mínimo em
+todo ponto fora dele.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1.1.** (a) $0{,}09$: o fator através do vale é
+$1 - 0{,}09 \times 23{,}66 \approx -1{,}13$, tamanho maior que 1. (b) $0{,}02$:
+fator através do vale $\approx 0{,}527$, positivo, sem passar para o outro
+lado. (c) $0{,}08$: fator $\approx -0{,}893$, troca de lado e encolhe.
+
+**1.2.** $(0{,}8;\ 0{,}204)$, que é $-0{,}1 \times (-8;\ -2{,}04)$. Se você
+escolheu $(-0{,}8;\ -0{,}204)$, esqueceu o sinal de menos da regra: esse
+passo vai a favor do gradiente, e a perda sobe.
+
+**2.1.** Com $0{,}08$, o fator ao longo do vale cai de $\approx 0{,}993$ para
+$\approx 0{,}973$: a parte lenta encolhe quatro vezes mais por passo. Através
+do vale, o fator $-0{,}893$ ainda tem tamanho menor que 1. Com $0{,}09$, esse
+fator passa a $-1{,}13$: a parte através do vale cresce 13% por passo,
+trocando de lado. O limite é $\frac{2}{23{,}66} \approx 0{,}0845$.
+
+**2.2.** Certo: $-\nabla L$ é a direção em que a perda cai mais depressa logo
+ao sair do ponto. Errado: essa direção não aponta para o mínimo, a não ser
+que as curvas de nível sejam círculos (ou que o ponto esteja num eixo das
+elipses). No aquecedor, na origem, a diferença é de $11^\circ$.
+
+**3.1.** $\nabla L(1;\ 0) = (22 - 33;\ 6 - 9{,}04) = (-11;\ -3{,}04)$, e
+$\vec{p}_1 = (1 + 0{,}44;\ 0 + 0{,}1216) = (1{,}44;\ 0{,}1216)$. Depois,
+$L_w = 31{,}68 + 0{,}7296 - 33 = -0{,}5904$ e
+$L_b = 8{,}64 + 0{,}2432 - 9{,}04 = -0{,}1568$, e
+$\vec{p}_2 = (1{,}44 + 0{,}023616;\ 0{,}1216 + 0{,}006272) \approx (1{,}4636;\ 0{,}1279)$.
+A perda vai de $2{,}772$ para $\approx 0{,}0277$ e para $\approx 0{,}0199$. Se
+o seu $b_1$ deu $0{,}016$, você calculou $L_b$ no ponto $(1{,}44;\ 0)$, com o
+$w$ novo (erro 2).
+
+**3.2.** A soma da diagonal é 9 e o determinante, $18 - 4 = 14$. Os
+autovalores são as raízes de $\lambda^2 - 9\lambda + 14 = 0$: $7$ e $2$. O
+limite é $\frac{2}{7} \approx 0{,}286$. Se você achou $\frac{2}{6}$, usou o
+maior número da diagonal, e não o maior autovalor (erro 1).
+
+**4.1.** O gradiente é $(2x,\ 18y)$, então $x_{k+1} = 0{,}8\,x_k$ e
+$y_{k+1} = -0{,}8\,y_k$: $(2{,}4;\ -0{,}8)$, $(1{,}92;\ 0{,}64)$,
+$(1{,}536;\ -0{,}512)$. Com $\eta = 0{,}12$, o fator do $y$ é
+$1 - 2{,}16 = -1{,}16$: o $y$ troca de lado e cresce, e a descida diverge,
+embora o $x$ convirja (fator $0{,}76$). O limite é $\frac{2}{18} \approx 0{,}111$.
+
+**4.2.** $\eta = \frac{2}{2 + 18} = 0{,}1$, com fatores $0{,}8$ e $-0{,}8$: o
+tamanho é $0{,}8 = \frac{18 - 2}{18 + 2}$. É a taxa do item 4.1.
+
+**5.1.** (a) $\sum x_i^2 = 220$, $\sum x_i = 30$, e
+$H = \frac{2}{5}\begin{bmatrix} 220 & 30 \\ 30 & 5 \end{bmatrix} = \begin{bmatrix} 88 & 12 \\ 12 & 2 \end{bmatrix}$.
+(b) Soma da diagonal 90, determinante $176 - 144 = 32$:
+$\lambda = 45 \pm \sqrt{1\,993}$, isto é, $\approx 89{,}64$ e $\approx 0{,}357$.
+O limite é $\frac{2}{89{,}64} \approx 0{,}0223$, e o número de condição,
+$\approx 251$. (c) Não: $0{,}04$ passa do limite, e a descida diverge. Mudar a
+unidade de $x$ deixou a direção mais curva quase 4 vezes mais curva e o vale
+ainda mais comprido. O mínimo continua sendo o mesmo modelo: $w = 0{,}735$ kWh
+por meia hora (o mesmo $1{,}47$ kW) e $b = 0{,}11$.
+
+**5.2.** (a) $\nabla f = (2x,\ -2y)$, então
+$x_{k+1} = x_k - 0{,}2x_k = 0{,}8\,x_k$ e
+$y_{k+1} = y_k + 0{,}2y_k = 1{,}2\,y_k$. (b) $y_k = 0{,}01 \times 1{,}2^k > 1$
+pede $1{,}2^k > 100$, isto é, $k > \frac{\log 100}{\log 1{,}2} \approx 25{,}3$:
+no passo 26. Enquanto isso, o $x$ vai a $0{,}8^{26} \approx 0{,}003$. A
+descida chega perto da sela e depois foge dela. Partindo de $(1,\ 0)$, o $y$
+ficaria em zero para sempre, e a descida convergiria para a sela.
+
+**6.1.** Se $\vec{p}_k \to \vec{q}$, então também $\vec{p}_{k+1} \to \vec{q}$,
+e a diferença $\vec{p}_{k+1} - \vec{p}_k = -\eta\,\nabla L(\vec{p}_k)$ vai a
+$\vec{0}$. Dividindo por $\eta \neq 0$, $\nabla L(\vec{p}_k) \to \vec{0}$. Como
+$\nabla L$ é contínuo, $\nabla L(\vec{p}_k) \to \nabla L(\vec{q})$. Um limite
+é um só, então $\nabla L(\vec{q}) = \vec{0}$.
+
+**6.2.** Numa quadrática, $\nabla L(\vec{p}) = H(\vec{p} - \vec{m})$, como na
+seção dos fatores. Com $H = \lambda I$, $\nabla L(\vec{p}) = \lambda(\vec{p} - \vec{m})$,
+e $-\nabla L(\vec{p}) = \lambda(\vec{m} - \vec{p})$: um número positivo vezes
+o vetor que vai de $\vec{p}$ até $\vec{m}$. Mesma direção e mesmo sentido.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** com vários parâmetros, cada um anda contra a sua
+  parcial, ao mesmo tempo: $\vec{p}_{k+1} = \vec{p}_k - \eta\,\nabla L(\vec{p}_k)$.
+  O passo segue a direção de maior descida, perpendicular à curva de nível,
+  e não a direção do mínimo.
+- **A taxa:** numa perda quadrática com hessiana de autovalores positivos,
+  cada direção de autovetor encolhe pelo fator $1 - \eta\lambda$, e a descida
+  converge, partindo de qualquer ponto, se e somente se
+  $0 < \eta < \frac{2}{\lambda_{\max}}$. Perto do limite, a trajetória faz
+  zigue-zague; a velocidade depende do número de condição
+  $\frac{\lambda_{\max}}{\lambda_{\min}}$. Numa perda qualquer não há essa
+  conta exata.
+- **O que ela não garante:** a descida para onde o gradiente é zero, e esse
+  ponto pode ser sela ou mínimo local.
+- **Com o que se conecta:** com a descida de um parâmetro da 1.3, feita uma
+  vez por direção; com a maior subida da 9.35; com a hessiana e as
+  curvaturas da 9.39; com os pontos críticos da 9.40; com os autovalores da
+  11.11.
+
+A descida anda pelo mapa inteiro, livre. Muitos problemas impõem uma
+restrição: a caixa tem área de material fixa, o orçamento tem um teto. A
+próxima lição, [9.42 Multiplicadores de Lagrange](./multiplicadores-de-lagrange),
+procura o melhor ponto **sobre** uma curva, e mostra que nele a curva de
+nível da função encosta na restrição.

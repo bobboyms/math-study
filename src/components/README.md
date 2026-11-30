@@ -383,6 +383,70 @@ import AreaModel from '@site/src/components/AreaModel';
 | a distância ao fundo multiplicada pelo mesmo fator 1 − 22η a cada passo, em barras com sinal | `DescidaFator` (interativo) |
 | perda com dois vales: o ponto de partida decide em que vale a descida para | `DescidaDoisVales` (interativo) |
 | critério de parada: o tamanho da derivada em escala logarítmica e o passo em que cai abaixo da tolerância | `DescidaParada` (interativo) |
+| gráfico $z = f(x, y)$ em 3D girável: plano de corte com a fatia e a tangente, plano tangente, curva de nível e a sombra no chão, caminhos, vetores, domínio com buracos (componente-base do Cálculo 2) | `Superficie3D` (interativo e animado) |
+| mapa de curvas de nível de $f(x, y)$: níveis rotulados, faixas, ponto arrastável com o gradiente, campo de setas, trajetória da descida com deslizante de η, curva de restrição, região sombreada (componente-base do Cálculo 2) | `MapaDeNivel` (interativo e animado) |
+| Problema motivador da lição 9.29 | `FuncVariasCorrida` |
+| O domínio de uma função de duas variáveis como região do plano (lição 9.29) | `FuncVariasDominio` |
+| Do chão à superfície (lição 9.29) | `FuncVariasLevantar` |
+| A máquina de várias entradas (lição 9.29) | `FuncVariasMaquina` |
+| O mapa e o perfil de uma trilha (lição 9.30, Curvas de nível) | `NivelPerfil` |
+| Derivada parcial pela definição (9.31) | `ParcialSecante` |
+| Composição de contínuas (lição 9.32), animado | `LimContCadeia` |
+| Dois lados na reta, infinitos caminhos no plano (lição 9.32), animado | `LimContCaminhos` |
+| O $\varepsilon$ e o $\delta$ no plano (lição 9.32), interativo | `LimContDisco` |
+| Chegar à origem por um caminho e ler o perfil (lição 9.32), interativo | `LimContPerfil` |
+| A planilha em volta da origem (lição 9.32) | `LimContPlanilha` |
+| Uma volta em torno da origem (lição 9.32), interativo | `LimContVolta` |
+| Lição 9.33 | `PlanoTangenteEscada` |
+| Lição 9.33 | `PlanoTangenteLupa` |
+| Lição 9.33 | `PlanoTangenteMontagem` |
+| Lição 9.33 | `PlanoTangenteNormal` |
+| Lição 9.33 | `PlanoTangentePasso` |
+| Lição 9.33 | `PlanoTangenteRazao` |
+| regra da cadeia com vários caminhos: árvore de dependências com a derivada em cada seta; um sinal percorre cada caminho, o painel escreve o produto de cada caminho e a soma; botões para escolher a derivada (∂z/∂s, ∂z/∂t) | `CaminhosArvore` (animado, com botões) |
+| curva parametrizada (x(t), y(t)): ponto andando na rota, vetor velocidade (x'(t), y'(t)) com as componentes; reta da 7.33 ou rota curva | `CaminhosCurva` (animado e interativo) |
+| por que os caminhos se somam: o passo inclinado do drone trocado por uma escada (só x, depois só y), com a tabela das variações e das razões por Δt | `CaminhosPasso` (animado e interativo) |
+| A bússola da derivada direcional (9.35) | `DirecionalBussola` |
+| regra da cadeia com jacobianas: árvore x, y → u, v → z, w com a derivada em cada seta, e o produto J_g J_f com a linha e a coluna da casa escolhida; a animação acende o caminho por u, o caminho por v e a soma | `JacobianaCadeia` (animado, com botões) |
+| a jacobiana como a melhor aproximação linear: malha pequena em volta do ponto, a imagem dela pela função (curva) contra a imagem pela jacobiana (retas), com lupa que acompanha o tamanho; ou as colunas como os passos de cada entrada, o quadradinho virando quase paralelogramo e a razão das áreas contra o determinante | `JacobianaLupa` (interativo, deslizante) |
+| radar que mede distância e ângulo: tela com anéis e o avião, lupa com a mancha de incerteza que alarga de lado com a distância; no modo resposta, as colunas da jacobiana vezes os erros e a previsão da próxima leitura | `JacobianaRadar` (interativo, deslizante) |
+| retropropagação como produto de jacobianas: a rede x → Wx + b → ReLU → perda com a jacobiana de cada etapa, e o produto feito a partir da perda (linha vezes matriz, 8 multiplicações) ou a partir da entrada (matriz vezes matriz, 12) | `JacobianaRetro` (animado, com botões) |
+| a jacobiana como tabela: diagrama das ligações entrada → saída ao lado da matriz, com uma linha (saída) ou uma coluna (entrada) acesa nos dois; casos de borda (uma saída, uma entrada, uma de cada) | `JacobianaTabela` (interativo, com botões) |
+| Curvas de nível e campo de setas do gradiente de uma função de | `GradVetorCampo` |
+| A nota da compra como função do vetor de quantidades (lição 9.37, problema | `GradVetorCompra` |
+| Diferença de um lado só contra diferença central (lição 9.37) | `GradVetorDiferencaCentral` |
+| Os formatos do gradiente de uma função de saída numérica (lição 9.37) | `GradVetorFormato` |
+| $\lVert \vec{x} \rVert^2 = x_1^2 + x_2^2$ como a soma das áreas de dois | `GradVetorQuadrados` |
+| A derivada parcial de $\lVert \vec{b} - A\vec{c} \rVert^2$ passa por todos os | `GradVetorResiduos` |
+| A forma quadrática $\vec{x}^{\mathsf{T}}A\vec{x}$ como tabela de parcelas | `GradVetorTabela` |
+| A camada $\vec{z} = W\vec{x} + \vec{b}$ e a perda | `GradMatrizCamada` |
+| Coluna vezes linha e linha vezes coluna (lição 9.38), pela regra linha por | `GradMatrizExterno` |
+| Mexer num peso só de uma camada e ver a perda mudar (lição 9.38) | `GradMatrizPeso` |
+| derivar duas vezes: a árvore f → (f_x, f_y) → quatro derivadas de segunda ordem, com as mistas destacadas | `HessianaArvore` (animado) |
+| curvatura numa direção, uᵀHu: elipses de uma perda quadrática, a reta na direção u e a parábola da fatia | `HessianaDirecao` (interativo) |
+| tigela, sela e calha: as duas fatias pela origem e as segundas derivadas f_xx e f_yy, em 3D e vista de cima | `HessianaFormas` (interativo, com botões) |
+| aproximação de segunda ordem numa variável: curva, reta tangente e parábola que encosta, com o erro de cada uma | `HessianaParabola` (interativo) |
+| teorema de Schwarz: as duas ordens da derivada mista juntam os mesmos quatro cantos de um retângulo, com os mesmos sinais | `HessianaQuadradinho` (animado, com botões) |
+| aproximação de segunda ordem em duas variáveis: curvas de nível exatas contra as da aproximação, e o erro linear contra o de segunda ordem | `HessianaTaylor` (interativo, com botões) |
+| Lição 9.40 | `PontosCriticosPlano` |
+| Lição 9.40 | `PontosCriticosDirecoes` |
+| Lição 9.40 | `PontosCriticosInconclusivo` |
+| ```mdx | `DescidaComponentes` |
+| Problema motivador da 9.42 | `LagrangeCaixa` |
+| Ponto preso a uma curva de restrição $g(x, y) = c$ sobre o mapa de curvas de | `LagrangeRestricao` |
+| O multiplicador como taxa (9.42) | `LagrangeSensibilidade` |
+| soma de Riemann dupla em 3D: caixas sobre os quadradinhos de um retângulo, deslizante do número de divisões, escolha do ponto e somas convergindo ao valor exato | `IntegralDuplaPrismas` (interativo e animado) |
+| A fatia varrendo o sólido (9.44, integrais iteradas) | `IteradasFatia` |
+| A fatia que percorre uma região do plano (9.45) | `RegioesGeraisFatia` |
+| A soma de Riemann numa região que não é retângulo (9.45) | `RegioesGeraisGrade` |
+| Lição 9.46 | `PolaresCelula` |
+| Lição 9.46 | `PolaresGauss` |
+| Lição 9.46 | `PolaresPonto` |
+| Lição 9.46 | `PolaresRadar` |
+| Lição 9.46 | `PolaresRegiao` |
+| densidade de probabilidade que muda de variável: pontos sorteados no quadrado levados por T, os de um pedaço A continuam os mesmos em T(A), e a densidade se divide por \|det J\| | `MudancaVarDensidade` (animado, botões) |
+| mudança de variáveis numa integral dupla: a grade de S no plano uv e a imagem dela em R = T(S), com a célula destacada, o paralelogramo da jacobiana no centro, a razão das áreas contra \|det J\| e a soma de \|det J\| Δu Δv contra a área de R | `MudancaVarGrade` (interativo, deslizante, clique) |
+| a troca de variável na reta: pedaços iguais de u levados por x = g(u), esticando pelo fator g′(u); com g decrescente, o sentido se inverte e o comprimento usa \|g′\| | `MudancaVarReta` (animado, deslizante, botões) |
 
 `AreaModel` e `DotArray` são a mesma multiplicação vista de dois jeitos: no
 primeiro a quantidade é área contínua, no segundo são objetos que dá para
@@ -5790,3 +5854,2078 @@ Perda inventada f(w) = w⁴ − 4w² + w + 6 (vale fundo em w ≈ −1,473, topo
 ### DescidaParada
 
 |L'(w_k)| para k = 0 a 32 (η = 0,02, w_0 = 0) em escala logarítmica (rótulos 10^n; o desenho sobe 7,3 para o eixo x ficar embaixo). Deslizante da tolerância de 10⁻⁶ a 10⁻¹; marca o primeiro passo abaixo dela (18 para 10⁻³). Props: `initial` (expoente, padrão −3), `caption`.
+
+## Superficie3D
+
+Componente-base do Cálculo 2: o gráfico $z = f(x, y)$ em três dimensões, em
+SVG (sem WebGL). A superfície é uma malha de `n` × `n` células pintadas pela
+altura (tom escuro embaixo, claro em cima) e escurecidas conforme ficam de lado
+para a luz; o lado de baixo da superfície sai acinzentado. Células, planos e
+curvas são desenhados do fundo para a frente (algoritmo do pintor), e o aluno
+gira a cena arrastando o desenho (horizontal: giro em torno de $z$; vertical,
+só com mouse: inclinação de até 15° para cima ou para baixo) ou pelo
+deslizante “Girar a superfície”.
+
+A câmera é a do `FitProjection3D`: projeção ortogonal, azimute φ e elevação
+ε (`view={[φ, ε]}`). Com φ positivo, o eixo $x$ vai para baixo e para a
+esquerda, como no `Space3D`. O tamanho da figura não muda ao girar.
+
+Tudo que é ponto, vetor, reta tangente, nome de eixo e rótulo fica **por
+cima** de tudo: nenhum rótulo some atrás da malha. Um ponto que está atrás da
+superfície (na vista atual) é desenhado **vazado e tracejado**; o rótulo dele
+continua visível. Curvas sobre a superfície (fatia, curva de nível, caminho)
+entram na ordem de profundidade: somem atrás de uma dobra que está na frente.
+
+**A função vem como prop JavaScript**, escrita direto no MDX:
+`f={(x, y) => x * x + y * y}`. Um valor que não é número (NaN, como
+`Math.sqrt` de negativo, ou `0 / 0`) marca um ponto fora do domínio: aquele
+pedaço não é desenhado, e a borda sai redonda (achada por bisseção dentro de
+cada célula). Com `z={[a, b]}`, o que passa dessa faixa de altura também é
+cortado (útil para funções que explodem).
+
+```mdx
+import Superficie3D from '@site/src/components/Superficie3D';
+
+<Superficie3D
+  f={(x, y) => x * x + y * y}
+  points={[{at: [1, 1], label: 'P', drop: true}]}
+  ticks={{x: [1, 2], y: [1, 2], z: [4, 8]}}
+  caption="A tigela z = x² + y²; o ponto P(1, 1, 2) e a sombra dele no chão."
+/>
+```
+
+Fatia por um plano vertical, com a reta tangente à fatia (derivada parcial,
+9.31). O deslizante move o plano; a animação de entrada varre o plano de
+`sweep` até a posição inicial. O rótulo da fatia pode ser uma função da
+posição do plano, para acompanhar o deslizante:
+
+```mdx
+<Superficie3D
+  explorer="sela-corte"
+  f={(x, y) => x * x - y * y}
+  grad={(x, y) => [2 * x, -2 * y]}
+  view={[30, 25]}
+  slice={{
+    y: 0.5,
+    sweep: -2,
+    tangent: 1,
+    pointLabel: 'P',
+    label: (b) => `z = x^2 - ${String(Number((b * b).toFixed(2))).replace('.', '{,}')}`,
+  }}
+  caption="A sela cortada pelo plano y = 0,5: a fatia é a parábola laranja, e a reta verde é a tangente a ela em x = 1."
+/>
+```
+
+O painel escreve a inclinação da fatia no ponto, $\frac{\partial f}{\partial x}(1;\ 0{,}5) = 2$
+(com `grad`, exata; sem `grad`, por diferença central, com $\approx$ quando não
+é exata em duas casas).
+
+Plano tangente (9.33), figura estática:
+
+```mdx
+<Superficie3D
+  f={(x, y) => x * y}
+  rotate={false}
+  view={[-50, 30]}
+  aspect={[1, 1, 1]}
+  tangentPlane={{at: [1, 0.5], size: 1, lines: true, label: 'P'}}
+  caption="z = xy e o plano tangente no ponto (1; 0,5; 0,5); as retas laranja são as tangentes às duas fatias."
+/>
+```
+
+Domínio que não é o retângulo todo, com a curva de nível $z = c$ sobre a
+superfície, a sombra dela no chão e o plano horizontal (9.29, 9.30). O chão
+(`floor`) fica abaixo da superfície para a sombra aparecer:
+
+```mdx
+<Superficie3D
+  explorer="hemisferio"
+  f={(x, y) => Math.sqrt(1 - x * x - y * y)}
+  x={[-1.2, 1.2]}
+  y={[-1.2, 1.2]}
+  z={[0, 1]}
+  floor={-0.3}
+  n={30}
+  aspect={[1, 1, 0.6]}
+  level={{c: 0.6, slider: [0.05, 0.95, 0.05], plane: true, connect: 4, label: 'z = c'}}
+  caption="O hemisfério só existe em cima do disco x² + y² ≤ 1. A curva verde junta os pontos de altura c, e a sombra dela no chão é a curva de nível."
+/>
+```
+
+Caminho sobre a superfície e vetor, e a superfície de uma perda com giro
+animado na entrada (`spin`):
+
+```mdx
+<Superficie3D
+  f={(x, y) => 2 * x + 3 * y}
+  x={[-1.5, 1.5]}
+  y={[-1.5, 1.5]}
+  view={[-30, 25]}
+  curves={[{x: (t) => Math.cos(t), y: (t) => Math.sin(t), t: [0, 5], arrow: true, floor: true, label: '\\gamma', labelAt: 0.5}]}
+  vectors={[{from: [0, 0], to: [0.5, 0.5, 0], tone: 1, label: '\\vec{u}'}]}
+  caption="..."
+/>
+
+<Superficie3D
+  f={(w, b) => (14 * w * w + 3 * b * b + 12 * w * b - 46 * w - 20 * b + 38) / 3}
+  x={[0, 3]}
+  y={[-2, 3]}
+  z={[0, 12]}
+  axisLabels={['w', 'b', 'L']}
+  spin={90}
+  points={[{at: [1.5, 1 / 3], label: '\\text{mínimo}', tone: 3}]}
+  caption="..."
+/>
+```
+
+### Props gerais
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f` | (obrigatória) | a função, `(x, y) => número`; NaN fora do domínio |
+| `x`, `y` | `[-2, 2]` | intervalos do domínio desenhado |
+| `z` | faixa dos valores | `[zMin, zMax]`: escala vertical **e** corte (o que sai da faixa não é desenhado) |
+| `floor` | `zMin` | altura do chão (retângulo do chão, borda do domínio, sombras, curvas de nível projetadas); ponha abaixo de `zMin` para separar o chão da superfície |
+| `n` | `24` | células por lado (ou `[nx, ny]`); 30 a 36 para superfícies íngremes (esfera); acima de 40 pesa no celular |
+| `tone` | `1` | tom da superfície (1, 2 ou 3) |
+| `mesh` | `true` | linhas da malha (as retas $x$ e $y$ constantes da grade, sobre a superfície) |
+| `opacity` | `1` | opacidade das células (abaixo de 1 deixa ver o que está atrás, mas embaralha a malha) |
+| `view` | `[30, 25]` | `[azimute, elevação]` em graus |
+| `rotate` | `true` | arrastar e deslizante de giro; `false` faz figura estática (sem painel) |
+| `spin` | `0` | graus de giro animado na entrada (a cena termina em `view`) |
+| `aspect` | `[1, 1, 0.75]` | proporções da caixa desenhada (x, y, z) |
+| `equal` | `false` | mesma escala nos três eixos (geometria real; ignora `aspect`) |
+| `width` | `460` | largura máxima em px |
+| `padding` | `30` | margem (cabe o nome dos eixos) |
+| `axes` | `true` | eixos com seta, passando por `axesAt` |
+| `axesAt` | origem (presa à caixa) | ponto por onde passam os três eixos |
+| `axisLabels` | `['x', 'y', 'z']` | nomes dos eixos em LaTeX (ex.: `['w', 'b', 'L']`); também nomeiam o deslizante do corte e a derivada do painel ($\frac{\partial f}{\partial w}$) |
+| `ticks` | nenhum | `{x: [...], y: [...], z: [...]}`: valores marcados e numerados nos eixos; número de trecho escondido atrás da superfície não aparece |
+| `box` | `false` | as 12 arestas da caixa, tracejadas |
+| `floorOutline` | `true` | o **retângulo** `x` × `y` desenhado no chão (cinza fino); não segue a borda de um domínio recortado |
+| `domainOutline` | `false` | a **borda do domínio** no chão (onde $f$ deixa de existir ou sai da faixa `z`), achada por bisseção: `true` (linha escura) ou `{tone, width, dashed}`. Ex.: `domainOutline={{tone: 1, width: 2.4}}` desenha o círculo $x^2 + y^2 = 1$ do hemisfério |
+| `grad` | numérico | `(x, y) => [fx, fy]`, para a inclinação da fatia e o plano tangente; sem ela, diferença central |
+| `fname` | `'f'` | nome da função no painel |
+| `caption` | | legenda (texto simples) |
+| `explorer` | `'superficie-3d'` | valor de `data-explorer` (dê um nome único por figura para usar no `CLIQUES`) |
+| `ariaLabel` | legenda | descrição para leitor de tela |
+
+### `slice`: plano de corte vertical
+
+`{x: a}` (plano $x = a$, a fatia é $y \mapsto f(a, y)$) ou `{y: b}`.
+
+| Campo | Padrão | O que faz |
+|---|---|---|
+| `slider` | `true` | deslizante “Mover o corte: x = …”, com o nome do eixo tirado de `axisLabels` (`b = 0,5` com `axisLabels={['w', 'b', 'L']}`) |
+| `range`, `step` | domínio, ~1/40 | faixa e passo do deslizante |
+| `sweep` | | posição inicial da animação de entrada (o plano varre até `x`/`y`) |
+| `tone` | `2` | tom do plano e da fatia |
+| `plane`, `curve` | `true` | desenha o plano translúcido / a curva da fatia |
+| `label` | | rótulo da fatia (LaTeX, ou função da posição do plano), no fim da curva; `dx`, `dy` deslocam |
+| `tangent` | | a outra coordenada do ponto onde se desenha a reta tangente à fatia |
+| `tangentLength` | 30% do domínio | meia-largura da reta tangente (na outra coordenada) |
+| `tangentTone` | `3` | tom da reta tangente e do ponto |
+| `point`, `pointLabel`, `pointDx`, `pointDy` | `true` | ponto de tangência e o rótulo dele |
+| `showSlope` | `true` | painel com $\frac{\partial f}{\partial y}(a,\ b)$ (ou $\partial x$) |
+| `readout` | | `(a) => 'LaTeX'`: linha extra no painel |
+
+### `tangentPlane`: plano tangente
+
+| Campo | Padrão | O que faz |
+|---|---|---|
+| `at` | (obrigatório) | `[x, y]` do ponto de tangência |
+| `size` | 1/4 do domínio | meia-largura do quadrado desenhado |
+| `tone`, `opacity`, `n` | `3`, `0.38`, `6` | cor, opacidade, divisões da malha do plano |
+| `lines`, `lineTone` | `false`, `2` | as duas retas tangentes (direções $x$ e $y$) por cima |
+| `point`, `label`, `dx`, `dy` | `true` | ponto e rótulo |
+| `occlude` | `false` | por padrão o plano fica por cima da superfície (translúcido); `true` o põe na ordem de profundidade |
+
+### `level`: curva de nível na superfície
+
+Um objeto ou uma lista. A curva $f = c$ sai sobre a superfície e, com
+`floor`, também no chão.
+
+| Campo | Padrão | O que faz |
+|---|---|---|
+| `c` | (obrigatório) | a altura |
+| `slider` | | `[min, max, passo]`: deslizante “Altura do nível” (só o primeiro nível com `slider`) |
+| `name` | `'c'` | nome da altura no deslizante |
+| `sweep` | | altura inicial da animação de entrada |
+| `tone` | `3` | tom |
+| `floor` | `true` | a sombra da curva no chão |
+| `plane` | `false` | o plano horizontal $z = c$, translúcido (escondido onde a superfície passa por cima dele) |
+| `connect` | `0` | quantas linhas tracejadas verticais ligam a curva à sombra |
+| `label`, `labelAt`, `dx`, `dy` | | rótulo (LaTeX ou função de `c`), na fração `labelAt` (padrão 0,25) da curva |
+| `readout` | | `(c) => 'LaTeX'`: linha no painel |
+
+### Curvas, vetores, pontos, segmentos, rótulos
+
+Toda posição aceita `[x, y]` (ponto **sobre a superfície**, $z = f(x, y)$) ou
+`[x, y, z]`.
+
+| Prop | Campos |
+|---|---|
+| `curves` | `{x: t => ..., y: t => ..., z?: t => ..., t: [a, b], samples (160), tone (2), width, dashed (o tracejado continua de um pedaço para o outro, com qualquer número de amostras), arrow, floor (sombra tracejada no chão), label, labelAt (0 a 1, padrão 1), dx, dy}`; sem `z`, a curva fica sobre a superfície |
+| `vectors` | `{from (padrão origem), to, tone (2), width, label, dx, dy}` |
+| `points` | `{at, label, tone (2), dx, dy (padrão −17), r, drop (tracejado até o chão e a sombra), hidden (força vazado ou cheio)}` |
+| `segments` | `{from, to, tone, dashed, width}` (por cima de tudo) |
+| `labels` | `{at, math, tone, dx, dy, anchor, fontSize}` |
+
+### Painel e controles
+
+A figura é interativa (moldura com `data-explorer`, painel e deslizantes)
+quando `rotate` é `true`, quando há `slice` com deslizante, `level` com
+`slider` ou alguma animação (`spin`, `sweep`). A ordem dos deslizantes, para o
+`CLIQUES`: corte, nível, giro (`input[type=range] >> nth=k`). Com animação, há
+o botão “Ver de novo”.
+
+### Cuidados
+
+- **Escolha a vista.** Com a vista padrão, o eixo $x$ aponta quase para o
+  aluno e fica encurtado: uma fatia $y = b$ (curva ao longo de $x$) aparece
+  melhor com `view={[-60, 25]}` ou parecido. Um plano pode cair de perfil numa
+  vista azarada (aconteceu com $2x + 3y$ na vista padrão): confira a imagem.
+- O pintor é aproximado: em superfícies muito dobradas, um pedaço de curva
+  pode aparecer ou sumir uma célula antes. Confira a captura nas vistas que o
+  aluno vai usar.
+- Superfície íngreme (borda de esfera) mostra as facetas planas das células;
+  suba `n` para 30 ou 36.
+- Pontos ficam sempre por cima: atrás da superfície, saem vazados. Escolha
+  uma vista em que o ponto importante esteja na frente.
+- **Nome de eixo embaixo da superfície.** Quando a ponta de um eixo fica
+  escondida (eixo deitado no chão sob uma superfície alta), a seta da ponta
+  não é desenhada e o nome do eixo vai para o último trecho visível dele, ao
+  lado da linha, para fora da figura. Se o eixo some inteiro, o nome fica na
+  ponta, por cima da malha. Contornos: girar a vista (`view`), baixar o chão
+  (`floor`), mudar o ponto dos eixos (`axesAt`), ou desligar os eixos
+  (`axes={false}`) e desenhar os seus com `segments` e `labels`.
+- Com `opacity` abaixo de 1, o teste de “escondido” continua tratando a
+  superfície como opaca (pontos vazados, nomes de eixo deslocados).
+- `x`, `y`, `z`, `aspect`, `view` são lidos como números: não passe objetos
+  novos a cada renderização com valores diferentes.
+
+## MapaDeNivel
+
+Componente-base do Cálculo 2: o mapa de curvas de nível de $f(x, y)$ no
+plano, a “vista de cima” da `Superficie3D`. As curvas $f = c$ saem de
+quadrados que andam (marching squares) numa grade de `n` células no lado
+maior, com o valor $c$ escrito em cima de cada curva, num lugar escolhido para
+não cobrir outra curva, outro rótulo, um eixo, um número do eixo, um ponto ou
+uma trajetória. Quando não há lugar livre, o rótulo daquela curva **não** é
+escrito (nunca cobre outra). Por padrão as duas escalas são iguais (`yUnit`
+muda isso, com o aviso da tabela abaixo) (1 em $x$ mede na tela
+o mesmo que 1 em $y$): só assim o gradiente aparece perpendicular à curva de
+nível.
+
+**A função vem como prop JavaScript**: `f={(x, y) => x * y}`. Um valor que
+não é número (NaN) marca um ponto fora do domínio: a região fica cinza, com a
+borda tracejada, e as curvas vão até perto da borda.
+
+Por cima do mapa: faixas coloridas por altura, pontos, setas (o gradiente num
+ponto), campo de setas, ponto arrastável com painel, trajetória animada passo
+a passo, descida do gradiente com deslizante de $\eta$, curva de restrição
+$g(x, y) = c$ e região sombreada definida por desigualdade.
+
+```mdx
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+
+<MapaDeNivel
+  f={(x, y) => x * x + y * y}
+  x={[-2.5, 2.5]}
+  y={[-2.5, 2.5]}
+  levels={[0.5, 1, 2, 3, 4, 5]}
+  bands
+  grad={(x, y) => [2 * x, 2 * y]}
+  gradScale={0.4}
+  points={[{at: [1, 1], label: 'P', grad: true}]}
+  caption="Curvas de nível de x² + y², com faixas mais fortes onde f é maior; a seta é o gradiente em P, encolhido para 0,4 do tamanho."
+/>
+```
+
+Ponto arrastável (9.35): o aluno arrasta $P$ (ou usa os deslizantes $x$ e
+$y$, ou as setas do teclado). O painel escreve $P$, $f(P)$ e $\nabla f(P)$;
+a seta do gradiente e a curva de nível que passa por $P$ acompanham:
+
+```mdx
+<MapaDeNivel
+  explorer="xy-gradiente"
+  f={(x, y) => x * y}
+  levels={[-4, -2, -1, 1, 2, 4]}
+  grad={(x, y) => [y, x]}
+  gradScale={0.5}
+  drag={{at: [1, 2], level: true, norm: true}}
+  caption="Hipérboles xy = c. Arraste P: a seta (metade do gradiente) fica perpendicular à curva tracejada que passa por P."
+/>
+```
+
+Descida do gradiente com deslizante de $\eta$ (9.41). A trajetória é
+calculada pelo componente, $\mathbf{p}_{k+1} = \mathbf{p}_k - \eta \nabla f(\mathbf{p}_k)$,
+e animada passo a passo na entrada (“Ver de novo” repete):
+
+```mdx
+<MapaDeNivel
+  explorer="descida"
+  f={(w, b) => (14 * w * w + 3 * b * b + 12 * w * b - 46 * w - 20 * b + 38) / 3}
+  grad={(w, b) => [(28 * w + 12 * b - 46) / 3, (12 * w + 6 * b - 20) / 3]}
+  x={[0, 3]}
+  y={[-2, 3]}
+  axisLabels={['w', 'b']}
+  fname="L"
+  levels={[0.2, 0.5, 1, 2, 4, 8]}
+  bands
+  descent={{from: [0.3, 2.6], eta: 0.12, steps: 25, slider: [0.01, 0.2, 0.01]}}
+  points={[{at: [1.5, 1 / 3], tone: 3, label: '\\text{mín}', dx: 22, dy: 4}]}
+  caption="Elipses da perda de mínimos quadrados dos pontos (1, 2), (2, 3) e (3, 5), e 25 passos da descida."
+/>
+```
+
+(Com esses números, depois de 25 passos com $\eta = 0{,}12$ o ponto é
+$\approx (1{,}005;\ 1{,}46)$ e $L \approx 0{,}238$; acima de
+$\eta \approx 0{,}18$ a descida diverge.)
+
+Restrição de Lagrange (9.42), região de integração (9.45) e domínio com
+buraco:
+
+```mdx
+<MapaDeNivel
+  f={(x, y) => 2 * x + 3 * y}
+  levels={[-8, -6, -4, -2, 0, 2, 4, 6, 8]}
+  constraint={{g: (x, y) => x * x + y * y, c: 4, label: 'x^2 + y^2 = 4', labelAt: [-1.9, 1.6], dx: -10, dy: -20}}
+  arrows={[{from: [1.1094, 1.6641], grad: true, scale: 0.3, label: '\\nabla f'}]}
+  points={[{at: [1.1094, 1.6641], label: 'Q', dx: 14, dy: 10}]}
+  caption="..."
+/>
+
+<MapaDeNivel
+  f={(x, y) => x * x + y * y}
+  x={[-2, 2]}
+  y={[-1, 3]}
+  levels={4}
+  region={{inside: (x, y) => y >= x * x && y <= 2, label: 'R', labelAt: [0, 1.2]}}
+  caption="A região R entre a parábola y = x² e a reta y = 2."
+/>
+
+<MapaDeNivel
+  f={(x, y) => Math.sqrt(1 - x * x - y * y)}
+  x={[-1.5, 1.5]}
+  y={[-1.5, 1.5]}
+  levels={[0.2, 0.4, 0.6, 0.8]}
+  bands
+  bandTone={3}
+  step={0.5}
+  caption="Fora do disco a função não existe: a região fica cinza, com a borda tracejada."
+/>
+```
+
+Campo de setas e trajetória dada pela lição:
+
+```mdx
+<MapaDeNivel f={(x, y) => x * x - y * y} levels={9} field={{step: 0.75, normalize: true}} caption="..." />
+
+<MapaDeNivel
+  f={(x, y) => (x * x * y) / (x ** 4 + y * y)}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  levels={[-0.4, -0.2, 0.2, 0.4]}
+  step={0.5}
+  path={{points: [[-1, 1], [-0.75, 0.5625], [-0.5, 0.25], [-0.25, 0.0625], [0, 0]], animate: true, label: 'y = x^2', dx: 30, dy: -14}}
+  caption="..."
+/>
+```
+
+### Props gerais
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f` | (obrigatória) | a função, `(x, y) => número`; NaN fora do domínio |
+| `x`, `y` | `[-3, 3]` | janela do mapa |
+| `levels` | `8` | número (quantos níveis, escolhidos “redondos”: passo 1, 2, 2,5 ou 5 vezes potência de 10) **ou** lista de valores **ou** de objetos `{c, tone, width, dashed, label}`; um nível com `tone` sai mais grosso nessa cor (destaque); `label` troca o texto do rótulo (`false` tira) |
+| `n` | `64` | células da grade no lado maior (curvas mais lisas com mais; acima de 100 pesa) |
+| `width` | `420` | largura máxima em px (a altura segue a proporção da janela) |
+| `unit` | de `width` | px por unidade, se quiser fixar |
+| `yUnit` | igual a `unit` | px por unidade **no eixo y**, para janelas muito desiguais (ex.: $x$ de −3 a 3 e $y$ de −30 a 30). **Aviso:** com escalas diferentes o desenho fica esticado, e o gradiente **deixa de parecer perpendicular** à curva de nível (continua sendo; a figura é que distorce os ângulos). Diga isso na legenda, ou não use em lição de gradiente |
+| `padding` | `34` | margem para números e nomes dos eixos |
+| `bands`, `bandTone` | `false`, `1` | faixas entre níveis, do papel (baixo) ao tom (alto); funcionam nos dois temas |
+| `lineTone` | `1` | tom das curvas |
+| `curveLabels`, `labelDigits` | `true`, `2` | valor escrito em cada curva, com até tantas casas |
+| `axes`, `numbers`, `grid` | `true`, `true`, `false` | eixos com seta, números nos eixos, malha |
+| `axisLabels` | `['x', 'y']` | nomes dos eixos (LaTeX) |
+| `step` | automático | passo dos números dos eixos (com `yUnit`, só do eixo $x$) |
+| `yStep` | `step` | passo dos números do eixo $y$ (com `yUnit` e sem `yStep`, automático pela faixa de $y$) |
+| `domain` | `true` | pinta de cinza onde $f$ não existe e tracejo a borda |
+| `grad` | numérico | `(x, y) => [fx, fy]`; sem ela, gradiente por diferença central (e o painel do `drag` não mostra o gradiente, a não ser com `drag.gradient`) |
+| `gradScale` | `1` | fator de tamanho das setas de gradiente (diga na legenda quando não for 1) |
+| `fname` | `'f'` | nome da função no painel |
+| `caption`, `ariaLabel` | | legenda (texto simples) e descrição |
+| `explorer` | `'mapa-de-nivel'` | valor de `data-explorer` (nome único por figura para o `CLIQUES`) |
+
+### Objetos desenhados
+
+| Prop | Campos |
+|---|---|
+| `points` | `{at: [x, y], label, tone (2), dx, dy (padrão −17), r, grad (seta do gradiente saindo do ponto), scale (padrão `gradScale`), gradTone}` |
+| `arrows` | `{from, to}` ou `{from, vec: [dx, dy]}` ou `{from, grad: true, scale}`; mais `tone (2), width, dashed, label, dx, dy` (rótulo na ponta) |
+| `segments` | `{from, to, tone, dashed, width}` |
+| `labels` | `{at, math, tone, dx, dy, anchor, fontSize}` |
+| `field` | `{step (meio passo dos eixos), F ((x, y) => [u, v]; padrão: o gradiente), normalize (só direção), scale, tone (0, cinza), opacity}`: setas centradas nos pontos de uma grade |
+| `constraint` | objeto ou lista `{g, c (0), tone (3), width, dashed, label, labelAt: [x, y], dx, dy}`: a curva $g(x, y) = c$, grossa |
+| `region` | `{inside: (x, y) => booleano, tone (2), opacity (0,22), outline (true), label, labelAt: [x, y]}`: região sombreada, com a borda achada por bisseção |
+
+### Trajetórias
+
+| Prop | Campos |
+|---|---|
+| `path` / `paths` | um objeto / uma lista `{points: [[x, y], ...], tone (3), width, dashed, dots (true), animate (false), duration, label, labelAt (índice do ponto, padrão 0), dx, dy}`. Com `animate`, a linha anda de ponto em ponto na entrada |
+| `descent` | `{from, eta, steps (20), slider: [min, max, passo], tone (2), animate (true), duration, label, readout}`: calcula a descida do gradiente com `grad` (ou numérico). O painel mostra $\eta$, o ponto depois dos passos e o valor de $f$ nele, ou avisa que a trajetória saiu do mapa. `readout(pontos, eta)` devolve linhas extras de LaTeX |
+
+Duração da animação: `0,35 s` por passo, entre 2 e 6 s (ou `duration`).
+
+### `drag`: ponto arrastável
+
+| Campo | Padrão | O que faz |
+|---|---|---|
+| `at` | (obrigatório) | posição inicial |
+| `snap` | `0.1` | passo das coordenadas (arrastar, deslizantes e teclado) |
+| `label`, `labelText`, `tone`, `dx`, `dy` | `'P'`, nome, `2` | rótulo (LaTeX) e o nome em texto nos deslizantes |
+| `gradient` | `true` se há `grad` | seta do gradiente no ponto e linha $\nabla f(P)$ no painel |
+| `scale`, `gradTone` | `gradScale`, `2` | tamanho e tom da seta |
+| `level`, `levelTone` | `false`, `3` | curva de nível que passa por $P$, tracejada |
+| `norm` | `false` | linha $\lVert \nabla f(P) \rVert$ no painel |
+| `readout` | | `(x, y) => 'LaTeX'` ou lista: linhas extras no painel |
+| `sliders` | `true` | deslizantes das coordenadas (acessibilidade; também servem ao `CLIQUES`) |
+
+O painel usa a notação da casa: $P = (1,\ 2)$, $(0{,}5;\ 1{,}2)$, “$=$”
+quando o número é exato em duas casas e “$\approx$” quando não é. Ordem dos
+deslizantes para o `CLIQUES`: $x$ do ponto, $y$ do ponto, $\eta$.
+
+### Cuidados
+
+- O rótulo de uma curva fica onde há espaço: com muitas curvas juntas,
+  algumas ficam sem número. Prefira menos níveis a rótulos faltando.
+- Num nível que só toca a função num ponto ou numa curva de máximo (por
+  exemplo $c = \tfrac{1}{2}$ em $\frac{x^2 y}{x^4 + y^2}$), os quadrados que
+  andam não acham a curva: não peça esse nível; desenhe a curva com `path`.
+- Perto de uma descontinuidade (a origem de $\frac{x^2 y}{x^4 + y^2}$) as
+  curvas se amontoam numa célula; o desenho ali é só aproximado.
+- O halo dos rótulos é a cor do papel: com `bands`, o número aparece num
+  retângulo claro (ou escuro, no tema escuro) sobre a faixa.
+
+## FuncVariasCorrida
+
+Problema motivador da lição 9.29: duas corridas de aplicativo com a mesma
+distância e preços diferentes. Tarifa no alto (R\$ 5,00 de saída, R\$ 2,00
+por km, R\$ 0,50 por minuto). Dois carros (A em tom 1, B em tom 2) andam os
+mesmos 10 km numa rua desenhada; o A chega em 15 minutos, o B em 40. O
+taxímetro de cada um anda em passos (minutos inteiros e décimos de km) e
+calcula o preço com os números mostrados, para a conta fechar em qualquer
+quadro. Quadro final: R\$ 32,50 e R\$ 45,00, e a frase “mesma distância,
+preços diferentes”. Animação de cerca de 6 s, botão “Ver de novo”. Números
+fixos.
+
+```mdx
+<FuncVariasCorrida />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | troca a legenda |
+
+## FuncVariasDominio
+
+O domínio de uma função de duas variáveis como região do plano (lição 9.29).
+Três botões escolhem a função:
+
+- $f(x, y) = \sqrt{1 - x^2 - y^2}$: o disco $x^2 + y^2 \le 1$, com a borda em
+  linha cheia (pertence ao domínio);
+- $g(x, y) = \sqrt{y - x^2}$: a região em cima da parábola $y = x^2$, com a
+  borda cheia;
+- $h(x, y) = \frac{1}{x - y}$: o quadrado inteiro pintado, menos a reta
+  $y = x$, tracejada em tom 3 (fica de fora).
+
+O domínio é pintado em tom 1, na janela $[-2, 2] \times [-2, 2]$ com a mesma
+escala nos dois eixos. O aluno arrasta o ponto $P$ (passo 0,1) ou usa os
+deslizantes $x$ e $y$. $P$ dentro do domínio sai cheio (tom 2); fora, vazado
+(tom 3). O painel escreve a exigência, faz o teste com os números de $P$
+($1 - 0{,}9^2 - 0{,}9^2 = -0{,}62$), diz se $P$ está no domínio (e por quê
+não, se não está) e, dentro, calcula o valor ($=$ quando exato em duas casas,
+$\approx$ quando não).
+
+```mdx
+<FuncVariasDominio caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `caso` | `'disco'` | função inicial: `'disco'`, `'parabola'` ou `'reta'` |
+| `inicio` | `[0.6, 0.7]` | posição inicial de $P$ |
+| `caption` | | legenda |
+| `explorer` | `'func-varias-dominio'` | valor de `data-explorer` |
+
+Para o `CLIQUES`: os botões são `button >> nth=0..2`; os deslizantes, $x$ e
+depois $y$.
+
+## FuncVariasLevantar
+
+Do chão à superfície (lição 9.29): o gráfico de $P(d, t) = 5 + 2d + 0{,}5t$
+construído ponto a ponto, em 3D (projeção ortogonal, vista fixa
+$[-62°, 22°]$). Animação de cerca de 5 s:
+
+1. os pares $(d, t)$ da grade ($d = 0, 2, \ldots, 10$; $t = 0, 10, \ldots, 40$)
+   aparecem como pontos cinza no chão;
+2. cada ponto sobe até a altura $P(d, t)$, deixando uma haste tracejada; as
+   colunas sobem uma depois da outra, de $d = 0$ a $d = 10$;
+3. a malha (tom 1) liga os pontos de cima, com o plano translúcido;
+4. as corridas A $(10,\ 15)$ (tom 1) e B $(10,\ 40)$ (tom 2) ganham rótulo
+   com o preço.
+
+Eixos $d$ (km), $t$ (min) e $P$ (R\$), com alguns números. O nome e os
+números do eixo $t$ ficam embaixo do plano e por isso são desenhados por
+cima, com halo. Botão “Ver de novo”. Números fixos.
+
+```mdx
+<FuncVariasLevantar />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | troca a legenda |
+
+## FuncVariasMaquina
+
+A máquina de várias entradas (lição 9.29): o preço da corrida
+$P(d, t) = 5 + 2d + 0{,}5t$ como função do par, ou, com `entradas={3}`,
+$P(d, t, m) = m \times (5 + 2d + 0{,}5t)$ (tarifa dinâmica). As entradas são
+fichas tracejadas (tom 1) com setas para a caixa da fórmula; a saída é uma
+ficha só (tom 2), em reais. Um deslizante por entrada ($d$ de 0 a 20 km, $t$
+de 0 a 60 min, $m$ de 1 a 2). O painel escreve a conta com os números no
+lugar das letras, com a vírgula decimal e o ponto e vírgula entre
+coordenadas quando alguma tem vírgula: $P(10;\ 15;\ 1{,}6) = \ldots = 52{,}00$.
+
+```mdx
+<FuncVariasMaquina explorer="maquina-corrida" caption="..." />
+<FuncVariasMaquina entradas={3} explorer="maquina-dinamica" caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `entradas` | `2` | `2` (d, t) ou `3` (d, t, m) |
+| `inicio` | `[10, 15]` ou `[10, 15, 1.6]` | valores iniciais |
+| `caption` | | legenda |
+| `explorer` | `func-varias-maquina-N` | valor de `data-explorer` |
+
+## NivelPerfil
+
+O mapa e o perfil de uma trilha (lição 9.30, Curvas de nível): a figura que
+mostra por que, com níveis igualmente espaçados, curvas juntas querem dizer
+subida íngreme. Em cima, uma faixa do mapa do Morro do Cume (curvas de 100 em
+100 m) com uma trilha reta, $y = 0$, de oeste a leste. Embaixo, o perfil da
+trilha (altitude em cada ponto), com a **mesma escala horizontal**; linhas
+tracejadas levam cada cruzamento da trilha com uma curva até a mesma altitude
+no perfil.
+
+O deslizante anda pela trilha. Entre duas curvas vizinhas de valores
+diferentes, a figura pinta o trecho no mapa e o triângulo da subida no perfil
+(base = distância entre as curvas, altura = 100 m), e o painel escreve
+$\frac{100\text{ m}}{d}$ e a porcentagem. Entre as duas curvas de 400 m (o
+topo) e fora da curva de 100 m, o painel diz o que o mapa garante e não
+calcula subida média.
+
+O morro é fixo e exportado, para as outras figuras da lição usarem a mesma
+função: $h(x, y) = 500\,e^{-g(x) - y^2/4}$, com $g(x) = x^2$ para $x < 0$ e
+$g(x) = \frac{x^2}{6}$ para $x \geq 0$ ($x$ e $y$ em km, $h$ em m). As curvas
+saem das funções de `MapaDeNivel/contorno.js` (sem editar o `MapaDeNivel`).
+
+```mdx
+import NivelPerfil, {morro} from '@site/src/components/NivelPerfil';
+
+<NivelPerfil
+  explorer="nivel-perfil"
+  initial={2}
+  caption="Em cima, o mapa; embaixo, o perfil da trilha reta y = 0. ..."
+/>
+
+<MapaDeNivel f={morro} x={[-2, 4]} y={[-3, 3]} levels={[100, 200, 300, 400]} bands />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `initial` | `2` | posição inicial do caminhante, em km |
+| `caption` | | legenda |
+| `explorer` | `'nivel-perfil'` | valor de `data-explorer`; o único deslizante é `input[type=range]` |
+
+Números conferidos (cruzamentos exatos com a trilha): a oeste, as curvas de
+100 a 400 m em $x \approx -1{,}269$; $-0{,}957$; $-0{,}715$; $-0{,}472$
+(distâncias 311, 243 e 242 m); a leste, em $x \approx 3{,}108$; $2{,}345$;
+$1{,}751$; $1{,}157$ (distâncias 763, 594 e 594 m).
+
+## ParcialSecante
+
+Derivada parcial pela definição (9.31). A figura é a **fatia** de $f(x, y)$
+com uma das entradas congelada, desenhada no plano (como o `TangentExplorer`,
+sobre o `CartesianPlane`). Um controle deslizante para $h$ move o ponto $B$
+ao longo da fatia; a secante $AB$ gira até a tangente tracejada. O painel
+escreve, com os números calculados da própria função,
+
+$$
+\frac{f(1 + h,\ 2) - f(1,\ 2)}{h} = \frac{f(2,\ 2) - f(1,\ 2)}{1} = \frac{8 - 2}{1} = 6,
+$$
+
+e uma linha que diz qual entrada fica parada e qual anda: o $h$ entra numa
+coordenada só. Em $h = 0$ não há secante, e o painel avisa que a divisão não
+existe.
+
+```mdx
+import ParcialSecante from '@site/src/components/ParcialSecante';
+
+<ParcialSecante
+  explorer="parcial-secante-x2y"
+  f={(x, y) => x * x * y}
+  at={[1, 2]}
+  along="x"
+  slope={4}
+  hMin={-1}
+  hMax={1.5}
+  xMin={-0.5}
+  xMax={3}
+  yMin={-0.5}
+  yMax={13}
+  xUnit={95}
+  yUnit={22}
+  caption="A fatia y = 2 de f(x, y) = x²y. Arraste h para perto de zero."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f` | (obrigatória) | a função, `(x, y) => número` |
+| `at` | `[1, 2]` | o ponto $(a, b)$ |
+| `along` | `'x'` | a entrada que anda (`'x'` ou `'y'`); a outra fica congelada |
+| `names` | `['x', 'y']` | nomes das entradas, em LaTeX (ex.: `['d', 't']`) |
+| `fname` | `'f'` | nome da função |
+| `slope` | numérico | inclinação exata da tangente tracejada; sem ela, diferença central interna (só para o desenho) |
+| `hMin`, `hMax`, `hStep`, `hInitial` | `-1`, `1.5`, `0.05`, `1` | o controle de $h$ |
+| `digits` | `3` | casas dos números do painel |
+| `xMin` … `yMax`, `xUnit`, `yUnit`, `xStep`, `yStep`, `xLabelEvery`, `yLabelEvery` | | janela, como no `CartesianPlane` (o eixo horizontal é a entrada que anda; o vertical, $f$) |
+| `caption` | | legenda (texto simples) |
+| `explorer` | `'parcial-secante'` | valor de `data-explorer` (o deslizante de $h$ é `input[type=range] >> nth=0`) |
+
+Pontos no painel na notação da casa: $(2,\ 2)$, $(1{,}5;\ 2)$.
+
+## LimContCadeia
+
+Composição de contínuas (lição 9.32), animado: perto entra, perto sai. O
+exemplo fixo é $\sqrt{x^2 + y^2}$ perto de $(3,\ 4)$: o disco de raio $\delta$
+em volta de $(3,\ 4)$ (tom 1), os valores de $u = x^2 + y^2$ no intervalo
+$[(5 - \delta)^2,\ (5 + \delta)^2]$ (tom 2) e os de $\sqrt{u}$ em
+$[5 - \delta,\ 5 + \delta]$ (tom 3). A animação encolhe o disco de 0,9 para
+0,2, e os intervalos encolhem junto; o painel escreve os números. Botão “Ver
+de novo”. Sem props além de `caption` e `explorer`.
+
+```mdx
+<LimContCadeia caption="..." />
+```
+
+## LimContCaminhos
+
+Dois lados na reta, infinitos caminhos no plano (lição 9.32), animado. À
+esquerda, a reta com o ponto $a$ e as setas da esquerda (tom 1) e da direita
+(tom 2); à direita, o ponto $(a, b)$ e seis caminhos chegando a ele: quatro
+retas (tom 1), uma parábola e uma espiral (tom 2). Bolinhas andam por cada
+caminho; no quadro final aparece o disco tracejado (tom 3) “em volta de
+$(a, b)$”. Botão “Ver de novo”. Sem props além de `caption` e `explorer`.
+
+```mdx
+<LimContCaminhos caption="..." />
+```
+
+## LimContDisco
+
+O $\varepsilon$ e o $\delta$ no plano (lição 9.32), interativo. Vista de cima
+de um quadrado em volta da origem, que acompanha o $\delta$ (zoom: janela de
+$1{,}25\,\delta$ para cada lado). Os quadradinhos do disco de raio $\delta$
+(sem o centro) ficam verdes (tom 3) quando $\lvert f - L \rvert < \varepsilon$
+e laranja (tom 2) quando não. Deslizantes de $\varepsilon$ e de $\delta$ (lista
+1; 0,5; 0,2; 0,1; 0,05; 0,02; 0,01; 0,005; 0,002; 0,001); botões trocam a
+função. O painel diz se o $\delta$ serve e a maior distância no disco.
+
+**Cuidado:** a pintura usa o valor no centro de cada quadradinho. Não use com
+função cuja região “fora da faixa” é mais fina que um quadradinho (como a
+parábola de $\frac{x^2 y}{x^4 + y^2}$ numa janela pequena): ela sairia toda
+verde.
+
+```mdx
+<LimContDisco
+  explorer="epsilon-delta-disco"
+  funcoes={[
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', L: 0},
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}', L: 0},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `funcoes` | (obrigatória) | `{f, nome, botao, tex, L}` |
+| `epsRange`, `epsStep`, `epsInicial` | `[0.05, 0.45]`, `0.05`, `0.25` | deslizante de ε |
+| `deltaInicial` | `1` | δ inicial (um valor da lista) |
+| `caption`, `explorer` | | |
+
+Ordem para o `CLIQUES`: `input[type=range] >> nth=0` é ε, `nth=1` é o índice
+do δ na lista.
+
+## LimContPerfil
+
+Chegar à origem por um caminho e ler o perfil (lição 9.32), interativo. À
+esquerda, o quadrado $[-1, 1]^2$ visto de cima, com o caminho (reta $y = mx$
+ou parábola $y = kx^2$, tom 2). À direita, o perfil: $f$ nos pontos do
+caminho contra o $x$ do ponto, com bolinha vazada no limite pelo caminho e
+ponto cheio (tom 3) no valor $f(0, 0)$. Deslizante do parâmetro; com duas
+famílias, botões trocam retas por parábolas. O limite por caminho vem da
+lição (`limite`, `limiteTex`), para o painel escrever o valor exato.
+
+```mdx
+<LimContPerfil
+  explorer="perfil-crista"
+  f={gxy}
+  fname="g"
+  familias={[
+    {tipo: 'reta', botao: 'retas y = mx', param: 'm', range: [-2, 2], step: 0.05, inicial: 0.5, limite: () => 0, limiteTex: '0'},
+    {tipo: 'parabola', botao: 'parábolas y = kx²', param: 'k', range: [-3, 3], step: 0.1, inicial: 1, limite: (k) => k / (1 + k * k), limiteTex: '\\frac{k}{1 + k^2}'},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f` | (obrigatória) | a função |
+| `familias` | (obrigatória) | `{tipo: 'reta' \| 'parabola', botao, param, range, step, inicial, limite, limiteTex}` |
+| `valorOrigem` | `0` | valor desenhado na origem |
+| `fname` | `'f'` | nome da função no título e no painel |
+| `zRange`, `zTicks`, `zTickTex` | `[-0.6, 0.6]`, `±0,5`, `±\tfrac12` | escala vertical do perfil |
+| `caption`, `explorer` | | |
+
+Ordem dos controles para o `CLIQUES`: botões das famílias, depois o
+deslizante (`input[type=range]`).
+
+## LimContPlanilha
+
+A planilha em volta da origem (lição 9.32): uma grade 5 × 5 dos pontos
+$(ih,\ jh)$, $i, j$ de $-2$ a 2, com o valor da função em cada célula e “?” na
+origem (onde a fórmula dá $\frac{0}{0}$). Botões trocam o passo $h$ (0,1;
+0,01; 0,001), como um zoom; com mais de uma função, outros botões trocam a
+função. Células pintadas pelo sinal (tom 1 positivo, tom 2 negativo), mais
+fortes quanto maior o valor (até `escala`). O painel escreve a faixa da grade
+e o maior e o menor valor em volta do “?”.
+
+```mdx
+<LimContPlanilha
+  explorer="planilha"
+  funcoes={[
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}'},
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', escala: 0.1},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `funcoes` | (obrigatória) | lista `{f, nome, tex, botao, escala (0,5)}` |
+| `passos` | `[0.1, 0.01, 0.001]` | passos da grade |
+| `inicial` | `0` | índice do passo inicial |
+| `digits` | `4` | casas dos valores |
+| `caption`, `explorer` | | legenda e `data-explorer` |
+
+## LimContVolta
+
+Uma volta em torno da origem (lição 9.32), interativo: o confronto com
+paredes que dependem só da distância. À esquerda, o círculo de raio $r$; à
+direita, $f(r\cos\theta,\ r\sen\theta)$ contra $\theta$ de 0° a 360° (tom 1),
+a linha do candidato $L$ (tom 3, pontilhada) e, se a função tem `parede`, as
+paredes $L \pm p(r)$ (tom 2, tracejadas). Deslizante do raio; botões trocam
+a função. O painel escreve a maior distância entre $f$ e $L$ na volta
+(numérica, 1440 amostras).
+
+```mdx
+<LimContVolta
+  explorer="volta-confronto"
+  funcoes={[
+    {f: qxy, nome: 'q', botao: 'q = x²y/(x² + y²)', tex: '\\frac{x^2 y}{x^2 + y^2}', L: 0, parede: (r) => r, paredeTex: 'r'},
+    {f: fxy, nome: 'f', botao: 'f = xy/(x² + y²)', tex: '\\frac{xy}{x^2 + y^2}', L: 0},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `funcoes` | (obrigatória) | `{f, nome, botao, tex, L, parede, paredeTex}` |
+| `rRange`, `rStep`, `rInicial` | `[0.05, 0.6]`, `0.01`, `0.5` | deslizante do raio |
+| `janela` | `0.7` | meia-largura do mapa |
+| `zRange`, `zTicks`, `zTickTex` | `[-0.6, 0.6]`, `±0,5`, `±\tfrac12` | escala vertical |
+| `caption`, `explorer` | | |
+
+## PlanoTangenteEscada
+
+Lição 9.33. Animação (4 s) em $z = x^2 y$: o passo de $P = (1, 2)$ a $C = (1{,}6;\ 2{,}8)$ em dois degraus sobre a superfície, primeiro só em $x$ (até $B$, laranja), depois só em $y$ (azul). Ilustra a escada do teste das parciais contínuas. “Ver de novo”.
+
+```mdx
+<PlanoTangenteEscada caption="..." />
+```
+
+Props: `caption`, `explorer`.
+
+## PlanoTangenteLupa
+
+Lição 9.33. Lupa sobre uma superfície da `Superficie3D`: à esquerda a superfície inteira, com o pedaço da lupa contornado; à direita só esse pedaço, ampliado 1×, 4× ou 16× (largura e altura pelo mesmo fator, para um plano manter a inclinação na tela). Anima de 1× a 16× na entrada; botões “Lupa 1×/4×/16×” e “Ver de novo”.
+
+- `preset="x2y"`: $x^2 y$ em $(1, 2)$ com o plano tangente; o painel dá a maior distância entre a superfície e o plano na janela e essa distância dividida pela meia-largura.
+- `preset="cone"`: $\sqrt{x^2 + y^2}$ na origem, sem plano: o pedaço ampliado é sempre o mesmo cone.
+
+```mdx
+<PlanoTangenteLupa preset="x2y" caption="..." />
+```
+
+Props: `preset`, `caption`, `explorer` (padrão `plano-tangente-lupa-<preset>`).
+
+## PlanoTangenteMontagem
+
+Lição 9.33. Animação (6 s) em $z = x^2 y$ no ponto $P = (1, 2, 2)$: a fatia $y = 2$ e a tangente dela (tracejada, inclinação 4), a fatia $x = 1$ e a tangente (inclinação 1), e o plano que contém as duas. Termina no quadro com tudo; frase do passo atual embaixo; “Ver de novo”.
+
+```mdx
+<PlanoTangenteMontagem caption="..." />
+```
+
+Props: `caption`, `explorer`.
+
+## PlanoTangenteNormal
+
+Lição 9.33. O plano por $P_0 = (2, 1, 1)$ com normal $\vec{n} = (1, 2, 2)$, em escala igual nos três eixos. Deslizantes movem $P$ no plano ($x$, $y$), tiram $P$ do plano (soma $s$ ao $z$) e giram a cena (remonta a `Superficie3D` noutra vista). O painel faz $\vec{n} \cdot \overrightarrow{P_0P}$ termo a termo e diz se $P$ está no plano ou de que lado.
+
+```mdx
+<PlanoTangenteNormal caption="..." />
+```
+
+Props: `caption`, `explorer` (padrão `plano-tangente-normal`). Ordem dos deslizantes: x, y, afastar, giro.
+
+## PlanoTangentePasso
+
+Lição 9.33. $z = x^2 y$, o plano tangente em $P = (1, 2, 2)$ e um passo $(h, k)$ escolhido nos deslizantes ($-0{,}8$ a $0{,}8$). Marca $C$ na superfície e $C'$ no plano acima de $(1 + h, 2 + k)$, com o segmento do erro. Painel: $f$ exato, $2 + 4h + k$, $E$, tamanho do passo e $E \div \sqrt{h^2 + k^2}$. Deslizante de giro (remonta a cena).
+
+```mdx
+<PlanoTangentePasso caption="..." />
+```
+
+Props: `caption`, `explorer`, `h0`, `k0` (passo inicial, padrão 0,6). Ordem dos deslizantes: h, k, giro.
+
+## PlanoTangenteRazao
+
+Lição 9.33. Gráfico 2D de $\lvert E \rvert \div \rho$ contra o tamanho do passo $\rho$, uma curva por direção (8 direções, de 45° em 45°). Três botões: $x^2 y$ com o plano tangente (todas vão a 0), $x^2 y$ com um plano errado $2 + 3h + k$ (param acima de 0) e $\frac{xy}{\sqrt{x^2 + y^2}}$ na origem com o plano $z = 0$ (ficam em 0 e 0,5). Deslizante de $\rho$ com marcador; painel com o maior $\lvert E \rvert$ e a maior razão.
+
+```mdx
+<PlanoTangenteRazao caption="..." />
+```
+
+Props: `caption`, `explorer`, `initial` (`certo`, `errado` ou `sem`).
+
+## CaminhosArvore
+
+Árvore de dependências da regra da cadeia com vários caminhos (lição 9.34),
+genérica: a lição diz os nós, as setas e os caminhos. Cada seta leva a
+derivada daquela ligação (LaTeX). A animação manda um sinal (bolinha) da
+entrada até a saída, um caminho de cada vez, no tom do caminho (1, depois 2);
+as setas acendem conforme o sinal passa, e uma seta comum a dois caminhos
+acende com duas linhas lado a lado. Quando um caminho termina, o painel
+escreve o produto dele; no fim, a soma (tom 3). O quadro final mostra tudo
+aceso. Usa `useAnimation` (1,6 s por caminho mais 0,8 s).
+
+```mdx
+import CaminhosArvore from '@site/src/components/CaminhosArvore';
+
+<CaminhosArvore
+  nodes={[
+    {id: 't', label: 't', at: [50, 115], value: 't = 1'},
+    {id: 'x', label: 'x', at: [230, 55], value: 'x = 3'},
+    {id: 'y', label: 'y', at: [230, 175], value: 'y = 3'},
+    {id: 'z', label: 'z', at: [410, 115], value: 'z = 24'},
+  ]}
+  edges={[
+    {from: 't', to: 'x', label: '\\tfrac{dx}{dt} = 2', side: -1},
+    {from: 't', to: 'y', label: '\\tfrac{dy}{dt} = 1', side: 1},
+    {from: 'x', to: 'z', label: '\\tfrac{\\partial T}{\\partial x} = 0{,}4', side: -1},
+    {from: 'y', to: 'z', label: '\\tfrac{\\partial T}{\\partial y} = -0{,}2', side: 1},
+  ]}
+  targets={[{
+    paths: [
+      {nodes: ['t', 'x', 'z'], tone: 1, name: 'Caminho por x', term: '0{,}4 \\times 2 = 0{,}8'},
+      {nodes: ['t', 'y', 'z'], tone: 2, name: 'Caminho por y', term: '(-0{,}2) \\times 1 = -0{,}2'},
+    ],
+    result: '\\frac{dz}{dt} = 0{,}6',
+  }]}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `nodes` | `{id, label (LaTeX), at: [x, y] no viewBox, value (LaTeX embaixo do nó), valueDy (padrão raio + 14; negativo põe em cima), valueDx, valueSpace, muted (tracejado: quantidade que não depende da entrada)}` |
+| `edges` | `{from, to, label (LaTeX), side (−1 acima/esquerda da seta, 1 abaixo), at (posição do rótulo ao longo da seta, padrão 0,5), dist (afastamento, padrão 16), space, fontSize, muted}` |
+| `targets` | lista de derivadas: `{button (texto do botão; só aparece com mais de um alvo), paths: [{nodes: [ids], tone, name (texto), term (LaTeX)}], result (LaTeX), resultLabel (padrão “Soma dos caminhos”)}` |
+| `width`, `height` | viewBox (padrão 460 × 230) |
+| `nodeRadius` | padrão 20 |
+| `headers` | `[{x, y, text}]`: títulos de coluna em texto |
+| `initial` | alvo inicial (padrão 0) |
+| `explorer`, `caption`, `ariaLabel` | |
+
+Cuidados: setas que se cruzam (duas entradas, duas variáveis no meio) pedem
+`at` perto da origem (0,24) e `dist` maior, para os rótulos não se
+encontrarem no cruzamento. No máximo dois caminhos por alvo (três tons).
+
+## CaminhosCurva
+
+Curva parametrizada (lição 9.34). Duas rotas fixas: a reta do drone A da
+7.33, $(1 + 2t,\ 2 + t)$, e a rota curva $(1 + 2t,\ 2 + 2t - \tfrac12 t^2)$.
+O ponto $P(t)$ anda na entrada (de 0 até `tEnd`); o deslizante escolhe $t$
+de 0 a 3,5. A seta laranja é o vetor velocidade, do tamanho do deslocamento de
+um segundo, com as componentes $x'(t)$ e $y'(t)$ tracejadas. O painel
+escreve a posição e a velocidade.
+
+```mdx
+<CaminhosCurva caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialRoute` | `'curva'` (padrão) ou `'reta'` |
+| `tEnd` | instante em que a animação para (padrão 3) |
+| `caption` | legenda |
+
+Ordem para o `CLIQUES`: botões “Reta”, “Rota curva”, “Ver de novo”; um
+deslizante ($t$).
+
+## CaminhosPasso
+
+O passo do drone A de $P = (3,\ 3)$ a $Q = (3 + 2\Delta t,\ 3 + \Delta t)$
+na temperatura $T = 25 - 0{,}05[(x - 7)^2 + (y - 1)^2]$, de perto (lição
+9.34). A animação anda a escada: degrau só em $x$ (tom 1, até o canto $C$),
+degrau só em $y$ (tom 2), e o passo verdadeiro tracejado (tom 3). As curvas
+de mesma temperatura (de 0,2 em 0,2 °C) aparecem em cinza. O deslizante
+escolhe $\Delta t$ de 0,05 a 1; a tabela dá a variação de $T$ em cada degrau,
+a soma e as três razões por $\Delta t$ (que vão a 0,8, −0,2 e 0,6).
+
+```mdx
+<CaminhosPasso caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | $\Delta t$ inicial (padrão 0,5) |
+| `caption` | legenda |
+
+Os três componentes usam `CaminhosArvore/styles.module.css`.
+
+## DirecionalBussola
+
+A bússola da derivada direcional (9.35). À esquerda (em cima, no celular), o
+mapa de curvas de nível de $f$ perto de um ponto $P$, com a seta unitária
+$\vec{u}$ saindo de $P$ e o círculo pontilhado de raio `uLen` onde corre a
+ponta dela. O aluno gira a seta pelo deslizante ou arrastando no mapa. Ao
+lado, um de dois gráficos:
+
+- `mode="perfil"`: o perfil da caminhada reta $s \mapsto f(P + s\vec{u})$,
+  $s$ de `-sRange` a `sRange`, com a reta tangente em $s = 0$. A linha
+  tracejada no mapa é a caminhada. O painel mostra $\varphi$, $\vec{u}$ e a
+  inclinação **medida** no perfil (diferença centrada ao longo de
+  $\vec{u}$, não a fórmula). Com `showSum`, também $f_x u_1 + f_y u_2$.
+- `mode="cosseno"`: a derivada direcional medida em cada ângulo
+  $\varphi$ de 0° a 360°, com o ponto da direção atual. No mapa: seta do
+  gradiente (tom 1, escala `gradScale`), o ângulo $\theta$ e a curva de nível
+  que passa por $P$ (tom 3, tracejada). No gráfico: linhas
+  $\pm\lVert \nabla f \rVert$, guia no rumo do gradiente e pontos verdes nos
+  dois zeros. Na entrada a seta dá uma volta e desenha a curva
+  (`useAnimation`, “Ver de novo”). Com `formula`, a curva tracejada
+  $\nabla f(P) \cdot \vec{u}$ por cima: para uma função não diferenciável as
+  duas não coincidem.
+
+```mdx
+import DirecionalBussola from '@site/src/components/DirecionalBussola';
+import {morro} from '@site/src/components/NivelPerfil';
+
+<DirecionalBussola
+  explorer="direcional-cosseno"
+  f={morro}
+  at={[-1, 1]}
+  x={[-2.2, 0.8]}
+  y={[-0.6, 2.4]}
+  levels={[100, 200, 300, 400]}
+  levelLabels={[{c: 100, at: [-1.256, -0.35]}, {c: 200, at: [0.6, 1.85]}]}
+  points={[{at: [0, 0], label: '\\text{cume}', dx: 22, dy: 15}]}
+  mode="cosseno"
+  phi={315}
+  gradScale={0.0042}
+  fname="h"
+  pointLabel="Q"
+  rateUnit="\text{ m por km}"
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f`, `grad` | (obrigatória), numérico | função; gradiente `(x, y) => [fx, fy]` (sem ele, diferença centrada nos eixos) |
+| `at`, `x`, `y` | `[0, 0]`, `[-1, 1]`, `[-1, 1]` | ponto e janela do mapa (escalas iguais) |
+| `levels`, `levelLabels`, `n`, `tick` | `[]`, `[]`, `80`, `1` | níveis desenhados (cinza), rótulos postos à mão `{c, at, math}`, grade, passo dos números dos eixos |
+| `mode` | `'perfil'` | `'perfil'` ou `'cosseno'` |
+| `phi`, `step` | `0`, `5` | ângulo inicial da seta (graus, a partir do leste) e passo |
+| `uLen`, `gradScale` | `1`, `1` | comprimento desenhado de $\vec{u}$ e fator da seta do gradiente |
+| `showGrad`, `showLevel`, `sweep` | `true` no cosseno | seta do gradiente, curva de nível por $P$, volta animada na entrada |
+| `showSum`, `formula`, `normLine` | `false`, `false`, `true` | linha $f_x u_1 + f_y u_2$ no painel; curva $\nabla f \cdot \vec{u}$ no gráfico; linhas $\pm\lVert\nabla f\rVert$ |
+| `sRange`, `zRange`, `sLabel` | `1`, automático, `'s'` | faixa do perfil |
+| `fname`, `pointLabel`, `points`, `axisLabels`, `rateUnit`, `digits` | `'f'`, `'P'`, `[]`, `['x','y']`, `''`, `1` | nomes, pontos extras, unidade no painel, casas |
+| `caption`, `explorer` | | legenda; `data-explorer` (o deslizante é o único `input[type=range]`) |
+
+Cuidados: a derivada medida é numérica, $(f(P + h\vec{u}) - f(P - h\vec{u}))/(2h)$;
+numa função com bico em $P$ ela daria a média dos dois lados. Use janela
+com escalas iguais (o componente sempre usa), senão o gradiente não pareceria
+perpendicular.
+
+## JacobianaCadeia
+
+A regra da cadeia com jacobianas (lição 9.36), no exemplo fixo
+f(x, y) = (x² − y, xy) = (u, v), g(u, v) = (uv, u + v²) = (z, w), no ponto
+(2, 1), onde (u, v) = (3, 2). Em cima, a árvore de dependências; embaixo,
+J_g(3, 2) × J_f(2, 1) = J_{g∘f}(2, 1). Cada botão (∂z/∂x, ∂z/∂y, ∂w/∂x, ∂w/∂y)
+escolhe uma casa e anima: o caminho por u (tom 1) acende na árvore e nas duas
+matrizes, depois o caminho por v (tom 2), e por fim a casa do resultado (tom
+3, com “?” até a soma). O painel escreve a soma dos dois caminhos com
+`\underbrace`. Usa `useAnimation` (3 s).
+
+```mdx
+<JacobianaCadeia caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | casa inicial `[i, j]` (padrão `[0, 0]`, ∂z/∂x) |
+| `caption` | legenda |
+
+## JacobianaLupa
+
+A jacobiana vista com lupa (lição 9.36). Dois painéis: a entrada (uma caixa de
+passos em volta do ponto, em malha 4 × 4) e a saída. O deslizante muda o
+tamanho da caixa; as duas janelas mudam junto, como uma lupa, então a malha
+ocupa sempre o mesmo espaço e o que muda é o afastamento entre a imagem
+verdadeira e a da jacobiana. Barra de escala na saída.
+
+- `mode="erro"`: malha verdadeira no tom 1, malha da jacobiana tracejada no
+  tom 2; o painel dá o maior passo e a maior distância entre nós
+  correspondentes, em km e em porcentagem do passo.
+- `mode="colunas"`: quadradinho no tom 3; setas de meio lado em x (tom 1) e em
+  y (tom 2) na entrada e as mesmas vezes J na saída, com bolinhas vazadas onde a
+  função leva as pontas; paralelogramo tracejado = imagem do quadradinho por
+  J. O painel compara previsão e conta exata e dá a razão das áreas e
+  |det J|.
+
+```mdx
+<JacobianaLupa preset="radar" mode="erro" />
+<JacobianaLupa preset="curva" mode="colunas" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `preset` | `'radar'`: (r, θ) ↦ (r cos θ, r sen θ) em (10; 0,6435), caixa ±0,1s km por ±0,01s rad, s de 1 a 50; `'curva'`: (x, y) ↦ (x² − y, xy) em (2, 1), quadradinho de lado h de 0,05 a 1. As funções e jacobianas ficam em `JacobianaLupa/mapas.js` |
+| `mode` | `'erro'` ou `'colunas'` |
+| `initial` | valor inicial do deslizante |
+| `caption`, `label` | legenda e texto acessível |
+
+## JacobianaRadar
+
+O problema motivador da lição 9.36. À esquerda, a tela do radar (anéis de 10
+em 10 km, eixos leste e norte, o raio no ângulo θ com cosseno 0,8 e seno 0,6,
+o avião no tom 3). À direita, uma lupa fixa de ±0,45 km em volta do avião, com
+grade de 0,1 km e o raio tracejado: a mancha verde reúne as posições com erro
+de até 0,1 km na distância e 0,01 rad no ângulo. A bolinha vazada é a próxima
+leitura (r + 0,1; θ + 0,01). O deslizante muda a distância de 10 a 40 km.
+
+- `mode="pergunta"`: a bolinha vazada leva um “?”; o painel dá a leitura, o
+  ponto na tela e os dois lados da mancha.
+- `mode="resposta"`: setas 0,1 × coluna de r (tom 1) e 0,01 × coluna de θ
+  (tom 2), soma tracejada; o painel escreve J e compara a previsão com a conta
+  exata.
+
+```mdx
+<JacobianaRadar mode="pergunta" />
+<JacobianaRadar mode="resposta" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `mode` | `'pergunta'` ou `'resposta'` |
+| `initialR` | distância inicial (padrão 10) |
+| `caption`, `label` | legenda e texto acessível |
+
+## JacobianaRetro
+
+A retropropagação como produto de jacobianas (lição 9.36), com a rede fixa da
+lição: x = (1, 2), W = [[2, −1], [1, 1]], b = (1, −4), z = (1, −1),
+a = ReLU(z) = (1, 0), L = (a₁ − 2)² + (a₂ − 3)² = 10. Em cima, a rede com a
+jacobiana de cada etapa embaixo da caixa. Embaixo, J_L J_ReLU W e os dois
+passos do produto, que aparecem um de cada vez com a contagem de
+multiplicações e o total; as caixas já “engolidas” acendem na rede (tom 1 para
+a ordem da perda, tom 2 para a da entrada). As duas ordens terminam em
+(−4, 2). Usa `useAnimation` (3,6 s).
+
+```mdx
+<JacobianaRetro caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | ordem inicial: `'saida'` (começar pela perda) ou `'entrada'` |
+| `caption` | legenda |
+
+## JacobianaTabela
+
+A matriz jacobiana como tabela (lição 9.36). À esquerda, cada entrada ligada a
+cada saída; à direita, a matriz, com uma linha por saída e uma coluna por
+entrada, desenhada casa por casa em SVG. Os botões “Linha de …” acendem no
+tom 1 as ligações que chegam a uma saída e a linha dela na matriz; “Coluna de
+…” acendem no tom 2 as ligações que saem de uma entrada e a coluna dela. O
+painel escreve a linha ou a coluna com as parciais e os valores. Com mais de
+um preset, botões em cima trocam a função.
+
+```mdx
+<JacobianaTabela
+  presets={[
+    {
+      label: 'Radar: 2 entradas, 2 saídas',
+      formula: 'f(r, \\theta) = (r\\cos\\theta,\\ r\\sen\\theta)',
+      inputs: ['r', '\\theta'], outputs: ['x', 'y'],
+      inputsText: ['r', 'θ'], outputsText: ['x', 'y'],
+      entries: [['\\cos\\theta', '-r\\sen\\theta'], ['\\sen\\theta', 'r\\cos\\theta']],
+      cellW: 84,
+      atPoint: '\\text{em } r = 10:\\quad \\begin{bmatrix} 0{,}8 & -6 \\\\ 0{,}6 & 8 \\end{bmatrix}',
+    },
+  ]}
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `presets` | `[{label, formula, inputs, outputs, inputsText, outputsText, entries, cellW, rowNote, colNote, atPoint}]`; `inputs`/`outputs` em LaTeX (rótulos dos nós e da matriz), `inputsText`/`outputsText` em texto (botões), `entries` por linhas em LaTeX, `rowNote`/`colNote` frase extra do painel, `atPoint` fórmula com a matriz num ponto |
+| `initialPreset`, `initialSel` | preset inicial e destaque inicial (`{kind: 'row' \| 'col', idx}`) |
+| `caption`, `label` | legenda e texto acessível |
+
+O arquivo `src/components/JacobianaTabela/matriz.jsx` tem as peças comuns das
+figuras da 9.36: `MatrixSvg` (matriz com colchetes, rótulos de linha e coluna e
+casas pintadas por tom), `matrixSize`, `toneVar`, `num` e `numText`.
+
+## GradVetorCampo
+
+Curvas de nível e campo de setas do gradiente de uma função de
+$\mathbb{R}^2$ em $\mathbb{R}$ (lição 9.37). As curvas saem de uma grade
+(marching squares, cinza); a curva que passa pelo ponto escolhido fica em
+tom 3, e o gradiente no ponto é uma seta em tom 1. Dois deslizantes movem o
+ponto. O painel escreve $f$ no ponto, o gradiente pela regra e pela
+diferença central ($h = 0{,}001$); no ponto em que o gradiente é nulo, a
+seta some e o painel avisa. Cada `kind` é um caso pronto:
+
+- `linear`: $2x_1 + x_2$, retas paralelas, a mesma seta $(2,\ 1)$ em todo
+  ponto (setas proporcionais ao tamanho);
+- `norma`: $x_1^2 + x_2^2$, círculos, setas $2\vec{x}$ proporcionais;
+- `quadratica`: $\vec{x}^{\mathsf{T}}A\vec{x}$ com
+  $A = \begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}$ (não simétrica),
+  elipses; o botão mostra a conta errada $2A\vec{x}$ em tom 2, que não é
+  perpendicular à curva (setas só de direção);
+- `residuo`: o SQE dos três pontos da lição 11.12 em função de
+  $(m,\ n)$, elipses alongadas, mínimo marcado em $(0{,}5;\ 1{,}5)$ (setas
+  só de direção).
+
+Para outra função, acrescente um caso em `CASES` (f, gradiente, janela
+quadrada, níveis, espaçamento das setas, modo `proportional` ou
+`direction`, ponto inicial, passo dos deslizantes, nomes dos eixos).
+
+```mdx
+<GradVetorCampo kind="linear" />
+<GradVetorCampo kind="quadratica" showWrong />
+<GradVetorCampo kind="residuo" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `kind` | `'linear'`, `'norma'`, `'quadratica'` ou `'residuo'` |
+| `showWrong` | começa mostrando a seta errada $2A\vec{x}$ (só em `quadratica`) |
+| `caption` | legenda |
+
+## GradVetorCompra
+
+A nota da compra como função do vetor de quantidades (lição 9.37, problema
+motivador). Tabela com café, queijo e pão: quantidade $q_i$ (tom 1), preço
+$p_i$ (tom 2) e quanto o total sobe (tom 3). A animação (cerca de 8 s) põe
+uma unidade a mais de cada item, um de cada vez, com a linha acesa e o
+painel reescrevendo o total ($42 \to 46$, $52$, $44$); a subida entra na
+última coluna. No quadro final as três subidas ganham colchetes, $= \vec{p}$,
+e o painel escreve $\nabla_{\vec{q}}\, T = (4,\ 10,\ 2) = \vec{p}$. Botão “Ver
+de novo”. Os números são fixos (os da lição 7.31).
+
+```mdx
+<GradVetorCompra />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | troca a legenda |
+
+## GradVetorDiferencaCentral
+
+Diferença de um lado só contra diferença central (lição 9.37). Gráfico de
+uma fatia $g(t)$ com a tangente em $a = 1$ (tracejada), a secante de um lado
+só, de $a$ a $a + h$ (tom 2), e a secante central, de $a - h$ a $a + h$
+(tom 1). Deslizante de $h$ (0,1 a 1). Botões trocam a função: parábola
+$t^2 + 6t$ (a central fica paralela à tangente para todo $h$; derivada 8) e
+cúbica $t^3$ (a central dá $3 + h^2$). O painel escreve as três inclinações.
+Com $h$ pequeno, os rótulos $a - h$ e $a + h$ se afastam e o $a$ desce uma
+linha, para não se sobreporem.
+
+```mdx
+<GradVetorDiferencaCentral />
+<GradVetorDiferencaCentral initialCase="cubica" initialH={0.5} />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialCase` | `'parabola'` (padrão) ou `'cubica'` |
+| `initialH` | $h$ inicial (padrão 1) |
+| `caption` | troca a legenda |
+
+## GradVetorFormato
+
+Os formatos do gradiente de uma função de saída numérica (lição 9.37). A
+entrada $\vec{q}$ como coluna $3 \times 1$ (tom 1), a saída $T = 42$ como
+caixa $1 \times 1$, a jacobiana $J_T$ como linha $1 \times 3$ (tom 3). A
+animação (3 s) tira uma cópia da linha e a põe em pé, casa por casa, ao lado
+da entrada: $\nabla_{\vec{q}}\, T = J_T^{\mathsf{T}}$, $3 \times 1$, com um
+colchete tracejado “mesmo formato” ligando entrada e gradiente. Números
+fixos da compra (quantidades 3, 2, 5; preços 4, 10, 2).
+
+```mdx
+<GradVetorFormato />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | troca a legenda |
+
+## GradVetorQuadrados
+
+$\lVert \vec{x} \rVert^2 = x_1^2 + x_2^2$ como a soma das áreas de dois
+quadrados, de lados 3 e 2 (lição 9.37). Esticar o lado de um quadrado em
+$h$, com o outro parado, acrescenta duas tiras $\text{lado} \times h$ (tom 2)
+e um quadradinho $h^2$ no canto (tom 3). Na entrada da figura o lado cresce
+de 0 até $h$ (2 s). Deslizante de $h$ (0,1 a 1) e botões “Esticar o lado 1/2”.
+O painel escreve a área nova, a área dividida por $h$ e o limite
+$2 \times \text{lado} = 2x_i$.
+
+```mdx
+<GradVetorQuadrados />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialH` | $h$ inicial (padrão 0,5) |
+| `caption` | troca a legenda |
+
+## GradVetorResiduos
+
+A derivada parcial de $\lVert \vec{b} - A\vec{c} \rVert^2$ passa por todos os
+resíduos (lição 9.37). Os três pontos da lição 11.12, $(0,\ 2)$, $(1,\ 1)$
+e $(2,\ 3)$, a reta $y = mt + n$ (tom 1) e os resíduos (tom 3). Tracejada
+(tom 2), a reta com a coordenada escolhida aumentada em 0,5: as três
+previsões mudam juntas. Abaixo, uma tabela HTML com, para cada dado, a
+entrada da coluna $j$ de $A$, o resíduo e a contribuição $-2a_{ij}r_i$, e a
+soma, que é a derivada parcial. Botões escolhem $\vec{c}$ ($(1;\ 0{,}5)$,
+$(0{,}5;\ 1{,}5)$, $(0;\ 0)$) e a coordenada ($m$ ou $n$).
+
+```mdx
+<GradVetorResiduos />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | troca a legenda |
+
+## GradVetorTabela
+
+A forma quadrática $\vec{x}^{\mathsf{T}}A\vec{x}$ como tabela de parcelas
+$a_{jk}x_jx_k$ (lição 9.37). Botões escolhem a coordenada $x_i$: acendem a
+linha $i$ (tom 1) e a coluna $i$ (tom 2); a casa da diagonal, nas duas, fica
+em tom 3. Cada casa acesa mostra a sua derivada ($a_{ik}x_k$, $a_{ji}x_j$ ou
+$2a_{ii}x_i$, com o valor); as apagadas mostram o produto numérico. O painel
+soma a linha, $(A\vec{x})_i$, a coluna, $(A^{\mathsf{T}}\vec{x})_i$, e
+compara a soma com a diferença central. Funciona com qualquer $n$ até 4.
+
+```mdx
+<GradVetorTabela />
+<GradVetorTabela A={[[2, 2], [0, 1]]} x={[1, 1]} />
+```
+
+| Prop | O que faz |
+|---|---|
+| `A` | matriz quadrada, por linhas (padrão `[[1, 2, 0], [0, 3, 1], [2, 0, 1]]`) |
+| `x` | o vetor (padrão `[1, -1, 2]`) |
+| `caption` | troca a legenda |
+
+## GradMatrizCamada
+
+A camada $\vec{z} = W\vec{x} + \vec{b}$ e a perda
+$L = \lVert \vec{y} - \vec{z} \rVert^2$, percorridas para a frente e para
+trás (lição 9.38). Entradas à esquerda, saídas no meio, a perda à direita;
+cada ligação $w_{ij}$ vai da entrada $j$ à saída $i$. Três modos:
+
+- `caminho` (parado, com botões $w_{11}$ a $w_{23}$): o caminho
+  $w_{ij} \to z_i \to L$ acende em tom 1 e a outra saída se apaga; o painel
+  escreve a regra da cadeia por um caminho, $g_i \times x_j$;
+- `pesos` (animado): ligação por ligação, a entrada $x_j$ (tom 1) e o sinal
+  $g_i$ da saída (tom 2) se encontram, e $g_i x_j$ (tom 3) fica na ligação e
+  na casa $(i,\ j)$ da tabela $\frac{\partial L}{\partial W}$ embaixo. Parado,
+  clique numa casa da tabela para ver a conta;
+- `ida-e-volta` (animado): a ida em tom 1 (cada saída recolhe a sua linha de
+  $W$, depois a perda), a volta em tom 2 ($\vec{g}$ nas saídas, e cada
+  entrada recolhe os sinais pelas ligações da sua coluna, com setas para
+  trás). O número à esquerda de cada entrada é a coordenada de
+  $W^{\mathsf{T}}\vec{g}$. Parado, botões “Volta até $x_j$” escolhem a
+  entrada e o painel escreve $w_{1j} g_1 + w_{2j} g_2$.
+
+```mdx
+<GradMatrizCamada modo="caminho" />
+<GradMatrizCamada modo="pesos" />
+<GradMatrizCamada modo="ida-e-volta" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'caminho'`, `'pesos'` ou `'ida-e-volta'` |
+| `weights`, `bias`, `input`, `target` | $W$, $\vec{b}$, $\vec{x}$ e o alvo (padrão: a camada da 11.3, alvo $(8,\ 4)$, $\vec{g} = (2,\ -4)$) |
+| `peso` | peso inicial no modo `caminho` (padrão `[0, 1]`) |
+| `entrada` | entrada em foco no quadro final de `ida-e-volta` (padrão 0) |
+| `caption`, `label` | legenda e texto acessível |
+
+O desenho da camada mora em `GradMatrizCamada/Camada.jsx` (exporta `Camada`,
+`GEO`, `inY`, `outY`, `perdaY`, `alturaCamada`): quem chama decide cor,
+espessura, seta e rótulo de cada ligação e de cada nó. O `GradMatrizPeso`
+usa o mesmo desenho. Pensado para 3 entradas e 2 saídas.
+`data-explorer="grad-matriz-camada-<modo>"`.
+
+## GradMatrizExterno
+
+Coluna vezes linha e linha vezes coluna (lição 9.38), pela regra linha por
+coluna da 11.7, no arranjo de tabuada: o fator da direita em cima (tom 2), o
+da esquerda à esquerda (tom 1), o resultado no cruzamento (tom 3).
+
+- `modo="externo"`: $\vec{u}$ em pé vezes $\vec{v}^{\mathsf{T}}$ deitado. A
+  tabela $m \times n$ se preenche casa por casa, cada uma com um par só,
+  $u_i \times v_j$. Parada, clique numa casa para ver a conta; sem casa
+  escolhida, o painel lê as linhas (múltiplos de $\vec{v}^{\mathsf{T}}$) e as
+  colunas (múltiplos de $\vec{u}$).
+- `modo="interno"`: $\vec{u}^{\mathsf{T}}$ deitado vezes $\vec{v}$ em pé. Uma
+  casa só, e os pares entram nela um de cada vez; o painel termina com o
+  produto escalar. Os dois vetores precisam ter o mesmo tamanho.
+
+```mdx
+<GradMatrizExterno u={[2, -4]} v={[2, 1, 3]} modo="externo" />
+<GradMatrizExterno u={[1, -2, 2]} v={[2, 1, 3]} modo="interno" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `u`, `v` | os dois vetores |
+| `modo` | `'externo'` ou `'interno'` |
+| `nomeU`, `nomeV` | nomes em LaTeX (padrão `\\vec{u}` e `\\vec{v}`); a transposta é posta pelo componente |
+| `cell`, `cellH` | largura e altura das casas (padrão 46 e 34) |
+| `caption` | legenda |
+
+Usa `Cell`, `Brackets`, `num` e `factor` de `MatrixKit`.
+`data-explorer="grad-matriz-externo-<modo>"`.
+
+## GradMatrizPeso
+
+Mexer num peso só de uma camada e ver a perda mudar (lição 9.38). À
+esquerda, a camada $\vec{z} = W\vec{x} + \vec{b}$ ligada à perda
+$L = \lVert \vec{y} - \vec{z} \rVert^2$ (desenho de `GradMatrizCamada/Camada`):
+o peso escolhido em tom 1, com o valor atual, e a perda em tom 2. À direita,
+o gráfico da perda como função desse peso, com os outros parados: parábola
+(tom 2), ponto atual, tangente tracejada no valor original (tom 1). O
+deslizante muda o peso (passo 0,1); o painel escreve $W$-entrada, $\vec{z}$,
+$L$, $\Delta L$, a taxa da secante e a inclinação da tangente. Com mais de
+um peso em `pesos`, botões escolhem o peso; com `tabela`, cada peso visitado
+deixa a sua inclinação na casa dele de $\frac{\partial L}{\partial W}$ (as
+outras ficam com ?). Entrada nula deixa a perda reta, no meio do gráfico.
+Os dois desenhos ficam lado a lado e empilham abaixo de 640 px.
+
+```mdx
+<GradMatrizPeso pesos={[[0, 1]]} />
+<GradMatrizPeso tabela />
+<GradMatrizPeso bias={[0, 0]} input={[1, 0, 2]} target={[4, 2]} tabela />
+```
+
+| Prop | O que faz |
+|---|---|
+| `weights`, `bias`, `input`, `target` | $W$ (por linhas), $\vec{b}$, $\vec{x}$ e o alvo $\vec{y}$ (padrão: a camada da 11.3, alvo $(8,\ 4)$, perda 5) |
+| `pesos` | pesos que o aluno pode escolher, `[[i, j], ...]` contando do 0 (padrão: todos) |
+| `inicial` | peso escolhido no começo (padrão `[0, 1]`, o $w_{12}$) |
+| `tabela` | mostra a tabela $\frac{\partial L}{\partial W}$ que se preenche com os pesos visitados |
+| `alcance` | quanto o deslizante move o peso para cada lado (padrão 1,5) |
+| `caption` | legenda |
+
+Desenho pensado para 3 entradas e 2 saídas. `data-explorer="grad-matriz-peso"`.
+
+## HessianaArvore
+
+Árvore animada de três andares (lição 9.39): a função no topo, as duas
+parciais no meio, as quatro derivadas de segunda ordem embaixo. Setas azuis
+(tom 1) são "derive em x"; laranja (tom 2), "derive em y". No fim, as duas
+mistas ficam em verde (tom 3) com o rótulo "as duas mistas". Botão "Ver de
+novo".
+
+```mdx
+<HessianaArvore caption="..." />
+<HessianaArvore formulas={{f: 'f = x^2 y^3', fx: 'f_x = 2xy^3', fy: 'f_y = 3x^2y^2', fxx: 'f_{xx} = 2y^3', fxy: 'f_{xy} = 6xy^2', fyx: 'f_{yx} = 6xy^2', fyy: 'f_{yy} = 6x^2 y'}} />
+```
+
+| Prop | O que faz |
+|---|---|
+| `formulas` | `{f, fx, fy, fxx, fxy, fyx, fyy}` em LaTeX; padrão: $x^3 y + 2y^2$ |
+| `caption` | legenda |
+
+## HessianaDirecao
+
+Lição 9.39. À esquerda, as curvas de nível de $\Delta L = \frac{1}{2}\vec{v}^{\mathsf{T}}H\vec{v}$
+com $H = \begin{bmatrix} 22 & 6 \\ 6 & 2 \end{bmatrix}$ (perda do aquecedor
+perto do mínimo, em $\Delta w$ e $\Delta b$), e a reta na direção
+$\vec{u} = (\cos\theta,\ \sen\theta)$ (tom 2). À direita, a fatia
+$\frac{1}{2}(\vec{u}^{\mathsf{T}}H\vec{u})\,t^2$. Deslizante $\theta$ de
+$-90°$ a $90°$ e botões “eixo w”, “eixo b”, “(1, 1)”, “(1, −1)”. Painel: $\vec{u}$, a curvatura
+$\vec{u}^{\mathsf{T}}H\vec{u}$ e o $\Delta L$ de um passo de comprimento 0,1
+(“=” quando exato em duas casas, “≈” quando não). A matriz está fixa no
+arquivo (`Hm`).
+
+```mdx
+<HessianaDirecao initialAngle={0} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialAngle` | ângulo inicial em graus |
+| `caption` | legenda |
+
+## HessianaFormas
+
+Lição 9.39. Botões trocam entre tigela $x^2 + y^2$, sela $x^2 - y^2$ e calha
+$x^2$. À esquerda, uma `Superficie3D` estática (`rotate={false}`) com a fatia
+$y = 0$ (laranja) e a fatia $x = 0$ (verde); à direita, o `MapaDeNivel` da
+mesma função com as duas fatias como retas. O painel escreve $f_x$, $f_y$
+(nulas na origem), $f_{xx}$ e $f_{yy}$ e uma frase. As molduras internas dos
+dois componentes-base são apagadas por CSS (`styles.module.css`), sem editar
+os componentes. Os casos estão fixos no arquivo (objeto `CASOS`, com a vista
+de cada um: a calha usa `view={[55, 42]}` para o fundo aparecer).
+
+```mdx
+<HessianaFormas initial="tigela" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | `'tigela'`, `'sela'` ou `'calha'` |
+| `caption` | legenda |
+
+Para o `CLIQUES`: `button:has-text('Sela')`, `button:has-text('Calha')`.
+
+## HessianaParabola
+
+Lição 9.39. $f(x) = x^3 - 3x$ perto de $a = 2$: a curva (cor do texto), a
+tangente $2 + 9h$ (tom 2, tracejada) e a parábola $2 + 9h + 6h^2$ (tom 1). O
+deslizante move $h$ de $-1$ a $1$; três pontos marcam $f(a + h)$, a reta e a
+parábola, e o painel escreve os valores e os erros (o da parábola é $h^3$).
+
+```mdx
+<HessianaParabola initialH={0.6} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialH` | posição inicial do deslizante (padrão 0,6) |
+| `caption` | legenda |
+
+## HessianaQuadradinho
+
+Lição 9.39. Retângulo de cantos $(1 \pm 0{,}5;\ 2 \pm 0{,}5)$ com o valor de
+$x^2 y$ em cada canto. Botão "Primeiro em x": acende os lados de cima e de
+baixo (tom 1) com as inclinações em $x$ (5 e 3) e depois a seta vertical
+(tom 2) com $\frac{5 - 3}{1} = 2$. Botão "Primeiro em y": lados da direita e
+da esquerda (tom 2), inclinações 2,25 e 0,25, seta horizontal (tom 1). No fim
+das duas, os sinais $+, -, -, +$ dos cantos (tom 3). O painel escreve as três
+contas e a fórmula comum. Cada botão reinicia a animação.
+
+```mdx
+<HessianaQuadradinho caption="..." />
+```
+
+Sem props além de `caption` (função e retângulo fixos no arquivo).
+`CLIQUES`: `button:has-text('Primeiro em y')`.
+
+## HessianaTaylor
+
+Lição 9.39. A distância ao radar $r = \sqrt{x^2 + y^2}$ perto de
+$P = (3,\ 4)$. Círculos cinza $r = 3{,}5;\ 5;\ 6{,}5$ e, tracejadas (tom 1),
+as curvas de nível da aproximação de segunda ordem feita em $P$
+($q = 5 + u + \frac{w^2}{10}$, $u$ ao longo do raio, $w$ de lado). A seta
+(tom 2) é o passo $\vec{v} = s \times \vec{d}$. Botões trocam $\vec{d}$:
+$(1,\ 2)$, ao longo do raio $(3,\ 4)$, de lado $(-4,\ 3)$; deslizante $s$ de
+0,01 a 0,35. Painel: $\vec{v}$, $r(P + \vec{v})$, aproximação linear e de
+segunda ordem, com os erros (notação científica abaixo de $10^{-3}$).
+
+```mdx
+<HessianaTaylor initialDir="d12" initialS={0.1} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialDir` | `'d12'`, `'raio'` ou `'lado'` |
+| `initialS` | tamanho inicial do passo |
+| `caption` | legenda |
+
+## PontosCriticosPlano
+
+Lição 9.40. O terreno do parque, $h = x^3 - 3x + 3y - y^3$, perto de cada
+um dos quatro pontos de gradiente nulo, P(1, 1), Q(−1, 1), R(−1, −1) e
+S(1, −1), escolhidos por botões. Mostra a `Superficie3D` estática com o plano
+tangente horizontal e as duas fatias pelo ponto (laranja em x, verde em y), e
+o painel com $h$, $\nabla h = (0,\ 0)$, $h_{xx}$, $h_{yy}$ e a leitura
+(cume, fundo, sela). Prop: `initial` (`'P'`, `'Q'`, `'R'`, `'S'`), `caption`.
+
+```mdx
+<PontosCriticosPlano caption="..." />
+```
+
+## PontosCriticosDirecoes
+
+Lição 9.40. Deslizantes para as três casas da hessiana num ponto de gradiente
+nulo ($a = f_{xx}$, $b = f_{xy}$, $c = f_{yy}$, de −3 a 3) e para a direção
+θ. À esquerda, o `MapaDeNivel` de $\frac{1}{2}\vec{v}^{\mathsf{T}} H \vec{v}$
+com a reta da direção; à direita, a curvatura $\vec{u}^{\mathsf{T}} H \vec{u}$
+para θ de 0° a 180° (azul onde é positiva, laranja onde é negativa). O painel
+escreve $H$, $D = f_{xx}f_{yy} - f_{xy}^2$ e o veredito do teste. Botões:
+$x^2 + y^2$, $-x^2 - y^2$, $x^2 - y^2$, $x^2 + 3xy + y^2$, $x^2$.
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `initial` | `[2, 0, 2]` | `[a, b, c]` iniciais |
+| `initialAngle` | `30` | θ inicial, em graus |
+| `autovalores` | `false` | marca os autovalores λ₁ e λ₂ (verde tracejado) no gráfico |
+| `explorer` | `'pontos-criticos-direcoes'` | `data-explorer` (único por figura) |
+| `caption` | | legenda |
+
+Ordem dos deslizantes para o `CLIQUES`: a, b, c, θ.
+
+## PontosCriticosInconclusivo
+
+Lição 9.40. Botões com quatro funções de gradiente nulo e $D = 0$ na origem
+($x^4 + y^4$, $-x^4 - y^4$, $x^4 - y^4$, $x^2 + y^3$), em `Superficie3D`
+estática com as fatias pelos eixos, e painel com $H(0, 0)$ e o que acontece
+de fato (mínimo, máximo, sela). Props: `initial` (`'min'`, `'max'`,
+`'sela'`, `'cubo'`), `caption`. Para o `CLIQUES`, use `button:text-is('x⁴ − y⁴')`
+(com `has-text` o botão de `−x⁴ − y⁴` também casa).
+
+## DescidaComponentes
+
+```mdx
+<DescidaComponentes initial={0.08} caption="..." />
+```
+
+Lição 9.41. A descida do gradiente na perda do aquecedor com dois parâmetros,
+$L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$, a partir da origem,
+vista nas duas direções dos autovetores da hessiana
+$\begin{bmatrix} 22 & 6 \\ 6 & 2 \end{bmatrix}$: através do vale
+($\lambda = 12 + \sqrt{136} \approx 23{,}66$) e ao longo dele
+($\lambda \approx 0{,}338$). O componente roda o laço de verdade e projeta
+$\vec{p}_k - \vec{m}$ em cada autovetor; dois gráficos de barras (um em cima do
+outro) mostram $c_k \div c_0$ para $k = 0$ a 12 (laranja negativo, verde
+positivo; barras recortadas em $\pm 1{,}45$). Deslizante de $\eta$ (0,005 a
+0,095) e botões 0,02; 0,04; 0,08; 1/12; 0,09. Painel: a razão entre as duas
+primeiras barras de cada gráfico ao lado de $1 - \eta\lambda$, e o veredito
+(encolhe, oscila e converge, fator −1, diverge). Props: `initial`, `caption`.
+
+## LagrangeCaixa
+
+Problema motivador da 9.42: a caixa sem tampa de base quadrada feita com
+$1\,200\text{ cm}^2$ de papelão. O deslizante escolhe o lado $x$ (8 a 34 cm);
+a altura sai da restrição, $h = \frac{1\,200 - x^2}{4x}$. A caixa é
+desenhada em escala (5 px por cm), em perspectiva oblíqua, e o painel mostra
+$h$, o papelão gasto ($x^2 + 4xh = 1\,200$) e o volume $x^2 h$. “Guardar
+tentativa” junta linhas numa tabela ($x$, $h$, $V$). `data-explorer`:
+`lagrange-caixa`.
+
+```mdx
+import LagrangeCaixa from '@site/src/components/LagrangeCaixa';
+
+<LagrangeCaixa initial={10} caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `initial` | `10` | lado inicial da base, em cm |
+| `caption` | | legenda |
+
+## LagrangeRestricao
+
+Ponto preso a uma curva de restrição $g(x, y) = c$ sobre o mapa de curvas de
+nível de $f$ (9.42). Envolve o `MapaDeNivel` sem mexer nele: a restrição sai
+grossa (tom 3), e o ponto $P$ só anda sobre ela, por um deslizante no
+parâmetro da curva. A curva de nível de $f$ que passa por $P$ sai tracejada
+(tom 2), e o painel diz se, andando sobre a restrição no sentido do
+parâmetro crescente, $f$ sobe, desce ou fica parada (o sinal de
+$\nabla f \cdot \vec{r}\,'(t)$). Com `gradients`, desenha $\nabla f$ (tom 2)
+e $\nabla g$ (tom 3) em $P$ e mostra o ângulo entre eles e, quando são
+paralelos, o $\lambda$ de $\nabla f = \lambda\nabla g$. Com `animate`, $P$
+anda de `from` até `at` na entrada (“Ver de novo” repete).
+
+```mdx
+import LagrangeRestricao from '@site/src/components/LagrangeRestricao';
+
+<LagrangeRestricao
+  explorer="lagrange-paralelos"
+  f={(x, h) => x * x * h}
+  grad={(x, h) => [2 * x * h, x * x]}
+  g={(x, h) => x * x + 4 * x * h}
+  gradG={(x, h) => [2 * x + 4 * h, 4 * x]}
+  c={1200}
+  curve={(x) => [x, (1200 - x * x) / (4 * x)]}
+  t={[8, 34]}
+  step={0.5}
+  at={30}
+  x={[0, 38]}
+  y={[0, 38]}
+  levels={[1000, 2000, 3000, 6000, 10000]}
+  axisLabels={['x', 'h']}
+  fname="V"
+  gradients
+  scaleF={0.02}
+  scaleG={0.05}
+  tangent={5}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f`, `grad` | (obrigatórias) | a função e o gradiente dela |
+| `g`, `gradG`, `c` | (obrigatórias), `0` | a restrição $g = c$ e o gradiente de $g$ |
+| `curve`, `t`, `step`, `at` | (obrigatórias), `0.5` | parametrização `t => [x, y]` da restrição, faixa do deslizante, passo e posição inicial (escolha o passo para o ótimo cair na grade: o painel só diz “encosta” no ponto exato) |
+| `x`, `y`, `levels`, `axisLabels`, `fname`, `gname`, `bands`, `n`, `width` | como no `MapaDeNivel` | janela e mapa; não ponha em `levels` o nível do ótimo (ele sai tracejado pela curva que passa por $P$) |
+| `gradients`, `scaleF`, `scaleG`, `offF`, `offG`, `labelF`, `labelG` | `false`, `1`, `1` | setas dos gradientes, fatores de escala (diga na legenda) e deslocamento/texto dos rótulos |
+| `tangent` | `false` | reta pontilhada na direção da restrição em $P$ (número = meio comprimento) |
+| `animate` | | `{from, duration}`: P anda de `from` até `at` |
+| `sentido`, `paramText` | `'para a direita'`, `'x'` | textos do painel e do deslizante |
+| `levelDigits`, `digits`, `readout` | `0`, `2` | casas de $f(P)$ e de $P$; linhas extras de LaTeX |
+| `constraintLabel` | | `{label, labelAt, dx, dy}` do rótulo da restrição (nos mapas densos, prefira dizer na legenda) |
+| `caption`, `explorer` | | legenda e `data-explorer` |
+
+## LagrangeSensibilidade
+
+O multiplicador como taxa (9.42): o gráfico do melhor volume
+$V^{*}(c) = \frac{x^3}{2}$, com $x = \sqrt{c/3}$, da caixa sem tampa feita com
+$c\text{ cm}^2$ de papelão, e a reta tangente em $c$, de inclinação
+$\lambda(c) = \frac{x}{4}$. O deslizante move $c$ (300 a 2 400); o painel
+mostra $x$, $h$, $V^{*}$, $\lambda$ e compara o aumento exato de $V^{*}$ com
+10 cm² a mais com a previsão $\lambda \times 10$. `data-explorer`:
+`lagrange-sensibilidade`.
+
+```mdx
+import LagrangeSensibilidade from '@site/src/components/LagrangeSensibilidade';
+
+<LagrangeSensibilidade initial={1200} caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `initial` | `1200` | papelão inicial, em cm² (múltiplo de 50) |
+| `caption` | | legenda |
+
+## IntegralDuplaPrismas
+
+Lição 9.43. O retângulo `x` × `y` do chão é cortado em
+(`base[0]`·k) × (`base[1]`·k) quadradinhos, e sobre cada um sobe uma caixa
+cuja altura é `f` lida num ponto do quadradinho: canto de menor x e menor y
+(`'sw'`), centro (`'c'`), canto de maior x e maior y (`'ne'`) ou ponto
+sorteado (`'rnd'`, sorteio fixo por quadradinho). Altura negativa desce
+abaixo do chão no tom `negTone`. A soma
+$\sum \sum f(x_{ij}^*,\ y_{ij}^*)\,\Delta A$ é calculada a partir das props e
+escrita no painel, com o valor exato e a diferença (`exact`); um gráfico
+pequeno mostra a soma para cada k, com a reta tracejada do valor exato. O
+ponto lido aparece em cima de cada caixa quando há até 54 caixas.
+
+Câmera ortogonal como a do `Superficie3D`; o arrasto horizontal gira entre
+10° e 80° de azimute (o canto (x0, y0) fica sempre no fundo, e as réguas nas
+bordas da frente: x na borda y = y1, y na borda x = x1, a altura no canto
+(x1, y0)). Com alturas negativas, as réguas de x e y descem para o fundo da
+caixa.
+
+```mdx
+import IntegralDuplaPrismas from '@site/src/components/IntegralDuplaPrismas';
+
+<IntegralDuplaPrismas
+  f={(x, y) => 30 - x * x - y * y}
+  x={[0, 3]}
+  y={[0, 2]}
+  base={[3, 2]}
+  k={4}
+  kMax={6}
+  animate
+  sample="sw"
+  exact={154}
+  z={[0, 30]}
+  choiceLabels={{sw: 'canto sudoeste', ne: 'canto nordeste'}}
+  ticks={{x: [0, 1, 2, 3], y: [1, 2], z: [0, 10, 20, 30]}}
+  axisLabels={['x\\ (\\text{km})', 'y\\ (\\text{km})', '\\text{mm}']}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f`, `x`, `y` | `[0, 3]`, `[0, 2]` | função e retângulo |
+| `base` | `[3, 2]` | quadradinhos por lado com k = 1 |
+| `k`, `kMax` | `1`, `6` | divisões iniciais e máximo do deslizante |
+| `slider`, `choices`, `chart`, `rotate`, `showSum` | `true` | deslizante, botões do ponto, gráfico das somas, arrasto, painel |
+| `sample` | `'c'` | ponto inicial: `'sw'`, `'c'`, `'ne'`, `'rnd'` |
+| `choiceLabels` | genéricos | rótulos dos botões (objeto parcial) |
+| `exact`, `digits`, `unit` | | valor exato (linha no painel e reta no gráfico), casas, unidade em LaTeX |
+| `animate` | `false` | na entrada, k sobe de 1 até `k`, com botão "Ver de novo" |
+| `view`, `aspect`, `z` | `[35, 28]`, `[1.5, 1, 0.8]`, automático | vista, proporções, faixa de altura (sempre inclui 0) |
+| `ticks`, `axisLabels` | | `{x, y, z}` e nomes das réguas (LaTeX); evite o tique y = 0, que cai no canto da régua de altura |
+| `dots` | até 54 caixas | ponto lido em cima de cada caixa |
+| `tone`, `negTone` | `1`, `2` | tons das caixas acima e abaixo do chão |
+| `explorer` | `'integral-dupla-prismas'` | `data-explorer` |
+
+Com `slider`, `choices`, `rotate` e `animate` desligados, a figura é estática
+(sem moldura). `CLIQUES`: botões por texto (`button:has-text('centro')`),
+deslizante `input[type=range]`. Exporta também `riemannSum(f, x, y, m, n, modo)`.
+
+## IteradasFatia
+
+A fatia varrendo o sólido (9.44, integrais iteradas). À esquerda, o sólido
+embaixo de $z = f(x, y)$ sobre um retângulo, em projeção ortogonal fixa
+(sem giro). Um plano vertical corta o sólido em $u = s$ ($u$ é $x$ com
+`cut="x"` e $y$ com `cut="y"`): a parte já varrida ($u \le s$) sai cheia, no
+tom 1 (topo sombreado pela luz, paredes num meio-tom); a face do corte, no
+tom 2, com a curva da fatia em destaque e o rótulo $A(s)$; a parte que falta
+varrer, só com as arestas tracejadas. À direita, um painel opcional:
+
+- `panel="fatia"`: a face do corte vista de frente (a curva $v \mapsto f$ e a
+  área embaixo dela), com as fatias das duas pontas tracejadas;
+- `panel="area"`: o gráfico da área da fatia, $A(u)$; a região embaixo dele,
+  de $u_0$ até o corte, sai no tom 1 (o volume varrido), e a altura $A(s)$ no
+  tom 2.
+
+As áreas e o volume varrido são calculados por Simpson e passados ao
+`readout`. Com `from`, a figura anima o corte de `from` até `at` (botão “Ver
+de novo”), em passos do deslizante (1/40 do lado), para os números do painel
+ficarem exatos; depois o aluno arrasta. Sem `from`, a figura é estática ou só
+com deslizante. Com `showSlice={false}`, desenha o sólido inteiro, sem corte
+(figura de motivador).
+
+```mdx
+import IteradasFatia, {eqs} from '@site/src/components/IteradasFatia';
+import {num} from '@site/src/components/mathviz/projection';
+
+<IteradasFatia
+  explorer="baia-varredura"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  from={0}
+  at={4}
+  panel="area"
+  ticks={{x: [4], y: [3]}}
+  areaTicks={[3, 6]}
+  readout={(s, A, V) => [`A(${num(s)}) = ${num(A, 3)}`, `\\text{volume} = ${num(V, 3)}`]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f` | (obrigatória) | `(x, y) => número`, positiva no retângulo |
+| `x`, `y` | `[0, 4]`, `[0, 3]` | o retângulo |
+| `zMax` | 1,15 × o máximo amostrado | altura da caixa desenhada e escala do painel `fatia` |
+| `cut` | `'x'` | direção do corte: planos $x = s$ (fatia em $y$) ou $y = s$ (fatia em $x$) |
+| `at` | fim do lado | posição do corte (final da animação) |
+| `from` | | início da animação; sem ele, não anima |
+| `duration` | `4` | segundos |
+| `slider` | `true` | deslizante “Posição do corte” |
+| `panel` | `'fatia'` | `'fatia'`, `'area'` ou `'none'` |
+| `showSlice` | `true` | `false`: sólido inteiro, sem corte, sem painel |
+| `view` | `[22, 26]` (`cut="x"`), `[62, 26]` (`cut="y"`) | azimute e elevação em graus; a câmera precisa ficar do lado $+x$, $+y$ |
+| `aspect` | proporções reais | `[x, y, z]` da caixa (use quando a altura é muito maior que os lados) |
+| `axisLabels` | `['x', 'y', 'z']` | nomes dos eixos (LaTeX) |
+| `ticks` | `{}` | `{x: [...], y: [...], z: [...]}`: no 3D, marcas no fim dos eixos $x$ e $y$; `z` só no painel `fatia` |
+| `areaTicks` | `[]` | marcas do eixo vertical do painel `area` |
+| `name` | `'A'` | nome da área da fatia ($A$, $B$) |
+| `faceLabel` | `name(s)` | rótulo da face (LaTeX ou função de `s`) |
+| `readout` | linhas genéricas | `(s, A, V) => [LaTeX, ...]`; `eqs(v, casas)` (exportado) devolve `=` ou `\approx` |
+| `cells` | `[16, 12]` | malha do topo |
+| `width` | `420` | largura da cena 3D |
+| `caption`, `explorer`, `ariaLabel` | | legenda, `data-explorer`, leitor de tela |
+
+Cuidados: o desenho usa o algoritmo do pintor com as paredes por cima do
+topo, o que é correto para um sólido sob um gráfico visto de cima com a
+câmera no quadrante $+x$, $+y$. Superfícies com dobras fortes (um pico atrás
+de um vale) podem sair com células na ordem errada: confira a captura.
+
+## RegioesGeraisFatia
+
+A fatia que percorre uma região do plano (9.45). Vista de cima de uma região
+$R$; uma reta vertical (ou horizontal) varre $R$ de uma ponta à outra e deixa
+faixas finas para trás (animação, “Ver de novo”), e para numa posição que o
+aluno move pelo deslizante. O painel diz onde a reta entra e sai de $R$
+(fórmula e número), o comprimento do pedaço dentro de $R$ e, se pedido, o
+valor da integral de dentro. Com as duas descrições, botões trocam entre
+fatias verticais e horizontais.
+
+```mdx
+import RegioesGeraisFatia from '@site/src/components/RegioesGeraisFatia';
+
+<RegioesGeraisFatia
+  x={[-1.6, 2.6]}
+  y={[-0.6, 4.6]}
+  vertical={{a: -1, b: 2, lo: (x) => x * x, hi: (x) => x + 2, loTex: 'x^2', hiTex: 'x + 2', start: 0.5, step: 0.05}}
+  horizontal={{c: 0, d: 4, lo: (y) => (y < 1 ? -Math.sqrt(y) : y - 2), hi: (y) => Math.sqrt(y), loTex: (y) => (y < 1 ? '-\\sqrt{y}' : 'y - 2'), hiTex: '\\sqrt{y}'}}
+  labels={[{at: [1.8, 1.9], math: 'y = x^2', anchor: 'start'}]}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `x`, `y` | `[-1.5, 2.5]`, `[-0.5, 4.5]` | janela (escalas iguais) |
+| `vertical` | | `{a, b, lo(x), hi(x), loTex, hiTex, start, step, inner}`: $R = \{a \le x \le b,\ lo \le y \le hi\}$ |
+| `horizontal` | | `{c, d, lo(y), hi(y), loTex, hiTex, start, step, inner}`: $R = \{c \le y \le d,\ lo \le x \le hi\}$ |
+| `loTex`, `hiTex` | | LaTeX da borda, ou função da posição que devolve o LaTeX (borda que troca de fórmula) |
+| `inner` | | `{f(pos), tex(pos)}`: linha extra no painel com o valor da integral de dentro |
+| `mode` | o primeiro dado | modo inicial, `'vertical'` ou `'horizontal'` |
+| `labels` | `[]` | `{at, math, tone (1), anchor, dx, dy, fontSize}` |
+| `tick`, `strips`, `width` | `1`, `12`, `380` | passo dos números, faixas deixadas pela varredura, largura |
+| `caption`, `explorer` | | legenda; `data-explorer` (padrão `regioes-gerais-fatia`) |
+
+A região sombreada é desenhada pela descrição `vertical` quando ela existe.
+Ordem para o `CLIQUES`: deslizante da posição; botões de modo, depois “Ver de
+novo”.
+
+## RegioesGeraisGrade
+
+A soma de Riemann numa região que não é retângulo (9.45). A região $R$ fica
+dentro de um retângulo $Q$ (tracejado) dividido em $n \times n$ células; as
+células com o centro em $R$ são pintadas (mais forte onde $f$ é maior) e
+entram com $f(\text{centro}) \times \Delta A$, as outras com zero. As células
+cortadas pela borda (teste de 7 × 7 pontos) ficam contornadas em laranja, e o
+painel dá a soma, o valor exato e a área dessas células, que cai pela metade
+quando $n$ dobra. Deslizante de $n$.
+
+```mdx
+import RegioesGeraisGrade from '@site/src/components/RegioesGeraisGrade';
+
+<RegioesGeraisGrade
+  f={(x, y) => 0.2 + 0.1 * y}
+  inside={(x, y) => y >= x * x && y <= x + 2}
+  q={{x: [-1, 2], y: [0, 4]}}
+  border={{a: -1, b: 2, lo: (x) => x * x, hi: (x) => x + 2}}
+  exact={1.62}
+  unit={'\\text{m}^3'}
+  areaUnit={'\\text{m}^2'}
+  caption="..."
+/>
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `f`, `inside` | (obrigatórias) | a função e o teste “o ponto está em $R$” |
+| `q` | (obrigatória) | `{x: [x0, x1], y: [y0, y1]}`, o retângulo $Q$ |
+| `border` | (obrigatória) | `{a, b, lo, hi}`: a borda de $R$ desenhada como região do tipo I |
+| `ns`, `initial` | `[3, 6, 12, 24, 48]`, `1` | valores de $n$ e o índice inicial |
+| `exact`, `unit`, `areaUnit` | | valor exato e unidades (LaTeX; use `{'\\text{m}^3'}`, não aspas duplas) |
+| `margin`, `width` | `0.4`, `380` | folga em volta de $Q$, largura |
+
+Com $n \le 6$, os centros aparecem (cheio dentro, vazado fora). No lago da
+9.45: $n = 3$ dá $\approx 1{,}956$; $n = 12$, $\approx 1{,}632$; $n = 24$,
+$\approx 1{,}620$ (exato 1,62).
+
+## PolaresCelula
+
+Lição 9.46. Animação (5 s, `useAnimation`): uma célula polar em volta de
+$r = 2$, $\theta = \frac{\pi}{2}$ encolhe de $\Delta r = 2$,
+$\Delta\theta = \frac{\pi}{2}$ até $\Delta r = 0{,}0625$,
+$\Delta\theta = \frac{\pi}{64}$. À esquerda, o plano com a célula no
+tamanho real e um círculo tracejado em volta; à direita, uma lupa que mostra
+a célula sempre do mesmo tamanho, com os arcos $r_1\,\Delta\theta$ e
+$r_2\,\Delta\theta$ (tom 2) e os lados $\Delta r$ (tom 1). Painel: razão
+entre os arcos, área $\bar{r}\,\Delta r\,\Delta\theta$ e
+$\Delta r \times \Delta\theta$. Depois da animação, o deslizante escolhe o
+tamanho (6 posições); “Ver de novo” repete. Props: `caption`, `explorer`.
+
+```mdx
+<PolaresCelula explorer="polares-celula" caption="..." />
+```
+
+## PolaresGauss
+
+Lição 9.46. O sanduíche da integral de Gauss, visto de cima: o sino
+$e^{-x^2 - y^2}$ como gradiente radial (tom 1), o quadrado
+$[-a, a] \times [-a, a]$ (tom 1), o disco de raio $a$ (tom 3, tracejado) e o
+disco de raio $a\sqrt{2}$ (tom 2). Deslizante de $a$ (0,5 a 3, passo 0,25);
+painel com $\pi(1 - e^{-a^2})$, $I(a)^2$ (por Simpson, `gaussI`) e
+$\pi(1 - e^{-2a^2})$. Props: `initial` (padrão 1), `caption`, `explorer`.
+
+```mdx
+<PolaresGauss explorer="gauss-sanduiche" initial={1} caption="..." />
+```
+
+## PolaresPonto
+
+Lição 9.46. Um ponto $P$ arrastável sobre a grade polar (círculos de $r$
+constante e raios de $\theta$ constante), com o segmento $r$ (tom 1), o arco
+$\theta$ (tom 2) e o painel das duas descrições. Tocar no plano também
+move $P$; há deslizantes para quem usa o teclado. Na origem, o painel diz que
+nenhum ângulo é o certo. As ferramentas comuns às figuras da 9.46 (`num`,
+`pairTex`, `sectorPath`, `arcPts`, `piTex`, `gaussI`) moram em
+`src/components/PolaresPonto/polares.js`.
+
+```mdx
+<PolaresPonto explorer="polares-sistema" mode="sistema" initial={[1.732, 1]} caption="..." />
+<PolaresPonto explorer="polares-conversao" mode="conversao" initial={[-1, -1]} presets={[[1, 1], [-1, 1], [-1, -1]]} caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `mode` | `'sistema'` | `'sistema'`: o arrasto anda na grade polar ($r$ de 0,5 em 0,5, $\theta$ de 15° em 15°), deslizantes de $r$ e $\theta$, painel com $(r,\ \theta)$ e a ida $x = r\cos\theta$. `'conversao'`: arrasto na grade cartesiana de 0,5, deslizantes de $x$ e $y$, painel com $r = \sqrt{x^2 + y^2}$, $\arctg\frac{y}{x}$, a meia volta quando $x < 0$, o `atan2(y, x)` e a conferência; seta laranja tracejada no ângulo do arco tangente quando ele erra |
+| `initial` | `[2, 1]` | ponto inicial `[x, y]` (arredondado para a grade do modo) |
+| `presets` | `[]` | botões com pontos `[x, y]` |
+| `caption`, `explorer` | | legenda e `data-explorer` |
+
+## PolaresRadar
+
+Lição 9.46. O disco de 4 km de um radar meteorológico, cortado em $n$ anéis e
+$m$ fatias (células polares), cada célula pintada pela chuva
+$16 - r^2$ no centro dela (tom 1, mais forte onde chove mais). A função e o
+raio são fixos no componente.
+
+```mdx
+<PolaresRadar explorer="radar-pergunta" caption="..." />
+<PolaresRadar explorer="radar-soma" mode="soma" initial={4} exact="128\pi \approx 402{,}12" caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `mode` | `'pergunta'` | `'pergunta'`: 4 anéis, 8 fatias, células A (0 a 1 km) e B (3 a 4 km) contornadas em tom 2. `'soma'`: deslizante de $n$ (1 a 16, com $m = \max(8, 2n)$) e painel com a soma com o fator $\bar{r}$, a soma sem ele e as áreas da célula de dentro e da borda |
+| `initial` | `4` | número de anéis inicial (modo soma) |
+| `exact` | | LaTeX do valor da integral, numa linha do painel (tom 3) |
+| `caption`, `explorer` | | legenda e `data-explorer` |
+
+## PolaresRegiao
+
+Lição 9.46. A mesma região em dois desenhos lado a lado: o plano $(r,\ \theta)$
+(r na horizontal, até 2,6; $\theta$ na vertical, de 0 a $2\pi$) e o plano
+$(x,\ y)$ (de $-2{,}4$ a $2{,}4$). Lados de $r$ constante em tom 2 (viram
+arcos), lados de $\theta$ constante em tom 3 (viram pedaços de raio). Com
+$a = 0$, o lado $r = 0$ sai tracejado à esquerda e vira um ponto à direita;
+na volta inteira, o lado $\theta = 2\pi$ sai tracejado sobre o $\theta = 0$.
+Botões trocam a região; o painel escreve a descrição (LaTeX) e uma nota.
+
+```mdx
+<PolaresRegiao
+  explorer="polares-regioes"
+  regions={[
+    {name: 'anel', r: [1, 2], t: [0, 2 * Math.PI], tex: '1 \\le r \\le 2'},
+    {name: 'quadrado (não é)', t: [0, Math.PI / 2], rHi: (t) => Math.min(1 / Math.cos(t), 1 / Math.sin(t)), tex: '...', note: '...'},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `regions` | lista de `{name, r: [a, b], t: [α, β], tex, note?}`, ou, para uma região que não é retângulo polar, `{name, t, rHi: (θ) => ..., tex, note?}` ($r$ de 0 até a curva) |
+| `initial` | índice da região inicial (padrão 0) |
+| `caption`, `explorer` | legenda e `data-explorer` |
+
+## MudancaVarDensidade
+
+A densidade que muda de variável (lição 9.47). 300 pontos sorteados (sempre
+os mesmos, semente fixa) no quadrado [0, 1]², tracejado. Na animação, cada
+ponto anda em linha reta até T(u, v). Os pontos do pedaço
+A = [0,25; 0,5] × [0,5; 0,75] ficam no tom 1, e o contorno de A acompanha
+até T(A). O painel conta os pontos de A (16 de 300), dá as áreas de A e de
+T(A) e os pontos por unidade de área antes e depois.
+
+```mdx
+<MudancaVarDensidade />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialCase` | `'linear'` (T = (2u, u + v), det 2) ou `'curva'` (T = (u², v), det 2u, pontos amontoados perto de x = 0) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## MudancaVarGrade
+
+A grade das variáveis novas e a imagem dela (lição 9.47). Dois painéis lado a
+lado (empilham em tela estreita): à esquerda S no plano uv (cada eixo na sua
+escala), com n × n células e uma célula destacada (tom 3), e as setas Δu
+(tom 1) e Δv (tom 2); à direita R = T(S) no plano xy (escalas iguais), com as
+curvas da grade, a imagem da célula (tom 3), o paralelogramo tracejado (a
+célula levada pela jacobiana no centro) e as setas Δu vezes a coluna 1 e Δv
+vezes a coluna 2. A imagem de S é pintada de cinza; quando S tem faixas que se
+sobrepõem (duas voltas), a parte coberta duas vezes fica mais escura. O painel
+dá a área da célula e da imagem, a razão contra |det J| no centro e
+Σ |det J| Δu Δv contra a área de R. Deslizante de n (2 a 32); clique em S
+escolhe a célula.
+
+```mdx
+<MudancaVarGrade preset="bairro" />
+<MudancaVarGrade preset="hiperbole" />
+<MudancaVarGrade preset="duasVoltas" initial={2} />
+<MudancaVarGrade preset="polar" initial={2} />
+```
+
+| Prop | O que faz |
+|---|---|
+| `preset` | em `MudancaVarGrade/mapas.js`: `'bairro'` ((u+v)/2, (u−v)/2) em [1, 3] × [−1, 1], det −1/2, área 2; `'hiperbole'` (√(u/v), √(uv)) em [1, 4]², det 1/(2v), área 3 ln 2; `'polar'` em [0, 2] × [0, 2π], área 4π; `'duasVoltas'` polares em [1, 2] × [0, 4π] (anel coberto duas vezes: a soma dá 6π, a área é 3π) |
+| `ns`, `initial` | valores de n e o índice inicial (padrão `[2, 4, 8, 16, 32]`, `1`) |
+| `caption`, `explorer` | legenda e nome para a captura (padrão `mudanca-grade-<preset>`) |
+
+Na linear e nas polares a soma Σ |det J| Δu Δv é exata para todo n (o fator é
+constante ou linear na variável que muda); na hipérbole, n = 4 dá ≈ 2,049 e
+n = 32 dá ≈ 2,0789.
+
+## MudancaVarReta
+
+A substituição da 9.26 vista como esticamento (lição 9.47). Em cima, a reta u
+com cinco marcas igualmente espaçadas; embaixo, a reta x na mesma régua. Na
+animação, cada marca desce até x = g(u) ao longo de uma linha tracejada, e o
+pedaço destacado (tom 1) estica. Com a figura parada, setas laranja (tom 2)
+mostram o sentido do pedaço em u e em x; no caso decrescente, a de baixo
+aponta para a esquerda. O painel dá Δu, Δx, Δx/Δu e g′ nas pontas (crescente)
+ou |Δx| = |g′| Δu (decrescente). Deslizante: qual pedaço.
+
+```mdx
+<MudancaVarReta />
+<MudancaVarReta initialCase="decrescente" initialPiece={1} explorer="mudanca-reta-decrescente" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initialCase` | `'quadrado'` (g = u², u de 1 a 3, passo 0,5) ou `'decrescente'` (g = 3 − 2u, u de 0 a 1, passo 0,25) |
+| `initialPiece` | índice do pedaço destacado |
+| `caption`, `explorer` | legenda e nome para a captura (use nomes diferentes com duas na página) |

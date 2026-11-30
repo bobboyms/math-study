@@ -1,0 +1,1130 @@
+---
+title: Mudança de variáveis
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import DetGridMorph from '@site/src/components/DetGridMorph';
+import MudancaVarReta from '@site/src/components/MudancaVarReta';
+import MudancaVarGrade from '@site/src/components/MudancaVarGrade';
+import MudancaVarDensidade from '@site/src/components/MudancaVarDensidade';
+
+export const noBairro = (x, y) => x + y >= 1 && x + y <= 3 && Math.abs(x - y) <= 1;
+
+# Mudança de variáveis
+
+## Problema motivador: quantas pessoas moram num bairro torto
+
+A prefeitura quer estimar quantas pessoas moram num bairro. Ponha a origem
+num cruzamento ao sudoeste do bairro, com $x$ apontando para o leste e $y$
+para o norte, os dois em km. O bairro é cercado por quatro avenidas
+diagonais:
+
+- a sudoeste, a avenida $x + y = 1$, e a nordeste, a avenida $x + y = 3$;
+- a noroeste, a avenida $x - y = -1$, e a sudeste, a avenida $x - y = 1$.
+
+Os cantos do bairro são $(1,\ 0)$, $(2,\ 1)$, $(1,\ 2)$ e $(0,\ 1)$. No meio
+do bairro passa a avenida central, a reta $y = x$, onde ficam os prédios
+mais altos. Pelo censo, a densidade de moradores, em milhares de pessoas por
+km², é
+
+$$
+\delta(x, y) = 4 - (x - y)^2.
+$$
+
+Na avenida central, $x - y = 0$ e a densidade é 4 mil por km². Nas duas
+avenidas da beira, $x - y = \pm 1$ e ela cai para 3 mil por km².
+
+<MapaDeNivel
+  f={(x, y) => (noBairro(x, y) ? 4 - (x - y) ** 2 : NaN)}
+  x={[-1.0, 2.9]}
+  y={[-0.5, 2.6]}
+  levels={[3.25, 3.5, 3.75]}
+  bands
+  n={90}
+  step={1}
+  fname="\\delta"
+  points={[
+    {at: [1, 0], label: '(1,\\ 0)', dx: 42, dy: 12},
+    {at: [2, 1], label: '(2,\\ 1)', dx: 28, dy: 0},
+    {at: [1, 2], label: '(1,\\ 2)', dx: 0, dy: -14},
+    {at: [0, 1], label: '(0,\\ 1)', dx: -28, dy: 0},
+  ]}
+  labels={[
+    {at: [0.3, 0.28], math: 'x + y = 1', anchor: 'end'},
+    {at: [1.72, 1.85], math: 'x + y = 3', anchor: 'start'},
+    {at: [1.72, 0.28], math: 'x - y = 1', anchor: 'start'},
+    {at: [-0.1, 1.6], math: 'x - y = -1', anchor: 'end'},
+  ]}
+  caption="O bairro visto de cima: um quadrado girado de 45°, com os lados sobre as quatro avenidas. As faixas ficam mais fortes onde mora mais gente, ao longo da avenida central y = x. As linhas marcam 3,25, 3,5 e 3,75 mil pessoas por km²."
+/>
+
+O total de moradores é a integral dupla da densidade sobre o bairro, como a
+chuva da [9.43 Integral dupla](./integral-dupla) e o lago da
+[9.45 Integrais em regiões gerais](./regioes-gerais). Só que nenhum lado do
+bairro é horizontal nem vertical. Com fatias verticais, a borda de baixo
+troca de avenida em $x = 1$, e a de cima também: a conta se parte em dois
+pedaços, cada um com limites inclinados e um quadrado de $x - y$ para
+integrar.
+
+Mas repare: as avenidas são as retas $x + y = \text{constante}$ e
+$x - y = \text{constante}$. Se as variáveis fossem $u = x + y$ e
+$v = x - y$, o bairro seria o retângulo $1 \le u \le 3$,
+$-1 \le v \le 1$, e a densidade seria $4 - v^2$.
+
+> **Pergunta central:** quando trocamos $x$ e $y$ por variáveis novas que
+> descrevem melhor a região, o que acontece com a integral? E quantas pessoas
+> moram no bairro?
+
+A seção **Resolvendo o problema do bairro** responde as duas perguntas.
+
+## Roteiro da lição
+
+1. Na reta, a substituição da 9.26 já fazia isto: cada pedacinho de
+   comprimento $\Delta u$ vira um pedacinho de comprimento perto de
+   $g'(u) \times \Delta u$.
+2. No plano, a grade das variáveis novas vira uma grade de paralelogramos, e
+   cada célula estica pelo fator $\lvert \det J \rvert$, o determinante da
+   jacobiana.
+3. Quando a transformação entorta as retas, o fator muda de célula para
+   célula, e a soma fica exata no limite.
+4. O valor absoluto aparece porque a reta tem sentido, e a região não.
+5. A fórmula da mudança de variáveis vale com três hipóteses: injetiva,
+   derivadas parciais contínuas e determinante diferente de zero, com
+   exceções só num pedaço de área zero.
+6. Quando a troca vem escrita ao contrário, de $(x, y)$ para $(u, v)$, o
+   fator é 1 dividido pelo determinante dessa direção.
+7. As polares da 9.46 são o caso em que o fator é $r$, e uma densidade de
+   probabilidade muda de variável dividindo por $\lvert \det J \rvert$.
+
+## Para que isso serve?
+
+- **Somar sobre regiões tortas.** O bairro do motivador tem cerca de
+  7 333 moradores (seção Resolvendo o problema do bairro). A conta em $u$ e
+  $v$ é uma integral num retângulo; a conta em $x$ e $y$ pede dois pedaços.
+- **Probabilidade.** Sorteie um ponto $(U, V)$ no quadrado
+  $[0, 1] \times [0, 1]$, com a mesma chance em todo lugar, e leve-o para
+  $(X, Y) = (2U,\ U + V)$. Os pontos caem num paralelogramo de área 2, e a
+  densidade de probabilidade, que era 1, passa a ser $\frac{1}{2}$. A
+  densidade se divide pelo fator de área (seção sobre densidades).
+- **Deep learning.** Os modelos chamados **fluxos normalizantes** produzem
+  dados sorteando um ponto simples e passando-o por uma transformação que a
+  rede aprende. Para saber a densidade do resultado, eles usam a fórmula
+  desta lição em logaritmo: cada camada com $\lvert \det J \rvert = 2$
+  subtrai $\ln 2 \approx 0{,}693$ do logaritmo da densidade.
+- **Dentro da matemática.** As coordenadas polares da
+  [9.46 Coordenadas polares](./coordenadas-polares) são o caso particular
+  $x = r\cos\theta$, $y = r\sen\theta$, com fator $r$: o disco de raio 3 tem
+  área $\int_0^{2\pi} \int_0^3 r\,dr\,d\theta = 2\pi \times 4{,}5 = 9\pi$.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. A substituição ([9.26 Primitivas e substituição](../calculo-1/primitivas-e-substituicao)).**
+Calcule $\int_0^1 2x(1 + x^2)^2\,dx$ trocando a variável e os limites.
+
+<details>
+<summary>Conferir</summary>
+
+Com $u = 1 + x^2$, $du = 2x\,dx$. Em $x = 0$, $u = 1$; em $x = 1$, $u = 2$.
+Então
+
+$$
+\int_0^1 2x(1 + x^2)^2\,dx = \int_1^2 u^2\,du = \frac{8 - 1}{3} = \frac{7}{3}.
+$$
+
+O $2x\,dx$ inteiro virou $du$. Guarde esse detalhe: o fator $g'(x)$ que
+acompanha o $dx$ é a peça que esta lição vai levar para o plano.
+
+</details>
+
+**2. O determinante como fator de área ([11.9 Determinante](../../algebra-linear/determinante)).**
+A matriz $\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ leva o quadrado de
+lado 1 em que figura, e de que área? E a matriz
+$\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$?
+
+<details>
+<summary>Conferir</summary>
+
+A primeira leva o quadrado no paralelogramo das colunas $(2,\ 1)$ e
+$(1,\ 3)$, de área $\det = 2 \times 3 - 1 \times 1 = 5$. Toda região tem a
+área multiplicada por 5. A segunda troca as coordenadas: $\det = -1$. A área
+fica igual ($\lvert -1 \rvert = 1$), e o sinal negativo diz que o plano foi
+virado, como uma luva vista no espelho.
+
+</details>
+
+**3. A jacobiana e o quadradinho ([9.36 Matriz jacobiana](./matriz-jacobiana)).**
+Para $f(u, v) = (uv,\ u + v)$, calcule a jacobiana no ponto $(2,\ 1)$ e o
+determinante dela. Que área tem, perto disso, a imagem de um quadradinho de
+lado $0{,}1$ centrado nesse ponto?
+
+<details>
+<summary>Conferir</summary>
+
+A linha 1 tem as parciais de $uv$, que são $v$ e $u$; a linha 2, as de
+$u + v$, que são $1$ e $1$. No ponto,
+$J = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}$ e
+$\det J = 1 - 2 = -1$. A imagem do quadradinho é quase o paralelogramo das
+colunas de $J$ multiplicadas por $0{,}1$, de área
+$\lvert \det J \rvert \times 0{,}1^2 = 0{,}01$.
+
+</details>
+
+**4. Descrever uma região ([9.45 Integrais em regiões gerais](./regioes-gerais)).**
+Escreva o bairro do motivador com fatias verticais: para cada $x$, de que
+avenida a que avenida vai o $y$?
+
+<details>
+<summary>Conferir</summary>
+
+Os cantos de baixo e de cima estão em $x = 1$, e por isso a região se parte
+ali. Para $0 \le x \le 1$, o $y$ vai da avenida $x + y = 1$ até a avenida
+$x - y = -1$, isto é, de $1 - x$ até $1 + x$. Para $1 \le x \le 2$, vai da
+avenida $x - y = 1$ até a avenida $x + y = 3$, de $x - 1$ até $3 - x$. São
+duas integrais iteradas, uma para cada pedaço.
+
+</details>
+
+**5. O retângulo polar ([9.46 Coordenadas polares](./coordenadas-polares)).**
+Qual é a área do pedacinho com $r$ de 2 a $2{,}1$ e $\theta$ de 0 a $0{,}1$?
+
+<details>
+<summary>Conferir</summary>
+
+Pelo retângulo polar, ela é perto de $r \times \Delta r \times \Delta\theta$.
+Com $r = 2{,}05$, o meio do intervalo:
+$2{,}05 \times 0{,}1 \times 0{,}1 = 0{,}0205$. A conta exata, setor grande
+menos setor pequeno, dá
+$\frac{0{,}1}{2}(2{,}1^2 - 2^2) = 0{,}0205$ também. Não é $0{,}01$: o fator
+$r$ estica o lado $\Delta\theta$.
+
+</details>
+
+## Na reta, trocar de variável estica cada pedacinho pelo fator g'(u)
+
+Comece na reta, onde a ideia já existe. Para calcular $\int_1^9 \sqrt{x}\,dx$,
+alguém prefere escrever $x$ como $u^2$. Quando $u$ anda de 1 a 3, $x = u^2$
+anda de 1 a 9. A pergunta é: o que acontece com o $dx$?
+
+Faça com as mãos:
+
+1. Marque na reta $u$ os pontos $1;\ 1{,}5;\ 2;\ 2{,}5;\ 3$, todos à mesma
+   distância, $\Delta u = 0{,}5$.
+2. Leve cada marca para $x = u^2$: elas caem em $1;\ 2{,}25;\ 4;\ 6{,}25;\ 9$.
+3. Meça os pedaços novos: $1{,}25$, depois $1{,}75$, $2{,}25$ e $2{,}75$.
+
+Pedaços iguais em $u$ viraram pedaços desiguais em $x$, cada vez maiores. O
+pedaço de $u = 2$ a $u = 2{,}5$ virou um pedaço de comprimento $2{,}25$, que
+é $4{,}5$ vezes $0{,}5$. A derivada explica o 4,5: perto de $u$, a função
+$g(u) = u^2$ cresce à taxa $g'(u) = 2u$, que vai de 4 a 5 nesse pedaço. Um
+pedaço pequeno $\Delta u$ vira um pedaço de comprimento perto de
+$g'(u) \times \Delta u$.
+
+<MudancaVarReta
+  caption="Em cima, a reta u com pedaços iguais; embaixo, a reta x na mesma régua. Cada marca desce até x = g(u). O pedaço azul estica pelo fator g′(u): mova o deslizante e veja os pedaços da direita esticarem mais. O botão do g decrescente é da seção sobre o valor absoluto."
+/>
+
+Agora a integral. Cada pedaço de $x$ entra na soma de Riemann com
+$f(x) \times \Delta x$. Escrito em $u$, o mesmo pedaço entra com
+$f(g(u)) \times g'(u)\,\Delta u$: mesma altura, mesmo comprimento, só medido
+pela régua de $u$. Somando e apertando os pedaços,
+
+$$
+\int_{g(a)}^{g(b)} f(x)\,dx = \int_a^b f(g(u))\,g'(u)\,du.
+$$
+
+É a fórmula da substituição da 9.26 com as letras trocadas. Lá, a variável
+nova era calculada a partir da antiga, $u = g(x)$. Aqui, como vai ser no
+plano, é a antiga que vem escrita em função da nova: $x = g(u)$. As letras
+mudam; a igualdade é a mesma, e ela tem as hipóteses da 9.26 ($g'$ contínua
+e $f$ contínua nos valores de $g$).
+
+No exemplo, $\int_1^3 \sqrt{u^2} \times 2u\,du = \int_1^3 2u^2\,du = \frac{52}{3}$.
+A conta direta,
+$\int_1^9 \sqrt{x}\,dx = \frac{2}{3}(27 - 1) = \frac{52}{3}$, confirma.
+
+> **Na reta:** trocar $x$ por $g(u)$ troca $dx$ por $g'(u)\,du$. O fator
+> $g'(u)$ diz quanto um pedacinho de $u$ estica (ou encolhe) ao virar um
+> pedacinho de $x$.
+
+<details>
+<summary>Confira: com x = u³, quanto mede, perto disso, a imagem do pedaço de u = 1,5 a u = 1,51?</summary>
+
+O fator é $g'(u) = 3u^2 = 3 \times 2{,}25 = 6{,}75$, e a imagem mede perto de
+$6{,}75 \times 0{,}01 = 0{,}0675$. A conta exata,
+$1{,}51^3 - 1{,}5^3 \approx 0{,}0680$, fica perto.
+
+</details>
+
+## No plano, a grade nova estica cada célula pelo fator do determinante
+
+No plano, a troca é uma transformação $T$ que leva cada ponto $(u,\ v)$ do
+plano das variáveis novas a um ponto $(x,\ y)$:
+
+$$
+T(u, v) = \big(x(u, v),\ y(u, v)\big).
+$$
+
+No bairro, as variáveis novas são $u = x + y$ e $v = x - y$. Para escrever
+$x$ e $y$ em função delas, some e subtraia as duas igualdades:
+$u + v = 2x$ e $u - v = 2y$. Então
+
+$$
+T(u, v) = \left(\frac{u + v}{2},\ \frac{u - v}{2}\right),
+$$
+
+e o retângulo $S = [1, 3] \times [-1, 1]$ do plano $uv$ vai para o bairro
+$R$. Confira um canto: $T(1, -1) = (0,\ 1)$.
+
+Agora repita o gesto da reta, em duas direções:
+
+1. Divida $S$ numa grade de células iguais, de lados $\Delta u$ e
+   $\Delta v$.
+2. Leve as retas da grade por $T$: cada reta $u = \text{constante}$ vira uma
+   avenida $x + y = \text{constante}$, e cada reta $v = \text{constante}$
+   vira uma reta $x - y = \text{constante}$.
+3. Compare a área de uma célula com a área da imagem dela.
+
+Esta $T$ é linear, e a matriz dela é a jacobiana, como a
+[9.36](./matriz-jacobiana) mostrou para toda função linear:
+
+$$
+J = \begin{bmatrix} \frac{\partial x}{\partial u} & \frac{\partial x}{\partial v} \\[4pt] \frac{\partial y}{\partial u} & \frac{\partial y}{\partial v} \end{bmatrix}
+= \begin{bmatrix} \frac{1}{2} & \frac{1}{2} \\[4pt] \frac{1}{2} & -\frac{1}{2} \end{bmatrix},
+\qquad
+\det J = -\frac{1}{4} - \frac{1}{4} = -\frac{1}{2}.
+$$
+
+Pela [11.9](../../algebra-linear/determinante), essa matriz multiplica toda
+área por $\lvert \det J \rvert = \frac{1}{2}$. Cada célula de área
+$\Delta u \times \Delta v$ vira um paralelogramo (aqui, um quadrado girado)
+de área $\frac{1}{2}\,\Delta u\,\Delta v$.
+
+<MudancaVarGrade
+  preset="bairro"
+  caption="À esquerda, o retângulo S do plano uv; à direita, o bairro R = T(S). A célula verde vai para a região verde, e as setas são os lados dela multiplicados pela jacobiana: Δu vezes a coluna 1 (azul) e Δv vezes a coluna 2 (laranja). Como T é linear, a imagem é o próprio paralelogramo tracejado, e a razão das áreas é 1/2 para qualquer n. Clique em S para trocar a célula."
+/>
+
+Por isso as áreas não batem: $S$ tem área $2 \times 2 = 4$, e o bairro tem
+área 2. Quem integra em $u$ e $v$ precisa dizer que cada
+$du\,dv$ vale só meio $dA$:
+
+$$
+dA = \lvert \det J \rvert\,du\,dv = \frac{1}{2}\,du\,dv.
+$$
+
+Separe as duas coisas que se confundem: $du\,dv$ é a área de um pedacinho no
+plano $uv$; $dA$ é a área da imagem desse pedacinho no plano $xy$, onde a
+densidade foi medida. O fator $\lvert \det J \rvert$ converte uma na outra,
+como o $g'(u)$ convertia $du$ em $dx$.
+
+<details>
+<summary>Confira: T(u, v) = (2u + v, u + 3v) leva o retângulo S = [0, 1] × [0, 2] numa região de que área?</summary>
+
+A jacobiana é $\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$, com
+$\det J = 6 - 1 = 5$. A área de $S$ é $1 \times 2 = 2$, e a da imagem é
+$5 \times 2 = 10$.
+
+</details>
+
+## Quando a transformação entorta, o fator muda de célula para célula
+
+Na maioria das trocas úteis, $T$ não é linear. Um exemplo: a região $R$ do
+primeiro quadrante entre as hipérboles $xy = 1$ e $xy = 4$ e as retas
+$y = x$ e $y = 4x$. Os cantos são $(1,\ 1)$, $(0{,}5;\ 2)$, $(1,\ 4)$ e
+$(2,\ 2)$. As bordas sugerem as variáveis $u = xy$, que vai de 1 a 4, e
+$v = \frac{y}{x}$, que também vai de 1 a 4. No plano $uv$, a região é o
+quadrado $S = [1, 4] \times [1, 4]$.
+
+Para escrever $T$, ache $x$ e $y$ em função de $u$ e $v$. Multiplique as
+duas: $uv = xy \times \frac{y}{x} = y^2$. Divida uma pela outra:
+$\frac{u}{v} = x^2$. Como $x$ e $y$ são positivos,
+
+$$
+T(u, v) = \left(\sqrt{\frac{u}{v}},\ \sqrt{uv}\right).
+$$
+
+Agora as retas da grade de $S$ viram curvas: cada $u = \text{constante}$
+vira uma hipérbole, e cada $v = \text{constante}$ vira uma reta pela origem.
+As células viram quadriláteros de lados curvos, e não há uma matriz só para
+o plano todo. Mas a [9.36](./matriz-jacobiana) já mostrou o que fazer: perto
+de cada ponto, $T$ se comporta como a matriz $J$ daquele ponto. Uma célula
+pequena vira **quase** o paralelogramo das colunas de $J$, de área perto de
+$\lvert \det J \rvert \times \Delta u \times \Delta v$, com o $J$ calculado
+naquela célula.
+
+As derivadas: escreva $x = u^{1/2} v^{-1/2}$ e $y = u^{1/2} v^{1/2}$. Então
+
+$$
+J = \begin{bmatrix} \frac{1}{2\sqrt{uv}} & -\frac{\sqrt{u}}{2v\sqrt{v}} \\[6pt] \frac{\sqrt{v}}{2\sqrt{u}} & \frac{\sqrt{u}}{2\sqrt{v}} \end{bmatrix},
+\qquad
+\det J = \frac{1}{4v} - \left(-\frac{1}{4v}\right) = \frac{1}{2v}.
+$$
+
+O fator vale $\frac{1}{2}$ na borda de baixo de $S$ ($v = 1$) e
+$\frac{1}{8}$ na de cima ($v = 4$). Ele muda de célula para célula.
+
+<MudancaVarGrade
+  preset="hiperbole"
+  caption="O quadrado S do plano uv e a região R entre as hipérboles. As retas u constante viram hipérboles e as retas v constante viram retas pela origem. A imagem verde da célula não é mais um paralelogramo, mas fica cada vez mais parecida com o tracejado quando n cresce. No painel, a razão das áreas se aproxima de |det J| no centro, e a soma de |det J| × Δu × Δv se aproxima da área de R."
+/>
+
+Somando os paralelogramos de todas as células, a área de $R$ é perto de
+$\sum \lvert \det J \rvert\,\Delta u\,\Delta v$. Com $n = 4$ células por
+lado, a soma dá cerca de $2{,}049$; com $n = 32$, $2{,}0789$. Apertando a
+grade, a soma vira a integral dupla de $\lvert \det J \rvert$ sobre $S$:
+
+$$
+\text{área de } R = \int_1^4 \int_1^4 \frac{1}{2v}\,dv\,du = 3 \times \frac{\ln 4}{2} = 3\ln 2 \approx 2{,}079.
+$$
+
+A conta direta em $x$ e $y$ também sai, com dois pedaços e
+logaritmos, e dá o mesmo $3\ln 2$. Em $u$ e $v$, foram dois limites
+numéricos.
+
+<details>
+<summary>Confira: na figura, as células de cima de S (v perto de 4) têm imagens menores que as de baixo. Por quê?</summary>
+
+Porque o fator $\lvert \det J \rvert = \frac{1}{2v}$ diminui quando $v$
+cresce. Uma célula com $v$ perto de 4 vira uma região de área perto de
+$\frac{1}{8}\,\Delta u\,\Delta v$; uma com $v$ perto de 1, de área perto de
+$\frac{1}{2}\,\Delta u\,\Delta v$: quatro vezes maior.
+
+</details>
+
+## O valor absoluto: a reta tem sentido, a região não
+
+No bairro, $\det J = -\frac{1}{2}$, e mesmo assim o fator de área usado foi
+$+\frac{1}{2}$. Na reta, a 9.26 nunca precisou de módulo. Por que o plano
+precisa?
+
+Volte à reta com uma $g$ decrescente: $x = g(u) = 3 - 2u$. Quando $u$ anda
+de 0 a 1, o $x$ anda de 3 a 1, para trás. Calcule $\int_1^3 x\,dx = 4$ pela
+fórmula da seção da reta. O $x = 1$ vem de $u = 1$, e o $x = 3$ vem de
+$u = 0$:
+
+$$
+\int_1^3 x\,dx = \int_1^0 (3 - 2u) \times (-2)\,du = \int_0^1 (3 - 2u) \times 2\,du = 2 \times (3 - 1) = 4.
+$$
+
+Apareceram dois sinais de menos: os limites ficaram de trás para a frente
+(de 1 a 0), e $g'(u) = -2$ é negativa. Inverter os limites troca o sinal da
+integral, e por isso os dois se cancelam. Na reta, a integral tem um sentido
+(do limite de baixo ao de cima), e é esse sentido que cuida do sinal.
+
+<MudancaVarReta
+  initialCase="decrescente"
+  initialPiece={1}
+  explorer="mudanca-reta-decrescente"
+  caption="Com g(u) = 3 − 2u, as linhas tracejadas se cruzam: o pedaço azul é percorrido para a direita em u e para a esquerda em x (setas laranja). O comprimento dele dobra, e o sentido se inverte."
+/>
+
+Escreva a mesma conta sem sentido nenhum, olhando cada intervalo como um
+pedaço da reta, do menor número ao maior. O intervalo de $u$ é $[0, 1]$, o de
+$x$ é $[1, 3]$, e cada pedacinho de $u$ vira um pedacinho de $x$ com o
+**dobro** do comprimento, porque comprimento não é negativo. O fator é
+$\lvert g'(u) \rvert = 2$:
+
+$$
+\int_{[1,\ 3]} x\,dx = \int_{[0,\ 1]} (3 - 2u) \times \lvert g'(u) \rvert\,du = 4.
+$$
+
+No plano, só existe esta segunda maneira. Uma região não tem limite de baixo
+nem de cima: não há um “de trás para a frente” que possa trocar o sinal. A
+integral dupla soma $f$ vezes áreas, e área é sempre positiva. Quando
+$\det J$ é negativo, a [11.9](../../algebra-linear/determinante) diz que a
+transformação **vira** o plano, como um espelho. A área continua positiva, e
+o fator certo é $\lvert \det J \rvert$.
+
+<DetGridMorph
+  matrix={[[0.5, 0.5], [0.5, -0.5]]}
+  window={[-1.6, 1.6, -1.3, 1.6]}
+  unit={80}
+  caption="A matriz da troca do bairro. A seta azul (destino de e₁) vai para (1/2, 1/2) e a laranja (destino de e₂) para (1/2, −1/2): a laranja passou para o outro lado da azul, e o plano foi virado. O quadrado de lado 1 vira um quadrado girado de área 1/2. O determinante é −1/2, e a área é 1/2: o módulo."
+/>
+
+Sem o módulo, o bairro teria uma população negativa:
+$\iint_S (4 - v^2) \times \left(-\frac{1}{2}\right) du\,dv = -\frac{22}{3}$.
+
+<details>
+<summary>Confira: T(u, v) = (v, u) troca as coordenadas. Qual é o fator de área, e o que a transformação faz com o plano?</summary>
+
+A jacobiana é $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$, com
+$\det J = -1$. O fator de área é $\lvert -1 \rvert = 1$: nenhuma área muda.
+O sinal diz que o plano foi virado: $T$ é o espelho na reta $y = x$.
+
+</details>
+
+## A fórmula da mudança de variáveis e as suas hipóteses
+
+Junte as peças. A integral de $f$ sobre $R$ é a soma de $f$ vezes as áreas
+das imagens das células. Cada imagem tem área perto de
+$\lvert \det J \rvert\,\Delta u\,\Delta v$, e $f$ nela vale perto de
+$f(x(u, v),\ y(u, v))$. Apertando a grade:
+
+> **Mudança de variáveis na integral dupla.** Seja
+> $T(u, v) = \big(x(u, v),\ y(u, v)\big)$ uma transformação que leva a
+> região $S$ do plano $uv$ na região $R = T(S)$ do plano $xy$, as duas
+> limitadas e com bordas feitas de curvas, como as da 9.45. Suponha que:
+>
+> 1. $x(u, v)$ e $y(u, v)$ têm derivadas parciais contínuas em $S$;
+> 2. $T$ é **injetiva** em $S$, exceto talvez na borda: dois pontos
+>    diferentes de $S$, fora da borda, nunca caem no mesmo ponto de $R$;
+> 3. $\det J(u, v) \neq 0$ em todo ponto de $S$, exceto talvez num pedaço
+>    de área zero, como a borda.
+>
+> Então, para toda $f$ contínua em $R$,
+>
+> $$
+> \iint_R f(x, y)\,dA = \iint_S f\big(x(u, v),\ y(u, v)\big)\,\lvert \det J(u, v) \rvert\,du\,dv.
+> $$
+
+Repare na direção: $T$ sai do plano $uv$ e chega no plano $xy$. O $J$ da
+fórmula é o de $T$: as derivadas de $x$ e de $y$ em relação a $u$ e $v$. Do
+lado esquerdo, a região é $R$ e a função está em $x$ e $y$. Do lado direito,
+tudo está em $u$ e $v$: a região $S$, a função composta com $T$ e o fator.
+Nenhum $x$ pode sobrar, como na 9.26.
+
+**Para que serve cada hipótese.** A primeira garante que a jacobiana existe
+e que perto de cada ponto $T$ se parece com ela (o teste da
+[9.33](./plano-tangente-e-diferenciabilidade): parciais contínuas implicam
+diferenciável). A terceira impede que uma célula seja achatada num
+segmento: com $\det J = 0$, a área some e não dá para voltar de $R$ para
+$S$, como na antena do radar da 9.36. A segunda é a que mais engana, e a
+figura mostra por quê.
+
+Tome as polares com o ângulo indo de 0 a $4\pi$: $S = [1, 2] \times [0, 4\pi]$
+e $T(r, \theta) = (r\cos\theta,\ r\sen\theta)$. O determinante é $r$, que
+fica entre 1 e 2: a terceira hipótese vale em todo ponto. Mas o ângulo dá
+duas voltas, e a imagem é o anel entre os raios 1 e 2 percorrido duas vezes.
+
+<MudancaVarGrade
+  preset="duasVoltas"
+  initial={2}
+  caption="S = [1, 2] × [0, 4π] no plano rθ (as escalas dos dois eixos são diferentes) e a imagem pelas polares: o anel, coberto duas vezes, por isso mais escuro. O determinante nunca é zero, e mesmo assim a soma de |det J| × Δr × Δθ dá o dobro da área do anel."
+/>
+
+A fórmula daria
+$\int_0^{4\pi} \int_1^2 r\,dr\,d\theta = 4\pi \times \frac{3}{2} = 6\pi$, e
+o anel tem área $\pi(2^2 - 1^2) = 3\pi$. A fórmula conta cada ponto do anel
+uma vez por ponto de $S$ que cai nele: sem injetividade, ela conta em
+dobro. Na reta acontece o mesmo: com $g(u) = u^2$ em $[-1, 1]$, o intervalo
+$[0, 1]$ é percorrido duas vezes, e $\int_{-1}^{1} \lvert 2u \rvert\,du = 2$,
+o dobro do comprimento 1.
+
+**A exceção da borda** existe porque a borda tem área zero e não pesa na
+integral. Nas polares com $S = [0, 2] \times [0, 2\pi]$, duas coisas falham
+na borda de $S$: em $r = 0$ o determinante zera, e os ângulos $0$ e $2\pi$
+dão a mesma semirreta. Nenhuma delas muda a área do disco (seção das polares).
+
+<details>
+<summary>Confira: as polares com S = [0, 1] × [0, π] cumprem as hipóteses? Que região é R, e qual a área dela?</summary>
+
+As derivadas parciais de $r\cos\theta$ e $r\sen\theta$ são contínuas. Fora
+da borda, dois pontos diferentes de $S$ caem em pontos diferentes, porque o
+ângulo dá só meia volta. O determinante $r$ só zera em $r = 0$, que é a
+borda. As hipóteses valem, e $R$ é o semidisco de cima de raio 1, de área
+$\int_0^{\pi} \int_0^1 r\,dr\,d\theta = \frac{\pi}{2}$, metade de $\pi$.
+
+</details>
+
+## Resolvendo o problema do bairro
+
+Agora as duas perguntas do começo têm resposta. A primeira, o que acontece
+com a integral, é a fórmula da seção anterior: a região vira $S$, a função
+vira uma função de $u$ e $v$, e entra o fator $\lvert \det J \rvert$.
+
+**A estimativa primeiro.** O bairro tem 2 km², e a densidade fica entre 3 e
+4 mil por km². O total fica entre 6 e 8 mil pessoas, mais perto de 8,
+porque a densidade só cai para perto de 3 junto das avenidas da beira: ela
+passa de 3,5 em mais de dois terços da largura do bairro.
+
+**A conta.** As hipóteses valem: $T$ é linear, injetiva, e
+$\det J = -\frac{1}{2}$ nunca é zero. As peças são:
+
+- a região: $S = [1, 3] \times [-1, 1]$;
+- a função: $\delta(T(u, v)) = 4 - v^2$, porque $x - y = v$;
+- o fator: $\lvert \det J \rvert = \frac{1}{2}$.
+
+$$
+\iint_R \big(4 - (x - y)^2\big)\,dA
+= \int_{-1}^{1} \int_1^3 (4 - v^2) \times \frac{1}{2}\,du\,dv
+= \int_{-1}^{1} (4 - v^2)\,dv
+= 8 - \frac{2}{3} = \frac{22}{3}.
+$$
+
+Na conta do meio, a integral de dentro é em $u$, e $4 - v^2$ não depende de
+$u$: ela sai multiplicada por $\frac{1}{2} \times (3 - 1) = 1$. O bairro tem
+$\frac{22}{3} \approx 7{,}333$ mil moradores, cerca de **7 333 pessoas**,
+dentro da estimativa.
+
+**A conferência.** A conta direta em $x$ e $y$, com os dois pedaços da
+pergunta 4 da reativação, dá
+
+$$
+\int_0^1 \int_{1 - x}^{1 + x} \big(4 - (x - y)^2\big)\,dy\,dx + \int_1^2 \int_{x - 1}^{3 - x} \big(4 - (x - y)^2\big)\,dy\,dx = \frac{22}{3},
+$$
+
+o mesmo número, com bem mais trabalho.
+
+## Quando a troca vem escrita ao contrário, use 1 sobre o determinante
+
+No bairro e na hipérbole, a troca veio escrita como $u = x + y$, $v = x - y$
+e $u = xy$, $v = \frac{y}{x}$: de $(x, y)$ para $(u, v)$. A fórmula precisa
+da direção oposta, $T$, de $(u, v)$ para $(x, y)$. Até aqui, a solução foi
+isolar $x$ e $y$. Há um caminho que dispensa isso.
+
+Chame de $G$ a transformação da escrita dada, $G(x, y) = (u, v)$. Ela desfaz
+$T$: levar $(u, v)$ por $T$ e depois por $G$ devolve $(u, v)$. Em
+símbolos, $G(T(u, v)) = (u, v)$, que é a função identidade, de jacobiana
+$I$. Pela regra da cadeia da 9.36, as jacobianas de uma função depois da
+outra se multiplicam:
+
+$$
+J_G\big(T(u, v)\big) \times J_T(u, v) = I.
+$$
+
+Pela [11.9](../../algebra-linear/determinante), o determinante de um produto é
+o produto dos determinantes, e $\det I = 1$. Então
+
+$$
+\det J_G(x, y) \times \det J_T(u, v) = 1,
+\qquad\text{ou seja,}\qquad
+\lvert \det J_T(u, v) \rvert = \frac{1}{\lvert \det J_G(x, y) \rvert},
+$$
+
+com $(x, y) = T(u, v)$. É a terceira hipótese que permite dividir: o
+determinante não é zero.
+
+**Confira no bairro.** Com $G(x, y) = (x + y,\ x - y)$,
+$J_G = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$ e
+$\det J_G = -2$. O fator é $\frac{1}{2}$, o mesmo da seção da grade.
+
+**Confira na hipérbole.** Com $G(x, y) = \left(xy,\ \frac{y}{x}\right)$:
+
+$$
+J_G = \begin{bmatrix} y & x \\[4pt] -\frac{y}{x^2} & \frac{1}{x} \end{bmatrix},
+\qquad
+\det J_G = \frac{y}{x} + \frac{y}{x} = \frac{2y}{x}.
+$$
+
+O fator é $\frac{x}{2y}$, e ainda está escrito em $x$ e $y$. Falta o último
+passo: $\frac{y}{x}$ é o próprio $v$, então $\frac{x}{2y} = \frac{1}{2v}$. É
+o mesmo $\frac{1}{2v}$ da seção anterior, agora sem as derivadas de raízes.
+
+> **Atalho da direção contrária.** Se a troca vem como
+> $(u, v) = G(x, y)$, calcule $\det J_G$, escreva o resultado em $u$ e $v$ e
+> use $\lvert \det J_T \rvert = \frac{1}{\lvert \det J_G \rvert}$. O erro a
+> evitar é usar $\lvert \det J_G \rvert$ no lugar de
+> $\lvert \det J_T \rvert$: no bairro, ele daria o fator 2 em vez de
+> $\frac{1}{2}$, e quatro vezes mais moradores.
+
+<details>
+<summary>Confira: com u = 2x + y e v = y, qual é o fator de área? Confira isolando x e y.</summary>
+
+$J_G = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$, com
+$\det J_G = 2$, e o fator é $\frac{1}{2}$. Isolando: $y = v$ e
+$x = \frac{u - v}{2}$, então
+$J_T = \begin{bmatrix} \frac{1}{2} & -\frac{1}{2} \\[4pt] 0 & 1 \end{bmatrix}$,
+com $\det J_T = \frac{1}{2}$. Os dois caminhos concordam.
+
+</details>
+
+## As coordenadas polares são o caso em que o fator é r
+
+Na [9.46 Coordenadas polares](./coordenadas-polares), a área de um
+pedacinho de um disco saiu de um desenho: o retângulo polar tem lados $dr$ e
+$r\,d\theta$, e por isso $dA = r\,dr\,d\theta$. A fórmula desta lição
+chega ao mesmo $r$ por outro caminho. A transformação é
+$T(r, \theta) = (r\cos\theta,\ r\sen\theta)$, e a
+[9.36](./matriz-jacobiana) já calculou a jacobiana dela no radar:
+
+$$
+J = \begin{bmatrix} \cos\theta & -r\sen\theta \\ \sen\theta & r\cos\theta \end{bmatrix},
+\qquad
+\det J = r\cos^2\theta + r\sen^2\theta = r.
+$$
+
+Como $r \ge 0$, $\lvert \det J \rvert = r$, e a fórmula geral vira a das
+polares:
+
+$$
+\iint_R f(x, y)\,dA = \iint_S f(r\cos\theta,\ r\sen\theta)\,r\,dr\,d\theta.
+$$
+
+O desenho da 9.46 e o determinante dizem a mesma coisa: a coluna de $r$ tem
+tamanho 1, a coluna de $\theta$ tem tamanho $r$ e as duas são
+perpendiculares, então o paralelogramo delas é um retângulo de lados
+$\Delta r$ e $r\,\Delta\theta$.
+
+<MudancaVarGrade
+  preset="polar"
+  initial={2}
+  caption="O retângulo S = [0, 2] × [0, 2π] do plano rθ (escalas diferentes nos dois eixos) e o disco de raio 2. As células perto de r = 0 encolhem até quase nada: ali o fator r é pequeno. A soma de r × Δr × Δθ dá 4π, a área do disco."
+/>
+
+As hipóteses falham só na borda de $S$, como a seção da fórmula
+antecipou. Em $r = 0$, todos os ângulos caem na origem e o determinante é
+zero. Os lados $\theta = 0$ e $\theta = 2\pi$ caem na mesma semirreta. As duas
+falhas estão em pedaços de área zero, e a área do disco sai certa:
+$\int_0^{2\pi} \int_0^2 r\,dr\,d\theta = 2\pi \times 2 = 4\pi$.
+
+<details>
+<summary>Confira: qual é a área do pedaço de anel com r de 1 a 3 e θ de 0 a π/2?</summary>
+
+$\int_0^{\pi/2} \int_1^3 r\,dr\,d\theta = \frac{\pi}{2} \times \frac{9 - 1}{2} = 2\pi \approx 6{,}28$.
+Conferindo com geometria: um quarto do anel entre os raios 1 e 3 tem área
+$\frac{1}{4} \times \pi(9 - 1) = 2\pi$.
+
+</details>
+
+## Uma densidade de probabilidade muda de variável dividindo pelo fator de área
+
+Sorteie um ponto $(U, V)$ no quadrado $[0, 1] \times [0, 1]$, com a mesma
+chance em todo lugar. A chance de ele cair num pedaço $A$ do quadrado é a
+área de $A$. Em linguagem de integral, a **densidade de probabilidade** de
+$(U, V)$ é $p_U = 1$ no quadrado: a chance de cair em $A$ é
+$\iint_A p_U\,du\,dv$. A densidade não é uma chance; ela é a chance por
+unidade de área, como a densidade de moradores do bairro é gente por km².
+
+Agora leve o ponto por uma transformação: $(X, Y) = T(U, V)$, com $T$
+cumprindo as hipóteses da fórmula. O ponto novo cai em $T(A)$ exatamente
+quando o ponto velho caiu em $A$. Então as duas chances são iguais. O que
+muda é a área: $T(A)$ tem área perto de $\lvert \det J \rvert$ vezes a de
+$A$. A mesma chance, espalhada numa área $\lvert \det J \rvert$ vezes maior,
+dá uma densidade $\lvert \det J \rvert$ vezes menor.
+
+<MudancaVarDensidade
+  caption="Trezentos pontos sorteados no quadrado (tracejado) andam até T(u, v). Os pontos azuis, os que estavam no pedaço A, continuam sendo os mesmos depois, mas ocupam T(A). Com (2u, u + v), toda área dobra e a densidade cai à metade em todo lugar. Com (u², v), o fator 2u é pequeno perto de x = 0, e os pontos se amontoam ali."
+/>
+
+A conta confirma. Pela fórmula da mudança de variáveis,
+
+$$
+\iint_{T(A)} p_X\,dA = \iint_A p_X\big(T(u, v)\big)\,\lvert \det J(u, v) \rvert\,du\,dv,
+$$
+
+e essa chance precisa ser igual a $\iint_A p_U\,du\,dv$ para todo pedaço
+$A$. Pedaços muito pequenos em volta de um ponto obrigam as funções dentro
+das duas integrais a coincidirem nesse ponto, quando elas são contínuas:
+
+$$
+p_X\big(T(u, v)\big) = \frac{p_U(u, v)}{\lvert \det J(u, v) \rvert}.
+$$
+
+Com $T(u, v) = (2u,\ u + v)$, $\det J = 2$ e $p_X = \frac{1}{2}$ no
+paralelogramo, que tem área 2: a chance total continua
+$\frac{1}{2} \times 2 = 1$.
+
+**Nos fluxos normalizantes.** Esse modelo de deep learning, que este curso
+cita sem ensinar, gera dados sorteando $\vec{u}$ de uma densidade simples e
+calculando $\vec{x} = T(\vec{u})$, com $T$ injetiva e de determinante
+diferente de zero, aprendida pela rede. Para treinar, ele precisa da
+densidade $p_X(\vec{x})$, e usa a fórmula acima em logaritmo:
+$\ln p_X(\vec{x}) = \ln p_U(\vec{u}) - \ln \lvert \det J(\vec{u}) \rvert$,
+com $\vec{x} = T(\vec{u})$. Com várias camadas em
+sequência, os determinantes se multiplicam (11.9), e os logaritmos se somam.
+Por isso esses modelos costumam usar camadas de jacobiana triangular: o
+determinante é o produto da diagonal, também da 11.9, e sai barato.
+
+<details>
+<summary>Confira: se det J = 3 em todo ponto e p_U = 1 no quadrado, qual é p_X? A chance total continua 1?</summary>
+
+$p_X = \frac{1}{3}$ na imagem do quadrado. A imagem tem área
+$3 \times 1 = 3$, e a chance total é $\frac{1}{3} \times 3 = 1$.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+O determinante da jacobiana tem nome e símbolo próprios. Ele se chama
+**jacobiano** da transformação, e os livros o escrevem como uma fração de
+pares:
+
+$$
+\frac{\partial(x, y)}{\partial(u, v)} = \det \begin{bmatrix} \frac{\partial x}{\partial u} & \frac{\partial x}{\partial v} \\[4pt] \frac{\partial y}{\partial u} & \frac{\partial y}{\partial v} \end{bmatrix},
+\qquad
+dA = \left\lvert \frac{\partial(x, y)}{\partial(u, v)} \right\rvert du\,dv.
+$$
+
+Leia em voz alta: “o jacobiano de $x$ e $y$ em relação a $u$ e $v$”. Em
+cima ficam as variáveis antigas e embaixo as novas, como no $\frac{dx}{du}$
+da reta. O atalho da direção contrária fica
+$\frac{\partial(x, y)}{\partial(u, v)} = 1 \Big/ \frac{\partial(u, v)}{\partial(x, y)}$.
+A escrita lembra uma fração, mas não é uma: é o determinante de uma matriz
+de derivadas, e a regra de “inverter a fração” vale pela conta da seção da
+direção contrária, com o determinante diferente de zero.
+
+Com $n$ variáveis, a fórmula tem a mesma forma, com a jacobiana
+$n \times n$:
+
+$$
+\int_{T(S)} f(\vec{x})\,d\vec{x} = \int_S f\big(T(\vec{u})\big)\,\lvert \det J_T(\vec{u}) \rvert\,d\vec{u}.
+$$
+
+Em três variáveis, $\lvert \det J \rvert$ é o fator de volume, como a caixa
+das colunas da 11.9. Os artigos de fluxos normalizantes escrevem os vetores
+em negrito, $\mathbf{x}$ no lugar de $\vec{x}$, e quase sempre a forma da
+densidade: $p_X(\mathbf{x}) = p_U\big(T^{-1}(\mathbf{x})\big)\,\lvert \det J_{T^{-1}}(\mathbf{x}) \rvert$.
+Pelo atalho da direção contrária, é a fórmula da seção anterior escrita com
+a jacobiana da volta.
+
+## Exemplos resolvidos
+
+### Exemplo 1: um paralelogramo com a troca escrita ao contrário
+
+Calcule $\iint_R (x + y)^2\,dA$, com $R$ a região entre as retas
+$x + y = 0$ e $x + y = 2$ e entre as retas $y = 2x$ e $y = 2x + 3$.
+
+**Previsão.** A região é um paralelogramo. A troca natural é $u = x + y$ e
+$v = y - 2x$, e a integral deve ficar num retângulo, com $u^2$ dentro.
+
+**Solução.** A região vira $S = [0, 2] \times [0, 3]$. A troca está escrita
+de $(x, y)$ para $(u, v)$, então use o atalho:
+$J_G = \begin{bmatrix} 1 & 1 \\ -2 & 1 \end{bmatrix}$,
+$\det J_G = 1 + 2 = 3$, e o fator é $\frac{1}{3}$. A função já está
+pronta: $(x + y)^2 = u^2$.
+
+$$
+\iint_R (x + y)^2\,dA = \int_0^3 \int_0^2 u^2 \times \frac{1}{3}\,du\,dv = 3 \times \frac{8}{3} \times \frac{1}{3} = \frac{8}{3}.
+$$
+
+**Sanidade.** Com $f = 1$, a área de $R$ sai
+$\frac{1}{3} \times 2 \times 3 = 2$. Os cantos de $R$ são $(0,\ 0)$,
+$(-1,\ 1)$, $\left(\frac{2}{3},\ \frac{4}{3}\right)$ e
+$\left(-\frac{1}{3},\ \frac{7}{3}\right)$, e o paralelogramo dos lados
+$(-1,\ 1)$ e $\left(\frac{2}{3},\ \frac{4}{3}\right)$ tem área
+$\left\lvert -1 \times \frac{4}{3} - 1 \times \frac{2}{3} \right\rvert = 2$ ✓.
+
+### Exemplo 2: a área de uma elipse
+
+Um lago tem a borda $\frac{x^2}{9} + \frac{y^2}{4} = 1$, em metros. Qual é
+a área dele? Pause e tente antes de ler.
+
+**Previsão.** A elipse é um círculo esticado 3 vezes em $x$ e 2 vezes em
+$y$ (a 9.30 a apresentou assim). O círculo de raio 1 tem área $\pi$, e o
+esticamento multiplica áreas por $3 \times 2 = 6$: o palpite é $6\pi$.
+
+**Solução.** Junte o esticamento com as polares:
+$T(r, \theta) = (3r\cos\theta,\ 2r\sen\theta)$, com
+$S = [0, 1] \times [0, 2\pi]$. Confira que $T$ cai na elipse:
+$\frac{9r^2\cos^2\theta}{9} + \frac{4r^2\sen^2\theta}{4} = r^2 \le 1$. A
+jacobiana e o fator:
+
+$$
+J = \begin{bmatrix} 3\cos\theta & -3r\sen\theta \\ 2\sen\theta & 2r\cos\theta \end{bmatrix},
+\qquad
+\det J = 6r\cos^2\theta + 6r\sen^2\theta = 6r.
+$$
+
+$$
+\text{área} = \int_0^{2\pi} \int_0^1 6r\,dr\,d\theta = 2\pi \times 3 = 6\pi \approx 18{,}85\ \text{m}^2.
+$$
+
+As hipóteses falham só na borda de $S$, como nas polares.
+
+### Exemplo 3: a chance de um ponto amontoado
+
+Sorteie $(U, V)$ no quadrado $[0, 1] \times [0, 1]$ com densidade 1 e faça
+$(X, Y) = (U^2,\ V)$, o segundo botão da figura das densidades. Qual é a
+densidade de $(X, Y)$, e qual é a chance de $X \le \frac{1}{4}$? Pause e
+tente.
+
+**Previsão.** $X \le \frac{1}{4}$ acontece exatamente quando
+$U \le \frac{1}{2}$, e essa chance é $\frac{1}{2}$. A densidade tem que dar
+esse mesmo número.
+
+**Solução.** $J = \begin{bmatrix} 2u & 0 \\ 0 & 1 \end{bmatrix}$, com
+$\det J = 2u$, que só zera em $u = 0$, na borda. A densidade é
+$p_X = \frac{1}{2u}$, e em $x$ e $y$, como $u = \sqrt{x}$,
+$p_X(x, y) = \frac{1}{2\sqrt{x}}$ no quadrado. Ela cresce perto de $x = 0$:
+os pontos se amontoam ali. A chance:
+
+$$
+\int_0^1 \int_0^{1/4} \frac{1}{2\sqrt{x}}\,dx\,dy = \Big[\sqrt{x}\Big]_0^{1/4} = \frac{1}{2}.
+$$
+
+A previsão confere.
+
+> **Aviso: integral imprópria.** A integral em $x$ é imprópria, porque
+> $\frac{1}{2\sqrt{x}}$ dispara em $x = 0$. Como na 9.46, ela é tratada como
+> limite: com $x$ começando num número pequeno $\varepsilon > 0$, a integral
+> vale $\frac{1}{2} - \sqrt{\varepsilon}$, e isso vai a $\frac{1}{2}$ quando
+> $\varepsilon$ vai a 0.
+
+## Erros comuns
+
+- **Esquecer o fator.** Trocar $dA$ por $du\,dv$ sem o
+  $\lvert \det J \rvert$ é contar cada célula de $S$ com a área que ela tem
+  no plano $uv$. No bairro, sairiam $\frac{44}{3} \approx 14\,667$
+  moradores, o dobro, porque $S$ tem o dobro da área do bairro.
+- **Usar o determinante da direção errada.** Com $u = x + y$ e $v = x - y$,
+  o $\lvert \det J_G \rvert = 2$ é o da volta. Usá-lo no lugar de
+  $\frac{1}{2}$ dá $\frac{88}{3}$ mil moradores, quatro vezes o certo (seção
+  da direção contrária).
+- **Deixar $x$ e $y$ no fator.** O atalho dá $\frac{x}{2y}$ na hipérbole, e
+  esse fator ainda não pode entrar na integral em $u$ e $v$. Reescreva:
+  $\frac{x}{2y} = \frac{1}{2v}$.
+- **Esquecer o módulo.** O determinante negativo do bairro daria uma
+  população negativa (seção do valor absoluto).
+- **Descrever $S$ sem desenhar.** Os limites de $S$ vêm das bordas de $R$
+  traduzidas para $u$ e $v$. Na hipérbole, $v = \frac{y}{x}$ vai de 1 a 4
+  porque as bordas são $y = x$ e $y = 4x$, e não de 0 a 4.
+- **Uma $T$ que não é injetiva.** O ângulo de 0 a $4\pi$ conta o anel duas
+  vezes (seção da fórmula).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Por que o fator de área é calculado como função de u e v, e não de x e y?</summary>
+
+Porque ele multiplica o $du\,dv$ dentro de uma integral sobre $S$, no plano
+$uv$. Ele diz quanto a célula de $S$ em volta de $(u,\ v)$ estica ao chegar
+em $R$, e tudo nessa integral precisa estar em $u$ e $v$.
+
+</details>
+
+<details>
+<summary>2. Girar uma região muda a integral de 1 sobre ela?</summary>
+
+Não. A rotação de ângulo $\alpha$ tem matriz
+$\begin{bmatrix} \cos\alpha & -\sen\alpha \\ \sen\alpha & \cos\alpha \end{bmatrix}$
+e determinante $\cos^2\alpha + \sen^2\alpha = 1$. Pela fórmula com $f = 1$,
+a área da região girada é a área da região original.
+
+</details>
+
+<details>
+<summary>3. Na reta, a substituição não tinha módulo. Ela estava errada?</summary>
+
+Não. Na reta, a integral tem um sentido, do limite de baixo ao de cima.
+Quando $g$ é decrescente, os limites em $u$ ficam invertidos e $g'(u)$ é
+negativa, e os dois sinais se cancelam. No plano a região não tem sentido, e
+o módulo faz o papel que, na reta, era da ordem dos limites.
+
+</details>
+
+<details>
+<summary>4. Por que uma transformação que dobra a área divide a densidade por 2, em vez de multiplicar?</summary>
+
+Porque a chance de cair num pedaço não muda com a troca: os pontos que
+estavam em $A$ são os que estão em $T(A)$. A densidade é chance por unidade
+de área. A mesma chance numa área duas vezes maior dá metade da chance por
+unidade de área.
+
+</details>
+
+<details>
+<summary>5. O determinante das polares zera em r = 0. Por que isso não estraga a área do disco?</summary>
+
+Porque $r = 0$ é um lado de $S$, um segmento, que tem área zero. A
+hipótese 3 permite que o determinante zere num pedaço de área zero: ele não
+pesa na integral. O mesmo vale para os lados $\theta = 0$ e
+$\theta = 2\pi$, onde a injetividade falha.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Qual das duas escritas já está na direção da fórmula, de $(u, v)$ para
+   $(x, y)$: (a) $u = x + 2y$, $v = y$; (b) $x = u - 2v$, $y = v$? Qual é o
+   fator de área nos dois casos?
+2. Diga se cada transformação cumpre as hipóteses em $S$ e, se não, qual
+   falha:
+   (a) as polares com $S = [0, 1] \times [0, 3\pi]$;
+   (b) $T(u, v) = (u^2,\ v)$ com $S = [-1, 1] \times [0, 1]$;
+   (c) $T(u, v) = (u,\ v^3)$ com $S = [0, 1] \times [-1, 1]$.
+
+### 2. Explicação
+
+3. Uma transformação linear leva toda célula num paralelogramo de mesma
+   área. Explique por que, numa linear, a soma
+   $\sum \lvert \det J \rvert\,\Delta u\,\Delta v$ dá a área de $R$ exata
+   com qualquer $n$, e numa que entorta só no limite.
+4. Um colega diz: “com $u = x + y$ e $v = x - y$, o $du\,dv$ vira
+   $2\,dA$, então o fator é 2”. A frase dele está certa? Onde está o
+   problema da conclusão?
+
+### 3. Aplicação direta
+
+5. Calcule $\iint_R (x - y)\,dA$, com $R$ entre as retas $x - y = 0$ e
+   $x - y = 2$ e entre as retas $x + 2y = 0$ e $x + 2y = 3$.
+6. Na região $R$ do primeiro quadrante entre as hipérboles $xy = 1$,
+   $xy = 2$ e as retas $y = x$, $y = 3x$, calcule $\iint_R \frac{y}{x}\,dA$.
+   Use as variáveis $u = xy$ e $v = \frac{y}{x}$ da seção sobre a transformação
+   que entorta.
+
+### 4. Variação
+
+7. A região $R$ fica no primeiro quadrante, entre as hipérboles $xy = 1$ e
+   $xy = 3$ e entre as retas horizontais $y = 1$ e $y = 2$. Use $u = xy$ e
+   $v = y$ para calcular a área de $R$ e $\iint_R y\,dA$.
+8. Calcule $\iint_E x^2\,dA$, com $E$ a elipse
+   $\frac{x^2}{4} + y^2 \le 1$.
+
+<details>
+<summary>Dica para o 8</summary>
+
+Estique as polares: $x = 2r\cos\theta$, $y = r\sen\theta$. Calcule o novo
+determinante antes de montar a integral.
+
+</details>
+
+### 5. Problema misto
+
+9. Uma camada de um fluxo normalizante, em miniatura: sorteie $(U, V)$ no
+   quadrado $[0, 1] \times [0, 1]$, com densidade 1, e faça
+   $X = 2U$, $Y = V + U^2$.
+   (a) Escreva a jacobiana. Por que o determinante sai sem conta nenhuma
+   (lembre da [11.9](../../algebra-linear/determinante))?
+   (b) Qual é a densidade de $(X, Y)$?
+   (c) Calcule a chance de $X \le 1$ de dois jeitos: pela variável $U$, e
+   integrando a densidade sobre a região de $(X, Y)$ com $x \le 1$,
+   descrita com fatias verticais como na 9.45.
+
+<details>
+<summary>Dica para o 9(c)</summary>
+
+Com $x$ fixo, $u = \frac{x}{2}$, e o $y$ vai de $u^2$ a $1 + u^2$. Escreva
+esses limites em $x$.
+
+</details>
+
+### 6. Justificativa
+
+10. Use a fórmula com $f = 1$ para mostrar que uma transformação linear de
+    matriz $A$, com $\det A \neq 0$, multiplica a área de **toda** região
+    por $\lvert \det A \rvert$. Que lição isso reencontra?
+11. Mostre que, para $g$ decrescente com $g'$ contínua, a fórmula da 9.26,
+    $\int_{g(a)}^{g(b)} f(x)\,dx = \int_a^b f(g(u))\,g'(u)\,du$, com
+    $a < b$, é a mesma coisa que
+    $\int_{[g(b),\ g(a)]} f(x)\,dx = \int_{[a,\ b]} f(g(u))\,\lvert g'(u) \rvert\,du$.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. A escrita (b) já é $T$: dá $x$ e $y$ em função de $u$ e $v$. A (a) é a
+   volta. Na (b), $J_T = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix}$ e
+   $\det = 1$; na (a), $J_G = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$
+   e $\det = 1$, e o atalho dá $\frac{1}{1} = 1$. As duas são a mesma troca
+   (isole $x$ na (a): $x = u - 2v$), e o fator é 1 nos dois casos.
+2. (a) Falha a injetividade: o ângulo dá uma volta e meia, e metade do disco
+   é coberta duas vezes. (b) Falha a injetividade: $u$ e $-u$ dão o mesmo
+   $x$, e o quadrado $[0, 1] \times [0, 1]$ é coberto duas vezes (fora
+   disso, $\det J = 2u$ zera só na reta $u = 0$, de área zero). (c) Cumpre:
+   $v^3$ é crescente, então $T$ é injetiva, e $\det J = 3v^2$ zera só na
+   reta $v = 0$, um pedaço de área zero. A fórmula vale, mesmo com essa
+   reta no meio de $S$.
+3. Numa linear, $\lvert \det J \rvert$ é o mesmo número em todo ponto, e
+   cada célula vira exatamente um paralelogramo de área
+   $\lvert \det J \rvert\,\Delta u\,\Delta v$: a soma é a soma exata das
+   áreas das imagens. Numa que entorta, a imagem da célula só é
+   **quase** o paralelogramo, e o fator muda dentro da célula; o erro some
+   quando as células encolhem.
+4. A frase está certa: uma célula de área $dA$ no plano $xy$ vira, em $uv$,
+   uma célula de área $2\,dA$, porque $\lvert \det J_G \rvert = 2$. O
+   problema é a conclusão. Se $du\,dv = 2\,dA$, então
+   $dA = \frac{1}{2}\,du\,dv$, e o fator que multiplica $du\,dv$ é
+   $\frac{1}{2}$. Se você usou 2, trocou a direção: é o erro do
+   determinante da volta.
+5. $u = x - y$ de 0 a 2, $v = x + 2y$ de 0 a 3. $J_G = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}$,
+   $\det J_G = 3$, fator $\frac{1}{3}$.
+   $\int_0^3 \int_0^2 u \times \frac{1}{3}\,du\,dv = 3 \times 2 \times \frac{1}{3} = 2$.
+   Se você encontrou 18, usou o fator 3 da volta.
+6. As bordas dão $u = xy$ de 1 a 2 e $v = \frac{y}{x}$ de 1 a 3. O fator
+   $\frac{1}{2v}$ é o da seção citada: ele depende só da troca, não dos
+   limites. Como $\frac{y}{x} = v$,
+   $\int_1^2 \int_1^3 v \times \frac{1}{2v}\,dv\,du = \int_1^2 \int_1^3 \frac{1}{2}\,dv\,du = 1$.
+   O $v$ da função cancelou o $v$ do fator. Se você encontrou 4, esqueceu o
+   fator: $\int_1^2 \int_1^3 v\,dv\,du = 4$.
+7. $x = \frac{u}{v}$, $y = v$, com $S = [1, 3] \times [1, 2]$.
+   $J = \begin{bmatrix} \frac{1}{v} & -\frac{u}{v^2} \\ 0 & 1 \end{bmatrix}$,
+   $\det J = \frac{1}{v}$. Área:
+   $\int_1^3 \int_1^2 \frac{1}{v}\,dv\,du = 2\ln 2 \approx 1{,}386$. E
+   $\iint_R y\,dA = \int_1^3 \int_1^2 v \times \frac{1}{v}\,dv\,du = 2$.
+   Conferência com fatias horizontais: para cada $y$, o $x$ vai de
+   $\frac{1}{y}$ a $\frac{3}{y}$, e a área é
+   $\int_1^2 \frac{2}{y}\,dy = 2\ln 2$ ✓.
+8. $\det J = 2r\cos^2\theta + 2r\sen^2\theta = 2r$, e
+   $x^2 = 4r^2\cos^2\theta$:
+   $\int_0^{2\pi} \int_0^1 4r^2\cos^2\theta \times 2r\,dr\,d\theta = 2 \times \pi = 2\pi$,
+   porque $\int_0^1 8r^3\,dr = 2$ e $\int_0^{2\pi} \cos^2\theta\,d\theta = \pi$.
+   Se você encontrou $\pi$, usou o fator $r$ das polares no lugar de
+   $2r$: o esticamento de 2 vezes em $x$ também estica as áreas.
+9. (a) $J = \begin{bmatrix} 2 & 0 \\ 2u & 1 \end{bmatrix}$. Ela é
+   triangular (zero acima da diagonal), e o determinante é o produto da
+   diagonal: $2 \times 1 = 2$, em todo ponto. (b) $p_X = \frac{1}{2}$ na
+   imagem do quadrado. (c) Pela variável $U$: $X \le 1$ quando
+   $U \le \frac{1}{2}$, com chance $\frac{1}{2}$. Pela densidade: para
+   $0 \le x \le 1$, o $y$ vai de $\frac{x^2}{4}$ a $1 + \frac{x^2}{4}$, uma
+   fatia de comprimento 1, e
+   $\int_0^1 \int_{x^2/4}^{1 + x^2/4} \frac{1}{2}\,dy\,dx = \frac{1}{2}$ ✓.
+10. Com $T(\vec{u}) = A\vec{u}$, a jacobiana é $A$ em todo ponto (9.36), e
+    $\det A \neq 0$ garante a hipótese 3; uma linear com
+    $\det A \neq 0$ é injetiva. Com $f = 1$:
+    $\text{área de } T(S) = \iint_S \lvert \det A \rvert\,du\,dv = \lvert \det A \rvert \times \text{área de } S$,
+    para qualquer região $S$. É o resultado da 11.9, “uma transformação
+    linear multiplica todas as áreas pelo mesmo número”, agora como caso
+    particular.
+11. Com $g$ decrescente e $a < b$, $g(b) < g(a)$, e o intervalo de $x$ é
+    $[g(b),\ g(a)]$. A fórmula da 9.26 tem os limites de trás para a
+    frente; troque-os, o que troca o sinal:
+    $\int_{g(b)}^{g(a)} f(x)\,dx = -\int_a^b f(g(u))\,g'(u)\,du = \int_a^b f(g(u))\,(-g'(u))\,du$.
+    Como $g' \le 0$, $-g'(u) = \lvert g'(u) \rvert$, e a igualdade é a do
+    módulo.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** ao trocar $x$ e $y$ por variáveis novas, cada
+  pedacinho de área estica pelo fator $\lvert \det J \rvert$, e
+  $dA = \lvert \det J \rvert\,du\,dv$. Na reta, o mesmo papel é do $g'(u)$
+  da substituição.
+- **A fórmula:**
+  $\iint_R f\,dA = \iint_S f(T(u, v))\,\lvert \det J \rvert\,du\,dv$, com
+  $T$ de $(u, v)$ para $(x, y)$, derivadas parciais contínuas, injetiva e
+  com $\det J \neq 0$, exceto num pedaço de área zero, como a borda.
+- **O módulo** existe porque a região não tem sentido; na reta, a ordem dos
+  limites cuidava do sinal.
+- **A direção:** se a troca vem de $(x, y)$ para $(u, v)$, o fator é
+  $\frac{1}{\lvert \det J_G \rvert}$, escrito em $u$ e $v$.
+- **Quando usar:** quando a região, a função ou as duas ficam mais simples
+  em outras variáveis; as polares são o caso $\lvert \det J \rvert = r$. Em
+  probabilidade, a densidade se divide por $\lvert \det J \rvert$.
+- **Com o que se conecta:** a substituição da
+  [9.26](../calculo-1/primitivas-e-substituicao), o determinante como fator
+  de área da [11.9](../../algebra-linear/determinante), a jacobiana da
+  [9.36](./matriz-jacobiana), as regiões da [9.45](./regioes-gerais) e as
+  polares da [9.46](./coordenadas-polares).
+
+## O Cálculo 2 termina aqui
+
+Esta é a última lição do Cálculo 2. O curso começou com uma pergunta: como
+medir a variação de uma quantidade que depende de várias outras ao mesmo
+tempo? A resposta veio em quatro partes:
+
+- **funções de várias variáveis:** gráficos, curvas de nível, limites e
+  continuidade;
+- **derivadas:** parciais, plano tangente, regra da cadeia por caminhos,
+  gradiente, jacobiana, gradientes em relação a vetores e matrizes e a
+  hessiana;
+- **otimização:** pontos críticos, descida do gradiente e multiplicadores de
+  Lagrange;
+- **integrais duplas:** volume, fatias, regiões gerais, polares e, nesta
+  lição, a troca de variáveis.
+
+O [9.28 Roteiro do Cálculo 2](./) mostra o mapa inteiro, com o que cada
+lição usa das anteriores.
+
+Dois blocos deste curso de matemática vêm depois, e ainda não foram
+escritos. O de **probabilidade** usa as integrais duplas para densidades
+contínuas: a normal, anunciada pela integral de Gauss da 9.46, e as
+densidades que mudam de variável, desta lição. O de **otimização** volta à
+descida do gradiente da 9.41 para dizer quando ela converge, com a ideia de
+função convexa. E a [trilha de deep learning](../../../deep-learning/) usa o
+gradiente, a jacobiana e a hessiana deste curso para treinar redes neurais.

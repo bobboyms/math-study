@@ -1,0 +1,1400 @@
+---
+title: Gradiente em relação a uma matriz
+---
+
+import GradMatrizPeso from '@site/src/components/GradMatrizPeso';
+import GradMatrizCamada from '@site/src/components/GradMatrizCamada';
+import GradMatrizExterno from '@site/src/components/GradMatrizExterno';
+import ProductShapeFit from '@site/src/components/ProductShapeFit';
+
+# Gradiente em relação a uma matriz
+
+## Problema motivador: um peso entre seis
+
+Na lição [11.3 Matrizes](../../algebra-linear/matrizes), uma camada de rede
+neural recebeu a entrada $\vec{x} = (2,\ 1,\ 3)$ e devolveu a saída
+$(9,\ 2)$ pela conta $W\vec{x} + \vec{b}$, com
+
+$$
+W = \begin{bmatrix} 1 & 0 & 2 \\ -1 & 3 & 1 \end{bmatrix},
+\qquad
+\vec{b} = \begin{bmatrix} 1 \\ -2 \end{bmatrix}.
+$$
+
+Lá a saída se chamava $\vec{y}$. Aqui ela vai se chamar $\vec{z}$, porque a
+letra $\vec{y}$ vai guardar outra coisa: o **alvo**, a saída que a camada
+deveria ter dado. Suponha que, para esta entrada, o alvo seja
+$\vec{y} = (8,\ 4)$. A camada errou: a primeira saída passou 1 do alvo, e a
+segunda ficou 2 abaixo dele.
+
+Para medir o tamanho do erro com um número só, some os quadrados das
+diferenças:
+
+$$
+L = (z_1 - y_1)^2 + (z_2 - y_2)^2 = (9 - 8)^2 + (2 - 4)^2 = 1 + 4 = 5.
+$$
+
+Esse número é a **perda**. Quanto menor, mais perto do alvo a camada chegou.
+Treinar a camada é mexer nos seis pesos de $W$ e nos dois vieses de
+$\vec{b}$ para que $L$ diminua. Para mexer com critério, é preciso saber o
+efeito de cada peso sobre $L$.
+
+Comece por um peso só. O peso $w_{12}$ (linha 1, coluna 2) liga a segunda
+entrada à primeira saída, e hoje vale 0. Na figura, mova o deslizante e
+veja o que acontece com a perda.
+
+<GradMatrizPeso
+  pesos={[[0, 1]]}
+  caption="À esquerda, a camada: as entradas, as duas saídas e a perda L. O peso w₁₂ está em azul, com o seu valor atual. À direita, a perda como função de w₁₂ quando os outros cinco pesos ficam parados: uma parábola (laranja), o ponto atual e a tangente tracejada no valor original, w₁₂ = 0."
+/>
+
+Duas coisas aparecem na figura. Mexer em $w_{12}$ muda só a primeira saída;
+a segunda continua em 2. E a perda, como função desse peso, é uma parábola
+cuja tangente em $w_{12} = 0$ tem inclinação 2. Ficam duas perguntas:
+
+> **Quanto muda $L$ quando só o peso $w_{12}$ muda? E como obter a mesma
+> resposta para os seis pesos de uma vez, arrumada de um jeito que a conta do
+> treino possa usar?**
+
+A seção **Resolvendo o problema da camada** responde às duas, com a tabela
+inteira e um passo de treino que leva a perda de 5 para 2,45.
+
+## Roteiro da lição
+
+1. Com a perda sendo um número, o gradiente em relação a $W$ é uma tabela do
+   formato de $W$, com a derivada parcial em relação a $w_{ij}$ na casa
+   $(i,\ j)$.
+2. Cada peso chega à perda por um caminho só, e a regra da cadeia dá
+   $\frac{\partial L}{\partial w_{ij}} = g_i\,x_j$: o sinal que volta à saída
+   $i$ vezes a entrada $j$.
+3. Uma coluna vezes uma linha dá uma tabela inteira, o **produto externo**;
+   uma linha vezes uma coluna dá um número, o produto escalar.
+4. As seis derivadas juntas formam o produto externo
+   $\vec{g}\,\vec{x}^{\mathsf{T}}$, e o gradiente do viés é o próprio
+   $\vec{g}$.
+5. Voltar da saída para a entrada percorre as ligações no sentido contrário,
+   e por isso o gradiente em relação a $\vec{x}$ é $W^{\mathsf{T}}\vec{g}$.
+6. O formato confere a ordem dos fatores, mas não prova que a conta está
+   certa: quem confere os números é a diferença central.
+7. Para a perda $\lVert \vec{y} - W\vec{x} \rVert^2$, o gradiente em relação
+   a $W$ é $2(W\vec{x} - \vec{y})\,\vec{x}^{\mathsf{T}}$.
+8. Com vários exemplos nas colunas de uma matriz $X$, a soma dos produtos
+   externos é um produto de matrizes, $G X^{\mathsf{T}}$.
+9. A derivada de uma saída com várias coordenadas em relação a uma matriz
+   teria três índices, e a perda ser um número dispensa essa tabela.
+
+## Para que isso serve?
+
+- **Treinar uma camada.** A
+  [1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+  muda um parâmetro na direção contrária à derivada. Com uma matriz de pesos,
+  a derivada é a tabela desta lição. Na camada do problema motivador, um
+  passo com taxa $0{,}01$ leva a perda de $5$ para $2{,}45$ (a conta está na
+  seção Resolvendo o problema da camada).
+- **Retropropagação.** Numa rede com várias camadas, a entrada de uma camada
+  é a saída da anterior. O vetor $W^{\mathsf{T}}\vec{g}$, que nesta camada
+  vale $(6,\ -12,\ 0)$, é o sinal que a camada anterior recebe para calcular
+  o gradiente dos pesos dela. A lição 1.10 do deep learning, Retropropagação,
+  organiza essa volta camada por camada.
+- **Uma rede de verdade.** Na lição 1.14 do deep learning, Projeto:
+  reconhecer dígitos, a primeira camada recebe as 784 casas de uma imagem de
+  $28 \times 28$ pixels. Se ela tiver 100 saídas, $W$ terá
+  $100 \times 784 = 78\,400$ pesos. A regra $\vec{g}\,\vec{x}^{\mathsf{T}}$ monta os 78 400 números do
+  gradiente a partir de $100 + 784 = 884$ números, e com um lote de 64
+  imagens a conta vira um produto de matrizes,
+  $(100 \times 64)(64 \times 784)$. O projeto usa exatamente as três regras
+  desta lição.
+- **Dentro da matemática.** O produto externo é a peça da
+  [11.13 Valores singulares](../../algebra-linear/decomposicao-em-valores-singulares),
+  onde ele se chama **camada de posto 1**: a miniatura de $6 \times 6$ sem o
+  logotipo é uma coluna de 6 números vezes uma linha de 6 números, e 12
+  números refazem as 36 casas.
+
+## Ideias anteriores que voltam aqui
+
+**1. Derivada parcial ([9.31 Derivadas parciais](./derivadas-parciais)).**
+Para $f(a, b) = a\,b + 3b$, quanto vale $\frac{\partial f}{\partial a}$ no
+ponto $(2,\ 5)$?
+
+<details>
+<summary>Conferir</summary>
+
+Congele $b$ e derive em $a$ como no Cálculo 1. O termo $a\,b$ é $b$ vezes
+$a$, com $b$ fazendo papel de número, e dá $b$. O termo $3b$ não tem $a$ e dá
+0. Então $\frac{\partial f}{\partial a} = b$, que no ponto $(2,\ 5)$ vale 5.
+
+</details>
+
+**2. Regra da cadeia com vários caminhos
+([9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos)).**
+Seja $L = p^2 + q^2$, com $p = 2s$ e $q = s + t$. Quanto vale
+$\frac{\partial L}{\partial s}$ quando $s = 1$ e $t = 0$?
+
+<details>
+<summary>Conferir</summary>
+
+O $s$ chega a $L$ por dois caminhos, um passando por $p$ e outro por $q$.
+Cada caminho contribui com o produto das derivadas ao longo dele, e as
+contribuições se somam:
+
+$$
+\frac{\partial L}{\partial s} = \frac{\partial L}{\partial p} \times \frac{\partial p}{\partial s} + \frac{\partial L}{\partial q} \times \frac{\partial q}{\partial s} = 2p \times 2 + 2q \times 1.
+$$
+
+Com $s = 1$ e $t = 0$, temos $p = 2$ e $q = 1$, e a conta dá
+$8 + 2 = 10$. Se você achou 8, esqueceu o caminho por $q$.
+
+</details>
+
+**3. Gradiente em relação a um vetor
+([9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor)).**
+Qual é o gradiente de $\lVert \vec{z} - \vec{y} \rVert^2$ em relação a
+$\vec{z}$, e quanto ele vale para $\vec{z} = (9,\ 2)$ e
+$\vec{y} = (8,\ 4)$?
+
+<details>
+<summary>Conferir</summary>
+
+Escreva por coordenadas: $(z_1 - y_1)^2 + (z_2 - y_2)^2$. A derivada parcial
+em $z_1$ é $2(z_1 - y_1)$, e em $z_2$ é $2(z_2 - y_2)$. Arrumadas numa
+coluna, do formato de $\vec{z}$, elas formam $2(\vec{z} - \vec{y})$. Com os
+números: $2 \times (9 - 8,\ 2 - 4) = (2,\ -4)$. Esse vetor vai voltar muitas
+vezes nesta lição.
+
+</details>
+
+**4. A camada e a transposta ([11.3 Matrizes](../../algebra-linear/matrizes)).**
+Na matriz $W$ do problema motivador, o que o peso $w_{23}$ liga a quê? E
+qual é a transposta $W^{\mathsf{T}}$?
+
+<details>
+<summary>Conferir</summary>
+
+O primeiro índice é a linha, e a linha é a saída; o segundo é a coluna, e a
+coluna é a entrada. Então $w_{23} = 1$ liga a terceira entrada à segunda
+saída. A transposta troca linhas por colunas:
+$W^{\mathsf{T}} = \begin{bmatrix} 1 & -1 \\ 0 & 3 \\ 2 & 1 \end{bmatrix}$,
+de dimensão $3 \times 2$.
+
+</details>
+
+**5. Produto de matrizes ([11.7 Produto de matrizes](../../algebra-linear/produto-de-matrizes)).**
+Uma matriz $A$ de dimensão $3 \times 2$ pode multiplicar um vetor coluna
+$\vec{v}$ de 2 coordenadas? Qual é a dimensão do resultado, e como se calcula
+a entrada da linha $i$?
+
+<details>
+<summary>Conferir</summary>
+
+Pode: $(3 \times 2)(2 \times 1)$ tem os números de dentro iguais, e o
+resultado é $3 \times 1$, um vetor de 3 coordenadas. A entrada da linha $i$
+é a regra linha por coluna: o produto escalar da linha $i$ de $A$ com a
+única coluna, $\vec{v}$.
+
+</details>
+
+## O gradiente em relação a W é uma tabela do formato de W
+
+A perda $L$ depende de seis pesos. Na
+[9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente) e
+na [9.37](./gradiente-em-relacao-a-um-vetor), uma função de várias entradas
+tinha um gradiente: as derivadas parciais, uma por entrada, arrumadas num
+vetor. Aqui as entradas já chegam arrumadas numa tabela, $W$. Para não se
+perder, guarde cada derivada parcial **na casa do peso a que ela se
+refere**:
+
+1. congele todos os pesos menos $w_{ij}$;
+2. derive $L$ em relação a $w_{ij}$, como na 9.31;
+3. escreva o resultado na linha $i$, coluna $j$ de uma tabela nova.
+
+Na figura, escolha cada um dos seis pesos. Para cada um, a perda como função
+daquele peso é uma parábola, e a inclinação da tangente no valor atual vai
+para a casa do peso na tabela.
+
+<GradMatrizPeso
+  tabela
+  caption="Os botões escolhem o peso que se move; os outros cinco ficam parados. A inclinação da tangente (azul tracejada) no valor original de cada peso vai para a casa dele na tabela ∂L/∂W, embaixo. As casas com ? são dos pesos ainda não visitados."
+/>
+
+> **Definição.** Seja $L$ uma função que recebe uma matriz $W$ de dimensão
+> $m \times n$ e devolve um **número**. Se todas as derivadas parciais
+> $\frac{\partial L}{\partial w_{ij}}$ existem em $W$, o **gradiente de $L$
+> em relação a $W$** é a matriz $m \times n$
+>
+> $$
+> \frac{\partial L}{\partial W} = \begin{bmatrix} \frac{\partial L}{\partial w_{11}} & \cdots & \frac{\partial L}{\partial w_{1n}} \\ \vdots & & \vdots \\ \frac{\partial L}{\partial w_{m1}} & \cdots & \frac{\partial L}{\partial w_{mn}} \end{bmatrix},
+> $$
+>
+> com a derivada parcial em relação a $w_{ij}$ na linha $i$, coluna $j$.
+
+Leia o símbolo $\frac{\partial L}{\partial W}$ como “a tabela das derivadas
+de $L$, uma por peso”. Ele é o gradiente da 9.35 com as $m \times n$
+derivadas guardadas em tabela, e não numa coluna.
+
+O “mesmo formato de $W$” é uma **convenção**, como a coluna da 9.37. Alguns
+livros de cálculo matricial guardam essas derivadas na arrumação transposta,
+$n \times m$. Em deep learning, e nas bibliotecas que treinam redes, o
+gradiente de uma matriz tem o formato dela, e é essa a arrumação deste curso.
+A vantagem aparece no treino: o passo de descida subtrai do peso $w_{ij}$ um
+múltiplo da derivada em relação a ele, e com as duas tabelas no mesmo
+formato a conta é casa com casa.
+
+**Para que serve a tabela.** Quando $L$ é diferenciável (no sentido da
+[9.33 Plano tangente](./plano-tangente-e-diferenciabilidade)), mexer em
+vários pesos ao mesmo tempo muda a perda, aproximadamente, pela soma das
+contribuições de cada peso:
+
+$$
+\Delta L \approx \sum_{i,\,j} \frac{\partial L}{\partial w_{ij}}\,\Delta w_{ij}.
+$$
+
+O símbolo $\sum_{i,\,j}$ quer dizer: some sobre todas as casas, uma parcela
+por peso. É a aproximação linear da 9.33, com seis entradas em vez de duas.
+
+**Exemplo.** Para $L(W) = w_{11}^2 + 3w_{23}$, com $W$ de dimensão
+$2 \times 3$, a derivada em $w_{11}$ é $2w_{11}$, a derivada em $w_{23}$ é 3,
+e as outras quatro são 0, porque $L$ não tem esses pesos. Com $w_{11} = 2$:
+
+$$
+\frac{\partial L}{\partial W} = \begin{bmatrix} 4 & 0 & 0 \\ 0 & 0 & 3 \end{bmatrix}.
+$$
+
+**Contraexemplo.** A definição exige que a saída seja um número. A saída
+$\vec{z} = W\vec{x} + \vec{b}$ da camada não é: ela tem duas coordenadas, e
+cada uma tem a sua tabela de seis derivadas. A última seção da lição mostra
+o que isso daria e por que o treino não precisa disso.
+
+<details>
+<summary>Confira: na camada do problema motivador, a figura mostrou a tabela inteira. Use-a para prever quanto muda a perda se w₁₂ aumentar 0,1 e, ao mesmo tempo, w₂₃ diminuir 0,1.</summary>
+
+A tabela tem 2 na casa $(1,\ 2)$ e $-12$ na casa $(2,\ 3)$. Pela soma das
+contribuições, $\Delta L \approx 2 \times 0{,}1 + (-12) \times (-0{,}1) = 0{,}2 + 1{,}2 = 1{,}4$.
+A conta exata confere a previsão: com os dois pesos mudados,
+$z_1 = 9 + 0{,}1 \times 1 = 9{,}1$ e $z_2 = 2 - 0{,}1 \times 3 = 1{,}7$, e
+$L = 1{,}1^2 + 2{,}3^2 = 1{,}21 + 5{,}29 = 6{,}5$. A perda subiu $1{,}5$,
+perto do $1{,}4$ previsto. A diferença vem dos quadrados, que a aproximação
+linear despreza.
+
+</details>
+
+## Cada peso chega à perda por um caminho só
+
+A figura deu seis inclinações. Agora vem a conta que as produz, sem
+deslizante. Ela usa a regra da cadeia da
+[9.34](./regra-da-cadeia-com-varios-caminhos).
+
+Escreva as duas saídas por extenso:
+
+$$
+z_1 = w_{11}x_1 + w_{12}x_2 + w_{13}x_3 + b_1,
+\qquad
+z_2 = w_{21}x_1 + w_{22}x_2 + w_{23}x_3 + b_2.
+$$
+
+O peso $w_{12}$ aparece só na conta de $z_1$. A saída $z_2$ não tem nenhum
+peso da linha 1. Então o caminho de $w_{12}$ até a perda é um só:
+$w_{12} \to z_1 \to L$. Na figura, escolha outros pesos e veja que vale o
+mesmo para todos: o peso $w_{ij}$ entra só na saída $i$.
+
+<GradMatrizCamada
+  modo="caminho"
+  caption="O peso escolhido e o seu único caminho até a perda, em azul. A outra saída fica apagada: a conta dela não contém esse peso. Os botões escolhem o peso, e o painel escreve a regra da cadeia por esse caminho."
+/>
+
+A regra da cadeia por um caminho é um produto de duas derivadas:
+
+1. **De $w_{12}$ até $z_1$.** Na conta de $z_1$, o peso $w_{12}$ multiplica
+   $x_2$, e as outras parcelas não têm $w_{12}$. Congelando todo o resto,
+   $z_1$ é uma reta em $w_{12}$ com inclinação $x_2$. Então
+   $\frac{\partial z_1}{\partial w_{12}} = x_2$.
+2. **De $z_1$ até $L$.** É a derivada parcial de $L$ em relação à saída
+   $z_1$. Ela não depende da camada, só da perda. Dê a ela um nome:
+   $g_1 = \frac{\partial L}{\partial z_1}$.
+
+Multiplicando: $\frac{\partial L}{\partial w_{12}} = g_1 \times x_2$.
+
+As derivadas de $L$ em relação às saídas, arrumadas numa coluna, formam o
+gradiente de $L$ em relação a $\vec{z}$, que a 9.37 escreveu
+$\nabla_{\vec{z}} L$. Nesta lição ele se chama $\vec{g}$, e o nome em
+palavras é **sinal que volta** às saídas: é o recado que a perda manda de
+volta para cada saída. Cuidado com a palavra. Aqui “sinal” é esse recado, um
+vetor de números. Quando a lição falar de positivo e negativo, vai escrever
+“positivo”, “negativo” ou “sinal trocado” (mais no lugar de menos).
+
+$$
+\vec{g} = \begin{bmatrix} g_1 \\ g_2 \end{bmatrix} = \begin{bmatrix} \frac{\partial L}{\partial z_1} \\ \frac{\partial L}{\partial z_2} \end{bmatrix}.
+$$
+
+Para a perda do problema motivador, a pergunta de resgate 3 já calculou:
+$\vec{g} = 2(\vec{z} - \vec{y}) = (2,\ -4)$. O $g_1$ positivo diz que $z_1$
+está acima do alvo: aumentar $z_1$ aumentaria a perda. O $g_2$ negativo diz
+o contrário para $z_2$, que está abaixo do alvo.
+
+Com o mesmo raciocínio para um peso qualquer:
+
+> **Derivada de um peso.** Seja $\vec{z} = W\vec{x} + \vec{b}$, e seja $L$
+> uma função diferenciável de $\vec{z}$ (a perda depende dos pesos só
+> através da saída), com $\vec{g} = \nabla_{\vec{z}} L$. Então, para toda
+> linha $i$ e toda coluna $j$,
+>
+> $$
+> \frac{\partial L}{\partial w_{ij}} = g_i\,x_j.
+> $$
+
+Escrita com todas as saídas, a regra da cadeia da 9.34 soma um caminho por
+saída:
+$\frac{\partial L}{\partial w_{ij}} = \sum_{k} \frac{\partial L}{\partial z_k}\,\frac{\partial z_k}{\partial w_{ij}}$.
+Mas $\frac{\partial z_k}{\partial w_{ij}}$ vale $x_j$ quando $k = i$ e vale 0
+quando $k \neq i$, porque a saída $k$ não contém pesos de outra linha.
+Sobra uma parcela só, $g_i\,x_j$.
+
+**Exemplo.** $\frac{\partial L}{\partial w_{12}} = g_1\,x_2 = 2 \times 1 = 2$:
+é a inclinação da tangente na figura do problema motivador. E
+$\frac{\partial L}{\partial w_{23}} = g_2\,x_3 = (-4) \times 3 = -12$.
+
+**Contraexemplo.** Somar os dois sinais, $g_1 + g_2$, vezes $x_j$ seria
+tratar o peso como se ele chegasse às duas saídas. Para $w_{12}$, isso daria
+$(2 - 4) \times 1 = -2$, com o sinal trocado: diria que aumentar $w_{12}$
+diminui a perda, e a figura mostra a perda subindo.
+
+<details>
+<summary>Confira: calcule a derivada de L em relação a w₂₁ e diga por que a saída z₁ não entra na conta.</summary>
+
+O peso $w_{21}$ liga a entrada 1 à saída 2. A conta é
+$g_2\,x_1 = (-4) \times 2 = -8$. A saída $z_1$ não entra porque a conta de
+$z_1$ só tem pesos da linha 1: mexer em $w_{21}$ não muda $z_1$. Aumentar
+$w_{21}$ faz a perda diminuir, porque $z_2$ sobe na direção do alvo 4.
+
+</details>
+
+## Uma coluna vezes uma linha é uma tabela; uma linha vezes uma coluna é um número
+
+A regra $g_i\,x_j$ diz que a casa $(i,\ j)$ é um número de $\vec{g}$ vezes
+um número de $\vec{x}$. Uma tabela em que cada casa é o número da sua linha
+vezes o número da sua coluna é uma tabuada. Ela tem nome, e é um produto de
+matrizes.
+
+Na [11.7](../../algebra-linear/produto-de-matrizes), um vetor de $m$
+coordenadas escrito em pé é uma matriz $m \times 1$, e a transposta dele,
+deitada, é uma matriz $1 \times m$. Multiplique uma coluna por uma linha,
+nessa ordem, com $\vec{u}$ de 2 coordenadas e $\vec{v}$ de 3:
+
+- as dimensões são $(2 \times 1)(1 \times 3)$; os números de dentro, 1 e 1,
+  coincidem, e o resultado é $2 \times 3$;
+- pela regra linha por coluna, a casa $(i,\ j)$ é a linha $i$ de $\vec{u}$
+  com a coluna $j$ de $\vec{v}^{\mathsf{T}}$. A linha $i$ de $\vec{u}$ tem um
+  número só, $u_i$, e a coluna $j$ de $\vec{v}^{\mathsf{T}}$ também, $v_j$. O
+  “produto escalar” tem um par só: $u_i\,v_j$.
+
+A figura faz a conta com $\vec{u} = (2,\ -4)$ e $\vec{v} = (2,\ 1,\ 3)$.
+
+<GradMatrizExterno
+  u={[2, -4]}
+  v={[2, 1, 3]}
+  modo="externo"
+  caption="A coluna u (azul) à esquerda e a linha vᵀ (laranja) em cima. Cada casa da tabela (verde) fica no cruzamento de um número de u com um número de vᵀ, e recebe o produto dos dois. Depois da animação, clique numa casa para ver a conta."
+/>
+
+> **Definição.** Sejam $\vec{u}$ um vetor de $\mathbb{R}^m$ e $\vec{v}$ um
+> vetor de $\mathbb{R}^n$, com $m$ e $n$ quaisquer (iguais ou não). O
+> **produto externo** de $\vec{u}$ por $\vec{v}$ é a matriz $m \times n$
+>
+> $$
+> \vec{u}\,\vec{v}^{\mathsf{T}} = \begin{bmatrix} u_1 \\ \vdots \\ u_m \end{bmatrix} \begin{bmatrix} v_1 & \cdots & v_n \end{bmatrix} = \begin{bmatrix} u_1 v_1 & \cdots & u_1 v_n \\ \vdots & & \vdots \\ u_m v_1 & \cdots & u_m v_n \end{bmatrix},
+> $$
+>
+> com $u_i\,v_j$ na linha $i$, coluna $j$.
+
+Duas leituras da tabela, que a figura escreve no painel. Cada **linha** $i$
+é a linha $\vec{v}^{\mathsf{T}}$ inteira multiplicada pelo número $u_i$. Cada
+**coluna** $j$ é a coluna $\vec{u}$ inteira multiplicada pelo número $v_j$.
+Na tabela da figura, a linha 2, $(-8,\ -4,\ -12)$, é $-4$ vezes
+$(2,\ 1,\ 3)$. Se você estudou a 11.13, esta tabela apareceu lá com o nome de
+camada de posto 1 (com os dois vetores diferentes do vetor nulo). Lá,
+“camada” é uma das fatias que, somadas, refazem uma imagem; não é a camada
+de rede neural desta lição.
+
+Agora a outra ordem: uma linha vezes uma coluna. Para que exista, os dois
+vetores precisam ter o mesmo número de coordenadas. Com $\vec{u}$ e
+$\vec{v}$ de 3 coordenadas, as dimensões são $(1 \times 3)(3 \times 1)$, e o
+resultado é $1 \times 1$: uma casa só, que recebe todos os pares.
+
+<GradMatrizExterno
+  u={[1, -2, 2]}
+  v={[2, 1, 3]}
+  modo="interno"
+  caption="A linha uᵀ (azul) e a coluna v (laranja). Agora há uma casa só, e nela entram os três pares, um de cada vez: 1 × 2, (−2) × 1 e 2 × 3. A soma é o produto escalar."
+/>
+
+A casa única é a soma $u_1 v_1 + u_2 v_2 + u_3 v_3$: o
+[7.31 Produto escalar](../../geometria/produto-escalar). Então
+$\vec{u}^{\mathsf{T}}\vec{v} = \vec{u} \cdot \vec{v}$.
+
+Os dois se confundem pela escrita, porque usam as mesmas letras e o mesmo
+$\mathsf{T}$. Separe assim: **$\vec{u}^{\mathsf{T}}\vec{v}$ é um número;
+$\vec{u}\,\vec{v}^{\mathsf{T}}$ é uma tabela.** Onde fica o $\mathsf{T}$
+decide quem é linha e quem é coluna, e a regra das dimensões decide o resto:
+o $1$ fica dentro em $(1 \times n)(n \times 1)$ e some; fica fora em
+$(m \times 1)(1 \times n)$ e sobra a tabela $m \times n$.
+
+**Exemplo.** Com $\vec{u} = (2,\ -4)$ e $\vec{v} = (2,\ 1,\ 3)$:
+
+$$
+\vec{u}\,\vec{v}^{\mathsf{T}} = \begin{bmatrix} 2 \\ -4 \end{bmatrix}\begin{bmatrix} 2 & 1 & 3 \end{bmatrix} = \begin{bmatrix} 2 \times 2 & 2 \times 1 & 2 \times 3 \\ (-4) \times 2 & (-4) \times 1 & (-4) \times 3 \end{bmatrix} = \begin{bmatrix} 4 & 2 & 6 \\ -8 & -4 & -12 \end{bmatrix}.
+$$
+
+**Contraexemplo.** A ordem importa. $\vec{v}\,\vec{u}^{\mathsf{T}}$ é
+$(3 \times 1)(1 \times 2)$, uma tabela $3 \times 2$, e não a mesma
+$2 \times 3$:
+
+$$
+\vec{v}\,\vec{u}^{\mathsf{T}} = \begin{bmatrix} 4 & -8 \\ 2 & -4 \\ 6 & -12 \end{bmatrix}.
+$$
+
+Ela é a transposta da primeira, pela regra da transposta do produto da 11.7:
+$(\vec{u}\,\vec{v}^{\mathsf{T}})^{\mathsf{T}} = (\vec{v}^{\mathsf{T}})^{\mathsf{T}}\vec{u}^{\mathsf{T}} = \vec{v}\,\vec{u}^{\mathsf{T}}$.
+E $\vec{u}^{\mathsf{T}}\vec{v}$ nem existe com estes dois vetores: seriam
+$(1 \times 2)(3 \times 1)$, com os números de dentro diferentes.
+
+<details>
+<summary>Confira: com u = (1, 3) e v = (2, −1, 0), calcule u vᵀ. E uᵀv existe?</summary>
+
+$\vec{u}\,\vec{v}^{\mathsf{T}}$ é $2 \times 3$. A linha 1 é 1 vezes
+$(2,\ -1,\ 0)$, e a linha 2 é 3 vezes $(2,\ -1,\ 0)$:
+$\begin{bmatrix} 2 & -1 & 0 \\ 6 & -3 & 0 \end{bmatrix}$. A coluna 3 é toda
+zero porque $v_3 = 0$. Já $\vec{u}^{\mathsf{T}}\vec{v}$ não existe: $\vec{u}$
+tem 2 coordenadas e $\vec{v}$ tem 3, e o produto escalar ficaria com um
+número sem par.
+
+</details>
+
+## As seis derivadas juntas formam g xᵀ, e o viés recebe g
+
+Junte as duas seções anteriores. A casa $(i,\ j)$ de
+$\frac{\partial L}{\partial W}$ é $g_i\,x_j$. A casa $(i,\ j)$ de
+$\vec{g}\,\vec{x}^{\mathsf{T}}$ é $g_i\,x_j$. As duas tabelas têm o mesmo
+formato e as mesmas casas. Então são a mesma tabela.
+
+Na figura, as ligações da camada fazem essa conta uma de cada vez: a entrada
+que passou pela ligação encontra o sinal que voltou à saída, e o produto dos
+dois fica escrito na ligação e na tabela.
+
+<GradMatrizCamada
+  modo="pesos"
+  caption="Cada ligação, uma de cada vez: a entrada que passou por ela (azul) e o sinal g que voltou à saída dela (laranja). O produto dos dois (verde) fica escrito na ligação e na casa da tabela que tem a linha da saída e a coluna da entrada. Clique numa casa para ver a conta."
+/>
+
+> **Gradiente dos pesos.** Seja $\vec{z} = W\vec{x} + \vec{b}$, com $W$ de
+> dimensão $m \times n$, e seja $L$ uma função diferenciável de $\vec{z}$,
+> com $\vec{g} = \nabla_{\vec{z}} L$. Então
+>
+> $$
+> \frac{\partial L}{\partial W} = \vec{g}\,\vec{x}^{\mathsf{T}}.
+> $$
+
+Para a camada do problema motivador, $\vec{g} = (2,\ -4)$ e
+$\vec{x} = (2,\ 1,\ 3)$. É o exemplo da seção anterior:
+
+$$
+\frac{\partial L}{\partial W} = \begin{bmatrix} 2 \\ -4 \end{bmatrix}\begin{bmatrix} 2 & 1 & 3 \end{bmatrix} = \begin{bmatrix} 4 & 2 & 6 \\ -8 & -4 & -12 \end{bmatrix},
+$$
+
+as mesmas seis inclinações que a figura da primeira seção mediu uma a uma.
+
+As duas leituras do produto externo dizem coisas sobre o treino. A linha $i$
+é $g_i$ vezes $\vec{x}^{\mathsf{T}}$: todos os pesos que chegam à saída $i$
+recebem o mesmo sinal $g_i$, ampliado pela entrada de cada um. A coluna $j$
+é $x_j$ vezes $\vec{g}$: se a entrada $j$ valeu 0, a coluna $j$ inteira é
+zero, e os pesos que saem dessa entrada não afetam a perda neste exemplo.
+
+**O viés.** O viés $b_i$ aparece só na conta de $z_i$, somado com
+coeficiente 1. Então $\frac{\partial z_i}{\partial b_i} = 1$, e pela regra
+da cadeia com um caminho, $\frac{\partial L}{\partial b_i} = g_i \times 1$.
+Arrumado numa coluna, do formato de $\vec{b}$:
+
+> $$
+> \frac{\partial L}{\partial \vec{b}} = \vec{g}.
+> $$
+
+Uma forma de lembrar: o viés funciona como um peso cuja entrada vale sempre
+1, e $g_i \times 1 = g_i$. Na camada do problema motivador,
+$\frac{\partial L}{\partial \vec{b}} = (2,\ -4)$.
+
+**Exemplo.** Com $\vec{x} = (1,\ 2,\ -1)$ e $\vec{g} = (3,\ -1)$, a tabela é
+$\begin{bmatrix} 3 & 6 & -3 \\ -1 & -2 & 1 \end{bmatrix}$, e o viés recebe
+$(3,\ -1)$.
+
+**Contraexemplo.** $\vec{x}\,\vec{g}^{\mathsf{T}}$ não serve: ela é
+$(3 \times 1)(1 \times 2)$, uma tabela $3 \times 2$, e $W$ é $2 \times 3$.
+Ela tem os mesmos seis números, mas na casa $(1,\ 2)$ ela guarda
+$x_1\,g_2 = -8$, que é a derivada em relação a $w_{21}$, e não a
+$w_{12}$.
+
+<details>
+<summary>Confira: se a terceira entrada tivesse valido 0 em vez de 3, o que mudaria em ∂L/∂W? Responda sem refazer a conta inteira.</summary>
+
+A coluna 3 de $\vec{g}\,\vec{x}^{\mathsf{T}}$ é $x_3$ vezes $\vec{g}$, e
+ficaria toda zero. Os pesos $w_{13}$ e $w_{23}$, que saem da terceira
+entrada, não teriam efeito sobre a perda neste exemplo: uma entrada nula não
+passa nada por eles. Atenção: $\vec{g}$ também mudaria, porque $\vec{z}$
+mudaria ($z_1$ cairia 6 e $z_2$ cairia 3). As colunas 1 e 2 teriam outros
+números; só a terceira tem certeza de ser zero.
+
+</details>
+
+## Voltar da saída para a entrada percorre as ligações ao contrário: Wᵀg
+
+Falta a derivada em relação à entrada $\vec{x}$. Ela parece não ter uso,
+porque ninguém treina a entrada. Mas numa rede com várias camadas, a entrada
+desta camada é a saída da camada anterior, e a derivada em relação a ela é o
+sinal que a camada anterior precisa para calcular o gradiente dos pesos
+dela.
+
+A diferença para os pesos está no número de caminhos. Um peso chega a uma
+saída só. Uma entrada chega a **todas** as saídas: $x_2$ aparece na conta de
+$z_1$, multiplicado por $w_{12}$, e na conta de $z_2$, multiplicado por
+$w_{22}$. São dois caminhos, e pela regra da cadeia da 9.34 as contribuições
+se somam:
+
+$$
+\frac{\partial L}{\partial x_2} = \frac{\partial L}{\partial z_1} \times \frac{\partial z_1}{\partial x_2} + \frac{\partial L}{\partial z_2} \times \frac{\partial z_2}{\partial x_2} = g_1\,w_{12} + g_2\,w_{22}.
+$$
+
+Na figura, a camada é percorrida duas vezes. Na ida, cada saída recolhe as
+entradas pelos pesos da sua **linha** de $W$. Na volta, cada entrada recolhe
+os sinais pelas mesmas ligações, no sentido contrário: os pesos da sua
+**coluna** de $W$.
+
+<GradMatrizCamada
+  modo="ida-e-volta"
+  caption="Ida (azul): as entradas passam pelos pesos até as saídas, e a perda compara as saídas com o alvo. Volta (laranja): a perda devolve g a cada saída, e cada entrada recolhe os sinais pelas ligações que saem dela, a coluna dela em W. O número laranja à esquerda de cada entrada é a derivada da perda em relação a ela."
+/>
+
+Os pesos que saem da entrada $j$ formam a coluna $j$ de $W$:
+$w_{1j}$ e $w_{2j}$. A conta de $\frac{\partial L}{\partial x_j}$ é o produto
+escalar dessa coluna com $\vec{g}$. Mas a coluna $j$ de $W$ é a linha $j$ de
+$W^{\mathsf{T}}$. E o produto escalar da linha $j$ de uma matriz com um vetor
+é a coordenada $j$ da matriz vezes o vetor, pela leitura por linhas da 11.3.
+Juntando as três frases:
+
+> **Gradiente da entrada.** Nas mesmas hipóteses,
+>
+> $$
+> \frac{\partial L}{\partial \vec{x}} = W^{\mathsf{T}}\vec{g}.
+> $$
+
+Aqui $\frac{\partial L}{\partial \vec{x}}$ é o mesmo vetor que a 9.37
+escreveria $\nabla_{\vec{x}} L$. Os artigos usam as duas escritas.
+
+Na camada do problema motivador:
+
+$$
+W^{\mathsf{T}}\vec{g} = \begin{bmatrix} 1 & -1 \\ 0 & 3 \\ 2 & 1 \end{bmatrix}\begin{bmatrix} 2 \\ -4 \end{bmatrix} = \begin{bmatrix} 1 \times 2 + (-1) \times (-4) \\ 0 \times 2 + 3 \times (-4) \\ 2 \times 2 + 1 \times (-4) \end{bmatrix} = \begin{bmatrix} 6 \\ -12 \\ 0 \end{bmatrix}.
+$$
+
+**Por que a transposta.** O peso $w_{ij}$ liga a entrada $j$ à saída $i$. Na
+ida, a matriz é lida por linhas: a linha $i$ junta tudo o que chega à saída
+$i$. Na volta, as mesmas ligações são percorridas da saída para a entrada, e
+o que chega à entrada $j$ é a coluna $j$. Ler uma matriz por colunas como se
+fossem linhas é exatamente usar a transposta.
+
+A ligação com a [9.36 Matriz jacobiana](./matriz-jacobiana): a jacobiana de
+$\vec{z} = W\vec{x} + \vec{b}$ em relação a $\vec{x}$ tem na casa
+$(k,\ j)$ a derivada $\frac{\partial z_k}{\partial x_j} = w_{kj}$. É a
+própria $W$. A regra da cadeia em forma de matrizes multiplica a linha
+$\vec{g}^{\mathsf{T}}$ pela jacobiana: $\vec{g}^{\mathsf{T}} W$, uma linha
+$1 \times 3$. Transposta para a coluna do formato de $\vec{x}$, ela é
+$W^{\mathsf{T}}\vec{g}$, pela regra da transposta do produto.
+
+**Exemplo.** O zero na terceira coordenada tem leitura: aumentar $x_3$ sobe
+$z_1$ em 2 (o que piora a perda, porque $z_1$ já passou do alvo) e sobe
+$z_2$ em 1 (o que melhora, porque $z_2$ está abaixo). As duas contribuições,
+$2 \times 2 = 4$ e $1 \times (-4) = -4$, se cancelam.
+
+**Contraexemplo.** $W\vec{g}$ não existe aqui: $(2 \times 3)(2 \times 1)$
+tem os números de dentro diferentes. Numa camada quadrada, com tantas
+entradas quanto saídas, $W\vec{g}$ existe e, em geral, dá outro vetor (os
+dois coincidem para todo $\vec{g}$ só quando $W$ é simétrica,
+$W^{\mathsf{T}} = W$). A
+seção seguinte volta a isso.
+
+<details>
+<summary>Confira: pela figura, ∂L/∂x₂ = −12. O que isso prevê para a perda se x₂ passar de 1 para 1,1? Confira com a conta exata.</summary>
+
+A previsão é $\Delta L \approx -12 \times 0{,}1 = -1{,}2$, uma perda perto de
+$5 - 1{,}2 = 3{,}8$. Na conta exata, $x_2 = 1{,}1$ não muda $z_1$ (o peso
+$w_{12}$ é 0) e sobe $z_2$ em $3 \times 0{,}1 = 0{,}3$, para $2{,}3$. A perda
+fica $(9 - 8)^2 + (2{,}3 - 4)^2 = 1 + 2{,}89 = 3{,}89$. A queda real é
+$1{,}11$, perto do $1{,}2$ previsto.
+
+</details>
+
+## O formato confere a ordem dos fatores, mas não prova a conta
+
+As três regras têm letras parecidas, e é comum trocar a ordem dos fatores. Uma regra de bolso pega a maior parte das trocas: **o gradiente tem
+o formato do que está sendo derivado**. Então:
+
+- $\frac{\partial L}{\partial W}$ tem de ser $2 \times 3$, como $W$. Com
+  $\vec{g}$ de dimensão $2 \times 1$ e $\vec{x}$ de dimensão $3 \times 1$,
+  só uma ordem dá $2 \times 3$: $(2 \times 1)(1 \times 3)$, que é
+  $\vec{g}\,\vec{x}^{\mathsf{T}}$;
+- $\frac{\partial L}{\partial \vec{x}}$ tem de ser $3 \times 1$, como
+  $\vec{x}$. Com $W$ e $\vec{g}$, só $(3 \times 2)(2 \times 1)$ dá
+  $3 \times 1$, e isso é $W^{\mathsf{T}}\vec{g}$.
+
+Na figura, cada botão é uma candidata. Veja quais peças encaixam e qual
+formato sobra.
+
+<ProductShapeFit
+  presets={[
+    {label: 'g vezes xᵀ', tiles: [{name: '\\vec{g}', dims: [2, 1]}, {name: '\\vec{x}^{\\mathsf{T}}', dims: [1, 3]}], note: 'Dá 2 × 3, o formato de W. É a ordem certa para ∂L/∂W.'},
+    {label: 'x vezes gᵀ', tiles: [{name: '\\vec{x}', dims: [3, 1]}, {name: '\\vec{g}^{\\mathsf{T}}', dims: [1, 2]}], note: 'Encaixa, mas dá 3 × 2. W é 2 × 3, então esta ordem não pode ser ∂L/∂W.'},
+    {label: 'gᵀ vezes x', tiles: [{name: '\\vec{g}^{\\mathsf{T}}', dims: [1, 2]}, {name: '\\vec{x}', dims: [3, 1]}], note: 'Nem encaixa: uma linha de 2 números contra uma coluna de 3.'},
+    {label: 'Wᵀ vezes g', tiles: [{name: 'W^{\\mathsf{T}}', dims: [3, 2]}, {name: '\\vec{g}', dims: [2, 1]}], note: 'Dá 3 × 1, o formato de x. É a ordem certa para ∂L/∂x.'},
+    {label: 'W vezes g', tiles: [{name: 'W', dims: [2, 3]}, {name: '\\vec{g}', dims: [2, 1]}], note: 'Não encaixa: W recebe vetores de 3 coordenadas, e g tem 2.'},
+  ]}
+  label="Peças de dominó com as dimensões das candidatas ao gradiente; encaixam quando os números de dentro são iguais"
+  caption="Cada peça tem as linhas à esquerda e as colunas à direita. Só duas candidatas encaixam e dão o formato pedido: g xᵀ, de dimensão 2 × 3 como W, e Wᵀg, de dimensão 3 × 1 como x. A candidata x gᵀ encaixa, mas sobra uma peça 3 × 2."
+/>
+
+A regra de bolso é útil e rápida. Mas ela confere só o formato, e há erros
+que mantêm o formato:
+
+- **um fator esquecido ou um sinal trocado.** Para a perda do problema
+  motivador, quem escreve $\vec{g} = \vec{z} - \vec{y}$, sem o 2, ou
+  $\vec{g} = \vec{y} - \vec{z}$, com o sinal trocado, chega a uma tabela
+  $2 \times 3$ errada. Com o sinal trocado e sem o 2, por exemplo,
+  $(\vec{y} - \vec{z})\,\vec{x}^{\mathsf{T}} = \begin{bmatrix} -2 & -1 & -3 \\ 4 & 2 & 6 \end{bmatrix}$:
+  o formato é o certo e cada número é $-\frac{1}{2}$ do certo;
+- **uma camada quadrada.** Com $W$ de dimensão $2 \times 2$, as duas peças
+  $W\vec{g}$ e $W^{\mathsf{T}}\vec{g}$ são $(2 \times 2)(2 \times 1)$, e as
+  duas dão $2 \times 1$. Com
+  $W = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ e
+  $\vec{g} = (1,\ 1)$, a certa dá $W^{\mathsf{T}}\vec{g} = (1,\ 3)$ e a
+  errada dá $W\vec{g} = (3,\ 1)$. O formato não distingue as duas. O mesmo
+  vale para $\vec{g}\,\vec{x}^{\mathsf{T}}$ e $\vec{x}\,\vec{g}^{\mathsf{T}}$:
+  com $W$ quadrada, as duas são tabelas do formato de $W$, e só a primeira
+  está certa.
+
+> **O formato encontra muitos erros, mas não prova que a conta está certa.**
+> Quem confere os números é a **diferença central**, a mesma da 9.37: para cada
+> peso, empurre-o um pouco para cima e um pouco para baixo, com os outros
+> parados, e calcule
+>
+> $$
+> \frac{L(w_{ij} + h) - L(w_{ij} - h)}{2h}
+> $$
+>
+> para um $h$ pequeno. O resultado tem de ficar perto da casa $(i,\ j)$ da
+> tabela.
+
+Com $h = 0{,}1$ no peso $w_{12}$ do problema motivador: com
+$w_{12} = 0{,}1$, $z_1 = 9{,}1$ e $L = 1{,}1^2 + 4 = 5{,}21$; com
+$w_{12} = -0{,}1$, $z_1 = 8{,}9$ e $L = 0{,}9^2 + 4 = 4{,}81$. A conta dá
+$\frac{5{,}21 - 4{,}81}{0{,}2} = 2$, a casa $(1,\ 2)$ da tabela. A tabela
+errada de cima, com o sinal trocado e sem o 2, diria $-1$ nessa casa, e a
+diferença central denuncia o erro.
+
+<details>
+<summary>Confira: numa camada com W de 4 × 3, g tem 4 coordenadas e x tem 3. Qual das candidatas g xᵀ, x gᵀ e gᵀx tem o formato de ∂L/∂W?</summary>
+
+$\frac{\partial L}{\partial W}$ tem de ser $4 \times 3$. A candidata
+$\vec{g}\,\vec{x}^{\mathsf{T}}$ é $(4 \times 1)(1 \times 3) = 4 \times 3$:
+serve. A candidata $\vec{x}\,\vec{g}^{\mathsf{T}}$ é $3 \times 4$, a
+transposta. E $\vec{g}^{\mathsf{T}}\vec{x}$ é $(1 \times 4)(3 \times 1)$, que
+não existe. O formato escolheu a ordem; a diferença central confirmaria os
+números.
+
+</details>
+
+## O exemplo central: o gradiente de ‖y − Wx‖² é 2(Wx − y)xᵀ
+
+Uma perda muito usada para medir o erro de uma camada sem viés é a do problema
+motivador com $\vec{b} = \vec{0}$:
+
+$$
+L(W) = \lVert \vec{y} - W\vec{x} \rVert^2.
+$$
+
+A tabela das derivadas sai das peças já montadas, em três passos:
+
+1. **A saída.** Aqui $\vec{z} = W\vec{x}$, e a perda é
+   $\lVert \vec{y} - \vec{z} \rVert^2 = (y_1 - z_1)^2 + (y_2 - z_2)^2$.
+2. **O sinal $\vec{g}$.** A derivada de $(y_i - z_i)^2$ em relação a $z_i$
+   é $2(y_i - z_i) \times (-1) = 2(z_i - y_i)$, pela regra da cadeia do
+   Cálculo 1 (o $-1$ é a derivada de $y_i - z_i$ em relação a $z_i$). Então
+   $\vec{g} = 2(\vec{z} - \vec{y}) = 2(W\vec{x} - \vec{y})$. É o vetor da
+   pergunta de resgate 3.
+3. **A regra dos pesos.** $\frac{\partial L}{\partial W} = \vec{g}\,\vec{x}^{\mathsf{T}}$.
+
+> **Gradiente do erro quadrático.** Para $W$ de dimensão $m \times n$,
+> $\vec{x}$ em $\mathbb{R}^n$ e $\vec{y}$ em $\mathbb{R}^m$,
+>
+> $$
+> \frac{\partial}{\partial W} \lVert \vec{y} - W\vec{x} \rVert^2 = 2(W\vec{x} - \vec{y})\,\vec{x}^{\mathsf{T}}.
+> $$
+
+Repare na ordem dentro do parêntese: previsto menos alvo,
+$W\vec{x} - \vec{y}$. Com essa ordem, a coordenada $i$ de $\vec{g}$ sai
+positiva quando a saída $i$ passou do alvo e negativa quando ficou abaixo.
+É essa ordem que o $-1$ do passo 2 produz.
+
+Com viés, a única mudança é $\vec{z} = W\vec{x} + \vec{b}$: a tabela é
+$2(W\vec{x} + \vec{b} - \vec{y})\,\vec{x}^{\mathsf{T}}$. É a conta do
+problema motivador.
+
+**O exemplo com números.** Use a mesma $W$, sem viés, com a entrada
+$\vec{x} = (1,\ 0,\ 2)$ e o alvo $\vec{y} = (4,\ 2)$. Antes da conta, a
+previsão da forma: a segunda entrada vale 0, então a coluna 2 da tabela vai
+ser zero.
+
+$$
+W\vec{x} = \begin{bmatrix} 1 \times 1 + 0 \times 0 + 2 \times 2 \\ (-1) \times 1 + 3 \times 0 + 1 \times 2 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix},
+\qquad
+W\vec{x} - \vec{y} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}.
+$$
+
+A perda é $1^2 + (-1)^2 = 2$. O sinal é $\vec{g} = 2(1,\ -1) = (2,\ -2)$, e
+o gradiente é o produto externo:
+
+$$
+\frac{\partial L}{\partial W} = \begin{bmatrix} 2 \\ -2 \end{bmatrix}\begin{bmatrix} 1 & 0 & 2 \end{bmatrix} = \begin{bmatrix} 2 & 0 & 4 \\ -2 & 0 & -4 \end{bmatrix}.
+$$
+
+A coluna 2 é zero, como previsto. Na figura, a mesma camada sem viés. O
+botão $w_{12}$ mostra a perda reta, sem subir nem descer: com $x_2 = 0$, o
+peso $w_{12}$ multiplica zero.
+
+<GradMatrizPeso
+  bias={[0, 0]}
+  input={[1, 0, 2]}
+  target={[4, 2]}
+  tabela
+  caption="A camada sem viés, com a entrada (1, 0, 2) e o alvo (4, 2). Com o peso w₁₂, a perda não muda: a segunda entrada vale 0. Visite os seis pesos e compare a tabela com 2(Wx − y)xᵀ."
+/>
+
+**A conferência pela diferença central.** Com $h = 0{,}001$, a tabela das
+seis contas dá, casa por casa:
+
+| peso | $L(w + h)$ | $L(w - h)$ | diferença central | tabela |
+|---|---|---|---|---|
+| $w_{11}$ | $2{,}002001$ | $1{,}998001$ | $2$ | $2$ |
+| $w_{12}$ | $2$ | $2$ | $0$ | $0$ |
+| $w_{13}$ | $2{,}004004$ | $1{,}996004$ | $4$ | $4$ |
+| $w_{21}$ | $1{,}998001$ | $2{,}002001$ | $-2$ | $-2$ |
+| $w_{22}$ | $2$ | $2$ | $0$ | $0$ |
+| $w_{23}$ | $1{,}996004$ | $2{,}004004$ | $-4$ | $-4$ |
+
+Leia a primeira linha: com $w_{11} = 1{,}001$, a saída $z_1$ vira
+$5{,}001$, o erro vira $1{,}001$, e $L = 1{,}001^2 + 1 = 2{,}002001$. As
+seis casas batem. Aqui a diferença central bate exatamente, e não só de
+perto: como função de um peso só, a perda é uma parábola (ou uma reta
+horizontal, como em $w_{12}$, cuja entrada vale 0), e para uma parábola
+a inclinação da secante entre $w - h$ e $w + h$ é igual à da tangente no
+meio, $w$. Para perdas que não são parábolas, a diferença central bate só de
+perto.
+
+<details>
+<summary>Confira: na mesma camada, com a mesma entrada (1, 0, 2), qual alvo daria gradiente zero? Por que isso faz sentido?</summary>
+
+O gradiente é $2(W\vec{x} - \vec{y})\,\vec{x}^{\mathsf{T}}$, e $\vec{x}$ não
+é o vetor nulo. Ele é zero quando $W\vec{x} = \vec{y}$, isto é, com o alvo
+$\vec{y} = (5,\ 1)$. Faz sentido: nesse caso a perda é 0, o menor valor que
+uma soma de quadrados pode ter. Nenhum peso consegue baixá-la, e por isso
+nenhuma derivada aponta para um lado.
+
+</details>
+
+## Com vários exemplos, a soma dos produtos externos é GXᵀ
+
+Um treino de verdade usa muitos exemplos. A perda total é a soma das perdas
+de cada exemplo. A derivada de uma soma é a soma das derivadas, então o
+gradiente total é a soma dos produtos externos, um por exemplo:
+$\sum_{k} \vec{g}^{(k)}\,\vec{x}^{(k)\mathsf{T}}$. O índice $(k)$, entre
+parênteses no alto, numera o exemplo, para não se confundir com a
+coordenada.
+
+Ponha as entradas lado a lado, como colunas de uma matriz $X$, e os sinais
+como colunas de uma matriz $G$, na mesma ordem. Pela regra linha por coluna,
+a casa $(i,\ j)$ de $G X^{\mathsf{T}}$ é a linha $i$ de $G$ com a coluna $j$
+de $X^{\mathsf{T}}$, que é a linha $j$ de $X$:
+
+$$
+(G X^{\mathsf{T}})_{ij} = \sum_{k} g_i^{(k)}\,x_j^{(k)}.
+$$
+
+É a casa $(i,\ j)$ da soma dos produtos externos. Então:
+
+> **Vários exemplos.** Com as entradas nas colunas de $X$ e os sinais nas
+> colunas de $G$, a soma dos produtos externos é
+> $\sum_{k} \vec{g}^{(k)}\,\vec{x}^{(k)\mathsf{T}} = G X^{\mathsf{T}}$.
+
+**Exemplo.** A camada do problema motivador, agora com dois exemplos. O
+primeiro é o de sempre: entrada $(2,\ 1,\ 3)$, alvo $(8,\ 4)$, sinal
+$(2,\ -4)$. O segundo tem entrada $(1,\ 0,\ 2)$ e alvo $(5,\ 0)$. A saída
+dele é $W\vec{x}^{(2)} + \vec{b} = (5,\ 1) + (1,\ -2) = (6,\ -1)$, o erro é
+$(1,\ -1)$, a perda é 2, e o sinal é $(2,\ -2)$. Com as colunas lado a lado:
+
+$$
+G X^{\mathsf{T}} = \begin{bmatrix} 2 & 2 \\ -4 & -2 \end{bmatrix}\begin{bmatrix} 2 & 1 & 3 \\ 1 & 0 & 2 \end{bmatrix} = \begin{bmatrix} 6 & 2 & 10 \\ -10 & -4 & -16 \end{bmatrix}.
+$$
+
+Confira pela soma: o primeiro produto externo é
+$\begin{bmatrix} 4 & 2 & 6 \\ -8 & -4 & -12 \end{bmatrix}$, o segundo é
+$\begin{bmatrix} 2 & 0 & 4 \\ -2 & 0 & -4 \end{bmatrix}$, e a soma é a mesma
+tabela. O viés recebe a soma das colunas de $G$: $(4,\ -6)$.
+
+Muitos treinos usam a **média** das perdas, e não a soma. Aí o gradiente é
+$\frac{1}{N} G X^{\mathsf{T}}$, com $N$ exemplos: o mesmo produto, dividido
+pelo número de exemplos.
+
+<details>
+<summary>Confira: com W de 2 × 3 e 100 exemplos, quais são as dimensões de G, de X e de GXᵀ?</summary>
+
+$G$ tem uma coluna de 2 sinais por exemplo: $2 \times 100$. $X$ tem uma
+coluna de 3 entradas por exemplo: $3 \times 100$. Então $G X^{\mathsf{T}}$ é
+$(2 \times 100)(100 \times 3) = 2 \times 3$, o formato de $W$, qualquer que
+seja o número de exemplos. O 100 fica dentro e some: é a soma sobre os
+exemplos.
+
+</details>
+
+## A perda é um número, e por isso a tabela de três índices nunca é montada
+
+Uma pergunta natural: por que não derivar a saída $\vec{z}$ em relação a
+$W$ primeiro, e só depois juntar com a perda, como a 9.36 fez com jacobianas?
+
+Porque $\vec{z}$ tem duas coordenadas, e cada uma depende dos seis pesos.
+São $2 \times 6 = 12$ derivadas $\frac{\partial z_k}{\partial w_{ij}}$, com
+**três índices**: a saída $k$, a linha $i$ e a coluna $j$. Elas não cabem numa
+tabela de linhas e colunas. Dá para escrevê-las como duas tabelas, uma por
+saída:
+
+$$
+\frac{\partial z_1}{\partial W} = \begin{bmatrix} x_1 & x_2 & x_3 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 & 3 \\ 0 & 0 & 0 \end{bmatrix},
+\qquad
+\frac{\partial z_2}{\partial W} = \begin{bmatrix} 0 & 0 & 0 \\ x_1 & x_2 & x_3 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 0 \\ 2 & 1 & 3 \end{bmatrix}.
+$$
+
+A regra da cadeia com dois caminhos (um por saída) junta as duas, cada uma
+com o seu sinal:
+
+$$
+\frac{\partial L}{\partial W} = g_1\,\frac{\partial z_1}{\partial W} + g_2\,\frac{\partial z_2}{\partial W} = 2\begin{bmatrix} 2 & 1 & 3 \\ 0 & 0 & 0 \end{bmatrix} + (-4)\begin{bmatrix} 0 & 0 & 0 \\ 2 & 1 & 3 \end{bmatrix} = \begin{bmatrix} 4 & 2 & 6 \\ -8 & -4 & -12 \end{bmatrix}.
+$$
+
+O resultado é o mesmo $\vec{g}\,\vec{x}^{\mathsf{T}}$. Mas o caminho gastou
+12 números para chegar a 6, e a metade deles era zero. Numa camada de 100
+saídas e 784 entradas, a tabela de três índices teria
+$100 \times 78\,400 = 7\,840\,000$ números, para chegar aos 78 400 do
+gradiente.
+
+O atalho existe porque **a perda é um número**. A volta começa em $L$ e,
+a cada passo, carrega só a derivada de $L$ em relação à quantidade da vez:
+$\vec{g}$ nas saídas, a tabela $\vec{g}\,\vec{x}^{\mathsf{T}}$ nos pesos,
+$W^{\mathsf{T}}\vec{g}$ nas entradas. Cada uma tem o formato da quantidade,
+e nenhuma tem três índices. Em termos de jacobianas: a volta multiplica um
+vetor (a derivada da perda, que chegou até ali) por uma jacobiana, e nunca
+uma jacobiana por outra. É por isso que a retropropagação, da lição 1.10 do
+deep learning, só faz produtos de vetor por jacobiana.
+
+Nos artigos e nas bibliotecas de deep learning, uma tabela de números com
+três índices se chama **tensor** de ordem 3. O treino de uma camada não
+precisa montar esse tensor.
+
+<details>
+<summary>Confira: numa camada com W de 10 × 20, quantos números tem a tabela de três índices ∂z/∂W? E quantos tem ∂L/∂W?</summary>
+
+$\vec{z}$ tem 10 coordenadas e $W$ tem $10 \times 20 = 200$ pesos. A tabela
+de três índices tem $10 \times 200 = 2\,000$ números. O gradiente
+$\frac{\partial L}{\partial W}$ tem 200, um por peso, e sai direto de
+$\vec{g}\,\vec{x}^{\mathsf{T}}$: 10 números vezes 20 números.
+
+</details>
+
+## Resolvendo o problema da camada
+
+A pergunta era: quanto muda $L$ quando só $w_{12}$ muda, e como ter a
+resposta para todos os pesos de uma vez?
+
+**Um peso.** A derivada é $\frac{\partial L}{\partial w_{12}} = g_1\,x_2 = 2 \times 1 = 2$.
+Para uma mudança pequena $\Delta w_{12}$, a perda muda perto de
+$2\,\Delta w_{12}$. Com $\Delta w_{12} = 0{,}1$, a previsão é $0{,}2$, e a
+conta exata dá $L = 1{,}1^2 + 4 = 5{,}21$, um aumento de $0{,}21$.
+
+**Todos os parâmetros.** Com $\vec{g} = 2(\vec{z} - \vec{y}) = (2,\ -4)$:
+
+$$
+\frac{\partial L}{\partial W} = \vec{g}\,\vec{x}^{\mathsf{T}} = \begin{bmatrix} 4 & 2 & 6 \\ -8 & -4 & -12 \end{bmatrix},
+\qquad
+\frac{\partial L}{\partial \vec{b}} = \vec{g} = \begin{bmatrix} 2 \\ -4 \end{bmatrix},
+\qquad
+\frac{\partial L}{\partial \vec{x}} = W^{\mathsf{T}}\vec{g} = \begin{bmatrix} 6 \\ -12 \\ 0 \end{bmatrix}.
+$$
+
+A primeira linha da tabela é positiva: a primeira saída passou do alvo, e
+aumentar qualquer peso que chega a ela piora a perda. A segunda linha é
+negativa: a segunda saída ficou abaixo do alvo. A maior casa em tamanho é
+$-12$, do peso $w_{23}$: ele junta a maior entrada, $x_3 = 3$, com o maior
+sinal, $g_2 = -4$.
+
+**Um passo de treino.** A descida do gradiente subtrai de cada parâmetro a
+taxa $\eta$ vezes a derivada em relação a ele. Com $\eta = 0{,}01$:
+
+$$
+W_{\text{novo}} = W - 0{,}01\,\frac{\partial L}{\partial W} = \begin{bmatrix} 0{,}96 & -0{,}02 & 1{,}94 \\ -0{,}92 & 3{,}04 & 1{,}12 \end{bmatrix},
+\qquad
+\vec{b}_{\text{novo}} = \vec{b} - 0{,}01\,\vec{g} = \begin{bmatrix} 0{,}98 \\ -1{,}96 \end{bmatrix}.
+$$
+
+Previsão: as duas saídas devem andar na direção dos alvos, $z_1$ caindo de
+9 e $z_2$ subindo de 2. A conta da camada nova:
+
+$$
+z_1 = 0{,}96 \times 2 + (-0{,}02) \times 1 + 1{,}94 \times 3 + 0{,}98 = 8{,}7,
+\qquad
+z_2 = (-0{,}92) \times 2 + 3{,}04 \times 1 + 1{,}12 \times 3 - 1{,}96 = 2{,}6.
+$$
+
+A perda nova é $(8{,}7 - 8)^2 + (2{,}6 - 4)^2 = 0{,}49 + 1{,}96 = 2{,}45$. Um
+passo levou a perda de 5 para $2{,}45$.
+
+Esta seção percorreu a camada inteira com números: a ida (entrada, saídas e
+perda) e a volta (o sinal $\vec{g}$, os três gradientes e o passo de
+treino).
+
+## Exemplos resolvidos
+
+### Exemplo 1: produto externo nas duas ordens
+
+Calcule $\vec{u}\,\vec{v}^{\mathsf{T}}$ e $\vec{v}\,\vec{u}^{\mathsf{T}}$
+para $\vec{u} = (3,\ -1)$ e $\vec{v} = (2,\ 0,\ 1)$.
+
+**Previsão.** $\vec{u}\,\vec{v}^{\mathsf{T}}$ é $2 \times 3$, e como
+$v_2 = 0$, a coluna 2 é zero. $\vec{v}\,\vec{u}^{\mathsf{T}}$ é $3 \times 2$,
+a transposta, com a linha 2 zero.
+
+**Solução.** Cada linha de $\vec{u}\,\vec{v}^{\mathsf{T}}$ é um número de
+$\vec{u}$ vezes $(2,\ 0,\ 1)$:
+
+$$
+\vec{u}\,\vec{v}^{\mathsf{T}} = \begin{bmatrix} 6 & 0 & 3 \\ -2 & 0 & -1 \end{bmatrix},
+\qquad
+\vec{v}\,\vec{u}^{\mathsf{T}} = \begin{bmatrix} 6 & -2 \\ 0 & 0 \\ 3 & -1 \end{bmatrix}.
+$$
+
+A segunda é a primeira com linhas e colunas trocadas, como previsto.
+
+### Exemplo 2: outra perda, a mesma regra
+
+Pause e tente: na camada do problema motivador, troque a perda por
+$L = z_1 \times z_2$. Calcule $\frac{\partial L}{\partial W}$ e
+$\frac{\partial L}{\partial \vec{b}}$.
+
+**Previsão.** A camada não mudou, então a regra continua
+$\vec{g}\,\vec{x}^{\mathsf{T}}$. Só $\vec{g}$ muda, porque ele depende da
+perda.
+
+**Solução.** As derivadas de $z_1 z_2$ são $\frac{\partial L}{\partial z_1} = z_2 = 2$
+e $\frac{\partial L}{\partial z_2} = z_1 = 9$. Então $\vec{g} = (2,\ 9)$ e
+
+$$
+\frac{\partial L}{\partial W} = \begin{bmatrix} 2 \\ 9 \end{bmatrix}\begin{bmatrix} 2 & 1 & 3 \end{bmatrix} = \begin{bmatrix} 4 & 2 & 6 \\ 18 & 9 & 27 \end{bmatrix},
+\qquad
+\frac{\partial L}{\partial \vec{b}} = \begin{bmatrix} 2 \\ 9 \end{bmatrix}.
+$$
+
+**Conferência** pela diferença central em $w_{11}$, com $h = 0{,}1$: o peso
+$w_{11}$ multiplica $x_1 = 2$, então $z_1$ vira $9{,}2$ ou $8{,}8$, e
+$L = 9{,}2 \times 2 = 18{,}4$ ou $8{,}8 \times 2 = 17{,}6$. A conta dá
+$\frac{18{,}4 - 17{,}6}{0{,}2} = 4$, a casa $(1,\ 1)$.
+
+### Exemplo 3: duas camadas em sequência
+
+Pause e tente: suponha que a entrada da camada do problema motivador veio de
+outra camada, sem viés, $\vec{x} = U\vec{s}$, com
+
+$$
+U = \begin{bmatrix} 1 & 1 \\ 1 & 0 \\ 2 & 1 \end{bmatrix},
+\qquad
+\vec{s} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
+$$
+
+A perda é a mesma. Calcule $\frac{\partial L}{\partial U}$.
+
+**Previsão.** $U\vec{s} = (2,\ 1,\ 3)$, a entrada de sempre, então tudo o que
+a camada de cima calculou continua valendo. A camada de baixo é do mesmo tipo,
+com $U$ no lugar de $W$ e $\vec{s}$ no lugar de $\vec{x}$. A regra dos pesos
+pede o sinal que chega às saídas dela, que são $x_1, x_2, x_3$: esse sinal é
+$\frac{\partial L}{\partial \vec{x}} = W^{\mathsf{T}}\vec{g} = (6,\ -12,\ 0)$.
+O resultado é $3 \times 2$, o formato de $U$, e a linha 3 deve ser zero,
+porque o sinal que chega a $x_3$ é zero.
+
+**Solução.**
+
+$$
+\frac{\partial L}{\partial U} = \left(W^{\mathsf{T}}\vec{g}\right)\vec{s}^{\mathsf{T}} = \begin{bmatrix} 6 \\ -12 \\ 0 \end{bmatrix}\begin{bmatrix} 1 & 1 \end{bmatrix} = \begin{bmatrix} 6 & 6 \\ -12 & -12 \\ 0 & 0 \end{bmatrix}.
+$$
+
+**Conferência** de uma casa: o peso $u_{11}$ (linha 1, coluna 1 de $U$)
+multiplica $s_1 = 1$ na conta de $x_1$, então
+$\frac{\partial x_1}{\partial u_{11}} = 1$, e
+$\frac{\partial L}{\partial u_{11}} = \frac{\partial L}{\partial x_1} \times 1 = 6$.
+É a volta da seção do $W^{\mathsf{T}}\vec{g}$ funcionando: o vetor
+$(6,\ -12,\ 0)$ fez, para a camada de baixo, o papel que $\vec{g}$ fez para a
+de cima.
+
+## Erros comuns
+
+> **Erro 1: $\vec{x}\,\vec{g}^{\mathsf{T}}$ no lugar de $\vec{g}\,\vec{x}^{\mathsf{T}}$.**
+> É tentador porque os mesmos dois vetores aparecem, e a ordem parece
+> indiferente. Ela não é: com $W$ de dimensão $2 \times 3$,
+> $\vec{x}\,\vec{g}^{\mathsf{T}}$ sai $3 \times 2$. Mesmo que $W$ fosse
+> quadrada, a casa $(i,\ j)$ guardaria $x_i\,g_j$, a derivada do peso
+> $w_{ji}$, e não de $w_{ij}$. Lembre pelo nome do peso: $w_{ij}$ liga a
+> entrada $j$ à saída $i$, e a derivada é o sinal da saída vezes a entrada,
+> $g_i\,x_j$; a saída vem primeiro, como na linha de $W$.
+
+> **Erro 2: $W\vec{g}$ no lugar de $W^{\mathsf{T}}\vec{g}$.** A ida usa $W$,
+> e é natural repetir a mesma matriz na volta. Com $W$ de dimensão
+> $2 \times 3$, $W\vec{g}$ nem existe. Numa camada quadrada ela existe e, a
+> não ser que $W$ seja simétrica, erra:
+> com $W = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ e
+> $\vec{g} = (1,\ 1)$, $W\vec{g} = (3,\ 1)$ e o certo é
+> $W^{\mathsf{T}}\vec{g} = (1,\ 3)$. A volta recolhe pelas colunas.
+
+> **Erro 3: esquecer o 2 ou escrever $\vec{g}$ com o sinal trocado.** Para
+> $\lVert \vec{y} - \vec{z} \rVert^2$, o vetor $\vec{g}$ é
+> $2(\vec{z} - \vec{y})$, previsto menos alvo. Com $\vec{y} - \vec{z}$, a descida do gradiente anda
+> para o lado errado e a perda sobe. O formato não acusa nenhum dos dois
+> erros; a diferença central acusa.
+
+> **Erro 4: somar os sinais das duas saídas na derivada de um peso.** Um peso
+> chega a uma saída só, e a derivada dele usa só o sinal dessa saída. Quem
+> soma, como no contraexemplo da segunda seção, encontra para $w_{12}$ o
+> valor $-2$ em vez de $2$. A soma sobre as saídas é da derivada da
+> **entrada**, que chega a todas.
+
+> **Erro 5: confundir $\vec{u}^{\mathsf{T}}\vec{v}$ com $\vec{u}\,\vec{v}^{\mathsf{T}}$.**
+> Linha vezes coluna é um número; coluna vezes linha é uma tabela. Com
+> $\vec{u} = (1,\ 2)$ e $\vec{v} = (3,\ 4)$:
+> $\vec{u}^{\mathsf{T}}\vec{v} = 11$, enquanto
+> $\vec{u}\,\vec{v}^{\mathsf{T}} = \begin{bmatrix} 3 & 4 \\ 6 & 8 \end{bmatrix}$.
+
+## Perguntas de verificação
+
+1. Por que a derivada de $L$ em relação a um peso usa o sinal de uma saída
+   só, enquanto a derivada em relação a uma entrada soma os sinais de todas?
+
+<details>
+<summary>Resposta</summary>
+
+O peso $w_{ij}$ aparece só na conta da saída $i$: há um caminho só até a
+perda. A entrada $x_j$ aparece na conta de todas as saídas, multiplicada por
+$w_{1j}$, $w_{2j}$, e assim por diante: há um caminho por saída, e a regra da
+cadeia da 9.34 soma os caminhos.
+
+</details>
+
+2. O que o produto externo $\vec{g}\,\vec{x}^{\mathsf{T}}$ guarda que nem
+   $\vec{g}$ nem $\vec{x}$ guardam sozinhos?
+
+<details>
+<summary>Resposta</summary>
+
+O encontro dos dois em cada ligação. O vetor $\vec{g}$ diz quanto cada saída
+quer mudar, e $\vec{x}$ diz quanto passou por cada entrada. A casa
+$(i,\ j)$ junta o que passou pela ligação $j \to i$ com o que voltou a ela.
+Mas a tabela não traz informação nova: os seus 6 números saem de 5, e por
+serem todos da forma $g_i\,x_j$, toda linha é múltiplo de
+$\vec{x}^{\mathsf{T}}$.
+
+</details>
+
+3. Uma colega diz: “o gradiente tem o formato de $W$, então qualquer
+   expressão $2 \times 3$ que eu montar com $\vec{g}$ e $\vec{x}$ está certa”.
+   Onde está o erro?
+
+<details>
+<summary>Resposta</summary>
+
+O formato elimina as ordens erradas, mas não confere os números. A
+expressão $(\vec{y} - \vec{z})\,\vec{x}^{\mathsf{T}}$ é $2 \times 3$ e está
+errada (falta o 2 e o sinal está trocado). Quem decide é a diferença
+central, peso por peso.
+
+</details>
+
+4. Por que o treino de uma camada não precisa da tabela de três índices
+   $\frac{\partial \vec{z}}{\partial W}$?
+
+<details>
+<summary>Resposta</summary>
+
+Porque a perda é um número. A volta começa nela e carrega só
+$\vec{g}$, que tem o formato de $\vec{z}$. Daí a regra
+$\vec{g}\,\vec{x}^{\mathsf{T}}$ dá a tabela dos pesos direto. A tabela de
+três índices só apareceria se quiséssemos as derivadas de cada saída
+separadamente, e o treino nunca usa essas derivadas separadas.
+
+</details>
+
+5. Na camada do problema motivador, $\frac{\partial L}{\partial x_3} = 0$.
+   Isso quer dizer que a terceira entrada não influencia a saída da camada?
+
+<details>
+<summary>Resposta</summary>
+
+Não. A terceira entrada influencia as duas saídas: aumentar $x_3$ em 1 sobe
+$z_1$ em 2 e $z_2$ em 1. O zero diz que, **neste ponto**, os dois efeitos
+sobre a **perda** se cancelam: um piora, o outro melhora na mesma medida. Com
+outro alvo ou outra entrada, em geral a derivada deixaria de ser zero.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Uma camada tem $W$ de dimensão $4 \times 3$. Dê o formato de $\vec{x}$,
+   de $\vec{z}$, de $\vec{g}$, de $\frac{\partial L}{\partial W}$, de
+   $\frac{\partial L}{\partial \vec{b}}$ e de
+   $\frac{\partial L}{\partial \vec{x}}$.
+2. Com $\vec{u} = (2,\ -1)$ e $\vec{v} = (1,\ 3)$, diga quais destes
+   resultados são números e quais são tabelas, e calcule cada um:
+   $\vec{u}^{\mathsf{T}}\vec{v}$, $\vec{u}\,\vec{v}^{\mathsf{T}}$,
+   $\vec{v}\,\vec{u}^{\mathsf{T}}$.
+3. Na tabela $\frac{\partial L}{\partial W}$ do problema motivador, qual
+   casa diz quanto a perda muda quando o peso que liga a entrada 3 à saída 2
+   muda? Quanto ela vale?
+
+### 2. Explicação
+
+4. Explique, com as palavras “linha” e “saída”, por que a linha 2 de
+   $\frac{\partial L}{\partial W}$ no problema motivador,
+   $(-8,\ -4,\ -12)$, é um múltiplo de $(2,\ 1,\ 3)$.
+5. Explique com as ligações da camada por que a derivada em relação à
+   entrada usa $W^{\mathsf{T}}$, e não $W$.
+6. Um peso $w_{ij}$ tem derivada zero num exemplo. Dê duas razões
+   diferentes que podem levar a isso, olhando para $g_i\,x_j$.
+
+### 3. Aplicação direta
+
+7. Calcule $\vec{u}\,\vec{v}^{\mathsf{T}}$ para $\vec{u} = (1,\ -2)$ e
+   $\vec{v} = (3,\ 0,\ 4)$.
+8. Numa camada, a entrada é $\vec{x} = (1,\ 3,\ -2)$ e o sinal que voltou é
+   $\vec{g} = (-2,\ 1)$. Calcule $\frac{\partial L}{\partial W}$ e
+   $\frac{\partial L}{\partial \vec{b}}$.
+9. Com $W = \begin{bmatrix} 2 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}$ e
+   $\vec{g} = (1,\ 2)$, calcule $\frac{\partial L}{\partial \vec{x}}$.
+
+### 4. Variação
+
+10. Uma camada tem 2 entradas e 3 saídas:
+    $W = \begin{bmatrix} 1 & 0 \\ 2 & 1 \\ 0 & 3 \end{bmatrix}$, com
+    $\vec{x} = (2,\ -1)$ e $\vec{g} = (1,\ 0,\ -2)$. Calcule
+    $\frac{\partial L}{\partial W}$ e $\frac{\partial L}{\partial \vec{x}}$,
+    e confira os formatos.
+11. Para $L(W) = \lVert \vec{y} - W\vec{x} \rVert^2$ com
+    $W = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 2 & -1 \end{bmatrix}$,
+    $\vec{x} = (1,\ -1,\ 2)$ e $\vec{y} = (0,\ -3)$, calcule $L$ e
+    $\frac{\partial L}{\partial W}$. Por que a primeira linha sai zero?
+12. Na camada do problema motivador, troque a perda por
+    $L = 3z_1 - z_2$. Calcule $\frac{\partial L}{\partial W}$. Ela depende
+    dos valores de $W$?
+
+### 5. Problema misto
+
+13. Use o exercício 11 e dê um passo de descida do gradiente com
+    $\eta = 0{,}1$: calcule $W_{\text{novo}}$, a saída nova e a perda nova.
+14. A camada do problema motivador recebe dois exemplos: o de sempre
+    (entrada $(2,\ 1,\ 3)$, alvo $(8,\ 4)$) e um segundo, com entrada
+    $(0,\ 1,\ 1)$ e alvo $(2,\ 2)$. Com a perda total igual à soma das duas
+    perdas, calcule o gradiente em relação a $W$ como $G X^{\mathsf{T}}$, e
+    o gradiente em relação a $\vec{b}$.
+15. A entrada da camada do problema motivador veio de outra camada, sem viés,
+    $\vec{x} = U\vec{s}$, com
+    $U = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$ e
+    $\vec{s} = (2,\ 1)$. Confira que $U\vec{s} = (2,\ 1,\ 3)$ e calcule
+    $\frac{\partial L}{\partial U}$.
+
+<details>
+<summary>Dica para o exercício 15</summary>
+
+A camada de cima já deu o sinal que chega às saídas da camada de baixo:
+$\frac{\partial L}{\partial \vec{x}}$. Use-o no lugar de $\vec{g}$ na regra
+dos pesos da camada de baixo, como no Exemplo 3.
+
+</details>
+
+### 6. Justificativa
+
+16. Mostre, casa por casa, que
+    $(\vec{u}\,\vec{v}^{\mathsf{T}})^{\mathsf{T}} = \vec{v}\,\vec{u}^{\mathsf{T}}$.
+17. Um colega afirma que, para $L = \lVert \vec{y} - \vec{z} \rVert^2$, vale
+    $\frac{\partial L}{\partial W} = (\vec{y} - \vec{z})\,\vec{x}^{\mathsf{T}}$.
+    Mostre com a diferença central, no peso $w_{11}$ do problema motivador,
+    que a fórmula está errada, e diga o que ela errou.
+18. Mostre que $\frac{\partial L}{\partial \vec{b}} = \vec{g}$ é um caso
+    da regra $\vec{g}\,\vec{x}^{\mathsf{T}}$: acrescente à entrada uma
+    coordenada que vale sempre 1, e à matriz uma coluna com os vieses.
+
+<details>
+<summary>Dica para o exercício 18</summary>
+
+Escreva $W\vec{x} + \vec{b}$ como um produto só:
+$\begin{bmatrix} W & \vec{b} \end{bmatrix}\begin{bmatrix} \vec{x} \\ 1 \end{bmatrix}$.
+A última coluna da matriz aumentada multiplica o 1.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1. Reconhecimento**
+
+1. $\vec{x}$ tem 3 coordenadas ($4 \times 3$ recebe vetores de 3);
+   $\vec{z}$ e $\vec{g}$ têm 4; $\frac{\partial L}{\partial W}$ é
+   $4 \times 3$; $\frac{\partial L}{\partial \vec{b}}$ tem 4;
+   $\frac{\partial L}{\partial \vec{x}}$ tem 3. Se você escreveu
+   $3 \times 4$ para $\frac{\partial L}{\partial W}$, trocou a ordem do
+   produto externo.
+2. $\vec{u}^{\mathsf{T}}\vec{v} = 2 \times 1 + (-1) \times 3 = -1$ é um
+   número.
+   $\vec{u}\,\vec{v}^{\mathsf{T}} = \begin{bmatrix} 2 & 6 \\ -1 & -3 \end{bmatrix}$
+   e $\vec{v}\,\vec{u}^{\mathsf{T}} = \begin{bmatrix} 2 & -1 \\ 6 & -3 \end{bmatrix}$
+   são tabelas, uma a transposta da outra. Se você achou as duas tabelas
+   iguais, trocou a ordem numa delas: na primeira, a linha 1 é $u_1 = 2$
+   vezes $(1,\ 3)$.
+3. A casa $(2,\ 3)$, porque o peso é $w_{23}$ (saída 2, entrada 3). Ela vale
+   $g_2\,x_3 = (-4) \times 3 = -12$. Se você olhou a casa $(3,\ 2)$, ela não
+   existe numa tabela $2 \times 3$: a linha é a saída.
+
+**2. Explicação**
+
+4. A linha 2 de $W$ guarda os pesos que chegam à saída 2. Todos eles
+   chegam à perda pela mesma saída, então recebem o mesmo sinal,
+   $g_2 = -4$, multiplicado pela entrada de cada um: $-4$ vezes
+   $(2,\ 1,\ 3)$.
+5. O peso $w_{ij}$ liga a entrada $j$ à saída $i$. A entrada $j$ chega às
+   saídas pelas ligações da coluna $j$ de $W$. Na volta, o sinal percorre
+   essas mesmas ligações ao contrário e se soma na entrada $j$: é o produto
+   escalar da coluna $j$ de $W$ com $\vec{g}$, que é a linha $j$ de
+   $W^{\mathsf{T}}$ com $\vec{g}$.
+6. Ou $g_i = 0$ (a derivada da perda em relação à saída $i$ é zero neste
+   ponto; no erro quadrático, isso acontece quando a saída $i$ acertou o
+   alvo), ou $x_j = 0$ (a entrada $j$ valeu zero neste exemplo, e o
+   peso multiplicou zero).
+
+**3. Aplicação direta**
+
+7. $\begin{bmatrix} 3 & 0 & 4 \\ -6 & 0 & -8 \end{bmatrix}$. A coluna 2 é
+   zero porque $v_2 = 0$.
+8. $\frac{\partial L}{\partial W} = \begin{bmatrix} -2 & -6 & 4 \\ 1 & 3 & -2 \end{bmatrix}$
+   e $\frac{\partial L}{\partial \vec{b}} = (-2,\ 1)$. Se a sua tabela saiu
+   $3 \times 2$, você calculou $\vec{x}\,\vec{g}^{\mathsf{T}}$.
+9. $W^{\mathsf{T}}\vec{g} = (2 \times 1 + (-1) \times 2,\ 1 \times 1 + 0 \times 2,\ 0 \times 1 + 1 \times 2) = (0,\ 1,\ 2)$.
+   Se você achou um vetor de 2 coordenadas, multiplicou por $W$ em vez de
+   $W^{\mathsf{T}}$ (e a conta nem deveria ter existido).
+
+**4. Variação**
+
+10. $\frac{\partial L}{\partial W} = \vec{g}\,\vec{x}^{\mathsf{T}} = \begin{bmatrix} 2 & -1 \\ 0 & 0 \\ -4 & 2 \end{bmatrix}$,
+    de dimensão $3 \times 2$ como $W$.
+    $\frac{\partial L}{\partial \vec{x}} = W^{\mathsf{T}}\vec{g} = (1 \times 1 + 2 \times 0 + 0 \times (-2),\ 0 \times 1 + 1 \times 0 + 3 \times (-2)) = (1,\ -6)$,
+    com 2 coordenadas como $\vec{x}$. A linha 2 da tabela é zero porque
+    $g_2 = 0$.
+11. $W\vec{x} = (1 - 1 + 0,\ 0 - 2 - 2) = (0,\ -4)$, então
+    $W\vec{x} - \vec{y} = (0,\ -1)$ e $L = 0^2 + (-1)^2 = 1$. O gradiente é
+    $2(0,\ -1)$ vezes $(1,\ -1,\ 2)$ deitado:
+    $\begin{bmatrix} 0 & 0 & 0 \\ -2 & 2 & -4 \end{bmatrix}$. A primeira
+    linha é zero porque a primeira saída acertou o alvo ($0 = 0$): $g_1 = 0$.
+    Se você achou a segunda linha com os sinais trocados, usou
+    $\vec{y} - W\vec{x}$ no lugar de $W\vec{x} - \vec{y}$.
+12. $\vec{g} = (3,\ -1)$, que não depende de nada, e
+    $\frac{\partial L}{\partial W} = \begin{bmatrix} 6 & 3 & 9 \\ -2 & -1 & -3 \end{bmatrix}$.
+    Ela não depende de $W$, porque $L$ é uma soma de pesos vezes números
+    fixos: cada peso entra com inclinação constante. Ela depende de
+    $\vec{x}$.
+
+**5. Problema misto**
+
+13. Só a linha 2 muda, porque a linha 1 do gradiente é zero:
+    $(0,\ 2,\ -1) - 0{,}1 \times (-2,\ 2,\ -4) = (0{,}2;\ 1{,}8;\ -0{,}6)$.
+    A saída nova é
+    $(0,\ 0{,}2 \times 1 + 1{,}8 \times (-1) + (-0{,}6) \times 2) = (0;\ -2{,}8)$,
+    e a perda nova é $0^2 + (-2{,}8 + 3)^2 = 0{,}04$. Caiu de 1 para
+    $0{,}04$.
+14. O segundo exemplo tem saída $W(0,\ 1,\ 1) + \vec{b} = (2,\ 4) + (1,\ -2) = (3,\ 2)$,
+    erro $(1,\ 0)$, perda 1 e sinal $(2,\ 0)$. Com
+    $G = \begin{bmatrix} 2 & 2 \\ -4 & 0 \end{bmatrix}$ e
+    $X = \begin{bmatrix} 2 & 0 \\ 1 & 1 \\ 3 & 1 \end{bmatrix}$:
+    $G X^{\mathsf{T}} = \begin{bmatrix} 4 & 4 & 8 \\ -8 & -4 & -12 \end{bmatrix}$.
+    O viés recebe a soma das colunas de $G$: $(4,\ -4)$. A perda total é
+    $5 + 1 = 6$. Se a sua linha 2 saiu diferente da do problema motivador,
+    confira o $\vec{g}$ do segundo exemplo: $g_2^{(2)} = 0$, porque a
+    segunda saída acertou. Se esqueceu o viés na saída do segundo exemplo,
+    achou $(2,\ 4)$, erro $(0,\ 2)$, sinal $(0,\ 4)$ e a tabela errada
+    $\begin{bmatrix} 4 & 2 & 6 \\ -8 & 0 & -8 \end{bmatrix}$.
+15. $U\vec{s} = (2,\ 1,\ 2 + 1) = (2,\ 1,\ 3)$. O sinal que chega a
+    $\vec{x}$ é $W^{\mathsf{T}}\vec{g} = (6,\ -12,\ 0)$, e
+    $\frac{\partial L}{\partial U} = (6,\ -12,\ 0)$ em pé vezes $(2,\ 1)$
+    deitado
+    $= \begin{bmatrix} 12 & 6 \\ -24 & -12 \\ 0 & 0 \end{bmatrix}$. Se você
+    usou $\vec{g} = (2,\ -4)$ direto, o formato nem fecharia: $\vec{g}$ tem
+    2 coordenadas, e as saídas de $U$ são 3.
+
+**6. Justificativa**
+
+16. A casa $(i,\ j)$ de $(\vec{u}\,\vec{v}^{\mathsf{T}})^{\mathsf{T}}$ é a
+    casa $(j,\ i)$ de $\vec{u}\,\vec{v}^{\mathsf{T}}$, que é $u_j\,v_i$. A
+    casa $(i,\ j)$ de $\vec{v}\,\vec{u}^{\mathsf{T}}$ é $v_i\,u_j$. Os dois
+    números são iguais, porque a multiplicação de números é comutativa. As
+    dimensões também batem: as duas são $n \times m$.
+17. Com $h = 0{,}1$, o peso $w_{11}$ multiplica $x_1 = 2$: $z_1$ vira
+    $9{,}2$ ou $8{,}8$, e $L$ vira $1{,}2^2 + 4 = 5{,}44$ ou
+    $0{,}8^2 + 4 = 4{,}64$. A diferença central dá
+    $\frac{5{,}44 - 4{,}64}{0{,}2} = 4$. A fórmula do colega dá
+    $(y_1 - z_1)\,x_1 = (8 - 9) \times 2 = -2$. Ela errou duas coisas: o
+    sinal (o certo é $\vec{z} - \vec{y}$, previsto menos alvo) e o fator 2
+    que vem da derivada do quadrado. O formato dela é o certo, $2 \times 3$,
+    e mesmo assim os números estão errados.
+18. Com a entrada aumentada $(\vec{x},\ 1)$ e a matriz aumentada
+    $\begin{bmatrix} W & \vec{b} \end{bmatrix}$, de dimensão
+    $m \times (n + 1)$, a camada é um produto só, sem viés separado. A regra
+    dos pesos dá $\vec{g}$ vezes $(\vec{x},\ 1)$ deitado. As primeiras $n$
+    colunas são $\vec{g}\,\vec{x}^{\mathsf{T}}$, e a última coluna é
+    $\vec{g} \times 1 = \vec{g}$, a derivada em relação aos vieses.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central.** Quando a saída é um número $L$ e o parâmetro é uma
+  matriz $W$, o gradiente $\frac{\partial L}{\partial W}$ é a tabela das
+  derivadas parciais, uma por peso, no formato de $W$ (por convenção).
+- **As três regras da camada** $\vec{z} = W\vec{x} + \vec{b}$, com
+  $\vec{g} = \nabla_{\vec{z}} L$ e $L$ diferenciável:
+  $\frac{\partial L}{\partial W} = \vec{g}\,\vec{x}^{\mathsf{T}}$,
+  $\frac{\partial L}{\partial \vec{b}} = \vec{g}$ e
+  $\frac{\partial L}{\partial \vec{x}} = W^{\mathsf{T}}\vec{g}$. A primeira
+  vem de um caminho por peso; a terceira, de um caminho por saída, somados.
+- **O produto externo** $\vec{u}\,\vec{v}^{\mathsf{T}}$, coluna vezes linha,
+  é uma tabela com $u_i\,v_j$ na casa $(i,\ j)$. O produto escalar
+  $\vec{u}^{\mathsf{T}}\vec{v}$, linha vezes coluna, é um número.
+- **O erro quadrático:** o gradiente de
+  $\lVert \vec{y} - W\vec{x} \rVert^2$ em relação a $W$ é
+  $2(W\vec{x} - \vec{y})\,\vec{x}^{\mathsf{T}}$. Com vários exemplos nas
+  colunas, $G X^{\mathsf{T}}$.
+- **Conferir:** o formato escolhe a ordem dos fatores; a diferença central
+  confere os números. O formato sozinho não prova nada.
+- **Com o que se conecta:** é a regra da cadeia da
+  [9.34](./regra-da-cadeia-com-varios-caminhos) aplicada peso a peso, com o
+  produto de matrizes da [11.7](../../algebra-linear/produto-de-matrizes)
+  arrumando as contas. A próxima lição,
+  [9.39 Segunda ordem e hessiana](./derivadas-de-segunda-ordem-e-hessiana),
+  deriva duas vezes; a
+  [9.41 Descida do gradiente](./descida-do-gradiente) usa esta tabela para
+  andar morro abaixo com muitos parâmetros. No deep learning, a lição 1.10,
+  Retropropagação, encadeia estas regras camada por camada, e a 1.14,
+  Projeto: reconhecer dígitos, as usa numa rede com arrays.

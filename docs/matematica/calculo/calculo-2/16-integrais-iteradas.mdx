@@ -1,0 +1,1211 @@
+---
+title: Integrais iteradas
+---
+
+import IteradasFatia, {eqs} from '@site/src/components/IteradasFatia';
+import {num} from '@site/src/components/mathviz/projection';
+
+# Integrais iteradas
+
+## Problema motivador: quanta areia há na baia?
+
+Num depósito de material de construção, a areia fica numa **baia**: um
+cercado retangular de 4 m por 3 m, com paredes altas. Depois da última
+descarga, a areia ficou mais alta no fundo e no meio da baia. Medindo a
+altura em vários pontos, o depósito ajustou uma fórmula para ela. Ponha o
+canto da baia na origem, o comprimento no eixo $x$ (de 0 a 4) e a largura no
+eixo $y$ (de 0 a 3). A altura da areia no ponto $(x, y)$, em metros, é
+
+$$
+h(x, y) = 1 + 0{,}2\,x\,y(3 - y).
+$$
+
+Junto da parede $x = 0$, a areia tem 1 m de altura em toda a largura. No meio
+da parede do fundo, no ponto $(4;\ 1{,}5)$, ela chega a
+$1 + 0{,}2 \times 4 \times 1{,}5 \times 1{,}5 = 2{,}8$ m.
+
+<IteradasFatia
+  explorer="baia-motivador"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  showSlice={false}
+  panel="none"
+  ticks={{x: [4], y: [3]}}
+  caption="A areia da baia como um sólido: o chão é o retângulo de 4 m por 3 m, e a altura em cada ponto é h(x, y). A areia tem 1 m junto da parede x = 0 e sobe até 2,8 m no meio da parede do fundo da baia, x = 4, que no desenho é a face da frente."
+/>
+
+O depósito vende a areia a R\$ 150 o metro cúbico e quer saber quanto vale o
+estoque. Na [9.43 Integral dupla](./integral-dupla), esse volume é a integral
+dupla $\iint_R h(x, y)\,dA$ sobre o retângulo $R = [0, 4] \times [0, 3]$, e
+ele se aproxima com caixinhas: divida o chão em quadradinhos, multiplique a
+área de cada um pela altura da areia no centro dele e some. Com 12
+quadradinhos de 1 m por 1 m, a soma dá $19{,}6$ m³. Com 1 200 quadradinhos, dá $19{,}204$.
+A aproximação melhora, mas cada refinamento custa mais contas, e nenhuma soma
+finita entrega o número exato.
+
+A 9.43 também calculou valores exatos, mas só quando a altura se separa em
+pedaços que a soma de Riemann sabe tirar em evidência: uma altura de uma
+letra só, como $x^2$, ou um produto como $xy$. Ela deixou pendente uma altura
+como $\frac{1}{1 + x + y}$, em que nada sai em evidência. Falta uma conta que
+valha para qualquer altura contínua.
+
+> **Pergunta central:** quantos metros cúbicos de areia há na baia,
+> exatamente, e quanto vale esse estoque?
+
+Esta lição responde com uma ferramenta que você já tem: a integral de uma
+variável do Cálculo 1. A ideia é cortar a areia em fatias, como se corta um
+pão. Voltamos à baia na seção “Resolvendo o problema da baia”.
+
+## Roteiro da lição
+
+1. Um corte vertical no sólido mostra uma fatia, e a área dessa fatia é uma
+   integral do Cálculo 1, em $y$, com o $x$ parado.
+2. Dentro da integral em $y$, o $x$ é um número: a primitiva trata a outra
+   letra como constante, como a derivada parcial trata.
+3. A área da fatia depende de onde se corta: ela é uma função $A(x)$, e o
+   $y$ não aparece nela.
+4. Somar as fatias é integrar $A(x)$ em $x$. O volume vira uma integral de
+   uma integral: a **integral iterada**.
+5. A soma de Riemann confirma: somar caixinhas fileira por fileira é somar
+   fatias.
+6. Teorema de Fubini: com $f$ contínua no retângulo, as duas ordens de corte
+   dão a integral dupla.
+7. A ordem não muda o valor, mas pode mudar muito o trabalho.
+8. Num retângulo, um produto $g(x)\,h(y)$ vira o produto de duas integrais
+   simples.
+
+## Para que isso serve?
+
+- **Estoque e obra.** O volume da baia, que esta lição calcula, é
+  $19{,}2$ m³. A R\$ 150 o metro cúbico, o estoque vale
+  $19{,}2 \times 150 = 2\,880$ reais. A soma com 12 caixinhas daria
+  $19{,}6 \times 150 = 2\,940$ reais: 60 reais a mais.
+- **Altura média.** Se a areia fosse nivelada, com o mesmo volume, ela teria
+  a altura $\frac{19{,}2}{12} = 1{,}6$ m, porque o chão tem
+  $4 \times 3 = 12$ m². É a média da [9.43](./integral-dupla): a integral
+  dupla dividida pela área do chão.
+- **Probabilidade.** Sorteie um ponto da baia ao acaso, com todos os pontos
+  igualmente prováveis. A chance de ele cair no quadrado de 1 m por 1 m do
+  canto é a área desse quadrado dividida pela área da baia,
+  $\frac{1}{12} \approx 0{,}083$. Quando as chances variam de ponto a ponto,
+  essa divisão vira uma integral dupla, e é assim que o bloco de
+  probabilidade do curso vai calcular chances com duas medidas ao mesmo
+  tempo. A conta sai por integrais iteradas, como nesta lição.
+- **Dentro da matemática.** As integrais iteradas são a forma de calcular toda
+  integral dupla do curso. A [9.45 Integrais em regiões gerais](./regioes-gerais)
+  usa o mesmo corte em fatias quando a região não é um retângulo. A
+  [9.46 Coordenadas polares](./coordenadas-polares) calcula a integral de
+  Gauss elevando uma integral simples ao quadrado, o que dá uma integral
+  dupla de um produto: é a seção “Num retângulo, o produto separa” lida de
+  trás para a frente.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma delas travar, vale
+reler a lição indicada antes de seguir.
+
+**1. A integral pelo teorema fundamental ([9.25 Teorema fundamental](../calculo-1/teorema-fundamental-do-calculo)).**
+Calcule $\int_0^3 (3y - y^2)\,dy$.
+
+<details>
+<summary>Conferir</summary>
+
+Uma primitiva de $3y - y^2$ é $\frac{3y^2}{2} - \frac{y^3}{3}$: derivando,
+volta $3y - y^2$. Pelo colchete,
+$\Big[\frac{3y^2}{2} - \frac{y^3}{3}\Big]_0^3 = \frac{27}{2} - 9 - 0 = 4{,}5$.
+Esse número vai aparecer muitas vezes: é a área embaixo da parábola
+$y(3 - y)$, que aparece na fórmula da areia.
+
+</details>
+
+**2. A outra letra como número ([9.31 Derivadas parciais](./derivadas-parciais)).**
+Calcule $\frac{\partial}{\partial y}\left(x y^2 + x^3\right)$.
+
+<details>
+<summary>Conferir</summary>
+
+Na parcial em $y$, o $x$ está parado e faz papel de número. Em $x y^2$, o $x$
+multiplica e fica: $x \times 2y = 2xy$. O $x^3$ não tem $y$, é uma constante
+na fatia, e dá 0. Resposta: $2xy$.
+
+</details>
+
+**3. A constante sai da integral ([9.24 A integral definida](../calculo-1/a-integral-definida)).**
+Calcule $\int_0^2 5t\,dt$ tirando o 5 da integral. Por que, em
+$\int_0^1 t \times t\,dt$, não se pode tirar um dos $t$ para fora?
+
+<details>
+<summary>Conferir</summary>
+
+$\int_0^2 5t\,dt = 5 \int_0^2 t\,dt = 5 \times 2 = 10$. O 5 sai porque é o
+mesmo em todos os pontos do intervalo. Já o $t$ muda de ponto para ponto: ele
+é a letra que anda. Tirá-lo daria $t \times \frac{1}{2}$, uma resposta com
+$t$, e a integral definida é um número. A conta certa é
+$\int_0^1 t^2\,dt = \frac{1}{3}$.
+
+</details>
+
+**4. A integral dupla ([9.43 Integral dupla](./integral-dupla)).**
+Na fazenda da 9.43, com $R = [0, 3] \times [0, 2]$, como se calcula
+$\iint_R x^2\,dA$? E por que a mesma regra não serve para a integral de
+$\frac{1}{1 + x + y}$ no retângulo $[0, 1] \times [0, 2]$, que a 9.43 deixou
+pendente?
+
+<details>
+<summary>Conferir</summary>
+
+A altura $x^2$ depende só de $x$: toda fatia $y = $ constante é a mesma
+parábola, de área $\int_0^3 x^2\,dx = 9$, e o comprimento na direção de $y$
+é 2. Pela regra da 9.43, $\iint_R x^2\,dA = 2 \times 9 = 18$. Em
+$\frac{1}{1 + x + y}$, a altura muda com as duas letras ao mesmo tempo: as
+fatias são curvas diferentes, e nada sai em evidência. É o caso que esta
+lição resolve (Exemplo 4).
+
+</details>
+
+**5. Fatias de mesma área ([7.9 Volumes e superfícies](../../geometria/volumes-e-superficies)).**
+O que diz o princípio de Cavalieri?
+
+<details>
+<summary>Conferir</summary>
+
+Dois sólidos de mesma altura, cujas fatias na mesma altura têm sempre a mesma
+área, têm o mesmo volume. A 7.9 aceitou o princípio sem prova e avisou que a
+prova pede cálculo integral. Esta lição mostra de onde ele vem: o volume é a
+integral das áreas das fatias.
+
+</details>
+
+## Um corte vertical mostra uma fatia, e a área dela é uma integral do Cálculo 1
+
+Imagine uma tábua enfiada de pé na areia, paralela à parede $x = 0$, a 2 m
+dela. A tábua fica no plano vertical $x = 2$. Tire a areia da frente da
+tábua: a areia que sobra mostra, encostada na tábua, uma **fatia**. Ela tem
+um lado de baixo reto, o chão, de $y = 0$ a $y = 3$. Em cima, ela tem uma
+curva: a altura da areia ao longo do corte,
+
+$$
+h(2, y) = 1 + 0{,}2 \times 2 \times y(3 - y) = 1 + 0{,}4\,y(3 - y).
+$$
+
+É a mesma fatia da [9.29](./funcoes-de-varias-variaveis) e da
+[9.31](./derivadas-parciais): congelar o $x$ em 2 deixa uma função de uma
+variável só, $y \mapsto h(2, y)$. Lá, a fatia era uma curva, e a pergunta era
+a inclinação dela. Aqui a pergunta é outra: **a área da região embaixo da
+curva**, que é a área da face da areia encostada na tábua.
+
+<IteradasFatia
+  explorer="baia-fatia-2"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  at={2}
+  slider={false}
+  panel="fatia"
+  ticks={{x: [4], y: [3], z: [1, 2, 3]}}
+  readout={() => ['A(2) = \\int_0^3 h(2,\\ y)\\,dy = 4{,}8 \\text{ m}^2']}
+  caption="À esquerda, a areia cortada pelo plano x = 2: a face laranja é a fatia, e as arestas tracejadas mostram a areia que foi tirada da frente. À direita, a mesma face vista de frente: embaixo da curva h(2, y), a área A(2). As curvas tracejadas são as fatias das paredes x = 0 (embaixo) e x = 4 (em cima)."
+/>
+
+Antes da conta, uma estimativa. Nas pontas, $y = 0$ e $y = 3$, a curva tem
+altura 1. No meio, em $y = 1{,}5$, ela tem
+$1 + 0{,}4 \times 2{,}25 = 1{,}9$. A fatia é mais que um retângulo de
+$3 \times 1 = 3$ m² e menos que um de $3 \times 1{,}9 = 5{,}7$ m². Um valor
+perto de 5 é razoável.
+
+A área embaixo de uma curva é uma integral definida
+([9.23](../calculo-1/a-integral-como-area) e
+[9.24](../calculo-1/a-integral-definida)), e o teorema fundamental
+([9.25](../calculo-1/teorema-fundamental-do-calculo)) a calcula com uma
+primitiva. A letra que anda ao longo do corte é o $y$, de 0 a 3:
+
+$$
+A(2) = \int_0^3 \big(1 + 0{,}4\,y(3 - y)\big)\,dy = \int_0^3 1\,dy + 0{,}4 \int_0^3 (3y - y^2)\,dy = 3 + 0{,}4 \times 4{,}5 = 4{,}8.
+$$
+
+O $4{,}5$ é a integral da pergunta 1. A fatia tem $4{,}8$ m², dentro da
+estimativa. O nome $A(2)$ lê-se “área da fatia no corte $x = 2$”.
+
+Dois objetos aqui se confundem. A **fatia** é uma região plana, de pé, dentro
+do sólido; ela tem área, em m². O **sólido** é a areia inteira; ele tem
+volume, em m³. Uma integral em $y$ dá a área de uma fatia, não o volume.
+
+<details>
+<summary>Confira: calcule a área da fatia encostada na parede do fundo, x = 4.</summary>
+
+Com $x = 4$, a altura é $h(4, y) = 1 + 0{,}8\,y(3 - y)$. A área é
+$\int_0^3 1\,dy + 0{,}8 \int_0^3 (3y - y^2)\,dy = 3 + 0{,}8 \times 4{,}5 = 6{,}6$
+m². É a curva tracejada de cima no painel da direita.
+
+</details>
+
+## Dentro da integral em y, o x é um número
+
+Na seção anterior o corte estava em $x = 2$. Para cortar em outro lugar, a
+conta seria a mesma com outro número no lugar do 2. Em vez de refazer a conta
+para cada corte, faça-a uma vez só, com a letra $x$ no lugar do número.
+
+O que muda é só a escrita: o $x$ continua sendo um número, um número que
+ainda não foi escolhido. Durante a integral em $y$, ele não anda. É
+exatamente o papel que o $y$ tinha na
+[9.31](./derivadas-parciais) quando se derivava em $x$: congelado, ele
+multiplica, soma ou divide como qualquer constante.
+
+O caminho, passo a passo:
+
+1. escreva a integral do corte $x$, com a letra que anda no $dy$:
+   $\int_0^3 \big(1 + 0{,}2\,x\,y(3 - y)\big)\,dy$;
+2. separe o que é constante na fatia: $0{,}2\,x$ é um número só, e sai da
+   integral como o 5 da pergunta 3;
+3. ache uma primitiva **em $y$**, tratando $x$ como número;
+4. confira a primitiva derivando **em $y$**: a derivada parcial em $y$ tem de
+   devolver o integrando;
+5. ponha $y = 3$ e $y = 0$ no colchete e subtraia.
+
+$$
+\begin{array}{ll}
+\displaystyle\int_0^3 \big(1 + 0{,}2\,x\,(3y - y^2)\big)\,dy & \text{integrando da fatia } x \\[2ex]
+= \Big[\,y + 0{,}2\,x\left(\dfrac{3y^2}{2} - \dfrac{y^3}{3}\right)\Big]_{y = 0}^{y = 3} & \text{primitiva em } y\text{; o } 0{,}2\,x \text{ só multiplica} \\[2ex]
+= \Big(3 + 0{,}2\,x \times 4{,}5\Big) - \Big(0 + 0\Big) & y = 3 \text{ menos } y = 0 \\[1ex]
+= 3 + 0{,}9\,x & \text{sobra uma expressão em } x
+\end{array}
+$$
+
+O passo 4, a conferência: a derivada parcial em $y$ da primitiva é
+$\frac{\partial}{\partial y}\left[y + 0{,}2\,x\left(\frac{3y^2}{2} - \frac{y^3}{3}\right)\right] = 1 + 0{,}2\,x\,(3y - y^2)$,
+o integrando. Integrar em $y$ e derivar parcialmente em $y$ são contas
+inversas, do mesmo jeito que, numa variável, a primitiva desfaz a derivada.
+
+No colchete, escrever $y = 0$ e $y = 3$, e não só 0 e 3, diz **qual letra**
+recebe os números. Aqui isso importa, porque há duas letras na expressão, e
+só o $y$ pode ser trocado.
+
+> **Integral parcial.** Seja $f$ contínua no retângulo
+> $[a, b] \times [c, d]$. Para cada $x$ fixo em $[a, b]$, a função
+> $y \mapsto f(x, y)$ é contínua em $[c, d]$, e a integral
+> $\int_c^d f(x, y)\,dy$ se calcula como no Cálculo 1, com o $x$ tratado como
+> um número. Se $G(x, y)$ satisfaz $\frac{\partial G}{\partial y} = f$ no
+> retângulo, então
+>
+> $$
+> \int_c^d f(x, y)\,dy = \Big[G(x, y)\Big]_{y = c}^{y = d} = G(x, d) - G(x, c).
+> $$
+
+A tabela troca a letra $x$ por números e confere a expressão com a conta
+feita corte por corte:
+
+| corte | altura ao longo do corte | área da fatia, conta direta | $3 + 0{,}9\,x$ |
+|---|---|---|---|
+| $x = 0$ | $1$ | $3 \times 1 = 3$ | $3$ |
+| $x = 1$ | $1 + 0{,}2\,y(3 - y)$ | $3 + 0{,}2 \times 4{,}5 = 3{,}9$ | $3{,}9$ |
+| $x = 2$ | $1 + 0{,}4\,y(3 - y)$ | $3 + 0{,}4 \times 4{,}5 = 4{,}8$ | $4{,}8$ |
+| $x = 4$ | $1 + 0{,}8\,y(3 - y)$ | $3 + 0{,}8 \times 4{,}5 = 6{,}6$ | $6{,}6$ |
+
+Na linha $x = 0$, a altura é 1 em todo o corte: a fatia é um retângulo de 3
+por 1, e a área 3 se confere sem integral nenhuma.
+
+Uma observação sobre o $+C$. Na integral indefinida em $y$, a “constante”
+pode ser qualquer expressão sem $y$, porque a derivada parcial em $y$ de uma
+expressão só em $x$ é zero. Por exemplo,
+$\frac{\partial}{\partial y}\left(\frac{x y^2}{2} + x^3\right) = xy$, e
+$\frac{\partial}{\partial y}\left(\frac{x y^2}{2}\right) = xy$ também. Na
+integral definida, essa parte aparece no valor em $y = d$ e no valor em
+$y = c$, e some na subtração.
+
+<details>
+<summary>Confira: calcule $\int_0^2 (xy + 3)\,dy$. Que letras podem aparecer na resposta?</summary>
+
+Com $x$ como número, uma primitiva em $y$ é $\frac{x y^2}{2} + 3y$. O
+colchete dá $\Big[\frac{xy^2}{2} + 3y\Big]_{y = 0}^{y = 2} = 2x + 6$. Só o $x$
+pode aparecer: o $y$ foi trocado por 2 e por 0 e saiu da conta.
+
+</details>
+
+## A área da fatia depende de onde se corta: A(x) = 3 + 0,9x
+
+A conta da seção anterior deu uma resposta para cada corte, e essa resposta
+muda com o corte. Então ela é uma **função** de $x$:
+
+$$
+A(x) = \int_0^3 h(x, y)\,dy = 3 + 0{,}9\,x \quad (0 \le x \le 4).
+$$
+
+Leia as duas letras com cuidado, porque esta é a parte da lição que mais
+confunde. O **$y$ é a letra de integração**: ele anda ao longo do corte, de 0
+a 3, e depois do colchete não sobra nenhum $y$. O **$x$ é a letra de fora**:
+ele escolhe o corte, fica parado durante a integral e continua na resposta.
+Uma integral em $y$ com $x$ dentro dá uma expressão em $x$, e não um número.
+
+A figura deixa você mover o corte. Na baia, a areia sobe em direção ao fundo,
+e a fatia acompanha: a curva de cima sobe, e a área cresce $0{,}9$ m² a cada
+metro.
+
+<IteradasFatia
+  explorer="baia-corte-movel"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  at={2.4}
+  panel="fatia"
+  ticks={{x: [4], y: [3], z: [1, 2, 3]}}
+  readout={(s) => {
+    const a = num(s);
+    const sep = a.includes('{,}') ? ';' : ',';
+    return [
+      `\\text{corte em } x = ${a}`,
+      `A(${a}) = \\int_0^3 h(${a}${sep}\\ y)\\,dy = 3 + 0{,}9 \\times ${a} = ${num(3 + 0.9 * s)} \\text{ m}^2`,
+    ];
+  }}
+  caption="Arraste o corte. À esquerda, a face laranja é a fatia no corte escolhido; à direita, a mesma fatia de frente, entre as fatias das paredes x = 0 e x = 4 (tracejadas). O painel escreve a área da fatia, que é 3 + 0,9x."
+/>
+
+O valor $A(x)$ é a área de **uma** fatia, e por isso ele não é o volume. Na
+parede $x = 0$, $A(0) = 3$: a fatia ali é um retângulo de 3 m². Mas um corte
+isolado não tem espessura, e por isso não tem volume nenhum. Somar as fatias
+é a próxima seção.
+
+<details>
+<summary>Confira: em que corte a fatia tem exatamente 5 m²? E por que a resposta não diz nada sobre y?</summary>
+
+$3 + 0{,}9\,x = 5$ dá $x = \frac{2}{0{,}9} = \frac{20}{9} \approx 2{,}22$ m. A
+resposta não tem $y$ porque a área já é a soma ao longo de todos os $y$ do
+corte, de 0 a 3: o $y$ foi usado e saiu da conta.
+
+</details>
+
+## Somar as fatias é integrar A(x): a integral iterada
+
+Agora a areia toda. Corte-a com tábuas paralelas, a cada $\Delta x$ metros. A
+areia entre duas tábuas vizinhas é uma **fatia grossa**, como uma fatia de pão.
+Se $\Delta x$ é pequeno, a face da frente e a de trás quase não diferem, e o
+volume dessa fatia grossa é perto de
+
+$$
+\text{área da face} \times \text{espessura} = A(x_i) \times \Delta x,
+$$
+
+como o volume de uma moeda é a área da face vezes a espessura, na pilha de
+moedas da [7.9](../../geometria/volumes-e-superficies). Somando as fatias
+grossas, de $x = 0$ a $x = 4$, sai uma soma de Riemann **de uma variável**, a
+da função $A$:
+
+$$
+V \approx \sum_i A(x_i)\,\Delta x.
+$$
+
+Quando $\Delta x$ encolhe, essa soma se aproxima de $\int_0^4 A(x)\,dx$, pela
+definição da integral da [9.24](../calculo-1/a-integral-definida). A
+animação faz o corte varrer a areia de $x = 0$ até $x = 4$. À direita, a
+região embaixo do gráfico de $A$ vai sendo pintada até o corte: a área dela é
+o volume de areia que o corte já deixou para trás.
+
+<IteradasFatia
+  explorer="baia-varredura"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  from={0}
+  at={4}
+  duration={4.5}
+  panel="area"
+  ticks={{x: [4], y: [3]}}
+  areaTicks={[3, 6]}
+  readout={(s, A, V) => {
+    const a = num(s);
+    return [
+      `\\text{corte em } x = ${a}\\text{: } A(${a}) = 3 + 0{,}9 \\times ${a} = ${num(A, 3)} \\text{ m}^2`,
+      `\\text{volume varrido} = \\int_0^{${a}} A(x)\\,dx = 3 \\times ${a} + 0{,}45 \\times ${a}^2 = ${num(V, 3)} \\text{ m}^3`,
+    ];
+  }}
+  caption="A fatia varrendo a areia. À esquerda, a parte azul é a areia já varrida, e a face laranja é o corte. À direita, a altura laranja é a área da fatia, A(x), e a região azul embaixo do gráfico, de 0 até o corte, é o volume varrido. No fim, com o corte na parede x = 4, a região azul inteira vale 19,2: o volume da baia. Depois da animação, arraste o corte."
+/>
+
+A conta é uma integral de uma variável, porque $A(x) = 3 + 0{,}9\,x$ é uma
+função de uma variável:
+
+$$
+V = \int_0^4 (3 + 0{,}9\,x)\,dx = \Big[3x + 0{,}45\,x^2\Big]_0^4 = 12 + 7{,}2 = 19{,}2.
+$$
+
+Escrevendo $A(x)$ como a integral que ela é, o volume fica uma integral dentro
+de outra:
+
+$$
+V = \int_0^4 \underbrace{\left(\int_0^3 h(x, y)\,dy\right)}_{A(x)}\,dx.
+$$
+
+> **Integral iterada.** Seja $f$ contínua no retângulo
+> $R = [a, b] \times [c, d]$. A **integral iterada** de $f$, primeiro em $y$ e
+> depois em $x$, é
+>
+> $$
+> \int_a^b \int_c^d f(x, y)\,dy\,dx = \int_a^b \left(\int_c^d f(x, y)\,dy\right) dx.
+> $$
+>
+> “Iterada” quer dizer repetida: são duas integrais de uma variável, uma
+> depois da outra. A de dentro, em $y$, dá uma expressão em $x$; a de fora
+> integra essa expressão em $x$ e dá um número.
+
+A escrita sem parênteses se lê **de dentro para fora**, como parênteses
+encaixados. O sinal de integral mais perto de $f$ casa com o $dy$, que está
+mais perto de $f$ do outro lado; o sinal de fora casa com o $dx$ de fora. Os
+limites vão com o seu sinal: em $\int_a^b \int_c^d \ldots\,dy\,dx$, o $c$ e o
+$d$ são do $y$, e o $a$ e o $b$ são do $x$.
+
+**Exemplo.** O volume da baia, $\int_0^4 \int_0^3 h(x, y)\,dy\,dx = 19{,}2$,
+que acabamos de calcular.
+
+**Contraexemplo: os limites trocados descrevem outro retângulo.** Escrever
+$\int_0^4 \int_0^3 h(x, y)\,dx\,dy$, com o $dx$ dentro e os mesmos limites,
+põe o $x$ de 0 a 3 e o $y$ de 0 a 4. Isso é o retângulo $[0, 3] \times [0, 4]$,
+que não é a baia (e onde $y > 3$, o fator $y(3 - y)$ fica negativo). A conta
+dá $\int_0^4 \big(3 + 0{,}9\,y(3 - y)\big)\,dy = 12 + 0{,}9 \times \frac{8}{3} = 14{,}4$,
+e não $19{,}2$. Ao trocar a ordem do $dx$ e do $dy$, os limites viajam junto
+com a sua letra.
+
+<details>
+<summary>Confira: calcule $\int_0^2 \int_0^1 (x + y)\,dy\,dx$.</summary>
+
+De dentro para fora. A de dentro é em $y$, de 0 a 1, com $x$ como número:
+$\Big[xy + \frac{y^2}{2}\Big]_{y = 0}^{y = 1} = x + \frac{1}{2}$. A de fora é
+em $x$, de 0 a 2: $\Big[\frac{x^2}{2} + \frac{x}{2}\Big]_0^2 = 2 + 1 = 3$.
+
+</details>
+
+## Resolvendo o problema da baia
+
+A pergunta era o volume exato de areia e o valor do estoque. O volume é a
+integral dupla de $h$ sobre a baia, e a seção anterior a calculou fatia por
+fatia: primeiro a área de cada fatia, em $y$, depois a soma das fatias, em
+$x$:
+
+$$
+V = \int_0^4 \int_0^3 \big(1 + 0{,}2\,x\,y(3 - y)\big)\,dy\,dx = \int_0^4 (3 + 0{,}9\,x)\,dx = 19{,}2 \text{ m}^3.
+$$
+
+Há $19{,}2$ m³ de areia, e o estoque vale $19{,}2 \times 150 = 2\,880$ reais.
+Conferência de sanidade: a areia tem entre 1 m e 2,8 m de altura, e o chão
+tem 12 m². Então o volume fica entre 12 m³ e $33{,}6$ m³, e o $19{,}2$ está
+nessa faixa.
+
+O passo que ainda falta justificar é a primeira frase: por que somar fatias dá
+**a integral dupla** da [9.43](./integral-dupla), que foi definida com
+caixinhas, e não com fatias. As duas próximas seções respondem.
+
+## A soma de Riemann confirma: somar caixinhas por fileira é somar fatias
+
+Volte às 12 caixinhas do problema motivador, agora com as contas à vista.
+O chão foi dividido em quadradinhos de 1 m por 1 m, e a altura de cada
+caixinha é a altura da areia no centro do quadradinho. A tabela mostra as 12
+alturas. Cada linha é uma fileira de caixinhas com o mesmo $x$:
+
+| centro em | $y = 0{,}5$ | $y = 1{,}5$ | $y = 2{,}5$ | soma da fileira | $A(x)$ exata |
+|---|---|---|---|---|---|
+| $x = 0{,}5$ | $1{,}125$ | $1{,}225$ | $1{,}125$ | $3{,}475$ | $3{,}45$ |
+| $x = 1{,}5$ | $1{,}375$ | $1{,}675$ | $1{,}375$ | $4{,}425$ | $4{,}35$ |
+| $x = 2{,}5$ | $1{,}625$ | $2{,}125$ | $1{,}625$ | $5{,}375$ | $5{,}25$ |
+| $x = 3{,}5$ | $1{,}875$ | $2{,}575$ | $1{,}875$ | $6{,}325$ | $6{,}15$ |
+| **soma da coluna** | $6$ | $7{,}6$ | $6$ | $19{,}6$ | $19{,}2$ |
+
+Como cada quadradinho tem área 1, a soma de Riemann é a soma das 12 alturas:
+$19{,}6$. Ela pode ser somada de dois jeitos.
+
+**Fileira por fileira.** Some primeiro cada linha. A linha $x = 0{,}5$ dá
+$3{,}475$: são três retângulos de largura 1 embaixo da curva da fatia
+$x = 0{,}5$, ou seja, uma soma de Riemann **da integral de dentro**, que vale
+$A(0{,}5) = 3{,}45$. Cada soma de fileira aproxima a área de uma fatia, e
+somar as fileiras é somar fatias grossas de espessura 1. A última coluna
+mostra as áreas exatas: elas somam $19{,}2$.
+
+**Coluna por coluna.** Some primeiro cada coluna: $6 + 7{,}6 + 6 = 19{,}6$.
+O total é o mesmo, porque são as mesmas 12 parcelas em outra ordem, e numa
+soma finita a ordem das parcelas não muda o resultado.
+
+Refinando a grade, a soma de Riemann se aproxima do valor das fatias:
+
+| quadradinhos | 12 ($4 \times 3$) | 48 ($8 \times 6$) | 1 200 ($40 \times 30$) | 120 000 ($400 \times 300$) |
+|---|---|---|---|---|
+| soma de Riemann | $19{,}6$ | $19{,}3$ | $19{,}204$ | $19{,}20004$ |
+
+As somas da [9.43](./integral-dupla) se aproximam de $19{,}2$, o mesmo número
+que as fatias deram. A tabela de alturas mostra o porquê: agrupar as
+caixinhas por fileira transforma a soma dupla em “soma das áreas das
+fatias”, e cada passo do agrupamento é só uma mudança na ordem das parcelas.
+Em símbolos, com $\Delta A = \Delta x \times \Delta y$,
+
+$$
+\sum_{i} \sum_{j} f(x_i, y_j)\,\Delta y\,\Delta x = \sum_i \underbrace{\left(\sum_j f(x_i, y_j)\,\Delta y\right)}_{\approx\ A(x_i)} \Delta x.
+$$
+
+A conta acima é a ideia, não a prova: ela mostra que a fatia e a caixinha
+contam as mesmas parcelas. Para concluir que os **limites** também coincidem,
+é preciso uma hipótese sobre $f$, e é ela que o teorema da seção seguinte
+diz.
+
+A chuva da [9.43](./integral-dupla) passa pela mesma conferência. Lá, as somas
+de Riemann de $30 - x^2 - y^2$ em $[0, 3] \times [0, 2]$ desciam para 154.
+Fatia por fatia, com $x$ parado:
+$\int_0^2 (30 - x^2 - y^2)\,dy = 60 - 2x^2 - \frac{8}{3}$, e
+$\int_0^3 \left(60 - 2x^2 - \frac{8}{3}\right) dx = 180 - 18 - 8 = 154$. O
+mesmo número das somas, e as mesmas três parcelas da conta da 9.43.
+
+<details>
+<summary>Confira: a soma de cada fileira ficou acima da área exata da fatia: 0,025 na primeira, 0,075 na segunda. De onde vem essa sobra, e por que a soma das quatro áreas exatas dá exatamente 19,2?</summary>
+
+A sobra vem da integral de dentro: três retângulos de largura 1 aproximam a
+curva $y \mapsto h(x_i, y)$, que é uma parábola, e erram um pouco. As quatro
+sobras são $0{,}025$, $0{,}075$, $0{,}125$ e $0{,}175$, e somam
+$0{,}4 = 19{,}6 - 19{,}2$. Na integral de fora não há erro:
+$A(x) = 3 + 0{,}9\,x$ é uma reta, e o valor no meio de cada trecho vezes a
+largura dá exatamente a área embaixo da reta naquele trecho. Por isso
+$3{,}45 + 4{,}35 + 5{,}25 + 6{,}15 = 19{,}2$, sem sobra.
+
+</details>
+
+## Teorema de Fubini: com f contínua, as duas ordens dão a integral dupla
+
+Nada obriga a cortar a areia com tábuas paralelas à parede $x = 0$. Corte
+agora com tábuas paralelas à parede $y = 0$: cada corte fica num plano
+$y = $ constante, e a fatia vai de $x = 0$ a $x = 4$. A letra que anda ao
+longo do corte agora é o $x$, e o $y$ fica parado:
+
+$$
+B(y) = \int_0^4 \big(1 + 0{,}2\,x\,y(3 - y)\big)\,dx = \Big[x + 0{,}1\,x^2\,y(3 - y)\Big]_{x = 0}^{x = 4} = 4 + 1{,}6\,y(3 - y).
+$$
+
+A fatia de menor área fica junto das paredes $y = 0$ e $y = 3$, com
+$B = 4$ m²; a mais alta fica no meio, em $y = 1{,}5$, com
+$B = 4 + 1{,}6 \times 2{,}25 = 7{,}6$ m². Somando as fatias, agora em $y$:
+
+$$
+V = \int_0^3 B(y)\,dy = \int_0^3 4\,dy + 1{,}6 \int_0^3 (3y - y^2)\,dy = 12 + 1{,}6 \times 4{,}5 = 19{,}2.
+$$
+
+O mesmo volume. A areia não sabe em que direção foi cortada.
+
+<IteradasFatia
+  explorer="baia-outra-ordem"
+  f={(x, y) => 1 + 0.2 * x * y * (3 - y)}
+  x={[0, 4]}
+  y={[0, 3]}
+  zMax={3}
+  cut="y"
+  name="B"
+  from={0}
+  at={3}
+  duration={4.5}
+  panel="area"
+  ticks={{x: [4], y: [3]}}
+  areaTicks={[4, 7.6]}
+  readout={(s, A, V) => {
+    const a = num(s);
+    return [
+      `\\text{corte em } y = ${a}\\text{: } B(${a}) ${eqs(A, 3)} ${num(A, 3)} \\text{ m}^2`,
+      `\\text{volume varrido} = \\int_0^{${a}} B(y)\\,dy ${eqs(V, 3)} ${num(V, 3)} \\text{ m}^3`,
+    ];
+  }}
+  caption="A mesma areia, cortada na outra direção: os cortes agora são planos y = constante, e a fatia vai de x = 0 a x = 4. À direita, o gráfico da área B(y) é uma parábola, mais alta no meio da baia. No fim da varredura, a região azul vale 19,2 outra vez."
+/>
+
+A fórmula de $B$ é outra (uma parábola, enquanto $A$ era uma reta), e o
+total é o mesmo. Isso vale para toda função contínua num retângulo, e o
+teorema tem o nome do matemático italiano Guido Fubini.
+
+> **Teorema de Fubini (função contínua num retângulo).** Seja $f$ contínua em
+> todos os pontos do retângulo fechado $R = [a, b] \times [c, d]$. Então:
+>
+> 1. para cada $x$ em $[a, b]$, a integral $A(x) = \int_c^d f(x, y)\,dy$
+>    existe, e $A$ é contínua em $[a, b]$; do mesmo jeito, para cada $y$ em
+>    $[c, d]$, existe $B(y) = \int_a^b f(x, y)\,dx$, e $B$ é contínua;
+> 2. as duas integrais iteradas são iguais à integral dupla:
+>
+> $$
+> \iint_R f(x, y)\,dA = \int_a^b \int_c^d f(x, y)\,dy\,dx = \int_c^d \int_a^b f(x, y)\,dx\,dy.
+> $$
+
+Lendo o teorema: a parte 1 garante que a integral de fora tem o que
+integrar, uma função contínua de uma variável. A parte 2 diz duas coisas. A
+integral dupla, definida com caixinhas na [9.43](./integral-dupla), se
+**calcula** com duas integrais do Cálculo 1. E a **ordem** dessas duas
+integrais não muda o resultado.
+
+O teorema tem uma hipótese, e ela não é enfeite. Sem a continuidade, as duas
+ordens podem dar números diferentes. O exemplo clássico, no quadrado
+$[0, 1] \times [0, 1]$, é
+
+$$
+f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2} \quad \text{fora da origem}.
+$$
+
+Perto da origem, essa função não fica limitada: no eixo $x$, $f(x, 0) = \frac{1}{x^2}$
+cresce sem limite; no eixo $y$, $f(0, y) = -\frac{1}{y^2}$ desce sem limite.
+Ela não é contínua no quadrado (nem está definida na origem), e é isso que
+falha: sem a hipótese, o teorema não promete nada, e a integral dupla da 9.43
+nem chega a existir para uma função que não é limitada. As contas:
+derivando $\frac{y}{x^2 + y^2}$ em $y$ pela regra do quociente sai
+exatamente $f$; então, para cada $x > 0$ (em $x = 0$ a integral de dentro nem existe, mas um
+ponto só não muda a integral de fora),
+$\int_0^1 f(x, y)\,dy = \Big[\frac{y}{x^2 + y^2}\Big]_{y = 0}^{y = 1} = \frac{1}{x^2 + 1}$,
+e a integral de fora dá
+$\int_0^1 \frac{dx}{1 + x^2} = \arctg 1 = \frac{\pi}{4}$, pela tabela da
+[9.26](../calculo-1/primitivas-e-substituicao). Na outra ordem, trocar $x$
+com $y$ troca o sinal de $f$, e o resultado é $-\frac{\pi}{4}$. As duas
+ordens discordam porque o teorema não se aplica a essa função.
+
+Existem versões do teorema com hipóteses mais fracas, que aceitam alguns
+saltos na função. Este curso usa a versão contínua, que cobre as funções das
+lições e dos exercícios.
+
+<details>
+<summary>Confira: calcule $\int_0^1 \int_0^2 (x + y)\,dx\,dy$ e compare com o “Confira” da integral iterada. Por que o Fubini garante que os números batem?</summary>
+
+A de dentro agora é em $x$, de 0 a 2, com $y$ parado:
+$\Big[\frac{x^2}{2} + xy\Big]_{x = 0}^{x = 2} = 2 + 2y$. A de fora:
+$\int_0^1 (2 + 2y)\,dy = 2 + 1 = 3$. É o 3 de antes, na outra ordem. Os
+limites acompanharam as letras: o $x$ continua de 0 a 2 e o $y$ de 0 a 1, e
+o retângulo é o mesmo. Como $x + y$ é contínua nesse retângulo, o Fubini
+garante que as duas ordens dão a mesma integral dupla.
+
+</details>
+
+## A ordem não muda o valor, mas pode mudar o trabalho
+
+Pelo Fubini, numa função contínua as duas ordens dão o mesmo número. Mas uma
+delas pode ter contas que as ferramentas do Cálculo 1 resolvem, e a outra
+não. Antes de integrar, vale olhar o integrando e escolher.
+
+Tome $f(x, y) = x\,e^{xy}$ no retângulo $R = [0, 2] \times [0, 1]$, com $x$
+de 0 a 2 e $y$ de 0 a 1.
+
+**Primeiro em $y$.** Com $x$ parado, o $x$ da frente é uma constante, e
+$e^{xy}$ é uma exponencial em $y$ com o número $x$ no expoente. Pela regra da
+cadeia ([9.11](../calculo-1/regra-da-cadeia)), a derivada em $y$ de $e^{xy}$
+é $e^{xy} \times x$. Então $e^{xy}$ já é a primitiva em $y$ de $x\,e^{xy}$:
+
+$$
+\int_0^1 x\,e^{xy}\,dy = \Big[e^{xy}\Big]_{y = 0}^{y = 1} = e^{x} - e^{0} = e^x - 1.
+$$
+
+Depois, em $x$: $\int_0^2 (e^x - 1)\,dx = \Big[e^x - x\Big]_0^2 = (e^2 - 2) - (1 - 0) = e^2 - 3 \approx 4{,}389$.
+
+**Primeiro em $x$.** Agora o $y$ fica parado, e é preciso uma primitiva em $x$
+de $x\,e^{xy}$: o produto de $x$ por uma exponencial em $x$. Ela não está na
+tabela da [9.26](../calculo-1/primitivas-e-substituicao), e a substituição
+$u = xy$ não elimina o $x$ da frente. Essa primitiva pede a integração por
+partes, que este curso ainda não ensina.
+
+<IteradasFatia
+  explorer="ordem-trabalho"
+  f={(x, y) => x * Math.exp(x * y)}
+  x={[0, 2]}
+  y={[0, 1]}
+  zMax={15}
+  aspect={[2, 1.3, 1.6]}
+  at={1.5}
+  panel="fatia"
+  ticks={{x: [2], y: [1], z: [5, 10, 15]}}
+  readout={(s) => {
+    const a = num(s);
+    const sep = a.includes('{,}') ? ';' : ',';
+    const v = Math.exp(s) - 1;
+    const c = s === 1 ? '' : a + '\\,';
+    const ex = s === 1 ? 'y' : a + 'y';
+    const ea = s === 1 ? 'e' : `e^{${a}}`;
+    return [
+      `\\text{corte em } x = ${a}\\text{: a fatia é } y \\mapsto ${c}e^{${ex}}`,
+      `A(${a}) = \\int_0^1 f(${a}${sep}\\ y)\\,dy = ${ea} - 1 ${eqs(v, 2)} ${num(v)}`,
+    ];
+  }}
+  caption="O sólido embaixo de z = x e^(xy), cortado por planos x = constante. Com x parado, cada fatia é uma exponencial em y, e a área dela é e^x − 1, uma conta do Cálculo 1. Arraste o corte e acompanhe a área no painel."
+/>
+
+Uma soma de Riemann com $400 \times 200$ quadradinhos dá $4{,}38904$, perto
+de $e^2 - 3 \approx 4{,}38906$. A regra prática: escolha para dentro a letra
+em que o integrando tem primitiva conhecida, tratando a outra como número.
+O Fubini garante que essa escolha não muda a resposta, desde que a função
+seja contínua no retângulo e os limites acompanhem as letras.
+
+<details>
+<summary>Confira: para $\iint_R y\,e^{xy}\,dA$ em $R = [0, 1] \times [0, 2]$, que ordem você escolheria, e por quê? (Não precisa calcular.)</summary>
+
+Primeiro em $x$. Com $y$ parado, o $y$ da frente é uma constante, e
+$e^{xy}$ é uma primitiva em $x$ de $y\,e^{xy}$, pela regra da cadeia. Na
+ordem contrária, a integral em $y$ de $y\,e^{xy}$ seria o produto de $y$ por
+uma exponencial em $y$, o caso difícil.
+
+</details>
+
+## Num retângulo, o produto separa
+
+A 9.43 já mostrou dois atalhos com somas de Riemann. Uma altura de uma letra
+só sai como $\iint_R g(x)\,dA = (d - c)\int_a^b g(x)\,dx$. E, no Exemplo 2
+dela, o produto $xy$: na soma, o fator de cada coluna sai em evidência, e a
+soma dupla vira o produto de duas somas de uma variável. As fatias chegam ao
+mesmo atalho, para qualquer produto de uma parte em $x$ por uma parte em
+$y$, com duas contas que você já fez nesta lição.
+
+Olhe a segunda parcela da areia, $0{,}2\,x \times y(3 - y)$. Na integral de
+dentro, em $y$, o fator só com $x$ é um número, e sai:
+
+$$
+\int_0^3 0{,}2\,x\,y(3 - y)\,dy = 0{,}2\,x \int_0^3 y(3 - y)\,dy = 0{,}2\,x \times 4{,}5.
+$$
+
+O que sobrou, $\int_0^3 y(3 - y)\,dy = 4{,}5$, não depende de $x$, porque os
+limites 0 e 3 são números fixos. Na integral de fora, o $4{,}5$ é uma
+constante e sai também:
+
+$$
+\int_0^4 0{,}2\,x \times 4{,}5\,dx = 4{,}5 \times \int_0^4 0{,}2\,x\,dx = 4{,}5 \times 1{,}6 = 7{,}2.
+$$
+
+A parcela 1 dá a área do chão, 12, e o total é $12 + 7{,}2 = 19{,}2$, o
+volume da baia outra vez. A regra de uma letra só da 9.43 é o caso em que o
+outro fator é 1: $\int_c^d 1\,dy = d - c$.
+
+> **Produto separável num retângulo.** Se $g$ é contínua em $[a, b]$ e $k$ é
+> contínua em $[c, d]$, então, no retângulo $R = [a, b] \times [c, d]$,
+>
+> $$
+> \iint_R g(x)\,k(y)\,dA = \left(\int_a^b g(x)\,dx\right) \times \left(\int_c^d k(y)\,dy\right).
+> $$
+
+Duas condições estão escritas no enunciado, e cada uma tem um caso que
+quebra o atalho sem ela:
+
+- **a função é um produto de uma parte só em $x$ por uma parte só em $y$.**
+  $(x + y)^2$ não é: o Exemplo 2 mostra que a conta “por partes” erra;
+- **a região é um retângulo**, com limites que são números. Se o limite de
+  cima do $y$ dependesse de $x$, como numa região triangular, a integral de
+  dentro $\int k(y)\,dy$ teria $x$ nos limites, dependeria de $x$, e não
+  sairia da integral de fora. Esse é o caso da
+  [9.45](./regioes-gerais).
+
+Separe de frente este atalho de um erro do Cálculo 1. Numa variável, a
+integral do produto **não** é o produto das integrais:
+$\int_0^1 x \times x\,dx = \frac{1}{3}$, mas
+$\left(\int_0^1 x\,dx\right) \times \left(\int_0^1 x\,dx\right) = \frac{1}{4}$
+(é o Erro 3 da [9.24](../calculo-1/a-integral-definida)). Com duas letras
+diferentes, num retângulo, o produto separa:
+$\iint_{[0,1] \times [0,1]} x\,y\,dA = \frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$.
+A diferença está nas letras. Em $\int x \times x\,dx$, os dois fatores andam
+juntos; em $\iint x\,y\,dA$, enquanto um anda o outro fica parado.
+
+<details>
+<summary>Confira: calcule $\iint_R x\,y\,dA$ no retângulo $R = [1, 3] \times [0, 2]$ pelo atalho.</summary>
+
+$\int_1^3 x\,dx = \frac{9 - 1}{2} = 4$ e $\int_0^2 y\,dy = 2$. A integral
+dupla vale $4 \times 2 = 8$. Pela iterada:
+$\int_1^3 \Big[\frac{x y^2}{2}\Big]_{y = 0}^{y = 2} dx = \int_1^3 2x\,dx = 8$.
+
+</details>
+
+## A notação dos livros
+
+Os livros e os artigos escrevem a mesma integral iterada de vários jeitos. Os
+três primeiros abaixo são a mesma conta, primeiro em $y$, depois em $x$:
+
+| Escrita | Como ler |
+|---|---|
+| $\int_a^b \int_c^d f(x, y)\,dy\,dx$ | a forma desta lição: de dentro para fora |
+| $\int_a^b \left[\int_c^d f(x, y)\,dy\right] dx$ | a mesma, com o colchete mostrando a de dentro |
+| $\int_a^b dx \int_c^d f(x, y)\,dy$ | comum em física: cada $d$ vai junto do seu sinal de integral, e a conta se faz da direita para a esquerda |
+| $\int_c^d \int_a^b f(x, y)\,dx\,dy$ | a outra ordem: primeiro em $x$, depois em $y$ |
+| $\iint_R f\,dA$ | a integral dupla, sem dizer a ordem; pelo Fubini, com $f$ contínua no retângulo $R$, qualquer uma das ordens a calcula |
+
+Uma escrita pede atenção: $\iint_R f(x, y)\,dx\,dy$, com o $R$ embaixo e
+**sem limites** nos sinais, é a integral dupla da 9.43. O $dx\,dy$ ali só
+lembra que $dA = \Delta x\,\Delta y$ encolhido, e não diz ordem nenhuma. Já
+$\int_c^d \int_a^b f(x, y)\,dx\,dy$, com limites em cada sinal, é uma
+integral iterada, com o $x$ por dentro. Pelo Fubini, com $f$ contínua no
+retângulo, as duas dão o mesmo número, e por isso os livros passam de uma
+escrita à outra sem aviso.
+
+Com três letras, a ideia continua: a integral tripla $\iiint$ sobre uma caixa
+vira três integrais encaixadas, uma letra de cada vez, e o curso não precisa
+de uma lição para ela.
+
+<details>
+<summary>Confira: em $\int_0^5 dy \int_1^2 f(x, y)\,dx$, que letra vai de 1 a 2, e qual integral se calcula primeiro?</summary>
+
+O $dx$ está junto do $\int_1^2$, então é o $x$ que vai de 1 a 2. A integral
+em $x$ está mais perto de $f$ e se calcula primeiro; depois, a de $y$, de 0
+a 5. Na forma desta lição: $\int_0^5 \int_1^2 f(x, y)\,dx\,dy$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: um polinômio nas duas ordens
+
+Calcule $\iint_R (3x^2 + 2y)\,dA$ no retângulo $R = [0, 1] \times [0, 2]$.
+
+**Previsão.** No retângulo, $3x^2$ vai de 0 a 3 e $2y$ vai de 0 a 4. As
+médias deles são 1 e 2 (a de $3x^2$ em $[0, 1]$ é $\int_0^1 3x^2\,dx = 1$).
+A média da soma é perto de 3, e a área do retângulo é 2: o resultado deve
+ser perto de 6.
+
+**Primeiro em $y$**, com $x$ parado:
+$\int_0^2 (3x^2 + 2y)\,dy = \Big[3x^2 y + y^2\Big]_{y = 0}^{y = 2} = 6x^2 + 4$.
+O $3x^2$, constante na fatia, foi multiplicado pelo comprimento do corte, 2.
+Depois em $x$: $\int_0^1 (6x^2 + 4)\,dx = \Big[2x^3 + 4x\Big]_0^1 = 6$.
+
+**Primeiro em $x$**, com $y$ parado:
+$\int_0^1 (3x^2 + 2y)\,dx = \Big[x^3 + 2xy\Big]_{x = 0}^{x = 1} = 1 + 2y$.
+Depois em $y$: $\int_0^2 (1 + 2y)\,dy = \Big[y + y^2\Big]_0^2 = 6$. As duas
+ordens dão 6, como o Fubini garante e a previsão esperava.
+
+### Exemplo 2: uma substituição dentro da integral de dentro
+
+Pause e tente antes de ler. Calcule $\iint_R (x + y)^2\,dA$ no quadrado
+$R = [0, 1] \times [0, 1]$.
+
+**Previsão da forma.** $(x + y)^2$ não é um produto de uma parte em $x$ por
+uma parte em $y$, então o atalho da seção do produto não vale. A integral de
+dentro vai dar uma expressão em $x$, e a de fora, um número entre 0 e 4
+(os valores de $(x + y)^2$ no quadrado).
+
+**Em $y$, com $x$ parado.** A substituição da
+[9.26](../calculo-1/primitivas-e-substituicao) é $u = x + y$. Com $x$ parado,
+$du = dy$, e uma primitiva em $y$ de $(x + y)^2$ é $\frac{(x + y)^3}{3}$
+(confira: a derivada em $y$ dá $(x + y)^2 \times 1$). Então
+
+$$
+\int_0^1 (x + y)^2\,dy = \Big[\frac{(x + y)^3}{3}\Big]_{y = 0}^{y = 1} = \frac{(x + 1)^3 - x^3}{3} = x^2 + x + \frac{1}{3}.
+$$
+
+**Em $x$:** $\int_0^1 \left(x^2 + x + \frac{1}{3}\right) dx = \frac{1}{3} + \frac{1}{2} + \frac{1}{3} = \frac{7}{6} \approx 1{,}167$.
+
+**O erro tentador.** Separar como se fosse produto, ou esquecer o termo do
+meio, dá $\iint x^2\,dA + \iint y^2\,dA = \frac{1}{3} + \frac{1}{3} = \frac{2}{3}$.
+Falta $\iint 2xy\,dA = 2 \times \frac{1}{2} \times \frac{1}{2} = \frac{1}{2}$,
+o dobro do produto. Com ele, $\frac{2}{3} + \frac{1}{2} = \frac{7}{6}$.
+
+### Exemplo 3: quando a integral desconta
+
+Pause e tente antes de ler. Calcule $\iint_R (x - 2y)\,dA$ no retângulo
+$R = [0, 2] \times [0, 1]$.
+
+**Previsão.** No retângulo, o $x$ tem média 1, e o $2y$ também tem média 1.
+A média de $x - 2y$ deve ser 0, e a integral também.
+
+**Em $y$:** $\int_0^1 (x - 2y)\,dy = \Big[xy - y^2\Big]_{y = 0}^{y = 1} = x - 1$.
+**Em $x$:** $\int_0^2 (x - 1)\,dx = \Big[\frac{x^2}{2} - x\Big]_0^2 = 2 - 2 = 0$.
+
+A função não é zero: no canto $(2,\ 0)$ ela vale 2, e no canto $(0,\ 1)$ vale
+$-2$. A integral deu zero porque a parte do sólido acima do chão e a parte
+abaixo têm o mesmo tamanho, e a de baixo entra com sinal negativo, como na
+[9.24](../calculo-1/a-integral-definida). A imagem do volume, que serviu para
+a areia, vale para $f \ge 0$; com $f$ negativa em parte do retângulo, a
+integral dupla desconta, como a 9.43 avisou. Até a integral de dentro
+mostra isso: a área da fatia, $x - 1$, é negativa nos cortes com $x < 1$.
+
+### Exemplo 4: a integral que a 9.43 deixou pendente
+
+Pause e tente antes de ler. Calcule $\iint_R \frac{1}{1 + x + y}\,dA$ no
+retângulo $R = [0, 1] \times [0, 2]$.
+
+**Previsão.** A 9.43 prendeu essa integral entre $0{,}5$ e 2, e uma soma de
+Riemann com 16 milhões de quadradinhos deu $0{,}8630$. O valor exato deve dar
+isso.
+
+**Em $y$, com $x$ parado.** No retângulo, $1 + x + y$ é positivo. Com $x$
+fixo, a derivada em $y$ de $\ln(1 + x + y)$ é $\frac{1}{1 + x + y}$ (regra da
+cadeia, com derivada de dentro 1). Então
+
+$$
+\int_0^2 \frac{dy}{1 + x + y} = \Big[\ln(1 + x + y)\Big]_{y = 0}^{y = 2} = \ln(3 + x) - \ln(1 + x).
+$$
+
+**Em $x$.** Falta uma primitiva de $\ln u$. Ela não está na tabela da
+[9.26](../calculo-1/primitivas-e-substituicao), mas pode ser conferida
+derivando: pela regra do produto, $(u \ln u - u)' = \ln u + u \times \frac{1}{u} - 1 = \ln u$.
+Com $u = 3 + x$ e com $u = 1 + x$ (as duas com derivada de dentro 1):
+
+$$
+\int_0^1 \big(\ln(3 + x) - \ln(1 + x)\big)\,dx = \Big[(3 + x)\ln(3 + x) - (1 + x)\ln(1 + x) - 2\Big]_0^1.
+$$
+
+Os dois $-u$ deram $-(3 + x) + (1 + x) = -2$, um número que some na
+subtração. Em $x = 1$: $4\ln 4 - 2\ln 2 - 2$. Em $x = 0$: $3\ln 3 - 0 - 2$.
+A diferença é $4\ln 4 - 2\ln 2 - 3\ln 3 = 6\ln 2 - 3\ln 3 = 3\ln\frac{4}{3} \approx 0{,}8630$,
+o número da soma de Riemann, dentro da faixa da 9.43.
+
+## Erros comuns
+
+> **Erro 1: trocar os limites de letra.** Ao inverter o $dy\,dx$ para
+> $dx\,dy$, os limites precisam viajar com a sua letra. Com os limites
+> parados, a conta é sobre outro retângulo: na baia, deu $14{,}4$ em vez de
+> $19{,}2$ (contraexemplo da seção da integral iterada).
+
+> **Erro 2: integrar na letra errada.** Em
+> $\int_0^3 \big(1 + 0{,}2\,x\,y(3 - y)\big)\,dy$, é tentador achar a
+> primitiva em $x$, porque o $x$ vem primeiro na fórmula:
+> $x + 0{,}1\,x^2\,y(3 - y)$. Pondo $y = 3$ e $y = 0$ nela, sai $x - x = 0$:
+> uma fatia de área zero, impossível com areia de pelo menos 1 m de altura.
+> Teste: derive a primitiva na letra do $d$. Aqui,
+> $\frac{\partial}{\partial y}\big(x + 0{,}1\,x^2\,y(3 - y)\big) = 0{,}1\,x^2(3 - 2y)$,
+> que não é o integrando. A letra do $d$ é a que anda, recebe os limites e
+> some da resposta.
+
+> **Erro 3: esquecer que a integral de dentro depende da letra de fora.**
+> Calcular a fatia num corte só e multiplicar pelo comprimento da baia, como
+> $A(0) \times 4 = 3 \times 4 = 12$, trata a área da fatia como se fosse a
+> mesma em todo corte. Na baia, ela cresce de 3 a $6{,}6$, e o volume é
+> $19{,}2$. Também é erro tirar a expressão $3 + 0{,}9\,x$ da integral de
+> fora, como se fosse um número: na integral em $dx$, quem tem $x$ anda.
+
+> **Erro 4: tirar da integral de dentro a letra que anda.** Na integral em
+> $dy$, o $x$ pode sair (é um número ali), mas o $y$ não pode. É o Erro 3 da
+> [9.26](../calculo-1/primitivas-e-substituicao), com a mesma regra: só sai o
+> que não muda durante a integral.
+
+> **Erro 5: separar o que não é produto, ou fora de um retângulo.** O
+> atalho $\iint g(x)\,k(y)\,dA = \left(\int g\right)\left(\int k\right)$ exige
+> as duas condições da seção do produto. Em $(x + y)^2$, ele perde o dobro
+> do produto (Exemplo 2). Numa soma como a da areia, separe primeiro em
+> parcelas, e só então use o atalho em cada parcela que é produto.
+
+> **Erro 6: trocar a ordem sem olhar a hipótese.** O Fubini exige $f$
+> contínua no retângulo fechado. Na função
+> $\frac{x^2 - y^2}{(x^2 + y^2)^2}$, que cresce sem limite perto da origem,
+> as duas ordens deram $\frac{\pi}{4}$ e $-\frac{\pi}{4}$.
+
+## Perguntas de verificação
+
+1. Por que a área de uma fatia da areia se calcula com uma integral do
+   Cálculo 1?
+2. Em $\int_0^3 h(x, y)\,dy$, que letra anda, que letra fica parada, e qual
+   delas pode aparecer na resposta?
+3. Por que somar as áreas das fatias dá um volume, e não uma área?
+4. Na tabela de alturas, por que somar fileira por fileira e coluna por
+   coluna dá o mesmo total? O que o Fubini acrescenta a esse fato?
+5. Para que serve a hipótese “$f$ contínua no retângulo” do Fubini?
+6. Se as duas ordens dão o mesmo número, por que vale a pena escolher a
+   ordem?
+7. Por que $\iint_R x\,y\,dA$ separa num produto e $\int_0^1 x \times x\,dx$
+   não?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a fatia é a região embaixo de uma curva, a curva
+   $y \mapsto h(x, y)$ com o $x$ parado. Essa curva é o gráfico de uma
+   função de uma variável, e a área embaixo dela é uma integral definida,
+   calculada pelo teorema fundamental.
+2. Anda o $y$, de 0 a 3; o $x$ fica parado e faz papel de número. A resposta
+   pode ter $x$ (é ele que diz qual fatia), mas não $y$, que foi trocado por
+   3 e por 0 no colchete.
+3. Porque cada fatia grossa tem volume perto de área vezes espessura,
+   $A(x_i)\,\Delta x$, e somar essas parcelas dá metros quadrados vezes
+   metros. A integral $\int A(x)\,dx$ é o limite dessas somas. Uma fatia
+   sozinha, sem espessura, tem só área.
+4. Porque são as mesmas 12 parcelas em outra ordem, e numa soma finita a
+   ordem das parcelas não muda o total. O Fubini garante que isso continua
+   valendo no limite, quando as caixinhas encolhem: os dois agrupamentos
+   chegam ao mesmo número, que é a integral dupla. Para isso ele pede a
+   continuidade.
+5. Ela garante que cada integral de dentro existe, que o resultado dela é uma
+   função contínua da letra de fora (que pode ser integrada), e que as duas
+   ordens dão a integral dupla. Sem ela, as ordens podem discordar, como em
+   $\frac{x^2 - y^2}{(x^2 + y^2)^2}$.
+6. Porque o número é o mesmo, mas o trabalho não. Em $x\,e^{xy}$, integrar
+   primeiro em $y$ pede só a regra da cadeia ao contrário; primeiro em $x$
+   pediria uma técnica que o curso ainda não ensina.
+7. Em $\iint x\,y\,dA$, durante a integral em $y$ o $x$ está parado e sai como
+   número; o que sobra não depende de $x$ e sai da integral de fora. Em
+   $\int x \times x\,dx$, os dois fatores são a mesma letra e andam juntos:
+   nenhum deles fica parado para sair.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Em $\int_1^4 \int_0^2 f(x, y)\,dy\,dx$: que letra vai de 0 a 2? Qual
+   integral se calcula primeiro? Qual é o retângulo?
+2. Para $f$ contínua em $[0, 5] \times [0, 2]$, qual destas é a área da fatia
+   no corte $x = 3$?
+   a) $\int_0^5 f(3, y)\,dy$; b) $\int_0^2 f(3, y)\,dy$; c) $\int_0^2 f(x, 3)\,dx$.
+3. Três colegas calcularam $\int_0^2 (x^2 + y)\,dy$ e chegaram a:
+   a) $2x^2 + 2$; b) $x^2 y + \frac{y^2}{2}$; c) $\frac{8}{3} + 2y$. Sem
+   fazer a conta, qual deles pode estar certo? Por quê?
+
+### 2. Explicação
+
+4. Explique, com a figura da baia, por que $A(x)$ tem $x$ e não tem $y$.
+5. Um colega diz: “a integral iterada é uma integral dupla só quando a
+   função é positiva, porque só aí ela é um volume”. Explique o que está
+   errado.
+
+### 3. Aplicação direta
+
+6. Calcule $\iint_R (x^2 + 4y)\,dA$ no retângulo $R = [0, 3] \times [0, 1]$,
+   nas duas ordens.
+7. Calcule $\iint_R y^2 \sen x\,dA$ no retângulo $R = [0, \pi] \times [0, 1]$
+   pelo atalho do produto.
+8. Confira o Exercício 6 com a soma de Riemann de pontos médios com
+   quadradinhos de 1 por 1 (três caixinhas). A soma deve dar perto do valor
+   exato?
+
+### 4. Variação
+
+9. Calcule $\iint_R y\cos(xy)\,dA$ no retângulo $R = [0, \pi] \times [0, 1]$.
+   Escolha a ordem antes de começar e diga por quê.
+10. Calcule $\int_0^1 \int_3^0 (x + y)\,dy\,dx$ e compare com
+    $\int_0^1 \int_0^3 (x + y)\,dy\,dx$.
+
+### 5. Problema misto
+
+11. Um galpão tem o piso retangular de 20 m (eixo $x$) por 10 m (eixo $y$) e
+    um telhado em arco. A altura do telhado no ponto $(x, y)$, em metros, é
+    $T(x, y) = 5 + 0{,}05x - 0{,}08(y - 5)^2$.
+    a) A parede da frente fica no plano $x = 0$. Qual é a área dela (é o que
+    o pintor precisa saber)?
+    b) Qual é o volume de ar do galpão?
+    c) Qual é a altura média do telhado?
+12. Para $f(x, y) = x^2 y^3$, calcule $\frac{\partial f}{\partial y}$ e depois
+    $\int_0^2 \frac{\partial f}{\partial y}(x, y)\,dy$. Explique o resultado
+    com o teorema fundamental. Depois calcule
+    $\int_0^1 \int_0^2 \frac{\partial f}{\partial y}(x, y)\,dy\,dx$.
+
+### 6. Justificativa
+
+13. Mostre que, se $f(x, y) = g(x) + k(y)$, com $g$ contínua em $[a, b]$ e $k$
+    contínua em $[c, d]$, então
+    $\iint_R f\,dA = (d - c)\int_a^b g(x)\,dx + (b - a)\int_c^d k(y)\,dy$ no
+    retângulo $R = [a, b] \times [c, d]$.
+14. Um colega diz: “na integral iterada, a de dentro pode ser em qualquer
+    letra, contanto que a de fora seja na outra”. O que está certo e o que está
+    errado nessa frase?
+
+<details>
+<summary>Dica para o Exercício 9</summary>
+
+Olhe as duas primitivas possíveis. Com $y$ parado, qual é a derivada em $x$
+de $\sen(xy)$?
+
+</details>
+
+<details>
+<summary>Dica para o Exercício 11</summary>
+
+No item a), a parede é a fatia $x = 0$: integre $T(0, y)$ em $y$. Para o
+$(y - 5)^2$, a substituição $u = y - 5$ dá $\int_{-5}^{5} u^2\,du$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. O $y$ vai de 0 a 2, porque o $\int_0^2$ é o sinal mais perto de $f$ e casa
+   com o $dy$. A integral em $y$ se calcula primeiro. O retângulo é
+   $[1, 4] \times [0, 2]$: $x$ de 1 a 4, $y$ de 0 a 2.
+2. b). No corte $x = 3$, o $x$ fica em 3, e a letra que anda é o $y$, de 0 a
+   2. O a) usa os limites do $x$ para o $y$ (Erro 1), e o c) corta em $y = 3$,
+   fora do retângulo, e anda em $x$ com os limites do $y$.
+3. Só o a) pode estar certo. A integral é em $dy$: o $y$ recebe os limites e
+   some da resposta, e o $x$, que estava parado, continua. O b) ainda tem $y$
+   (é a primitiva sem o colchete), e o c) tem $y$ e perdeu o $x$ (integrou na
+   letra errada, Erro 2). De fato, $\int_0^2 (x^2 + y)\,dy = 2x^2 + 2$.
+4. O $x$ diz em que lugar da baia está o corte, e a fatia muda com ele: a
+   areia sobe em direção ao fundo, e a curva de cima da fatia sobe junto.
+   O $y$ é a posição ao longo do corte. A área já soma todos os $y$ de 0 a
+   3, então não sobra nenhum $y$ para escolher.
+5. A integral iterada calcula a integral dupla para toda função contínua no
+   retângulo, positiva ou não: é o que o Fubini diz, e a hipótese dele é a
+   continuidade, não o sinal. O que depende do sinal é a imagem do volume:
+   onde $f$ é negativa, a integral desconta (Exemplo 3).
+6. Primeiro em $y$: $\int_0^1 (x^2 + 4y)\,dy = x^2 + 2$, e
+   $\int_0^3 (x^2 + 2)\,dx = 9 + 6 = 15$. Primeiro em $x$:
+   $\int_0^3 (x^2 + 4y)\,dx = 9 + 12y$, e $\int_0^1 (9 + 12y)\,dy = 9 + 6 = 15$.
+   Se, na integral em $x$, você escreveu $9 + 4y$, esqueceu de multiplicar o
+   $4y$, constante na fatia, pelo comprimento do corte, 3.
+7. $\int_0^\pi \sen x\,dx = \Big[-\cos x\Big]_0^\pi = 1 + 1 = 2$ e
+   $\int_0^1 y^2\,dy = \frac{1}{3}$. A integral dupla vale
+   $2 \times \frac{1}{3} = \frac{2}{3}$. Se achou $-\frac{2}{3}$, trocou o
+   sinal da primitiva do seno.
+8. Os centros são $(0{,}5;\ 0{,}5)$, $(1{,}5;\ 0{,}5)$ e $(2{,}5;\ 0{,}5)$, com
+   alturas $0{,}25 + 2 = 2{,}25$, $2{,}25 + 2 = 4{,}25$ e
+   $6{,}25 + 2 = 8{,}25$. A soma é $14{,}75$, perto de 15. A falta de
+   $0{,}25$ vem só do $x^2$: o centro de cada trecho subestima a parábola. No
+   $4y$, que é uma reta, o ponto médio é exato.
+9. Primeiro em $x$. Com $y$ parado, a derivada em $x$ de $\sen(xy)$ é
+   $\cos(xy) \times y$, então
+   $\int_0^\pi y\cos(xy)\,dx = \Big[\sen(xy)\Big]_{x = 0}^{x = \pi} = \sen(\pi y)$.
+   Depois,
+   $\int_0^1 \sen(\pi y)\,dy = \Big[-\frac{\cos(\pi y)}{\pi}\Big]_0^1 = \frac{1 + 1}{\pi} = \frac{2}{\pi} \approx 0{,}637$.
+   Primeiro em $y$, seria preciso uma primitiva em $y$ de $y\cos(xy)$, um
+   produto de $y$ por uma função de $y$, que pede integração por partes.
+10. A de dentro é $\int_3^0 (x + y)\,dy = -\int_0^3 (x + y)\,dy = -(3x + 4{,}5)$:
+    inverter os limites troca o sinal, como na
+    [9.24](../calculo-1/a-integral-definida). A de fora dá
+    $-(1{,}5 + 4{,}5) = -6$. A outra integral dá 6. Se encontrou 6 nas duas,
+    leu os limites de baixo para cima nos dois casos.
+11. a) $\int_0^{10} \big(5 - 0{,}08(y - 5)^2\big)\,dy = 50 - 0{,}08 \times \frac{250}{3} = 50 - \frac{20}{3} \approx 43{,}33$
+    m², porque $\int_{-5}^{5} u^2\,du = \frac{250}{3}$.
+    b) Primeiro em $y$, com $x$ parado:
+    $A(x) = \int_0^{10} T(x, y)\,dy = 50 + 0{,}5x - \frac{20}{3}$. Depois,
+    $\int_0^{20} A(x)\,dx = 1\,000 + 100 - \frac{400}{3} = \frac{2\,900}{3} \approx 966{,}7$
+    m³. (A parcela $0{,}05x$ dá $0{,}05 \times 200 \times 10 = 100$ pelo
+    atalho do produto.)
+    c) $\frac{966{,}7}{200} \approx 4{,}83$ m, porque o piso tem 200 m². Se
+    você encontrou $5{,}5$ m, fez a média das alturas $5$ e $6$ da frente e
+    do fundo no meio do arco, sem descontar o arco que desce nas laterais.
+12. $\frac{\partial f}{\partial y} = 3x^2 y^2$. Com $x$ parado,
+    $\int_0^2 3x^2 y^2\,dy = \Big[x^2 y^3\Big]_{y = 0}^{y = 2} = 8x^2$. É
+    $f(x, 2) - f(x, 0) = 8x^2 - 0$: pelo teorema fundamental aplicado à fatia
+    $y \mapsto f(x, y)$, integrar em $y$ a derivada parcial em $y$ devolve a
+    variação de $f$ ao longo do corte. Depois,
+    $\int_0^1 8x^2\,dx = \frac{8}{3} \approx 2{,}667$.
+13. Pela linearidade, $\iint_R (g + k)\,dA = \iint_R g(x)\,dA + \iint_R k(y)\,dA$.
+    Na primeira, a integral de dentro em $y$ tem $g(x)$ parado:
+    $\int_c^d g(x)\,dy = g(x)\,(d - c)$, e a de fora dá
+    $(d - c)\int_a^b g(x)\,dx$. Na segunda, faça primeiro em $x$ (o Fubini
+    permite): $\int_a^b k(y)\,dx = k(y)\,(b - a)$, e a de fora dá
+    $(b - a)\int_c^d k(y)\,dy$. Em palavras: uma parcela só em $x$ tem a mesma
+    fatia em todo corte $y$, e o comprimento $d - c$ multiplica.
+14. Está certo que a ordem pode ser qualquer uma, desde que $f$ seja contínua
+    no retângulo (Fubini). Está errado o “contanto que”, que esquece uma condição: cada integral precisa levar
+    os limites **da sua letra**. Se a de dentro passa a ser em $x$, os
+    limites dela passam a ser os do $x$. Sem isso, a conta é sobre outro
+    retângulo (Erro 1). E sem a continuidade, as ordens podem discordar.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** some fatia por fatia. A área de cada fatia é uma
+  integral do Cálculo 1 em uma letra, com a outra parada; somar as fatias é
+  integrar essa área na outra letra.
+- **A escrita:**
+  $\int_a^b \int_c^d f(x, y)\,dy\,dx = \int_a^b A(x)\,dx$, com
+  $A(x) = \int_c^d f(x, y)\,dy$, lida de dentro para fora. O $y$ some no
+  colchete; o $x$ continua.
+- **O teorema de Fubini:** se $f$ é contínua no retângulo
+  $R = [a, b] \times [c, d]$, as duas ordens existem e são iguais a
+  $\iint_R f\,dA$. Sem a continuidade, elas podem discordar.
+- **Os cuidados:** os limites viajam com a sua letra; a integral de dentro
+  depende da letra de fora; escolha a ordem em que as primitivas existem.
+- **O atalho:** num retângulo,
+  $\iint_R g(x)\,k(y)\,dA = \left(\int_a^b g\right)\left(\int_c^d k\right)$;
+  só para produtos, só em retângulos.
+- **Com o que se conecta:** a integral definida e o teorema fundamental
+  ([9.24](../calculo-1/a-integral-definida),
+  [9.25](../calculo-1/teorema-fundamental-do-calculo)); a fatia e a outra
+  letra como número ([9.31](./derivadas-parciais)); a integral dupla e as
+  somas de Riemann ([9.43](./integral-dupla)); o princípio de Cavalieri
+  ([7.9](../../geometria/volumes-e-superficies)).
+
+A baia era um retângulo, e por isso cada corte ia sempre de $y = 0$ a
+$y = 3$. Numa região de outro formato, como um terreno triangular ou um
+canteiro limitado por uma curva, o corte em cada $x$ começa e termina em
+lugares diferentes: os limites da integral de dentro passam a depender de
+$x$. A próxima lição, [9.45 Integrais em regiões gerais](./regioes-gerais),
+trata desse caso.

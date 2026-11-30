@@ -1,0 +1,1360 @@
+---
+title: Plano tangente e diferenciabilidade
+---
+
+import Superficie3D from '@site/src/components/Superficie3D';
+import PlanoTangenteLupa from '@site/src/components/PlanoTangenteLupa';
+import PlanoTangenteNormal from '@site/src/components/PlanoTangenteNormal';
+import PlanoTangenteMontagem from '@site/src/components/PlanoTangenteMontagem';
+import PlanoTangentePasso from '@site/src/components/PlanoTangentePasso';
+import PlanoTangenteRazao from '@site/src/components/PlanoTangenteRazao';
+import PlanoTangenteEscada from '@site/src/components/PlanoTangenteEscada';
+
+# Plano tangente e diferenciabilidade
+
+## Problema motivador: a corrida que saiu do combinado
+
+Volte à tarifa com adicional de trânsito de
+[9.31 Derivadas parciais](./derivadas-parciais):
+
+$$
+Q(d, t) = 5 + 2d + 0{,}5t + 0{,}01t^2 \quad \text{(em reais; } d \text{ em km, } t \text{ em minutos)}.
+$$
+
+A corrida A foi cotada para 10 km em 15 minutos: R\$ 34,75. No caminho, um
+desvio fez a corrida terminar com 11 km e 16 minutos. Chame essa corrida de
+C. A 9.31 já estimou quanto o preço sobe de A até C, somando a contribuição
+de cada entrada:
+
+- com o tempo parado, cada quilômetro custa $\frac{\partial Q}{\partial d} = 2$ reais, e a corrida andou 1 km a mais;
+- com a distância parada, cada minuto custa $\frac{\partial Q}{\partial t}(10, 15) = 0{,}8$ real, e a corrida andou 1 minuto a mais;
+- a soma estimada é $2 \times 1 + 0{,}8 \times 1 = 2{,}8$ reais, e a conta exata dá $Q(11, 16) - Q(10, 15) = 2{,}81$.
+
+<Superficie3D
+  explorer="corrida-desvio"
+  f={(d, t) => 5 + 2 * d + 0.5 * t + 0.01 * t * t}
+  x={[8, 13]}
+  y={[12, 19]}
+  z={[26, 46]}
+  floor={24}
+  axisLabels={['d', 't', 'Q']}
+  fname="Q"
+  view={[-140, 26]}
+  ticks={{x: [10, 11], y: [15, 16]}}
+  segments={[
+    {from: [10, 15, 24], to: [11, 15, 24], tone: 2, width: 2.4},
+    {from: [11, 15, 24], to: [11, 16, 24], tone: 2, width: 2.4},
+  ]}
+  points={[
+    {at: [10, 15], label: 'A', tone: 3, drop: true, dx: -16, dy: 6},
+    {at: [11, 16], label: 'C', tone: 2, drop: true, dx: -20, dy: -6},
+  ]}
+  caption="Um pedaço da superfície da tarifa Q, perto da corrida A (10 km, 15 min, R$ 34,75). A corrida C (11 km, 16 min) fica logo ao lado. No chão, o caminho laranja vai de A até C em dois trechos: primeiro 1 km, depois 1 minuto. Arraste para girar."
+/>
+
+A conta deu quase certo, e isso levanta três perguntas.
+
+> **Pergunta central:** cada parcial foi medida com a outra entrada parada.
+> Na corrida C, as duas entradas mudaram juntas. Por que somar as duas
+> contribuições dá uma boa estimativa? Quanto ela erra? E isso funciona com
+> qualquer função?
+
+A resposta tem um desenho. Perto de um ponto, a superfície se parece com um
+plano, e num plano a soma das duas contribuições é exata. Voltamos à corrida
+na seção “Resolvendo o problema da corrida”, com as três respostas.
+
+## Roteiro da lição
+
+1. Vista de perto, uma superfície lisa parece um plano, como uma curva lisa
+   parecia uma reta.
+2. Um plano no espaço fica determinado por um ponto e por um vetor
+   perpendicular a ele: a equação do plano.
+3. O gráfico de $a + bx + cy$ é um plano, e todo plano que não está em pé é
+   o gráfico de uma função assim.
+4. As retas tangentes às duas fatias da 9.31 determinam um plano: o
+   candidato a plano tangente.
+5. Trocar a superfície pelo plano dá a aproximação linear,
+   $f(a + h,\ b + k) \approx f(a, b) + f_x h + f_y k$.
+6. Diferenciável quer dizer: o erro dessa aproximação, dividido pelo tamanho
+   do passo, vai a zero.
+7. Diferenciável implica contínua. Por isso as parciais existirem não basta.
+8. Parciais contínuas perto do ponto garantem que a função é diferenciável,
+   e as funções feitas de polinômios, senos, cossenos e exponenciais passam
+   nesse teste.
+
+## Para que isso serve?
+
+- **Reajustar um preço.** A corrida que saiu do combinado: a estimativa
+  $2 \times 1 + 0{,}8 \times 1 = 2{,}8$ reais, contra os R\$ 2,81 exatos, sem
+  refazer a tarifa inteira.
+- **Erro de medida.** Uma lata tem volume $V = \pi r^2 H$. Medida com
+  $r = 4$ cm e $H = 10$ cm, cada medida pode ter errado em até $0{,}1$ cm. As
+  parciais no ponto são $2\pi r H = 80\pi$ e $\pi r^2 = 16\pi$. Se as duas
+  medidas erraram $0{,}1$ cm para cima, o volume calculado erra cerca de
+  $80\pi \times 0{,}1 + 16\pi \times 0{,}1 = 9{,}6\pi \approx 30{,}2$ cm³.
+  A conta exata dá $\approx 30{,}7$ cm³.
+- **Treinar um modelo.** No aquecedor de
+  [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos),
+  com o modelo $\hat{y} = wx + b$, a perda no ponto $(0,\ 0)$ vale
+  $24{,}772$, e as parciais valem $-33$ em $w$ e $-9{,}04$ em $b$ (9.31).
+  Mexendo nos dois parâmetros ao mesmo tempo, $0{,}01$ cada, a perda muda
+  cerca de $-33 \times 0{,}01 - 9{,}04 \times 0{,}01 = -0{,}4204$; a conta
+  exata dá $-0{,}4186$. A
+  [1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+  usou essa ideia com um parâmetro só. Com dois, a pergunta passa a ser
+  qual combinação de passos derruba mais a perda, e é a pergunta do
+  gradiente.
+- **Dentro da matemática.** A
+  [9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos)
+  é demonstrada a partir da aproximação linear desta lição. A
+  [9.36 Matriz jacobiana](./matriz-jacobiana) empilha uma aproximação linear
+  para cada saída de uma função.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma delas travar, vale
+reler a lição indicada antes de seguir.
+
+**1. A reta tangente ([9.7 A derivada](../calculo-1/a-derivada)).** Escreva a
+reta tangente a $g(x) = x^2$ no ponto de abscissa 3 e use-a para estimar
+$3{,}1^2$.
+
+<details>
+<summary>Conferir</summary>
+
+A altura no ponto é $g(3) = 9$ e a inclinação é $g'(3) = 2 \times 3 = 6$. A
+reta tangente é $y = g(3) + g'(3)(x - 3) = 9 + 6(x - 3)$. Em $x = 3{,}1$, a
+reta dá $9 + 6 \times 0{,}1 = 9{,}6$, e a parábola dá $3{,}1^2 = 9{,}61$.
+Perto do ponto, a reta faz o papel da curva.
+
+</details>
+
+**2. Um ponto e um vetor normal determinam a reta ([7.33 Retas com vetores](../../geometria/retas-com-vetores)).**
+Escreva a reta do plano que passa por $(3,\ 2)$ com vetor normal $(2,\ 3)$.
+Por que o vetor $(2,\ 3)$ é perpendicular à reta?
+
+<details>
+<summary>Conferir</summary>
+
+Um ponto $P = (x,\ y)$ está na reta quando a seta de $(3,\ 2)$ até ele faz
+ângulo reto com o normal, isto é, quando o produto escalar dá zero:
+$2(x - 3) + 3(y - 2) = 0$. Distribuindo, $2x + 3y - 12 = 0$. O normal é
+perpendicular porque, para dois pontos quaisquer da reta, a diferença das
+duas equações dá $(2,\ 3) \cdot \overrightarrow{P_1P_2} = 0$.
+
+</details>
+
+**3. Produto escalar no espaço ([7.34 Vetores no espaço](../../geometria/vetores-no-espaco)).**
+Calcule $(1,\ 0,\ 4) \cdot (4,\ 1,\ -1)$ e $(0,\ 1,\ 1) \cdot (4,\ 1,\ -1)$.
+O que os resultados dizem?
+
+<details>
+<summary>Conferir</summary>
+
+$1 \times 4 + 0 \times 1 + 4 \times (-1) = 0$ e
+$0 \times 4 + 1 \times 1 + 1 \times (-1) = 0$. Os dois produtos são zero, e
+os vetores não são nulos. Então $(4,\ 1,\ -1)$ é perpendicular aos outros
+dois ([7.31 Produto escalar](../../geometria/produto-escalar)). Estes três
+vetores voltam na seção do plano tangente.
+
+</details>
+
+**4. As parciais ([9.31 Derivadas parciais](./derivadas-parciais)).** Para
+$f(x, y) = x^2 y$, calcule $f_x(1, 2)$ e $f_y(1, 2)$. O que cada número mede
+na superfície?
+
+<details>
+<summary>Conferir</summary>
+
+$f_x = 2xy$ e $f_y = x^2$; no ponto, $f_x(1, 2) = 4$ e $f_y(1, 2) = 1$. O
+primeiro é a inclinação da tangente à fatia $y = 2$ (a parábola $2x^2$) em
+$x = 1$. O segundo é a inclinação da tangente à fatia $x = 1$ (a reta
+$z = y$) em $y = 2$.
+
+</details>
+
+**5. Continuidade com duas entradas ([9.32 Limite e continuidade](./limite-e-continuidade)).**
+O que quer dizer “$f$ é contínua em $(a, b)$”? A função
+$\frac{xy}{x^2 + y^2}$, com valor 0 na origem, é contínua na origem?
+
+<details>
+<summary>Conferir</summary>
+
+Quer dizer que $\lim_{(x, y) \to (a, b)} f(x, y) = f(a, b)$: chegando perto
+de $(a, b)$ por qualquer caminho, os valores de $f$ chegam perto de
+$f(a, b)$. A função $\frac{xy}{x^2 + y^2}$ não é contínua na origem. Pela
+diagonal $y = x$, ela vale $\frac{t^2}{2t^2} = \frac{1}{2}$ em todo ponto
+fora da origem, e o valor na origem é 0.
+
+</details>
+
+**6. O teorema do valor médio ([9.18 Teorema do valor médio](../calculo-1/teorema-do-valor-medio)).**
+Para $g(x) = x^3$ no intervalo $[0,\ 3]$, ache o ponto $c$ entre as pontas
+em que $g'(c)$ é igual à taxa média. Que hipóteses o teorema pede de $g$?
+
+<details>
+<summary>Conferir</summary>
+
+A taxa média é $\frac{g(3) - g(0)}{3 - 0} = \frac{27}{3} = 9$. Como
+$g'(x) = 3x^2$, o ponto cumpre $3c^2 = 9$, e $c = \sqrt{3} \approx 1{,}73$,
+que não é o meio do intervalo. O teorema pede $g$ contínua no intervalo
+fechado $[0,\ 3]$ e derivável no aberto $]0,\ 3[$. Um polinômio é as duas
+coisas. A seção do teste das parciais contínuas usa este teorema em cada
+fatia.
+
+</details>
+
+## De perto, uma superfície lisa parece um plano
+
+Na 9.7, a lupa sobre a parábola $x^2$ no ponto $(2,\ 4)$ mostrou a curva
+ficando cada vez mais reta, até colar na reta tangente. A mesma experiência
+funciona com uma superfície.
+
+1. Escolha um ponto da superfície $z = x^2 y$: o ponto $P$ acima de
+   $(1,\ 2)$, na altura 2.
+2. Recorte um quadrado do chão em volta de $(1,\ 2)$ e fique só com o pedaço
+   da superfície acima dele.
+3. Amplie esse pedaço: o quadrado e a escala da altura crescem pelo mesmo
+   fator.
+4. Repita com um quadrado quatro vezes menor.
+
+A figura faz a lupa de $1\times$ até $16\times$. O plano translúcido é um
+plano que passa por $P$; a seção “As tangentes das duas fatias determinam um
+plano” mostra de onde ele vem. Acompanhe o painel.
+
+<PlanoTangenteLupa
+  preset="x2y"
+  caption="À esquerda, z = x²y em volta de (1, 2), com o pedaço que está na lupa contornado em laranja. À direita, esse pedaço ampliado, com um plano que passa por P. Com a lupa em 1×, a superfície se curva para longe do plano. Em 16×, os dois quase coincidem."
+/>
+
+Com a lupa em $1\times$, a janela vai de 0 a 2 em $x$, e a superfície se
+afasta do plano em até 5 unidades de altura. Com a lupa em $4\times$, a
+janela tem meia-largura $0{,}25$, e a maior distância cai para cerca de
+$0{,}27$. Com $16\times$, a meia-largura é $0{,}0625$, e a distância é cerca
+de $0{,}016$. A janela encolheu 16 vezes, e a distância encolheu mais de 300
+vezes. A última linha do painel mede isso: a distância dividida pela
+meia-largura da janela cai de 5 para cerca de $0{,}25$. Como a lupa amplia a
+altura pelo mesmo fator que a largura, é essa divisão que a figura da
+direita mostra: a superfície some dentro do plano.
+
+**A imagem tem limite.** “De perto, parece um plano” é a primeira imagem, e
+ela não vale para toda superfície. O cone $z = \sqrt{x^2 + y^2}$ tem uma
+ponta na origem. Amplie a ponta: o pedaço ampliado é o mesmo cone, porque
+dobrar $x$ e $y$ dobra $\sqrt{x^2 + y^2}$. A ponta nunca vira plano.
+
+<PlanoTangenteLupa
+  preset="cone"
+  caption="O cone z = √(x² + y²) em volta da origem O. Em qualquer lupa, o pedaço ampliado é o mesmo cone, com a mesma ponta. Não existe plano de que ele se aproxime."
+/>
+
+O cone é o equivalente do bico de $\lvert x \rvert$ da
+[9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe).
+Aliás, a fatia $y = 0$ do cone é $\sqrt{x^2} = \lvert x \rvert$, o próprio bico.
+Esta lição dá nome às superfícies que ficam planas sob a lupa (as
+**diferenciáveis**) e uma conta que decide quais são.
+
+<details>
+<summary>Confira: na lupa de 16×, a figura da direita mostra quase só um plano. Isso quer dizer que a superfície z = x²y é plana?</summary>
+
+Não. Ela continua curva: na lupa de $1\times$ ela se afasta do plano em até 5
+unidades. O que a lupa mostra é que, num pedaço pequeno em volta de $P$, a
+distância até o plano é muito menor que o tamanho do pedaço. Num outro
+ponto da superfície, o plano que cola nela é outro.
+
+</details>
+
+## Um plano é um ponto e uma direção perpendicular a ele
+
+Para usar o plano nas contas, precisamos de uma equação para ele. O curso
+tem a equação da reta do plano com vetor normal (7.33), mas ainda não tem a
+de um plano no espaço. Ela sai da mesma ideia.
+
+Comece pelo chão. Na [7.34](../../geometria/vetores-no-espaco), uma haste
+vertical faz ângulo reto com toda linha do chão que passa pelo pé dela. Do
+outro lado, uma linha que sai do pé da haste e não está no chão não faz
+ângulo reto com ela. Então o chão é exatamente o conjunto dos pontos $P$
+para os quais a seta do pé da haste até $P$ é perpendicular à haste.
+
+Agora incline tudo junto: uma tábua com uma vareta espetada em ângulo reto.
+
+1. Fixe um ponto $P_0$ e um vetor $\vec{n}$ que não seja nulo.
+2. Espete em $P_0$ uma vareta na direção de $\vec{n}$.
+3. Junte todos os pontos $P$ para os quais a seta $\overrightarrow{P_0P}$
+   faz ângulo reto com a vareta (e o próprio $P_0$, onde a seta é nula).
+
+Esses pontos formam uma folha plana: o **plano** que passa por $P_0$ com
+vetor **normal** $\vec{n}$. Na figura, $P_0 = (2,\ 1,\ 1)$ e
+$\vec{n} = (1,\ 2,\ 2)$. Mova $P$ pelo plano e acompanhe o produto escalar;
+depois tire $P$ do plano.
+
+<PlanoTangenteNormal
+  caption="O plano que passa por P₀ = (2, 1, 1) com normal n = (1, 2, 2), em azul. A seta laranja é o normal; a verde vai de P₀ até P. Com P no plano, o produto escalar dá 0. Tirando P do plano, ele deixa de ser 0. A cena tem a mesma escala nos três eixos; gire para ver o ângulo reto de vários lados."
+/>
+
+Ângulo reto, para vetores não nulos, é produto escalar zero (7.34). Então a
+condição do passo 3 é uma conta. Escreva $P = (x,\ y,\ z)$,
+$P_0 = (x_0,\ y_0,\ z_0)$ e $\vec{n} = (n_1,\ n_2,\ n_3)$. A seta é
+$\overrightarrow{P_0P} = (x - x_0,\ y - y_0,\ z - z_0)$, e o produto escalar
+dela com $\vec{n}$ é a soma dos três produtos.
+
+> **Equação do plano.** O plano que passa por $P_0 = (x_0,\ y_0,\ z_0)$ com
+> vetor normal $\vec{n} = (n_1,\ n_2,\ n_3) \neq \vec{0}$ é o conjunto dos
+> pontos $(x,\ y,\ z)$ tais que
+>
+> $$
+> n_1(x - x_0) + n_2(y - y_0) + n_3(z - z_0) = 0.
+> $$
+>
+> Distribuindo, fica $n_1 x + n_2 y + n_3 z = n_1 x_0 + n_2 y_0 + n_3 z_0$:
+> os coeficientes de $x$, $y$ e $z$ formam um vetor normal.
+
+O $\vec{n}$ precisa não ser nulo. Com $\vec{n} = \vec{0}$, a conta dá zero
+para todo ponto do espaço, e a “equação” não descreve plano nenhum.
+
+- **Exemplo:** o plano da figura é
+  $1(x - 2) + 2(y - 1) + 2(z - 1) = 0$, ou $x + 2y + 2z = 6$. O ponto
+  $(3;\ 0{,}5;\ 1)$ está nele: $3 + 1 + 2 = 6$. E o chão $z = 0$ é o plano
+  que passa pela origem com normal $(0,\ 0,\ 1)$:
+  $0x + 0y + 1z = 0$.
+- **Contraexemplo:** o ponto $(3;\ 0{,}5;\ 1{,}5)$ **não** está no plano da
+  figura: $3 + 1 + 3 = 7$, e não 6. A seta de $P_0$ até ele é
+  $(1;\ -0{,}5;\ 0{,}5)$, e o produto com o normal dá
+  $1 - 1 + 1 = 1$, que não é zero.
+
+Um plano tem muitos normais. Qualquer múltiplo não nulo de $\vec{n}$, como
+$(2,\ 4,\ 4)$ ou $(-1,\ -2,\ -2)$, aponta na mesma reta da vareta e dá o mesmo
+plano: a equação fica multiplicada por um número, e os pontos que a cumprem
+são os mesmos.
+
+<details>
+<summary>Confira: escreva o plano que passa por (1, 0, 2) com normal (2, −1, 3). O ponto (4, 3, 1) está nele?</summary>
+
+$2(x - 1) - 1(y - 0) + 3(z - 2) = 0$, ou $2x - y + 3z = 8$. Para
+$(4,\ 3,\ 1)$: $8 - 3 + 3 = 8$. Está no plano. Pela seta:
+$\overrightarrow{P_0P} = (3,\ 3,\ -1)$ e
+$(2,\ -1,\ 3) \cdot (3,\ 3,\ -1) = 6 - 3 - 3 = 0$.
+
+</details>
+
+## O gráfico de a + bx + cy é um plano, e todo plano que não está em pé é um gráfico assim
+
+A [9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis) levantou
+os pontos da tabela da tarifa antiga, $P(d, t) = 5 + 2d + 0{,}5t$, e eles
+ficaram todos num mesmo plano inclinado. Agora dá para mostrar por quê, e
+para qualquer função da forma $f(x, y) = a + bx + cy$.
+
+**O gráfico é um plano.** Um ponto $(x,\ y,\ z)$ está no gráfico quando
+$z = a + bx + cy$. Passe tudo para o lado esquerdo:
+
+$$
+bx + cy - z = -a.
+$$
+
+Essa é uma equação de plano, do tipo do quadro acima, com os coeficientes
+$n_1 = b$, $n_2 = c$ e $n_3 = -1$. O vetor $(b,\ c,\ -1)$ nunca é nulo,
+porque a terceira coordenada é $-1$. Então o gráfico de $a + bx + cy$ é o
+plano com normal $(b,\ c,\ -1)$ que passa pelo ponto $(0,\ 0,\ a)$. Nada se
+perdeu na passagem: passar parcelas de um lado para o outro não muda quais
+pontos cumprem a igualdade. Por isso os pontos do gráfico e os pontos do
+plano são os mesmos, sem sobrar nenhum de um lado.
+
+Na tarifa antiga, o normal é $(2;\ 0{,}5;\ -1)$. Confira com duas corridas,
+A $= (10,\ 15,\ 32{,}5)$ e B $= (10,\ 40,\ 45)$: a seta de A até B é
+$(0;\ 25;\ 12{,}5)$, e o produto com o normal dá
+$0 + 12{,}5 - 12{,}5 = 0$.
+
+**E o caminho de volta.** Um plano $n_1 x + n_2 y + n_3 z = e$ com
+$n_3 \neq 0$ é o gráfico de uma função: divida por $n_3$ e isole o $z$,
+
+$$
+z = \frac{e}{n_3} - \frac{n_1}{n_3}\,x - \frac{n_2}{n_3}\,y,
+$$
+
+que é da forma $a + bx + cy$. O plano da figura anterior, $x + 2y + 2z = 6$,
+é o gráfico de $z = 3 - 0{,}5x - y$. Já com $n_3 = 0$ o plano fica **em pé**
+(vertical): o normal é horizontal, e acima de cada ponto do chão que está no
+plano há uma reta vertical inteira de pontos dele. Um gráfico tem um ponto só
+acima de cada ponto do chão. Por isso um plano em pé não é gráfico de
+função. O corte $d = 10$ da 9.31 é um desses: $1d + 0t + 0z = 10$, com
+normal $(1,\ 0,\ 0)$.
+
+**As fatias de um plano são retas.** Congele $y = y_0$ em
+$a + bx + cy$: sobra $(a + c y_0) + bx$, uma reta de inclinação $b$. Mudar o
+$y_0$ sobe ou desce a reta, e a inclinação continua $b$. Do mesmo jeito, toda
+fatia $x = x_0$ é uma reta de inclinação $c$. Num plano, as duas parciais são
+os números $b$ e $c$, iguais em todo ponto.
+
+<Superficie3D
+  explorer="tarifa-plano-fatias"
+  f={(d, t) => 5 + 2 * d + 0.5 * t}
+  x={[0, 20]}
+  y={[0, 45]}
+  z={[0, 70]}
+  axisLabels={['d', 't', 'P']}
+  fname="P"
+  view={[-140, 26]}
+  ticks={{x: [10, 20], y: [15, 40]}}
+  curves={[
+    {x: (s) => s, y: () => 15, t: [0, 20], tone: 2, width: 2.8, label: '\\text{inclinação } 2', labelAt: 0.95, dx: 6, dy: 16},
+    {x: () => 10, y: (s) => s, t: [0, 45], tone: 3, width: 2.8, label: '\\text{inclinação } 0{,}5', labelAt: 0.97, dx: -10, dy: -12},
+  ]}
+  points={[{at: [10, 15], label: 'A', tone: 2, dx: -18, dy: 6}]}
+  caption="O gráfico da tarifa antiga P(d, t) = 5 + 2d + 0,5t é um plano. As duas fatias que passam pela corrida A são retas: a laranja (t = 15) sobe 2 reais por km; a verde (d = 10) sobe 0,5 real por minuto. Arraste para girar."
+/>
+
+<details>
+<summary>Confira: qual é um vetor normal do plano z = 4 − x + 3y? E o plano 2x + 5y = 10 é o gráfico de alguma função f(x, y)?</summary>
+
+Passando para a esquerda, $x - 3y + z = 4$: um normal é $(1,\ -3,\ 1)$. O
+oposto, $(-1,\ 3,\ -1)$, é o $(b,\ c,\ -1)$ da regra, com $b = -1$ e
+$c = 3$. Já $2x + 5y = 10$ tem $n_3 = 0$: o normal $(2,\ 5,\ 0)$ é
+horizontal, o plano está em pé, e acima de cada ponto da reta $2x + 5y = 10$
+do chão ele tem uma reta vertical inteira. Não é gráfico de função.
+
+</details>
+
+## As tangentes das duas fatias determinam um plano
+
+Volte a $f(x, y) = x^2 y$ e ao ponto $P = (1,\ 2,\ 2)$. Pela 9.31, passam
+por $P$ duas fatias, cada uma com a sua reta tangente:
+
+- a fatia $y = 2$ é a parábola $z = 2x^2$, e a tangente a ela em $x = 1$ tem
+  inclinação $f_x(1, 2) = 4$;
+- a fatia $x = 1$ é a reta $z = y$, e a tangente a ela (a própria reta) tem
+  inclinação $f_y(1, 2) = 1$.
+
+As duas retas tangentes se cruzam em $P$ e apontam em direções diferentes.
+Duas retas assim cabem numa folha plana, e numa só. A figura monta a folha:
+primeiro uma tangente, depois a outra, e por fim o plano que contém as duas.
+
+<PlanoTangenteMontagem
+  caption="z = x²y e o ponto P acima de (1, 2). Passo 1: a fatia y = 2 (laranja) e a tangente a ela em P, com inclinação 4. Passo 2: a fatia x = 1 (azul) e a tangente a ela, com inclinação 1. Passo 3: o plano verde, que contém as duas tangentes."
+/>
+
+**Qual é esse plano?** Primeiro, ele não está em pé. A sombra de um plano em
+pé no chão é uma reta só. As sombras das duas tangentes no chão são as retas
+$y = 2$ e $x = 1$, que se cruzam, e não cabem numa reta só. Então, pela seção
+anterior, o plano procurado é o gráfico de uma função da forma
+$a + bx + cy$. Escreva essa função a partir de
+$P$, como a reta tangente da 9.7 era escrita a partir do ponto de contato:
+
+$$
+z = 2 + b(x - 1) + c(y - 2).
+$$
+
+Em $(1,\ 2)$ ela dá 2, então o plano passa por $P$. Faltam $b$ e $c$, e as
+fatias decidem:
+
+1. A fatia $y = 2$ do plano é $z = 2 + b(x - 1)$, uma reta de inclinação
+   $b$. Para ela ser a tangente à parábola, $b$ tem que ser 4.
+2. A fatia $x = 1$ do plano é $z = 2 + c(y - 2)$, de inclinação $c$. Para ela
+   ser a tangente à fatia $x = 1$, $c$ tem que ser 1.
+
+O plano é $z = 2 + 4(x - 1) + 1(y - 2)$, ou $z = 4x + y - 4$. Nenhum outro
+plano que não esteja em pé contém as duas tangentes, porque os itens 1 e 2
+não deixam escolha para $b$ e $c$.
+
+O mesmo raciocínio vale para qualquer $f$ e qualquer ponto $(a, b)$ onde as
+duas parciais existem. Repare que a letra $b$ passa a ser a segunda
+coordenada do ponto, como na 9.31; as inclinações agora se chamam $f_x$ e
+$f_y$.
+
+> **O plano das duas tangentes.** Se as parciais $f_x(a, b)$ e $f_y(a, b)$
+> existem, o único plano que não está em pé e contém as retas tangentes às
+> fatias $y = b$ e $x = a$ no ponto $(a,\ b,\ f(a, b))$ é
+>
+> $$
+> z = f(a, b) + f_x(a, b)\,(x - a) + f_y(a, b)\,(y - b).
+> $$
+>
+> Um vetor normal a ele é $(f_x(a, b),\ f_y(a, b),\ -1)$.
+
+O normal vem da seção anterior, com $b$ e $c$ trocados por $f_x$ e $f_y$.
+Também dá para conferir com as duas tangentes. A tangente à fatia $y = b$
+anda na direção $(1,\ 0,\ f_x)$: um passo em $x$, nenhum em $y$, e a altura
+sobe $f_x$. A tangente à fatia $x = a$ anda na direção $(0,\ 1,\ f_y)$. Os
+dois produtos com $(f_x,\ f_y,\ -1)$ dão $f_x - f_x = 0$ e $f_y - f_y = 0$. No
+exemplo, são os três vetores da pergunta 3 de “Ideias anteriores”:
+$(1,\ 0,\ 4)$, $(0,\ 1,\ 1)$ e o normal $(4,\ 1,\ -1)$.
+
+**Uma ressalva sobre o nome.** Este plano é o candidato a **plano tangente**.
+Na figura da lupa, ele colou na superfície de $x^2 y$. Mas o plano só depende
+das duas fatias, e as fatias olham para a superfície ao longo de duas retas.
+A seção “Diferenciável implica contínua” mostra uma função com as duas
+parciais e com um plano das duas tangentes que não cola na superfície. O
+nome “plano tangente” fica reservado para quando a função é diferenciável,
+na seção “Diferenciável: o erro encolhe mais depressa que o passo”.
+
+**Tangente não quer dizer “toca num ponto só”.** Na 9.7, a reta tangente a
+$x^3$ cortava a curva de novo longe do ponto. Com planos acontece algo mais
+forte: o plano tangente pode atravessar a superfície no próprio ponto de
+contato. Na sela $z = x^2 - y^2$, as duas parciais na origem são 0, e o plano
+tangente é o chão $z = 0$. A superfície fica acima dele ao longo do eixo $x$
+e abaixo ao longo do eixo $y$, e cruza o plano nas retas $y = x$ e
+$y = -x$.
+
+<Superficie3D
+  explorer="sela-plano-tangente"
+  f={(x, y) => x * x - y * y}
+  x={[-1.5, 1.5]}
+  y={[-1.5, 1.5]}
+  z={[-2.3, 2.3]}
+  n={24}
+  view={[30, 26]}
+  aspect={[1, 1, 0.8]}
+  tangentPlane={{at: [0, 0], size: 1.2, n: 6, label: 'O', dx: 14, dy: 14}}
+  curves={[
+    {x: (s) => s, y: (s) => s, t: [-1.5, 1.5], tone: 2, width: 2.6, label: 'y = x', labelAt: 1, dx: 18, dy: 6},
+    {x: (s) => s, y: (s) => -s, t: [-1.5, 1.5], tone: 2, width: 2.6, label: 'y = -x', labelAt: 1, dx: 22, dy: 6},
+  ]}
+  caption="A sela z = x² − y² e o plano tangente na origem, que é o plano z = 0 (verde). A superfície passa por cima dele em uma direção e por baixo na outra, e cruza o plano nas duas retas laranja, y = x e y = −x. Arraste para girar."
+/>
+
+<details>
+<summary>Confira: escreva o plano das duas tangentes de f(x, y) = x² + y² no ponto (1, 2) e um vetor normal a ele.</summary>
+
+$f(1, 2) = 1 + 4 = 5$, $f_x = 2x$ e $f_y = 2y$, que no ponto valem 2 e 4.
+O plano é $z = 5 + 2(x - 1) + 4(y - 2)$, ou $z = 2x + 4y - 5$. Um normal é
+$(2,\ 4,\ -1)$. Conferindo que passa pelo ponto:
+$2 \times 1 + 4 \times 2 - 5 = 5$.
+
+</details>
+
+## Perto do ponto, o plano faz a conta: a aproximação linear
+
+Num plano, somar as duas contribuições é exato. Ande de $(a, b)$ até
+$(a + h,\ b + k)$ em dois trechos, primeiro só em $x$ e depois só em $y$. No
+plano $z = f(a, b) + f_x(x - a) + f_y(y - b)$, o primeiro trecho sobe
+exatamente $f_x h$, e o segundo sobe exatamente $f_y k$, porque as fatias do
+plano são retas com essas inclinações em todo ponto. A altura de chegada é
+
+$$
+f(a, b) + f_x(a, b)\,h + f_y(a, b)\,k.
+$$
+
+A superfície não é o plano. Mas, quando o plano cola nela perto do ponto, a
+altura da superfície em $(a + h,\ b + k)$ fica perto dessa altura do plano.
+Daí vem a estimativa:
+
+> **Aproximação linear.** Perto de $(a, b)$,
+>
+> $$
+> f(a + h,\ b + k) \approx f(a, b) + f_x(a, b)\,h + f_y(a, b)\,k.
+> $$
+>
+> Em palavras: o valor novo é o valor no ponto, mais a parcial em $x$ vezes o
+> passo em $x$, mais a parcial em $y$ vezes o passo em $y$, com as parciais
+> calculadas no ponto de partida.
+
+Separe as duas partes da fórmula, porque elas se confundem. A soma
+$f_x h + f_y k$ é a **variação** estimada: quanto a saída muda. Somada com
+$f(a, b)$, ela vira o **valor** estimado no ponto novo.
+
+O nome “linear” é costume. A variação $f_x h + f_y k$ é linear no passo; a
+fórmula inteira soma a constante $f(a, b)$ a ela, e por isso é uma função
+afim do passo, no sentido de
+[11.6 Transformações lineares](../../algebra-linear/transformacoes-lineares).
+A reta tangente da 9.7 tem o mesmo nome pelo mesmo costume.
+
+**Exemplo.** Para $x^2 y$ a partir de $(1,\ 2)$, com o passo $h = 0{,}1$ e
+$k = -0{,}1$:
+
+$$
+f(1{,}1;\ 1{,}9) \approx 2 + 4 \times 0{,}1 + 1 \times (-0{,}1) = 2{,}3.
+$$
+
+A conta exata é $1{,}1^2 \times 1{,}9 = 1{,}21 \times 1{,}9 = 2{,}299$. O
+erro é de um milésimo.
+
+Quanto o plano erra depende do passo. Na figura, escolha $h$ e $k$. O ponto
+$C$ está na superfície, acima de $(1 + h,\ 2 + k)$; o ponto $C'$ está no
+plano, acima do mesmo ponto do chão. O segmento laranja entre os dois é o
+erro.
+
+<PlanoTangentePasso
+  caption="z = x²y, o plano tangente em P = (1, 2, 2) (verde) e um passo (h, k). C é o ponto da superfície e C' o do plano, os dois acima de (1 + h, 2 + k). O segmento laranja é o erro. Diminua h e k e veja o erro encolher mais depressa que o passo."
+/>
+
+Com $h = k = 0{,}6$, o erro é $1{,}656$, grande. Com $h = k = 0{,}3$, o
+erro cai para $0{,}387$: o passo caiu pela metade, e o erro caiu para menos
+de um quarto. A conta mostra por quê. Escrevendo $f(1 + h,\ 2 + k)$ por
+extenso e tirando a altura do plano, sobra
+
+$$
+E(h, k) = f(1 + h,\ 2 + k) - (2 + 4h + k) = 2h^2 + 2hk + h^2 k.
+$$
+
+As parcelas de grau 1 no passo, $4h$ e $k$, ficaram todas no plano. No erro
+sobraram só parcelas com dois ou três fatores do passo, e um produto de dois
+números pequenos é muito menor que cada um deles.
+
+<details>
+<summary>Confira: estime f(0,9; 2,2) para f(x, y) = x²y com a aproximação linear em (1, 2). Qual é o passo, e qual é o erro?</summary>
+
+O passo é $h = -0{,}1$ e $k = 0{,}2$. A estimativa é
+$2 + 4 \times (-0{,}1) + 1 \times 0{,}2 = 1{,}8$. A conta exata é
+$0{,}81 \times 2{,}2 = 1{,}782$. O erro é $1{,}782 - 1{,}8 = -0{,}018$, e a
+fórmula do erro confirma: $2 \times 0{,}01 + 2 \times (-0{,}02) + 0{,}01 \times 0{,}2 = -0{,}018$.
+
+</details>
+
+## Diferenciável: o erro encolhe mais depressa que o passo
+
+A aproximação linear sempre se pode escrever, desde que as parciais existam.
+A pergunta é se ela é boa. “O erro é pequeno quando o passo é pequeno” não
+serve como critério, e o motivo merece uma conta.
+
+Troque o plano tangente de $x^2 y$ por um plano errado, que passa por $P$
+mas tem inclinação 3 em $x$, em vez de 4: $z = 2 + 3h + k$. O erro desse
+plano é o erro do certo mais $h$. Os dois planos passam por $P$, então os
+dois erros encolhem quando o passo encolhe. Mas encolhem de jeitos
+diferentes. Na tabela, os passos são $h = k$, cada vez menores, e o tamanho
+do passo é $\sqrt{h^2 + k^2}$:
+
+| $h = k$ | tamanho do passo | erro do plano tangente | erro $\div$ tamanho | erro do plano errado | erro $\div$ tamanho |
+|---:|---:|---:|---:|---:|---:|
+| $0{,}2$ | $0{,}283$ | $0{,}168$ | $0{,}594$ | $0{,}368$ | $1{,}301$ |
+| $0{,}1$ | $0{,}141$ | $0{,}041$ | $0{,}290$ | $0{,}141$ | $0{,}997$ |
+| $0{,}01$ | $0{,}0141$ | $0{,}000401$ | $0{,}0284$ | $0{,}010401$ | $0{,}735$ |
+| $0{,}001$ | $0{,}00141$ | $0{,}000004$ | $0{,}0028$ | $0{,}001004$ | $0{,}710$ |
+
+Leia as colunas de erro. As duas vão a zero. Agora leia as divisões: a do
+plano tangente vai a zero, e a do plano errado para perto de $0{,}71$. O
+plano errado erra, em cada passo, cerca de 71% do tamanho do passo, por
+menor que ele seja. O plano tangente erra uma fração cada vez menor do
+passo. É essa divisão que separa os dois.
+
+A figura faz a mesma conta em oito direções de passo de uma vez, e para
+três casos. Cada curva azul é uma direção: ela mostra o erro dividido pelo
+tamanho do passo, $\rho$, conforme o passo encolhe. Compare os três botões.
+
+<PlanoTangenteRazao
+  caption="Cada curva azul é uma direção de passo (de 45° em 45°). A altura é o erro do plano, sem o sinal, dividido pelo tamanho do passo. Com o plano tangente de x²y, todas as curvas descem a 0 quando o passo vai a 0. Com o plano errado, algumas param numa altura acima de 0. O terceiro botão é a função do Exemplo 5. O deslizante escolhe o tamanho do passo."
+/>
+
+> **Definição.** Seja $f$ definida em todos os pontos perto de $(a, b)$, e
+> suponha que as parciais $f_x(a, b)$ e $f_y(a, b)$ existam. Para cada passo
+> $(h, k)$, o **erro** da aproximação linear é
+>
+> $$
+> E(h, k) = f(a + h,\ b + k) - \big[f(a, b) + f_x(a, b)\,h + f_y(a, b)\,k\big].
+> $$
+>
+> A função $f$ é **diferenciável** em $(a, b)$ quando
+>
+> $$
+> \lim_{(h, k) \to (0, 0)} \frac{E(h, k)}{\sqrt{h^2 + k^2}} = 0.
+> $$
+>
+> Nesse caso, o plano $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$ se
+> chama **plano tangente** ao gráfico de $f$ no ponto
+> $(a,\ b,\ f(a, b))$. A função é diferenciável num conjunto quando é
+> diferenciável em cada ponto dele.
+
+Lendo os símbolos:
+
+- $(h, k)$ é o passo: $h$ em $x$ e $k$ em $y$. Ele anda em qualquer
+  direção, não só nas dos eixos.
+- $\sqrt{h^2 + k^2}$ é o **tamanho do passo**: o comprimento da seta
+  $(h,\ k)$, que a 7.30 escreve $\lVert (h,\ k) \rVert$.
+- $E(h, k)$ é a distância vertical, com sinal, entre a superfície e o plano
+  acima do ponto $(a + h,\ b + k)$: o segmento laranja da figura do passo.
+- O limite é o de duas variáveis da 9.32: a razão tem de chegar perto de 0
+  por **qualquer** caminho que leve o passo a $(0,\ 0)$. Em palavras: por
+  menor que seja a tolerância, todo passo pequeno o bastante, em qualquer
+  direção, dá uma razão que, sem o sinal, é menor que ela.
+
+Em uma frase, que é a que as próximas lições usam: **ser diferenciável em
+$(a, b)$ é o erro da aproximação linear, dividido pelo tamanho do passo, ir
+a zero quando o passo vai a zero.**
+
+- **Exemplo:** $x^2 y$ é diferenciável em $(1,\ 2)$. O erro é
+  $2h^2 + 2hk + h^2 k$. Cada parcela tem pelo menos dois fatores do passo, e
+  $\lvert h \rvert$ e $\lvert k \rvert$ nunca passam do tamanho do passo, que
+  chamamos de $\rho$. Então $\lvert E \rvert \leq 2\rho^2 + 2\rho^2 + \rho^3$,
+  e $\frac{\lvert E \rvert}{\rho} \leq 4\rho + \rho^2$, que vai a zero.
+- **Contraexemplo:** o cone $\sqrt{x^2 + y^2}$ não é diferenciável na origem.
+  Ali a fatia $y = 0$ é $\lvert x \rvert$, a parcial $f_x(0, 0)$ nem existe, e
+  a definição não chega a começar. É a ponta que a lupa não desfaz.
+
+**Com uma entrada, nada muda.** Para $g$ de uma variável, o erro é
+$E(h) = g(a + h) - g(a) - g'(a)\,h$, e
+$\frac{E(h)}{h} = \frac{g(a + h) - g(a)}{h} - g'(a)$. Isso vai a zero
+exatamente quando o quociente da 9.7 vai a $g'(a)$, e dividir por $h$ ou
+pelo tamanho $\lvert h \rvert$ do passo não muda esse fato, porque só troca o
+sinal. Então, com uma entrada,
+ser diferenciável é o mesmo que ser derivável. Com duas, as duas ideias se
+separam: a derivada parcial olha duas direções, e a diferenciabilidade olha
+todas.
+
+**Com $n$ entradas, a definição é a mesma.** Com
+$\vec{x} = (x_1, \ldots, x_n)$ e o passo $\vec{h} = (h_1, \ldots, h_n)$, o erro
+é $E(\vec{h}) = f(\vec{a} + \vec{h}) - f(\vec{a}) - \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}(\vec{a})\,h_i$,
+e $f$ é diferenciável em $\vec{a}$ quando
+$\lim_{\vec{h} \to \vec{0}} \frac{E(\vec{h})}{\lVert \vec{h} \rVert} = 0$.
+
+<details>
+<summary>Confira: para Q da corrida, o erro a partir de (10, 15) é E(h, k) = 0,01k². Por que isso mostra que Q é diferenciável em (10, 15)?</summary>
+
+O passo em $t$, em valor absoluto, nunca passa do tamanho do passo:
+$\lvert k \rvert \leq \sqrt{h^2 + k^2}$. Então
+$\frac{0{,}01k^2}{\sqrt{h^2 + k^2}} \leq 0{,}01\lvert k \rvert$, que vai a zero quando o
+passo vai a zero, por qualquer caminho. O erro, dividido pelo tamanho do
+passo, vai a zero: é a definição.
+
+</details>
+
+## Diferenciável implica contínua
+
+No Cálculo 1, derivável implicava contínua (9.8). Com duas entradas, a 9.31
+mostrou que as parciais existirem **não** garante continuidade. Ser
+diferenciável garante.
+
+**Por quê.** Pela definição do erro,
+
+$$
+f(a + h,\ b + k) = f(a, b) + f_x\,h + f_y\,k + E(h, k).
+$$
+
+Faça o passo ir a zero e olhe cada parcela da direita:
+
+1. $f_x h$ e $f_y k$ vão a zero, porque $f_x$ e $f_y$ são números fixos e
+   $h$ e $k$ vão a zero.
+2. O erro também vai a zero. Para passo não nulo, escreva
+   $E = \frac{E}{\sqrt{h^2 + k^2}} \times \sqrt{h^2 + k^2}$. O primeiro fator
+   vai a zero (é a definição), e o segundo também. Um produto de dois fatores
+   que vão a zero vai a zero.
+
+Sobra $f(a + h,\ b + k) \to f(a, b)$ por qualquer caminho: $f$ é contínua em
+$(a, b)$.
+
+> **Teorema.** Se $f$ é diferenciável em $(a, b)$, então $f$ é contínua em
+> $(a, b)$.
+
+O sentido da seta importa. A volta é falsa: o cone $\sqrt{x^2 + y^2}$ é
+contínuo na origem e não é diferenciável ali.
+
+**A consequência para o contraexemplo da 9.31.** A função
+$g(x, y) = \frac{xy}{x^2 + y^2}$, com $g(0, 0) = 0$, tem as duas parciais na
+origem, e as duas valem 0. O plano das duas tangentes existe: é o chão,
+$z = 0$. Mas $g$ não é contínua na origem (9.32). Pelo teorema, ela não pode
+ser diferenciável ali. A figura mostra o que dá errado: pela diagonal, a
+superfície fica na altura $\frac{1}{2}$, por mais perto da origem que se
+chegue, e o plano $z = 0$ não cola nela.
+
+<Superficie3D
+  explorer="sem-plano-tangente"
+  f={(x, y) => (x === 0 && y === 0 ? 0 : (x * y) / (x * x + y * y))}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  z={[-0.5, 0.5]}
+  n={30}
+  view={[30, 40]}
+  aspect={[1, 1, 0.55]}
+  tangentPlane={{at: [0, 0], size: 0.7, n: 4, opacity: 0.3, label: 'O', dx: 14, dy: 16}}
+  curves={[
+    {x: (s) => s, y: (s) => s, t: [0.04, 1], tone: 2, width: 2.8, label: 'z = \\tfrac{1}{2}', labelAt: 1, dx: 18, dy: -6},
+    {x: (s) => s, y: (s) => s, t: [-1, -0.04], tone: 2, width: 2.8},
+  ]}
+  caption="z = xy/(x² + y²), com valor 0 na origem O, e o plano das duas tangentes em O, que é z = 0 (verde). Sobre os eixos a superfície está no plano. Sobre a diagonal (laranja) ela fica na altura 1/2, perto da origem tanto quanto se queira. Arraste para girar."
+/>
+
+Em conta: no passo $(t,\ t)$, o erro é $g(t, t) - 0 = \frac{1}{2}$, e o
+tamanho do passo é $\sqrt{2}\,\lvert t \rvert$. A razão é
+$\frac{1}{2\sqrt{2}\,\lvert t \rvert}$, que cresce sem limite quando $t$ vai a
+zero.
+
+Duas conclusões, com o sentido certo:
+
+- as parciais existirem num ponto **não** implica que a função seja
+  diferenciável nele;
+- ser contínua e ter as parciais também **não** basta. A função
+  $\frac{xy}{\sqrt{x^2 + y^2}}$, com 0 na origem, é contínua na origem e tem
+  as duas parciais ali, e mesmo assim não é diferenciável (Exemplo 5 e
+  terceiro botão da figura anterior).
+
+<details>
+<summary>Confira: uma função tem f(1, 1) = 3, e perto de (1, 1) os valores de f chegam perto de 5 pela reta y = x. Ela pode ser diferenciável em (1, 1)?</summary>
+
+Não. Pela reta $y = x$, os valores de $f$ não chegam perto de $f(1, 1) = 3$,
+então $f$ não é contínua em $(1, 1)$. Se fosse diferenciável ali, seria
+contínua, pelo teorema. Não é preciso saber nada sobre as parciais.
+
+</details>
+
+## Parciais contínuas perto do ponto garantem que a função é diferenciável
+
+A definição decide, mas pede um limite em duas variáveis a cada vez. Na
+prática, quase sempre se usa um teste que só olha para as parciais.
+
+A ideia é a escada da seção da aproximação linear, agora na superfície. Para
+ir de $P = (1,\ 2)$ até $C = (1{,}6;\ 2{,}8)$, ande primeiro só em $x$, até
+$B = (1{,}6;\ 2)$, e depois só em $y$. A variação total é a soma das duas
+variações, sem aproximação nenhuma: o que se sobe de $P$ a $B$, mais o que se
+sobe de $B$ a $C$, é o que se sobe de $P$ a $C$.
+
+<PlanoTangenteEscada
+  caption="z = x²y e o caminho de P = (1, 2) até C = (1,6; 2,8) em dois degraus. O laranja anda só em x, sobre a fatia y = 2, até B. O azul anda só em y, sobre a fatia x = 1,6. As duas subidas somadas são a subida de P até C."
+/>
+
+Cada degrau anda numa fatia, e numa fatia vale o Cálculo 1. O
+[9.18 Teorema do valor médio](../calculo-1/teorema-do-valor-medio) diz que a
+subida de um degrau é a derivada da fatia num ponto entre as pontas dele,
+vezes o comprimento do degrau. Com os números da figura:
+
+- degrau em $x$: $f(1{,}6;\ 2) - f(1, 2) = 5{,}12 - 2 = 3{,}12$. A derivada da
+  fatia $y = 2$ é $f_x = 4x$, e $4 \times 1{,}3 \times 0{,}6 = 3{,}12$: o
+  ponto é $x = 1{,}3$. Aqui ele caiu no meio do degrau porque a fatia é uma
+  parábola; em geral, o teorema só garante um ponto entre as pontas;
+- degrau em $y$: $f(1{,}6;\ 2{,}8) - f(1{,}6;\ 2) = 7{,}168 - 5{,}12 = 2{,}048$.
+  A derivada da fatia $x = 1{,}6$ é $f_y = 1{,}6^2 = 2{,}56$ em todo ponto,
+  e $2{,}56 \times 0{,}8 = 2{,}048$.
+
+A aproximação linear usa as parciais **no ponto $P$**, 4 e 1. O teorema do
+valor médio usa as parciais em pontos do caminho: $f_x(1{,}3;\ 2) = 5{,}2$
+no primeiro degrau, e $f_y = 2{,}56$ em todo ponto do segundo. O erro da aproximação é exatamente a
+diferença:
+
+$$
+E = (5{,}2 - 4) \times 0{,}6 + (2{,}56 - 1) \times 0{,}8 = 0{,}72 + 1{,}248 = 1{,}968.
+$$
+
+Confira com a conta direta:
+$7{,}168 - (2 + 4 \times 0{,}6 + 1 \times 0{,}8) = 7{,}168 - 5{,}2 = 1{,}968$.
+
+Este é o trecho mais difícil da lição. Se ele não fechar na primeira
+leitura, isso é esperado; siga até os exemplos e volte depois. O argumento
+geral é o mesmo, com letras. Para um passo $(h, k)$ pequeno:
+
+1. O degrau em $x$ vale $f_x(\text{um ponto do primeiro degrau}) \times h$,
+   e o degrau em $y$ vale $f_y(\text{um ponto do segundo degrau}) \times k$,
+   pelo teorema do valor médio nas duas fatias. Para usá-lo, as parciais
+   precisam existir em todos os pontos perto de $(a, b)$, e não só nele.
+   Com isso, e com o passo pequeno, cada fatia tem derivada em todos os
+   pontos do seu degrau, inclusive nas pontas. Então ela é derivável no
+   degrau aberto e, como derivável implica contínua (9.8), é contínua no
+   degrau fechado: são as duas hipóteses do teorema.
+2. Então o erro é
+   $E = \big[f_x(\text{ponto do degrau}) - f_x(a, b)\big]\,h + \big[f_y(\text{ponto do degrau}) - f_y(a, b)\big]\,k$.
+3. Divida pelo tamanho do passo. Como $\lvert h \rvert$ e $\lvert k \rvert$
+   não passam dele, $\frac{\lvert E \rvert}{\sqrt{h^2 + k^2}}$ não passa da
+   soma dos tamanhos das duas diferenças entre colchetes.
+4. Quando o passo vai a zero, os pontos dos degraus vão para $(a, b)$. Se as
+   parciais são contínuas, os valores delas nesses pontos vão para
+   $f_x(a, b)$ e $f_y(a, b)$, e as duas diferenças vão a zero.
+
+> **Teste das parciais contínuas.** Se as parciais $f_x$ e $f_y$ existem em
+> todos os pontos perto de $(a, b)$ e são contínuas em $(a, b)$, então $f$ é
+> diferenciável em $(a, b)$. O teste vale para qualquer função, e vale
+> também com $n$ entradas, com uma escada de $n$ degraus.
+
+O que o teste diz e o que ele não diz:
+
+- **O sentido é um só.** O teste garante diferenciável. Ele não diz que toda
+  função diferenciável tem parciais contínuas. Existem funções diferenciáveis
+  num ponto com parciais que não são contínuas ali; são construídas para
+  isso, e este curso não precisa delas. Por isso, quando o teste falha, ele
+  não decide nada: a decisão volta para a definição.
+- **Onde ele resolve tudo.** As parciais de uma soma, de um produto ou de
+  uma composição de polinômios, senos, cossenos e exponenciais se calculam
+  com as regras do Cálculo 1, e saem de novo somas, produtos e composições
+  do mesmo tipo. Funções assim são contínuas em todo ponto (9.32). Então
+  essas funções passam no teste **em todo ponto**: são diferenciáveis em
+  todo ponto. O mesmo vale para quocientes delas, nos pontos em que o
+  denominador não é zero.
+- **Onde ele não se aplica.** Em $\frac{xy}{x^2 + y^2}$ com o valor 0 posto
+  à parte na origem, a origem é justamente o ponto em que o denominador
+  zera, e as parciais não são contínuas ali. Em $\sqrt{x^2 + y^2}$, a raiz
+  quadrada não está na lista, e na origem as parciais nem existem. Fora da
+  origem, as duas funções passam no teste.
+
+- **Exemplo:** $e^{xy}$ tem parciais $y\,e^{xy}$ e $x\,e^{xy}$, produtos e
+  composições de polinômios e da exponencial, contínuas em todo ponto. Então
+  $e^{xy}$ é diferenciável em todo ponto.
+- **Contraexemplo:** na origem, $\frac{xy}{x^2 + y^2}$ não passa no teste e
+  não é diferenciável. Mas atenção ao motivo da conclusão: ela não vem do
+  teste ter falhado, e sim do teorema “diferenciável implica contínua”.
+
+<details>
+<summary>Confira: a tarifa Q(d, t) = 5 + 2d + 0,5t + 0,01t² é diferenciável em todo ponto? Use o teste.</summary>
+
+É. As parciais são $Q_d = 2$ e $Q_t = 0{,}5 + 0{,}02t$, que existem em todo
+ponto e são polinômios, contínuos em todo ponto. O teste garante que $Q$ é
+diferenciável em todo ponto, inclusive na corrida A.
+
+</details>
+
+## Resolvendo o problema da corrida
+
+A pergunta central tinha três partes. As três têm resposta agora.
+
+**Por que somar as duas contribuições funciona.** A soma
+$Q_d\,h + Q_t\,k$ é a subida no plano tangente, e no plano a soma das duas
+contribuições é exata. A tarifa é um polinômio, então passa no teste das
+parciais contínuas e é diferenciável em $(10, 15)$. Por isso a superfície
+cola no plano perto da corrida A, e a subida no plano estima a subida na
+superfície:
+
+$$
+Q(11, 16) \approx Q(10, 15) + 2 \times 1 + 0{,}8 \times 1 = 34{,}75 + 2{,}8 = 37{,}55.
+$$
+
+**Quanto ela erra.** Diferenciável é uma afirmação sobre passos que
+encolhem; ela não diz sozinha se 1 km e 1 minuto já é um passo pequeno. Quem
+diz é a conta do erro. A conta exata é $Q(11, 16) = 37{,}56$, e o erro é de 1
+centavo. Ele tem fórmula: o que o plano deixa de fora é só o adicional de
+trânsito, que cresce com o quadrado do passo no tempo. Escrevendo
+$Q(10 + h,\ 15 + k)$ por extenso e tirando a altura do plano, sobra
+
+$$
+E(h, k) = 0{,}01k^2.
+$$
+
+| passo $(h, k)$ | estimativa | conta exata | erro | erro $\div$ tamanho do passo |
+|---|---:|---:|---:|---:|
+| $(1,\ 1)$ | $37{,}55$ | $37{,}56$ | $0{,}01$ | $0{,}0071$ |
+| $(0{,}5;\ 0{,}5)$ | $36{,}15$ | $36{,}1525$ | $0{,}0025$ | $0{,}0035$ |
+| $(0{,}1;\ 0{,}1)$ | $35{,}03$ | $35{,}0301$ | $0{,}0001$ | $0{,}0007$ |
+
+Com o passo dividido por 2, o erro foi dividido por 4. Com o passo dividido
+por 10, o erro foi dividido por 100.
+
+**Se funciona com qualquer função.** Não. A garantia vale nos pontos em que
+a função é diferenciável, e para passos pequenos. Na função $\frac{xy}{x^2 + y^2}$ da 9.31, a mesma
+soma das parciais na origem dá 0 para qualquer passo, e o valor verdadeiro
+na diagonal é $\frac{1}{2}$: a estimativa erra por $\frac{1}{2}$ por menor
+que seja o passo.
+
+## Exemplos resolvidos
+
+### Exemplo 1: plano tangente e estimativa
+
+Escreva o plano tangente a $f(x, y) = x^2 + y^2$ no ponto acima de
+$(1,\ 2)$ e use-o para estimar $f(1{,}1;\ 1{,}9)$.
+
+**Previsão.** A superfície é uma tigela, e o plano tangente fica por baixo
+dela perto do ponto. Então a estimativa deve sair um pouco abaixo do valor
+verdadeiro.
+
+**O plano.** $f$ é polinômio, então é diferenciável (teste das parciais
+contínuas). No ponto, $f(1, 2) = 5$; as parciais são $f_x = 2x$ e
+$f_y = 2y$, que valem 2 e 4. O plano tangente é
+$z = 5 + 2(x - 1) + 4(y - 2)$.
+
+**A estimativa.** O passo é $h = 0{,}1$ e $k = -0{,}1$:
+$f(1{,}1;\ 1{,}9) \approx 5 + 2 \times 0{,}1 + 4 \times (-0{,}1) = 4{,}8$. A
+conta exata dá $1{,}21 + 3{,}61 = 4{,}82$. A estimativa saiu abaixo, como
+previsto.
+
+### Exemplo 2: o plano de um ponto e um normal
+
+Pause e tente antes de ler. Escreva o plano que passa por $(2,\ -1,\ 1)$
+com normal $(1,\ 3,\ -2)$, diga se $(1,\ 1,\ 3)$ está nele e escreva-o como
+gráfico de uma função.
+
+**Previsão da forma.** Os coeficientes de $x$, $y$ e $z$ serão 1, 3 e $-2$.
+Como o coeficiente de $z$ não é zero, o plano não está em pé e vira um
+gráfico.
+
+**A equação.** $1(x - 2) + 3(y + 1) - 2(z - 1) = 0$. Distribuindo,
+$x - 2 + 3y + 3 - 2z + 2 = 0$, ou $x + 3y - 2z = -3$. Repare no
+$y + 1$: a segunda coordenada do ponto é $-1$, e $y - (-1) = y + 1$.
+
+**O ponto.** Para $(1,\ 1,\ 3)$: $1 + 3 - 6 = -2$, que não é $-3$. Não
+está. A seta de $(2,\ -1,\ 1)$ até ele é $(-1,\ 2,\ 2)$, e o produto com o
+normal dá $-1 + 6 - 4 = 1$: não é zero.
+
+**Como gráfico.** Isole o $z$: $-2z = -3 - x - 3y$. Dividindo os dois lados
+por $-2$, todos os sinais trocam: $z = \frac{3 + x + 3y}{2}$.
+
+### Exemplo 3: seno e exponencial
+
+Pause e tente antes de ler. Mostre que $f(x, y) = e^x \sen y$ é
+diferenciável em todo ponto, escreva o plano tangente na origem e estime
+$f(0{,}1;\ 0{,}2)$.
+
+**Previsão.** Perto da origem, $e^x$ fica perto de 1 e $\sen y$ fica perto de
+$y$. O plano deve ser algo como $z = y$.
+
+**Diferenciável.** As parciais são $f_x = e^x \sen y$ e $f_y = e^x \cos y$:
+produtos de exponencial com seno e com cosseno, contínuos em todo ponto. Pelo
+teste, $f$ é diferenciável em todo ponto.
+
+**O plano.** Na origem, $f = 0$, $f_x = 1 \times 0 = 0$ e
+$f_y = 1 \times 1 = 1$. O plano tangente é $z = 0 + 0x + 1y$, ou $z = y$.
+
+**A estimativa.** $f(0{,}1;\ 0{,}2) \approx 0{,}2$. A conta exata dá
+$e^{0{,}1} \sen 0{,}2 \approx 1{,}10517 \times 0{,}19867 \approx 0{,}2196$. O
+erro é de cerca de $0{,}02$. Ele vem de um produto. Perto da origem,
+$e^x$ é quase $1 + x$ e $\sen y$ é quase $y$ (as retas tangentes da 9.7),
+então $e^x \sen y$ é quase $(1 + x)\,y = y + xy$. A parcela $xy$ tem dois
+fatores do passo e fica fora do plano. Aqui ela vale
+$0{,}1 \times 0{,}2 = 0{,}02$.
+
+### Exemplo 4: o erro de medida da lata
+
+Pause e tente antes de ler. Uma lata tem $V = \pi r^2 H$. Mediu-se
+$r = 4$ cm e $H = 10$ cm, mas o raio verdadeiro é $0{,}1$ cm maior e a altura
+verdadeira é $0{,}2$ cm menor. Estime a diferença entre o volume verdadeiro
+e o calculado.
+
+**Previsão.** O raio pesa mais que a altura (9.31: perto destas medidas, o
+raio rende cerca de cinco vezes mais por centímetro). O raio maior aumenta o
+volume, e a altura menor diminui. Deve sobrar um aumento.
+
+**A conta.** As parciais em $(4,\ 10)$ são $\frac{\partial V}{\partial r} = 2\pi r H = 80\pi$
+e $\frac{\partial V}{\partial H} = \pi r^2 = 16\pi$. A variação estimada é
+
+$$
+\Delta V \approx 80\pi \times 0{,}1 + 16\pi \times (-0{,}2) = 8\pi - 3{,}2\pi = 4{,}8\pi \approx 15{,}1 \text{ cm}^3.
+$$
+
+A conta exata é $\pi \times 4{,}1^2 \times 9{,}8 - \pi \times 4^2 \times 10 = 4{,}738\pi \approx 14{,}9$ cm³.
+A estimativa errou 2 décimos de cm³ num volume de cerca de 500 cm³.
+
+### Exemplo 5: contínua, com parciais, e não diferenciável
+
+Pause e tente antes de ler. Seja $f(x, y) = \frac{xy}{\sqrt{x^2 + y^2}}$ fora
+da origem, com $f(0, 0) = 0$. Mostre que $f$ é contínua na origem, que as
+duas parciais existem ali e que, mesmo assim, $f$ não é diferenciável na
+origem.
+
+**Contínua.** Para todo par de números, $(\lvert x \rvert - \lvert y \rvert)^2 \geq 0$;
+abrindo o quadrado, $2\lvert x \rvert \lvert y \rvert \leq x^2 + y^2$. Então,
+fora da origem,
+$\lvert f \rvert = \frac{\lvert x \rvert \lvert y \rvert}{\sqrt{x^2 + y^2}} \leq \frac{x^2 + y^2}{2\sqrt{x^2 + y^2}} = \frac{\sqrt{x^2 + y^2}}{2}$.
+O lado direito vai a zero quando $(x, y)$ vai à origem, e pelo
+[9.6 Teorema do confronto](../calculo-1/teorema-do-confronto), $f$ vai a
+$0 = f(0, 0)$.
+
+**As parciais.** Sobre o eixo $x$, $f(h, 0) = 0$, e o quociente da definição
+é $\frac{0 - 0}{h} = 0$: $f_x(0, 0) = 0$. Do mesmo jeito, $f_y(0, 0) = 0$. O
+plano das duas tangentes é $z = 0$.
+
+**Não é diferenciável.** O erro é o próprio $f(h, k)$. No passo $(t,\ t)$,
+com $t > 0$: $f(t, t) = \frac{t^2}{\sqrt{2}\,t} = \frac{t}{\sqrt{2}}$, e o
+tamanho do passo é $\sqrt{2}\,t$. A razão é $\frac{t / \sqrt{2}}{\sqrt{2}\,t} = \frac{1}{2}$,
+para todo $t > 0$. Ela não vai a zero. É o terceiro botão da figura da
+definição: nas diagonais, as curvas ficam paradas na altura $\frac{1}{2}$.
+
+## Erros comuns
+
+> **Erro 1: esquecer o valor no ponto.** Escrever
+> $f(1{,}1;\ 1{,}9) \approx 4 \times 0{,}1 + 1 \times (-0{,}1) = 0{,}3$ para
+> $x^2 y$ é dar a variação no lugar do valor. A superfície está na altura 2
+> em $(1,\ 2)$, e um passo pequeno não a leva para perto de $0{,}3$. A conta
+> certa soma o $f(1, 2) = 2$: dá $2{,}3$, e o valor exato é $2{,}299$.
+
+> **Erro 2: trocar $(x - a)$ por $x$.** Para $x^2 y$ em $(1,\ 2)$, escrever
+> o plano como $z = 2 + 4x + y$ dá $2 + 4 + 2 = 8$ no próprio ponto, e não 2:
+> o plano nem passa por $P$. A forma certa mede o passo a partir do ponto,
+> $z = 2 + 4(x - 1) + (y - 2)$, que dá 2 em $(1,\ 2)$.
+
+> **Erro 3: o normal com o sinal errado.** O normal do plano tangente é
+> $(f_x,\ f_y,\ -1)$, e não $(f_x,\ f_y,\ 1)$. Teste com a tangente à fatia
+> $y = 2$ de $x^2 y$, que anda na direção $(1,\ 0,\ 4)$:
+> $(4,\ 1,\ 1) \cdot (1,\ 0,\ 4) = 8$, que não é zero, e
+> $(4,\ 1,\ -1) \cdot (1,\ 0,\ 4) = 0$. O $-1$ vem de passar o $z$ para o lado
+> esquerdo da equação.
+
+> **Erro 4: achar que as parciais existirem dá o plano tangente.** Em
+> $\frac{xy}{x^2 + y^2}$ (com 0 na origem), as duas parciais existem na
+> origem, e o plano $z = 0$ montado com elas erra por $\frac{1}{2}$ na
+> diagonal, por menor que seja o passo. As parciais só olham duas direções; a
+> aproximação linear precisa valer em todas.
+
+> **Erro 5: achar que basta o erro ir a zero.** Qualquer plano que passa por
+> $P$ tem erro indo a zero numa função contínua. O plano errado
+> $2 + 3h + k$ para $x^2 y$ tem erro $0{,}010401$ no passo $(0{,}01;\ 0{,}01)$,
+> um número pequeno. Mas dividido pelo tamanho do passo, $0{,}0141$, o erro
+> dá $0{,}735$: o plano erra quase três quartos do passo. A definição divide
+> pelo tamanho do passo.
+
+> **Erro 6: ler o teste ao contrário.** “Parciais contínuas implicam
+> diferenciável” não é “diferenciável implica parciais contínuas”, nem
+> “parciais não contínuas implicam não diferenciável”. Quando as parciais não
+> são contínuas, o teste fica em silêncio, e quem decide é a definição.
+
+## Perguntas de verificação
+
+1. Na lupa, por que a altura precisa ser ampliada pelo mesmo fator que a
+   largura para se ver a superfície virar plano?
+2. Por que o vetor $(b,\ c,\ -1)$ é normal ao gráfico de $a + bx + cy$, e por
+   que um plano com normal horizontal não é gráfico de função?
+3. As duas retas tangentes das fatias determinam um plano. Por que esse plano
+   pode existir sem ser tangente à superfície?
+4. Num plano, somar $f_x h$ e $f_y k$ dá a variação exata. Por que, na
+   superfície, dá só uma estimativa?
+5. Por que a definição de diferenciável divide o erro pelo tamanho do passo,
+   em vez de pedir só que o erro vá a zero?
+6. Como a frase “diferenciável implica contínua” mostra, sem nenhuma conta
+   de limite do erro, que $\frac{xy}{x^2 + y^2}$ não é diferenciável na
+   origem?
+7. Por que o teste das parciais contínuas precisa que as parciais existam
+   perto do ponto, e não só no ponto?
+8. Com uma entrada, ser diferenciável é o mesmo que ser derivável. O que
+   muda com duas?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque um plano inclinado só continua com a mesma inclinação na tela se
+   largura e altura forem ampliadas juntas. Assim o plano parece sempre o
+   mesmo, e o que muda de uma lupa para a outra é o quanto a superfície se
+   afasta dele em relação ao tamanho da janela. Ampliando só a largura, as
+   alturas da janela ficariam cada vez menores na tela, e qualquer
+   superfície pareceria um chão plano, até a ponta do cone.
+2. Os pontos do gráfico cumprem $z = a + bx + cy$, que é o mesmo que
+   $bx + cy - z = -a$. Os coeficientes de $x$, $y$ e $z$ formam o normal
+   $(b,\ c,\ -1)$. Com normal horizontal, o coeficiente de $z$ é zero, e a
+   equação não diz nada sobre $z$: acima de cada ponto do plano no chão há
+   uma reta vertical inteira de pontos do plano. Um gráfico tem um ponto só
+   acima de cada ponto do chão.
+3. Porque o plano só depende das duas fatias, isto é, da superfície ao longo
+   de duas retas. Fora dessas retas a superfície pode se afastar do plano,
+   como $\frac{xy}{x^2 + y^2}$ se afasta pela diagonal. Ser tangente pede que
+   o erro, dividido pelo passo, vá a zero em todas as direções.
+4. Porque a superfície não é um plano. O plano é a superfície com as
+   inclinações congeladas nas do ponto; na superfície as inclinações mudam
+   enquanto se anda, e o erro é o efeito dessa mudança. Quando a função é
+   diferenciável, esse efeito é pequeno em relação ao passo.
+5. Porque, numa função contínua, qualquer plano que passa pelo ponto tem
+   erro indo a zero, até um plano com a inclinação errada. Dividido pelo
+   tamanho do passo, só o plano certo tem a razão indo a zero: o plano errado
+   da tabela erra cerca de 71% do passo, por menor que ele seja.
+6. Porque a função não é contínua na origem (pela diagonal ela vale
+   $\frac{1}{2}$, e na origem vale 0). Se fosse diferenciável, seria
+   contínua. Logo, não é diferenciável.
+7. Porque a escada usa o teorema do valor médio em cada degrau, e os degraus
+   passam por pontos perto de $(a, b)$, não por $(a, b)$. Em cada um desses
+   pontos a fatia precisa ter derivada, isto é, a parcial precisa existir ali.
+8. Com uma entrada só há uma direção para andar, e a derivada já diz tudo
+   sobre ela: o erro dividido pelo passo vai a zero exatamente quando a
+   derivada existe. Com duas, as parciais olham só as direções dos eixos, e a
+   diferenciabilidade pede que a aproximação valha em todas as direções. As
+   parciais podem existir sem que a função seja diferenciável. O contrário
+   não acontece, porque a definição de diferenciável já pede as parciais.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Qual destas é a aproximação linear de $f$ em $(a, b)$, para um passo
+   $(h, k)$?
+   a) $f(a + h,\ b + k) \approx f_x(a, b)\,h + f_y(a, b)\,k$;
+   b) $f(a + h,\ b + k) \approx f(a, b) + f_x(a, b)\,h + f_y(a, b)\,k$;
+   c) $f(a + h,\ b + k) \approx f(a, b) + f_x(a + h,\ b + k)\,h$.
+2. Dê um vetor normal ao plano $3x - y + 2z = 7$ e escreva esse plano como
+   gráfico de uma função. Faça o mesmo com o plano $y = 4$, se der.
+3. Quais destes planos passam pelo ponto $(1,\ 2,\ 3)$?
+   a) $x + y + z = 6$; b) $2x - y + z = 3$; c) $x - y + z = 0$.
+
+### 2. Explicação
+
+4. Explique, com a figura da montagem, por que as duas parciais bastam para
+   escrever o plano das duas tangentes, e por que elas não bastam para
+   garantir que esse plano é tangente.
+5. Explique com as suas palavras a frase “o erro dividido pelo tamanho do
+   passo vai a zero”. Use a tabela do plano certo e do plano errado.
+
+### 3. Aplicação direta
+
+6. Para $f(x, y) = xy^2$, escreva o plano tangente no ponto acima de
+   $(2,\ 1)$ e estime $f(2{,}1;\ 0{,}9)$. Compare com a conta exata.
+7. Escreva o plano que passa por $(0,\ 1,\ -1)$ com normal $(1,\ 1,\ 1)$.
+   Escreva-o como gráfico e confira se $(2,\ -1,\ -1)$ está nele.
+8. Na tarifa $Q$, estime o preço de uma corrida de $9{,}5$ km em 18 minutos a
+   partir da corrida A, $(10,\ 15)$. Compare com a conta exata e com a
+   fórmula do erro $0{,}01k^2$.
+
+### 4. Variação
+
+9. Para $f(x, y) = e^x \cos y$: mostre que $f$ é diferenciável em todo
+   ponto, escreva o plano tangente na origem e estime $f(0{,}1;\ 0{,}2)$.
+10. A distância até a origem é $r(x, y) = \sqrt{x^2 + y^2}$.
+    a) Escreva o plano tangente no ponto acima de $(3,\ 4)$ e estime
+    $r(3{,}1;\ 3{,}9)$.
+    b) Por que $r$ é diferenciável em $(3,\ 4)$, e não na origem?
+11. Uma caixa de $30 \times 20 \times 10$ cm tem volume $V = xyz$. As medidas
+    mudam para $30{,}5$, $19{,}5$ e $10{,}2$ cm. Estime a variação do volume
+    com a aproximação linear de três entradas e compare com a conta exata.
+
+### 5. Problema misto
+
+12. A perda do aquecedor com dois parâmetros (9.31, Exercício 12) é
+    $L(w, b) = 11w^2 + 6wb + b^2 - 33w - 9{,}04b + 24{,}772$.
+    a) Escreva a aproximação linear de $L$ em $(0,\ 0)$.
+    b) Estime $L(0{,}1;\ 0{,}1)$ e compare com a conta exata.
+    c) Entre os passos $(0{,}1;\ 0)$ e $(0;\ 0{,}1)$, qual derruba mais a
+    perda, segundo a aproximação? Por quê?
+13. Na lata da seção “Para que isso serve?”, o raio foi medido como 4 cm com
+    erro de até $0{,}05$ cm, e a altura como 10 cm com erro de até $0{,}1$ cm.
+    Use a aproximação linear para estimar o maior erro possível no volume.
+
+### 6. Justificativa
+
+14. Reescreva, com as suas palavras, a demonstração de que uma função
+    diferenciável num ponto é contínua nele. Em que passo a divisão pelo
+    tamanho do passo é usada?
+15. Seja $f(x, y) = \frac{x^2 y}{x^2 + y^2}$ fora da origem, com
+    $f(0, 0) = 0$. Mostre que $f$ é contínua na origem, que as duas parciais
+    na origem existem e que $f$ não é diferenciável na origem.
+16. Um colega diz: “se as duas parciais existem num ponto, a função tem
+    plano tangente nele, porque o plano é montado com as parciais”. Explique
+    o que está certo e o que está errado na frase, com um exemplo.
+
+<details>
+<summary>Dica para o Exercício 15</summary>
+
+Para a continuidade, use $x^2 \leq x^2 + y^2$, que dá
+$\lvert f \rvert \leq \lvert y \rvert$. Para a diferenciabilidade, calcule o
+erro no passo $(t,\ t)$ e divida pelo tamanho do passo.
+
+</details>
+
+<details>
+<summary>Dica para o Exercício 12 c)</summary>
+
+Na aproximação, a variação é $-33\,\Delta w - 9{,}04\,\Delta b$. Compare as duas
+parcelas para cada passo.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. b). O a) dá a variação, e não o valor (Erro 1). O c) usa a parcial no
+   ponto novo e esquece a contribuição do $y$.
+2. Normal $(3,\ -1,\ 2)$; como gráfico, $2z = 7 - 3x + y$, ou
+   $z = \frac{7 - 3x + y}{2}$. O plano $y = 4$ tem normal $(0,\ 1,\ 0)$, que
+   é horizontal: ele está em pé e não é gráfico de função de $(x, y)$. Se você
+   tentou isolar o $z$, repare que o $z$ não aparece na equação.
+3. a) e b). Em a), $1 + 2 + 3 = 6$; em b), $2 - 2 + 3 = 3$; em c),
+   $1 - 2 + 3 = 2$, que não é 0.
+4. O plano das duas tangentes é o único plano que não está em pé e cujas
+   fatias $y = b$ e $x = a$ são as duas retas tangentes. Essas fatias têm
+   inclinações $f_x$ e $f_y$, então as parciais fixam os dois números do
+   plano. Mas as parciais só conhecem a superfície ao longo das duas fatias.
+   Em outras direções a superfície pode se afastar do plano, e aí o plano não
+   é tangente. É o caso de $\frac{xy}{x^2 + y^2}$ na origem.
+5. O erro de um plano que passa pelo ponto vai a zero quando o passo
+   encolhe, seja o plano certo ou não. O que distingue o plano certo é o erro
+   encolher mais depressa que o passo. Na tabela, com $h = k = 0{,}001$, o
+   plano tangente erra $0{,}000004$, cerca de $0{,}3\%$ do passo de
+   $0{,}00141$; o plano errado erra $0{,}001004$, cerca de 71% do passo.
+6. $f(2, 1) = 2$, $f_x = y^2 = 1$ e $f_y = 2xy = 4$. O plano é
+   $z = 2 + 1(x - 2) + 4(y - 1)$. Com $h = 0{,}1$ e $k = -0{,}1$:
+   $f(2{,}1;\ 0{,}9) \approx 2 + 0{,}1 - 0{,}4 = 1{,}7$. Exato:
+   $2{,}1 \times 0{,}81 = 1{,}701$. Se você encontrou $2{,}5$, usou $k = 0{,}1$:
+   de 1 para $0{,}9$ o passo é negativo.
+7. $1(x - 0) + 1(y - 1) + 1(z + 1) = 0$, ou $x + y + z = 0$. Como gráfico,
+   $z = -x - y$. Para $(2,\ -1,\ -1)$: $2 - 1 - 1 = 0$. Está no plano.
+   Se você escreveu $z - 1$ no lugar de $z + 1$, repare que $z_0 = -1$, e
+   $z - (-1) = z + 1$.
+8. O passo é $h = -0{,}5$ e $k = 3$. Estimativa:
+   $34{,}75 + 2 \times (-0{,}5) + 0{,}8 \times 3 = 34{,}75 - 1 + 2{,}4 = 36{,}15$
+   reais. Exato: $Q(9{,}5;\ 18) = 5 + 19 + 9 + 3{,}24 = 36{,}24$. O erro,
+   $0{,}09$, é $0{,}01 \times 3^2$, como a fórmula diz. O erro cresceu em
+   relação à corrida C porque o passo no tempo é maior.
+9. As parciais são $f_x = e^x \cos y$ e $f_y = -e^x \sen y$, produtos de
+   exponencial com cosseno e com seno, contínuas em todo ponto: pelo teste,
+   $f$ é diferenciável em todo ponto. Na origem, $f = 1$, $f_x = 1$ e
+   $f_y = 0$. O plano é $z = 1 + x$. A estimativa é
+   $f(0{,}1;\ 0{,}2) \approx 1{,}1$; o exato é
+   $e^{0{,}1} \cos 0{,}2 \approx 1{,}0831$. Se o seu $f_y$ saiu $+e^x \sen y$,
+   confira a derivada do cosseno: é $-\sen$.
+10. a) $r(3, 4) = 5$, $r_x = \frac{x}{\sqrt{x^2 + y^2}} = 0{,}6$ e
+    $r_y = \frac{y}{\sqrt{x^2 + y^2}} = 0{,}8$ no ponto (9.31, Exercício 11).
+    O plano é $z = 5 + 0{,}6(x - 3) + 0{,}8(y - 4)$, e
+    $r(3{,}1;\ 3{,}9) \approx 5 + 0{,}06 - 0{,}08 = 4{,}98$. Exato:
+    $\sqrt{24{,}82} \approx 4{,}982$.
+    b) Perto de $(3,\ 4)$, as parciais existem e são contínuas: são
+    quocientes de $x$ e $y$ por $\sqrt{x^2 + y^2}$, e a raiz é contínua e não
+    nula perto desse ponto. Pelo teste, $r$ é diferenciável ali. Na origem, a
+    fatia $y = 0$ é $\lvert x \rvert$, a parcial em $x$ não existe, e $r$ não é
+    diferenciável: é a ponta do cone.
+11. As parciais em $(30,\ 20,\ 10)$ são $yz = 200$, $xz = 300$ e $xy = 600$
+    (9.31). Com os passos $0{,}5$, $-0{,}5$ e $0{,}2$:
+    $\Delta V \approx 200 \times 0{,}5 + 300 \times (-0{,}5) + 600 \times 0{,}2 = 100 - 150 + 120 = 70$
+    cm³. Exato: $30{,}5 \times 19{,}5 \times 10{,}2 - 6\,000 = 66{,}45$ cm³.
+12. a) As parciais em $(0,\ 0)$ são $-33$ e $-9{,}04$ (9.31). A aproximação é
+    $L(w, b) \approx 24{,}772 - 33w - 9{,}04b$.
+    b) $L(0{,}1;\ 0{,}1) \approx 24{,}772 - 3{,}3 - 0{,}904 = 20{,}568$. Exato:
+    $0{,}11 + 0{,}06 + 0{,}01 - 3{,}3 - 0{,}904 + 24{,}772 = 20{,}748$. O erro,
+    $0{,}18$, é a soma das parcelas de grau 2, $11w^2 + 6wb + b^2$, que o
+    plano deixa de fora.
+    c) O passo $(0{,}1;\ 0)$ muda a perda em cerca de $-3{,}3$; o passo
+    $(0;\ 0{,}1)$, em cerca de $-0{,}904$. O primeiro derruba mais, porque a
+    parcial em $w$ é maior em tamanho. A
+    [9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)
+    pergunta qual passo de um tamanho dado derruba mais, em qualquer direção.
+13. As parciais são $80\pi$ e $16\pi$. O maior erro acontece quando as duas
+    medidas erram para o mesmo lado:
+    $\lvert \Delta V \rvert \lesssim 80\pi \times 0{,}05 + 16\pi \times 0{,}1 = 4\pi + 1{,}6\pi = 5{,}6\pi \approx 17{,}6$
+    cm³. Se você subtraiu as duas parcelas, calculou o caso em que os erros se
+    compensam, que é o menor, e não o maior.
+14. Pela definição do erro,
+    $f(a + h,\ b + k) = f(a, b) + f_x h + f_y k + E$. Quando o passo vai a
+    zero, $f_x h$ e $f_y k$ vão a zero. O erro também, porque
+    $E = \frac{E}{\sqrt{h^2 + k^2}} \times \sqrt{h^2 + k^2}$ é um produto de
+    dois fatores que vão a zero. A divisão é usada aí: é a definição de
+    diferenciável que diz que o primeiro fator vai a zero. Sobra
+    $f(a + h,\ b + k) \to f(a, b)$, que é a continuidade.
+15. Contínua: fora da origem,
+    $\lvert f \rvert = \frac{x^2}{x^2 + y^2}\,\lvert y \rvert \leq \lvert y \rvert$,
+    porque a fração não passa de 1. Como $\lvert y \rvert$ vai a zero, pelo
+    confronto $f$ vai a $0 = f(0, 0)$. Parciais: $f(h, 0) = 0$ e
+    $f(0, h) = 0$, então os quocientes da definição dão 0, e
+    $f_x(0, 0) = f_y(0, 0) = 0$. Não diferenciável: o plano das tangentes é
+    $z = 0$, e o erro é o próprio $f$. No passo $(t,\ t)$, com $t > 0$,
+    $f(t, t) = \frac{t^3}{2t^2} = \frac{t}{2}$, e o tamanho do passo é
+    $\sqrt{2}\,t$. A razão é $\frac{1}{2\sqrt{2}} \approx 0{,}354$ para todo
+    $t > 0$, e não vai a zero. Se você concluiu “não diferenciável” porque
+    não é contínua, confira a continuidade: ela vale.
+16. Está certo que, com as duas parciais, se monta um plano: o plano das
+    duas tangentes, $z = f(a, b) + f_x(x - a) + f_y(y - b)$. Está errado que
+    ele seja sempre tangente. Em $\frac{xy}{x^2 + y^2}$ (com 0 na origem), as
+    parciais na origem valem 0, o plano é $z = 0$, e na diagonal a superfície
+    fica na altura $\frac{1}{2}$ por mais perto que se chegue. O plano é
+    tangente só quando a função é diferenciável.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** perto de um ponto em que a função é diferenciável, a
+  superfície $z = f(x, y)$ se confunde com o plano tangente
+  $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$, montado com as tangentes
+  das duas fatias.
+- **A equação do plano:** pelo ponto $P_0$ com normal $\vec{n} \neq \vec{0}$,
+  $n_1(x - x_0) + n_2(y - y_0) + n_3(z - z_0) = 0$. O gráfico de
+  $a + bx + cy$ é o plano com normal $(b,\ c,\ -1)$; um plano com
+  $n_3 = 0$ está em pé e não é gráfico.
+- **A aproximação linear:**
+  $f(a + h,\ b + k) \approx f(a, b) + f_x h + f_y k$, com as parciais no ponto
+  de partida. Com $n$ entradas, a soma tem uma parcela por entrada.
+- **Diferenciável:** o erro da aproximação, dividido pelo tamanho do passo
+  $\sqrt{h^2 + k^2}$, vai a zero. A mesma definição vale com $n$ entradas.
+- **O que implica o quê:** diferenciável implica contínua (e as parciais
+  existem). As parciais existirem não implica diferenciável
+  ($\frac{xy}{x^2 + y^2}$). Contínua com parciais também não
+  ($\frac{xy}{\sqrt{x^2 + y^2}}$). Parciais contínuas perto do ponto implicam
+  diferenciável, para qualquer função, e as somas, produtos e composições de
+  polinômios, senos, cossenos e exponenciais passam nesse teste em todo
+  ponto.
+- **Com o que se conecta:** a reta tangente da [9.7](../calculo-1/a-derivada)
+  e o teorema do valor médio da [9.18](../calculo-1/teorema-do-valor-medio);
+  a reta com normal da [7.33](../../geometria/retas-com-vetores) e o produto
+  escalar no espaço da [7.34](../../geometria/vetores-no-espaco); as
+  parciais da [9.31](./derivadas-parciais) e a continuidade da
+  [9.32](./limite-e-continuidade).
+
+A próxima lição,
+[9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos),
+põe a aproximação linear para andar. Um drone voa por um galpão, e a
+temperatura que ele mede depende da posição, que depende do tempo. A
+igualdade $\Delta z = f_x h + f_y k + E$ desta lição, dividida pelo tempo do
+passo, vira a regra da cadeia com dois caminhos, e a hipótese que faz o
+erro sumir na divisão é exatamente “$f$ diferenciável”.

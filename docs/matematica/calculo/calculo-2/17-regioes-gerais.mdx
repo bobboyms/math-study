@@ -1,0 +1,1205 @@
+---
+title: Integrais em regiões gerais
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import Superficie3D from '@site/src/components/Superficie3D';
+import RegioesGeraisFatia from '@site/src/components/RegioesGeraisFatia';
+import RegioesGeraisGrade from '@site/src/components/RegioesGeraisGrade';
+
+export const noLago = (x, y) => y >= x * x && y <= x + 2;
+export const prof = (x, y) => 0.2 + 0.1 * y;
+export const fmt = (v) => String(Number(v.toFixed(2))).replace('.', '{,}');
+export const areaFatia = (x) => 0.6 + 0.4 * x - 0.15 * x * x - 0.05 * x ** 4;
+export const fatiaHoriz = (y) => (0.2 + 0.1 * y) * (Math.sqrt(y) - (y < 1 ? -Math.sqrt(y) : y - 2));
+
+# Integrais em regiões gerais
+
+## Problema motivador: quantos litros cabem num lago de borda curva
+
+Um paisagista vai construir um espelho d'água, um lago raso de enfeite, num
+jardim. Ponha a origem no ponto mais ao sul do lago, com $x$ apontando para o
+leste e $y$ para o norte, os dois em metros. Visto de cima, o lago fica entre
+duas bordas:
+
+- a borda sul é a curva $y = x^2$;
+- a borda norte é um muro reto, a reta $y = x + 2$.
+
+O fundo é uma rampa. A profundidade, em metros, é
+
+$$
+p(x, y) = 0{,}2 + 0{,}1y,
+$$
+
+ou seja, 20 cm na ponta sul (a origem), 30 cm no canto oeste $(-1,\ 1)$ e
+60 cm no canto nordeste $(2,\ 4)$. A bomba precisa saber quantos litros trazer.
+
+<MapaDeNivel
+  explorer="rg-motivador"
+  f={(x, y) => (noLago(x, y) ? prof(x, y) : NaN)}
+  x={[-1.6, 2.6]}
+  y={[-0.6, 4.6]}
+  levels={[0.3, 0.4, 0.5]}
+  bands
+  n={90}
+  step={1}
+  fname="p"
+  points={[
+    {at: [0, 0], label: '0{,}2\\ \\text{m}', dx: 30, dy: 8, tone: 1},
+    {at: [-1, 1], label: '0{,}3\\ \\text{m}', dx: -28, dy: -10, tone: 1},
+    {at: [2, 4], label: '0{,}6\\ \\text{m}', dx: 30, dy: 6, tone: 1},
+  ]}
+  labels={[
+    {at: [0.2, 3.3], math: 'y = x + 2', anchor: 'end'},
+    {at: [1.75, 1.5], math: 'y = x^2', anchor: 'start'},
+  ]}
+  caption="O lago visto de cima. As faixas são mais fortes onde a água é mais funda, e as linhas marcam 30, 40 e 50 cm de profundidade. Fora do lago (cinza) não há água."
+/>
+
+Na [9.43 Integral dupla](./integral-dupla), o volume embaixo de uma superfície
+era a soma de muitas caixinhas, e na
+[9.44 Integrais iteradas](./integrais-iteradas) essa soma virou duas integrais
+de uma variável, uma dentro da outra, com limites numéricos. Aqui o volume de
+água é a integral dupla da profundidade. Só que a região não é um retângulo: a
+borda sul é curva, e o muro é inclinado.
+
+> **Pergunta central:** como escrever uma integral iterada quando a região não
+> é um retângulo? E quantos litros cabem no lago?
+
+A seção **Resolvendo o problema do lago** responde as duas perguntas.
+
+## Roteiro da lição
+
+1. Numa região que não é um retângulo, a integral dupla é a do retângulo em
+   volta dela, com a função valendo zero fora da região.
+2. Descrever a região é o passo difícil: para cada $x$, de que curva a que
+   curva vai o $y$.
+3. Com essa descrição, os limites da integral de dentro dependem de $x$, e os
+   da integral de fora são números (o teorema de Fubini numa região).
+4. A área de uma região é a integral dupla de 1, e a fórmula da área entre
+   curvas da 9.27 sai como caso particular.
+5. Com fatias horizontais, a pergunta vira: para cada $y$, de que curva a que
+   curva vai o $x$.
+6. Trocar a ordem de integração é redesenhar a região, e às vezes só uma das
+   duas ordens tem uma conta que se faz à mão.
+7. Quando a borda troca de fórmula no meio do caminho, a região se parte em
+   pedaços. Regiões redondas pedem outras coordenadas.
+
+## Para que isso serve?
+
+- **Volume de água, de terra ou de concreto num terreno de borda curva.** O
+  lago do motivador leva $1{,}62\ \text{m}^3$, ou 1 620 litros (seção
+  Resolvendo o problema do lago).
+- **Massa de uma chapa com densidade que varia.** Uma chapa triangular ocupa
+  $0 \le y \le x \le 1$ (em metros) e tem densidade $10 + 10x$ kg por metro
+  quadrado: mais grossa à direita. A massa é a integral dupla da densidade,
+  $\int_0^1 \int_0^x (10 + 10x)\,dy\,dx = \int_0^1 (10x + 10x^2)\,dx = 5 + \frac{10}{3} \approx 8{,}33$
+  kg.
+- **Probabilidade de dois tempos de espera.** Dois servidores respondem em
+  tempos $X$ e $Y$, em segundos, sorteados entre 0 e 1 de modo uniforme
+  (todo ponto do quadrado $[0, 1] \times [0, 1]$ com a mesma chance). A chance
+  de a soma ficar abaixo de meio segundo é a área do triângulo
+  $x + y \le 0{,}5$ dividida pela área do quadrado, que é 1:
+  $\int_0^{0{,}5} \int_0^{0{,}5 - x} 1\,dy\,dx = \frac{1}{8} = 12{,}5\%$. No
+  bloco de probabilidade, a região quase nunca é um retângulo: o evento
+  $X > Y$ já é um triângulo.
+- **Dentro da matemática.** A [9.46 Coordenadas polares](./coordenadas-polares)
+  descreve discos e anéis com limites que são números, e a
+  [9.47 Mudança de variáveis](./mudanca-de-variaveis) troca uma região difícil
+  de descrever por outra mais simples.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Área entre curvas e o cruzamento ([9.27 Área entre curvas](../calculo-1/area-entre-curvas)).**
+Onde as curvas $y = x^2$ e $y = x + 2$ se cruzam? Qual das duas fica por cima
+entre os cruzamentos? Qual é a área entre elas?
+
+<details>
+<summary>Conferir</summary>
+
+Igualando, $x^2 = x + 2$, ou $x^2 - x - 2 = 0$, que fatora como
+$(x - 2)(x + 1) = 0$ ([4.3 Equações do 2º grau](../../equacoes/equacoes-do-segundo-grau)):
+$x = -1$ e $x = 2$. Em $x = 0$, a reta vale 2 e a parábola vale 0, então a
+reta fica por cima. A altura de cada faixa vertical é "cima menos baixo", e a
+área é
+
+$$
+\int_{-1}^{2} \big[(x + 2) - x^2\big]\,dx = \frac{9}{2} = 4{,}5.
+$$
+
+É a região do lago: o lago tem $4{,}5\ \text{m}^2$.
+
+</details>
+
+**2. Região descrita por desigualdades ([9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis)).**
+O domínio de $g(x, y) = \sqrt{y - x^2}$ é
+$D(g) = \{(x, y) \in \mathbb{R}^2 : y \ge x^2\}$. Os pontos $(1;\ 0{,}5)$ e
+$(2,\ 5)$ estão nele?
+
+<details>
+<summary>Conferir</summary>
+
+Teste o par inteiro na desigualdade. Em $(1;\ 0{,}5)$: $0{,}5 \ge 1^2 = 1$ é
+falso, e o ponto está fora (abaixo da parábola). Em $(2,\ 5)$: $5 \ge 4$ é
+verdadeiro, e o ponto está dentro.
+
+</details>
+
+**3. Integral iterada num retângulo ([9.44 Integrais iteradas](./integrais-iteradas)).**
+Calcule $\int_0^2 \int_0^1 (x + y)\,dy\,dx$.
+
+<details>
+<summary>Conferir</summary>
+
+Por dentro, $x$ fica parado e $y$ anda de 0 a 1:
+$\int_0^1 (x + y)\,dy = \Big[xy + \frac{y^2}{2}\Big]_0^1 = x + \frac{1}{2}$. Por
+fora, $\int_0^2 \left(x + \frac{1}{2}\right) dx = \Big[\frac{x^2}{2} + \frac{x}{2}\Big]_0^2 = 2 + 1 = 3$.
+
+</details>
+
+**4. Primitiva e substituição ([9.25 Teorema fundamental](../calculo-1/teorema-fundamental-do-calculo) e [9.26 Primitivas e substituição](../calculo-1/primitivas-e-substituicao)).**
+Calcule $\int_0^1 y\,e^{y^2}\,dy$. E a função $e^{y^2}$, sem o $y$ na frente,
+tem primitiva?
+
+<details>
+<summary>Conferir</summary>
+
+Com $u = y^2$, $du = 2y\,dy$, e os limites viram $u = 0$ e $u = 1$:
+$\int_0^1 y\,e^{y^2}\,dy = \frac{1}{2}\int_0^1 e^u\,du = \frac{e - 1}{2} \approx 0{,}859$.
+Quanto a $e^{y^2}$: ela é contínua, então tem primitiva, pela primeira parte
+do teorema fundamental, a função área $\int_0^y e^{t^2}\,dt$. Mas essa
+primitiva não se escreve com polinômios, raízes, exponenciais, logaritmos e
+funções trigonométricas. A 9.25 disse o mesmo de $\sen(t^2)$. Por isso a
+segunda parte do teorema, a que transforma a integral numa subtração de
+primitivas, não ajuda a calcular $\int_x^1 e^{y^2}\,dy$ à mão.
+
+</details>
+
+## Numa região que não é retângulo, a função vale zero fora dela
+
+A soma de Riemann da 9.43 precisa de uma grade de retângulos iguais, e uma
+grade não cabe dentro de uma borda curva. A saída é colocar a região $R$
+dentro de um retângulo $Q$ que a contenha, fazer a soma em $Q$ e combinar que
+fora de $R$ a função vale zero. No lago, $Q$ é o retângulo
+$[-1, 2] \times [0, 4]$: de oeste a leste, $x$ vai de $-1$ a $2$, e de sul a
+norte, $y$ vai de $0$ a $4$.
+
+O procedimento, para uma grade de $n$ por $n$ células:
+
+1. divida $Q$ em $n \times n$ células iguais;
+2. marque o centro de cada célula;
+3. se o centro está no lago, a célula entra com a profundidade no centro
+   vezes a área da célula (o volume de uma coluninha de água);
+4. se o centro está fora, a célula entra com zero;
+5. some tudo.
+
+Mexa no deslizante e veja a soma se aproximar de um número.
+
+<RegioesGeraisGrade
+  explorer="rg-grade"
+  f={prof}
+  inside={noLago}
+  q={{x: [-1, 2], y: [0, 4]}}
+  border={{a: -1, b: 2, lo: (x) => x * x, hi: (x) => x + 2}}
+  exact={1.62}
+  unit={'\\text{m}^3'}
+  areaUnit={'\\text{m}^2'}
+  caption="O retângulo Q (tracejado) dividido em n por n células. As células com o centro no lago estão pintadas, mais fortes onde a água é mais funda; as outras entram na soma com zero. As células contornadas em laranja são as que a borda corta."
+/>
+
+Com $n = 3$, só 4 das 9 células têm o centro no lago, e a soma dá
+$\approx 1{,}956\ \text{m}^3$. Com $n = 12$ dá $\approx 1{,}632$, e com
+$n = 24$, $\approx 1{,}620$. As células que erram são as que a borda corta,
+contornadas em laranja. Uma célula dessas entra inteira ou não entra, e a
+verdade é que só um pedaço dela é lago. Mas a área total dessas células cai
+quase pela metade cada vez que $n$ dobra: de $\approx 6{,}67\ \text{m}^2$ com
+$n = 6$ para $\approx 0{,}98\ \text{m}^2$ com $n = 48$. A borda é uma curva,
+e uma curva não tem área, por isso o erro some.
+
+> **Definição.** Seja $R$ uma região limitada do plano (ela cabe dentro de
+> algum retângulo) e $f$ uma função definida em $R$. Escolha um retângulo $Q$
+> que contenha $R$ e defina $F$ em $Q$ por
+>
+> $$
+> F(x, y) = \begin{cases} f(x, y), & \text{se } (x, y) \text{ está em } R, \\ 0, & \text{se } (x, y) \text{ está em } Q \text{ fora de } R. \end{cases}
+> $$
+>
+> A **integral dupla de $f$ em $R$** é $\iint_R f(x, y)\,dA = \iint_Q F(x, y)\,dA$,
+> quando esta última existe.
+
+Duas perguntas que a definição deixa no ar:
+- **O número depende do retângulo $Q$ escolhido?** Não. Um retângulo maior só
+  acrescenta células em que $F$ vale zero, e elas somam zero.
+- **A integral existe?** A função $F$ salta de $f$ para zero na borda de $R$,
+  então ela não é contínua em $Q$, e o teorema do retângulo da 9.44 não se
+  aplica direto. Mas vale o seguinte (sem demonstração aqui): se $f$ é
+  contínua em $R$ e a borda de $R$ é feita de um número finito de gráficos de
+  funções contínuas, a integral existe. É o que a figura mostrou: os saltos
+  ficam só nas células da borda, e a área delas vai a zero.
+
+**Exemplo.** No lago, $\iint_R p\,dA$ é o volume de água. A soma da figura
+diz que ele fica perto de $1{,}62\ \text{m}^3$; a seção da resolução confirma
+o número exato.
+
+**Contraexemplo.** Integrar a profundidade no retângulo $Q$ inteiro, sem zerar
+fora do lago, dá
+
+$$
+\int_{-1}^{2} \int_0^4 (0{,}2 + 0{,}1y)\,dy\,dx = \int_{-1}^{2} 1{,}6\,dx = 4{,}8\ \text{m}^3.
+$$
+
+Esse número conta água onde não há lago, como no canto $(-1,\ 4)$: é o
+volume de um tanque retangular de $3 \times 4$ metros.
+
+<details>
+<summary>Confira: na grade com n = 3, a célula do canto sudeste de Q tem centro em (1,5; 0,67). Ela entra na soma?</summary>
+
+Não. No centro, $x^2 = 2{,}25$ e $y \approx 0{,}67$, então $y \ge x^2$ é
+falso: o centro está ao sul da borda curva, fora do lago. A célula entra com
+$F = 0$, mesmo que um pedacinho dela seja lago.
+
+</details>
+
+## Descrever a região é o passo difícil: para cada x, de que curva a que curva vai o y
+
+A grade dá uma aproximação. Para o número exato, a 9.44 cortou o sólido em
+fatias: primeiro $y$ anda com $x$ parado, depois $x$ anda. Para fazer isso
+numa região curva, antes de qualquer integral, é preciso responder uma
+pergunta sobre a região: **com $x$ parado, de onde até onde o $y$ anda dentro
+dela?**
+
+Para o lago, siga os passos:
+
+1. **Desenhe as curvas da borda:** a parábola $y = x^2$ e a reta $y = x + 2$.
+2. **Ache onde elas se cruzam**, resolvendo $x^2 = x + 2$: $x = -1$ e $x = 2$
+   (a pergunta 1 de resgate). O lago vai de $x = -1$ a $x = 2$.
+3. **Escolha um $x$ entre $-1$ e $2$**, por exemplo $x = 1$, e trace a reta
+   vertical $x = 1$.
+4. **Leia onde a reta entra e onde sai da região.** Ela entra pela parábola,
+   em $y = 1^2 = 1$, e sai pela reta, em $y = 1 + 2 = 3$. A curva de entrada
+   é a de baixo, e o teste com um número confirma qual é qual.
+5. **Confira que a entrada e a saída são sempre as mesmas curvas** para todo
+   $x$ de $-1$ a $2$. No lago são: toda reta vertical entra pela parábola e
+   sai pela reta.
+
+O resultado é a descrição do lago por desigualdades, na escrita de conjunto
+da 9.29:
+
+$$
+R = \{(x, y) : -1 \le x \le 2,\ x^2 \le y \le x + 2\}.
+$$
+
+Leia como uma instrução de duas linhas: “$x$ vai de $-1$ a $2$; para cada um
+desses $x$, $y$ vai de $x^2$ a $x + 2$”. Os limites de $x$ são números. Os
+limites de $y$ são fórmulas em $x$, porque a altura em que a reta vertical
+entra e sai muda conforme a reta anda.
+
+Teste a descrição com pontos. O ponto $P = (1,\ 2)$ cumpre $-1 \le 1 \le 2$ e
+$1 \le 2 \le 3$: está dentro. O ponto $S = (1{,}5;\ 1)$ cumpre a primeira,
+mas $2{,}25 \le 1$ é falso: está fora, ao sul da parábola. O ponto
+$Q = (-0{,}5;\ 2)$ cumpre $0{,}25 \le 2$, mas $2 \le 1{,}5$ é falso: está
+fora, ao norte do muro.
+
+<MapaDeNivel
+  explorer="rg-descricao"
+  f={(x, y) => y}
+  levels={[]}
+  x={[-1.6, 2.6]}
+  y={[-0.6, 4.6]}
+  step={1}
+  n={90}
+  region={{inside: noLago, tone: 1, opacity: 0.2, label: 'R', labelAt: [0.15, 1.6]}}
+  segments={[{from: [1, -0.6], to: [1, 4.6], tone: 0, dashed: true}, {from: [1, 1], to: [1, 3], tone: 2, width: 4}]}
+  points={[
+    {at: [1, 1], label: 'y = 1', tone: 2, dx: -30, dy: 12},
+    {at: [1, 3], label: 'y = 3', tone: 2, dx: 30, dy: 8},
+    {at: [1, 2], label: 'P', tone: 3, dx: -14, dy: -10},
+    {at: [1.5, 1], label: 'S', tone: 3, dx: 14, dy: 12},
+    {at: [-0.5, 2], label: 'Q', tone: 3, dx: -14, dy: -10},
+  ]}
+  labels={[
+    {at: [-0.3, 2.95], math: 'y = x + 2', anchor: 'end'},
+    {at: [1.8, 1.9], math: 'y = x^2', anchor: 'start'},
+  ]}
+  caption="A região R entre a parábola e a reta. A reta vertical x = 1 (tracejada) entra em R pela parábola, em y = 1, e sai pela reta, em y = 3. P está em R; S e Q, não."
+/>
+
+> **Definição.** Uma região é do **tipo I** quando pode ser escrita como
+>
+> $$
+> R = \{(x, y) : a \le x \le b,\ g_1(x) \le y \le g_2(x)\},
+> $$
+>
+> com $g_1$ e $g_2$ contínuas em $[a, b]$ e $g_1(x) \le g_2(x)$ para todo $x$
+> de $[a, b]$. Em palavras: cada reta vertical $x = c$, com $c$ entre $a$ e
+> $b$, corta $R$ num único segmento, que vai de $y = g_1(c)$ (a borda de
+> baixo) a $y = g_2(c)$ (a borda de cima).
+
+**Exemplo.** O lago: $a = -1$, $b = 2$, $g_1(x) = x^2$, $g_2(x) = x + 2$. Um
+retângulo $[a, b] \times [c, d]$ também é do tipo I, com as duas bordas
+constantes: $g_1(x) = c$ e $g_2(x) = d$.
+
+**Contraexemplo.** O anel entre os círculos de raio 1 e 2 com centro na
+origem, $1 \le x^2 + y^2 \le 4$, não é do tipo I. A reta vertical $x = 0$
+corta o anel em **dois** segmentos, de $y = -2$ a $y = -1$ e de $y = 1$ a
+$y = 2$, porque no meio fica o buraco. Nenhum par de funções $g_1$, $g_2$
+descreve isso com um segmento só. A última seção do corpo mostra o que fazer
+com ele.
+
+<details>
+<summary>Confira: no lago, onde a reta vertical x = −0,5 entra e onde sai? O ponto (−0,5; 1) está no lago?</summary>
+
+Entra em $y = (-0{,}5)^2 = 0{,}25$ e sai em $y = -0{,}5 + 2 = 1{,}5$. O
+ponto $(-0{,}5;\ 1)$ tem $0{,}25 \le 1 \le 1{,}5$: está no lago.
+
+</details>
+
+## Os limites de dentro dependem de x; os de fora são números
+
+Com a descrição pronta, a integral iterada da 9.44 se escreve do mesmo jeito,
+com uma mudança. Por dentro, $x$ fica parado e $y$ anda **de onde a reta
+vertical entra até onde ela sai**. Por isso os limites de dentro são $x^2$ e
+$x + 2$, e não dois números:
+
+$$
+\iint_R p\,dA = \int_{-1}^{2} \left[\int_{x^2}^{x + 2} (0{,}2 + 0{,}1y)\,dy\right] dx.
+$$
+
+A integral de dentro, com $x$ parado, é a área da parede de água que um corte
+vertical em $x$ mostraria: o comprimento da fatia vezes a profundidade, somado
+ao longo da fatia. Chame-a de $A(x)$. A figura mostra a reta varrendo o lago
+de oeste a leste. Cada faixa que ela deixa para trás é uma fatia, e juntas as
+fatias cobrem o lago. Depois, mova a reta e veja os limites e $A(x)$ mudarem.
+
+<RegioesGeraisFatia
+  explorer="rg-fatia-vertical"
+  x={[-1.6, 2.6]}
+  y={[-0.6, 4.6]}
+  vertical={{
+    a: -1,
+    b: 2,
+    lo: (x) => x * x,
+    hi: (x) => x + 2,
+    loTex: 'x^2',
+    hiTex: 'x + 2',
+    start: 0.5,
+    step: 0.05,
+    inner: {f: areaFatia, tex: (s) => 'A(' + fmt(s) + ') = \\int_{' + fmt(s * s) + '}^{' + fmt(s + 2) + '} (0{,}2 + 0{,}1y)\\,dy'},
+  }}
+  labels={[
+    {at: [-0.3, 2.95], math: 'y = x + 2', anchor: 'end'},
+    {at: [1.8, 1.9], math: 'y = x^2', anchor: 'start'},
+  ]}
+  caption="A reta vertical varre o lago de x = −1 a x = 2 e deixa as fatias para trás. O pedaço laranja é a fatia: começa na parábola (bolinha vazada) e termina na reta (bolinha cheia). O painel dá os limites, o comprimento e a integral de dentro."
+/>
+
+Faça a conta de dentro com $x$ parado. O $x$ aqui é um número fixo, e a
+primitiva em $y$ é a mesma de sempre:
+
+$$
+A(x) = \int_{x^2}^{x + 2} (0{,}2 + 0{,}1y)\,dy = \Big[0{,}2y + 0{,}05y^2\Big]_{y = x^2}^{y = x + 2}.
+$$
+
+Agora troque $y$ pelos dois limites e subtraia. O que muda em relação ao
+retângulo é que os limites trazem $x$ para dentro da resposta:
+
+$$
+\begin{aligned}
+A(x) &= 0{,}2(x + 2) + 0{,}05(x + 2)^2 - 0{,}2x^2 - 0{,}05x^4 \\
+&= 0{,}2x + 0{,}4 + 0{,}05x^2 + 0{,}2x + 0{,}2 - 0{,}2x^2 - 0{,}05x^4 \\
+&= 0{,}6 + 0{,}4x - 0{,}15x^2 - 0{,}05x^4.
+\end{aligned}
+$$
+
+Confira com o painel: em $x = 0{,}5$, $A = 0{,}6 + 0{,}2 - 0{,}0375 - 0{,}003125 \approx 0{,}759$.
+Nas pontas, $A(-1) = 0$ e $A(2) = 0$: ali a reta vertical toca o lago num
+ponto só, e a fatia tem comprimento zero.
+
+Repare no que sobrou. O $y$ sumiu, porque foi integrado: ele andou de uma
+borda à outra e não é mais uma entrada da conta. O $x$ ficou, porque é ele que
+diz qual fatia é. Por isso a integral de fora, em $x$, precisa ter limites
+numéricos: no fim, tem de sobrar um número, e não uma fórmula.
+
+> **Teorema (Fubini numa região do tipo I).** Seja
+> $R = \{(x, y) : a \le x \le b,\ g_1(x) \le y \le g_2(x)\}$, com $g_1$ e
+> $g_2$ contínuas em $[a, b]$ e $g_1(x) \le g_2(x)$ para todo $x$ de $[a, b]$.
+> Se $f$ é contínua em $R$, então
+>
+> $$
+> \iint_R f(x, y)\,dA = \int_a^b \left[\int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\right] dx.
+> $$
+
+Cada hipótese tem um papel. As bordas contínuas garantem que a borda de $R$
+não tem área, como na grade. A $f$ contínua garante que a integral dupla
+existe e que $A(x)$ é uma função de $x$ que se pode integrar. Sem a
+continuidade de $f$, a conclusão pode falhar até num quadrado: a função
+$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ não está definida na origem e explode
+perto dela, e em $[0, 1] \times [0, 1]$ a ordem com $dy$ por dentro dá
+$\frac{\pi}{4}$, e a com $dx$ por dentro dá $-\frac{\pi}{4}$ (as contas
+estão na [9.44](./integrais-iteradas)).
+
+<details>
+<summary>Confira: na integral de dentro de ∫ de 0 a 1 de [∫ de x² até x de f dy] dx, quem fica parado e quem anda? O que pode aparecer nos limites de dentro?</summary>
+
+Por dentro, $x$ fica parado e $y$ anda, de $y = x^2$ até $y = x$. Nos limites
+de dentro pode aparecer $x$ (a variável de fora, que está parada), mas não
+$y$: o $y$ é justamente o que está andando. Nos limites de fora só aparecem
+números.
+
+</details>
+
+## Resolvendo o problema do lago
+
+Antes da conta, uma estimativa. O lago tem $4{,}5\ \text{m}^2$ (pergunta 1 de
+resgate), e a profundidade vai de 0,2 a 0,6 m. Com uma profundidade típica de
+uns 0,4 m, o volume deve ficar perto de $4{,}5 \times 0{,}4 = 1{,}8\ \text{m}^3$,
+e com certeza entre $4{,}5 \times 0{,}2 = 0{,}9$ e $4{,}5 \times 0{,}6 = 2{,}7$.
+
+A integral de dentro já foi feita: é $A(x)$. Falta a de fora:
+
+$$
+\begin{aligned}
+\iint_R p\,dA &= \int_{-1}^{2} \left(0{,}6 + 0{,}4x - 0{,}15x^2 - 0{,}05x^4\right) dx \\
+&= \Big[0{,}6x + 0{,}2x^2 - 0{,}05x^3 - 0{,}01x^5\Big]_{-1}^{2} \\
+&= (1{,}2 + 0{,}8 - 0{,}4 - 0{,}32) - (-0{,}6 + 0{,}2 + 0{,}05 + 0{,}01) \\
+&= 1{,}28 - (-0{,}34) = 1{,}62\ \text{m}^3.
+\end{aligned}
+$$
+
+Um metro cúbico tem 1 000 litros, então o lago leva **1 620 litros**. O número
+bate com a grade ($\approx 1{,}620$ com $n = 24$) e cai dentro da estimativa,
+um pouco abaixo de 1,8. Ele fica abaixo porque a maior parte do lago está no
+sul, onde a água é rasa: o lago é mais largo em $y = 1$, onde a fatia
+horizontal mede 2 m, e se estreita até a ponta $(2,\ 4)$.
+
+Esse “pouco abaixo” tem um número. Dividindo o volume pela área, sai a
+**profundidade média**: $\frac{1{,}62}{4{,}5} = 0{,}36$ m. É a profundidade de
+um lago de fundo plano, com a mesma borda, que levaria a mesma água.
+
+<details>
+<summary>Confira: se o paisagista aprofundar o lago inteiro em 10 cm (profundidade 0,3 + 0,1y), quantos litros a mais a bomba traz?</summary>
+
+A profundidade nova é a antiga mais 0,1 em todo ponto. A integral de uma
+soma é a soma das integrais, e a integral de 0,1 em $R$ é
+$0{,}1 \times \text{área} = 0{,}1 \times 4{,}5 = 0{,}45\ \text{m}^3$. São 450
+litros a mais, 2 070 no total. A próxima seção mostra por que a integral de
+uma constante é a constante vezes a área.
+
+</details>
+
+## A área de uma região é a integral dupla de 1
+
+Ponha $f = 1$ na integral dupla. Na imagem do volume, é um bloco de altura 1
+com a região $R$ como base. Um bloco de altura 1 tem volume igual à área da
+base vezes 1. Então $\iint_R 1\,dA$ é a área de $R$.
+
+<Superficie3D
+  explorer="rg-bloco"
+  f={(x, y) => (noLago(x, y) ? 1 : NaN)}
+  x={[-1.2, 2.2]}
+  y={[-0.2, 4.2]}
+  z={[0, 1.3]}
+  floor={0}
+  n={30}
+  view={[28, 24]}
+  aspect={[1, 1.2, 0.9]}
+  ticks={{x: [-1, 1, 2], y: [2, 4], z: [1]}}
+  domainOutline={{tone: 1, width: 2.4}}
+  curves={[
+    {x: () => -1, y: () => 1, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => -0.5, y: () => 0.25, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 0, y: () => 0, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 0.5, y: () => 0.25, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 1, y: () => 1, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 1.5, y: () => 2.25, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 2, y: () => 4, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 1, y: () => 3, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 0, y: () => 2, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => -0.5, y: () => 1.5, z: (s) => s, t: [0, 1], samples: 3, tone: 1, dashed: true, width: 1.2},
+    {x: () => 0.5, y: (s) => s, z: () => 0, t: [0.25, 2.5], samples: 3, tone: 2, width: 3},
+  ]}
+  caption="Um bloco de altura 1 em cima do lago (a borda azul no chão; os tracejados são as paredes). O volume do bloco é a área da base vezes 1. A linha laranja no chão é a fatia em x = 0,5: ela tem comprimento 2,25, e o corte do bloco nessa fatia tem área 2,25 × 1. Arraste para girar."
+/>
+
+Agora faça a conta pela fatia. Com $f = 1$, a integral de dentro é
+
+$$
+\int_{g_1(x)}^{g_2(x)} 1\,dy = \Big[y\Big]_{g_1(x)}^{g_2(x)} = g_2(x) - g_1(x).
+$$
+
+É o comprimento da fatia: “cima menos baixo”, a altura da faixa vertical da
+9.27. A integral de fora soma esses comprimentos:
+
+$$
+\text{área de } R = \iint_R 1\,dA = \int_a^b \big[g_2(x) - g_1(x)\big]\,dx.
+$$
+
+É a fórmula da área entre curvas da 9.27, agora como um caso particular da
+integral dupla. No lago,
+$\int_{-1}^{2} \int_{x^2}^{x + 2} 1\,dy\,dx = \int_{-1}^{2} (x + 2 - x^2)\,dx = 4{,}5$,
+o número da pergunta 1 de resgate.
+
+Separe as duas coisas que se confundem aqui. A **área de $R$** é a integral
+de 1 e mede só a região, no chão. A **integral de $f$ em $R$** mede a altura
+$f$ somada sobre a região. As duas coincidem só quando $f = 1$. E a imagem do
+volume tem o limite que a 9.43 apontou: com $f$ negativa em parte da região,
+a integral desconta, e deixa de ser um volume.
+
+<details>
+<summary>Confira: quanto vale a integral dupla de 5 no lago? E a de 1 no retângulo [0, 3] × [0, 2]?</summary>
+
+Pela fatia, $\int_{g_1}^{g_2} 5\,dy = 5(g_2 - g_1)$, e a integral de fora dá
+$5 \times 4{,}5 = 22{,}5$: a constante vezes a área. No retângulo,
+$\int_0^3 \int_0^2 1\,dy\,dx = \int_0^3 2\,dx = 6$, que é $3 \times 2$, a área
+do retângulo.
+
+</details>
+
+## Com fatias horizontais, para cada y, de que curva a que curva vai o x
+
+A 9.27 também fatiou na horizontal, na região entre a parábola deitada
+$x = y^2$ e a reta $x = y + 2$. Essa região é o lago refletido na reta
+$y = x$: troque $x$ e $y$ nas fórmulas do lago e saem essas duas. A pergunta
+agora é a outra: **com $y$ parado, de onde até onde o $x$ anda dentro da
+região?**
+
+Os mesmos passos, com a reta deitada:
+1. as curvas se cruzam onde $y^2 = y + 2$, em $y = -1$ e $y = 2$;
+2. escolha um $y$, por exemplo $y = 0$, e trace a reta horizontal;
+3. ela entra pela esquerda, na parábola, em $x = 0^2 = 0$, e sai pela
+   direita, na reta, em $x = 0 + 2 = 2$;
+4. para todo $y$ de $-1$ a $2$, a entrada é a parábola e a saída é a reta.
+
+A região é $\{(x, y) : -1 \le y \le 2,\ y^2 \le x \le y + 2\}$, com os
+limites numéricos agora em $y$. Use os botões para comparar com as fatias
+verticais da mesma região.
+
+<RegioesGeraisFatia
+  explorer="rg-fatia-horizontal"
+  x={[-1.5, 4.6]}
+  y={[-1.7, 2.7]}
+  mode="horizontal"
+  horizontal={{c: -1, d: 2, lo: (y) => y * y, hi: (y) => y + 2, loTex: 'y^2', hiTex: 'y + 2', start: 0.5, step: 0.05}}
+  vertical={{
+    a: 0,
+    b: 4,
+    lo: (x) => (x < 1 ? -Math.sqrt(x) : x - 2),
+    hi: (x) => Math.sqrt(x),
+    loTex: (x) => (x < 1 ? '-\\sqrt{x}' : 'x - 2'),
+    hiTex: '\\sqrt{x}',
+    start: 2,
+    step: 0.05,
+  }}
+  labels={[
+    {at: [3.6, 1.2], math: 'x = y + 2', anchor: 'start'},
+    {at: [0.45, -1.15], math: 'x = y^2', anchor: 'end'},
+  ]}
+  caption="A região entre x = y² e x = y + 2. Na horizontal, toda reta entra pela parábola e sai pela reta. Na vertical, a borda de baixo troca de fórmula em x = 1: antes é o ramo de baixo da parábola, depois é a reta."
+/>
+
+Nas fatias horizontais, a integral de dentro é em $x$, com $y$ parado, e os
+limites de dentro são fórmulas em $y$. Para $\iint_R y\,dA$:
+
+$$
+\int_{-1}^{2} \left[\int_{y^2}^{y + 2} y\,dx\right] dy
+= \int_{-1}^{2} y\,(y + 2 - y^2)\,dy.
+$$
+
+Por dentro, o integrando $y$ não tem $x$: com $y$ parado, ele é uma constante,
+e integrar uma constante em $x$ é multiplicar pelo comprimento da fatia,
+$(y + 2) - y^2$. Por fora,
+
+$$
+\int_{-1}^{2} (y^2 + 2y - y^3)\,dy = \Big[\frac{y^3}{3} + y^2 - \frac{y^4}{4}\Big]_{-1}^{2}
+= \left(\frac{8}{3} + 4 - 4\right) - \left(-\frac{1}{3} + 1 - \frac{1}{4}\right) = \frac{8}{3} - \frac{5}{12} = \frac{9}{4}.
+$$
+
+Com fatias verticais, a mesma conta precisaria de duas integrais, porque a
+borda de baixo troca de fórmula em $x = 1$, como a figura mostra (a última
+seção do corpo trata disso).
+
+> **Definição e teorema (tipo II).** Uma região é do **tipo II** quando pode
+> ser escrita como
+> $R = \{(x, y) : c \le y \le d,\ h_1(y) \le x \le h_2(y)\}$, com $h_1$ e
+> $h_2$ contínuas em $[c, d]$ e $h_1(y) \le h_2(y)$ para todo $y$ de $[c, d]$:
+> cada reta horizontal corta $R$ num único segmento, da borda da esquerda,
+> $h_1$, à da direita, $h_2$. Se $f$ é contínua em $R$,
+>
+> $$
+> \iint_R f(x, y)\,dA = \int_c^d \left[\int_{h_1(y)}^{h_2(y)} f(x, y)\,dx\right] dy.
+> $$
+
+**Exemplo.** A região desta seção: $c = -1$, $d = 2$, $h_1(y) = y^2$,
+$h_2(y) = y + 2$. **Contraexemplo.** A região embaixo de uma parábola de boca
+para cima, $\{(x, y) : -1 \le x \le 1,\ 0 \le y \le 1 + x^2\}$, é do tipo I,
+mas não do tipo II. A reta horizontal $y = 1{,}5$ corta a região em dois
+segmentos, de $x = -1$ a $x \approx -0{,}71$ e de $x \approx 0{,}71$ a
+$x = 1$, porque a parábola desce até 1 no meio. Ser do tipo I não garante ser
+do tipo II, nem o contrário.
+
+<details>
+<summary>Confira: na região desta seção, onde a reta horizontal y = 1 entra e onde sai? Qual é o comprimento da fatia?</summary>
+
+Entra em $x = 1^2 = 1$ e sai em $x = 1 + 2 = 3$. O comprimento é
+$3 - 1 = 2$, a direita menos a esquerda, como na 9.27.
+
+</details>
+
+## Trocar a ordem é redesenhar a região
+
+Quando uma região é dos dois tipos e $f$ é contínua nela, os dois teoremas
+dão o mesmo número $\iint_R f\,dA$. A ordem não muda o valor. Mas ela pode
+mudar muito o trabalho, e às vezes uma das ordens não tem conta que se faça
+à mão. Veja esta integral:
+
+$$
+\int_0^1 \left[\int_x^1 e^{y^2}\,dy\right] dx.
+$$
+
+Por dentro, a primitiva de $e^{y^2}$ em $y$ não se escreve com as funções que
+conhecemos (pergunta 4 de resgate). A integral existe, mas a conta para aqui.
+A saída é descrever a mesma região com fatias na outra direção. O erro mais
+comum é trocar os limites de lugar sem olhar a região. O caminho certo passa
+pelo desenho:
+
+1. **Leia a região nos limites dados.** Por fora, $0 \le x \le 1$. Por dentro,
+   $x \le y \le 1$. Então $R = \{(x, y) : 0 \le x \le 1,\ x \le y \le 1\}$.
+2. **Desenhe.** A borda de baixo é a diagonal $y = x$, a de cima é a reta
+   $y = 1$, e a da esquerda é o eixo $y$. É o triângulo de vértices
+   $(0,\ 0)$, $(0,\ 1)$ e $(1,\ 1)$.
+3. **Ache os novos limites de fora**, olhando o desenho: no triângulo inteiro,
+   $y$ vai de 0 a 1. Eles têm de ser números.
+4. **Com $y$ parado, trace a reta horizontal** e leia onde ela entra e sai: entra
+   no eixo $y$, em $x = 0$, e sai na diagonal, em $x = y$.
+5. **Escreva e confira.** $R = \{(x, y) : 0 \le y \le 1,\ 0 \le x \le y\}$.
+   Teste um ponto: $(0{,}2;\ 0{,}7)$ cumpre $0{,}2 \le 0{,}7 \le 1$ na
+   descrição antiga e $0 \le 0{,}2 \le 0{,}7$ na nova. As duas áreas dão
+   $\frac{1}{2}$.
+
+<RegioesGeraisFatia
+  explorer="rg-troca"
+  x={[-0.4, 1.4]}
+  y={[-0.3, 1.4]}
+  tick={0.5}
+  vertical={{a: 0, b: 1, lo: (x) => x, hi: () => 1, loTex: 'x', hiTex: '1', start: 0.3, step: 0.02}}
+  horizontal={{c: 0, d: 1, lo: () => 0, hi: (y) => y, loTex: '0', hiTex: 'y', start: 0.7, step: 0.02}}
+  labels={[
+    {at: [0.62, 0.42], math: 'y = x', anchor: 'start'},
+    {at: [0.5, 1.12], math: 'y = 1'},
+  ]}
+  caption="O triângulo de vértices (0, 0), (0, 1) e (1, 1). Nas fatias verticais, y vai de x a 1; nas horizontais, x vai de 0 a y. É a mesma região descrita de dois jeitos."
+/>
+
+Com a ordem nova, a integral de dentro é em $x$, e o integrando $e^{y^2}$ não
+tem $x$: com $y$ parado, ele é uma constante.
+
+$$
+\int_0^1 \left[\int_0^y e^{y^2}\,dx\right] dy = \int_0^1 y\,e^{y^2}\,dy = \frac{e - 1}{2} \approx 0{,}859.
+$$
+
+A última integral é a da pergunta 4 de resgate, por substituição. Antes da
+conta, dava para prever a faixa do resultado: no triângulo, $e^{y^2}$ fica
+entre $e^0 = 1$ e $e^1 \approx 2{,}72$, e o triângulo tem área $\frac{1}{2}$.
+Então o valor fica entre $0{,}5$ e $1{,}36$, e $0{,}859$ cai aí dentro. Um
+computador que calcula a ordem original por aproximação numérica também chega
+a $0{,}8591$: o Fubini garante que as duas ordens dão o mesmo número, porque
+$e^{y^2}$ é contínua no triângulo, e o triângulo é dos dois tipos.
+
+Por que a troca funcionou? Na ordem nova, o comprimento da fatia, $y$,
+multiplica o integrando e transforma $e^{y^2}$ em $y\,e^{y^2}$, a derivada de
+$\frac{1}{2}e^{y^2}$. A integral sem primitiva escrita nunca chegou a ser pedida.
+
+<details>
+<summary>Confira: troque a ordem de ∫ de 0 a 2 de [∫ de 0 até x/2 de f dy] dx. Qual é a região?</summary>
+
+A região é $0 \le x \le 2$, $0 \le y \le \frac{x}{2}$: o triângulo de vértices
+$(0,\ 0)$, $(2,\ 0)$ e $(2,\ 1)$, embaixo da reta $y = \frac{x}{2}$. No
+triângulo, $y$ vai de 0 a 1. Com $y$ parado, a reta horizontal entra na reta
+$y = \frac{x}{2}$, em $x = 2y$, e sai no lado $x = 2$. A integral nova é
+$\int_0^1 \int_{2y}^{2} f\,dx\,dy$.
+
+</details>
+
+## Quando a borda troca de fórmula, a região se parte em pedaços
+
+Volte ao lago, agora com fatias horizontais. Para $y$ entre 0 e 1, a reta
+horizontal corta só a parábola: entra em $x = -\sqrt{y}$ e sai em
+$x = \sqrt{y}$. Para $y$ entre 1 e 4, ela entra pelo muro, em $x = y - 2$, e
+sai pela parábola, em $x = \sqrt{y}$. A borda da esquerda troca de fórmula em
+$y = 1$, a altura do canto oeste $(-1,\ 1)$.
+
+<RegioesGeraisFatia
+  explorer="rg-lago-dois-modos"
+  x={[-1.6, 2.6]}
+  y={[-0.6, 4.6]}
+  mode="horizontal"
+  horizontal={{
+    c: 0,
+    d: 4,
+    lo: (y) => (y < 1 ? -Math.sqrt(y) : y - 2),
+    hi: (y) => Math.sqrt(y),
+    loTex: (y) => (y < 1 ? '-\\sqrt{y}' : 'y - 2'),
+    hiTex: '\\sqrt{y}',
+    start: 0.6,
+    step: 0.05,
+    inner: {f: fatiaHoriz, tex: (s) => '\\int (0{,}2 + 0{,}1y)\\,dx \\text{ em } y = ' + fmt(s)},
+  }}
+  vertical={{a: -1, b: 2, lo: (x) => x * x, hi: (x) => x + 2, loTex: 'x^2', hiTex: 'x + 2', start: 0.5, step: 0.05, inner: {f: areaFatia, tex: (s) => 'A(' + fmt(s) + ')'}}}
+  labels={[
+    {at: [-0.3, 2.95], math: 'y = x + 2', anchor: 'end'},
+    {at: [1.8, 1.9], math: 'y = x^2', anchor: 'start'},
+  ]}
+  caption="O lago fatiado. Com fatias horizontais (o modo inicial), abaixo de y = 1 a fatia entra e sai pela parábola; acima, entra pelo muro. Leve a reta de y = 0,6 a y = 1,5 e veja a fórmula da entrada mudar no painel. O outro botão troca para as fatias verticais, para comparar."
+/>
+
+A região continua sendo do tipo II: a borda da esquerda é uma função só,
+contínua (as duas fórmulas dão $-1$ em $y = 1$). Mas, para fazer a conta, cada
+fórmula precisa da sua integral. Corte o lago na reta $y = 1$ em dois pedaços,
+$R_1$ embaixo e $R_2$ em cima. Os pedaços só se tocam num segmento, que não
+tem área, e a integral sobre $R$ é a soma das duas, como
+$\int_a^c = \int_a^b + \int_b^c$ na
+[9.24 A integral definida](../calculo-1/a-integral-definida). Na grade, é
+separar as células em dois montes e somar cada monte.
+
+$$
+\iint_R p\,dA = \underbrace{\int_0^1 \int_{-\sqrt{y}}^{\sqrt{y}} p\,dx\,dy}_{R_1} + \underbrace{\int_1^4 \int_{y - 2}^{\sqrt{y}} p\,dx\,dy}_{R_2}.
+$$
+
+Como $p$ só depende de $y$, cada integral de dentro é $p$ vezes o comprimento
+da fatia: $(0{,}2 + 0{,}1y) \times 2\sqrt{y}$ em $R_1$ e
+$(0{,}2 + 0{,}1y)(\sqrt{y} - y + 2)$ em $R_2$. Abrindo os produtos e
+integrando potências de $y$ (com $\sqrt{y} = y^{1/2}$):
+
+$$
+\begin{aligned}
+R_1:&\quad \int_0^1 \left(0{,}4y^{1/2} + 0{,}2y^{3/2}\right) dy = 0{,}4 \times \frac{2}{3} + 0{,}2 \times \frac{2}{5} \approx 0{,}3467, \\
+R_2:&\quad \int_1^4 \left(0{,}2y^{1/2} + 0{,}4 + 0{,}1y^{3/2} - 0{,}1y^2\right) dy = \frac{0{,}4}{3}(8 - 1) + 1{,}2 + \frac{0{,}2}{5}(32 - 1) - \frac{0{,}1}{3}(64 - 1) \approx 1{,}2733.
+\end{aligned}
+$$
+
+A soma é $1{,}62\ \text{m}^3$, o mesmo volume das fatias verticais, como o
+Fubini promete. Só que com duas integrais e raízes, em vez de uma integral
+de polinômio. Escolher a ordem é olhar
+a região antes: a ordem boa é a que dá menos pedaços e integrais de dentro
+mais simples.
+
+Às vezes nenhuma das duas ordens serve com uma descrição só. O anel
+$1 \le x^2 + y^2 \le 4$ não é do tipo I nem do tipo II: a reta vertical
+$x = 0{,}5$ entra e sai **duas** vezes, e a horizontal também.
+
+<MapaDeNivel
+  explorer="rg-anel"
+  f={(x, y) => x * x + y * y}
+  levels={[{c: 1, label: false}, {c: 4, label: false}]}
+  x={[-2.5, 2.5]}
+  y={[-2.5, 2.5]}
+  step={1}
+  n={90}
+  region={{inside: (x, y) => x * x + y * y >= 1 && x * x + y * y <= 4, tone: 1, opacity: 0.2}}
+  segments={[{from: [0.5, -2.5], to: [0.5, 2.5], tone: 0, dashed: true}, {from: [0.5, -1.9365], to: [0.5, -0.866], tone: 2, width: 4}, {from: [0.5, 0.866], to: [0.5, 1.9365], tone: 2, width: 4}]}
+  points={[
+    {at: [0.5, 1.9365], tone: 2, label: '1{,}94', dx: 24, dy: -6},
+    {at: [0.5, 0.866], tone: 2, label: '0{,}87', dx: 24, dy: 6},
+    {at: [0.5, -0.866], tone: 2, label: '-0{,}87', dx: 28, dy: -6},
+    {at: [0.5, -1.9365], tone: 2, label: '-1{,}94', dx: 28, dy: 6},
+  ]}
+  caption="O anel entre os círculos de raio 1 e 2. A reta x = 0,5 corta o anel em dois segmentos (laranja), um embaixo e outro em cima do buraco. Os números são as alturas em que ela entra e sai."
+/>
+
+Com fatias verticais, o anel se parte em quatro pedaços: o de cima e o de
+baixo do buraco, para $x$ de $-1$ a $1$, e os dois pedaços laterais, para
+$x$ de $-2$ a $-1$ e de $1$ a $2$. Cada pedaço é do tipo I, com bordas como
+$\sqrt{4 - x^2}$ e $\sqrt{1 - x^2}$. Cortando na outra direção, também saem
+quatro pedaços, agora do tipo II. Ou seja, o anel não é de nenhum tipo, mas é
+a união de regiões de cada tipo. A soma das quatro áreas é a do anel,
+$4\pi - \pi = 3\pi$ ([7.7 O círculo](../../geometria/circulo)). O disco
+inteiro, $x^2 + y^2 \le 1$, é do tipo I, com
+$-\sqrt{1 - x^2} \le y \le \sqrt{1 - x^2}$, mas a integral de fora,
+$\int_{-1}^{1} 2\sqrt{1 - x^2}\,dx$, pede uma técnica de primitiva que o curso
+ainda não ensinou. A conta é difícil porque retas verticais e horizontais
+não acompanham uma borda redonda. Na
+[9.46 Coordenadas polares](./coordenadas-polares), o anel vira uma descrição
+com limites numéricos nas duas variáveis, a distância ao centro entre 1 e 2
+e o ângulo de $0$ a $2\pi$.
+
+<details>
+<summary>Confira: no anel, a reta vertical x = 1,5 entra e sai quantas vezes? E a reta x = 0?</summary>
+
+Em $x = 1{,}5$ a reta passa ao lado do buraco: ela corta só o círculo de raio
+2, em $y = \pm\sqrt{4 - 2{,}25} \approx \pm 1{,}32$, e faz um segmento só. Em
+$x = 0$ ela atravessa o buraco: dois segmentos, de $-2$ a $-1$ e de $1$ a $2$.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+A integral iterada aparece escrita de vários jeitos, e todos querem dizer a
+mesma conta:
+
+| Escrita | Como ler |
+|---|---|
+| $\int_a^b \int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\,dx$ | a mais comum: o $dy$ fica mais perto de $f$ e pertence à integral de dentro; o $dx$, à de fora |
+| $\int_a^b \left[\int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\right] dx$ | a mesma, com colchetes para mostrar o que é de dentro |
+| $\int_a^b dx \int_{g_1(x)}^{g_2(x)} f(x, y)\,dy$ | comum em física: o $dx$ vem logo depois da integral de fora |
+| $\iint_R f\,dA$, $\int_R f\,dA$, $\int_R f(\mathbf{x})\,d\mathbf{x}$ | a integral na região, sem dizer a ordem; $\mathbf{x} = (x, y)$ |
+| $\int_{\mathbb{R}^2} f(\mathbf{x})\,\mathbf{1}_R(\mathbf{x})\,d\mathbf{x}$ | $\mathbf{1}_R$ vale 1 em $R$ e 0 fora: é a definição desta lição, com a função que zera fora de $R$ escrita como um produto |
+
+Nos artigos de deep learning, a última escrita é comum na probabilidade de
+um evento $R$, e o trabalho de descrever a região, que esta lição fez à mão,
+fica escondido dentro do $\mathbf{1}_R$.
+
+## Exemplos resolvidos
+
+### Exemplo 1: entre a reta e a parábola, com fatias verticais
+
+Calcule $\iint_R xy\,dA$, com $R$ a região entre $y = x^2$ e $y = x$.
+
+**Descrever a região.** As curvas se cruzam onde $x^2 = x$, ou $x(x - 1) = 0$:
+em $x = 0$ e $x = 1$. Em $x = 0{,}5$, a reta vale $0{,}5$ e a parábola
+$0{,}25$, então a reta fica por cima. Assim
+$R = \{(x, y) : 0 \le x \le 1,\ x^2 \le y \le x\}$.
+
+**Prever.** A área é $\frac{1}{2} - \frac{1}{3} = \frac{1}{6}$, e $xy$ fica
+bem abaixo de 1 nela: o resultado deve ser bem menor que $0{,}17$.
+
+**Por dentro**, com $x$ parado:
+$\int_{x^2}^{x} xy\,dy = x\,\Big[\frac{y^2}{2}\Big]_{x^2}^{x} = \frac{x(x^2 - x^4)}{2} = \frac{x^3 - x^5}{2}$.
+
+**Por fora:**
+$\int_0^1 \frac{x^3 - x^5}{2}\,dx = \frac{1}{2}\left(\frac{1}{4} - \frac{1}{6}\right) = \frac{1}{24} \approx 0{,}042$.
+Positivo e bem menor que $0{,}17$, como previsto.
+
+### Exemplo 2: a mesma região, com fatias horizontais
+
+Pause e tente: escreva a região do Exemplo 1 com $y$ por fora e refaça a
+conta. O resultado tem de ser o mesmo.
+
+**Descrever a região.** No triângulo curvo, $y$ vai de 0 a 1. Com $y$ parado,
+a reta horizontal entra pela esquerda na reta $y = x$, em $x = y$, e sai pela
+direita na parábola, em $x = \sqrt{y}$. Confira em $y = 0{,}25$: entra em
+$0{,}25$ e sai em $0{,}5$, e $0{,}25 \le 0{,}5$. Então
+$R = \{(x, y) : 0 \le y \le 1,\ y \le x \le \sqrt{y}\}$.
+
+**Por dentro**, com $y$ parado:
+$\int_y^{\sqrt{y}} xy\,dx = y\,\Big[\frac{x^2}{2}\Big]_y^{\sqrt{y}} = \frac{y(y - y^2)}{2} = \frac{y^2 - y^3}{2}$.
+
+**Por fora:**
+$\int_0^1 \frac{y^2 - y^3}{2}\,dy = \frac{1}{2}\left(\frac{1}{3} - \frac{1}{4}\right) = \frac{1}{24}$.
+O mesmo número, como garante o Fubini: $xy$ é contínua, e a região é dos dois
+tipos. Aqui as duas ordens custam o mesmo.
+
+### Exemplo 3: escolher a ordem que não parte a região
+
+Pause e tente: calcule $\iint_R y\,dA$ no triângulo $R$ limitado por
+$y = x$, $y = 2 - x$ e o eixo $x$. Antes, decida qual ordem dá menos trabalho.
+
+**Olhar a região.** O triângulo tem vértices $(0,\ 0)$, $(2,\ 0)$ e
+$(1,\ 1)$, onde as retas se cruzam ($x = 2 - x$ dá $x = 1$). Com fatias
+verticais, a borda de cima troca de fórmula em $x = 1$: é $y = x$ antes e
+$y = 2 - x$ depois. Seriam duas integrais. Com fatias horizontais, toda reta
+entra em $x = y$ (da reta $y = x$) e sai em $x = 2 - y$ (da reta
+$y = 2 - x$), para $y$ de 0 a 1. Uma integral só.
+
+**Prever.** A área é $\frac{2 \times 1}{2} = 1$, e $y$ vai de 0 a 1, com mais
+região embaixo, onde o triângulo é largo. O resultado deve ficar abaixo de
+$0{,}5$.
+
+**Conta:**
+$\int_0^1 \int_y^{2 - y} y\,dx\,dy = \int_0^1 y(2 - 2y)\,dy = 1 - \frac{2}{3} = \frac{1}{3}$.
+Pelas fatias verticais, as duas integrais dão
+$\int_0^1 \frac{x^2}{2}\,dx + \int_1^2 \frac{(2 - x)^2}{2}\,dx = \frac{1}{6} + \frac{1}{6} = \frac{1}{3}$:
+o mesmo número, com o dobro de trabalho.
+
+## Erros comuns
+
+**Pôr limites numéricos numa região curva.** É o erro mais comum desta
+lição. Integrar de $-1$ a $2$ em $x$ e de $0$ a $4$ em $y$ no lago calcula o
+retângulo em volta dele, $4{,}8\ \text{m}^3$ contra $1{,}62$ (contraexemplo
+da primeira seção). Os limites de dentro vêm da reta que entra e sai da
+região, e mudam com a posição da reta.
+
+**Deixar a variável de fora nos limites de fora, ou a de dentro nos limites
+de dentro.** Em $\int_0^{x} \int_0^1 f\,dy\,dx$, o resultado ainda teria $x$,
+que já foi integrado: a escrita não faz sentido. Os limites de fora são
+números; os de dentro podem ter só a variável de fora.
+
+**Trocar a ordem trocando os limites de lugar.** De
+$\int_0^1 \int_x^1 f\,dy\,dx$, escrever $\int_x^1 \int_0^1 f\,dx\,dy$ é o erro
+anterior: com $f = 1$, sai $1 - x$, e não um número. Os limites novos saem do
+desenho (seção Trocar a ordem).
+
+**Não ver que a borda troca de fórmula.** Usar $x = y - 2$ como borda da
+esquerda do lago para todo $y$ de 0 a 4 inclui a faixa entre o muro e a
+parábola abaixo de $y = 1$, que não é lago. O passo 5 da descrição (conferir
+que a entrada é sempre a mesma curva) pega esse erro.
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Depois da integral de dentro, por que o resultado não pode ter y, se a integral de dentro foi em y?</summary>
+
+Porque $y$ andou de uma borda à outra e foi somado: ele é como o índice de
+uma soma, que some quando a soma é feita. O que fica é uma função da
+variável que estava parada, $x$, que diz qual fatia foi somada.
+
+</details>
+
+<details>
+<summary>2. Num retângulo, as fórmulas desta lição viram as da 9.44?</summary>
+
+Sim. Um retângulo $[a, b] \times [c, d]$ é do tipo I com $g_1(x) = c$ e
+$g_2(x) = d$, constantes. Os limites de dentro deixam de depender de $x$, e
+a função que vale zero fora de $R$ nem aparece, porque $Q$ pode ser o próprio
+retângulo.
+
+</details>
+
+<details>
+<summary>3. A região é dos dois tipos e f é contínua. As duas ordens dão o mesmo número? Custam o mesmo?</summary>
+
+Dão o mesmo número: as duas são iguais a $\iint_R f\,dA$, pelos dois
+teoremas de Fubini. O custo pode ser muito diferente. No lago, as fatias
+verticais pedem uma integral e as horizontais, duas. No triângulo com
+$e^{y^2}$, uma ordem não tem conta à mão e a outra sai em duas linhas.
+
+</details>
+
+<details>
+<summary>4. A grade erra nas células cortadas pela borda. Por que esse erro some, e não some no contraexemplo do retângulo?</summary>
+
+Na grade, o erro fica só nas células da borda, e a área total delas cai pela
+metade quando $n$ dobra: vai a zero. No retângulo inteiro, o erro é
+integrar a profundidade numa área que não é lago, $12 - 4{,}5 = 7{,}5\ \text{m}^2$,
+e essa área não diminui com grade nenhuma.
+
+</details>
+
+<details>
+<summary>5. O disco é do tipo I. Por que então a 9.46 vai precisar de outras coordenadas?</summary>
+
+Descrever o disco com $x$ e $y$ é possível, e a integral existe. O problema
+é a conta: as bordas $\pm\sqrt{1 - x^2}$ deixam raízes na integral de fora, e
+num anel a região ainda se parte em quatro pedaços. Com a distância ao
+centro e o ângulo, os limites viram números, e as raízes somem.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1.1. Diga se cada região é do tipo I, do tipo II, dos dois ou de nenhum, e
+escreva a descrição de cada tipo que valer.
+
+(a) o triângulo de vértices $(1,\ 0)$, $(3,\ 0)$ e $(3,\ 2)$;
+(b) o meio disco $x^2 + y^2 \le 4$, $y \ge 0$;
+(c) o meio anel $1 \le x^2 + y^2 \le 4$, $y \ge 0$;
+(d) o meio anel $1 \le x^2 + y^2 \le 4$, $x \ge 0$.
+
+1.2. Quais destas integrais estão bem escritas? Nas outras, diga o que está
+errado.
+
+(a) $\int_0^1 \int_{x}^{2x} f\,dy\,dx$;
+(b) $\int_0^{y} \int_0^1 f\,dx\,dy$;
+(c) $\int_0^1 \int_0^{y} f\,dy\,dx$;
+(d) $\int_0^2 \int_{y/2}^{1} f\,dx\,dy$.
+
+### 2. Explicação
+
+2.1. Explique, sem fórmulas, por que os limites da integral de dentro podem
+depender da variável de fora, e os da integral de fora não podem depender de
+nada.
+
+2.2. Um colega quer trocar a ordem de $\int_0^1 \int_x^1 f\,dy\,dx$ e
+escreve $\int_0^1 \int_y^1 f\,dx\,dy$, trocando $x$ por $y$ em tudo. Desenhe as
+duas regiões e diga se as integrais são iguais.
+
+### 3. Aplicação direta
+
+3.1. Calcule $\iint_R (x + y)\,dA$, com $R$ a região entre $y = x^2$ e
+$y = \sqrt{x}$.
+
+3.2. Calcule $\int_0^2 \int_{y^2}^{4} x\,dx\,dy$. Depois desenhe a região,
+troque a ordem e confira o resultado.
+
+### 4. Variação
+
+4.1. Calcule $\int_0^1 \int_{\sqrt{x}}^{1} e^{y^3}\,dy\,dx$.
+
+4.2. Calcule $\int_0^{\pi} \int_y^{\pi} \frac{\sen x}{x}\,dx\,dy$.
+
+<details>
+<summary>Dica para o 4.1 e o 4.2</summary>
+
+Nas duas, a integral de dentro não tem primitiva que se escreva com as
+funções conhecidas. Desenhe a região e troque a ordem, como na seção Trocar
+a ordem. No 4.2, o integrando não está definido em $x = 0$; dê a ele o valor
+1 ali, o limite de $\frac{\sen x}{x}$ da
+[9.6 Teorema do confronto](../calculo-1/teorema-do-confronto), para que ele
+seja contínuo na região.
+
+</details>
+
+### 5. Problema misto
+
+5.1. Uma chapa de metal ocupa a região entre $y = x^2$ e $y = 2x$ (em metros),
+e a densidade é $1 + y$ kg por metro quadrado. Ache os pontos onde as bordas
+se cruzam, descreva a região e calcule a massa da chapa (a integral dupla da
+densidade, como no uso da chapa triangular em Para que isso serve). Qual é a
+densidade média?
+
+5.2. Escreva a área do disco $x^2 + y^2 \le 4$ como integral iterada com
+fatias horizontais. Não calcule a primitiva: use a área do círculo da
+[7.7 O círculo](../../geometria/circulo) para dizer quanto vale
+$\int_{-2}^{2} \sqrt{4 - y^2}\,dy$.
+
+### 6. Justificativa
+
+6.1. Na grade do lago, a borda corta cerca de $4n$ células quando há $n$
+células por lado (conte no painel: 44 com $n = 12$, 92 com $n = 24$).
+Cada célula tem área $\frac{3}{n} \times \frac{4}{n}$. Mostre que a área total
+das células cortadas vai a zero quando $n$ cresce, e explique por que isso
+leva a soma da grade ao volume exato.
+
+6.2. Mostre, com fatias horizontais e sem calcular nenhuma primitiva difícil,
+que $\iint_D x\,dA = 0$ no disco $D$: $x^2 + y^2 \le 1$.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1. Reconhecimento**
+
+1.1. (a) Dos dois. Tipo I: $1 \le x \le 3$, $0 \le y \le x - 1$. Tipo II:
+$0 \le y \le 2$, $y + 1 \le x \le 3$. (b) Dos dois. Tipo I: $-2 \le x \le 2$,
+$0 \le y \le \sqrt{4 - x^2}$. Tipo II: $0 \le y \le 2$,
+$-\sqrt{4 - y^2} \le x \le \sqrt{4 - y^2}$. (c) Só do tipo I. Toda reta
+vertical corta um segmento: a borda de baixo é $\sqrt{1 - x^2}$ para
+$-1 \le x \le 1$ e $0$ fora disso (uma função contínua, com duas fórmulas), e
+a de cima é $\sqrt{4 - x^2}$. A reta horizontal $y = 0{,}5$ corta dois
+segmentos, de $x \approx -1{,}94$ a $x \approx -0{,}87$ e de
+$x \approx 0{,}87$ a $x \approx 1{,}94$: não é do tipo II. (d) É a (c) girada:
+só do tipo II, com $-2 \le y \le 2$, borda da esquerda $\sqrt{1 - y^2}$ (ou 0
+fora de $[-1, 1]$) e da direita $\sqrt{4 - y^2}$. Se você marcou “dos dois”
+na (c), teste uma reta horizontal que passe pelo buraco.
+
+1.2. (a) Bem escrita: os limites de dentro têm só $x$, a variável de fora.
+(b) Errada: o limite de fora tem $y$, e o resultado não seria um número.
+(c) Errada: a integral de dentro é em $y$ e tem $y$ no próprio limite. (d)
+Bem escrita: por fora $y$ de 0 a 2, por dentro $x$ de $\frac{y}{2}$ a 1 (o
+triângulo de vértices $(0,\ 0)$, $(1,\ 0)$ e $(1,\ 2)$).
+
+**2. Explicação**
+
+2.1. A integral de dentro é feita com a variável de fora parada: ela soma uma
+fatia, e cada fatia pode começar e terminar em lugares diferentes, que
+dependem de qual fatia é. A integral de fora soma todas as fatias de uma vez;
+o que sobra no fim tem de ser um número, então os limites dela não podem
+depender de nada que ainda vá mudar.
+
+2.2. A primeira região é $0 \le x \le 1$, $x \le y \le 1$: o triângulo acima
+da diagonal $y = x$. A segunda é $0 \le y \le 1$, $y \le x \le 1$: o
+triângulo **abaixo** da diagonal. Renomear as letras reflete a região na reta
+$y = x$, e não troca a ordem. As integrais em geral são diferentes: com
+$f = y$, a primeira dá $\int_0^1 \frac{1 - x^2}{2}\,dx = \frac{1}{3}$ e a
+segunda dá $\int_0^1 y(1 - y)\,dy = \frac{1}{6}$. A troca certa é
+$\int_0^1 \int_0^y f\,dx\,dy$.
+
+**3. Aplicação direta**
+
+3.1. As curvas se cruzam em $x = 0$ e $x = 1$ ($x^2 = \sqrt{x}$ dá $x^4 = x$),
+e em $x = 0{,}25$ a raiz vale $0{,}5$ e a parábola $0{,}0625$: a raiz fica por
+cima. Por dentro,
+$\int_{x^2}^{\sqrt{x}} (x + y)\,dy = x^{3/2} - x^3 + \frac{x}{2} - \frac{x^4}{2}$.
+Por fora, $\frac{2}{5} - \frac{1}{4} + \frac{1}{4} - \frac{1}{10} = \frac{3}{10}$.
+
+3.2. Por dentro, $\Big[\frac{x^2}{2}\Big]_{y^2}^{4} = 8 - \frac{y^4}{2}$; por
+fora, $16 - \frac{32}{10} = \frac{64}{5} = 12{,}8$. A região é
+$0 \le y \le 2$, $y^2 \le x \le 4$: entre a parábola deitada $x = y^2$ e a
+reta $x = 4$, acima do eixo $x$. Com $x$ por fora, $x$ vai de 0 a 4 e $y$ de
+0 a $\sqrt{x}$:
+$\int_0^4 \int_0^{\sqrt{x}} x\,dy\,dx = \int_0^4 x^{3/2}\,dx = \frac{2}{5} \times 32 = 12{,}8$.
+Se você escreveu $y$ de $\sqrt{x}$ a 2, pegou a região do outro lado da
+parábola e chegou em $16 - 12{,}8 = 3{,}2$.
+
+**4. Variação**
+
+4.1. A região é $0 \le x \le 1$, $\sqrt{x} \le y \le 1$, ou seja, $x \le y^2$:
+à esquerda da parábola $x = y^2$. Com $y$ por fora: $0 \le y \le 1$,
+$0 \le x \le y^2$. Então
+$\int_0^1 \int_0^{y^2} e^{y^3}\,dx\,dy = \int_0^1 y^2 e^{y^3}\,dy = \frac{e - 1}{3} \approx 0{,}573$,
+com $u = y^3$. Se você chegou em $e - 1 \approx 1{,}718$, esqueceu o
+$\frac{1}{3}$ da substituição ($du = 3y^2\,dy$). Se escreveu $x$ de 0 a $y$
+(e não a $y^2$), caiu em $\int_0^1 y\,e^{y^3}\,dy$, que não tem primitiva
+escrita.
+
+4.2. A região é $0 \le y \le \pi$, $y \le x \le \pi$: o triângulo embaixo da
+diagonal, de vértices $(0,\ 0)$, $(\pi,\ 0)$ e $(\pi,\ \pi)$. Com $x$ por
+fora: $0 \le x \le \pi$, $0 \le y \le x$. O comprimento da fatia é $x$, que
+cancela o $x$ do denominador:
+$\int_0^{\pi} \int_0^x \frac{\sen x}{x}\,dy\,dx = \int_0^{\pi} \sen x\,dx = 2$.
+
+**5. Problema misto**
+
+5.1. $x^2 = 2x$ dá $x(x - 2) = 0$: $x = 0$ e $x = 2$. Em $x = 1$, a reta vale
+2 e a parábola 1: a reta fica por cima. Região:
+$0 \le x \le 2$, $x^2 \le y \le 2x$. Por dentro,
+$\int_{x^2}^{2x} (1 + y)\,dy = 2x + x^2 - \frac{x^4}{2}$. Por fora,
+$4 + \frac{8}{3} - \frac{16}{5} = \frac{52}{15} \approx 3{,}47$ kg. A área é
+$\int_0^2 (2x - x^2)\,dx = \frac{4}{3}$, e a densidade média é
+$\frac{52/15}{4/3} = \frac{13}{5} = 2{,}6$ kg por metro quadrado.
+
+5.2. $\int_{-2}^{2} \int_{-\sqrt{4 - y^2}}^{\sqrt{4 - y^2}} 1\,dx\,dy = \int_{-2}^{2} 2\sqrt{4 - y^2}\,dy$.
+A área do disco de raio 2 é $4\pi$, então $\int_{-2}^{2} \sqrt{4 - y^2}\,dy = 2\pi$:
+a área do meio disco da direita, que é exatamente a região entre o eixo $y$ e
+$x = \sqrt{4 - y^2}$.
+
+**6. Justificativa**
+
+6.1. Com cerca de $4n$ células de área $\frac{12}{n^2}$, a área total é
+cerca de $\frac{48}{n}$, que vai a zero quando $n$ cresce (com $n = 48$,
+$\approx 1$; o painel mostra $0{,}98$). A soma da grade é uma soma de
+Riemann da função $F$, que vale $p$ no lago e zero fora. Nas células inteiras
+dentro do lago, $F = p$ é contínua, e essas parcelas se aproximam da integral
+de $p$ nelas, como na 9.43. Nas células inteiras fora, $F = 0$, e não há erro
+nenhum. Sobram as cortadas: nelas, tanto a parcela da soma quanto o volume
+de verdade ficam entre 0 e $0{,}6$ vezes a área da célula (0,6 m é a maior
+profundidade). A diferença total é no máximo $0{,}6 \times \frac{48}{n}$,
+que vai a zero.
+
+6.2. Com $y$ parado, a fatia horizontal vai de $x = -\sqrt{1 - y^2}$ a
+$x = \sqrt{1 - y^2}$, simétrica em volta de $x = 0$. Por dentro,
+$\int_{-s}^{s} x\,dx = \frac{s^2}{2} - \frac{s^2}{2} = 0$, com
+$s = \sqrt{1 - y^2}$: o lado esquerdo cancela o direito. A integral de fora
+soma zeros e dá zero, sem que a raiz precise ser integrada.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** numa região que não é retângulo, a integral iterada
+  continua sendo fatia por fatia, mas os limites de dentro dependem da
+  variável de fora: a fatia começa e termina nas curvas da borda. Os limites
+  de fora são números.
+- **O passo difícil** é descrever a região: ache os cruzamentos das bordas,
+  trace uma reta na direção da fatia, leia onde ela entra e onde sai, e
+  confira que são sempre as mesmas curvas.
+- **Fubini numa região:** com bordas contínuas e $f$ contínua, a integral
+  dupla é a iterada; numa região dos dois tipos, as duas ordens dão o mesmo
+  número, com trabalhos que podem ser muito diferentes.
+- **Área:** $\iint_R 1\,dA$ é a área de $R$, e com fatias verticais ela vira
+  a fórmula $\int_a^b (g_2 - g_1)\,dx$ da 9.27.
+- **Trocar a ordem** é redesenhar a região, e é o que resolve integrais como
+  $\int_0^1 \int_x^1 e^{y^2}\,dy\,dx$, em que a primitiva de dentro não se
+  escreve.
+- **Com o que se conecta:** a área entre curvas da
+  [9.27](../calculo-1/area-entre-curvas), a escrita de regiões da
+  [9.29](./funcoes-de-varias-variaveis), a integral dupla e as iteradas da
+  [9.43](./integral-dupla) e da [9.44](./integrais-iteradas), a substituição
+  da [9.26](../calculo-1/primitivas-e-substituicao).
+- **A próxima lição,** [9.46 Coordenadas polares](./coordenadas-polares),
+  troca as coordenadas: em vez de $x$ e $y$, a distância ao centro e o ângulo. O
+  disco e o anel, que aqui pediam raízes e pedaços, viram regiões com limites
+  numéricos nas duas variáveis.

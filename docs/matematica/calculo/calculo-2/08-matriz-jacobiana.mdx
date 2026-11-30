@@ -1,0 +1,1415 @@
+---
+title: Matriz jacobiana
+---
+
+import JacobianaRadar from '@site/src/components/JacobianaRadar';
+import JacobianaTabela from '@site/src/components/JacobianaTabela';
+import JacobianaLupa from '@site/src/components/JacobianaLupa';
+import JacobianaCadeia from '@site/src/components/JacobianaCadeia';
+import JacobianaRetro from '@site/src/components/JacobianaRetro';
+
+# Matriz jacobiana
+
+## Problema motivador: o radar que mede distância e ângulo
+
+O radar de um aeroporto não mede $x$ e $y$. Ele mede outras duas coisas: a
+**distância** $r$ do avião até a antena, em quilômetros, e o **ângulo**
+$\theta$ do avião, em radianos, contado a partir do leste no sentido
+anti-horário. A tela do controlador, por sua vez, é um mapa com $x$ para o
+leste e $y$ para o norte. Por isso o computador converte cada leitura em
+coordenadas da tela:
+
+$$
+x = r\cos\theta, \qquad y = r\sen\theta.
+$$
+
+É a escrita $r(\cos\theta,\ \sen\theta)$ de um vetor de tamanho $r$ e ângulo
+$\theta$, que você viu em
+[7.30 Módulo, direção e componentes](../../geometria/modulo-direcao-e-componentes).
+
+Numa leitura, o radar marca $r = 10$ km e $\theta \approx 0{,}6435$ rad (cerca
+de $36{,}9^\circ$). Esse ângulo foi escolhido porque tem cosseno $0{,}8$ e seno
+$0{,}6$, de modo que a tela mostra o avião no ponto
+$(10 \times 0{,}8;\ 10 \times 0{,}6) = (8,\ 6)$.
+
+Agora vêm duas perguntas que o controlador faz o tempo todo:
+
+1. Na leitura seguinte, a distância subiu $0{,}1$ km e o ângulo subiu
+   $0{,}01$ rad. Para onde foi o ponto na tela? Dá para responder sem
+   recalcular seno e cosseno?
+2. O fabricante garante o radar com erro de até $0{,}1$ km na distância e de
+   até $0{,}01$ rad no ângulo. Na figura, a mancha verde da lupa reúne todas as
+   posições compatíveis com esses erros. Arraste a distância do avião: a
+   mancha fica cada vez mais larga na direção perpendicular ao raio que sai do
+   radar. Por quê, se os erros do aparelho continuam os mesmos?
+
+<JacobianaRadar
+  mode="pergunta"
+  caption="À esquerda, a tela do radar, com anéis de 10 em 10 km. O avião (ponto verde) está no ângulo θ. À direita, uma lupa em volta do avião: a mancha verde reúne as posições possíveis com erro de até 0,1 km na distância e 0,01 rad no ângulo. A linha tracejada é o raio que sai do radar. A bolinha vazada é a próxima leitura."
+/>
+
+> **Pergunta central:** quando as duas entradas $(r,\ \theta)$ mudam um pouco,
+> quanto e em que direção mudam as duas saídas $(x,\ y)$?
+
+No Cálculo 1, com uma entrada e uma saída, a resposta seria uma derivada só.
+Aqui há duas entradas e duas saídas, e portanto quatro derivadas parciais:
+cada saída em relação a cada entrada. Esta lição arruma essas quatro
+derivadas numa tabela, a **matriz jacobiana**. Depois mostra que essa tabela
+é a matriz de uma transformação linear, como as da álgebra linear. Voltamos ao
+radar na seção “Resolvendo o problema do radar”, com as duas perguntas
+respondidas.
+
+## Roteiro da lição
+
+1. Quando a saída é uma lista de números, cada saída tem as suas derivadas
+   parciais; a tabela delas, com uma linha por saída e uma coluna por entrada,
+   é a matriz jacobiana.
+2. Com uma saída só, a jacobiana tem uma linha só: são os números do gradiente,
+   escritos deitados.
+3. Se a função é diferenciável, perto do ponto a jacobiana multiplicada pelo
+   passo dá a variação da saída, com um erro que encolhe mais depressa que o
+   passo.
+4. A coluna de cada entrada mostra para onde vai um passo nessa entrada: um
+   quadradinho vira quase um paralelogramo, como na transformação linear.
+5. Fazer uma função depois da outra multiplica as jacobianas, na ordem do
+   produto de matrizes.
+6. A retropropagação de uma rede neural faz esse produto a partir da perda,
+   da saída para a entrada.
+
+## Para que isso serve?
+
+- **Medir o efeito de um erro de leitura.** No radar, um erro de $0{,}01$ rad
+  no ângulo desloca o avião $0{,}1$ km na tela quando ele está a 10 km, e
+  $0{,}5$ km quando ele está a 50 km. A jacobiana entrega esses números sem
+  nenhuma simulação (seção “Resolvendo o problema do radar”).
+- **Robôs.** Um braço com dois segmentos de 1 m, ombro no ângulo $\theta_1$ e
+  cotovelo no ângulo $\theta_2$, põe a mão em
+  $(\cos\theta_1 + \cos(\theta_1 + \theta_2);\ \sen\theta_1 + \sen(\theta_1 + \theta_2))$.
+  Com $\theta_1 = 0$ e $\theta_2 = \frac{\pi}{2}$, a mão está em $(1,\ 1)$, e
+  a jacobiana é
+  $\begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$. Girar só o cotovelo
+  $0{,}01$ rad move a mão cerca de $(-0{,}01;\ 0)$: 1 cm para a esquerda
+  (Exemplo 4).
+- **Integrais em outras coordenadas.** O conjunto das leituras com $0{,}2$ km
+  de largura em $r$ e $0{,}02$ rad em $\theta$ cobre na tela uma área de $r \times 0{,}2 \times 0{,}02$ km²:
+  $0{,}04$ km² a 10 km e $0{,}2$ km² a 50 km. O fator $r$ é o determinante da
+  jacobiana, e é ele que corrige as áreas quando uma integral troca de
+  coordenadas, em [9.47 Mudança de variáveis](./mudanca-de-variaveis).
+- **Uma camada de rede neural.** A camada
+  $\vec{z} = W\vec{x} + \vec{b}$ com
+  $W = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$ tem jacobiana $W$ em
+  qualquer ponto. Aumentar $x_1$ em $0{,}1$ muda $\vec{z}$ em
+  $0{,}1 \times (2,\ 1) = (0{,}2;\ 0{,}1)$, sempre.
+- **Treinar a rede.** A retropropagação multiplica as jacobianas das camadas,
+  começando pela perda. Na rede pequena da seção da retropropagação, essa
+  ordem custa 8 multiplicações, e a ordem contrária custa 12. Numa rede com camadas de 1 000
+  neurônios, cada passo custa um milhão de multiplicações em vez de um
+  bilhão.
+- **Dentro da matemática.** As duas lições seguintes,
+  [9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor) e
+  [9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz),
+  partem do caso de uma saída só (seção “Com uma saída só, a jacobiana é uma
+  linha”, desta lição).
+
+## Ideias anteriores que voltam aqui
+
+Sete peças antigas sustentam esta lição. Tente cada pergunta antes de abrir a
+resposta.
+
+**1. De [9.31 Derivadas parciais](./derivadas-parciais) e
+[9.12 Derivadas de seno e cosseno](../calculo-1/derivadas-de-seno-e-cosseno).**
+Para $x = r\cos\theta$, quanto valem $\frac{\partial x}{\partial r}$ e
+$\frac{\partial x}{\partial \theta}$? E no ponto $r = 10$, com
+$\cos\theta = 0{,}8$ e $\sen\theta = 0{,}6$?
+
+<details>
+<summary>Conferir</summary>
+
+Na parcial em relação a $r$, o $\theta$ fica congelado, e $\cos\theta$ é uma
+constante multiplicando $r$: $\frac{\partial x}{\partial r} = \cos\theta$. Na
+parcial em relação a $\theta$, o $r$ é a constante, e a derivada de
+$\cos\theta$ é $-\sen\theta$: $\frac{\partial x}{\partial \theta} = -r\sen\theta$.
+No ponto, os valores são $0{,}8$ e $-10 \times 0{,}6 = -6$.
+
+</details>
+
+**2. De [9.33 Plano tangente](./plano-tangente-e-diferenciabilidade).** Para
+$f(x, y) = x^2 y$, que vale $2$ em $(1,\ 2)$, estime $f(1{,}1;\ 1{,}9)$ com a
+aproximação linear. O que quer dizer “$f$ é diferenciável em $(1,\ 2)$”?
+
+<details>
+<summary>Conferir</summary>
+
+As parciais são $f_x = 2xy$ e $f_y = x^2$, que em $(1,\ 2)$ valem $4$ e $1$.
+O passo é $h = 0{,}1$ em $x$ e $k = -0{,}1$ em $y$. A aproximação linear dá
+
+$$
+f(1{,}1;\ 1{,}9) \approx 2 + 4 \times 0{,}1 + 1 \times (-0{,}1) = 2{,}3,
+$$
+
+e a conta exata dá $1{,}21 \times 1{,}9 = 2{,}299$. Ser diferenciável em
+$(1,\ 2)$ quer dizer que o erro dessa aproximação encolhe mais depressa que o
+tamanho do passo. Em conta: o erro dividido pelo tamanho do passo vai a zero
+quando o passo vai a zero.
+
+</details>
+
+**3. De [9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente).**
+Qual é o gradiente de $f(x, y) = x^2 y$ em $(1,\ 2)$?
+
+<details>
+<summary>Conferir</summary>
+
+É o vetor das parciais, $\nabla f(1, 2) = (4,\ 1)$. Repare que a aproximação
+da pergunta anterior é $2 + \nabla f \cdot (0{,}1;\ -0{,}1)$: o produto
+escalar do gradiente com o passo.
+
+</details>
+
+**4. De [9.34 Regra da cadeia com vários caminhos](./regra-da-cadeia-com-varios-caminhos).**
+A quantidade $z$ depende de $u$ e $v$, e cada uma delas depende de $x$ e $y$.
+Escreva $\frac{\partial z}{\partial x}$. Teste com $z = uv$, $u = x + y$,
+$v = x - y$, no ponto $(2,\ 1)$.
+
+<details>
+<summary>Conferir</summary>
+
+Há dois caminhos de $x$ até $z$: um passa por $u$, o outro por $v$. Cada
+caminho contribui com o produto das derivadas ao longo dele, e as
+contribuições se somam:
+
+$$
+\frac{\partial z}{\partial x} = \frac{\partial z}{\partial u}\frac{\partial u}{\partial x} + \frac{\partial z}{\partial v}\frac{\partial v}{\partial x}.
+$$
+
+No teste, $u = 3$ e $v = 1$; então $\frac{\partial z}{\partial u} = v = 1$,
+$\frac{\partial z}{\partial v} = u = 3$, e as derivadas internas valem $1$.
+O resultado é $1 \times 1 + 3 \times 1 = 4$. Conferindo direto:
+$z = (x + y)(x - y) = x^2 - y^2$, cuja parcial em $x$ é $2x = 4$.
+
+</details>
+
+**5. De [11.6 Transformações lineares](../../algebra-linear/transformacoes-lineares).**
+Para onde a matriz $A = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$ leva
+$\vec{e}_1$ e $\vec{e}_2$? E o vetor $(0{,}1;\ 0)$?
+
+<details>
+<summary>Conferir</summary>
+
+As colunas da matriz são os destinos: $\vec{e}_1$ vai para $(2,\ 1)$ e
+$\vec{e}_2$ vai para $(-1,\ 1)$. O vetor $(0{,}1;\ 0)$ é $0{,}1\,\vec{e}_1$,
+então vai para $0{,}1 \times (2,\ 1) = (0{,}2;\ 0{,}1)$.
+
+</details>
+
+**6. De [11.7 Produto de matrizes](../../algebra-linear/produto-de-matrizes).**
+Se $A$ é $2 \times 3$ e $B$ é $3 \times 4$, qual é o formato de $AB$? Que
+transformação $AB$ faz primeiro? Calcule
+$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$.
+
+<details>
+<summary>Conferir</summary>
+
+$AB$ é $2 \times 4$: o $3$ do meio precisa ser igual nas duas, e as pontas dão
+o formato. Multiplicar por $AB$ é aplicar primeiro $B$ e depois $A$. Cada
+entrada do produto é uma linha da primeira vezes uma coluna da segunda:
+a entrada $(1,\ 1)$ é $1 \times 0 + 2 \times 1 = 2$, e o produto inteiro é
+$\begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$.
+
+</details>
+
+**7. De [11.9 Determinante](../../algebra-linear/determinante).** Por quanto a
+matriz $A$ da pergunta 5 multiplica as áreas?
+
+<details>
+<summary>Conferir</summary>
+
+Por $\lvert \det A \rvert = \lvert 2 \times 1 - (-1) \times 1 \rvert = 3$. Um
+quadrado de lado 1 vira um paralelogramo de área 3, e qualquer figura tem a
+área multiplicada por 3.
+
+</details>
+
+## Com várias saídas, cada saída ganha uma linha de derivadas parciais
+
+Olhe para a conversão do radar como uma máquina só: ela recebe dois números,
+$r$ e $\theta$, e devolve dois números, $x$ e $y$. Cada saída, sozinha, é uma
+função de duas variáveis, como as da
+[9.29 Funções de várias variáveis](./funcoes-de-varias-variaveis). E cada uma tem duas
+derivadas parciais: uma em relação a $r$, outra em relação a $\theta$. São
+quatro derivadas ao todo, e quatro números soltos são difíceis de usar. A
+tabela os arruma em três passos:
+
+1. Escreva as saídas de cima para baixo, uma linha para cada saída.
+2. Escreva as entradas da esquerda para a direita, uma coluna para cada
+   entrada.
+3. Na casa da linha de uma saída e da coluna de uma entrada, escreva a parcial
+   dessa saída em relação a essa entrada.
+
+Na figura, os botões destacam uma linha ou uma coluna. A linha de $x$ são as
+duas ligações que **chegam** a $x$; a coluna de $\theta$ são as duas
+ligações que **saem** de $\theta$. O segundo botão de cima troca o radar por
+uma função de três entradas e duas saídas, que vira uma tabela de 2 linhas e 3
+colunas.
+
+<JacobianaTabela
+  presets={[
+    {
+      label: 'Radar: 2 entradas, 2 saídas',
+      formula: 'f(r, \\theta) = (r\\cos\\theta,\\ r\\sen\\theta)',
+      inputs: ['r', '\\theta'],
+      outputs: ['x', 'y'],
+      inputsText: ['r', 'θ'],
+      outputsText: ['x', 'y'],
+      entries: [['\\cos\\theta', '-r\\sen\\theta'], ['\\sen\\theta', 'r\\cos\\theta']],
+      cellW: 84,
+      atPoint: '\\text{em } r = 10,\\ \\theta \\approx 0{,}6435:\\quad \\begin{bmatrix} 0{,}8 & -6 \\\\ 0{,}6 & 8 \\end{bmatrix}',
+    },
+    {
+      label: '3 entradas, 2 saídas',
+      formula: 'f(x, y, z) = (xyz,\\ x + y^2 - z)',
+      inputs: ['x', 'y', 'z'],
+      outputs: ['f_1', 'f_2'],
+      inputsText: ['x', 'y', 'z'],
+      outputsText: ['f₁', 'f₂'],
+      entries: [['yz', 'xz', 'xy'], ['1', '2y', '-1']],
+      cellW: 58,
+      atPoint: '\\text{em } (1,\\ 2,\\ 3):\\quad \\begin{bmatrix} 6 & 3 & 2 \\\\ 1 & 4 & -1 \\end{bmatrix}',
+    },
+  ]}
+  caption="À esquerda, cada entrada ligada a cada saída: cada ligação é uma derivada parcial. À direita, a mesma informação em tabela, com uma linha por saída e uma coluna por entrada. Os botões acendem uma linha (azul) ou uma coluna (laranja) nos dois desenhos ao mesmo tempo."
+/>
+
+Para escrever a definição, falta uma notação. Uma função que recebe uma lista
+de $n$ números e devolve uma lista de $m$ números se escreve
+$f\colon \mathbb{R}^n \to \mathbb{R}^m$ (lê-se “$f$ de erre-ene em
+erre-eme”). O conjunto $\mathbb{R}^n$ é o das listas de $n$ números, de
+[11.2 Vetores com muitas coordenadas](../../algebra-linear/vetores-com-muitas-coordenadas).
+A saída é uma lista $(f_1, \ldots, f_m)$, e cada $f_i$ é uma função de $n$
+variáveis. O radar é uma $f\colon \mathbb{R}^2 \to \mathbb{R}^2$.
+
+> **Definição.** Seja $f\colon \mathbb{R}^n \to \mathbb{R}^m$, com saídas
+> $f_1, \ldots, f_m$, e seja $\vec{p}$ um ponto onde todas as derivadas
+> parciais $\frac{\partial f_i}{\partial x_j}$ existem. A **matriz
+> jacobiana** de $f$ em $\vec{p}$ é a matriz $m \times n$
+>
+> $$
+> J_f(\vec{p}) = \begin{bmatrix}
+> \frac{\partial f_1}{\partial x_1}(\vec{p}) & \cdots & \frac{\partial f_1}{\partial x_n}(\vec{p}) \\
+> \vdots & & \vdots \\
+> \frac{\partial f_m}{\partial x_1}(\vec{p}) & \cdots & \frac{\partial f_m}{\partial x_n}(\vec{p})
+> \end{bmatrix}.
+> $$
+>
+> A entrada da linha $i$ e coluna $j$ é a parcial da saída $f_i$ em relação à
+> entrada $x_j$. São $m$ linhas, uma por saída, e $n$ colunas, uma por
+> entrada.
+
+Traduzindo os símbolos: $J$ é de “jacobiana”, o índice $f$ diz de qual função,
+e o $\vec{p}$ entre parênteses diz em que ponto as parciais foram calculadas.
+Quando a função e o ponto estão claros, escreve-se só $J$.
+
+**Exemplo.** No radar, as saídas são $x = r\cos\theta$ e $y = r\sen\theta$.
+As parciais de $x$ são as da pergunta 1 de “Ideias anteriores que voltam
+aqui”. As de $y$ saem do mesmo jeito: $\sen\theta$ em relação a $r$, e
+$r\cos\theta$ em relação a $\theta$.
+
+$$
+J_f(r, \theta) = \begin{bmatrix} \cos\theta & -r\sen\theta \\ \sen\theta & r\cos\theta \end{bmatrix},
+\qquad
+J_f(10;\ 0{,}6435) = \begin{bmatrix} 0{,}8 & -6 \\ 0{,}6 & 8 \end{bmatrix}.
+$$
+
+**Contraexemplo.** A função $f(x, y) = (\lvert x \rvert,\ y)$ não tem
+jacobiana na origem. A primeira saída, $\lvert x \rvert$, tem um bico em
+$x = 0$, e por isso a parcial $\frac{\partial f_1}{\partial x}$ não existe ali
+([9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)).
+Falta uma casa da tabela, e sem ela não há matriz.
+
+**Uma convenção, e não um teorema.** “Linha = saída, coluna = entrada” é uma
+escolha de arrumação. É a da maioria dos livros de cálculo, e é a deste curso.
+Alguns textos de aprendizado de máquina guardam os mesmos números na
+arrumação transposta, $n \times m$, com uma linha por entrada. Os números são
+os mesmos; o que muda é a casa em que cada um fica. Ao ler um artigo, confira pelo
+formato: se $f$ leva 3 números a 2, a jacobiana deste curso é $2 \times 3$.
+Você também vai encontrar outros nomes para a mesma matriz, como
+$Df(\vec{p})$.
+
+<details>
+<summary>Confira: qual é o formato da jacobiana de f(x, y, z) = (x + yz, xy), e quais são as suas linhas?</summary>
+
+São 3 entradas e 2 saídas, então a jacobiana é $2 \times 3$. A linha da
+primeira saída, $x + yz$, tem as parciais em $x$, $y$ e $z$: $1$, $z$ e $y$.
+A linha da segunda, $xy$, tem $y$, $x$ e $0$ (a segunda saída não depende de
+$z$):
+
+$$
+J_f = \begin{bmatrix} 1 & z & y \\ y & x & 0 \end{bmatrix}.
+$$
+
+Se você montou uma tabela $3 \times 2$, pôs as entradas nas linhas: é a
+arrumação transposta.
+
+</details>
+
+## Com uma saída só, a jacobiana é uma linha: o gradiente deitado
+
+Agora tome uma função com várias entradas e **uma** saída, como
+$f(x, y) = x^2 y$. Pela definição, a jacobiana tem $m = 1$ linha e $n = 2$
+colunas:
+
+$$
+J_f(x, y) = \begin{bmatrix} 2xy & x^2 \end{bmatrix},
+\qquad
+J_f(1, 2) = \begin{bmatrix} 4 & 1 \end{bmatrix}.
+$$
+
+Esses números já apareceram: são as coordenadas do gradiente da pergunta 3,
+$\nabla f(1, 2) = (4,\ 1)$. A diferença está só na arrumação. O gradiente é
+um vetor. Quando é preciso escrevê-lo como matriz, este curso o escreve em pé,
+como coluna (a [9.37](./gradiente-em-relacao-a-um-vetor) fixa essa
+convenção). A jacobiana é uma linha: o gradiente deitado. Trocar coluna por
+linha desse jeito é tomar a transposta, de
+[11.3 Matrizes](../../algebra-linear/matrizes):
+
+> **Uma saída só.** Se $f\colon \mathbb{R}^n \to \mathbb{R}$ tem todas as
+> parciais em $\vec{p}$, a jacobiana é a matriz linha $1 \times n$
+>
+> $$
+> J_f(\vec{p}) = \begin{bmatrix} \frac{\partial f}{\partial x_1}(\vec{p}) & \cdots & \frac{\partial f}{\partial x_n}(\vec{p}) \end{bmatrix} = \nabla f(\vec{p})^{\mathsf{T}},
+> $$
+>
+> com o gradiente escrito como coluna.
+
+Por que guardar as duas escritas? Porque cada uma entra num tipo de conta: a
+jacobiana em linha entra num produto de matrizes, e o gradiente, como vetor,
+entra num produto escalar. A jacobiana em linha multiplica um passo $\vec{h}$, escrito em coluna, pela
+regra linha por coluna, e o resultado é um número:
+
+$$
+J_f(1, 2)\,\vec{h} = \begin{bmatrix} 4 & 1 \end{bmatrix}\begin{bmatrix} 0{,}1 \\ -0{,}1 \end{bmatrix} = 0{,}3 = \nabla f(1, 2) \cdot \vec{h}.
+$$
+
+É a mesma conta da aproximação linear da pergunta 2. Linha vezes coluna é o
+produto escalar, como em [11.3 Matrizes](../../algebra-linear/matrizes).
+
+A figura mostra os três casos extremos da definição, em que a entrada, a
+saída ou as duas têm um número só. Com uma saída só, a
+tabela tem uma linha. Com uma entrada só, como numa curva
+$t \mapsto (\cos t,\ \sen t)$, ela tem uma coluna: as derivadas de cada
+coordenada em relação a $t$, que formam o vetor velocidade da curva. E com uma
+entrada e uma saída, a tabela tem uma casa só, a derivada $f'(x)$ do
+Cálculo 1.
+
+<JacobianaTabela
+  presets={[
+    {
+      label: 'Uma saída',
+      formula: 'f(x, y) = x^2 y',
+      inputs: ['x', 'y'],
+      outputs: ['f'],
+      inputsText: ['x', 'y'],
+      outputsText: ['f'],
+      entries: [['2xy', 'x^2']],
+      cellW: 66,
+      rowNote: 'Com uma saída só, esta linha é a jacobiana inteira: os números do gradiente, deitados.',
+      atPoint: 'J_f(1, 2) = \\begin{bmatrix} 4 & 1 \\end{bmatrix},\\qquad \\nabla f(1, 2) = \\begin{bmatrix} 4 \\\\ 1 \\end{bmatrix}',
+    },
+    {
+      label: 'Uma entrada',
+      formula: 'f(t) = (\\cos t,\\ \\sen t)',
+      inputs: ['t'],
+      outputs: ['x', 'y'],
+      inputsText: ['t'],
+      outputsText: ['x', 'y'],
+      entries: [['{-\\sen t}'], ['\\cos t']],
+      cellW: 76,
+      colNote: 'Com uma entrada só, esta coluna é a jacobiana inteira: o vetor velocidade da curva.',
+      atPoint: 'J_f(0) = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}',
+    },
+    {
+      label: 'Uma de cada',
+      formula: 'f(x) = x^3',
+      inputs: ['x'],
+      outputs: ['f'],
+      inputsText: ['x'],
+      outputsText: ['f'],
+      entries: [['3x^2']],
+      cellW: 66,
+      rowNote: 'Com uma entrada e uma saída, a tabela tem uma casa só: a derivada do Cálculo 1.',
+      atPoint: 'J_f(2) = \\begin{bmatrix} 12 \\end{bmatrix} = f\'(2)',
+    },
+  ]}
+  caption="Os três casos extremos. Uma saída: a jacobiana é uma linha, com os números do gradiente. Uma entrada: é uma coluna, com as derivadas de cada coordenada da curva. Uma de cada: é a derivada do Cálculo 1, numa tabela de uma casa."
+/>
+
+Não confunda os dois objetos: **o gradiente $\nabla f$ é um vetor** (em
+pé, quando escrito como matriz) e **a jacobiana $J_f$ é uma matriz linha**.
+Os números são os mesmos, e a ordem também. A pergunta “linha ou coluna?” só
+importa quando eles entram num produto de matrizes, e aí errar a arrumação
+produz um produto de formatos que não encaixam.
+
+<details>
+<summary>Confira: escreva a jacobiana e o gradiente de f(x, y, z) = x + 2y + 3z.</summary>
+
+As parciais são $1$, $2$ e $3$ em qualquer ponto. A jacobiana é a linha
+$\begin{bmatrix} 1 & 2 & 3 \end{bmatrix}$, de formato $1 \times 3$, e o
+gradiente é o vetor $(1,\ 2,\ 3)$, que em pé fica
+$\begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$.
+
+</details>
+
+## Perto do ponto, a jacobiana vezes o passo dá a variação da saída
+
+Volte à primeira pergunta do radar. Em
+[9.33 Plano tangente](./plano-tangente-e-diferenciabilidade), cada função de
+duas variáveis ganhou uma aproximação linear. O radar tem duas saídas, então
+ganha duas aproximações, uma para $x$ e outra para $y$. Com o passo
+$(\Delta r,\ \Delta\theta)$:
+
+$$
+\begin{aligned}
+\Delta x &\approx \frac{\partial x}{\partial r}\,\Delta r + \frac{\partial x}{\partial \theta}\,\Delta\theta, \\
+\Delta y &\approx \frac{\partial y}{\partial r}\,\Delta r + \frac{\partial y}{\partial \theta}\,\Delta\theta.
+\end{aligned}
+$$
+
+Olhe para o lado direito. A primeira linha é a linha de $x$ da jacobiana
+multiplicada pelo passo, termo a termo, e somada. A segunda é a linha de $y$
+multiplicada pelo mesmo passo. É exatamente o produto de uma matriz por um
+vetor, lido por linhas, de [11.3 Matrizes](../../algebra-linear/matrizes).
+Então as duas aproximações cabem numa escrita só:
+
+$$
+\begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} \approx J \begin{bmatrix} \Delta r \\ \Delta\theta \end{bmatrix}.
+$$
+
+Nada de novo aconteceu na conta: são as duas aproximações da 9.33, empilhadas.
+O que mudou é a escrita, que agora trata as duas saídas de uma vez.
+
+Com os números do radar, em $r = 10$ e com o passo
+$(\Delta r,\ \Delta\theta) = (0{,}1;\ 0{,}01)$:
+
+$$
+\begin{bmatrix} 0{,}8 & -6 \\ 0{,}6 & 8 \end{bmatrix}\begin{bmatrix} 0{,}1 \\ 0{,}01 \end{bmatrix}
+= \begin{bmatrix} 0{,}08 - 0{,}06 \\ 0{,}06 + 0{,}08 \end{bmatrix}
+= \begin{bmatrix} 0{,}02 \\ 0{,}14 \end{bmatrix}.
+$$
+
+A conta exata, com seno e cosseno, dá $(0{,}0190;\ 0{,}1405)$. A diferença é de
+cerca de 1 metro num deslocamento de cerca de 140 metros.
+
+Quão boa é a aproximação depende do tamanho do passo. Na figura, a caixa da
+esquerda são as leituras possíveis em volta de $(10;\ 0{,}6435)$, divididas
+numa malha. À direita, em azul, está para onde a função do radar leva essa
+malha. Em laranja tracejado, está para onde a jacobiana a levaria. Os dois
+quadros da figura ampliam o desenho quando a caixa encolhe, como uma lupa, e
+por isso a malha ocupa sempre o mesmo espaço. Encolha a caixa e observe, no
+painel, o erro em porcentagem do passo.
+
+<JacobianaLupa
+  preset="radar"
+  mode="erro"
+  caption="Entrada: a caixa de leituras em volta de r = 10 km e θ ≈ 0,6435 rad. Saída: em azul, a malha levada pela função do radar (as linhas de θ fixo são retas que saem do radar, e as de r fixo são arcos); em laranja tracejado, a malha levada pela jacobiana, que é feita de retas paralelas. Com a caixa grande, os arcos se afastam das retas. Com a caixa pequena, as duas malhas se confundem."
+/>
+
+Com a caixa de $\pm 3$ km e $\pm 0{,}3$ rad (o deslizante em 30), a malha da
+jacobiana erra por até 24% do maior passo na tela. Com a caixa dez vezes menor
+(deslizante em 3), o erro cai para cerca de 2,4%. Com a caixa do próprio radar
+(deslizante em 1), para menos de 1%. Dividir o passo por 10 dividiu o erro
+**relativo** por cerca de 10. O erro em si é o erro relativo vezes o passo, e
+os dois foram divididos por 10: então o erro caiu cerca de 100 vezes. É
+isso que quer dizer “o erro encolhe mais depressa que o passo”. O radar mostra
+mais do que a definição exige. A condição de diferenciável da 9.33, agora para
+várias saídas de uma vez, pede só que o erro relativo vá a zero, em qualquer
+ritmo. No radar, ele vai a zero na mesma proporção do passo.
+
+> **Diferenciável e aproximação linear.** Uma função
+> $f\colon \mathbb{R}^n \to \mathbb{R}^m$ é **diferenciável** em $\vec{p}$
+> quando cada saída $f_i$ é diferenciável em $\vec{p}$, no sentido da 9.33.
+> Nesse caso, a jacobiana existe e
+>
+> $$
+> \lim_{\vec{h} \to \vec{0}} \frac{\lVert f(\vec{p} + \vec{h}) - f(\vec{p}) - J_f(\vec{p})\,\vec{h} \rVert}{\lVert \vec{h} \rVert} = 0.
+> $$
+>
+> Em palavras: para passos $\vec{h}$ pequenos,
+> $f(\vec{p} + \vec{h}) \approx f(\vec{p}) + J_f(\vec{p})\,\vec{h}$, com um
+> erro que, dividido pelo tamanho do passo, vai a zero.
+
+Os símbolos: $\vec{h}$ é o passo, uma lista com uma coordenada para cada
+entrada; $J_f(\vec{p})\,\vec{h}$ é a matriz vezes esse vetor; e
+$\lVert \ldots \rVert$ é o módulo, que mede o tamanho do erro e o do passo.
+
+**Por que “a melhor” aproximação linear.** A variação da saída,
+$f(\vec{p} + \vec{h}) - f(\vec{p})$, é aproximada por
+$\vec{h} \mapsto J\vec{h}$, uma transformação linear do passo (11.6). Nenhuma
+outra matriz faz o erro encolher mais depressa que o passo. Para ver por quê,
+suponha que uma matriz $A$ faça isso, e dê um passo só na entrada $j$:
+$\vec{h} = t\,\vec{e}_j$, com $t$ pequeno. Então
+$f(\vec{p} + t\vec{e}_j) - f(\vec{p}) \approx t\,A\vec{e}_j$. Divida por $t$ e
+faça $t$ ir a zero: à esquerda sobra a lista das parciais em relação a $x_j$;
+à direita, $A\vec{e}_j$, que é a coluna $j$ de $A$. Então cada coluna de $A$
+é a coluna correspondente da jacobiana, e $A = J_f(\vec{p})$.
+
+Um cuidado com o nome: a variação $J\vec{h}$ é linear em $\vec{h}$, e a saída
+aproximada, $f(\vec{p}) + J\vec{h}$, soma uma constante a ela. Como na seção
+“Linear e afim” de 11.6, essa soma é uma função afim do passo, do mesmo jeito
+que a reta tangente é afim. O costume é chamar a reta tangente e esta
+aproximação de “aproximação linear”.
+
+**Contraexemplo: a tabela existir não basta.** Tome a função de
+[9.31](./derivadas-parciais), $g(x, y) = \frac{xy}{x^2 + y^2}$ fora da origem
+e $g(0, 0) = 0$, e monte $f(x, y) = (g(x, y),\ x)$. As parciais de $g$ na
+origem existem e valem $0$, então a tabela existe:
+$J_f(0, 0) = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}$. Mas ande na
+diagonal, com o passo $\vec{h} = (t,\ t)$. A primeira saída vale
+$g(t, t) = \frac{t^2}{2t^2} = \frac{1}{2}$ para todo $t \neq 0$, enquanto a
+primeira linha de $J\vec{h}$ dá $0$. O erro fica em $\frac{1}{2}$ por menor
+que seja o passo; dividido pelo tamanho do passo, ele cresce sem limite. A
+função não é diferenciável na origem, e a jacobiana não a aproxima ali. A
+9.33 dá um teste prático, que vale para qualquer função: se as parciais
+existem e são contínuas perto do ponto, a função é diferenciável no ponto.
+Na $g$, o teste não se aplica, porque as parciais dela não são contínuas na
+origem. Já nas funções feitas de somas, produtos e composições de
+polinômios, senos, cossenos e exponenciais, como o radar, as parciais são
+contínuas em todo ponto, e o teste garante a diferenciabilidade.
+
+<details>
+<summary>Confira: use a jacobiana de f(x, y) = (x²y, x + 3y) em (1, 2) para estimar f(1,1; 1,9).</summary>
+
+No ponto, $f(1, 2) = (2,\ 7)$. As linhas da jacobiana são as parciais de
+$x^2 y$, que são $2xy$ e $x^2$, e as de $x + 3y$, que são $1$ e $3$. Em
+$(1,\ 2)$:
+$J = \begin{bmatrix} 4 & 1 \\ 1 & 3 \end{bmatrix}$. O passo é
+$\vec{h} = (0{,}1;\ -0{,}1)$, e
+$J\vec{h} = (0{,}4 - 0{,}1;\ 0{,}1 - 0{,}3) = (0{,}3;\ -0{,}2)$. A estimativa é
+$f(1{,}1;\ 1{,}9) \approx (2{,}3;\ 6{,}8)$. A conta exata dá
+$(2{,}299;\ 6{,}8)$. A segunda saída saiu exata porque $x + 3y$ já é afim.
+
+</details>
+
+## As colunas são os passos de cada entrada, e o quadradinho vira quase um paralelogramo
+
+A seção anterior leu $J\vec{h}$ por linhas: uma linha para cada saída. Agora
+leia por colunas, como em 11.6. Um passo $\vec{h} = (h_1,\ h_2)$ é
+$h_1\vec{e}_1 + h_2\vec{e}_2$, então
+
+$$
+J\vec{h} = h_1 \times (\text{coluna } 1) + h_2 \times (\text{coluna } 2).
+$$
+
+Um passo só na primeira entrada move a saída, aproximadamente,
+$h_1$ vezes a primeira coluna. Um passo só na segunda entrada move a saída
+$h_2$ vezes a segunda coluna. É o que as colunas de uma matriz fazem em 11.6:
+elas são os destinos de $\vec{e}_1$ e $\vec{e}_2$. Então, se a função é
+diferenciável, perto do ponto os passos da saída se comportam como os da
+transformação linear cuja matriz é a jacobiana.
+
+Siga os passos com a função $f(x, y) = (x^2 - y,\ xy)$ no ponto $(2,\ 1)$,
+onde $f(2, 1) = (3,\ 2)$. Vamos chamar as saídas de $u = x^2 - y$ e
+$v = xy$. As parciais são
+
+$$
+J_f(x, y) = \begin{bmatrix} 2x & -1 \\ y & x \end{bmatrix},
+\qquad
+J_f(2, 1) = \begin{bmatrix} 4 & -1 \\ 1 & 2 \end{bmatrix}.
+$$
+
+1. Desenhe um quadradinho de lado $h$ centrado em $(2,\ 1)$.
+2. Ande $0{,}1$ só em $x$. A jacobiana prevê que a saída anda
+   $0{,}1 \times (4,\ 1) = (0{,}4;\ 0{,}1)$. A função anda
+   $f(2{,}1;\ 1) - f(2, 1) = (0{,}41;\ 0{,}1)$.
+3. Ande $0{,}1$ só em $y$. A previsão é
+   $0{,}1 \times (-1,\ 2) = (-0{,}1;\ 0{,}2)$, e a função anda exatamente
+   isso, porque as duas saídas são afins em $y$ quando $x$ está fixo.
+4. Os lados do quadradinho viram, aproximadamente, as setas $h$ vezes a
+   coluna 1 e $h$ vezes a coluna 2. O quadradinho vira quase o paralelogramo
+   dessas duas setas.
+
+<JacobianaLupa
+  preset="curva"
+  mode="colunas"
+  caption="Entrada: o quadradinho de lado h centrado em (2, 1). A seta azul anda h/2 em x e a laranja anda h/2 em y, do centro até o lado do quadradinho. Saída: a imagem do quadradinho pela função (verde), as mesmas setas multiplicadas pela jacobiana e o paralelogramo em que a jacobiana leva o quadradinho inteiro (tracejado). As bolinhas vazadas são para onde a função leva as pontas dos passos. Encolha h: a imagem verde se encaixa no paralelogramo."
+/>
+
+Repare que as colunas não são perpendiculares: $(4,\ 1)$ e $(-1,\ 2)$ fazem
+um ângulo que não é reto, e o paralelogramo é torto. Isso é o caso geral. O
+radar, que você vai ver na próxima seção, tem colunas perpendiculares, mas
+isso é uma particularidade dele.
+
+**A área.** Pelo [11.9 Determinante](../../algebra-linear/determinante), a
+transformação linear de matriz $J$ multiplica toda área por
+$\lvert \det J \rvert$. Então o paralelogramo de lados $h$ vezes cada coluna tem área
+$\lvert \det J \rvert \times h^2$. Aqui
+$\det J = 4 \times 2 - (-1) \times 1 = 9$, e o paralelogramo tem 9 vezes a
+área do quadradinho. A imagem verde não é exatamente o paralelogramo. Por
+isso a área verde dividida pela área do quadradinho, no painel, passa um
+pouco de 9 com o quadradinho grande. Essa razão se aproxima de 9 quando $h$
+encolhe. A área da imagem fica, então, perto de $\lvert \det J \rvert \times h^2$,
+e esse fato, com as hipóteses que ele exige, é a ferramenta de
+[9.47 Mudança de variáveis](./mudanca-de-variaveis).
+
+**Quando a função é linear, a aproximação é exata.** Se
+$f(\vec{x}) = A\vec{x}$, cada saída é uma soma de entradas multiplicadas por
+números fixos, e as parciais são esses números: $J_f = A$ em todo ponto. O
+mesmo vale para a camada $W\vec{x} + \vec{b}$: o $\vec{b}$ não depende de
+$\vec{x}$, e a jacobiana é $W$. Nesses casos, o quadradinho vira exatamente
+um paralelogramo, como na malha de 11.6, e não há erro nenhum.
+
+<details>
+<summary>Confira: no radar, em r = 10, para onde a jacobiana manda um passo de 0,01 rad só no ângulo? Que tamanho tem esse deslocamento?</summary>
+
+O passo é $0{,}01\,\vec{e}_2$, e ele vai para $0{,}01$ vezes a coluna de
+$\theta$: $0{,}01 \times (-6,\ 8) = (-0{,}06;\ 0{,}08)$. O tamanho é
+$\sqrt{0{,}06^2 + 0{,}08^2} = 0{,}1$ km.
+
+</details>
+
+## Resolvendo o problema do radar
+
+Agora as duas perguntas do começo têm resposta.
+
+**Primeira pergunta: a próxima leitura.** A leitura mudou
+$(\Delta r,\ \Delta\theta) = (0{,}1;\ 0{,}01)$, e a seção da aproximação já
+fez a conta: o ponto anda cerca de $(0{,}02;\ 0{,}14)$, e a tela passa de
+$(8,\ 6)$ para cerca de $(8{,}02;\ 6{,}14)$. A conta exata dá
+$(8{,}0190;\ 6{,}1405)$. A previsão usou os quatro números da jacobiana,
+calculados uma vez para o ponto, e nenhum seno nem cosseno novo.
+
+**Segunda pergunta: por que a mancha alarga longe do radar.** Leia as colunas
+da jacobiana do radar:
+
+$$
+J = \begin{bmatrix} \cos\theta & -r\sen\theta \\ \sen\theta & r\cos\theta \end{bmatrix}
+= \Bigg[\ \underbrace{\begin{matrix} \cos\theta \\ \sen\theta \end{matrix}}_{\text{coluna de } r}\ \ \underbrace{\begin{matrix} -r\sen\theta \\ r\cos\theta \end{matrix}}_{\text{coluna de } \theta}\ \Bigg].
+$$
+
+- A **coluna de $r$** é $(\cos\theta,\ \sen\theta)$, o vetor de tamanho 1 que
+  aponta do radar para o avião. Um erro de $\Delta r$ na distância empurra o
+  ponto $\Delta r$ km **ao longo do raio**, em qualquer distância.
+- A **coluna de $\theta$** é $r(-\sen\theta,\ \cos\theta)$: perpendicular ao
+  raio, e de tamanho $r$. Um erro de $\Delta\theta$ no ângulo empurra o ponto
+  $r\,\Delta\theta$ km **de través**, isto é, de lado, na direção
+  perpendicular ao raio. É o comprimento de um arco de raio $r$ e
+  abertura $\Delta\theta$, como em
+  [7.17 Radianos](../../geometria/radianos).
+
+Com erros de até $0{,}1$ km e $0{,}01$ rad, a mancha é quase um retângulo de
+$0{,}2$ km ao longo do raio e $0{,}02\,r$ km de través. A 10 km, ela tem
+$0{,}2$ km por $0{,}2$ km. A 50 km, tem $0{,}2$ km por $1$ km. O aparelho é o
+mesmo; o que cresce é o fator $r$ na coluna de $\theta$.
+
+A área também sai da jacobiana. O determinante é
+$\det J = r\cos^2\theta + r\sen^2\theta = r$. Então a mancha tem $r$ vezes a
+área da caixa de leituras, e essa caixa tem área $0{,}2 \times 0{,}02 = 0{,}004$.
+Por isso a mancha cobre $0{,}04$ km² a 10 km e $0{,}2$ km² a 50 km.
+
+O fator de área $\lvert \det J \rvert$ é local: ele vale perto do ponto em
+que a jacobiana foi calculada, e muda de um ponto para outro (no radar, ele
+é a distância $r$). E ele tem um caso de borda no próprio radar. Com
+$r = 0$, o determinante é $0$, e a coluna de $\theta$ é o vetor nulo. Em
+palavras: todas as leituras com distância $0$, de qualquer ângulo, caem no
+mesmo ponto da tela, a antena. Ali a jacobiana achata o quadradinho de
+leituras num segmento, de área zero, e não dá para voltar da tela para a
+leitura: o ângulo se perdeu. Por isso a mudança de coordenadas da
+[9.47](./mudanca-de-variaveis) vai pedir determinante diferente de zero, a
+não ser num pedaço de área zero, como a própria antena.
+
+<JacobianaRadar
+  mode="resposta"
+  caption="A mesma tela, agora com a jacobiana. Na lupa, a seta azul é 0,1 vezes a coluna de r (sempre 0,1 km, ao longo do raio) e a laranja é 0,01 vezes a coluna de θ (0,01 vezes r km, de través). Somadas, elas chegam perto da bolinha vazada, a próxima leitura. Arraste a distância: só a seta laranja cresce."
+/>
+
+## Uma função depois da outra: as jacobianas se multiplicam
+
+Agora junte duas funções em sequência. A função $f$ leva $(x,\ y)$ a
+$(u,\ v)$, e a função $g$ leva $(u,\ v)$ a $(z,\ w)$. A composta $g \circ f$
+leva $(x,\ y)$ direto a $(z,\ w)$. Qual é a jacobiana dela?
+
+Há duas maneiras de achar a resposta, e elas precisam concordar.
+
+**Pelas transformações.** Perto do ponto $\vec{p}$, $f$ se comporta como a
+matriz $J_f(\vec{p})$: um passo $\vec{h}$ na entrada vira um passo de
+aproximadamente $J_f(\vec{p})\,\vec{h}$ no meio. A função $g$ recebe esse
+passo perto do ponto $f(\vec{p})$, onde ela se comporta como a matriz
+$J_g(f(\vec{p}))$. Então o passo de saída é aproximadamente
+$J_g(f(\vec{p}))\,\big(J_f(\vec{p})\,\vec{h}\big)$. Duas transformações
+lineares em sequência são o produto das matrizes, com a matriz da função que
+age primeiro à direita,
+como em [11.7](../../algebra-linear/produto-de-matrizes): $AB$ faz primeiro
+$B$ e depois $A$. Por isso a jacobiana da composta deve ser
+$J_g(f(\vec{p}))\,J_f(\vec{p})$.
+
+**Pela regra da cadeia com vários caminhos.** Pela 9.34, a parcial de $z$ em
+relação a $x$ soma os dois caminhos, um por $u$ e um por $v$:
+
+$$
+\frac{\partial z}{\partial x} = \frac{\partial z}{\partial u}\frac{\partial u}{\partial x} + \frac{\partial z}{\partial v}\frac{\partial v}{\partial x}.
+$$
+
+Agora olhe para os fatores. O primeiro de cada parcela,
+$\frac{\partial z}{\partial u}$ e $\frac{\partial z}{\partial v}$, forma a
+linha de $z$ em $J_g$. O segundo, $\frac{\partial u}{\partial x}$ e
+$\frac{\partial v}{\partial x}$, forma a coluna de $x$ em $J_f$. Multiplicar
+par com par e somar é a regra linha por coluna do produto de matrizes. Então
+cada casa da jacobiana da composta é uma casa de $J_g J_f$, e as duas
+maneiras chegam à mesma fórmula.
+
+Veja com números. Use a $f$ da seção anterior,
+$f(x, y) = (x^2 - y,\ xy) = (u,\ v)$, e $g(u, v) = (uv,\ u + v^2) = (z,\ w)$,
+no ponto $(2,\ 1)$. Primeiro, o ponto do meio: $f(2, 1) = (3,\ 2)$. As
+jacobianas são
+
+$$
+J_f(2, 1) = \begin{bmatrix} 4 & -1 \\ 1 & 2 \end{bmatrix},
+\qquad
+J_g(u, v) = \begin{bmatrix} v & u \\ 1 & 2v \end{bmatrix},
+\qquad
+J_g(3, 2) = \begin{bmatrix} 2 & 3 \\ 1 & 4 \end{bmatrix}.
+$$
+
+Escolha uma casa na figura. A animação acende o caminho por $u$, depois o
+caminho por $v$, e por fim a soma, na árvore e na matriz ao mesmo tempo.
+
+<JacobianaCadeia caption="Em cima, a árvore de dependências: cada seta carrega a derivada daquela ligação no ponto. Embaixo, o produto das jacobianas. O caminho por u (azul) usa a casa azul da primeira matriz e a casa azul da segunda; o caminho por v (laranja), as duas casas laranja. A soma dos dois caminhos é a casa verde do resultado." />
+
+As quatro casas dão
+
+$$
+J_g(3, 2)\,J_f(2, 1) = \begin{bmatrix} 2 \times 4 + 3 \times 1 & 2 \times (-1) + 3 \times 2 \\ 1 \times 4 + 4 \times 1 & 1 \times (-1) + 4 \times 2 \end{bmatrix} = \begin{bmatrix} 11 & 4 \\ 8 & 7 \end{bmatrix}.
+$$
+
+**Conferência pela composta escrita direto.** Substituindo $u$ e $v$:
+$z = (x^2 - y)\,xy = x^3 y - xy^2$ e $w = (x^2 - y) + x^2 y^2$. As parciais em
+$(2,\ 1)$ são $z_x = 3x^2 y - y^2 = 11$, $z_y = x^3 - 2xy = 4$,
+$w_x = 2x + 2xy^2 = 8$ e $w_y = -1 + 2x^2 y = 7$. A mesma matriz. A
+conferência numérica da 9.31 também confirma os quatro números: com
+$h = 0{,}001$, o quociente
+$\frac{z(2 + h,\ 1) - z(2, 1)}{h}$ dá $11{,}006$, e os outros três quocientes
+do mesmo tipo dão $3{,}998$, $8{,}002$ e $7{,}004$.
+
+> **Regra da cadeia com jacobianas.** Sejam
+> $f\colon \mathbb{R}^n \to \mathbb{R}^m$ diferenciável em $\vec{p}$ e
+> $g\colon \mathbb{R}^m \to \mathbb{R}^k$ diferenciável em $f(\vec{p})$. Então
+> $g \circ f$ é diferenciável em $\vec{p}$ e
+>
+> $$
+> J_{g \circ f}(\vec{p}) = J_g\big(f(\vec{p})\big)\,J_f(\vec{p}).
+> $$
+>
+> Os formatos encaixam: $(k \times m)(m \times n) = k \times n$, com $k$
+> saídas e $n$ entradas, como deve ser a jacobiana da composta.
+
+Três detalhes da fórmula, cada um com o seu motivo:
+
+- **$J_g$ é calculada em $f(\vec{p})$, e não em $\vec{p}$.** A função $g$
+  trabalha no ponto do meio, $(3,\ 2)$, que é o que ela recebe. É o mesmo
+  cuidado de $f'(g(x))$ em
+  [9.11 Regra da cadeia](../calculo-1/regra-da-cadeia). Calcular $J_g$ em
+  $(2,\ 1)$ daria
+  $\begin{bmatrix} 1 & 2 \\ 1 & 2 \end{bmatrix}$, e o produto sairia
+  $\begin{bmatrix} 6 & 3 \\ 6 & 3 \end{bmatrix}$, errado.
+- **$J_g$ fica à esquerda.** A ordem da escrita é a do produto de matrizes:
+  quem age por último fica à esquerda. Na ordem trocada,
+  $J_f J_g = \begin{bmatrix} 7 & 8 \\ 4 & 11 \end{bmatrix}$, outra matriz. E
+  com formatos diferentes, como $f\colon \mathbb{R}^3 \to \mathbb{R}^2$ e
+  $g\colon \mathbb{R}^2 \to \mathbb{R}$, a ordem trocada
+  $(2 \times 3)(1 \times 2)$ nem existe.
+- **As hipóteses são de diferenciabilidade, e não só de parciais.** Tome
+  $g(u, v) = \frac{u^2 v}{u^2 + v^2}$ fora da origem, $g(0, 0) = 0$, e a reta
+  $f(t) = (t,\ t)$. As parciais de $g$ na origem existem e valem $0$, porque
+  $g$ é zero sobre os dois eixos. Então o produto
+  $J_g(0, 0)\,J_f(0) = \begin{bmatrix} 0 & 0 \end{bmatrix}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$
+  dá $0$. Mas $g(f(t)) = \frac{t^3}{2t^2} = \frac{t}{2}$, cuja derivada é
+  $\frac{1}{2}$. A fórmula falhou porque $g$ não é diferenciável na origem.
+
+Os casos de borda conferem a regra. Com uma entrada e uma saída em cada
+função, as matrizes são $1 \times 1$, e a fórmula é a regra da cadeia do
+Cálculo 1, $(g \circ f)'(x) = g'(f(x))\,f'(x)$. Com $f$ uma curva
+$t \mapsto (x(t),\ y(t))$ e $g$ de saída numérica, o produto é linha vezes
+coluna, $\begin{bmatrix} g_x & g_y \end{bmatrix}\begin{bmatrix} x' \\ y' \end{bmatrix} = g_x x' + g_y y'$:
+a fórmula da 9.34 para um caminho que passa por $x$ e outro que passa por $y$.
+
+<details>
+<summary>Confira: f leva 3 números a 2, e g leva 2 números a 4. Qual é o formato de cada jacobiana e o da composta? A ordem J_f J_g existe?</summary>
+
+$J_f$ é $2 \times 3$ e $J_g$ é $4 \times 2$. O produto $J_g J_f$ é
+$(4 \times 2)(2 \times 3) = 4 \times 3$: 4 saídas e 3 entradas, como a
+composta $g \circ f$, que leva 3 números a 4. A ordem trocada seria
+$(2 \times 3)(4 \times 2)$, e o 3 do meio não encontra o 4: o produto não
+existe.
+
+</details>
+
+## A retropropagação multiplica jacobianas da saída para a entrada
+
+Uma rede neural é uma composição longa: camada, função de ativação, camada,
+ativação, e no fim a perda, que é um número. Pela regra da seção anterior, a
+jacobiana da perda em relação à entrada é o produto das jacobianas de todas
+as etapas, desde que cada etapa seja diferenciável no ponto. Veja numa rede
+bem pequena, em que essa hipótese vale.
+
+- **Entrada:** $\vec{x} = (1,\ 2)$.
+- **Camada:** $\vec{z} = W\vec{x} + \vec{b}$, com
+  $W = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$ e
+  $\vec{b} = (1,\ -4)$. Então $\vec{z} = (2 - 2 + 1;\ 1 + 2 - 4) = (1,\ -1)$.
+  A jacobiana da camada é $W$ (seção anterior).
+- **Ativação ReLU**, de [11.7](../../algebra-linear/produto-de-matrizes):
+  $a_i = \max(0,\ z_i)$, coordenada por coordenada. Então
+  $\vec{a} = (1,\ 0)$. A derivada de $\max(0,\ z)$ vale 1 para $z > 0$ e 0
+  para $z < 0$; em $z = 0$ há um bico e ela não existe. Cada $a_i$ depende só
+  de $z_i$, então fora da diagonal a jacobiana tem zeros:
+  $J_{\text{ReLU}} = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$, com o 0
+  da segunda casa porque $z_2 = -1$ é negativo. Nenhum $z_i$ é zero, então a
+  ReLU é diferenciável neste ponto.
+- **Perda:** $L = (a_1 - 2)^2 + (a_2 - 3)^2$, que é o quadrado da distância
+  até o valor desejado $(2,\ 3)$. Aqui $L = 1 + 9 = 10$. As parciais são
+  $2(a_1 - 2) = -2$ e $2(a_2 - 3) = -6$, e a jacobiana é a linha
+  $J_L = \begin{bmatrix} -2 & -6 \end{bmatrix}$.
+
+A jacobiana da perda em relação a $\vec{x}$ é uma linha $1 \times 2$, o
+produto $J_L\,J_{\text{ReLU}}\,W$. Pela associatividade de 11.7 (mudar os
+parênteses de lugar não muda o produto), há duas ordens para fazer a conta, e
+as duas dão o mesmo resultado. O custo é que muda. A figura compara as duas.
+
+<JacobianaRetro caption="Em cima, a rede, com a jacobiana de cada etapa embaixo dela. Embaixo, o produto feito em duas ordens. Começando pela perda (a retropropagação), cada passo é uma linha vezes uma matriz, e o que segue para o passo seguinte é outra linha. Começando pela entrada, o primeiro passo é matriz vezes matriz. As duas ordens terminam em (−4, 2)." />
+
+Começando pela perda, a conta anda da saída para a entrada, e cada passo
+recebe uma linha e devolve uma linha:
+
+$$
+\begin{bmatrix} -2 & -6 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} -2 & 0 \end{bmatrix},
+\qquad
+\begin{bmatrix} -2 & 0 \end{bmatrix}\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} -4 & 2 \end{bmatrix}.
+$$
+
+Então $\frac{\partial L}{\partial x_1} = -4$ e
+$\frac{\partial L}{\partial x_2} = 2$. Para conferir, escreva a perda direto
+em função de $x_1$ e $x_2$ e calcule no computador o quociente
+$\frac{L(x_1 + h,\ x_2) - L(x_1, x_2)}{h}$ com $h = 0{,}001$, e o mesmo em
+$x_2$: saem $-3{,}996$ e $2{,}001$.
+
+O motivo de começar pela perda é o formato. A perda é um número só, então
+$J_L$ tem uma linha só, e linha vezes matriz dá outra linha. Cada passo
+custa uma multiplicação por casa da matriz. Começando pela entrada, o
+primeiro passo multiplica duas matrizes inteiras. Na rede pequena, começar
+pela perda são dois passos de linha vezes matriz $2 \times 2$, com 4
+multiplicações cada: 8 ao todo. Começar pela entrada custa 8 multiplicações
+em $J_{\text{ReLU}}W$ e mais 4 na linha vezes o resultado: 12 ao todo.
+
+Numa rede com camadas de 1 000 neurônios, a diferença cresce muito. Começando
+pela perda, cada passo é uma linha de 1 000 números vezes uma matriz
+$1\,000 \times 1\,000$: um milhão de multiplicações. Começando pela entrada,
+um passo multiplica duas matrizes $1\,000 \times 1\,000$: um bilhão de
+multiplicações.
+
+Dois avisos para não guardar uma imagem errada:
+
+- Na prática, ninguém monta a matriz diagonal da ReLU. Multiplicar uma linha
+  por essa diagonal é zerar as casas das coordenadas com $z_i < 0$, e os
+  programas fazem só isso. A conta é a mesma.
+- O treino quer a derivada da perda em relação aos **pesos** $W$, e não em
+  relação a $\vec{x}$. Cada camada recebe uma linha: a derivada da perda em
+  relação à saída dela. A
+  [9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz)
+  usa essa derivada, escrita em pé como um gradiente $\vec{g}$, para calcular
+  a derivada da perda em relação aos pesos.
+
+Na trilha de deep learning, a lição 1.10, “Retropropagação”, faz essa conta nó
+a nó numa rede desenhada como grafo, e a lição 1.11, “Modo direto e modo
+reverso”, compara as duas ordens em geral.
+
+<details>
+<summary>Confira: na rede acima, por que a segunda coordenada da linha virou 0 logo no primeiro passo? O que isso diz sobre o segundo neurônio?</summary>
+
+Porque a segunda casa da diagonal da ReLU é 0, já que $z_2 = -1$ é negativo.
+Mudar $\vec{x}$ um pouquinho mantém $z_2$ negativo, e $a_2$ continua 0. Então
+a perda não sente o segundo neurônio nesse ponto: o caminho que passa por ele
+está desligado. Por isso a derivada da perda em relação a $\vec{x}$ só recebe
+a contribuição do primeiro neurônio: $-2$ vezes a primeira linha de $W$,
+$-2 \times (2,\ -1) = (-4,\ 2)$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma jacobiana 2 por 2
+
+Calcule a jacobiana de $f(x, y) = (xy^2,\ 3x - y)$ em $(2,\ 1)$.
+
+**Previsão:** são 2 entradas e 2 saídas, então a matriz é $2 \times 2$. A
+segunda saída é afim, então a segunda linha tem números fixos, $3$ e $-1$,
+iguais em todo ponto.
+
+A primeira linha tem as parciais de $xy^2$: em $x$, com $y$ congelado,
+$y^2$; em $y$, com $x$ congelado, $2xy$. A segunda linha tem as de $3x - y$:
+$3$ e $-1$. Em $(2,\ 1)$:
+
+$$
+J_f(2, 1) = \begin{bmatrix} y^2 & 2xy \\ 3 & -1 \end{bmatrix}_{(2,\,1)} = \begin{bmatrix} 1 & 4 \\ 3 & -1 \end{bmatrix}.
+$$
+
+O quociente de cada saída com um passo pequeno numa entrada só, como na
+9.31, dá os mesmos quatro números, a menos de milésimos. A segunda linha saiu
+como previsto.
+
+### Exemplo 2: três entradas, duas saídas
+
+*Pause e tente antes de ler.* Calcule a jacobiana de
+$f(x, y, z) = (xyz,\ x + y^2 - z)$ em $(1,\ 2,\ 3)$ e use-a para estimar
+$f(1{,}1;\ 1{,}9;\ 3)$.
+
+**Previsão:** formato $2 \times 3$. O passo é pequeno, então a estimativa deve
+ficar perto de $f(1, 2, 3) = (6,\ 2)$.
+
+As parciais de $xyz$ são $yz$, $xz$ e $xy$; as de $x + y^2 - z$ são $1$, $2y$
+e $-1$. Em $(1,\ 2,\ 3)$:
+
+$$
+J = \begin{bmatrix} 6 & 3 & 2 \\ 1 & 4 & -1 \end{bmatrix}.
+$$
+
+O passo é $\vec{h} = (0{,}1;\ -0{,}1;\ 0)$, com uma coordenada para cada
+entrada. O produto é
+$J\vec{h} = (0{,}6 - 0{,}3 + 0;\ 0{,}1 - 0{,}4 + 0) = (0{,}3;\ -0{,}3)$, e a
+estimativa é $(6{,}3;\ 1{,}7)$. A conta exata dá
+$(1{,}1 \times 1{,}9 \times 3;\ 1{,}1 + 3{,}61 - 3) = (6{,}27;\ 1{,}71)$.
+
+### Exemplo 3: a camada de rede neural
+
+*Pause e tente antes de ler.* Calcule a jacobiana da camada
+$\vec{z} = W\vec{x} + \vec{b}$, com
+$W = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$ e
+$\vec{b} = (1,\ -4)$, num ponto qualquer.
+
+**Previsão:** as duas saídas são afins, então as parciais são números fixos.
+Devem ser os números de $W$.
+
+Por extenso, $z_1 = 2x_1 - x_2 + 1$ e $z_2 = x_1 + x_2 - 4$. As parciais de
+$z_1$ são $2$ e $-1$; as de $z_2$ são $1$ e $1$. A jacobiana é $W$, em
+qualquer ponto, e o $\vec{b}$ some na derivada porque não depende de
+$\vec{x}$. A aproximação $\vec{z}(\vec{x} + \vec{h}) \approx \vec{z}(\vec{x}) + W\vec{h}$
+é exata: $W(\vec{x} + \vec{h}) + \vec{b} = (W\vec{x} + \vec{b}) + W\vec{h}$.
+
+### Exemplo 4: o braço do robô
+
+*Pause e tente antes de ler.* O braço do “Para que isso serve” tem a mão em
+$(\cos\theta_1 + \cos(\theta_1 + \theta_2);\ \sen\theta_1 + \sen(\theta_1 + \theta_2))$.
+Calcule a jacobiana em $\theta_1 = 0$, $\theta_2 = \frac{\pi}{2}$ e estime o
+deslocamento da mão quando o ombro gira $+0{,}02$ rad e o cotovelo gira
+$-0{,}01$ rad.
+
+**Previsão:** a mão está em $(1,\ 1)$. Os dois giros são pequenos, então o
+deslocamento deve ser de poucos centímetros.
+
+A derivada de $\cos(\theta_1 + \theta_2)$ em relação a $\theta_1$ é
+$-\sen(\theta_1 + \theta_2)$, porque a derivada de dentro, $\theta_1 + \theta_2$
+em relação a $\theta_1$, vale 1 (9.11). Em relação a $\theta_2$, a derivada de
+dentro também vale 1, e sai a mesma $-\sen(\theta_1 + \theta_2)$. A parcela
+$\cos\theta_1$ depende só de $\theta_1$: a derivada dela é $-\sen\theta_1$ em
+relação a $\theta_1$, e $0$ em relação a $\theta_2$. A segunda coordenada,
+com senos, segue o mesmo caminho, com cossenos no lugar dos senos negativos:
+
+$$
+J = \begin{bmatrix} -\sen\theta_1 - \sen(\theta_1 + \theta_2) & -\sen(\theta_1 + \theta_2) \\ \cos\theta_1 + \cos(\theta_1 + \theta_2) & \cos(\theta_1 + \theta_2) \end{bmatrix}.
+$$
+
+Com $\theta_1 = 0$ e $\theta_1 + \theta_2 = \frac{\pi}{2}$, os senos valem $0$
+e $1$, e os cossenos valem $1$ e $0$:
+$J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$. Então
+
+$$
+J\begin{bmatrix} 0{,}02 \\ -0{,}01 \end{bmatrix} = \begin{bmatrix} -0{,}02 + 0{,}01 \\ 0{,}02 + 0 \end{bmatrix} = \begin{bmatrix} -0{,}01 \\ 0{,}02 \end{bmatrix}.
+$$
+
+A mão anda cerca de 1 cm para a esquerda e 2 cm para cima. A conta exata dá
+$(-0{,}0102;\ 0{,}0199)$.
+
+### Exemplo 5: a cadeia com saída numérica
+
+*Pause e tente antes de ler.* Em volta do aeroporto, a temperatura do ar, em
+°C, é $T(x, y) = 15 - 0{,}02(x^2 + y^2)$: uma ilha de calor centrada no
+radar. Para o avião da leitura $(10;\ 0{,}6435)$, calcule
+$\frac{\partial T}{\partial r}$ e $\frac{\partial T}{\partial \theta}$ pela
+regra da cadeia com jacobianas.
+
+**Previsão:** $x^2 + y^2 = r^2$, então a temperatura só depende da distância.
+Girar o ângulo não deve mudar nada: $\frac{\partial T}{\partial \theta} = 0$.
+E afastar-se deve esfriar: $\frac{\partial T}{\partial r} < 0$.
+
+$T$ tem uma saída, então $J_T$ é a linha
+$\begin{bmatrix} -0{,}04x & -0{,}04y \end{bmatrix}$, que em $(8,\ 6)$ vale
+$\begin{bmatrix} -0{,}32 & -0{,}24 \end{bmatrix}$. A jacobiana do radar é a
+que calculamos na seção das várias saídas,
+$\begin{bmatrix} 0{,}8 & -6 \\ 0{,}6 & 8 \end{bmatrix}$. O produto é linha
+vezes matriz:
+
+$$
+\begin{bmatrix} -0{,}32 & -0{,}24 \end{bmatrix}\begin{bmatrix} 0{,}8 & -6 \\ 0{,}6 & 8 \end{bmatrix}
+= \begin{bmatrix} -0{,}256 - 0{,}144 & 1{,}92 - 1{,}92 \end{bmatrix}
+= \begin{bmatrix} -0{,}4 & 0 \end{bmatrix}.
+$$
+
+Como previsto, $\frac{\partial T}{\partial \theta} = 0$. E
+$\frac{\partial T}{\partial r} = -0{,}4$ °C por km. Conferência:
+$T = 15 - 0{,}02r^2$, cuja derivada em $r$ é $-0{,}04r = -0{,}4$ em
+$r = 10$.
+
+## Erros comuns
+
+> **Erro 1: pôr as entradas nas linhas.** Essa arrumação dá a
+> transposta, e a conta $J\vec{h}$ sai errada, em geral, quando a matriz não
+> é simétrica (igual à própria transposta). No radar, a transposta vezes
+> $(0{,}1;\ 0{,}01)$ dá $(0{,}086;\ -0{,}52)$: um deslocamento de mais de meio
+> quilômetro para o sul, quando o verdadeiro é $(0{,}019;\ 0{,}1405)$. Com
+> formatos diferentes, o erro aparece de outro jeito: a transposta de uma
+> jacobiana $2 \times 3$ é $3 \times 2$ e nem multiplica um passo de 3
+> coordenadas.
+
+> **Erro 2: calcular $J_g$ no ponto de entrada.** Na regra da cadeia, $g$
+> trabalha em $f(\vec{p})$. No exemplo da seção da cadeia, usar
+> $J_g(2, 1)$ no lugar de $J_g(3, 2)$ dá
+> $\begin{bmatrix} 6 & 3 \\ 6 & 3 \end{bmatrix}$ em vez de
+> $\begin{bmatrix} 11 & 4 \\ 8 & 7 \end{bmatrix}$.
+
+> **Erro 3: inverter a ordem.** $J_f J_g$ no lugar de $J_g J_f$. No mesmo
+> exemplo, dá $\begin{bmatrix} 7 & 8 \\ 4 & 11 \end{bmatrix}$. A função que age
+> por último fica à esquerda.
+
+> **Erro 4: usar a jacobiana de um ponto em outro.** A jacobiana depende do
+> ponto. Usar a do radar em $r = 10$ para um avião a 50 km prevê um
+> deslocamento de través de $0{,}1$ km para um erro de $0{,}01$ rad, quando o
+> certo é $0{,}5$ km.
+
+> **Erro 5: achar que a tabela existir garante a aproximação.** As parciais
+> podem existir num ponto onde a função nem é contínua. A função
+> $(g(x, y),\ x)$ da seção da aproximação tem jacobiana na origem, e mesmo
+> assim, na diagonal, a aproximação erra por $\frac{1}{2}$ em todo passo. A
+> hipótese é ser diferenciável.
+
+> **Erro 6: misturar a linha e a coluna do gradiente num produto.** Com uma
+> saída só, $J_f$ é a linha e $\nabla f$ é a coluna. $J_f\vec{h}$ é linha
+> vezes coluna e dá um número. Escrever $\nabla f\,\vec{h}$ como produto de
+> matrizes seria coluna vezes coluna, que não existe; o certo é
+> $\nabla f \cdot \vec{h}$ ou $\nabla f^{\mathsf{T}}\vec{h}$.
+
+## Perguntas de verificação
+
+1. Por que a jacobiana de $f\colon \mathbb{R}^3 \to \mathbb{R}^2$ tem 2
+   linhas e 3 colunas, e não 3 linhas e 2 colunas?
+2. O que diz a linha $i$ da jacobiana? E a coluna $j$?
+3. Qual é a relação entre a jacobiana de uma função com uma saída só e o
+   gradiente? Por que os dois são guardados em arrumações diferentes?
+4. Por que $J\vec{h}$ é o mesmo que escrever, uma embaixo da outra, as
+   aproximações lineares da 9.33 de cada saída?
+5. Em que sentido $J$ é “a melhor” aproximação linear, e por que a existência
+   das parciais não basta para ela funcionar?
+6. Por que a jacobiana da camada $W\vec{x} + \vec{b}$ é $W$ em todo ponto, e
+   por que nesse caso a aproximação é exata?
+7. Na regra da cadeia, por que $J_g$ é calculada em $f(\vec{p})$, e por que
+   ela fica à esquerda de $J_f$?
+8. No radar, como a coluna de $\theta$ explica que o erro de ângulo pesa mais
+   num avião distante?
+9. Por que a retropropagação faz o produto das jacobianas começando pela
+   perda?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a convenção é uma linha por saída e uma coluna por entrada. A função
+   tem 2 saídas e 3 entradas. A arrumação $3 \times 2$ existe em alguns
+   textos, mas é a transposta da deste curso.
+2. A linha $i$ junta as parciais da saída $f_i$ em relação a cada entrada:
+   como essa saída reage a cada entrada. A coluna $j$ junta as parciais de
+   todas as saídas em relação a $x_j$: para onde um passo só na entrada $x_j$
+   empurra a saída.
+3. Com uma saída só, a jacobiana é a matriz linha com os mesmos números do
+   gradiente: $J_f = \nabla f^{\mathsf{T}}$, com o gradiente escrito como
+   coluna. A arrumação importa nos produtos de matrizes: a linha multiplica
+   um passo em coluna e dá um número.
+4. Porque o produto de uma matriz por um vetor, lido por linhas, faz em cada
+   linha um produto escalar da linha com o vetor. A linha de $f_i$ vezes o
+   passo é $\sum_j \frac{\partial f_i}{\partial x_j} h_j$, que é a
+   aproximação linear da saída $f_i$.
+5. Se $f$ é diferenciável, $J$ é a única matriz cujo erro, dividido pelo
+   tamanho do passo, vai a zero. Para ver por quê, dê um passo só na entrada
+   $j$: qualquer matriz com essa propriedade tem a coluna $j$ igual às
+   parciais em $x_j$. A existência das parciais não basta: a função $(g(x, y),\ x)$, com
+   $g = \frac{xy}{x^2 + y^2}$ e $g(0, 0) = 0$, tem a tabela na origem e erra
+   $\frac{1}{2}$ na diagonal em todo passo.
+6. Porque cada saída é uma soma de entradas multiplicadas por números fixos,
+   mais uma constante; as parciais são os números de $W$, e o $\vec{b}$ some.
+   Como a função já é afim, $W(\vec{x} + \vec{h}) + \vec{b}$ é exatamente
+   $(W\vec{x} + \vec{b}) + W\vec{h}$, sem resto.
+7. $J_g$ é calculada em $f(\vec{p})$ porque é ali que $g$ trabalha: ela
+   recebe o ponto do meio, não o de entrada. Ela fica à esquerda porque, num
+   produto de matrizes, a transformação que age por último fica à esquerda:
+   o passo passa primeiro por $J_f$ e depois por $J_g$.
+8. A coluna de $\theta$ é $r(-\sen\theta,\ \cos\theta)$, perpendicular ao raio
+   e de tamanho $r$. Um erro $\Delta\theta$ desloca o ponto $r\,\Delta\theta$:
+   o mesmo erro de ângulo vira um deslocamento proporcional à distância.
+9. Porque a perda é um número, e $J_L$ é uma linha. Começando por ela, cada
+   passo é linha vezes matriz e devolve uma linha. Começando pela entrada,
+   multiplicam-se matrizes inteiras, o que custa muito mais (um bilhão contra
+   um milhão de multiplicações por passo com camadas de 1 000 neurônios).
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Dê o formato da jacobiana de cada função:
+   a) $f\colon \mathbb{R}^2 \to \mathbb{R}^3$;
+   b) $f\colon \mathbb{R}^4 \to \mathbb{R}$;
+   c) uma curva no espaço, $f\colon \mathbb{R} \to \mathbb{R}^3$;
+   d) a camada $\vec{z} = W\vec{x} + \vec{b}$ com $W$ de formato $5 \times 3$.
+2. A jacobiana de $f(x, y, z) = (f_1,\ f_2)$ num ponto é
+   $\begin{bmatrix} 3 & 0 & -1 \\ 2 & 5 & 4 \end{bmatrix}$.
+   a) Quanto $f_2$ muda por unidade de $y$?
+   b) Quanto $f_1$ muda por unidade de $z$?
+   c) Que coluna mostra como as saídas reagem a $x$?
+3. Para $f(x, y) = x^2 + y$ em $(1,\ 1)$, qual destas é a jacobiana, na
+   convenção do curso, e qual é o gradiente escrito em pé?
+   a) $\begin{bmatrix} 2 & 1 \end{bmatrix}$;
+   b) $\begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+
+### 2. Explicação
+
+4. Explique com palavras por que a coluna de $\theta$ da jacobiana do radar
+   tem tamanho $r$, e o que isso diz sobre um avião a 40 km.
+5. Um colega afirma: “se todas as derivadas parciais existem em $\vec{p}$,
+   então $f(\vec{p} + \vec{h}) \approx f(\vec{p}) + J\vec{h}$ para passos
+   pequenos”. Mostre o problema com a função $(g(x, y),\ x)$ da lição.
+
+### 3. Aplicação direta
+
+6. Calcule a jacobiana de $f(x, y) = (x^3 - y,\ 2xy)$ em $(1,\ 2)$.
+7. Calcule a jacobiana de $f(x, y, z) = (x + yz,\ x^2 z)$ em $(1,\ 2,\ 3)$.
+8. Escreva a jacobiana e o gradiente de $g(x, y) = x^2 + 3xy$ em $(2,\ 1)$.
+
+### 4. Variação
+
+9. Use a jacobiana de $f(x, y) = (x^2 - y,\ xy)$ em $(2,\ 1)$, da lição, para
+   estimar $f(2{,}1;\ 0{,}9)$. Compare com a conta exata.
+10. O avião agora está a $r = 30$ km, no mesmo ângulo $\theta \approx 0{,}6435$.
+    a) Escreva a jacobiana do radar nesse ponto.
+    b) A próxima leitura tem $\Delta r = -0{,}1$ km e $\Delta\theta = 0{,}01$
+    rad. Estime o deslocamento do ponto na tela.
+    c) Qual é a largura de través da mancha de incerteza?
+11. Na rede da seção da retropropagação, troque o viés para
+    $\vec{b} = (1,\ -2)$, mantendo $\vec{x}$, $W$ e a perda. Calcule
+    $\vec{z}$, $\vec{a}$, as três jacobianas e o produto, começando pela
+    perda.
+
+<details>
+<summary>Dica para o 11</summary>
+
+Com o novo viés, os dois $z_i$ ficam positivos. Então a jacobiana da ReLU é a
+identidade, e a linha que sai da perda passa por ela sem mudar.
+
+</details>
+
+### 5. Problema misto
+
+12. Sejam $f(t) = (\cos t,\ \sen t)$ e $g(x, y) = x^2 + 2y^2$. Calcule a
+    derivada de $g(f(t))$ em $t = \frac{\pi}{4}$ de dois jeitos: pelo produto
+    $J_g(f(t))\,J_f(t)$ e escrevendo $g(f(t))$ direto.
+13. No braço do robô, em $\theta_1 = 0$ e $\theta_2 = \frac{\pi}{2}$, quanto a
+    mão anda se só o ombro girar $0{,}01$ rad? E se só o cotovelo girar
+    $0{,}01$ rad? Explique por que o ombro move a mão mais, usando a mesma
+    ideia da coluna de $\theta$ do radar.
+14. Sejam $f(\vec{x}) = A\vec{x}$ e $g(\vec{u}) = B\vec{u}$, com
+    $A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ e
+    $B = \begin{bmatrix} 2 & 0 \\ 1 & 3 \end{bmatrix}$. Calcule a jacobiana de
+    $g \circ f$ pela regra da cadeia e diga por que o resultado é o produto
+    de matrizes de 11.7.
+15. Para $f(x, y) = (x^2 - y,\ xy)$ no ponto $(1,\ 1)$, calcule a jacobiana e
+    $\lvert \det J \rvert$. Estime a área da imagem de um quadradinho de lado
+    $0{,}1$ centrado em $(1,\ 1)$.
+
+<details>
+<summary>Dica para o 13</summary>
+
+As colunas da jacobiana dizem para onde a mão vai por unidade de giro de cada
+motor. Compare o tamanho de cada coluna com a distância do motor até a mão:
+o ombro está na origem, e o cotovelo está em $(1,\ 0)$.
+
+</details>
+
+### 6. Justificativa
+
+16. Mostre que, se uma matriz $A$ faz
+    $\frac{\lVert f(\vec{p} + \vec{h}) - f(\vec{p}) - A\vec{h} \rVert}{\lVert \vec{h} \rVert}$
+    ir a zero, então a coluna $j$ de $A$ é a lista das parciais
+    $\frac{\partial f_i}{\partial x_j}(\vec{p})$.
+17. Mostre que, para uma curva $f(t) = (x(t),\ y(t))$ e uma função
+    $g(x, y)$ de saída numérica, a fórmula $J_{g \circ f} = J_g J_f$ é a
+    regra da cadeia da 9.34.
+18. Seja $g(u, v) = \frac{uv^2}{u^2 + v^2}$ fora da origem, com
+    $g(0, 0) = 0$, e seja $f(t) = (t,\ 2t)$. Calcule as parciais de $g$ na
+    origem, o produto $J_g(0, 0)\,J_f(0)$ e a derivada de $g(f(t))$ em
+    $t = 0$. Por que os dois resultados não batem?
+19. Uma rede tem a perda no fim e camadas de 1 000 neurônios. Explique, pelos
+    formatos das matrizes, por que fazer o produto das jacobianas a partir da
+    perda mantém uma linha em cada passo, e conte as multiplicações de um
+    passo nas duas ordens.
+
+<details>
+<summary>Dica para o 16</summary>
+
+Dê um passo só na entrada $j$: $\vec{h} = t\,\vec{e}_j$. O que acontece com
+$A\vec{h}$? Divida a expressão por $\lvert t \rvert$ e faça $t$ ir a zero
+coordenada por coordenada.
+
+</details>
+
+<details>
+<summary>Dica para o 18</summary>
+
+Sobre os eixos, $g$ vale zero: $g(u, 0) = 0$ e $g(0, v) = 0$. Isso dá as
+parciais na origem. Para $g(f(t))$, substitua $u = t$ e $v = 2t$ e
+simplifique.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. a) $3 \times 2$; b) $1 \times 4$; c) $3 \times 1$; d) $5 \times 3$ (a
+   entrada tem 3 coordenadas e a saída tem 5). Se você respondeu $2 \times 3$
+   em a), pôs as entradas nas linhas.
+2. a) $5$, na linha de $f_2$ e coluna de $y$. b) $-1$, na linha de $f_1$ e
+   coluna de $z$. c) A primeira coluna, $(3,\ 2)$. Se em a) você respondeu
+   $0$, leu a coluna de $y$ na linha de $f_1$.
+3. A jacobiana é a) $\begin{bmatrix} 2 & 1 \end{bmatrix}$, uma linha, porque a
+   função tem uma saída e duas entradas. O gradiente em pé é b).
+4. Um passo só em $\theta$ move o ponto ao longo do arco de raio $r$, e em
+   radianos o comprimento do arco é raio vezes ângulo. A coluna,
+   $r(-\sen\theta,\ \cos\theta)$, tem tamanho $r$ porque
+   $(-\sen\theta,\ \cos\theta)$ tem tamanho 1. A 40 km, um erro de $0{,}01$
+   rad desloca o avião cerca de $0{,}4$ km de través, quatro vezes o que
+   desloca a 10 km.
+5. Para essa função, as parciais existem na origem, e
+   $J = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}$. No passo $(t,\ t)$, a
+   primeira saída vale $\frac{1}{2}$ e a primeira linha de $J\vec{h}$ vale 0,
+   para todo $t \neq 0$. O erro não encolhe. O que falta é a hipótese de
+   diferenciável.
+6. As linhas são as parciais de $x^3 - y$ ($3x^2$ e $-1$) e de $2xy$ ($2y$ e
+   $2x$). Em $(1,\ 2)$:
+   $\begin{bmatrix} 3 & -1 \\ 4 & 2 \end{bmatrix}$. Se a segunda linha saiu
+   $\begin{bmatrix} 2 & 4 \end{bmatrix}$, você trocou as parciais de lugar: na
+   coluna de $x$ vai a parcial em $x$, que é $2y = 4$.
+7. As linhas são as parciais de $x + yz$ ($1$, $z$, $y$) e de $x^2 z$ ($2xz$,
+   $0$, $x^2$). Em $(1,\ 2,\ 3)$:
+   $\begin{bmatrix} 1 & 3 & 2 \\ 6 & 0 & 1 \end{bmatrix}$. O $0$ é porque
+   $x^2 z$ não depende de $y$.
+8. As parciais são $2x + 3y = 7$ e $3x = 6$. A jacobiana é a linha
+   $\begin{bmatrix} 7 & 6 \end{bmatrix}$ e o gradiente é o vetor
+   $(7,\ 6)$. Se você encontrou $4$ na primeira casa, esqueceu o termo $3y$,
+   que também depende de $x$.
+9. O passo é $\vec{h} = (0{,}1;\ -0{,}1)$, e
+   $J\vec{h} = (4 \times 0{,}1 + (-1)(-0{,}1);\ 1 \times 0{,}1 + 2 \times (-0{,}1)) = (0{,}5;\ -0{,}1)$.
+   A estimativa é $(3,\ 2) + (0{,}5;\ -0{,}1) = (3{,}5;\ 1{,}9)$. A conta exata
+   dá $(4{,}41 - 0{,}9;\ 2{,}1 \times 0{,}9) = (3{,}51;\ 1{,}89)$. Se você
+   encontrou $(0{,}3;\ \ldots)$ na primeira coordenada, errou o sinal de
+   $(-1) \times (-0{,}1)$.
+10. a) $J = \begin{bmatrix} 0{,}8 & -18 \\ 0{,}6 & 24 \end{bmatrix}$ (a coluna
+    de $\theta$ é $30 \times (-0{,}6;\ 0{,}8)$). b)
+    $J(-0{,}1;\ 0{,}01) = (-0{,}08 - 0{,}18;\ -0{,}06 + 0{,}24) = (-0{,}26;\ 0{,}18)$;
+    a conta exata dá $(-0{,}2606;\ 0{,}1783)$. c) $0{,}02 \times 30 = 0{,}6$
+    km. Se você usou a jacobiana de $r = 10$, encontrou $(-0{,}14;\ 0{,}02)$:
+    a jacobiana depende do ponto.
+11. Agora $\vec{z} = (2 - 2 + 1;\ 1 + 2 - 2) = (1,\ 1)$ e $\vec{a} = (1,\ 1)$,
+    com $L = 1 + 4 = 5$. As jacobianas: $J_L = \begin{bmatrix} -2 & -4 \end{bmatrix}$,
+    $J_{\text{ReLU}} = I$ e $W$. O produto começando pela perda:
+    $\begin{bmatrix} -2 & -4 \end{bmatrix} I = \begin{bmatrix} -2 & -4 \end{bmatrix}$,
+    e
+    $\begin{bmatrix} -2 & -4 \end{bmatrix}\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} -8 & -2 \end{bmatrix}$.
+    O segundo neurônio agora está ligado e contribui. Se você manteve o 0 na
+    diagonal da ReLU, usou o $z_2$ antigo.
+12. $J_g = \begin{bmatrix} 2x & 4y \end{bmatrix}$, que em
+    $f(\frac{\pi}{4}) = (\frac{\sqrt{2}}{2},\ \frac{\sqrt{2}}{2})$ vale
+    $\begin{bmatrix} \sqrt{2} & 2\sqrt{2} \end{bmatrix}$;
+    $J_f = \begin{bmatrix} -\sen t \\ \cos t \end{bmatrix}$, que vale
+    $\begin{bmatrix} -\frac{\sqrt{2}}{2} \\ \frac{\sqrt{2}}{2} \end{bmatrix}$.
+    O produto é $-1 + 2 = 1$. Direto: $g(f(t)) = \cos^2 t + 2\sen^2 t = 1 + \sen^2 t$,
+    com derivada $2\sen t\cos t$, que em $\frac{\pi}{4}$ vale $1$. Se você
+    encontrou $3$, esqueceu o sinal de $-\sen t$ na derivada do cosseno.
+13. As colunas de $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$ dão:
+    ombro, $0{,}01 \times (-1,\ 1) = (-0{,}01;\ 0{,}01)$, cerca de $1{,}4$ cm;
+    cotovelo, $0{,}01 \times (-1,\ 0) = (-0{,}01;\ 0)$, 1 cm. Girar um motor
+    move a mão num arco em volta dele, e o arco mede distância vezes ângulo.
+    A mão está a $\sqrt{2} \approx 1{,}41$ m do ombro e a 1 m do cotovelo.
+    É a coluna de $\theta$ do radar outra vez: tamanho igual à distância.
+14. $J_f = A$ e $J_g = B$ em todo ponto, então
+    $J_{g \circ f} = BA = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix}$. A
+    composta é $g(f(\vec{x})) = B(A\vec{x}) = (BA)\vec{x}$, a transformação de
+    “primeiro $A$, depois $B$” de 11.7. Se você encontrou
+    $\begin{bmatrix} 4 & 6 \\ 1 & 3 \end{bmatrix}$, calculou $AB$, a ordem
+    trocada.
+15. $J = \begin{bmatrix} 2x & -1 \\ y & x \end{bmatrix}$, que em $(1,\ 1)$ é
+    $\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$, com
+    $\det J = 2 + 1 = 3$. A área do quadradinho é $0{,}01$, e a imagem tem
+    área de cerca de $3 \times 0{,}01 = 0{,}03$. (Calculando a área da imagem
+    no computador, sai $0{,}030017$.) Se você encontrou $\det J = 1$, fez
+    $2 \times 1 - 1 \times 1$ e perdeu o sinal de $-1$.
+16. Com $\vec{h} = t\,\vec{e}_j$, temos $A\vec{h} = t\,A\vec{e}_j$, e
+    $A\vec{e}_j$ é a coluna $j$ de $A$. A condição diz que
+    $\frac{f(\vec{p} + t\vec{e}_j) - f(\vec{p})}{t} - A\vec{e}_j$ vai a zero
+    quando $t \to 0$. A coordenada $i$ do primeiro termo é o quociente cujo
+    limite define $\frac{\partial f_i}{\partial x_j}(\vec{p})$. Então
+    $A\vec{e}_j$ é a lista das parciais em relação a $x_j$, coordenada por
+    coordenada.
+17. $J_g = \begin{bmatrix} g_x & g_y \end{bmatrix}$ (uma saída, duas
+    entradas) e $J_f = \begin{bmatrix} x'(t) \\ y'(t) \end{bmatrix}$ (duas
+    saídas, uma entrada). O produto é $1 \times 1$:
+    $g_x\,x'(t) + g_y\,y'(t)$, com $g_x$ e $g_y$ calculadas em
+    $(x(t),\ y(t))$. É a soma dos dois caminhos da 9.34, um por $x$ e outro
+    por $y$.
+18. Como $g(u, 0) = 0$ e $g(0, v) = 0$, as duas parciais na origem valem $0$,
+    e o produto $\begin{bmatrix} 0 & 0 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix}$
+    dá $0$. Mas $g(t, 2t) = \frac{4t^3}{5t^2} = \frac{4t}{5}$, cuja derivada
+    é $\frac{4}{5}$. Não batem porque $g$ não é diferenciável na origem, e a
+    regra da cadeia exige isso; ter as parciais não basta.
+19. $J_L$ é $1 \times 1\,000$, porque a perda é um número. Linha vezes matriz
+    $1\,000 \times 1\,000$ dá outra linha $1 \times 1\,000$, com
+    $1\,000 \times 1\,000 = 10^6$ multiplicações. Começando pela entrada, um
+    passo multiplica duas matrizes $1\,000 \times 1\,000$: são $10^6$ casas no
+    resultado, cada uma com 1 000 multiplicações, $10^9$ ao todo.
+
+</details>
+
+## Revisão curta
+
+- A **matriz jacobiana** de $f\colon \mathbb{R}^n \to \mathbb{R}^m$ é a tabela
+  $m \times n$ das derivadas parciais: a linha $i$ é a saída $f_i$, a coluna
+  $j$ é a entrada $x_j$. Com uma saída só, ela é a linha
+  $\nabla f^{\mathsf{T}}$.
+- Se $f$ é diferenciável em $\vec{p}$,
+  $f(\vec{p} + \vec{h}) \approx f(\vec{p}) + J_f(\vec{p})\,\vec{h}$, com erro
+  que encolhe mais depressa que o passo. Perto do ponto, os passos da saída
+  se comportam como os da transformação linear de matriz $J$: as colunas são os passos de cada
+  entrada, e as áreas são multiplicadas por cerca de $\lvert \det J \rvert$.
+  A tabela existir não basta: a hipótese é ser diferenciável.
+- Na composição, as jacobianas se multiplicam:
+  $J_{g \circ f}(\vec{p}) = J_g(f(\vec{p}))\,J_f(\vec{p})$, com $J_g$ no
+  ponto do meio e à esquerda. Cada casa do produto é a soma dos caminhos da
+  9.34.
+- A retropropagação faz esse produto a partir da perda, porque assim cada
+  passo é uma linha vezes uma matriz.
+
+Antes de seguir, confira se você faz com segurança três movimentos: montar a
+jacobiana de uma função de 3 entradas e 2 saídas no formato certo; usar
+$J\vec{h}$ para estimar a saída num ponto vizinho; e multiplicar duas
+jacobianas na ordem certa, com a da função que age por último à esquerda e
+calculada no ponto do meio.
+
+A próxima lição, [9.37 Gradiente em relação a um vetor](./gradiente-em-relacao-a-um-vetor),
+fica no caso de uma saída só, com a entrada inteira escrita como um vetor
+$\vec{x}$, e deduz as poucas regras que cobrem quase todas as contas desse
+tipo. Depois,
+[9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz)
+deriva a perda em relação aos pesos de uma camada, a conta que a
+retropropagação faz em cada camada com a linha que recebe.

@@ -1,0 +1,1177 @@
+---
+title: Coordenadas polares
+---
+
+import Superficie3D from '@site/src/components/Superficie3D';
+import PolaresPonto from '@site/src/components/PolaresPonto';
+import PolaresRegiao from '@site/src/components/PolaresRegiao';
+import PolaresCelula from '@site/src/components/PolaresCelula';
+import PolaresRadar from '@site/src/components/PolaresRadar';
+import PolaresGauss from '@site/src/components/PolaresGauss';
+
+export const cupula = (x, y) => (x * x + y * y <= 16 ? 16 - x * x - y * y : NaN);
+
+export const sino = (x, y) => Math.exp(-x * x - y * y);
+
+export const virgula = (v, d) => String(Number(v.toFixed(d))).replace('.', '{,}');
+
+export const regioes = [
+  {name: 'disco', r: [0, 2], t: [0, 2 * Math.PI], tex: '0 \\le r \\le 2,\\quad 0 \\le \\theta \\le 2\\pi'},
+  {name: 'anel', r: [1, 2], t: [0, 2 * Math.PI], tex: '1 \\le r \\le 2,\\quad 0 \\le \\theta \\le 2\\pi'},
+  {name: 'meio disco', r: [0, 2], t: [0, Math.PI], tex: '0 \\le r \\le 2,\\quad 0 \\le \\theta \\le \\pi'},
+  {name: 'pedaço de anel', r: [1, 2], t: [Math.PI / 6, (2 * Math.PI) / 3], tex: '1 \\le r \\le 2,\\quad \\frac{\\pi}{6} \\le \\theta \\le \\frac{2\\pi}{3}'},
+  {name: 'quadrado (não é)', t: [0, Math.PI / 2], rHi: (t) => Math.min(1 / Math.cos(t), 1 / Math.sin(t)), tex: '0 \\le \\theta \\le \\frac{\\pi}{2},\\quad 0 \\le r \\le \\text{(depende de } \\theta)', note: 'O quadrado [0, 1] × [0, 1]: na direção θ = 0 o r vai até 1, e na diagonal θ = π/4 vai até √2 ≈ 1,41. O limite de cima do r muda com o ângulo, e o desenho da esquerda deixa de ser um retângulo.'},
+];
+
+# Coordenadas polares
+
+## Problema motivador: quanta chuva o radar viu
+
+Um radar meteorológico fica no centro de uma região plana. Como o radar da
+[9.36 Matriz jacobiana](./matriz-jacobiana), ele não mede $x$ e $y$: ele
+mede a **distância** até o radar e o **ângulo** contado a partir do leste, no
+sentido anti-horário. Por isso a chuva que ele registra chega numa tabela
+de **células**: cada célula vai de uma distância a outra e de um ângulo a
+outro.
+
+Numa tempestade centrada no radar, a chuva acumulada foi
+
+$$
+f(x, y) = 16 - x^2 - y^2 \ \text{milímetros} \qquad (\text{para } x^2 + y^2 \le 16),
+$$
+
+com $x$ e $y$ em quilômetros. Ela vale 16 mm em cima do radar e zero no
+círculo de 4 km de raio; fora dele não choveu. O software dividiu o disco
+de 4 km em 4 anéis de 1 km de largura e cada anel em 8 fatias de $45^\circ$,
+que são $\frac{\pi}{4}$ rad: são 32 células.
+
+<PolaresRadar
+  explorer="radar-pergunta"
+  caption="O disco de 4 km de raio em volta do radar (quadradinho no centro), dividido em 4 anéis de 1 km e 8 fatias de 45°. Cada célula está pintada pela chuva no centro dela: cor mais forte, mais chuva. As células A (de 0 a 1 km) e B (de 3 a 4 km) estão na mesma fatia."
+/>
+
+Um estagiário montou uma planilha. Para cada célula, ele multiplicou a chuva
+no centro dela pela largura da célula, $1$ km, e pela abertura,
+$\frac{\pi}{4}$, como se a célula fosse um retângulo de $1$ por
+$\frac{\pi}{4}$. A soma das 32 células deu cerca de $270$ (milímetros vezes
+km², a unidade da [9.43 Integral dupla](./integral-dupla)).
+
+Olhe as células A e B na figura. Para a planilha, as duas têm o mesmo
+tamanho, porque as duas têm 1 km de largura e $\frac{\pi}{4}$ de abertura.
+Para os olhos, B é muito maior.
+
+> **Pergunta central:** numa região redonda, descrita por distância e ângulo,
+> qual é a área de cada célula, e como fica a integral dupla quando a região
+> é cortada em anéis e fatias em vez de quadradinhos?
+
+A seção **Resolvendo o problema do radar** dá o valor exato, $128\pi \approx 402$,
+e mostra que a planilha errou por um fator que ela esqueceu em cada célula.
+
+## Roteiro da lição
+
+1. Todo ponto do plano também se descreve pela distância até a origem e pelo
+   ângulo: as **coordenadas polares** $(r,\ \theta)$, com $r \ge 0$.
+2. A ida é $x = r\cos\theta$, $y = r\sen\theta$. A volta é
+   $r = \sqrt{x^2 + y^2}$ e o ângulo pela regra do arco tangente com meia
+   volta, que os programas chamam de `atan2`. A origem não tem ângulo.
+3. Discos, anéis e fatias viram **retângulos polares**: limites numéricos
+   para $r$ e para $\theta$.
+4. Uma célula polar tem área exata $\bar{r}\,\Delta r\,\Delta\theta$, com
+   $\bar{r}$ o raio do meio. Pequena, ela é quase um retângulo de lados
+   $\Delta r$ e $r\,\Delta\theta$.
+5. Somando as células, a integral dupla vira
+   $\int\!\!\int f(r\cos\theta,\ r\sen\theta)\,r\,dr\,d\theta$. O $r$ a mais é
+   o fator de área da célula.
+6. No plano todo, o sino $e^{-x^2 - y^2}$ tem volume $\pi$, e daí sai
+   $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$, a conta que está por
+   trás da curva normal da probabilidade.
+
+## Para que isso serve?
+
+- **Radar e sonar.** Os dois medem em células polares. Um radar com células
+  de 250 m de profundidade e $1^\circ$ de abertura tem, a 100 km, células de
+  cerca de $0{,}437$ km². A 10 km, a célula tem cerca de $0{,}044$ km², quase
+  dez vezes menos. Para somar a chuva de uma bacia, cada célula entra com a sua
+  área, e essa área cresce com a distância.
+- **Irrigação por pivô central.** Um braço de 500 m gira em volta de uma
+  torre e rega um círculo de $\pi \times 0{,}5^2 \approx 0{,}785$ km², cerca de
+  78,5 hectares. Uma lâmina de 10 mm em todo o círculo são
+  $10 \times 0{,}785 \approx 7{,}85$ milímetros vezes km², ou cerca de
+  $7\,850$ m³ de água. Quando a lâmina muda com a distância à torre, a conta é
+  uma integral em polares.
+- **A curva normal.** A densidade normal padrão,
+  $\frac{1}{\sqrt{2\pi}}\,e^{-x^2/2}$, vale cerca de $0{,}399$ no centro. O
+  $\sqrt{2\pi}$ do denominador é o que faz a área embaixo da curva dar 1, e
+  ele sai da integral de Gauss desta lição (exercício 11). Essa curva está
+  nos pesos sorteados quando uma rede neural começa a treinar e no ruído dos
+  modelos de difusão.
+- **Sortear números normais.** O método de Box e Muller sorteia dois números
+  $u_1$ e $u_2$ entre 0 e 1 e monta um ponto em polares, com
+  $r = \sqrt{-2\ln u_1}$ e $\theta = 2\pi u_2$. Com $u_1 = 0{,}5$ e
+  $u_2 = 0{,}25$, sai $r \approx 1{,}177$, $\theta = \frac{\pi}{2}$, e o ponto
+  $(0;\ 1{,}177)$. As duas coordenadas desse ponto têm a distribuição normal.
+  A justificativa usa a [9.47 Mudança de variáveis](./mudanca-de-variaveis) e
+  o bloco de probabilidade.
+- **Dentro da matemática.** A área do disco, $\pi R^2$, sai como integral em
+  uma linha (seção da fórmula), e o volume da esfera, $\frac{4}{3}\pi R^3$,
+  sai em poucas (exercício 10).
+
+## Ideias anteriores que voltam aqui
+
+**1. O tamanho e o ângulo de um vetor
+([7.30 Módulo, direção e componentes](../../geometria/modulo-direcao-e-componentes)).**
+Quanto medem o tamanho e o ângulo do vetor $(-1,\ -1)$?
+
+<details>
+<summary>Conferir</summary>
+
+O tamanho é $\sqrt{1 + 1} = \sqrt{2} \approx 1{,}41$. Para o ângulo,
+$\arctg\frac{-1}{-1} = \arctg 1 = \frac{\pi}{4}$, mas a primeira coordenada é
+negativa, e a regra da 7.30 manda girar meia volta:
+$\frac{\pi}{4} + \pi = \frac{5\pi}{4}$, que é $225^\circ$. O vetor aponta para
+sudoeste, e não para nordeste.
+
+</details>
+
+**2. Arco e setor
+([7.20 Arco e setor circular](../../geometria/arco-e-setor-circular)).** Num
+círculo de raio 4, quanto medem o arco e a área da fatia de abertura
+$\frac{\pi}{4}$?
+
+<details>
+<summary>Conferir</summary>
+
+Com o ângulo em radianos, o arco é $s = r\theta = 4 \times \frac{\pi}{4} = \pi$
+e a área é $A = \frac{1}{2}r^2\theta = \frac{1}{2} \times 16 \times \frac{\pi}{4} = 2\pi$.
+
+</details>
+
+**3. O disco com $x$ e $y$
+([9.45 Integrais em regiões gerais](./regioes-gerais)).** Escreva o disco
+$x^2 + y^2 \le 4$ com fatias verticais. Por que a área dele ficou difícil
+de calcular por esse caminho?
+
+<details>
+<summary>Conferir</summary>
+
+Para $-2 \le x \le 2$, o $y$ vai de $-\sqrt{4 - x^2}$ a $\sqrt{4 - x^2}$. A
+área fica $\int_{-2}^{2} 2\sqrt{4 - x^2}\,dx$, e essa primitiva pede uma
+técnica que o curso ainda não ensinou. As retas verticais não acompanham a
+borda redonda.
+
+</details>
+
+**4. Substituição
+([9.26 Primitivas e substituição](../calculo-1/primitivas-e-substituicao)).**
+Calcule $\int_0^2 x\,e^{-x^2}\,dx$. Por que $\int e^{-x^2}\,dx$, sem o $x$ na
+frente, não sai do mesmo jeito?
+
+<details>
+<summary>Conferir</summary>
+
+Com $u = x^2$, $du = 2x\,dx$, e o $x\,dx$ da integral é $\frac{1}{2}\,du$:
+$\int_0^2 x\,e^{-x^2}\,dx = \frac{1}{2}\int_0^4 e^{-u}\,du = \frac{1}{2}(1 - e^{-4}) \approx 0{,}4908$.
+Sem o $x$ na frente, não há $du$ para completar. A 9.26 avisou que
+$\int e^{x^2}\,dx$ não tem primitiva escrita com as funções do curso, e o
+mesmo vale para $e^{-x^2}$.
+
+</details>
+
+**5. O radar da 9.36
+([9.36 Matriz jacobiana](./matriz-jacobiana)).** A mancha de incerteza do
+radar tinha cerca de $0{,}2$ km por $0{,}02\,r$ km. Por que ela cresce com a
+distância $r$, se os erros do aparelho são os mesmos?
+
+<details>
+<summary>Conferir</summary>
+
+Um erro de $0{,}01$ rad no ângulo desloca o avião por um arco de comprimento
+$r \times 0{,}01$: quanto mais longe, maior o arco. Por isso a área da mancha
+é $r$ vezes a área da caixa de leituras, e a 9.36 achou esse $r$ como
+$\det J = r$.
+
+</details>
+
+## Todo ponto do plano tem uma distância e um ângulo
+
+Há dois jeitos de dizer onde fica uma coisa. “Ande 2 km para leste e 2 km
+para norte” é o jeito cartesiano. “Ande $2{,}83$ km na direção nordeste” é o
+jeito do radar: uma distância e uma direção. Os dois levam ao mesmo lugar.
+
+O curso já usou esse segundo jeito para vetores (7.30): a seta de tamanho $r$
+e ângulo $\theta$ é $r(\cos\theta,\ \sen\theta)$. A novidade aqui é usar a
+distância e o ângulo como **endereço de pontos**, para todos os pontos do
+plano ao mesmo tempo. Para achar o endereço polar de um ponto $P$:
+
+1. Ligue a origem $O$ ao ponto $P$ com um segmento.
+2. Meça o segmento: o comprimento é $r$, a distância de $P$ até a origem.
+3. Meça o giro que leva o semieixo positivo dos $x$ até o segmento, no
+   sentido anti-horário, em radianos: esse giro é $\theta$.
+
+Na figura, mova $P$. O deslizante de $r$ mexe na distância e o de $\theta$
+mexe no giro, de $15^\circ$ em $15^\circ$.
+
+<PolaresPonto
+  explorer="polares-sistema"
+  mode="sistema"
+  initial={[1.732, 1]}
+  caption="A grade polar: os círculos tracejados são os pontos de mesma distância r até a origem, e as retas cinza que saem da origem são os pontos de mesmo ângulo θ. O segmento azul mede r, e o arco laranja mostra o giro θ a partir do semieixo positivo dos x."
+/>
+
+A grade da figura não é feita de retas horizontais e verticais. Os pontos de
+mesma distância formam um **círculo** em volta da origem, e os pontos de
+mesmo ângulo formam um **raio**, uma semirreta que sai da origem. Andar só em
+$r$ é andar ao longo de um raio; andar só em $\theta$ é andar sobre um
+círculo.
+
+> **Coordenadas polares.** Um ponto $P$ do plano tem **coordenadas polares**
+> $(r,\ \theta)$ quando
+>
+> $$
+> P = (r\cos\theta,\ r\sen\theta), \qquad r \ge 0.
+> $$
+>
+> O $r$ é a distância de $P$ até a origem. Para $P$ diferente da origem,
+> $\theta$ é o ângulo, em radianos, do semieixo positivo dos $x$ até o
+> segmento $OP$, no sentido anti-horário.
+
+**Exemplo.** O ponto de coordenadas polares $\left(2,\ \frac{\pi}{6}\right)$
+é $\left(2\cos\frac{\pi}{6},\ 2\sen\frac{\pi}{6}\right) = (\sqrt{3},\ 1)$,
+cerca de $(1{,}73;\ 1)$. É o ponto da figura antes de você mexer.
+
+**Contraexemplo: o endereço polar não é único.** Em cartesianas, cada ponto
+tem um par só. Em polares, não, por dois motivos:
+
+- **dar uma volta inteira não muda o ponto.** $\left(2,\ \frac{\pi}{6}\right)$ e
+  $\left(2,\ \frac{\pi}{6} + 2\pi\right)$ são o mesmo ponto, porque seno e
+  cosseno se repetem a cada $2\pi$ (7.18). Para ter um par só, escolhe-se
+  uma faixa de ângulos de uma volta, como $0 \le \theta < 2\pi$;
+- **a origem não tem ângulo.** Com $r = 0$, qualquer $\theta$ dá
+  $(0 \times \cos\theta,\ 0 \times \sen\theta) = (0,\ 0)$. Ponha $r = 0$ na
+  figura e gire $\theta$: o ponto não sai do lugar.
+
+Separe de frente os dois pares de números: $(x,\ y)$ diz quanto andar em
+duas direções fixas; $(r,\ \theta)$ diz quanto andar e em que direção. O
+mesmo par $(2,\ 1)$ é um ponto em cartesianas e outro ponto em polares
+(distância 2, giro de 1 rad, cerca de $57^\circ$). Quando houver dúvida, o texto
+diz qual é qual.
+
+Alguns livros aceitam $r$ negativo, com o sentido de “ande para o lado
+oposto”: para eles, $\left(-2,\ \frac{\pi}{6}\right)$ é o mesmo ponto que
+$\left(2,\ \frac{7\pi}{6}\right)$. Este curso usa sempre $r \ge 0$, a
+distância.
+
+<details>
+<summary>Confira: quais são as coordenadas polares do ponto (0, −3), com θ entre 0 e 2π? E as cartesianas do ponto de coordenadas polares (4, π)?</summary>
+
+O ponto $(0,\ -3)$ está a 3 da origem, no semieixo negativo dos $y$: $r = 3$
+e $\theta = \frac{3\pi}{2}$ ($270^\circ$). O ponto polar $(4,\ \pi)$ é
+$(4\cos\pi,\ 4\sen\pi) = (-4,\ 0)$, meia volta a partir do leste.
+
+</details>
+
+## Ida e volta: $x = r\cos\theta$, e o ângulo pela regra da meia volta
+
+A **ida**, de polares para cartesianas, é a própria definição e nunca tem
+dúvida: $x = r\cos\theta$ e $y = r\sen\theta$.
+
+A **volta**, de $(x,\ y)$ para $(r,\ \theta)$, tem duas partes de dificuldade
+diferente.
+
+- **A distância** sai do teorema de Pitágoras
+  ([7.10 Plano cartesiano e distância](../../geometria/plano-cartesiano-e-distancia)):
+  $r = \sqrt{x^2 + y^2}$. Elevar as duas equações da ida ao quadrado e somar
+  confirma: $x^2 + y^2 = r^2\cos^2\theta + r^2\sen^2\theta = r^2$.
+- **O ângulo** é o ponto que mais confunde nesta lição. Dividindo $y$ por $x$,
+  o $r$ se cancela e sobra $\tg\theta = \frac{y}{x}$. Mas, como a 7.30
+  mostrou, a divisão perde o sinal: $(-1,\ -1)$ e $(1,\ 1)$ dão o mesmo
+  $\frac{y}{x} = 1$. O $\arctg$ só devolve ângulos entre $-\frac{\pi}{2}$ e
+  $\frac{\pi}{2}$, que apontam para a metade direita do plano. Quando $x < 0$,
+  o ponto está na metade esquerda, e é preciso girar meia volta.
+
+Use a figura como laboratório. Escolha pontos dos quatro quadrantes. A seta
+laranja tracejada aparece quando o arco tangente aponta para o lado errado.
+
+<PolaresPonto
+  explorer="polares-conversao"
+  mode="conversao"
+  initial={[-1, -1]}
+  presets={[[1, 1], [-1, 1], [-1, -1], [1, -1], [-2, 0], [0, -3]]}
+  caption="Volta de (x, y) para (r, θ). O painel calcula r pela distância, o arco tangente de y/x e, quando x é negativo, a meia volta. A seta laranja tracejada aponta no ângulo do arco tangente; o arco laranja, no ângulo certo."
+/>
+
+> **Volta de cartesianas para polares.** Para um ponto $(x,\ y)$ diferente da
+> origem:
+>
+> - $r = \sqrt{x^2 + y^2}$;
+> - se $x > 0$, $\theta = \arctg\frac{y}{x}$; se $x < 0$,
+>   $\theta = \arctg\frac{y}{x} + \pi$; se $x = 0$, $\theta = \frac{\pi}{2}$
+>   para $y > 0$ e $\theta = \frac{3\pi}{2}$ para $y < 0$;
+> - se o ângulo saiu negativo e você o quer entre $0$ e $2\pi$, some $2\pi$.
+>
+> Para a origem, $r = 0$ e nenhum $\theta$ é o certo.
+
+As linguagens de programação fazem essa regra inteira numa função só,
+`atan2(y, x)`, que recebe as duas coordenadas separadas, e por isso enxerga
+os sinais. Em Python, `math.atan2(-1, -1)` dá $-2{,}356$, que é
+$-\frac{3\pi}{4}$, e somando $2\pi$ chega-se a $\frac{5\pi}{4} \approx 3{,}927$.
+O `atan2` devolve ângulos entre $-\pi$ e $\pi$. Repare na ordem: primeiro o
+$y$, depois o $x$ (nas planilhas, a função `ATAN2` costuma pedir os dois na
+ordem contrária; confira a ajuda da sua).
+
+**Exemplo.** Os seis botões da figura:
+
+| ponto | $r$ | $\arctg\frac{y}{x}$ | meia volta? | $\theta$ entre $0$ e $2\pi$ |
+|---|---|---|---|---|
+| $(1,\ 1)$ | $\sqrt{2}$ | $\frac{\pi}{4}$ | não | $\frac{\pi}{4}$ |
+| $(-1,\ 1)$ | $\sqrt{2}$ | $-\frac{\pi}{4}$ | sim | $\frac{3\pi}{4}$ |
+| $(-1,\ -1)$ | $\sqrt{2}$ | $\frac{\pi}{4}$ | sim | $\frac{5\pi}{4}$ |
+| $(1,\ -1)$ | $\sqrt{2}$ | $-\frac{\pi}{4}$ | não | $\frac{7\pi}{4}$ (somando $2\pi$) |
+| $(-2,\ 0)$ | $2$ | $0$ | sim | $\pi$ |
+| $(0,\ -3)$ | $3$ | não existe | | $\frac{3\pi}{2}$ |
+
+**Contraexemplo.** Parar no arco tangente em $(-1,\ -1)$ dá
+$\theta = \frac{\pi}{4}$, e a ida denuncia o erro:
+$\sqrt{2}\cos\frac{\pi}{4} = 1$, e a coordenada era $-1$. O
+ângulo $\frac{\pi}{4}$ é o endereço de $(1,\ 1)$, o ponto oposto.
+
+<details>
+<summary>Confira: ache r e θ (entre 0 e 2π) do ponto (−1; −1,73), em que −1,73 é cerca de −√3.</summary>
+
+$r = \sqrt{1 + 3} = 2$. O arco tangente dá $\arctg\frac{-\sqrt{3}}{-1} = \arctg\sqrt{3} = \frac{\pi}{3}$.
+Como $x < 0$, some meia volta: $\theta = \frac{\pi}{3} + \pi = \frac{4\pi}{3}$
+($240^\circ$). Conferência: $2\cos\frac{4\pi}{3} = -1$ e
+$2\sen\frac{4\pi}{3} = -\sqrt{3}$.
+
+</details>
+
+## Discos, anéis e fatias viram retângulos em $r$ e $\theta$
+
+Na 9.45, o anel entre os círculos de raio 1 e 2 se partiu em quatro pedaços,
+porque uma reta vertical o corta duas vezes. Em polares, o mesmo anel se
+descreve com uma frase: a distância fica entre 1 e 2, e o ângulo dá a volta
+inteira. São dois intervalos de números, um para cada letra.
+
+Uma região assim tem um retrato duplo. Desenhe $r$ num eixo horizontal e
+$\theta$ num eixo vertical: “$r$ entre 1 e 2, $\theta$ entre 0 e $2\pi$” é um
+retângulo nesse desenho. No plano $(x,\ y)$, o mesmo conjunto de pontos é o
+anel. A figura mostra os dois desenhos lado a lado. Troque a região nos
+botões e acompanhe as cores: os lados laranja ($r$ constante) viram arcos, e os
+lados verdes ($\theta$ constante) viram pedaços de raio.
+
+<PolaresRegiao
+  explorer="polares-regioes"
+  regions={regioes}
+  initial={1}
+  caption="À esquerda, a região no plano (r, θ); à direita, os mesmos pontos no plano (x, y). Lados laranja: r constante (arcos). Lados verdes: θ constante (pedaços de raio). No disco, o lado r = 0 inteiro vira um ponto só, a origem. Na volta inteira, os lados θ = 0 e θ = 2π caem sobre o mesmo raio."
+/>
+
+> **Retângulo polar.** Para números $0 \le a < b$ e $\alpha < \beta$ com
+> $\beta - \alpha \le 2\pi$, o **retângulo polar** é a região
+>
+> $$
+> R = \{(r\cos\theta,\ r\sen\theta) : a \le r \le b,\ \alpha \le \theta \le \beta\}.
+> $$
+>
+> Ele é um pedaço de anel. Com $a = 0$, é uma fatia de disco; com $a = 0$ e
+> $\beta - \alpha = 2\pi$, é o disco inteiro de raio $b$.
+
+**Exemplo.** O disco de raio 2 é $0 \le r \le 2$, $0 \le \theta \le 2\pi$. O
+meio disco de cima é $0 \le r \le 2$, $0 \le \theta \le \pi$: o ângulo só
+varre a metade de cima.
+
+**Contraexemplo.** O quadrado $[0, 1] \times [0, 1]$ não é um retângulo
+polar (último botão da figura). Na direção do leste, $\theta = 0$, o $r$ vai
+até 1. Na diagonal, $\theta = \frac{\pi}{4}$, ele vai até o canto
+$(1,\ 1)$, a $\sqrt{2} \approx 1{,}41$ da origem. O limite de cima do $r$
+depende de $\theta$. Polares servem às regiões redondas; para um quadrado, as
+cartesianas continuam melhores.
+
+Os dois avisos da legenda são a precisão desta seção. A borda $r = 0$ do
+retângulo de cima, que no plano $(r,\ \theta)$ é um segmento, vira um ponto
+só, porque a origem não tem ângulo. E, na volta inteira, os lados
+$\theta = 0$ e $\theta = 2\pi$ são o mesmo raio. Fora dessas bordas, cada
+ponto da região tem um par $(r,\ \theta)$ só. As bordas têm área zero, e é
+por isso que elas não vão atrapalhar a integral, como a seção da fórmula
+explica.
+
+<details>
+<summary>Confira: descreva em polares o pedaço do anel entre os raios 2 e 3 que fica no segundo quadrante (x negativo, y positivo).</summary>
+
+O segundo quadrante é o dos ângulos entre $\frac{\pi}{2}$ e $\pi$. Então
+$2 \le r \le 3$ e $\frac{\pi}{2} \le \theta \le \pi$.
+
+</details>
+
+## Uma célula polar tem área $\bar{r}\,\Delta r\,\Delta\theta$
+
+Volte às células A e B do radar. As duas têm $\Delta r = 1$ km de largura e
+$\Delta\theta = \frac{\pi}{4}$ de abertura. A área de cada uma sai da fatia
+de disco da 7.20, $\frac{1}{2}r^2\theta$, com uma subtração: a célula é a
+fatia grande menos a fatia pequena, de mesma abertura.
+
+- **A**, de 0 a 1 km: $\frac{1}{2} \times 1^2 \times \frac{\pi}{4} = \frac{\pi}{8} \approx 0{,}39$ km².
+- **B**, de 3 a 4 km: $\frac{1}{2} \times 4^2 \times \frac{\pi}{4} - \frac{1}{2} \times 3^2 \times \frac{\pi}{4} = \frac{1}{2}(16 - 9)\frac{\pi}{4} = \frac{7\pi}{8} \approx 2{,}75$ km².
+
+B tem sete vezes a área de A, com o mesmo $\Delta r$ e o mesmo $\Delta\theta$.
+A planilha deu às duas o mesmo peso, $1 \times \frac{\pi}{4}$.
+
+A conta de B tem um padrão. Para uma célula de $r_1$ a $r_2$, com abertura
+$\Delta\theta$, a área é $\frac{1}{2}(r_2^2 - r_1^2)\,\Delta\theta$. A
+diferença de quadrados
+([3.3 Produtos notáveis](../../algebra/produtos-notaveis)) fatora como
+$r_2^2 - r_1^2 = (r_2 + r_1)(r_2 - r_1)$. A primeira parcela é duas vezes o
+raio do meio, $\bar{r} = \frac{r_1 + r_2}{2}$, e a segunda é a largura
+$\Delta r$:
+
+$$
+\frac{1}{2}(r_2^2 - r_1^2)\,\Delta\theta
+= \frac{r_1 + r_2}{2}\,(r_2 - r_1)\,\Delta\theta
+= \bar{r}\,\Delta r\,\Delta\theta.
+$$
+
+Em B, $\bar{r} = 3{,}5$, e $3{,}5 \times 1 \times \frac{\pi}{4} = \frac{7\pi}{8}$,
+o mesmo número. Essa igualdade é exata, em qualquer tamanho de célula.
+
+Agora o que ela quer dizer. O $\Delta\theta$ é uma abertura, e não um
+comprimento. Um ângulo em radianos vira comprimento quando multiplica um raio:
+o arco de raio $r$ e abertura $\Delta\theta$ mede $r\,\Delta\theta$ (7.20).
+Então $\bar{r}\,\Delta\theta$ é o arco do meio da célula. A área é largura
+vezes arco do meio, como num retângulo de lados $\Delta r$ e
+$\bar{r}\,\Delta\theta$.
+
+A figura mostra por que a comparação com um retângulo fica cada vez melhor. A
+célula em volta do ponto $r = 2$, $\theta = \frac{\pi}{2}$ encolhe, e a lupa a
+mostra sempre do mesmo tamanho na tela.
+
+<PolaresCelula
+  explorer="polares-celula"
+  caption="À esquerda, a célula polar no plano; à direita, a lupa. Com a célula grande, o arco de fora é bem maior que o de dentro, e a célula parece uma fatia de pizza sem a ponta. Encolhendo, os dois arcos ficam quase do mesmo tamanho, os lados ficam quase paralelos, e a célula vira quase um retângulo de Δr por r Δθ."
+/>
+
+Com a célula grande, de $r_1 = 1$ a $r_2 = 3$, o arco de fora é três vezes o
+de dentro. Na menor da figura, de $1{,}96875$ a $2{,}03125$, a razão é cerca
+de $1{,}03$. Os dois arcos ficam do tamanho de $2\,\Delta\theta$, e a célula é
+quase um retângulo de $\Delta r$ por $2\,\Delta\theta$.
+
+> **Área de uma célula polar.** A célula $r_1 \le r \le r_2$,
+> $\theta_1 \le \theta \le \theta_2$, com $0 \le r_1 < r_2$ e
+> $0 < \theta_2 - \theta_1 \le 2\pi$, tem área
+>
+> $$
+> \Delta A = \bar{r}\,\Delta r\,\Delta\theta, \qquad \bar{r} = \frac{r_1 + r_2}{2},\quad \Delta r = r_2 - r_1,\quad \Delta\theta = \theta_2 - \theta_1,
+> $$
+>
+> com $\Delta\theta$ em radianos.
+
+**Exemplo.** Uma célula de radar de 10 a $10{,}25$ km e $1^\circ$ de abertura
+($\frac{\pi}{180}$ rad) tem $\bar{r} = 10{,}125$ e área
+$10{,}125 \times 0{,}25 \times \frac{\pi}{180} \approx 0{,}0442$ km².
+
+**Contraexemplo.** $\Delta r \times \Delta\theta$ não é área. Em B ele dá
+$\frac{\pi}{4} \approx 0{,}785$, e a área é $2{,}75$. Ele nem tem unidade de
+área: km vezes radiano é km, porque o radiano é uma razão entre dois
+comprimentos (arco dividido por raio). Com o ângulo em graus a conta também
+erra: $3{,}5 \times 1 \times 45 = 157{,}5$ não é a área de nada, porque um grau
+não é um arco dividido pelo raio.
+
+Na 9.36, o mesmo fator apareceu por outro caminho: a mancha de incerteza do
+radar tinha $r$ vezes a área da caixa de leituras, e o $r$ veio do
+determinante da jacobiana, $\det J = r$. Aqui ele saiu da geometria da fatia
+de disco. A [9.47 Mudança de variáveis](./mudanca-de-variaveis) mostra que o
+determinante dá o fator de área de toda troca de coordenadas que cumpre as
+hipóteses dela, e as polares são um caso.
+
+<details>
+<summary>Confira: num disco cortado em anéis de 1 km e fatias de 45°, quanto mede a célula de 1 a 2 km? Quantas vezes ela é maior que a célula A, de 0 a 1 km?</summary>
+
+$\bar{r} = 1{,}5$, então a área é $1{,}5 \times 1 \times \frac{\pi}{4} = \frac{3\pi}{8} \approx 1{,}18$ km².
+A célula A tem $\bar{r} = 0{,}5$ e área $\frac{\pi}{8}$: a de 1 a 2 km é três
+vezes maior, a razão entre os raios do meio, $\frac{1{,}5}{0{,}5}$.
+
+</details>
+
+## Somando as células: a integral dupla em coordenadas polares
+
+Agora a soma de Riemann da 9.43, com as células polares no lugar dos
+quadradinhos. O gesto é o mesmo:
+
+1. corte a região em anéis de largura $\Delta r$ e fatias de abertura
+   $\Delta\theta$;
+2. em cada célula, leia a altura no ponto de raio $\bar{r}_i$ (o raio do meio)
+   e ângulo $\bar{\theta}_j$ (o ângulo do meio);
+3. multiplique a altura pela área da célula, $\bar{r}_i\,\Delta r\,\Delta\theta$;
+4. some tudo.
+
+A altura no ponto do meio é a função $f$ lida no ponto
+$(\bar{r}_i\cos\bar{\theta}_j,\ \bar{r}_i\sen\bar{\theta}_j)$, porque $f$
+recebe $x$ e $y$. A soma é
+
+$$
+S = \sum_{i} \sum_{j} f(\bar{r}_i\cos\bar{\theta}_j,\ \bar{r}_i\sen\bar{\theta}_j)\,\bar{r}_i\,\Delta r\,\Delta\theta.
+$$
+
+Mova o deslizante da figura. Ele refina a grade do radar, e o painel mostra a
+soma com o fator $\bar{r}_i$ e a soma da planilha, sem ele.
+
+<PolaresRadar
+  explorer="radar-soma"
+  mode="soma"
+  initial={4}
+  exact="128\pi \approx 402{,}12"
+  caption="A chuva do radar com n anéis e 2n fatias (no mínimo 8). Com o fator r, as somas descem até a integral, 128π ≈ 402,12. Sem ele, elas também se estabilizam, mas perto de 268, longe da água que caiu."
+/>
+
+| anéis | soma com $\bar{r}$ | soma sem $\bar{r}$ |
+|---:|---:|---:|
+| 1 | $603{,}19$ | $301{,}59$ |
+| 2 | $452{,}39$ | $276{,}46$ |
+| 4 | $414{,}69$ | $270{,}18$ |
+| 8 | $405{,}27$ | $268{,}61$ |
+| 16 | $402{,}91$ | $268{,}21$ |
+| 100 | $402{,}14$ | $268{,}09$ |
+
+As duas colunas chegam a números, e é isso que torna o erro da planilha
+perigoso: refinar a grade não o denuncia. Mas só a coluna com $\bar{r}$ soma
+altura vezes área. A coluna sem $\bar{r}$ soma altura vezes
+$\Delta r\,\Delta\theta$, que não é área de nada no chão.
+
+Leia agora a soma com $\bar{r}$ de outro jeito. Ela é uma soma de Riemann
+comum, num retângulo de verdade: o retângulo $[a, b] \times [\alpha, \beta]$
+do plano $(r,\ \theta)$, o desenho da esquerda da seção anterior, com a
+função $g(r, \theta) = f(r\cos\theta,\ r\sen\theta)\,r$. Quando a grade
+afina, ela vai à integral de $g$ nesse retângulo, que se calcula por
+integrais iteradas ([9.44 Integrais iteradas](./integrais-iteradas)). O
+resultado, que o curso aceita aqui sem prova e a 9.47 generaliza:
+
+> **Integral dupla em coordenadas polares.** Seja $R$ o retângulo polar
+> $a \le r \le b$, $\alpha \le \theta \le \beta$, com $0 \le a < b$ e
+> $0 < \beta - \alpha \le 2\pi$, e seja $f$ contínua em $R$. Então
+>
+> $$
+> \iint_R f(x, y)\,dA = \int_\alpha^\beta \int_a^b f(r\cos\theta,\ r\sen\theta)\,r\,dr\,d\theta.
+> $$
+
+Cada pedaço da escrita vem da soma:
+
+| símbolo | o que é | de onde veio |
+|---|---|---|
+| $f(r\cos\theta,\ r\sen\theta)$ | a altura, com $x$ e $y$ escritos pela ida | a altura no ponto do meio da célula |
+| $r$ | o fator de área | o $\bar{r}$ de $\bar{r}\,\Delta r\,\Delta\theta$: o arco do meio é $\bar{r}\,\Delta\theta$ |
+| $dr\,d\theta$ | as duas larguras que encolhem | $\Delta r$ e $\Delta\theta$ |
+| $r\,dr\,d\theta$ | o pedacinho de área, o $dA$ em polares | a área da célula |
+
+Por isso se escreve $dA = r\,dr\,d\theta$. Separe de frente as duas
+aparições do $r$: em $f(r\cos\theta,\ r\sen\theta)$ ele entra porque a função
+pede $x$ e $y$; o $r$ sozinho, ao lado do $dr$, entra porque a célula longe da
+origem é maior.
+
+As hipóteses têm razão de ser:
+
+- **$\beta - \alpha \le 2\pi$.** Com o ângulo de 0 a $4\pi$, cada ponto é
+  contado duas vezes. A conta da área do disco de raio 1 daria
+  $\int_0^{4\pi}\int_0^1 r\,dr\,d\theta = 4\pi \times \frac{1}{2} = 2\pi$, o
+  dobro de $\pi$;
+- **$a \ge 0$.** O $r$ é uma distância, e o fator de área $r$ só é área
+  quando não é negativo;
+- **as bordas que se repetem**, a origem (que recebe todos os ângulos) e o
+  raio $\theta = 0$ igual a $\theta = 2\pi$, têm área zero. Na soma, elas
+  ficam dentro de células cuja área total vai a zero, como a borda curva da
+  9.45. Por isso não atrapalham.
+
+A integral de dentro, em $r$, tem o $\theta$ parado, como o $x$ parado da
+9.44. Como $f$ é contínua e os limites são números, o Fubini da 9.44 também
+deixa trocar a ordem: $\int_a^b \int_\alpha^\beta \ldots\,d\theta\,dr$ dá o
+mesmo número.
+
+**Exemplo: a área do disco.** Com altura 1, a integral dupla é a área (9.45).
+No disco de raio $R$:
+
+$$
+\iint_{\text{disco}} 1\,dA = \int_0^{2\pi} \int_0^R r\,dr\,d\theta = \int_0^{2\pi} \frac{R^2}{2}\,d\theta = 2\pi \times \frac{R^2}{2} = \pi R^2.
+$$
+
+É a área do círculo da [7.7 O círculo](../../geometria/circulo), sem raiz
+nenhuma. Na 9.45, a mesma conta em cartesianas ficou parada em
+$\int 2\sqrt{R^2 - x^2}\,dx$.
+
+**Contraexemplo: esquecer o $r$.** $\int_0^{2\pi}\int_0^R 1\,dr\,d\theta = 2\pi R$.
+Para $R = 1$ dá $2\pi \approx 6{,}28$, e a área é $\pi \approx 3{,}14$. O
+resultado nem cresce como área: dobrar o raio dobra $2\pi R$, e uma área
+quadruplica.
+
+<details>
+<summary>Confira: escreva, sem calcular, a integral de x²y no meio disco de cima de raio 3 em coordenadas polares.</summary>
+
+O meio disco é $0 \le r \le 3$, $0 \le \theta \le \pi$. A altura é
+$(r\cos\theta)^2 (r\sen\theta)$, e o $dA$ é $r\,dr\,d\theta$:
+$\int_0^{\pi} \int_0^3 r^2\cos^2\theta \times r\sen\theta \times r\,dr\,d\theta$.
+Se você escreveu sem o último $r$, esqueceu o fator de área.
+
+</details>
+
+## Resolvendo o problema do radar
+
+A chuva é $16 - x^2 - y^2$, e $x^2 + y^2 = r^2$. Então, em polares, a chuva
+é $16 - r^2$: ela depende só da distância, como a figura da chuva sugeria. O
+disco de 4 km é $0 \le r \le 4$, $0 \le \theta \le 2\pi$.
+
+**Previsão:** a chuva vai de 16 mm a 0, e o disco tem área
+$16\pi \approx 50{,}3$ km². A planilha deu peso demais às células de dentro,
+onde chove mais, e de menos às de fora. Mas as células de fora ocupam quase
+toda a área. A resposta deve ficar abaixo de $16 \times 50{,}3 \approx 804$ e
+ser bem diferente dos 270 da planilha.
+
+$$
+\iint_{\text{disco}} (16 - x^2 - y^2)\,dA = \int_0^{2\pi} \int_0^4 (16 - r^2)\,r\,dr\,d\theta.
+$$
+
+A integral de dentro tem o $\theta$ parado e não depende dele:
+
+$$
+\int_0^4 (16r - r^3)\,dr = \Big[8r^2 - \frac{r^4}{4}\Big]_0^4 = 128 - 64 = 64.
+$$
+
+A de fora soma esse 64 para cada ângulo, de 0 a $2\pi$:
+$\int_0^{2\pi} 64\,d\theta = 128\pi \approx 402{,}12$. Como cada unidade de
+milímetro vezes km² são 1 000 m³ (9.43), caíram cerca de $402\,000$ m³ de
+água no disco.
+
+<Superficie3D
+  explorer="radar-cupula"
+  f={cupula}
+  x={[-4.2, 4.2]}
+  y={[-4.2, 4.2]}
+  z={[0, 16]}
+  view={[30, 24]}
+  aspect={[1, 1, 0.6]}
+  n={32}
+  floorOutline={false}
+  domainOutline={{tone: 1, width: 2}}
+  ticks={{x: [2, 4], y: [2, 4], z: [8, 16]}}
+  caption="A chuva do radar como superfície: sobre cada ponto do disco de 4 km, a altura é 16 − x² − y² milímetros. O sólido é um paraboloide, e o volume dele é a água que caiu, 128π ≈ 402 (milímetros vezes km²). Arraste para girar."
+/>
+
+A planilha deu cerca de $270{,}18$, que é $86\pi$: dois terços da água,
+cerca de $132\,000$ m³ a menos. Com a área certa em cada célula, as mesmas 32
+células dão $132\pi \approx 414{,}69$, 3% acima do valor exato (tabela da
+seção anterior). O erro da planilha não era a grade grosseira. Era o fator
+$\bar{r}$ que faltava em cada célula.
+
+**Uma conferência de 2 300 anos.** O sólido da chuva é um **paraboloide**:
+o gráfico de $16 - r^2$, uma parábola girada em volta do eixo vertical.
+Arquimedes mostrou que um paraboloide ocupa metade do cilindro de mesma base
+e mesma altura. Aqui o cilindro tem base $16\pi$ e altura 16, e a metade dele é
+$\frac{1}{2} \times 16\pi \times 16 = 128\pi$ ✓. A mesma conta, para um
+paraboloide de raio $R$ e altura $h$, de altura $h\left(1 - \frac{r^2}{R^2}\right)$:
+
+$$
+\int_0^{2\pi} \int_0^R h\left(1 - \frac{r^2}{R^2}\right) r\,dr\,d\theta
+= 2\pi h\left(\frac{R^2}{2} - \frac{R^2}{4}\right) = \frac{\pi R^2 h}{2},
+$$
+
+metade de $\pi R^2 h$, o volume do cilindro
+([7.9 Volumes e superfícies](../../geometria/volumes-e-superficies)).
+
+## O sino $e^{-x^2 - y^2}$ tem volume $\pi$ no plano todo
+
+Agora uma superfície que não acaba: o **sino**
+$f(x, y) = e^{-x^2 - y^2}$. Ele vale 1 na origem e cai muito depressa para
+longe dela: a uma distância de 2, a altura é $e^{-4} \approx 0{,}018$; a 3,
+é $e^{-9} \approx 0{,}0001$. Mas nunca chega a zero. A pergunta é o volume
+embaixo dele no plano inteiro.
+
+Em polares, $x^2 + y^2 = r^2$, e o sino é $e^{-r^2}$. Num disco de raio
+$\rho$ (a letra grega “rô”), a integral é
+
+$$
+\int_0^{2\pi} \int_0^{\rho} e^{-r^2}\,r\,dr\,d\theta.
+$$
+
+A integral de dentro é a do item 4 da reativação. O fator $r$, que veio da
+área da célula, é justamente o $x$ que faltava na frente de $e^{-x^2}$ na
+9.26. Com $u = r^2$, $du = 2r\,dr$:
+
+$$
+\int_0^{\rho} e^{-r^2}\,r\,dr = \frac{1}{2}\int_0^{\rho^2} e^{-u}\,du = \frac{1}{2}\left(1 - e^{-\rho^2}\right),
+$$
+
+e a de fora multiplica por $2\pi$:
+
+$$
+\iint_{r \le \rho} e^{-x^2 - y^2}\,dA = \pi\left(1 - e^{-\rho^2}\right).
+$$
+
+Com $\rho = 1$, $\pi(1 - e^{-1}) \approx 1{,}986$. Com $\rho = 2$, cerca de
+$3{,}084$. Com $\rho = 3$, cerca de $3{,}1412$. Quando $\rho$ cresce sem
+limite, $e^{-\rho^2}$ vai a zero
+([9.4 Limites infinitos e no infinito](../calculo-1/limites-infinitos-e-no-infinito)),
+e o volume vai a $\pi$.
+
+<Superficie3D
+  explorer="sino"
+  f={sino}
+  x={[-2.2, 2.2]}
+  y={[-2.2, 2.2]}
+  z={[0, 1]}
+  view={[30, 26]}
+  aspect={[1, 1, 0.55]}
+  n={30}
+  ticks={{x: [-2, 2], y: [-2, 2], z: [0.5, 1]}}
+  slice={{y: 0, range: [-2, 2], step: 0.25, showSlope: false, label: (b) => (Math.abs(b) < 1e-9 ? 'z = e^{-x^2}' : `z = e^{-${virgula(b * b, 4)}}\\,e^{-x^2}`), readout: (b) => (Math.abs(b) < 1e-9 ? '\\text{fatia: } e^{-x^2}\\text{, a própria curva}' : `\\text{fatia: } e^{-${virgula(b * b, 4)}}\\,e^{-x^2} \\approx ${virgula(Math.exp(-b * b), 3)} \\times e^{-x^2}`)}}
+  caption="O sino z = e^(−x² − y²), desenhado até a distância 2,2 (ele continua, rente ao chão, no plano todo). O volume embaixo dele no plano inteiro é π. Mova o corte: toda fatia y = b é a curva e^(−x²) multiplicada pelo número e^(−b²)."
+/>
+
+Esta é uma conta de tipo novo: a região não é limitada, e a 9.43 só definiu
+a integral dupla em regiões que cabem num retângulo. O que a conta faz é
+calcular em discos cada vez maiores e passar ao limite.
+
+> **Aviso: integral imprópria.** Uma integral numa região sem fim (ou de
+> uma função que explode) se chama **imprópria**, e ela é um limite de
+> integrais comuns. As integrais impróprias ficam para o Cálculo 3; esta lição
+> usa uma só, com a definição abaixo, para uma função contínua e
+> positiva:
+>
+> $$
+> \iint_{\mathbb{R}^2} e^{-x^2 - y^2}\,dA = \lim_{\rho \to +\infty} \iint_{r \le \rho} e^{-x^2 - y^2}\,dA = \lim_{\rho \to +\infty} \pi\left(1 - e^{-\rho^2}\right) = \pi.
+> $$
+
+O limite pode não existir. Para a função 1, a integral no disco de raio
+$\rho$ é a área $\pi\rho^2$, que cresce sem limite: o plano todo não tem área
+finita. O sino tem volume finito porque cai depressa o bastante.
+
+<details>
+<summary>Confira: quanto do volume do sino fica dentro do disco de raio 1? E fora do disco de raio 2?</summary>
+
+Dentro do disco de raio 1: $\pi(1 - e^{-1}) \approx 1{,}986$, que é
+$1 - e^{-1} \approx 63\%$ do total $\pi$. Fora do disco de raio 2 fica
+$\pi - \pi(1 - e^{-4}) = \pi e^{-4} \approx 0{,}058$, menos de 2% do total.
+
+</details>
+
+## Do volume do sino à integral de Gauss: $\int e^{-x^2}\,dx = \sqrt{\pi}$
+
+A curva $e^{-x^2}$ é o desenho da fatia $y = 0$ do sino. A área embaixo dela,
+de $-\infty$ a $+\infty$, é a **integral de Gauss**. O Cálculo 1 não consegue
+calculá-la direto: a primitiva de $e^{-x^2}$ não se escreve com as funções do
+curso (item 4 da reativação). Esta seção a calcula pelo volume do sino, com
+uma ideia em três passos: elevar ao quadrado, separar o produto, cercar o
+quadrado entre dois discos.
+
+O que está em jogo é este limite, outra integral imprópria, agora de uma
+variável:
+
+$$
+\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \lim_{a \to +\infty} I(a), \qquad I(a) = \int_{-a}^{a} e^{-x^2}\,dx.
+$$
+
+A definição geral, do Cálculo 3, deixa as duas pontas irem ao infinito
+separadas. Para esta função, que é positiva e simétrica em torno de zero, o
+corte simétrico dá o mesmo número.
+
+**Passo 1: elevar ao quadrado e separar.** A letra da integral não importa:
+$I(a)$ também é $\int_{-a}^{a} e^{-y^2}\,dy$. Então $I(a)^2$ é o produto de
+uma integral em $x$ por uma integral em $y$, nos limites do quadrado
+$Q_a = [-a, a] \times [-a, a]$. A seção “Num retângulo, o produto separa” da
+9.44 diz que um produto de uma parte em $x$ por uma parte em $y$ se integra
+assim no retângulo. Lida de trás para a frente:
+
+$$
+I(a)^2 = \left(\int_{-a}^{a} e^{-x^2}\,dx\right)\left(\int_{-a}^{a} e^{-y^2}\,dy\right) = \iint_{Q_a} e^{-x^2}\,e^{-y^2}\,dA = \iint_{Q_a} e^{-x^2 - y^2}\,dA.
+$$
+
+Na última passagem, $e^{u}e^{v} = e^{u + v}$. O quadrado de uma área de uma
+variável virou o volume do sino em cima de um quadrado.
+
+**Passo 2: o quadrado não é redondo.** O volume em cima do quadrado ainda
+não sai em polares, porque o quadrado não é um retângulo polar (seção dos
+retângulos polares). Mas ele fica entre dois discos: o disco de raio $a$ cabe
+dentro dele, e ele cabe dentro do disco de raio $a\sqrt{2}$, que passa pelos
+quatro cantos.
+
+<PolaresGauss
+  explorer="gauss-sanduiche"
+  initial={1}
+  caption="Vista de cima do sino (cor mais forte, mais alto). O quadrado azul [−a, a] × [−a, a] fica entre o disco verde tracejado de raio a e o disco laranja de raio a√2. Como o sino é positivo, o volume em cima do quadrado fica entre os volumes em cima dos dois discos. Aumente a: os três números se aproximam de π."
+/>
+
+**Passo 3: cercar.** Uma região maior, com altura positiva, recebe mais
+volume. A razão vem da 9.45: integrar na região pequena é integrar na grande
+com a altura zerada fora da pequena. Na soma de Riemann, zerar uma altura
+positiva só diminui a parcela daquela caixa, como na comparação da 9.43, e a
+desigualdade passa ao limite. Então
+
+$$
+\pi\left(1 - e^{-a^2}\right) \ \le\ I(a)^2 \ \le\ \pi\left(1 - e^{-2a^2}\right).
+$$
+
+Os dois lados vêm da fórmula da seção anterior, com $\rho = a$ e
+$\rho = a\sqrt{2}$, pois $(a\sqrt{2})^2 = 2a^2$. Com $a = 1$:
+$1{,}986 \le 2{,}231 \le 2{,}716$. Com $a = 2$: $3{,}084 \le 3{,}112 \le 3{,}141$.
+
+Quando $a$ cresce sem limite, os dois lados vão a $\pi$, e $I(a)^2$, preso
+entre eles, vai a $\pi$ também. É o teorema do confronto
+([9.6 Teorema do confronto](../calculo-1/teorema-do-confronto)), com $a$
+crescendo em vez de se aproximar de um número. Como $I(a)$ é positivo, ele
+vai a $\sqrt{\pi}$:
+
+> **Integral de Gauss.**
+>
+> $$
+> \int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi} \approx 1{,}7725.
+> $$
+
+Conferência: $I(3) \approx 1{,}77241$, e $\sqrt{\pi} \approx 1{,}77245$.
+Quase toda a área está entre $-3$ e $3$.
+
+Nenhuma primitiva de $e^{-x^2}$ apareceu na conta. Passar para duas
+variáveis trocou uma integral impossível em $x$ por uma possível em $r$,
+porque o fator de área $r$ trouxe o $x$ que faltava na 9.26.
+
+**O que vem daqui.** A **curva normal** da probabilidade é
+$\frac{1}{\sqrt{2\pi}}\,e^{-x^2/2}$, um sino de uma variável. O número
+$\frac{1}{\sqrt{2\pi}}$ está ali para a área total embaixo da curva dar 1, e
+ele sai da integral de Gauss com uma substituição (exercício 11). O bloco de
+probabilidade do curso ensina o que essa curva mede; esta lição entrega a
+conta.
+
+<details>
+<summary>Confira: por que não dá para pular o sanduíche e escrever direto que a integral no quadrado é π(1 − e^(−a²))?</summary>
+
+Porque $\pi(1 - e^{-a^2})$ é a integral no **disco** de raio $a$, e o
+quadrado tem os quatro cantos a mais. Com $a = 1$, o disco dá $1{,}986$ e o
+quadrado dá $2{,}231$. O sanduíche mostra que a diferença some quando $a$
+cresce, porque o volume do sino perto dos cantos fica muito pequeno.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: o anel da 9.45 e uma fatia de pizza
+
+Calcule a área do anel $1 \le r \le 2$ e a área da fatia $0 \le r \le 2$,
+$0 \le \theta \le \frac{\pi}{3}$.
+
+**Previsão:** o anel é o disco de raio 2 menos o de raio 1,
+$4\pi - \pi = 3\pi$. A fatia é um sexto do disco de raio 2, que tem área
+$4\pi$: deve dar $\frac{4\pi}{6} = \frac{2\pi}{3}$.
+
+$$
+\int_0^{2\pi} \int_1^2 r\,dr\,d\theta = 2\pi \times \Big[\frac{r^2}{2}\Big]_1^2 = 2\pi \times \frac{4 - 1}{2} = 3\pi \approx 9{,}42.
+$$
+
+$$
+\int_0^{\pi/3} \int_0^2 r\,dr\,d\theta = \frac{\pi}{3} \times 2 = \frac{2\pi}{3} \approx 2{,}09.
+$$
+
+O anel, que na 9.45 pedia quatro pedaços e raízes, saiu numa linha. A fatia
+confere com $\frac{1}{2}r^2\theta = \frac{1}{2} \times 4 \times \frac{\pi}{3}$
+da 7.20.
+
+### Exemplo 2: a altura média de uma janela em meia-lua
+
+*Pause e tente:* uma janela tem a forma do meio disco de cima de raio 2 m,
+$0 \le r \le 2$, $0 \le \theta \le \pi$. A que altura média, acima do
+peitoril (a reta $y = 0$), ficam os pontos da janela? É o valor médio de
+$y$ na região, a integral de $y$ dividida pela área, como na 9.43.
+
+**Previsão:** a altura vai de 0 a 2, mas a janela é mais larga embaixo do
+que em cima. A média deve ficar abaixo de 1.
+
+Em polares, $y = r\sen\theta$, e o $dA$ é $r\,dr\,d\theta$:
+
+$$
+\iint y\,dA = \int_0^{\pi} \int_0^2 r\sen\theta \times r\,dr\,d\theta = \int_0^{\pi} \sen\theta\,d\theta \times \int_0^2 r^2\,dr = 2 \times \frac{8}{3} = \frac{16}{3}.
+$$
+
+O produto separou porque a altura é uma parte em $\theta$ vezes uma parte em
+$r$, e os limites são números (9.44). A área é metade de $4\pi$, $2\pi$. A
+altura média é
+
+$$
+\bar{y} = \frac{16/3}{2\pi} = \frac{8}{3\pi} \approx 0{,}85 \text{ m}.
+$$
+
+A previsão acertou: $0{,}85$ fica abaixo de 1.
+
+### Exemplo 3: uma altura que cresce perto do centro
+
+*Pause e tente:* calcule $\iint \frac{1}{x^2 + y^2}\,dA$ no anel
+$1 \le r \le 2$.
+
+**Previsão:** a altura é $\frac{1}{r^2}$, de 1 (no círculo de dentro) a
+$\frac{1}{4}$ (no de fora). A área é $3\pi \approx 9{,}42$. Pelas cotas da
+9.43, a integral fica entre $\frac{1}{4} \times 9{,}42 \approx 2{,}36$ e
+$1 \times 9{,}42$.
+
+$$
+\int_0^{2\pi} \int_1^2 \frac{1}{r^2}\,r\,dr\,d\theta = 2\pi \int_1^2 \frac{1}{r}\,dr = 2\pi\,(\ln 2 - \ln 1) = 2\pi\ln 2 \approx 4{,}36.
+$$
+
+Dentro da faixa. O fator $r$ cancelou um dos $r$ do denominador. Uma soma
+de Riemann em cartesianas, com 4 milhões de quadradinhos e só os centros
+dentro do anel, dá cerca de $4{,}355$.
+
+## Erros comuns
+
+> **Erro 1: esquecer o $r$.** É o erro da planilha do radar: 270 em vez de
+> 402. Teste rápido: a área do disco de raio 1 tem de dar $\pi$, e sem o $r$
+> dá $2\pi$. Veja o contraexemplo da seção da fórmula.
+
+> **Erro 2: trocar $dA$ por $dr\,d\theta$ “porque $dA = dx\,dy$”.** O
+> $dx\,dy$ é a área de um quadradinho; $dr\,d\theta$ não é área (seção da
+> célula polar). O pedacinho de área em polares é $r\,dr\,d\theta$.
+
+> **Erro 3: o ângulo pelo arco tangente sem olhar o $x$.** $(-1,\ -1)$ não tem
+> ângulo $\frac{\pi}{4}$: tem $\frac{5\pi}{4}$. Confira sempre voltando pela
+> ida, $r\cos\theta$ e $r\sen\theta$.
+
+> **Erro 4: ângulo em graus.** Nos limites da integral e no fator de área, o
+> ângulo vai em radianos. Uma volta é $2\pi$, e não 360: com 360, a área do
+> disco de raio 1 daria 180.
+
+> **Erro 5: deixar $x$ e $y$ dentro da integral em polares.** Em
+> $\int\!\!\int (x^2 + y^2)\,r\,dr\,d\theta$ falta a troca: a altura tem de
+> ser escrita em $r$ e $\theta$, aqui $r^2$. Integrar em $r$ com $x$ e $y$ no
+> meio não tem sentido, porque $x$ e $y$ mudam junto com $r$.
+
+> **Erro 6: polares para tudo.** O quadrado $[0, 1] \times [0, 1]$ em
+> polares tem o limite de cima do $r$ dependendo de $\theta$. Use polares
+> quando a região for redonda, ou quando a altura tiver $x^2 + y^2$.
+
+> **Erro 7: ângulo de mais de uma volta.** Com $\theta$ de 0 a $4\pi$, a
+> região é contada duas vezes.
+
+## Perguntas de verificação
+
+1. As células A e B do radar têm o mesmo $\Delta r$ e o mesmo
+   $\Delta\theta$. Por que B tem área maior?
+2. O $r$ de $r\,dr\,d\theta$ e o $r$ de $f(r\cos\theta,\ r\sen\theta)$ entram
+   na integral por motivos diferentes. Quais?
+3. Por que o ângulo precisa estar em radianos na integral em polares?
+4. A origem não tem ângulo, e na volta inteira o raio $\theta = 0$ é o
+   mesmo que $\theta = 2\pi$. Por que isso não estraga a integral?
+5. Quando vale a pena passar para polares, e quando não vale?
+6. Por que $\int_{-\infty}^{+\infty} e^{-x^2}\,dx$ não sai pelo Cálculo 1, e
+   o que a passagem para duas variáveis acrescentou?
+7. Por que a integral do sino no plano todo é chamada de imprópria, e o que
+   garante que ela existe?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque o lado curvo de uma célula é um arco, e um arco de abertura
+   $\Delta\theta$ mede $r\,\Delta\theta$: longe do centro, o mesmo ângulo
+   abre um arco maior. A área é $\bar{r}\,\Delta r\,\Delta\theta$, e B tem
+   $\bar{r} = 3{,}5$, contra $0{,}5$ de A: sete vezes.
+2. Em $f(r\cos\theta,\ r\sen\theta)$, o $r$ entra porque a função pede $x$ e
+   $y$, e eles se escrevem com $r$ e $\theta$. O $r$ ao lado do $dr$ é o fator
+   de área da célula: o arco do meio dela é $r\,\Delta\theta$.
+3. Porque o fator de área vem do arco $r\,\Delta\theta$, e essa fórmula do
+   arco só vale com o ângulo em radianos (7.20). Em graus, nem a volta
+   inteira daria a área certa.
+4. Porque esses pontos repetidos formam um ponto e um segmento, conjuntos de
+   área zero. Na soma de Riemann eles ficam dentro de células cuja área
+   total vai a zero, e não mudam o limite.
+5. Vale quando a região é redonda (disco, anel, fatia: limites que são
+   números) ou quando a altura tem $x^2 + y^2$, que vira $r^2$. Não vale numa
+   região como um quadrado, em que o limite do $r$ passa a depender de
+   $\theta$.
+6. Porque $e^{-x^2}$ não tem primitiva escrita com as funções do curso, e o
+   teorema fundamental precisa de uma. Elevando ao quadrado, a integral vira o
+   volume do sino, e em polares aparece o fator $r$, que torna a primitiva
+   possível por substituição: $\int e^{-r^2}\,r\,dr = -\frac{1}{2}e^{-r^2}$.
+7. Porque a região, o plano todo, não é limitada: a integral é um limite de
+   integrais em discos cada vez maiores. Ela existe porque esse limite existe:
+   $\pi(1 - e^{-\rho^2})$ vai a $\pi$. Para a função 1, o mesmo limite seria
+   infinito.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Converta para cartesianas os pontos de coordenadas polares
+   $\left(3,\ \frac{\pi}{2}\right)$, $\left(2,\ \frac{3\pi}{4}\right)$ e
+   $\left(4,\ \frac{7\pi}{6}\right)$.
+2. Descreva em polares: (a) o disco $x^2 + y^2 \le 9$; (b) a parte do anel
+   entre os raios 2 e 5 que fica no primeiro quadrante; (c) a metade
+   esquerda ($x \le 0$) do disco de raio 1.
+
+### 2. Explicação
+
+3. Um colega converteu o ponto $(-3,\ 3\sqrt{3})$ para polares e achou
+   $r = 6$ e $\theta = -\frac{\pi}{3}$. O que deu errado? Qual é o
+   ângulo certo, entre 0 e $2\pi$?
+4. Num disco cortado em 10 anéis iguais e 36 fatias iguais, quantas vezes a
+   célula da borda é maior que a célula do centro? Explique sem calcular as
+   áreas, só pelos raios do meio.
+
+### 3. Aplicação direta
+
+5. Calcule $\iint (x^2 + y^2)\,dA$ no disco de raio 2.
+6. Calcule a área do pedaço de anel $1 \le r \le 3$,
+   $0 \le \theta \le \frac{\pi}{2}$, pela integral, e confira com a área de
+   uma célula polar.
+7. Calcule $\iint e^{-x^2 - y^2}\,dA$ no anel $1 \le r \le 3$.
+
+### 4. Variação
+
+8. Calcule $\iint x\,dA$ na metade direita ($x \ge 0$) do disco de raio 1.
+   Depois diga, sem conta, quanto vale $\iint x\,dA$ no disco inteiro, e por
+   quê.
+9. Um funil de papel tem a forma do cone $z = \sqrt{x^2 + y^2}$, aberto em
+   cima, cortado na altura $z = 2$. Calcule o volume de líquido que ele
+   guarda cheio até a borda: a integral de $2 - \sqrt{x^2 + y^2}$ no disco de
+   raio 2. Confira com o volume do cone da 7.9.
+
+### 5. Problema misto
+
+10. Calcule o volume da esfera de raio $R$. A metade de cima é o gráfico de
+    $\sqrt{R^2 - x^2 - y^2}$ sobre o disco de raio $R$; o volume da esfera é
+    o dobro da integral dela. Confira com a 7.9.
+11. Use a integral de Gauss e a substituição $x = \sqrt{2}\,u$ para calcular
+    $\int_{-\infty}^{+\infty} e^{-x^2/2}\,dx$. Conclua que a área embaixo de
+    $\frac{1}{\sqrt{2\pi}}\,e^{-x^2/2}$, a curva normal padrão, é 1.
+
+### 6. Justificativa
+
+12. Calcule $\int_{-\pi}^{\pi}\int_0^2 r\,dr\,d\theta$ e
+    $\int_0^{3\pi}\int_0^2 r\,dr\,d\theta$. Qual delas é a área do disco de
+    raio 2? Explique a outra pelas células.
+13. Na integral de Gauss, por que não serve calcular $I(a)^2$ direto pelo
+    quadrado, em cartesianas, com o Fubini?
+14. O sanduíche usou que o sino é positivo. Mostre que, sem essa hipótese, o
+    disco de dentro pode ter integral maior que o quadrado: calcule as
+    integrais de $1 - x^2 - y^2$ no disco de raio 1 e no quadrado
+    $[-1, 1] \times [-1, 1]$.
+
+<details>
+<summary>Dica para o exercício 4</summary>
+
+A área de uma célula é $\bar{r}\,\Delta r\,\Delta\theta$, e todas as células
+têm o mesmo $\Delta r$ e o mesmo $\Delta\theta$. Qual é o raio do meio do
+primeiro anel e o do último?
+
+</details>
+
+<details>
+<summary>Dica para o exercício 10</summary>
+
+Em polares, a altura é $\sqrt{R^2 - r^2}$, e a integral de dentro é
+$\int_0^R \sqrt{R^2 - r^2}\,r\,dr$. Tente $u = R^2 - r^2$.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 13</summary>
+
+O que o Fubini faz com $\iint_{Q_a} e^{-x^2}e^{-y^2}\,dA$? Que integral
+aparece de novo?
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. $\left(3\cos\frac{\pi}{2},\ 3\sen\frac{\pi}{2}\right) = (0,\ 3)$;
+   $\left(2\cos\frac{3\pi}{4},\ 2\sen\frac{3\pi}{4}\right) = (-\sqrt{2},\ \sqrt{2}) \approx (-1{,}41;\ 1{,}41)$;
+   $\left(4\cos\frac{7\pi}{6},\ 4\sen\frac{7\pi}{6}\right) = (-2\sqrt{3},\ -2) \approx (-3{,}46;\ -2)$.
+   Se o último saiu com sinais positivos, você usou o seno e o cosseno de
+   $\frac{\pi}{6}$ sem olhar o quadrante: $\frac{7\pi}{6}$ está no terceiro.
+2. (a) $0 \le r \le 3$, $0 \le \theta \le 2\pi$. (b) $2 \le r \le 5$,
+   $0 \le \theta \le \frac{\pi}{2}$. (c) $0 \le r \le 1$,
+   $\frac{\pi}{2} \le \theta \le \frac{3\pi}{2}$. Se em (c) você escreveu
+   $\pi \le \theta \le 2\pi$, descreveu a metade de baixo.
+3. O $r = \sqrt{9 + 27} = 6$ está certo. O arco tangente de
+   $\frac{3\sqrt{3}}{-3} = -\sqrt{3}$ é $-\frac{\pi}{3}$, que aponta para a
+   metade direita, mas o ponto tem $x = -3$ negativo. Falta a meia volta:
+   $\theta = -\frac{\pi}{3} + \pi = \frac{2\pi}{3}$. Conferência:
+   $6\cos\frac{2\pi}{3} = -3$ e $6\sen\frac{2\pi}{3} = 3\sqrt{3}$ ✓. O ângulo
+   $-\frac{\pi}{3}$ é o endereço do ponto oposto, $(3,\ -3\sqrt{3})$.
+4. As células só diferem pelo raio do meio. Com 10 anéis num raio $R$, o
+   primeiro tem $\bar{r} = 0{,}05R$ e o último $\bar{r} = 0{,}95R$. A célula
+   da borda é $\frac{0{,}95}{0{,}05} = 19$ vezes maior. O número de fatias não
+   muda a razão. Se você achou 10, comparou os raios de fora dos anéis e não os
+   do meio.
+5. A altura é $r^2$:
+   $\int_0^{2\pi}\int_0^2 r^2 \times r\,dr\,d\theta = 2\pi \times \frac{2^4}{4} = 8\pi \approx 25{,}13$.
+   Se achou $\frac{16\pi}{3}$, esqueceu o fator $r$ ($\int_0^2 r^2\,dr = \frac{8}{3}$).
+6. $\int_0^{\pi/2}\int_1^3 r\,dr\,d\theta = \frac{\pi}{2} \times \frac{9 - 1}{2} = 2\pi \approx 6{,}28$.
+   Como célula polar: $\bar{r} = 2$, $\Delta r = 2$, $\Delta\theta = \frac{\pi}{2}$, e
+   $2 \times 2 \times \frac{\pi}{2} = 2\pi$ ✓.
+7. A integral de dentro é
+   $\int_1^3 e^{-r^2}\,r\,dr = \frac{1}{2}\left(e^{-1} - e^{-9}\right)$, e a
+   volta inteira multiplica por $2\pi$: $\pi\left(e^{-1} - e^{-9}\right) \approx 1{,}155$.
+   Confere com a fórmula do sino: $\pi(1 - e^{-9}) - \pi(1 - e^{-1})$. Se achou
+   cerca de $0{,}184$, que é a integral de dentro, faltou multiplicar pela
+   volta inteira, $2\pi$.
+8. A metade direita é $0 \le r \le 1$, $-\frac{\pi}{2} \le \theta \le \frac{\pi}{2}$
+   (ou de $\frac{3\pi}{2}$ a $\frac{5\pi}{2}$). Com $x = r\cos\theta$:
+   $\int_{-\pi/2}^{\pi/2}\cos\theta\,d\theta \times \int_0^1 r^2\,dr = 2 \times \frac{1}{3} = \frac{2}{3}$.
+   No disco inteiro dá 0: a metade esquerda é o espelho da direita, com $x$
+   negativo, e entra com $-\frac{2}{3}$. Se você usou $\theta$ de 0 a $\pi$,
+   integrou a metade de cima, onde $\iint x\,dA = 0$.
+9. Em polares a altura é $2 - r$:
+   $\int_0^{2\pi}\int_0^2 (2 - r)\,r\,dr\,d\theta = 2\pi\left(4 - \frac{8}{3}\right) = \frac{8\pi}{3} \approx 8{,}38$.
+   O cone de raio 2 e altura 2 tem $\frac{1}{3}\pi \times 4 \times 2 = \frac{8\pi}{3}$ ✓.
+   A integral de $2 - \sqrt{x^2 + y^2}$ é o espaço entre a parede do funil e o
+   plano $z = 2$, que é o próprio cone cheio.
+10. Com $u = R^2 - r^2$, $du = -2r\,dr$:
+    $\int_0^R \sqrt{R^2 - r^2}\,r\,dr = \frac{1}{2}\int_0^{R^2} \sqrt{u}\,du = \frac{1}{2} \times \frac{2}{3}R^3 = \frac{R^3}{3}$.
+    A volta inteira dá $2\pi \times \frac{R^3}{3}$, a meia esfera, e a esfera é
+    $\frac{4}{3}\pi R^3$, dois terços do cilindro de raio $R$ e altura $2R$
+    (7.9) ✓. Se o sinal saiu negativo, os limites de $u$ ficaram de $R^2$ a 0
+    sem a troca de ordem que absorve o $-$.
+11. Com $x = \sqrt{2}\,u$, $dx = \sqrt{2}\,du$ e $\frac{x^2}{2} = u^2$; os
+    limites continuam $-\infty$ e $+\infty$. Então
+    $\int e^{-x^2/2}\,dx = \sqrt{2}\int e^{-u^2}\,du = \sqrt{2}\,\sqrt{\pi} = \sqrt{2\pi} \approx 2{,}507$.
+    Dividindo por $\sqrt{2\pi}$, a área embaixo da curva normal é 1. Se achou
+    $\frac{\sqrt{\pi}}{\sqrt{2}}$, trocou $dx$ por $\frac{du}{\sqrt{2}}$.
+12. A primeira dá $2\pi \times 2 = 4\pi$, a área do disco de raio 2: o
+    ângulo pode começar em $-\pi$, porque só importa que a faixa tenha uma
+    volta. A segunda dá $3\pi \times 2 = 6\pi$: são uma volta e meia, e as
+    células do meio disco de cima (de 0 a $\pi$) são somadas duas vezes,
+    $4\pi + 2\pi$. Por isso a hipótese é $\beta - \alpha \le 2\pi$, e não
+    “$\theta$ começa em 0”.
+13. Porque o Fubini separa o produto e devolve
+    $\int_{-a}^{a} e^{-x^2}\,dx \times \int_{-a}^{a} e^{-y^2}\,dy = I(a)^2$, a
+    mesma integral que não sabíamos calcular. A conta anda em círculo. Em
+    polares, num disco, aparece o fator $r$ e a primitiva de
+    $e^{-r^2}\,r$ existe; por isso o caminho passa pelos discos.
+14. No disco: $\int_0^{2\pi}\int_0^1 (1 - r^2)\,r\,dr\,d\theta = 2\pi\left(\frac{1}{2} - \frac{1}{4}\right) = \frac{\pi}{2} \approx 1{,}571$.
+    No quadrado:
+    $\iint (1 - x^2 - y^2)\,dA = 4 - 2 \times \frac{2}{3} - 2 \times \frac{2}{3} = \frac{4}{3} \approx 1{,}333$.
+    O quadrado é maior que o disco e tem integral menor, porque nos cantos a
+    altura $1 - x^2 - y^2$ é negativa e desconta. Com altura positiva, região
+    maior nunca dá menos.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** em regiões redondas, corte em anéis e fatias. A célula
+  polar tem área $\bar{r}\,\Delta r\,\Delta\theta$, porque o arco de abertura
+  $\Delta\theta$ mede $r\,\Delta\theta$. Somando as células,
+  $\iint_R f\,dA = \int_\alpha^\beta \int_a^b f(r\cos\theta,\ r\sen\theta)\,r\,dr\,d\theta$,
+  para $f$ contínua no retângulo polar, com $0 \le a < b$ e
+  $\beta - \alpha \le 2\pi$.
+- **O sistema:** $x = r\cos\theta$, $y = r\sen\theta$, com $r \ge 0$; de volta,
+  $r = \sqrt{x^2 + y^2}$ e o ângulo pelo arco tangente com meia volta quando
+  $x < 0$ (o `atan2`). A origem não tem ângulo, e $\theta$ e
+  $\theta + 2\pi$ dão o mesmo ponto.
+- **Quando usar:** disco, anel e fatia, ou altura com $x^2 + y^2$. Não para
+  um quadrado.
+- **A integral de Gauss:** o sino tem volume $\pi$ no plano todo, uma integral
+  imprópria (um limite de discos). Elevando ao quadrado e cercando o quadrado
+  entre dois discos, $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$. É a
+  constante da curva normal.
+- **Com o que se conecta:** o ângulo de um vetor da 7.30, o arco e o setor da
+  7.20, a soma de Riemann e a comparação da 9.43, as iteradas e o produto que
+  separa da 9.44, as regiões da 9.45, a substituição da 9.26 e o
+  $\det J = r$ do radar da 9.36.
+- **O que vem depois:** a [9.47 Mudança de variáveis](./mudanca-de-variaveis)
+  faz para qualquer troca de coordenadas o que esta lição fez para as polares:
+  cada pedacinho de área estica pelo fator $\lvert \det J \rvert$, e as
+  polares ficam como o caso em que esse fator é $r$.

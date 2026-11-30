@@ -155,13 +155,11 @@ Ao terminar, você terá a álgebra linear que um curso de aprendizado de máqui
 assume de antemão: vetores, matrizes, sistemas, transformações, autovalores,
 mínimos quadrados e valores singulares.
 
-Para estudar deep learning ainda faltam outras partes, que este curso não
-cobre por enquanto:
+Para estudar deep learning, o [Cálculo 2](../calculo/calculo-2/) já ensina o
+gradiente e a regra da cadeia com várias variáveis, que é o que as redes usam
+para aprender. Ainda faltam outras partes, que este curso não cobre por
+enquanto:
 
-- **cálculo de várias variáveis**: o gradiente e a regra da cadeia com
-  várias variáveis, que é o que as redes usam para aprender. O
-  [Cálculo 1](../calculo/calculo-1/) já ensina a regra da cadeia com uma
-  variável;
 - **probabilidade e estatística**: distribuições, média, variância e
   verossimilhança. A [análise combinatória](../analise-combinatoria/) dá só a
   introdução;

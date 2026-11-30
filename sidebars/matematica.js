@@ -753,6 +753,116 @@ const matematica = [
           },
         ],
       },
+      {
+        type: 'category',
+        label: 'Cálculo 2',
+        link: {
+          type: 'doc',
+          id: 'matematica/calculo/calculo-2/index',
+        },
+        items: [
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/index',
+            label: '9.28 Roteiro do Cálculo 2',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/funcoes-de-varias-variaveis',
+            label: '9.29 Funções de várias variáveis',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/curvas-de-nivel',
+            label: '9.30 Curvas de nível',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/derivadas-parciais',
+            label: '9.31 Derivadas parciais',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/limite-e-continuidade',
+            label: '9.32 Limite e continuidade',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/plano-tangente-e-diferenciabilidade',
+            label: '9.33 Plano tangente',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/regra-da-cadeia-com-varios-caminhos',
+            label: '9.34 Regra da cadeia com vários caminhos',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/derivada-direcional-e-gradiente',
+            label: '9.35 Derivada direcional e gradiente',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/matriz-jacobiana',
+            label: '9.36 Matriz jacobiana',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/gradiente-em-relacao-a-um-vetor',
+            label: '9.37 Gradiente em relação a um vetor',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/gradiente-em-relacao-a-uma-matriz',
+            label: '9.38 Gradiente em relação a uma matriz',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/derivadas-de-segunda-ordem-e-hessiana',
+            label: '9.39 Segunda ordem e hessiana',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/pontos-criticos',
+            label: '9.40 Pontos críticos',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/descida-do-gradiente',
+            label: '9.41 Descida do gradiente',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/multiplicadores-de-lagrange',
+            label: '9.42 Multiplicadores de Lagrange',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/integral-dupla',
+            label: '9.43 Integral dupla',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/integrais-iteradas',
+            label: '9.44 Integrais iteradas',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/regioes-gerais',
+            label: '9.45 Integrais em regiões gerais',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/coordenadas-polares',
+            label: '9.46 Coordenadas polares',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-2/mudanca-de-variaveis',
+            label: '9.47 Mudança de variáveis',
+          },
+        ],
+      },
     ],
   },
   {

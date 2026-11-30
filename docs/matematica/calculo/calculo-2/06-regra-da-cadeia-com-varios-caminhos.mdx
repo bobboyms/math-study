@@ -1,0 +1,1506 @@
+---
+title: Regra da cadeia com vários caminhos
+---
+
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+import CartesianPlane from '@site/src/components/CartesianPlane';
+import CaminhosCurva from '@site/src/components/CaminhosCurva';
+import CaminhosArvore from '@site/src/components/CaminhosArvore';
+import CaminhosPasso from '@site/src/components/CaminhosPasso';
+
+# Regra da cadeia com vários caminhos
+
+## Problema motivador: o drone que mede a temperatura do galpão
+
+Volte ao galpão de logística da lição
+[7.33 Retas com vetores](../../geometria/retas-com-vetores). O piso é um
+plano cartesiano com coordenadas em metros: $x$ cresce para o leste e $y$
+cresce para o norte. O drone A parte de $(1,\ 2)$ e anda, a cada segundo,
+2 metros para leste e 1 para norte. A posição dele no instante $t$, em
+segundos, é
+
+$$
+P(t) = (1,\ 2) + t(2,\ 1) = (1 + 2t,\ 2 + t).
+$$
+
+Agora o drone leva um termômetro. Num canto do galpão, no ponto $(7,\ 1)$,
+há um aquecedor. Perto dele o ar fica a 25 °C, e quanto mais longe, mais
+frio. Dentro do galpão, a temperatura em cada ponto do piso é bem descrita
+pela função
+
+$$
+T(x, y) = 25 - 0{,}05\big[(x - 7)^2 + (y - 1)^2\big] \quad \text{(em °C)}.
+$$
+
+A parte entre colchetes é o quadrado da distância até o aquecedor. Por isso a
+temperatura cai à medida que o drone se afasta dele. Na figura, cada linha
+junta os pontos de mesma temperatura (são as curvas de nível da
+[9.30 Curvas de nível](./curvas-de-nivel)), e a cor fica mais forte perto do
+aquecedor. A linha azul é a rota do drone, com um ponto a cada segundo.
+
+<MapaDeNivel
+  f={(x, y) => 25 - 0.05 * ((x - 7) * (x - 7) + (y - 1) * (y - 1))}
+  x={[0, 10]}
+  y={[0, 7]}
+  levels={[21, 22, 23, 24, 24.5]}
+  bands
+  bandTone={2}
+  lineTone={2}
+  fname="T"
+  axisLabels={['x\\ (\\text{m})', 'y\\ (\\text{m})']}
+  path={{points: [[1, 2], [3, 3], [5, 4], [7, 5], [9, 6]], tone: 1, animate: true}}
+  points={[
+    {at: [7, 1], label: '\\text{aquecedor}', tone: 2, dy: -16},
+    {at: [3, 3], label: 'P(1)', tone: 1, dx: -10, dy: -18},
+  ]}
+  explorer="caminhos-motivador"
+  caption="O galpão visto de cima. As curvas ligam pontos de mesma temperatura, em °C; a cor é mais forte onde é mais quente, perto do aquecedor. A rota do drone A (azul) tem um ponto a cada segundo, de t = 0 a t = 4. No instante t = 1 o drone está em P(1) = (3, 3), sobre a curva de 24 °C."
+/>
+
+No instante $t = 1$, o drone está em $(3,\ 3)$, e o termômetro marca
+$T(3, 3) = 25 - 0{,}05 \times (16 + 4) = 24$ °C.
+
+> **Pergunta central:** nesse instante, a leitura do termômetro está subindo
+> ou descendo? E a que ritmo, em °C por segundo?
+
+O desenho mostra dois efeitos que puxam em sentidos contrários. O drone anda
+para leste, na direção do aquecedor: isso esquenta a leitura. Ao mesmo tempo,
+ele anda para norte, e o aquecedor está ao sul: isso esfria a leitura. Qual
+efeito ganha, e por quanto?
+
+A regra da cadeia da lição
+[9.11 Regra da cadeia](../calculo-1/regra-da-cadeia) trata de uma cadeia só:
+o $x$ muda o $u$, e o $u$ muda o $y$. Aqui o tempo chega à temperatura por
+duas cadeias ao mesmo tempo, uma passando pelo $x$ e outra pelo $y$. Esta
+lição mostra como juntar as duas. A resposta ao drone está na seção
+“Resolvendo o problema do drone”, assim que a ferramenta fica pronta.
+
+## Roteiro da lição
+
+1. A rota de um drone é uma curva parametrizada: uma conta para cada
+   coordenada, e a derivada de cada conta é a velocidade naquela coordenada.
+2. Quando só uma coordenada muda, há um caminho só, e a regra é a do
+   Cálculo 1: a derivada parcial vezes a derivada de dentro.
+3. Andar na diagonal ou numa escada com as mesmas pontas dá exatamente a
+   mesma variação: a do degrau de $x$ somada à do degrau de $y$. Num passo
+   pequeno, cada degrau é o caso de um caminho só.
+4. A regra: cada caminho contribui com o produto das derivadas ao longo dele,
+   e os caminhos se somam. Ela vale quando a função de fora é diferenciável e
+   as de dentro são deriváveis.
+5. Sem diferenciabilidade, a regra pode dar um número errado.
+6. Com duas entradas, como em $z = f(x(s, t),\ y(s, t))$, cada derivada
+   parcial soma os seus próprios caminhos.
+7. Em qualquer árvore de dependências vale o mesmo: um produto por caminho,
+   caminhos somados. É a conta que treina uma rede neural.
+
+## Para que isso serve?
+
+- **Sensores em movimento.** O drone deste problema mede a temperatura
+  enquanto voa. No instante $t = 1$, a leitura sobe $0{,}6$ °C por segundo:
+  $0{,}8$ pelo caminho de $x$ e $-0{,}2$ pelo caminho de $y$ (seção
+  “Resolvendo o problema do drone”).
+- **Receita de uma loja.** A receita é $R = p \times q$, preço vezes
+  quantidade vendida. Hoje o preço é R\$ 10 e sobe R\$ 0,50 por mês; a
+  quantidade é 200 unidades e cai 4 unidades por mês. A receita muda
+  $200 \times 0{,}5 + 10 \times (-4) = 100 - 40 = 60$ reais por mês: o
+  caminho pelo preço soma R\$ 100, e o caminho pela quantidade tira R\$ 40
+  (Exemplo 3).
+- **Um cilindro de massa de modelar.** Ao esticar um cilindro de massa, o
+  raio diminui e a altura aumenta, e o volume $V = \pi r^2 h$ não muda. Com
+  $r = 2$ cm diminuindo $0{,}1$ cm/s e $h = 5$ cm, a altura precisa crescer
+  $0{,}5$ cm/s para que os dois caminhos se anulem (Exemplo 5).
+- **Treinar uma rede neural.** Numa rede em que um neurônio alimenta duas
+  saídas, a derivada da perda em relação ao peso desse neurônio é a soma de
+  dois caminhos: $12 + 4 = 16$ na conta da seção “A conta que treina uma rede
+  neural soma caminhos”. A lição 1.10 do deep learning, “Retropropagação”,
+  faz essa conta nó a nó.
+- **Dentro da matemática.** A regra do produto da lição
+  [9.10 Produto e quociente](../calculo-1/regras-do-produto-e-do-quociente)
+  é um caso desta regra: a derivada de $t^2(t + 1)$ em $t = 1$ é
+  $2 \times 2 + 1 \times 1 = 5$, um caminho por fator. E as lições
+  [9.36 Matriz jacobiana](./matriz-jacobiana) e
+  [9.38 Gradiente em relação a uma matriz](./gradiente-em-relacao-a-uma-matriz)
+  são escritas em cima desta: a primeira arruma os caminhos num produto de
+  matrizes, e a segunda calcula a derivada da perda peso a peso, somando
+  caminhos.
+
+## Ideias anteriores que voltam aqui
+
+Cinco peças antigas sustentam esta lição. Tente cada pergunta antes de abrir
+a resposta.
+
+**1. De [9.11 Regra da cadeia](../calculo-1/regra-da-cadeia).** Calcule a
+derivada de $(1 + 2t)^2$ em $t = 1$ pela regra da cadeia. Em que número a
+derivada da função de fora é calculada?
+
+<details>
+<summary>Conferir</summary>
+
+A função de dentro é $u = 1 + 2t$, com $\frac{du}{dt} = 2$. A de fora é
+$u^2$, com derivada $2u$. A derivada de fora é calculada na saída da de
+dentro: em $t = 1$, $u = 3$, então ela vale $2 \times 3 = 6$. O resultado é
+$6 \times 2 = 12$. Conferindo pela conta aberta:
+$(1 + 2t)^2 = 1 + 4t + 4t^2$, cuja derivada $4 + 8t$ vale 12 em $t = 1$.
+
+</details>
+
+**2. De [7.33 Retas com vetores](../../geometria/retas-com-vetores).** Onde
+está o drone A no instante $t = 1$? E em $t = 2{,}5$? Quantos metros ele anda
+para leste a cada segundo, e quantos para norte?
+
+<details>
+<summary>Conferir</summary>
+
+Com $P(t) = (1 + 2t,\ 2 + t)$: em $t = 1$, $(3,\ 3)$; em $t = 2{,}5$,
+$(1 + 5;\ 2 + 2{,}5) = (6;\ 4{,}5)$. A cada segundo ele anda o vetor
+diretor $(2,\ 1)$: 2 metros para leste e 1 para norte.
+
+</details>
+
+**3. De [9.31 Derivadas parciais](./derivadas-parciais).** Para
+$T(x, y) = 25 - 0{,}05\big[(x - 7)^2 + (y - 1)^2\big]$, calcule
+$\frac{\partial T}{\partial x}$ e $\frac{\partial T}{\partial y}$ no ponto
+$(3,\ 3)$. O que cada número diz sobre o galpão?
+
+<details>
+<summary>Conferir</summary>
+
+Na parcial em $x$, o $y$ fica congelado, e a parcela $-0{,}05(y - 1)^2$ é uma
+constante, com derivada 0. A derivada de $-0{,}05(x - 7)^2$ é
+$-0{,}1(x - 7)$. Então
+$\frac{\partial T}{\partial x} = -0{,}1(x - 7)$, que em $x = 3$ vale
+$0{,}4$. Do mesmo jeito,
+$\frac{\partial T}{\partial y} = -0{,}1(y - 1)$, que em $y = 3$ vale
+$-0{,}2$.
+
+Os números dizem: andando para leste a partir de $(3,\ 3)$, sem mudar o $y$,
+a temperatura sobe cerca de $0{,}4$ °C por metro. Andando para norte, sem
+mudar o $x$, ela cai cerca de $0{,}2$ °C por metro.
+
+</details>
+
+**4. De [9.33 Plano tangente](./plano-tangente-e-diferenciabilidade).** Use a
+aproximação linear em $(3,\ 3)$ para estimar $T(3{,}2;\ 3{,}1)$. O que quer
+dizer “$T$ é diferenciável em $(3,\ 3)$”?
+
+<details>
+<summary>Conferir</summary>
+
+O passo é $h = 0{,}2$ em $x$ e $k = 0{,}1$ em $y$. A aproximação linear soma
+ao valor no ponto a parcial em $x$ vezes $h$ e a parcial em $y$ vezes $k$:
+
+$$
+T(3{,}2;\ 3{,}1) \approx 24 + 0{,}4 \times 0{,}2 + (-0{,}2) \times 0{,}1 = 24{,}06.
+$$
+
+A conta exata dá $24{,}0575$. Ser diferenciável em $(3,\ 3)$ quer dizer que
+o erro dessa aproximação encolhe mais depressa que o tamanho do passo. Em
+conta: o erro dividido pelo tamanho do passo,
+$\lVert (h,\ k) \rVert = \sqrt{h^2 + k^2}$, vai a zero quando o passo vai a
+zero.
+
+</details>
+
+**5. De [9.12 Derivadas de seno e cosseno](../calculo-1/derivadas-de-seno-e-cosseno).**
+Derive $3\cos t$ e $3\sen t$.
+
+<details>
+<summary>Conferir</summary>
+
+A derivada de $\cos t$ é $-\sen t$, e a de $\sen t$ é $\cos t$. O 3 é um
+fator constante e fica: as derivadas são $-3\sen t$ e $3\cos t$.
+
+</details>
+
+## A rota de um drone é uma curva: uma conta para cada coordenada
+
+Na lição 7.33, a rota do drone A foi escrita como uma caminhada:
+$P(t) = (1,\ 2) + t(2,\ 1)$. Abrindo a soma de vetores coordenada por
+coordenada, a caminhada vira **duas contas**, uma para cada coordenada:
+
+$$
+x(t) = 1 + 2t, \qquad y(t) = 2 + t.
+$$
+
+Cada conta é uma função de uma variável só, o tempo $t$, como as do
+Cálculo 1. A primeira diz onde o drone está no sentido leste-oeste; a segunda,
+no sentido norte-sul.
+
+Nada obriga as duas contas a serem de primeiro grau. Qualquer par de funções
+de $t$ descreve uma rota. Um drone que desvia de uma prateleira, por exemplo,
+pode seguir
+
+$$
+x(t) = 1 + 2t, \qquad y(t) = 2 + 2t - \tfrac{1}{2}t^2.
+$$
+
+Ele continua indo 2 metros para leste por segundo, mas no sentido norte-sul
+ele primeiro sobe e depois desce: a rota é uma curva.
+
+> Uma **curva parametrizada** no plano é uma regra
+> $t \mapsto (x(t),\ y(t))$ que associa a cada número $t$ de um intervalo um
+> ponto do plano. O número $t$ é o **parâmetro** (aqui, o tempo), e
+> $x(t)$ e $y(t)$ são as **coordenadas** do ponto no instante $t$.
+
+A reta da lição 7.33 é o caso em que as duas contas são de primeiro grau.
+
+**A velocidade é a derivada de cada conta.** Derive cada coordenada como no
+Cálculo 1. O número $x'(t)$ diz quantos metros por segundo o drone anda para
+leste naquele instante, e $y'(t)$, quantos anda para norte. Os dois juntos
+formam o **vetor velocidade** $(x'(t),\ y'(t))$. Na reta, ele é constante e
+igual ao vetor diretor: $(2,\ 1)$. Na rota curva, $x'(t) = 2$ e
+$y'(t) = 2 - t$, e o vetor muda de instante para instante. Em $t = 2$ ele é
+$(2,\ 0)$: o drone está no ponto mais ao norte da rota, indo só para leste.
+
+Na figura, o ponto percorre a rota curva e para em $t = 3$. A seta laranja é
+o vetor velocidade, desenhada com o tamanho do deslocamento de um segundo. As
+duas linhas tracejadas são as suas partes: $x'(t)$ na horizontal e $y'(t)$
+na vertical. Mova o instante e troque de rota.
+
+<CaminhosCurva caption="A rota é uma curva com uma conta por coordenada. O ponto P(t) é a posição no instante t; os pontinhos cinza marcam t = 0, 1, 2, 3 e 4. A seta laranja é o vetor velocidade (x'(t), y'(t)), e as linhas tracejadas são quanto x e quanto y andam por segundo naquele instante. Na reta, a seta é sempre o vetor diretor (2, 1)." />
+
+- **Exemplo:** a regra $t \mapsto (7 + 3\cos t,\ 1 + 3\sen t)$ é uma curva
+  parametrizada. Ela dá voltas no círculo de raio 3 em torno do aquecedor,
+  e no instante $t = 0$ está em $(10,\ 1)$.
+- **Contraexemplo:** a equação $(x - 7)^2 + (y - 1)^2 = 9$ descreve o mesmo
+  círculo, mas **não** é uma curva parametrizada. Ela é uma regra de
+  pertencer, como a equação reduzida da reta na lição 7.33: diz se um ponto
+  está no círculo, mas não diz onde o drone está em cada instante nem em que
+  ritmo ele anda.
+
+A diferença importa nesta lição. A mesma trilha pode ser percorrida em ritmos
+diferentes. A rota $(1 + 4t,\ 2 + 2t)$ passa pelos mesmos pontos da rota do
+drone A, só que com o dobro da velocidade, $(4,\ 2)$. Por isso a leitura do
+termômetro muda duas vezes mais depressa nela. O que a regra da cadeia usa é
+a parametrização, e não só o desenho da trilha.
+
+<details>
+<summary>Confira: na rota (t², 3t), onde está o ponto em t = 2, e qual é o vetor velocidade nesse instante?</summary>
+
+A posição é $(2^2,\ 3 \times 2) = (4,\ 6)$. As derivadas das contas são
+$x'(t) = 2t$ e $y'(t) = 3$, que em $t = 2$ valem 4 e 3. O vetor velocidade é
+$(4,\ 3)$: 4 metros por segundo para leste e 3 para norte.
+
+</details>
+
+## Quando só uma coordenada muda, a regra é a do Cálculo 1
+
+Comece pelo caso mais simples. Um segundo drone, o C, voa só para leste, na
+linha $y = 3$: a posição dele é $(1 + 2t,\ 3)$. No instante $t = 1$ ele
+também está em $(3,\ 3)$. Chame de $z(t)$ a leitura do termômetro dele:
+
+$$
+z(t) = T(x(t),\ 3), \qquad x(t) = 1 + 2t.
+$$
+
+Repare no que o $y$ congelado faz. Com $y = 3$ fixo, $T(x, 3)$ é uma função
+só de $x$: é a fatia da superfície com $y$ fixo, da lição 9.31. A derivada
+dessa fatia é exatamente a parcial $\frac{\partial T}{\partial x}$. Então
+$z(t)$ é uma composição de duas funções de uma variável: primeiro
+$x(t)$, depois a fatia. É o caso da 9.11, e a regra da cadeia de lá se
+aplica sem mudança. Ela pede a derivada de fora calculada na saída de
+dentro, vezes a derivada de dentro:
+
+$$
+\frac{dz}{dt} = \frac{\partial T}{\partial x}\big(x(t),\ 3\big) \times \frac{dx}{dt}.
+$$
+
+Em $t = 1$: $x = 3$, a parcial vale $0{,}4$ (pergunta 3 da reativação) e
+$\frac{dx}{dt} = 2$. Então $\frac{dz}{dt} = 0{,}4 \times 2 = 0{,}8$ °C por
+segundo.
+
+As unidades confirmam a conta, como no problema do combustível da 9.11:
+graus por metro vezes metros por segundo dá graus por segundo,
+
+$$
+\frac{°\text{C}}{\text{m}} \times \frac{\text{m}}{\text{s}} = \frac{°\text{C}}{\text{s}}.
+$$
+
+A figura desenha a dependência como uma **árvore**: cada seta vai de uma
+quantidade para outra que depende dela, e leva escrita a derivada daquela
+ligação. O sinal sai de $t$, passa por $x$ e chega à leitura $z$. O $y$ está
+tracejado porque não depende de $t$: não há seta de $t$ até ele.
+
+<CaminhosArvore
+  nodes={[
+    {id: 't', label: 't', at: [50, 115], value: 't = 1'},
+    {id: 'x', label: 'x', at: [230, 55], value: 'x = 3'},
+    {id: 'y', label: 'y', at: [230, 175], value: 'y = 3\\ \\text{(fixo)}', muted: true},
+    {id: 'z', label: 'z', at: [410, 115], value: 'z = 24'},
+  ]}
+  edges={[
+    {from: 't', to: 'x', label: '\\tfrac{dx}{dt} = 2', side: -1},
+    {from: 'x', to: 'z', label: '\\tfrac{\\partial T}{\\partial x} = 0{,}4', side: -1},
+    {from: 'y', to: 'z', label: '\\tfrac{\\partial T}{\\partial y} = -0{,}2', side: 1},
+  ]}
+  targets={[
+    {
+      paths: [
+        {nodes: ['t', 'x', 'z'], tone: 1, name: 'Caminho por x', term: '\\frac{\\partial T}{\\partial x}\\,\\frac{dx}{dt} = 0{,}4 \\times 2 = 0{,}8'},
+      ],
+      resultLabel: 'Um caminho só',
+      result: '\\frac{dz}{dt} = 0{,}8\\ \\text{°C/s}',
+    },
+  ]}
+  explorer="caminhos-um"
+  caption="O drone C voa só para leste. O sinal (bolinha azul) sai do tempo t, passa por x e chega à leitura z. Ao longo do caminho, as derivadas de cada seta se multiplicam: 2 vezes 0,4. O y está tracejado porque não muda com o tempo."
+/>
+
+A leitura escrita direto confirma: $z(t) = 25 - 0{,}05\big[(2t - 6)^2 + 4\big]
+= 23 + 1{,}2t - 0{,}2t^2$, com derivada $1{,}2 - 0{,}4t$, que vale $0{,}8$ em
+$t = 1$.
+
+**Por que $d$ num lugar e $\partial$ no outro.** As três quantidades da
+fórmula são fáceis de confundir, e cada uma tem a sua escrita:
+
+- $\frac{dx}{dt}$ é a derivada de $x(t)$, uma função de uma variável só:
+  metros por segundo. Por isso é $d$, como no Cálculo 1.
+- $\frac{\partial T}{\partial x}$ é a parcial de $T$, que depende de duas
+  variáveis: graus por metro, com $y$ parado. Por isso é $\partial$.
+- $\frac{dz}{dt}$ é a derivada da leitura, que, depois de substituir $x(t)$ e
+  $y(t)$, depende só de $t$: graus por segundo. Por isso é $d$ de novo.
+
+<details>
+<summary>Confira: um drone D voa só para norte, na rota (3, 1 + t), e passa por (3, 3) em t = 2. A que ritmo a leitura dele muda nesse instante?</summary>
+
+Agora o $x$ fica parado em 3, e o único caminho passa por $y$. A derivada de
+dentro é $\frac{dy}{dt} = 1$, e a parcial em $y$ no ponto $(3,\ 3)$ é
+$-0{,}2$. Então $\frac{dz}{dt} = (-0{,}2) \times 1 = -0{,}2$ °C por segundo:
+a leitura cai, porque o drone se afasta do aquecedor.
+
+</details>
+
+## Andar na diagonal muda a leitura tanto quanto andar uma escada
+
+O drone A não anda só para leste nem só para norte: ele faz as duas coisas
+ao mesmo tempo. Em $\Delta t$ segundos, ele sai de $P = (3,\ 3)$ e chega a
+$Q = (3 + 2\Delta t,\ 3 + \Delta t)$. A leitura muda
+$\Delta z = T(Q) - T(P)$.
+
+Para medir essa mudança com o que já sabemos, troque o passo inclinado por
+uma escada com os mesmos pontos de saída e de chegada:
+
+1. Saia de $P$ e ande só para leste, $\Delta x = 2\Delta t$ metros, até o
+   canto $C = (3 + 2\Delta t,\ 3)$. Nesse degrau o $y$ não muda: é o caso de
+   um caminho só, e a temperatura muda cerca de
+   $\frac{\partial T}{\partial x} \times \Delta x$.
+2. Do canto $C$, ande só para norte, $\Delta y = \Delta t$ metros, até $Q$.
+   Nesse degrau o $x$ não muda, e a temperatura muda cerca de
+   $\frac{\partial T}{\partial y} \times \Delta y$.
+3. Some as duas mudanças.
+
+O passo 3 não tem aproximação nenhuma. A mudança no primeiro degrau é
+$T(C) - T(P)$, e no segundo é $T(Q) - T(C)$. Somando, o $T(C)$ aparece uma
+vez com sinal de mais e uma vez com sinal de menos, e cancela:
+
+$$
+\big[T(C) - T(P)\big] + \big[T(Q) - T(C)\big] = T(Q) - T(P) = \Delta z.
+$$
+
+A aproximação está só dentro de cada degrau. A tabela mostra as contas
+exatas, feitas no computador, para passos cada vez menores. As três últimas
+colunas dividem cada variação pelo tempo $\Delta t$:
+
+| $\Delta t$ (s) | degrau em $x$ | degrau em $y$ | $\Delta z$ | degrau em $x \div \Delta t$ | degrau em $y \div \Delta t$ | $\Delta z \div \Delta t$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| $1$ | $0{,}6$ | $-0{,}25$ | $0{,}35$ | $0{,}6$ | $-0{,}25$ | $0{,}35$ |
+| $0{,}5$ | $0{,}35$ | $-0{,}1125$ | $0{,}2375$ | $0{,}7$ | $-0{,}225$ | $0{,}475$ |
+| $0{,}1$ | $0{,}078$ | $-0{,}0205$ | $0{,}0575$ | $0{,}78$ | $-0{,}205$ | $0{,}575$ |
+| $0{,}01$ | $0{,}00798$ | $-0{,}002005$ | $0{,}005975$ | $0{,}798$ | $-0{,}2005$ | $0{,}5975$ |
+
+Leia as três últimas colunas de cima para baixo. A taxa do degrau em $x$ se
+aproxima de $0{,}8$, que é $0{,}4 \times 2$: a parcial em $x$ vezes os metros
+para leste por segundo. A taxa do degrau em $y$ se aproxima de $-0{,}2$, que
+é $(-0{,}2) \times 1$. E a taxa total, que é a soma das duas, se aproxima de
+$0{,}8 + (-0{,}2) = 0{,}6$.
+
+Na figura, o mesmo passo visto de perto. A animação anda a escada: primeiro
+o degrau azul, só em $x$, depois o laranja, só em $y$. A linha verde
+tracejada é o passo de verdade do drone. Diminua $\Delta t$ e acompanhe as
+razões na tabela.
+
+<CaminhosPasso caption="O passo do drone de P a Q, de perto. As linhas cinza são curvas de mesma temperatura (de 0,2 em 0,2 °C), arcos de círculos em volta do aquecedor, que fica fora da figura, embaixo à direita. O degrau azul (P até C) muda só x; o laranja (C até Q) muda só y. As duas variações somadas são exatamente a variação de P a Q." />
+
+Repare que a lição 9.11 já tinha separado duas montagens. Multiplicar
+taxas acontece quando a saída de uma etapa é a entrada da outra: dentro de
+cada degrau, o tempo muda o $x$, e o $x$ muda a temperatura. Somar acontece
+quando duas fontes despejam no mesmo tanque: os dois degraus despejam a sua
+variação na mesma leitura. Aqui aparecem as duas montagens ao mesmo tempo.
+
+<details>
+<summary>Confira: com Δt = 0,1, a soma das duas variações deu 0,0575, e não 0,1 × 0,6 = 0,06. A regra está errada?</summary>
+
+Não. O que a escada garante é que a soma dos degraus é exatamente
+$\Delta z = 0{,}0575$. O que é aproximado é cada degrau valer a parcial vezes
+o tamanho do degrau. Esse erro encolhe mais depressa que o passo: a razão
+$\Delta z \div \Delta t$ vale $0{,}575$ com $\Delta t = 0{,}1$ e $0{,}5975$
+com $\Delta t = 0{,}01$, cada vez mais perto de $0{,}6$. A regra fala do
+limite, a taxa no instante, e não do passo de um décimo de segundo.
+
+</details>
+
+## A regra: um produto por caminho, caminhos somados
+
+A tabela da seção anterior mostrou o que acontece; falta mostrar por que
+acontece sempre, e com que hipótese. A ponte é a aproximação linear da
+lição 9.33.
+
+**O que queremos.** A taxa $\frac{\Delta z}{\Delta t}$ quando $\Delta t$ vai a
+zero.
+
+**O que já temos.** Escreva $(a,\ b) = (x(t_0),\ y(t_0))$, o ponto onde o
+drone está no instante $t_0$, e $h = \Delta x$, $k = \Delta y$ para o
+deslocamento em $\Delta t$ segundos. Se $T$ é diferenciável em $(a,\ b)$, a
+lição 9.33 garante que
+
+$$
+\Delta z = T(a + h,\ b + k) - T(a, b) = \frac{\partial T}{\partial x}\,h + \frac{\partial T}{\partial y}\,k + E,
+$$
+
+com as parciais calculadas em $(a,\ b)$ e um erro $E$ que, dividido pelo
+tamanho do passo $\sqrt{h^2 + k^2}$, vai a zero.
+
+**O passo da divisão.** Divida tudo por $\Delta t$:
+
+$$
+\frac{\Delta z}{\Delta t} = \frac{\partial T}{\partial x}\,\frac{\Delta x}{\Delta t} + \frac{\partial T}{\partial y}\,\frac{\Delta y}{\Delta t} + \frac{E}{\Delta t}.
+$$
+
+Agora faça $\Delta t$ ir a zero, olhando cada parcela:
+
+1. $\frac{\Delta x}{\Delta t}$ vai a $x'(t_0)$, e $\frac{\Delta y}{\Delta t}$
+   vai a $y'(t_0)$, porque $x$ e $y$ são deriváveis em $t_0$.
+2. O passo $(h,\ k)$ vai a zero, porque função derivável é contínua
+   ([9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe)).
+   Então o erro dividido pelo tamanho do passo vai a zero.
+3. Quando o passo não é nulo, escreva
+   $\frac{E}{\Delta t} = \frac{E}{\sqrt{h^2 + k^2}} \times \frac{\sqrt{h^2 + k^2}}{\Delta t}$.
+   O primeiro fator vai a zero (item 2). O segundo, em valor absoluto, vai a
+   $\sqrt{x'(t_0)^2 + y'(t_0)^2}$, a rapidez do drone, que é um número fixo.
+   Um fator que vai a zero vezes um que fica limitado vai a zero. Quando o
+   passo é nulo, o drone não saiu do lugar, $E = 0$, e a parcela também é 0.
+
+Sobram as duas primeiras parcelas, com os limites do item 1.
+
+> **Regra da cadeia com vários caminhos.** Sejam $x(t)$ e $y(t)$ deriváveis
+> em $t_0$, e seja $f$ diferenciável no ponto $(x(t_0),\ y(t_0))$. Então
+> $z(t) = f(x(t),\ y(t))$ é derivável em $t_0$, e
+>
+> $$
+> \frac{dz}{dt} = \frac{\partial f}{\partial x}\,\frac{dx}{dt} + \frac{\partial f}{\partial y}\,\frac{dy}{dt},
+> $$
+>
+> com as parciais calculadas no ponto $(x(t_0),\ y(t_0))$ e as derivadas
+> de dentro calculadas em $t_0$.
+
+Leia a fórmula pela árvore. O tempo chega à saída por dois caminhos. Cada
+parcela é um caminho, e cada caminho é um produto, como na 9.11: a derivada
+da última seta vezes a da primeira. Os caminhos se somam. A figura manda o
+sinal por um caminho de cada vez.
+
+<CaminhosArvore
+  nodes={[
+    {id: 't', label: 't', at: [50, 115], value: 't = 1'},
+    {id: 'x', label: 'x', at: [230, 55], value: 'x = 3'},
+    {id: 'y', label: 'y', at: [230, 175], value: 'y = 3'},
+    {id: 'z', label: 'z', at: [410, 115], value: 'z = 24'},
+  ]}
+  edges={[
+    {from: 't', to: 'x', label: '\\tfrac{dx}{dt} = 2', side: -1},
+    {from: 't', to: 'y', label: '\\tfrac{dy}{dt} = 1', side: 1},
+    {from: 'x', to: 'z', label: '\\tfrac{\\partial T}{\\partial x} = 0{,}4', side: -1},
+    {from: 'y', to: 'z', label: '\\tfrac{\\partial T}{\\partial y} = -0{,}2', side: 1},
+  ]}
+  targets={[
+    {
+      paths: [
+        {nodes: ['t', 'x', 'z'], tone: 1, name: 'Caminho por x', term: '\\frac{\\partial T}{\\partial x}\\,\\frac{dx}{dt} = 0{,}4 \\times 2 = 0{,}8'},
+        {nodes: ['t', 'y', 'z'], tone: 2, name: 'Caminho por y', term: '\\frac{\\partial T}{\\partial y}\\,\\frac{dy}{dt} = (-0{,}2) \\times 1 = -0{,}2'},
+      ],
+      result: '\\frac{dz}{dt} = 0{,}8 + (-0{,}2) = 0{,}6\\ \\text{°C/s}',
+    },
+  ]}
+  explorer="caminhos-dois"
+  caption="A árvore do drone A. O sinal sai do tempo t pelo caminho de x (azul), multiplicando 2 por 0,4, e depois pelo caminho de y (laranja), multiplicando 1 por −0,2. Na leitura z, as duas contribuições se somam (verde)."
+/>
+
+Na prática, a hipótese sobre $f$ se confere com o teste da lição 9.33: se
+as parciais de $f$ existem e são contínuas perto do ponto, $f$ é
+diferenciável ali. Somas, produtos e composições de polinômios, senos,
+cossenos e exponenciais passam nesse teste em todo ponto onde estão
+definidos. A temperatura do galpão é um polinômio, então a regra vale em
+qualquer ponto.
+
+- **Exemplo:** o drone A em $t = 1$, na figura: $0{,}8 + (-0{,}2) = 0{,}6$.
+- **Contraexemplo de leitura:** usar só um caminho não dá a taxa da rota
+  diagonal. O $0{,}8$ do drone C é a taxa de quem anda só para leste; o drone
+  A anda também para norte, e esse caminho tira $0{,}2$.
+
+<details>
+<summary>Confira: com z = xy, x = t² e y = 3t, calcule dz/dt em t = 2 pelos dois caminhos e confira pela composta.</summary>
+
+Em $t = 2$, $x = 4$ e $y = 6$. As parciais são
+$\frac{\partial z}{\partial x} = y = 6$ e $\frac{\partial z}{\partial y} = x = 4$,
+e as derivadas de dentro, $\frac{dx}{dt} = 2t = 4$ e $\frac{dy}{dt} = 3$. A
+soma dos caminhos é $6 \times 4 + 4 \times 3 = 24 + 12 = 36$. Pela composta,
+$z = t^2 \times 3t = 3t^3$, com derivada $9t^2 = 36$ em $t = 2$.
+
+</details>
+
+## Resolvendo o problema do drone
+
+Agora a pergunta da abertura tem resposta. No instante $t = 1$, o drone A
+está em $(3,\ 3)$. As parciais da temperatura ali são $0{,}4$ e $-0{,}2$, e
+as derivadas da rota são $\frac{dx}{dt} = 2$ e $\frac{dy}{dt} = 1$. Pela
+regra,
+
+$$
+\frac{dz}{dt} = 0{,}4 \times 2 + (-0{,}2) \times 1 = 0{,}8 - 0{,}2 = 0{,}6 \text{ °C por segundo}.
+$$
+
+A leitura **sobe** $0{,}6$ °C por segundo. O efeito de ir para leste
+($+0{,}8$) ganha do efeito de ir para norte ($-0{,}2$), porque nesse ponto a
+temperatura varia mais por metro em $x$ do que em $y$, e o drone anda mais
+metros por segundo em $x$ do que em $y$.
+
+**Conferência pela composta derivada direto.** Substitua $x = 1 + 2t$ e
+$y = 2 + t$ na fórmula da temperatura. Então $x - 7 = 2t - 6$ e
+$y - 1 = t + 1$, e
+
+$$
+z(t) = 25 - 0{,}05\big[(2t - 6)^2 + (t + 1)^2\big] = 25 - 0{,}05\,(5t^2 - 22t + 37) = 23{,}15 + 1{,}1t - 0{,}25t^2.
+$$
+
+A derivada é $z'(t) = 1{,}1 - 0{,}5t$, que em $t = 1$ vale $0{,}6$. O mesmo
+número. A conferência numérica do jeito da 9.31, com $h = 0{,}001$, também
+concorda: $\frac{z(1{,}001) - z(1)}{0{,}001} = 0{,}59975$.
+
+<CartesianPlane
+  xMin={0}
+  xMax={4.5}
+  yMin={23}
+  yMax={24.6}
+  xUnit={80}
+  yUnit={180}
+  xStep={0.5}
+  yStep={0.2}
+  xLabelEvery={2}
+  yLabelEvery={1}
+  axisLabels={['t\\ (\\text{s})', 'z\\ (°\\text{C})']}
+  functions={[{f: (t) => 23.15 + 1.1 * t - 0.25 * t * t, tone: 1, domain: [0, 4]}]}
+  lines={[{m: 0.6, n: 23.4, tone: 2, dashed: true}]}
+  points={[
+    {at: [1, 24], label: 't = 1', tone: 2, dx: 32, dy: 34},
+    {at: [2.2, 24.36], label: '\\text{máximo}', tone: 3},
+  ]}
+  caption="A leitura do termômetro do drone A ao longo do tempo, z(t) = 23,15 + 1,1t − 0,25t² (azul). A reta tracejada é a tangente em t = 1, com inclinação 0,6: a taxa que a regra dos caminhos deu sem escrever z(t). A leitura sobe até t = 2,2 s e depois cai."
+/>
+
+**Qual dos dois métodos usar.** Aqui os dois funcionam, porque temos fórmulas
+para tudo. A composta pede substituir e abrir a conta inteira antes de
+derivar. A regra dos caminhos pede só quatro números no instante: as duas
+parciais no ponto e as duas derivadas da rota. Num drone de verdade, o mapa
+de temperatura vem de sensores, e não de uma fórmula: o sistema sabe as
+parciais no ponto (estimadas pelos sensores vizinhos), sabe a velocidade, e
+não tem uma $z(t)$ para derivar. Nesse caso, só a regra dos caminhos
+funciona.
+
+<details>
+<summary>Confira: a figura mostra que a leitura para de subir em t = 2,2 s. Use a regra dos caminhos para conferir que ali a taxa é zero.</summary>
+
+Em $t = 2{,}2$, o drone está em $(1 + 4{,}4;\ 2 + 2{,}2) = (5{,}4;\ 4{,}2)$.
+As parciais ali valem $-0{,}1 \times (5{,}4 - 7) = 0{,}16$ e
+$-0{,}1 \times (4{,}2 - 1) = -0{,}32$. A soma dos caminhos é
+$0{,}16 \times 2 + (-0{,}32) \times 1 = 0{,}32 - 0{,}32 = 0$. Os dois
+caminhos se anulam: o ganho por ir para leste é igual à perda por ir para
+norte.
+
+</details>
+
+## Sem diferenciabilidade, a regra pode dar um número errado
+
+A hipótese “$f$ diferenciável” não está no enunciado por enfeite. Volte ao
+contraexemplo da lição 9.31:
+
+$$
+f(x, y) = \frac{xy}{x^2 + y^2} \text{ fora da origem}, \qquad f(0, 0) = 0.
+$$
+
+Sobre os dois eixos, $f$ vale zero, porque o numerador $xy$ é zero ali. Por
+isso as duas parciais na origem existem e valem 0. Agora ande pela diagonal,
+na curva $x(t) = t$, $y(t) = t$, que passa pela origem em $t = 0$.
+
+**O que a fórmula diz.** As derivadas de dentro valem 1, e as parciais na
+origem valem 0. A soma dos caminhos dá $0 \times 1 + 0 \times 1 = 0$.
+
+**O que acontece de verdade.** Para $t \neq 0$,
+$z(t) = f(t, t) = \frac{t^2}{2t^2} = \frac{1}{2}$. E em $t = 0$, $z(0) = 0$. A
+leitura vale $\frac{1}{2}$ o tempo todo e cai para 0 exatamente em $t = 0$:
+ela dá um salto, nem é contínua ali, e portanto não tem derivada em $t = 0$.
+A fórmula deu um número, 0, para uma derivada que não existe.
+
+<MapaDeNivel
+  f={(x, y) => (x === 0 && y === 0 ? 0 : (x * y) / (x * x + y * y))}
+  x={[-1, 1]}
+  y={[-1, 1]}
+  levels={[-0.4, 0.4]}
+  lineTone={0}
+  step={0.5}
+  path={{points: [[-1, -1], [1, 1]], tone: 1, label: 'f = \\tfrac{1}{2}', labelAt: 1, dx: -46, dy: 2}}
+  points={[{at: [0, 0], tone: 2, r: 5}]}
+  labels={[{at: [-0.72, 0.09], math: 'f = 0', tone: 2}, {at: [0.05, -0.86], math: 'f = 0', tone: 2, anchor: 'start'}]}
+  explorer="caminhos-contraexemplo"
+  caption="Curvas de nível de f = xy/(x² + y²): são semirretas que saem da origem (em cinza, as de valor 0,4 e −0,4). Sobre os eixos f vale 0; sobre a diagonal azul, a curva x = y = t, f vale 1/2 em todo ponto, menos na própria origem (ponto laranja), onde vale 0. Andando pela diagonal, a leitura salta de 1/2 para 0 no instante em que passa pela origem."
+/>
+
+O motivo da falha é a hipótese. Essa $f$ não é diferenciável na origem: nem
+contínua ela é ali (é o exemplo da lição
+[9.32 Limite e continuidade](./limite-e-continuidade)). As parciais olham só
+para os dois eixos, e nos eixos a função é zero. A diagonal é um terceiro
+caminho até a origem, e as parciais não sabem nada sobre ele. A regra da
+cadeia soma as parciais como se elas descrevessem a função em todas as
+direções, e isso só é verdade quando $f$ é diferenciável.
+
+A lição [9.36 Matriz jacobiana](./matriz-jacobiana) mostra um caso parecido
+em que a composta tem derivada, e mesmo assim a fórmula erra o valor.
+
+<details>
+<summary>Confira: com a mesma f, ande pelo eixo x, na curva (t, 0). A fórmula acerta? Isso mostra que a regra vale para essa f?</summary>
+
+Pela curva $(t,\ 0)$, $z(t) = f(t, 0) = 0$ para todo $t$, com derivada 0. A
+fórmula dá $0 \times 1 + 0 \times 0 = 0$, e acerta. Mas acertar numa curva
+não mostra nada: na diagonal ela falhou. Sem a hipótese, a fórmula pode
+acertar numas curvas e errar noutras, e não há como saber de antemão em
+quais.
+
+</details>
+
+## Com duas entradas, cada derivada parcial soma os seus caminhos
+
+O galpão tem várias faixas de voo paralelas. A faixa $s$ começa no ponto
+$(1,\ 2) + s(-1,\ 2)$, e o drone dessa faixa anda o mesmo $(2,\ 1)$ por
+segundo. A faixa $s = 0$ é a do drone A. A posição do drone da faixa $s$ no
+instante $t$ depende agora de **dois** números:
+
+$$
+x(s, t) = 1 + 2t - s, \qquad y(s, t) = 2 + t + 2s.
+$$
+
+A leitura do termômetro é $z(s, t) = T\big(x(s, t),\ y(s, t)\big)$, uma
+função de duas variáveis. Ela tem duas derivadas parciais, cada uma com uma
+pergunta:
+
+- $\frac{\partial z}{\partial t}$: com a faixa fixa, quanto a leitura muda
+  por segundo de voo?
+- $\frac{\partial z}{\partial s}$: no mesmo instante, quanto a leitura muda
+  de uma faixa para a vizinha?
+
+<MapaDeNivel
+  f={(x, y) => 25 - 0.05 * ((x - 7) * (x - 7) + (y - 1) * (y - 1))}
+  x={[0, 10]}
+  y={[0, 8]}
+  levels={[22, 23, 24]}
+  lineTone={0}
+  fname="T"
+  paths={[
+    {points: [[2, 0], [4, 1], [6, 2], [8, 3], [10, 4]], tone: 1, dashed: true, label: 's = -1', labelAt: 3, dx: 0, dy: 22},
+    {points: [[1, 2], [3, 3], [5, 4], [7, 5], [9, 6]], tone: 1, label: 's = 0', labelAt: 4, dx: -10, dy: -20},
+    {points: [[0, 4], [2, 5], [4, 6], [6, 7], [8, 8]], tone: 1, dashed: true, label: 's = 1', labelAt: 1, dx: -6, dy: -20},
+  ]}
+  arrows={[
+    {from: [3, 3], vec: [2, 1], tone: 3, width: 3, label: '+1\\ \\text{em}\\ t', dx: 24, dy: 22},
+    {from: [3, 3], vec: [-1, 2], tone: 2, width: 3, label: '+1\\ \\text{em}\\ s', dx: 46, dy: 8},
+  ]}
+  explorer="caminhos-faixas"
+  caption="Três faixas de voo (azul): s = −1, s = 0 (o drone A) e s = 1, com um ponto por segundo. As curvas cinza são as de mesma temperatura. A partir de (3, 3), a seta verde é o efeito de 1 segundo a mais (t), e a laranja, o de uma faixa a mais (s), no mesmo instante."
+/>
+
+Para a parcial em $s$, congele $t$. Com $t$ parado, $x$ e $y$ viram funções
+só de $s$, e a regra da seção anterior vale com $s$ no lugar de $t$. Nessa
+conta o tempo fica parado. A árvore agora tem duas raízes, e cada derivada
+parcial usa só os caminhos que saem da sua raiz:
+
+$$
+\frac{\partial z}{\partial s} = \frac{\partial T}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial T}{\partial y}\,\frac{\partial y}{\partial s},
+\qquad
+\frac{\partial z}{\partial t} = \frac{\partial T}{\partial x}\,\frac{\partial x}{\partial t} + \frac{\partial T}{\partial y}\,\frac{\partial y}{\partial t}.
+$$
+
+As derivadas de dentro agora são parciais, $\frac{\partial x}{\partial s}$ e
+não $\frac{dx}{ds}$, porque $x$ depende de duas variáveis.
+
+No ponto $(s,\ t) = (0,\ 1)$ o drone está em $(3,\ 3)$, com as parciais de
+$T$ iguais a $0{,}4$ e $-0{,}2$. As derivadas de dentro saem das contas de
+primeiro grau: $\frac{\partial x}{\partial s} = -1$,
+$\frac{\partial y}{\partial s} = 2$, $\frac{\partial x}{\partial t} = 2$ e
+$\frac{\partial y}{\partial t} = 1$. Escolha a derivada na figura.
+
+<CaminhosArvore
+  width={480}
+  height={265}
+  nodes={[
+    {id: 's', label: 's', at: [50, 50], value: 's = 0', valueDy: -32},
+    {id: 't', label: 't', at: [50, 210], value: 't = 1'},
+    {id: 'x', label: 'x', at: [250, 50], value: 'x = 3', valueDy: -32},
+    {id: 'y', label: 'y', at: [250, 210], value: 'y = 3'},
+    {id: 'z', label: 'z', at: [430, 130], value: 'z = 24'},
+  ]}
+  edges={[
+    {from: 's', to: 'x', label: '\\tfrac{\\partial x}{\\partial s} = -1', side: 1, at: 0.42},
+    {from: 's', to: 'y', label: '\\tfrac{\\partial y}{\\partial s} = 2', side: -1, at: 0.78},
+    {from: 't', to: 'x', label: '\\tfrac{\\partial x}{\\partial t} = 2', side: 1, at: 0.78},
+    {from: 't', to: 'y', label: '\\tfrac{\\partial y}{\\partial t} = 1', side: -1, at: 0.42},
+    {from: 'x', to: 'z', label: '\\tfrac{\\partial T}{\\partial x} = 0{,}4', side: -1, dist: 32},
+    {from: 'y', to: 'z', label: '\\tfrac{\\partial T}{\\partial y} = -0{,}2', side: 1, dist: 32},
+  ]}
+  targets={[
+    {
+      button: '∂z/∂s',
+      paths: [
+        {nodes: ['s', 'x', 'z'], tone: 1, name: 'Caminho por x', term: '\\frac{\\partial T}{\\partial x}\\,\\frac{\\partial x}{\\partial s} = 0{,}4 \\times (-1) = -0{,}4'},
+        {nodes: ['s', 'y', 'z'], tone: 2, name: 'Caminho por y', term: '\\frac{\\partial T}{\\partial y}\\,\\frac{\\partial y}{\\partial s} = (-0{,}2) \\times 2 = -0{,}4'},
+      ],
+      result: '\\frac{\\partial z}{\\partial s} = -0{,}4 + (-0{,}4) = -0{,}8',
+    },
+    {
+      button: '∂z/∂t',
+      paths: [
+        {nodes: ['t', 'x', 'z'], tone: 1, name: 'Caminho por x', term: '\\frac{\\partial T}{\\partial x}\\,\\frac{\\partial x}{\\partial t} = 0{,}4 \\times 2 = 0{,}8'},
+        {nodes: ['t', 'y', 'z'], tone: 2, name: 'Caminho por y', term: '\\frac{\\partial T}{\\partial y}\\,\\frac{\\partial y}{\\partial t} = (-0{,}2) \\times 1 = -0{,}2'},
+      ],
+      result: '\\frac{\\partial z}{\\partial t} = 0{,}8 + (-0{,}2) = 0{,}6',
+    },
+  ]}
+  explorer="caminhos-duas-entradas"
+  caption="Duas entradas, s e t. Cada botão escolhe uma derivada parcial, e a animação percorre só os caminhos que saem daquela entrada: por x (azul) e por y (laranja). Os caminhos que saem da outra entrada ficam apagados, porque ela está congelada."
+/>
+
+$\frac{\partial z}{\partial t} = 0{,}6$, a mesma taxa do drone A: com a
+faixa fixa em $s = 0$, é o mesmo problema. E
+$\frac{\partial z}{\partial s} = -0{,}8$: passar para a faixa de cima, no
+mesmo instante, esfria a leitura. Agora os dois caminhos esfriam. Ir para a
+faixa de cima é andar para oeste (o $x$ diminui, e o drone se afasta do
+aquecedor) e para norte (o $y$ aumenta, e o drone se afasta de novo).
+
+Conferência pela composta: substituindo $x(s, t)$ e $y(s, t)$ em $T$ e
+derivando direto no computador, saem os mesmos $-0{,}8$ e $0{,}6$ em
+$(0,\ 1)$.
+
+> **Regra da cadeia com duas entradas.** Seja $z = f(x(s, t),\ y(s, t))$.
+> Fixe $t = t_0$. Se $x(s, t_0)$ e $y(s, t_0)$ são deriváveis em $s_0$ como
+> funções de $s$, e $f$ é diferenciável no ponto
+> $(x(s_0, t_0),\ y(s_0, t_0))$, então
+>
+> $$
+> \frac{\partial z}{\partial s} = \frac{\partial f}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial f}{\partial y}\,\frac{\partial y}{\partial s}
+> $$
+>
+> no ponto $(s_0,\ t_0)$. A regra para $\frac{\partial z}{\partial t}$ é a
+> mesma, trocando os papéis de $s$ e $t$.
+
+O enunciado não é uma regra nova. É a regra da seção anterior aplicada à
+curva $s \mapsto (x(s, t_0),\ y(s, t_0))$, que se obtém congelando $t$.
+
+<details>
+<summary>Confira: se a faixa só mudasse o y, com x(s, t) = 1 + 2t e y(s, t) = 2 + t + 2s, quantos caminhos haveria de s até z? Quanto valeria ∂z/∂s em (0, 1)?</summary>
+
+Um caminho só. Agora $x$ não depende de $s$: $\frac{\partial x}{\partial s} = 0$,
+e na árvore não há seta de $s$ até $x$. O único caminho passa por $y$:
+$\frac{\partial z}{\partial s} = (-0{,}2) \times 2 = -0{,}4$. Uma seta que
+falta é uma derivada igual a zero, e o caminho que passaria por ela
+contribui com zero.
+
+</details>
+
+## Em qualquer árvore: um produto por caminho, caminhos somados
+
+As duas regras anteriores são casos de uma receita só, que funciona em
+qualquer árvore de dependências:
+
+1. Desenhe a árvore: uma seta de cada quantidade para cada quantidade que
+   depende diretamente dela.
+2. Escreva em cada seta a derivada daquela ligação, calculada no ponto
+   certo (a derivada de uma quantidade é calculada no valor que as
+   quantidades de antes dela têm naquele ponto).
+3. Liste todos os caminhos que vão da variável de entrada até a saída.
+4. Em cada caminho, multiplique as derivadas das setas.
+5. Some os produtos de todos os caminhos.
+
+Para isso valer, cada ligação precisa ser diferenciável no ponto em que é
+usada, como nas duas regras anteriores.
+
+Com $n$ variáveis no meio, $z = f(x_1, \ldots, x_n)$ e cada $x_i$ uma função
+de $t$, há $n$ caminhos, e a soma se escreve com o símbolo $\sum$:
+
+$$
+\frac{dz}{dt} = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\,\frac{dx_i}{dt}.
+$$
+
+Lendo símbolo por símbolo: o índice $i$ percorre as variáveis do meio, de 1
+até $n$; para cada uma, o termo é a parcial de $f$ em relação a ela vezes a
+derivada dela em relação a $t$; e o $\sum$ soma os $n$ termos. Com $n = 2$,
+$x_1 = x$ e $x_2 = y$, é a fórmula do drone. A hipótese é a mesma: $f$
+diferenciável no ponto, com a definição da 9.33 valendo para $n$ entradas.
+
+**Um caminho pode ter uma seta só.** Às vezes a entrada aparece na conta de
+duas maneiras: diretamente e através de outra quantidade. Por exemplo,
+$z = x^2 y$ com $y = 2x + 1$. O $x$ chega a $z$ por uma seta direta, e
+também passando por $y$. Em $x = 1$, com $y = 3$:
+
+- caminho direto: a parcial $\frac{\partial z}{\partial x} = 2xy = 6$, com
+  $y$ congelado;
+- caminho por $y$: $\frac{\partial z}{\partial y} \times \frac{dy}{dx} = x^2 \times 2 = 1 \times 2 = 2$.
+
+<CaminhosArvore
+  height={220}
+  nodes={[
+    {id: 'x', label: 'x', at: [50, 150], value: 'x = 1'},
+    {id: 'y', label: 'y', at: [230, 55], value: 'y = 3', valueDy: -32},
+    {id: 'z', label: 'z', at: [410, 150], value: 'z = 3'},
+  ]}
+  edges={[
+    {from: 'x', to: 'y', label: '\\tfrac{dy}{dx} = 2', side: -1, dist: 34},
+    {from: 'y', to: 'z', label: '\\tfrac{\\partial z}{\\partial y} = x^2 = 1', side: -1, dist: 38, at: 0.55},
+    {from: 'x', to: 'z', label: '\\tfrac{\\partial z}{\\partial x} = 2xy = 6', side: 1},
+  ]}
+  targets={[
+    {
+      paths: [
+        {nodes: ['x', 'z'], tone: 1, name: 'Caminho direto', term: '\\frac{\\partial z}{\\partial x} = 6'},
+        {nodes: ['x', 'y', 'z'], tone: 2, name: 'Caminho por y', term: '\\frac{\\partial z}{\\partial y}\\,\\frac{dy}{dx} = 1 \\times 2 = 2'},
+      ],
+      result: '\\frac{dz}{dx} = 6 + 2 = 8',
+    },
+  ]}
+  explorer="caminhos-dois-papeis"
+  caption="O x chega a z por dois caminhos: a seta direta (azul), que vale a parcial com y congelado, e a volta por y (laranja), porque y também muda quando x muda. A derivada total dz/dx soma os dois."
+/>
+
+A derivada de verdade soma os dois: $\frac{dz}{dx} = 6 + 2 = 8$. Conferindo
+pela composta, $z = x^2(2x + 1) = 2x^3 + x^2$, com derivada $6x^2 + 2x = 8$
+em $x = 1$.
+
+Este é o ponto que mais confunde na lição, porque a mesma letra $x$ aparece
+em dois papéis. Separe os dois símbolos: $\frac{\partial z}{\partial x} = 6$ é
+só o caminho direto, com $y$ congelado, como se $y$ não dependesse de $x$.
+$\frac{dz}{dx} = 8$ é a mudança de verdade, com todos os caminhos. Se você
+escrever 6 como resposta, esqueceu que mexer em $x$ também mexe em $y$.
+
+<details>
+<summary>Confira: com z = x² + y² e y = 3x, quanto valem a parcial ∂z/∂x e a derivada dz/dx em x = 1?</summary>
+
+Em $x = 1$, $y = 3$. A parcial, com $y$ congelado, é
+$\frac{\partial z}{\partial x} = 2x = 2$. A derivada total soma o caminho
+direto e o caminho por $y$:
+$\frac{dz}{dx} = 2x + 2y \times 3 = 2 + 18 = 20$. Conferindo:
+$z = x^2 + 9x^2 = 10x^2$, com derivada $20x = 20$ em $x = 1$.
+
+</details>
+
+## A conta que treina uma rede neural soma caminhos
+
+Uma rede neural pequena recebe um número $x$ e calcula duas previsões. No
+meio há um neurônio com peso $w$, cuja saída é $h = wx$. Cada previsão
+multiplica $h$ por um peso da camada de saída: $\hat{y}_1 = v_1 h$ e
+$\hat{y}_2 = v_2 h$, com $v_1 = 3$ e $v_2 = -1$. (O símbolo $\hat{y}$, lido
+“y chapéu”, é o nome que o deep learning dá à previsão.) A perda mede o erro
+das duas previsões em relação aos valores medidos $y_1$ e $y_2$:
+
+$$
+L = (\hat{y}_1 - y_1)^2 + (\hat{y}_2 - y_2)^2.
+$$
+
+Com o dado $x = 2$, os valores medidos $y_1 = 2$ e $y_2 = 0$, e o peso atual
+$w = 0{,}5$: $h = 1$, $\hat{y}_1 = 3$, $\hat{y}_2 = -1$, e
+$L = 1^2 + (-1)^2 = 2$.
+
+Treinar a rede é mexer em $w$ para diminuir $L$, e para isso é preciso
+$\frac{\partial L}{\partial w}$. O peso $w$ chega à perda por **dois
+caminhos**: a saída $h$ do neurônio alimenta as duas previsões. Cada caminho
+tem três setas. A derivada de cada seta é parcial, escrita com $\partial$,
+porque cada quantidade depende de mais de uma coisa ($h = wx$ depende também
+de $x$, e $L$ depende das duas previsões); as outras ficam congeladas:
+
+- $\frac{\partial h}{\partial w} = x = 2$ (a seta comum aos dois caminhos);
+- $\frac{\partial \hat{y}_1}{\partial h} = v_1 = 3$ e
+  $\frac{\partial \hat{y}_2}{\partial h} = v_2 = -1$;
+- $\frac{\partial L}{\partial \hat{y}_1} = 2(\hat{y}_1 - y_1) = 2$ e
+  $\frac{\partial L}{\partial \hat{y}_2} = 2(\hat{y}_2 - y_2) = -2$.
+
+<CaminhosArvore
+  width={530}
+  height={265}
+  nodes={[
+    {id: 'w', label: 'w', at: [40, 130], value: 'w = 0{,}5'},
+    {id: 'h', label: 'h', at: [195, 130], value: 'h = 1'},
+    {id: 'y1', label: '\\hat{y}_1', at: [335, 55], value: '\\hat{y}_1 = 3', valueDy: -32},
+    {id: 'y2', label: '\\hat{y}_2', at: [335, 205], value: '\\hat{y}_2 = -1'},
+    {id: 'L', label: 'L', at: [490, 130], value: 'L = 2'},
+  ]}
+  edges={[
+    {from: 'w', to: 'h', label: 'x = 2', side: -1},
+    {from: 'h', to: 'y1', label: 'v_1 = 3', side: -1},
+    {from: 'h', to: 'y2', label: 'v_2 = -1', side: 1},
+    {from: 'y1', to: 'L', label: '2(\\hat{y}_1 - y_1) = 2', side: -1, space: 150, dist: 36, at: 0.58},
+    {from: 'y2', to: 'L', label: '2(\\hat{y}_2 - y_2) = -2', side: 1, space: 150, dist: 36, at: 0.58},
+  ]}
+  targets={[
+    {
+      paths: [
+        {nodes: ['w', 'h', 'y1', 'L'], tone: 1, name: 'Caminho por ŷ₁', term: '\\frac{\\partial L}{\\partial \\hat{y}_1}\\,\\frac{\\partial \\hat{y}_1}{\\partial h}\\,\\frac{\\partial h}{\\partial w} = 2 \\times 3 \\times 2 = 12'},
+        {nodes: ['w', 'h', 'y2', 'L'], tone: 2, name: 'Caminho por ŷ₂', term: '\\frac{\\partial L}{\\partial \\hat{y}_2}\\,\\frac{\\partial \\hat{y}_2}{\\partial h}\\,\\frac{\\partial h}{\\partial w} = (-2) \\times (-1) \\times 2 = 4'},
+      ],
+      result: '\\frac{\\partial L}{\\partial w} = 12 + 4 = 16',
+    },
+  ]}
+  explorer="caminhos-rede"
+  caption="A rede como árvore. O peso w chega à perda L por dois caminhos de três setas, que dividem a primeira seta (de w até h). O sinal percorre o caminho por ŷ₁ (azul) e depois o caminho por ŷ₂ (laranja); cada caminho multiplica as suas três derivadas, e a perda soma os dois."
+/>
+
+A soma dos caminhos dá $\frac{\partial L}{\partial w} = 12 + 4 = 16$. Os
+dois caminhos têm o mesmo sinal, e o motivo aparece nos números. A primeira
+previsão, 3, está acima do valor medido, 2, e aumentar $w$ a sobe mais. A
+segunda, $-1$, está abaixo do valor medido, 0, e aumentar $w$ a desce mais,
+porque $\hat{y}_2 = -h$. Aumentar $w$ piora as duas previsões, e por isso as
+duas contribuições são positivas. Conferindo pela composta:
+$L(w) = (6w - 2)^2 + (-2w)^2$, com derivada $12(6w - 2) + 8w$, que vale
+$12 + 4 = 16$ em $w = 0{,}5$.
+
+Repare na seta comum. Em vez de calcular os dois produtos inteiros, dá para
+somar primeiro o que chega ao nó $h$ e multiplicar pela seta comum uma vez
+só:
+
+$$
+\frac{\partial L}{\partial h} = 2 \times 3 + (-2) \times (-1) = 6 + 2 = 8,
+\qquad
+\frac{\partial L}{\partial w} = 8 \times 2 = 16.
+$$
+
+É a mesma conta, pela distributiva. É assim que a retropropagação trabalha:
+ela anda da perda para a entrada, e em cada nó soma o que chega pelos
+caminhos que saem dele antes de seguir para trás. Numa rede com milhões de
+pesos, essa ordem evita refazer as mesmas multiplicações milhões de vezes. A
+lição 1.10 do deep learning, “Retropropagação”, faz essa conta nó a nó, e a
+[9.36 Matriz jacobiana](./matriz-jacobiana) a escreve como produto de
+matrizes.
+
+<details>
+<summary>Confira: se o valor medido da segunda saída fosse y₂ = −1, quanto valeria ∂L/∂w? Por que um dos caminhos some?</summary>
+
+Com $y_2 = -1$, a segunda previsão $\hat{y}_2 = -1$ acerta, e
+$\frac{\partial L}{\partial \hat{y}_2} = 2(-1 - (-1)) = 0$. O caminho por
+$\hat{y}_2$ contribui com $0 \times (-1) \times 2 = 0$, e sobra
+$\frac{\partial L}{\partial w} = 12$. O caminho existe na árvore, mas a última
+seta vale zero: a perda não sente uma mudança pequena numa previsão que
+está no mínimo dela.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: dois caminhos com polinômios
+
+Seja $z = xy^2$, com $x = t + 1$ e $y = t^2$. Calcule $\frac{dz}{dt}$ em
+$t = 1$.
+
+**Previsão:** em $t = 1$, $x = 2$ e $y = 1$. O $y$ cresce depressa
+($y' = 2t = 2$) e aparece ao quadrado em $z$, então o caminho por $y$ deve
+pesar mais que o caminho por $x$.
+
+As parciais são $\frac{\partial z}{\partial x} = y^2 = 1$ e
+$\frac{\partial z}{\partial y} = 2xy = 4$. As derivadas de dentro são
+$\frac{dx}{dt} = 1$ e $\frac{dy}{dt} = 2t = 2$. Somando os caminhos:
+
+$$
+\frac{dz}{dt} = 1 \times 1 + 4 \times 2 = 1 + 8 = 9.
+$$
+
+O caminho por $y$ deu 8 dos 9, como previsto. Conferindo:
+$z = (t + 1)t^4 = t^5 + t^4$, com derivada $5t^4 + 4t^3 = 9$ em $t = 1$.
+
+### Exemplo 2: o drone que contorna o aquecedor
+
+*Pause e tente antes de ler.* Um drone voa em círculo em volta do aquecedor,
+na rota $x(t) = 7 + 3\cos t$, $y(t) = 1 + 3\sen t$. Calcule a taxa da
+leitura do termômetro.
+
+**Previsão:** o drone fica sempre a 3 metros do aquecedor, sobre uma curva
+de nível da temperatura. A leitura não deve mudar: a taxa deve ser zero em
+todo instante.
+
+As parciais de $T$ são $-0{,}1(x - 7) = -0{,}1 \times 3\cos t$ e
+$-0{,}1(y - 1) = -0{,}1 \times 3\sen t$. As derivadas da rota são
+$-3\sen t$ e $3\cos t$ (pergunta 5 da reativação). Somando os caminhos:
+
+$$
+\frac{dz}{dt} = (-0{,}3\cos t)(-3\sen t) + (-0{,}3\sen t)(3\cos t) = 0{,}9\sen t\cos t - 0{,}9\sen t\cos t = 0.
+$$
+
+Os dois caminhos se anulam exatamente, em todo instante. Conferindo:
+$(x - 7)^2 + (y - 1)^2 = 9\cos^2 t + 9\sen^2 t = 9$, e a leitura é sempre
+$25 - 0{,}05 \times 9 = 24{,}55$ °C, constante. Quem anda sobre uma curva de
+nível (lição 9.30) não vê a função mudar, e a soma dos caminhos dá zero.
+
+### Exemplo 3: a regra do produto é um caso da regra dos caminhos
+
+*Pause e tente antes de ler.* A receita de uma loja é $R = pq$, com o preço
+$p(t)$ e a quantidade $q(t)$ mudando com o tempo. Deduza a derivada de $R$
+pela regra dos caminhos e aplique com $p = 10$, $p' = 0{,}5$, $q = 200$ e
+$q' = -4$ (reais e unidades por mês).
+
+**Previsão:** dois fatores, dois caminhos. Deve sair a regra do produto da
+lição 9.10.
+
+A função de fora é $f(p, q) = pq$, com parciais
+$\frac{\partial f}{\partial p} = q$ e $\frac{\partial f}{\partial q} = p$. Ela
+é um polinômio, portanto diferenciável. A soma dos caminhos é
+
+$$
+\frac{dR}{dt} = q\,\frac{dp}{dt} + p\,\frac{dq}{dt},
+$$
+
+que é a regra do produto, $(pq)' = p'q + pq'$, agora com um motivo: cada
+fator é um caminho. Com os números: $200 \times 0{,}5 + 10 \times (-4) =
+100 - 40 = 60$ reais por mês. Subir o preço rende R\$ 100 por mês; vender
+menos custa R\$ 40 por mês.
+
+### Exemplo 4: duas entradas, com contas que não são de primeiro grau
+
+*Pause e tente antes de ler.* Seja $z = uv^2$, com $u = s + t$ e $v = st$.
+Calcule $\frac{\partial z}{\partial s}$ e $\frac{\partial z}{\partial t}$ em
+$(s,\ t) = (1,\ 2)$.
+
+**Previsão:** cada parcial tem dois caminhos, um por $u$ e um por $v$. As
+derivadas de dentro agora dependem do ponto: $\frac{\partial v}{\partial s} = t$
+vale 2, e $\frac{\partial v}{\partial t} = s$ vale 1. Então o caminho por $v$
+deve pesar mais na parcial em $s$.
+
+No ponto, $u = 3$ e $v = 2$. As parciais de fora são
+$\frac{\partial z}{\partial u} = v^2 = 4$ e
+$\frac{\partial z}{\partial v} = 2uv = 12$. As de dentro são
+$\frac{\partial u}{\partial s} = 1$, $\frac{\partial v}{\partial s} = t = 2$,
+$\frac{\partial u}{\partial t} = 1$ e $\frac{\partial v}{\partial t} = s = 1$.
+
+$$
+\frac{\partial z}{\partial s} = 4 \times 1 + 12 \times 2 = 28,
+\qquad
+\frac{\partial z}{\partial t} = 4 \times 1 + 12 \times 1 = 16.
+$$
+
+Conferindo: $z = (s + t)s^2t^2 = s^3t^2 + s^2t^3$. Então
+$\frac{\partial z}{\partial s} = 3s^2t^2 + 2st^3 = 12 + 16 = 28$ e
+$\frac{\partial z}{\partial t} = 2s^3t + 3s^2t^2 = 4 + 12 = 16$.
+
+### Exemplo 5: o cilindro de massa de modelar
+
+*Pause e tente antes de ler.* Um cilindro de massa de modelar está sendo
+esticado. No instante observado, o raio é $r = 2$ cm e diminui $0{,}1$ cm/s,
+e a altura é $h = 5$ cm. A massa não some, então o volume $V = \pi r^2 h$ não
+muda. A que ritmo a altura cresce?
+
+**Previsão:** afinar o cilindro tira volume pelo caminho de $r$; a altura
+precisa repor exatamente esse volume pelo caminho de $h$.
+
+As parciais de $V$ são $\frac{\partial V}{\partial r} = 2\pi rh = 20\pi$ e
+$\frac{\partial V}{\partial h} = \pi r^2 = 4\pi$. Como o volume é constante,
+a soma dos caminhos é zero:
+
+$$
+\frac{dV}{dt} = 20\pi \times (-0{,}1) + 4\pi \times \frac{dh}{dt} = 0
+\quad\Longrightarrow\quad
+4\pi\,\frac{dh}{dt} = 2\pi
+\quad\Longrightarrow\quad
+\frac{dh}{dt} = 0{,}5 \text{ cm/s}.
+$$
+
+É um problema de taxas relacionadas, como os da lição
+[9.15 Taxas relacionadas](../calculo-1/taxas-relacionadas), agora com duas
+quantidades mudando ao mesmo tempo.
+
+### Exemplo 6: três variáveis no meio
+
+*Pause e tente antes de ler.* Seja $z = xyw$, com $x = t$, $y = t^2$ e
+$w = t^3$. Calcule $\frac{dz}{dt}$ em $t = 1$ com a fórmula do $\sum$.
+
+**Previsão:** três variáveis no meio, três caminhos. Em $t = 1$ as três
+valem 1, e as derivadas de dentro são 1, 2 e 3; as parciais de fora devem
+valer 1, e a soma, $1 + 2 + 3 = 6$.
+
+As parciais são $\frac{\partial z}{\partial x} = yw$,
+$\frac{\partial z}{\partial y} = xw$ e $\frac{\partial z}{\partial w} = xy$,
+todas iguais a 1 em $t = 1$. As derivadas de dentro são 1, $2t = 2$ e
+$3t^2 = 3$. Então
+
+$$
+\frac{dz}{dt} = \sum_{i=1}^{3} \frac{\partial f}{\partial x_i}\,\frac{dx_i}{dt} = 1 \times 1 + 1 \times 2 + 1 \times 3 = 6.
+$$
+
+Conferindo: $z = t \times t^2 \times t^3 = t^6$, com derivada $6t^5 = 6$ em
+$t = 1$.
+
+## Erros comuns
+
+> **Erro 1: esquecer um caminho.** No drone A, responder $0{,}8$ °C/s, que é
+> só o caminho por $x$. O drone também anda para norte, e esse caminho tira
+> $0{,}2$: a taxa é $0{,}6$. Antes de somar, conte os caminhos na árvore.
+
+> **Erro 2: multiplicar os caminhos em vez de somar.** Escrever
+> $0{,}8 \times (-0{,}2) = -0{,}16$. Dentro de um caminho as derivadas se
+> multiplicam (uma etapa alimenta a outra); entre caminhos as contribuições
+> se somam (as duas chegam à mesma saída). Com a conta errada, a leitura
+> pareceria cair, quando ela sobe.
+
+> **Erro 3: calcular as parciais no lugar errado.** As parciais de $f$ são
+> calculadas no ponto $(x(t_0),\ y(t_0))$, e não em “$x = t_0$, $y = t_0$”.
+> No drone, usar $(1,\ 1)$ porque $t = 1$ dá parciais $0{,}6$ e $0$, e a taxa
+> sairia $1{,}2$, o dobro da certa. É o mesmo cuidado da 9.11: a função de fora
+> trabalha no valor que recebe.
+
+> **Erro 4: confundir $\frac{\partial z}{\partial x}$ com
+> $\frac{dz}{dx}$ quando a mesma letra tem dois papéis.** Com $z = x^2 y$ e
+> $y = 2x + 1$, a parcial é 6 e a derivada total é 8 em $x = 1$. A parcial
+> congela $y$; a total deixa $y$ acompanhar $x$.
+
+> **Erro 5: usar a regra sem a hipótese.** Com
+> $f = \frac{xy}{x^2 + y^2}$ e a diagonal, a fórmula dá 0 para uma derivada
+> que não existe. Parciais existindo no ponto não bastam: $f$ precisa ser
+> diferenciável ali.
+
+## Perguntas de verificação
+
+1. Por que, na regra, as derivadas se multiplicam ao longo de um caminho e
+   se somam entre caminhos diferentes?
+
+<details>
+<summary>Resposta</summary>
+
+Ao longo de um caminho, cada etapa recebe a variação da anterior e a
+transforma: o tempo muda o $x$ em $2$ metros por segundo, e cada metro muda a
+temperatura em $0{,}4$ °C. Etapas em série multiplicam, como na 9.11. Entre
+caminhos, cada um entrega a sua parte da variação na mesma saída, como os
+dois degraus da escada; e o que chega ao mesmo lugar por vias diferentes se
+soma.
+
+</details>
+
+2. No drone A, a parcial em $x$ é $0{,}4$ e a velocidade em $x$ é 2. Se o
+   drone andasse duas vezes mais depressa na mesma trilha, o que mudaria na
+   conta, e o que ficaria igual?
+
+<details>
+<summary>Resposta</summary>
+
+As parciais ficam iguais, porque dependem só do ponto do galpão. As
+derivadas de dentro dobram, $(4,\ 2)$ no lugar de $(2,\ 1)$, e por isso cada
+caminho dobra: $1{,}6$ e $-0{,}4$, com soma $1{,}2$ °C/s. A taxa da leitura
+depende da trilha e também do ritmo em que ela é percorrida.
+
+</details>
+
+3. A fórmula $\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt}$
+   tem $d$ em alguns lugares e $\partial$ em outros. Diga, para cada símbolo,
+   por quê.
+
+<details>
+<summary>Resposta</summary>
+
+$\frac{dz}{dt}$, $\frac{dx}{dt}$ e $\frac{dy}{dt}$ são derivadas de funções
+de uma variável só, $t$: por isso $d$. $\frac{\partial f}{\partial x}$ e
+$\frac{\partial f}{\partial y}$ são derivadas de $f$, que depende de duas
+variáveis: cada uma mede a mudança com a outra congelada, e por isso
+$\partial$.
+
+</details>
+
+4. A regra pede $f$ diferenciável. O que dá errado se $f$ só tiver as
+   parciais no ponto?
+
+<details>
+<summary>Resposta</summary>
+
+As parciais descrevem $f$ só ao longo dos dois eixos que passam pelo ponto.
+A curva pode chegar por outra direção, onde $f$ se comporta de outro jeito.
+No contraexemplo $\frac{xy}{x^2 + y^2}$, as parciais na origem são zero, mas
+na diagonal a função vale $\frac{1}{2}$: a fórmula dá 0, e a leitura nem tem
+derivada. Ser diferenciável garante que a aproximação linear vale em todas
+as direções, e a regra usa justamente essa aproximação.
+
+</details>
+
+5. Numa árvore, uma seta de $s$ até $x$ não aparece. O que isso diz sobre
+   $\frac{\partial x}{\partial s}$ e sobre os caminhos que passariam por ela?
+
+<details>
+<summary>Resposta</summary>
+
+Que $x$ não depende de $s$, então $\frac{\partial x}{\partial s} = 0$. Todo
+caminho que precisaria dessa seta tem um fator zero no produto e contribui
+com zero. Por isso a soma pode ficar só com os caminhos que existem na
+árvore: os que faltam somariam zero.
+
+</details>
+
+6. Na rede da seção da retropropagação, por que é mais econômico somar os
+   caminhos no nó $h$ antes de multiplicar pela seta de $w$ até $h$?
+
+<details>
+<summary>Resposta</summary>
+
+Porque a seta de $w$ até $h$ é comum aos dois caminhos. Pela distributiva,
+$2 \times 3 \times 2 + (-2) \times (-1) \times 2 = (6 + 2) \times 2$: em vez
+de multiplicar pela seta comum uma vez por caminho, multiplica-se uma vez
+só. Numa rede grande, com muitos caminhos passando pelos mesmos nós, isso
+evita repetir a mesma multiplicação muitas vezes.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Seja $z = f(x, y, w)$, com $x$, $y$ e $w$ funções de $t$. Desenhe a
+   árvore, diga quantos caminhos vão de $t$ até $z$ e escreva
+   $\frac{dz}{dt}$.
+2. Seja $z = f(u, v)$, com $u = u(s, t)$ e $v = v(t)$ (o $v$ depende só de
+   $t$). Escreva $\frac{\partial z}{\partial s}$ e
+   $\frac{\partial z}{\partial t}$. Quantos caminhos tem cada uma?
+
+### 2. Explicação
+
+3. Explique com as suas palavras, usando a escada da figura do passo, por
+   que as contribuições dos dois caminhos se somam.
+4. Um colega diz: “o drone A anda mais para leste do que para norte, então a
+   taxa da leitura é a parcial em $x$ vezes 2, e o resto não importa”. Mostre
+   o que está errado, com os números do drone.
+
+### 3. Aplicação direta
+
+5. Seja $z = x^2 + xy$, com $x = 2t$ e $y = t^2$. Calcule $\frac{dz}{dt}$ em
+   $t = 1$ pelos caminhos e confira pela composta.
+6. Seja $z = x\,e^{y}$, com $x = t^2$ e $y = 2t - 2$. Calcule
+   $\frac{dz}{dt}$ em $t = 1$.
+7. O drone da rota curva, $(1 + 2t,\ 2 + 2t - \frac{1}{2}t^2)$, mede a mesma
+   temperatura $T$. Calcule a taxa da leitura em $t = 2$. Quantos caminhos
+   contribuem nesse instante?
+
+### 4. Variação
+
+8. Nas faixas de voo, calcule $\frac{\partial z}{\partial s}$ e
+   $\frac{\partial z}{\partial t}$ no ponto $(s,\ t) = (1,\ 1)$. Onde está o
+   drone?
+9. Seja $z = xy$, com $x = r\cos\theta$ e $y = r\sen\theta$. Calcule
+   $\frac{\partial z}{\partial r}$ e $\frac{\partial z}{\partial \theta}$ em
+   $r = 2$, $\theta = \frac{\pi}{6}$.
+10. Seja $z = x^2 y^3$ com $y = x + 1$. Calcule a parcial
+    $\frac{\partial z}{\partial x}$ e a derivada total $\frac{dz}{dx}$ em
+    $x = 1$.
+
+<details>
+<summary>Dica para o 9</summary>
+
+Desenhe a árvore com duas raízes, $r$ e $\theta$. As derivadas de dentro em
+relação a $\theta$ são as do item 5 da reativação, com $r$ no lugar do 3:
+$\frac{\partial x}{\partial \theta} = -r\sen\theta$ e
+$\frac{\partial y}{\partial \theta} = r\cos\theta$.
+
+</details>
+
+### 5. Problema misto
+
+11. O drone B da lição 7.33 parte de $(9,\ 1)$ e anda, a cada segundo,
+    1 metro para oeste e 2 para norte: a rota dele é $(9 - t,\ 1 + 2t)$. Ele
+    mede a mesma temperatura $T$. Escreva a taxa da leitura como função de
+    $t$ pela regra dos caminhos (com as parciais calculadas em
+    $(9 - t,\ 1 + 2t)$). Em que instante a leitura para de subir? Qual é a
+    maior temperatura que o drone mede, e onde ele está? Use o sinal da
+    derivada, como na lição
+    [9.17 Máximos e mínimos](../calculo-1/maximos-e-minimos), para dizer se é
+    máximo.
+12. Na rede da seção da retropropagação, troque o valor medido da segunda
+    saída para $y_2 = 1$, mantendo o resto. Calcule
+    $\frac{\partial L}{\partial w}$ pelos caminhos e confira pela composta.
+    Depois, diga em que sentido um passo de descida do gradiente
+    ($w$ menos um número pequeno vezes a derivada) muda $w$.
+13. Um cilindro de massa de modelar tem $r = 3$ cm e $h = 4$ cm, e o raio
+    diminui $0{,}2$ cm/s. A que ritmo a altura cresce, se o volume não muda?
+
+<details>
+<summary>Dica para o 11</summary>
+
+As parciais são $-0{,}1(x - 7)$ e $-0{,}1(y - 1)$. Substitua $x = 9 - t$ e
+$y = 1 + 2t$ nelas antes de multiplicar pelas derivadas da rota.
+
+</details>
+
+### 6. Justificativa
+
+14. O Exemplo 3 tirou a regra do produto da regra dos caminhos. Faça o mesmo
+    com $f(u, v) = \frac{u}{v}$ para deduzir a regra do quociente da lição
+    9.10, com $u$ e $v$ deriváveis em $t_0$. Em que pontos $(u,\ v)$ a
+    hipótese sobre $f$ vale, e que condição isso impõe a $v(t_0)$? Teste com
+    $u = t^2$ e $v = t + 1$ em $t = 1$.
+15. Na diagonal do contraexemplo $f = \frac{xy}{x^2 + y^2}$, a fórmula deu
+    0. Que hipótese falhou? Por que o fato de as parciais existirem não
+    salva a fórmula?
+16. Um drone voa sobre uma curva de nível de $T$, de modo que
+    $T(x(t),\ y(t)) = c$ para todo $t$, com $T$ diferenciável e a rota
+    derivável. Mostre que
+    $\frac{\partial T}{\partial x}x'(t) + \frac{\partial T}{\partial y}y'(t) = 0$
+    em todo instante. Confira com o Exemplo 2.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Três caminhos, um por variável do meio:
+   $\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt} + \frac{\partial f}{\partial w}\frac{dw}{dt}$.
+   A árvore tem $t$ à esquerda, três setas até $x$, $y$ e $w$, e uma seta de
+   cada um até $z$.
+2. $\frac{\partial z}{\partial s} = \frac{\partial f}{\partial u}\frac{\partial u}{\partial s}$,
+   com um caminho só, porque $v$ não depende de $s$ (não há seta de $s$ até
+   $v$). $\frac{\partial z}{\partial t} = \frac{\partial f}{\partial u}\frac{\partial u}{\partial t} + \frac{\partial f}{\partial v}\frac{dv}{dt}$,
+   com dois caminhos. A derivada de $v$ é $\frac{dv}{dt}$, com $d$, porque
+   $v$ depende só de $t$. Se você pôs dois caminhos na parcial em $s$,
+   desenhou uma seta de $s$ até $v$ que não existe.
+3. Trocar o passo inclinado por uma escada (primeiro só em $x$, depois só em
+   $y$) não muda o ponto de saída nem o de chegada. A variação total é,
+   exatamente, a variação no degrau de $x$ mais a variação no degrau de $y$,
+   porque o valor no canto entra com mais e com menos. Cada degrau é um
+   caminho só, que vale cerca de parcial vezes tamanho do degrau. As duas
+   partes chegam à mesma leitura, e por isso se somam.
+4. Ele esqueceu o caminho por $y$. A parcial em $x$ vezes 2 dá $0{,}8$ °C/s,
+   que é a taxa do drone C, que anda só para leste. O drone A também anda
+   1 metro por segundo para norte, onde a temperatura cai $0{,}2$ °C por
+   metro: esse caminho tira $0{,}2$. A taxa é $0{,}6$. Andar menos em $y$ não
+   torna o caminho de $y$ desprezível; o tamanho de cada caminho é o produto
+   das duas derivadas.
+5. Em $t = 1$, $x = 2$ e $y = 1$. As parciais são
+   $\frac{\partial z}{\partial x} = 2x + y = 5$ e
+   $\frac{\partial z}{\partial y} = x = 2$; as derivadas de dentro, 2 e
+   $2t = 2$. Então $\frac{dz}{dt} = 5 \times 2 + 2 \times 2 = 14$. Pela
+   composta, $z = 4t^2 + 2t^3$, com derivada $8t + 6t^2 = 14$. Se você achou
+   10, esqueceu o caminho por $y$.
+6. Em $t = 1$, $x = 1$ e $y = 0$. As parciais são $e^{y} = 1$ e
+   $x\,e^{y} = 1$; as derivadas de dentro, $2t = 2$ e 2. Então
+   $\frac{dz}{dt} = 1 \times 2 + 1 \times 2 = 4$. Pela composta,
+   $z = t^2 e^{2t - 2}$, com derivada $2t\,e^{2t-2} + 2t^2 e^{2t-2} = 4$ em
+   $t = 1$.
+7. Em $t = 2$, o drone está em $(5,\ 4)$. As parciais de $T$ valem
+   $-0{,}1 \times (5 - 7) = 0{,}2$ e $-0{,}1 \times (4 - 1) = -0{,}3$. As
+   derivadas da rota são $x' = 2$ e $y' = 2 - t = 0$. Então
+   $\frac{dz}{dt} = 0{,}2 \times 2 + (-0{,}3) \times 0 = 0{,}4$ °C/s. Só o
+   caminho por $x$ contribui nesse instante, porque o drone está no ponto mais
+   ao norte da rota e não anda em $y$. A conta pela composta, feita no
+   computador, dá o mesmo $0{,}4$.
+8. O drone está em $(1 + 2 - 1;\ 2 + 1 + 2) = (2,\ 5)$. As parciais de $T$
+   ali valem $-0{,}1 \times (2 - 7) = 0{,}5$ e
+   $-0{,}1 \times (5 - 1) = -0{,}4$. Então
+   $\frac{\partial z}{\partial s} = 0{,}5 \times (-1) + (-0{,}4) \times 2 = -1{,}3$
+   e
+   $\frac{\partial z}{\partial t} = 0{,}5 \times 2 + (-0{,}4) \times 1 = 0{,}6$.
+   Se você achou $-0{,}8$ para a parcial em $s$, usou $0{,}4$ e $-0{,}2$:
+   calculou as parciais em $(3,\ 3)$, o ponto do texto, e não no ponto onde
+   o drone está agora. Repare que a parcial em $t$ dá $0{,}6$ nos dois
+   pontos. Não é sinal de que as parciais estavam certas: em $(2,\ 5)$ os
+   dois caminhos mudaram ($1$ e $-0{,}4$), e só a soma coincidiu. É a parcial
+   em $s$ que denuncia o ponto errado.
+9. No ponto, $x = 2\cos\frac{\pi}{6} = \sqrt{3}$ e
+   $y = 2\sen\frac{\pi}{6} = 1$. As parciais de fora são
+   $\frac{\partial z}{\partial x} = y = 1$ e
+   $\frac{\partial z}{\partial y} = x = \sqrt{3}$. Em $r$:
+   $\frac{\partial x}{\partial r} = \cos\theta = \frac{\sqrt{3}}{2}$ e
+   $\frac{\partial y}{\partial r} = \sen\theta = \frac{1}{2}$, então
+   $\frac{\partial z}{\partial r} = 1 \times \frac{\sqrt{3}}{2} + \sqrt{3} \times \frac{1}{2} = \sqrt{3} \approx 1{,}732$.
+   Em $\theta$: $\frac{\partial x}{\partial \theta} = -r\sen\theta = -1$ e
+   $\frac{\partial y}{\partial \theta} = r\cos\theta = \sqrt{3}$, então
+   $\frac{\partial z}{\partial \theta} = 1 \times (-1) + \sqrt{3} \times \sqrt{3} = -1 + 3 = 2$.
+   Conferindo: $z = r^2\cos\theta\sen\theta = \frac{r^2}{2}\sen 2\theta$,
+   com $\frac{\partial z}{\partial r} = r\sen 2\theta = \sqrt{3}$ e
+   $\frac{\partial z}{\partial \theta} = r^2\cos 2\theta = 4 \times \frac{1}{2} = 2$.
+10. Em $x = 1$, $y = 2$. A parcial, com $y$ congelado, é
+    $\frac{\partial z}{\partial x} = 2xy^3 = 16$. A derivada total soma o
+    caminho por $y$:
+    $\frac{dz}{dx} = 2xy^3 + 3x^2y^2 \times \frac{dy}{dx} = 16 + 12 \times 1 = 28$.
+    Conferindo: $z = x^2(x + 1)^3$, com derivada
+    $2x(x + 1)^3 + 3x^2(x + 1)^2 = 16 + 12 = 28$ em $x = 1$. Se você
+    respondeu 16 para as duas, tratou $y$ como constante na derivada total.
+11. Na rota, $x - 7 = 2 - t$ e $y - 1 = 2t$, e as derivadas da rota são
+    $x' = -1$ e $y' = 2$. O caminho por $x$ vale
+    $-0{,}1(2 - t) \times (-1) = 0{,}2 - 0{,}1t$, e o caminho por $y$ vale
+    $-0{,}1 \times 2t \times 2 = -0{,}4t$. Então
+    $\frac{dz}{dt} = 0{,}2 - 0{,}5t$. Ela zera em $t = 0{,}4$ s. Antes disso
+    é positiva (a leitura sobe), depois é negativa (a leitura cai): é um
+    máximo. O drone está em $(8{,}6;\ 1{,}8)$ e mede
+    $25 - 0{,}05 \times (2{,}56 + 0{,}64) = 24{,}84$ °C. É o ponto da rota
+    mais perto do aquecedor. Pela composta,
+    $z(t) = 25 - 0{,}05\big[(2 - t)^2 + 4t^2\big] = 24{,}8 + 0{,}2t - 0{,}25t^2$,
+    com a mesma derivada. Se a sua taxa já era negativa em $t = 0$, você usou
+    $x' = 1$: o drone B anda para oeste, então o $x$ diminui e $x' = -1$.
+12. Com $y_2 = 1$: $\frac{\partial L}{\partial \hat{y}_2} = 2(-1 - 1) = -4$.
+    O caminho por $\hat{y}_1$ não muda, 12. O caminho por $\hat{y}_2$ vale
+    $(-4) \times (-1) \times 2 = 8$. Então $\frac{\partial L}{\partial w} = 20$.
+    Pela composta, $L(w) = (6w - 2)^2 + (-2w - 1)^2$, com derivada
+    $12(6w - 2) - 4(-2w - 1)$, que vale $12 + 8 = 20$ em $w = 0{,}5$. A
+    derivada é positiva, então o passo de descida diminui $w$. Se você achou
+    16, usou o valor medido antigo, $y_2 = 0$.
+13. As parciais de $V = \pi r^2 h$ são $2\pi rh = 24\pi$ e
+    $\pi r^2 = 9\pi$. O volume constante dá
+    $24\pi \times (-0{,}2) + 9\pi\,h' = 0$, então
+    $h' = \frac{4{,}8}{9} = \frac{8}{15} \approx 0{,}533$ cm/s. Se você achou
+    um número negativo, trocou o sinal de $r'$: o raio diminui, então
+    $r' = -0{,}2$.
+14. Com $f(u, v) = \frac{u}{v}$, as parciais são
+    $\frac{\partial f}{\partial u} = \frac{1}{v}$ (com $v$ congelado, $\frac{1}{v}$
+    é um fator constante) e $\frac{\partial f}{\partial v} = -\frac{u}{v^2}$
+    (com $u$ congelado, é $u$ vezes a derivada de $\frac{1}{v}$). A regra dá
+    $\left(\frac{u}{v}\right)' = \frac{1}{v}\,u' - \frac{u}{v^2}\,v' = \frac{u'v - uv'}{v^2}$,
+    que é a regra do quociente. A hipótese vale em todo ponto com $v \neq 0$:
+    ali as duas parciais existem e são contínuas perto do ponto (são
+    quocientes de polinômios com denominador diferente de zero), e o teste da
+    9.33 garante que $f$ é diferenciável. Na reta $v = 0$, $f$ nem está
+    definida. Por isso a dedução pede $v(t_0) \neq 0$, a mesma condição da
+    regra do quociente. No teste, em $t = 1$: $u = 1$, $u' = 2$, $v = 2$,
+    $v' = 1$, e a regra dá $\frac{2 \times 2 - 1 \times 1}{2^2} = \frac{3}{4}$.
+    Conferindo pela regra do quociente direto,
+    $\frac{2t(t + 1) - t^2}{(t + 1)^2} = \frac{4 - 1}{4} = \frac{3}{4}$.
+15. Falhou “$f$ diferenciável na origem”: essa $f$ nem é contínua ali. As
+    parciais só olham para os eixos, onde $f$ vale zero. A diagonal chega à
+    origem por outra direção, onde $f$ vale $\frac{1}{2}$, e as parciais não
+    sabem disso. A fórmula usa a aproximação linear em todas as direções, e
+    sem diferenciabilidade essa aproximação não existe.
+16. A função $t \mapsto T(x(t),\ y(t))$ é constante, igual a $c$, então a
+    derivada dela é zero em todo instante. Pela regra dos caminhos (que vale,
+    porque $T$ é diferenciável e a rota é derivável), essa mesma derivada é
+    $\frac{\partial T}{\partial x}x' + \frac{\partial T}{\partial y}y'$.
+    Então a soma é zero. No Exemplo 2, as duas parcelas eram
+    $0{,}9\sen t\cos t$ e $-0{,}9\sen t\cos t$, com soma zero em todo
+    instante. A lição
+    [9.35 Derivada direcional e gradiente](./derivada-direcional-e-gradiente)
+    junta as duas parciais num vetor, o gradiente, e esta soma vira um
+    produto escalar.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** quando a saída depende da entrada por vários
+  caminhos, cada caminho contribui com o produto das derivadas ao longo dele,
+  e os caminhos se somam. Com uma curva $(x(t),\ y(t))$:
+  $\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt}$;
+  com $n$ variáveis no meio,
+  $\frac{dz}{dt} = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\frac{dx_i}{dt}$.
+- **A hipótese:** $f$ diferenciável no ponto $(x(t_0),\ y(t_0))$ e as
+  funções de dentro deriváveis. Sem ela, a fórmula pode dar um número para
+  uma derivada que nem existe ($\frac{xy}{x^2 + y^2}$ na diagonal).
+- **Com duas entradas,** congele uma e aplique a mesma regra à outra: cada
+  derivada parcial usa só os caminhos que saem da sua entrada, e uma seta
+  que falta vale zero.
+- **Quando usar:** sempre que uma quantidade depende de outras que mudam
+  juntas: sensores em movimento, receita com preço e quantidade mudando,
+  taxas relacionadas com várias medidas, e o treino de redes neurais, em que
+  a retropropagação soma os caminhos em cada nó.
+- **Com o que se conecta:** é a regra da cadeia da
+  [9.11](../calculo-1/regra-da-cadeia) com várias cadeias em paralelo,
+  apoiada na aproximação linear da
+  [9.33](./plano-tangente-e-diferenciabilidade). A
+  [9.36 Matriz jacobiana](./matriz-jacobiana) arruma os mesmos caminhos num
+  produto de matrizes.
