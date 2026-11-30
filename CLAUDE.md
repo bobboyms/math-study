@@ -232,6 +232,10 @@ funcionamento:
   ```` ```text title="Saída" ````;
 - ```` ```python nao-rodar ```` marca um bloco que não deve rodar, e
   ```` ```python erro-esperado ```` um que precisa dar erro;
+- num exercício de código, ```` ```python exercicio=4.2 ```` marca o código do
+  enunciado, que roda mas não mostra a saída, e ```` ```python gabarito=4.2 ````
+  o do gabarito, seguido da saída; os dois rodam numa cópia das variáveis da
+  lição;
 - o ambiente é um `.venv/` na raiz (fora do git):
 
   ```bash
@@ -328,6 +332,24 @@ símbolos diferentes significam a mesma coisa:
   `\lvert`/`\rvert` produzem o espaçamento correto. A barra crua também quebra
   a célula quando a fórmula está dentro de uma tabela markdown.
 
+### Notação da trilha de deep learning
+
+Vale a notação da casa acima, mais estes símbolos, fixados no plano
+`planos/deep-learning-modulo-1.md`:
+
+- exemplo $i$ de $n$: $(x_i, y_i)$, com $i = 1, \ldots, n$; previsão
+  $\hat{y}_i$ (“y chapéu”); erro $e_i = y_i - \hat{y}_i$ e perda de um
+  exemplo $\ell_i$; na derivada, a ordem é previsto menos medido,
+  $\hat{y}_i - y_i$, e a lição diz por quê;
+- peso e viés: $w$ e $b$; taxa de aprendizado: $\eta$; parâmetro depois de
+  $k$ passos: $w_k$;
+- risco empírico (a média das perdas) como função do parâmetro: $L(w)$;
+- vetor em negrito, $\mathbf{x}$, e matriz em maiúscula, $W$, como nos
+  artigos. A primeira lição que usa o negrito mostra a tradução para a seta
+  $\vec{x}$ da trilha de matemática;
+- no código, os nomes seguem os símbolos: `x`, `y`, `y_chapeu`, `w`, `b`,
+  `eta`, `perda`.
+
 ### Trigonometria: nomes em português
 
 O KaTeX só traz os nomes em inglês (`\sin`, `\tan`, `\arcsin`). As macros do
@@ -400,6 +422,10 @@ Como fazer:
    (`data-explorer`) sai inteiro, com o painel de números. Animações saem no
    quadro final (o script pede “menos movimento” ao navegador); para ver
    quadros do meio, rode de novo com `MOTION=play WAIT=600` e com outro `WAIT`.
+   O script também junta as imagens em pranchas de oito (`prancha-NN.png`),
+   para a primeira passada, e captura estados que só aparecem depois de um
+   clique ou de um deslizante movido, com `CLIQUES=<arquivo.json>` (o formato
+   está no comentário do script).
 3. Abra **cada** imagem e confira:
    - rótulo junto do elemento a que se refere, sem cobrir linha nem outro rótulo,
      sem corte na borda;

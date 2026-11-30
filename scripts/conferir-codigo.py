@@ -15,10 +15,26 @@ o que o bloco Python imprimiu tem que ser igual ao texto desse bloco. É a
 conferência por cálculo do CLAUDE.md, aplicada ao código: a saída mostrada ao
 aluno é a saída real, e não a que o autor imaginou.
 
-Um bloco que não deve rodar (um trecho com erro de propósito, para o aluno
-achar o defeito) leva `nao-rodar` na linha de abertura: ```python nao-rodar.
+Um bloco que não deve rodar (um esboço, ou um trecho que não faz sentido
+rodar sozinho) leva `nao-rodar` na linha de abertura: ```python nao-rodar.
 Um bloco que deve dar erro leva `erro-esperado`: ele roda, e a conferência
 falha se ele NÃO der erro.
+
+Exercícios de código usam um par de marcas com o número do exercício:
+
+    ```python exercicio=4.2      no enunciado: o código, sem a saída
+    ```python gabarito=4.2       no gabarito: o código (o mesmo, ou o
+                                 corrigido) e, logo depois, o bloco Saída
+
+O bloco do enunciado roda, para provar que o código mostrado ao aluno é
+válido, mas não pode ser seguido de um bloco Saída: a saída entregaria a
+resposta. O bloco do gabarito precisa ser seguido do bloco Saída, conferido
+como qualquer outro. Todo exercício precisa do seu gabarito; um gabarito sem
+exercício é aceito (o exercício de implementar do zero não tem código no
+enunciado). Os dois rodam
+numa cópia do espaço de nomes, para que um exercício não mude as variáveis
+que o resto da lição usa. Um código com defeito que quebra leva também
+`erro-esperado` (```python exercicio=4.3 erro-esperado).
 
 Uso (com o Python do ambiente das lições, que tem NumPy e PyTorch):
 
@@ -75,6 +91,14 @@ def eh_saida(linguagem, meta):
     return linguagem == "text" and re.search(r'title=["\']Sa[ií]da["\']', meta) is not None
 
 
+def marca(meta, nome):
+    """O valor de `nome=valor` na linha de abertura, ou None."""
+    for parte in meta.split():
+        if parte.startswith(nome + "="):
+            return parte.split("=", 1)[1]
+    return None
+
+
 def normalizar(texto):
     return "\n".join(linha.rstrip() for linha in texto.strip("\n").split("\n")).strip("\n")
 
@@ -88,6 +112,8 @@ def conferir_arquivo(caminho):
     espaco = {"__name__": "__main__"}
     falhas = 0
     rodados = 0
+    exercicios = {}   # número do exercício -> linha do enunciado
+    gabaritos = set()
     pasta_original = os.getcwd()
     with tempfile.TemporaryDirectory() as pasta:
         os.chdir(pasta)
@@ -97,11 +123,27 @@ def conferir_arquivo(caminho):
                     continue
                 rodados += 1
                 esperado_erro = "erro-esperado" in meta.split()
+                exercicio = marca(meta, "exercicio")
+                gabarito = marca(meta, "gabarito")
+                seguinte = blocos[k + 1] if k + 1 < len(blocos) else None
+                tem_saida = bool(seguinte and eh_saida(seguinte[1], seguinte[2]))
+                if exercicio is not None:
+                    exercicios.setdefault(exercicio, linha)
+                    if tem_saida:
+                        falhas += 1
+                        print(f"  linha {linha}: o exercício {exercicio} mostra a saída no enunciado; ela vai só no gabarito")
+                if gabarito is not None:
+                    gabaritos.add(gabarito)
+                    if not tem_saida and not esperado_erro:
+                        falhas += 1
+                        print(f"  linha {linha}: o gabarito {gabarito} não tem o bloco Saída logo depois")
+                # Exercício e gabarito rodam numa cópia: não mudam a lição.
+                onde = dict(espaco) if (exercicio or gabarito) else espaco
                 saida = io.StringIO()
                 erro = None
                 try:
                     with contextlib.redirect_stdout(saida):
-                        exec(compile(codigo, f"{caminho}:{linha}", "exec"), espaco)
+                        exec(compile(codigo, f"{caminho}:{linha}", "exec"), onde)
                 except Exception as e:
                     # Sem o primeiro quadro, que é o exec deste script.
                     erro = "".join(traceback.format_exception(
@@ -115,8 +157,7 @@ def conferir_arquivo(caminho):
                     falhas += 1
                     print(f"  linha {linha}: o bloco deu erro\n{erro}")
                     continue
-                seguinte = blocos[k + 1] if k + 1 < len(blocos) else None
-                if seguinte and eh_saida(seguinte[1], seguinte[2]):
+                if tem_saida:
                     obtido = normalizar(saida.getvalue())
                     mostrado = normalizar(seguinte[3])
                     if obtido != mostrado:
@@ -128,6 +169,10 @@ def conferir_arquivo(caminho):
                         print("\n".join("    " + d for d in diff))
         finally:
             os.chdir(pasta_original)
+    for numero, linha in exercicios.items():
+        if numero not in gabaritos:
+            falhas += 1
+            print(f"  linha {linha}: o exercício {numero} não tem bloco gabarito={numero}")
     situacao = "ok" if falhas == 0 else f"{falhas} falha(s)"
     print(f"  {rodados} bloco(s) Python rodado(s): {situacao}")
     return rodados, falhas

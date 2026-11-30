@@ -60,18 +60,22 @@ dizem como eles se aplicam quando a lição tem código.
    ideia passa a ser concreto, figura, fórmula, código. O código não explica a
    ideia: ele é a fórmula escrita de outro jeito. Por isso, cada linha de
    código corresponde a um pedaço visível da fórmula, e a lição mostra essa
-   correspondência.
+   correspondência. **Toda conta nova tem código**, na seção da ideia; uma
+   seção sem conta nova (notação, vocabulário, precisão) não tem.
 3. **À mão antes do computador.** Toda ideia aparece primeiro com números
    pequenos, que o aluno calcula no papel: dois pesos, três exemplos, uma
    matriz 2 por 2. O código vem depois, para confirmar o número que ele já
    tem e para repetir a conta em escala. É o “conte antes de deduzir” da
    trilha de matemática.
-4. **Do zero antes da biblioteca.** Uma função pronta de biblioteca é uma
+4. **Do zero antes da biblioteca.** Uma peça pronta de biblioteca é uma
    transformação sem ponte, como uma fórmula sem dedução (regra anti-mágica).
    O aluno escreve a peça com NumPy antes de usar a versão do PyTorch:
    `W @ x + b` antes de `nn.Linear`, a retropropagação à mão antes do
    `loss.backward()`. Quando a biblioteca entra, a lição confere que ela dá o
-   mesmo número que a versão feita à mão.
+   mesmo número que a versão feita à mão. A regra vale para as peças que são o
+   assunto da trilha: camadas, funções de perda, otimizadores e derivada
+   automática. As funções básicas do NumPy (`np.mean`, `np.sum`, `np.argmin`)
+   entram direto, com uma frase dizendo o que fazem.
 5. **Preveja antes de rodar.** É o “estime antes de calcular” aplicado ao
    código: antes de cada trecho que produz um resultado, o aluno escreve o que
    espera ver (o número, a forma do array, a curva subindo ou descendo). Só
@@ -83,8 +87,8 @@ dizem como eles se aplicam quando a lição tem código.
    todo produto de matrizes tem a conta das formas ao lado.
 7. **Teorema, experimento e costume são coisas diferentes.** Em deep learning,
    boa parte do que se diz não é teorema: é resultado de experimento, ou
-   costume da área. A lição diz qual dos três é cada afirmação (seção
-   Precisão em deep learning).
+   costume da área. A lição diz de que tipo é cada afirmação (seção Precisão
+   em deep learning).
 
 ## Modo tutor nesta trilha
 
@@ -107,14 +111,21 @@ dúvida envolve código:
 ## Precisão em deep learning
 
 A seção Precisão matemática da `tutor-matematica` vale aqui inteira. Deep
-learning acrescenta uma armadilha própria: a área mistura três tipos de
+learning acrescenta uma armadilha própria: a área mistura quatro tipos de
 afirmação, e o aluno não tem como distinguir sozinho.
 
 | Tipo | Como saber | Como a lição escreve |
 |---|---|---|
-| **teorema** | tem demonstração; vale sempre que as hipóteses valem | com as hipóteses, como na matemática |
+| **teorema** | tem demonstração; vale sempre que as hipóteses valem | com as hipóteses, como na matemática; se a demonstração está no curso, com o link |
+| **resultado conhecido da área** | está nos livros-texto, demonstrado ou muito bem estabelecido, mas a demonstração não cabe na lição | com as condições e uma referência de livro-texto (autor, título, capítulo), conferida na fonte |
 | **resultado de experimento** | foi observado em certos modelos e dados | com a fonte (artigo e ano) e as condições do experimento |
 | **costume da área** | é o que se faz, sem garantia | como escolha, com o motivo dado por quem a usa |
+
+**Afirmação mista.** Muitas frases juntam dois tipos: “na perda
+$L(w) = 11w^2 - 33w + 24{,}772$, toda taxa entre $0$ e $\frac{1}{11}$ faz a
+descida convergir para o fundo (teorema, demonstrado na lição 1.3), e nas redes grandes
+começa-se com $0{,}001$ (costume)”. A lição separa as partes e diz o tipo de cada
+uma, em vez de deixar o costume emprestar a garantia do teorema.
 
 Frases que pedem esse cuidado, porque o aluno teria de desaprendê-las depois:
 
@@ -140,8 +151,13 @@ Frases que pedem esse cuidado, porque o aluno teria de desaprendê-las depois:
 **Como conferir.** As contas e as saídas de código são conferidas rodando
 (`scripts/conferir-codigo.py`, ver [escrever-licao.md](references/escrever-licao.md)).
 Cada afirmação geral é conferida como na matemática, tentando quebrá-la, e
-mais uma pergunta: **isto é teorema, experimento ou costume?** Se é
-experimento, qual é a fonte, e em que condições ele foi feito?
+mais uma pergunta: **de qual dos quatro tipos ela é?** Se é experimento ou
+resultado conhecido, qual é a fonte, e em que condições ele vale?
+
+**A fonte é conferida na fonte.** Toda citação de livro ou artigo (autores,
+ano, capítulo, e o que a lição diz que a fonte diz) é conferida abrindo a
+fonte, nunca de memória. Se a fonte não está acessível, a citação sai, ou fica
+marcada para o usuário conferir.
 
 ## Notação
 
