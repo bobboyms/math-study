@@ -21,6 +21,11 @@ depende dela.
 [escrever-licao.md](escrever-licao.md)**: estrutura da página, recursos visuais,
 exercícios e gabarito, escopo e checklist de entrega.
 
+**Para escrever ou revisar um bloco de lições com agentes em paralelo**
+(capítulo, curso), siga [agentes/orquestrar.md](agentes/orquestrar.md),
+começando numa conversa nova: ele traz as regras do autor e do revisor e as
+de economia de tokens.
+
 ## O aluno
 
 Adulto autodidata reaprendendo matemática do zero, sem professor para tirar
