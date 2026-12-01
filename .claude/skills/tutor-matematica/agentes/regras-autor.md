@@ -6,14 +6,27 @@ outras lições **ao mesmo tempo**. O seu prompt diz a lição, o plano, o seu
 nome, a sua porta e a pasta de trabalho `AG`. Siga estas regras à risca: cada
 uma já causou um defeito antes.
 
-## 0. Economia (vale acima de tudo o que vem abaixo)
+## 0. Economia de tokens, nunca de conteúdo
+
+A economia vale para o seu trabalho (chamadas, capturas, builds), não para a
+lição. A estrutura do `escrever-licao.md` (motivador resolvido, reativação,
+figura e “Confira” por ideia, exemplos, erros comuns, perguntas, gabarito
+comentado, revisão curta) entra inteira, e **não existe alvo de número de
+linhas**, nem mínimo, nem máximo (seção Tamanho e escopo do
+`escrever-licao.md`).
 
 - **Não chame subagentes**, nem revisor próprio. A revisão é feita depois por
   um revisor novo.
-- **Tamanho: 1 000 a 1 200 linhas.** Não repita a mesma conta ou o mesmo
-  contraexemplo no corpo, nos erros comuns, nas perguntas e nos exercícios: o
-  erro comum já desmontado no corpo vira uma linha que remete à seção;
-  exercício nunca refaz exemplo, “Confira” nem “Para que isso serve”.
+- **Sem repetição:** não repita a mesma conta ou o mesmo contraexemplo no
+  corpo, nos erros comuns, nas perguntas e nos exercícios. O erro comum já
+  desmontado no corpo vira uma linha que remete à seção; exercício nunca
+  refaz exemplo, “Confira” nem “Para que isso serve”. Cortar repetição é
+  sempre certo; cortar explicação, passo intermediário, figura ou elemento da
+  estrutura para encurtar a página, nunca.
+- **Página que cresce muito** (bem acima de 1 500 linhas) é sinal para
+  conferir duas coisas: se há repetição, e se a página tem duas ideias
+  centrais. Se tiver, diga no relatório e proponha a divisão, em vez de
+  comprimir.
 - **Conferência visual enxuta:** durante a escrita, capture só no tema claro
   e olhe primeiro as **pranchas** (`prancha-NN.png`, oito figuras por
   imagem); abra a imagem inteira só da figura suspeita. Tema escuro e 390 px

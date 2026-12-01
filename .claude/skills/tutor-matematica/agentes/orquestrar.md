@@ -88,5 +88,11 @@ Cada regra daqui já custou um defeito ou muitos tokens num bloco anterior.
 
 Medido no Cálculo 2, com estas regras: autor cerca de 290 mil tokens por
 lição, revisor Sonnet cerca de 140 mil. Um autor muito acima disso costuma
-estar chamando subagente, escrevendo além de 1 200 linhas ou abrindo cada
-figura inteira em vez das pranchas.
+estar chamando subagente, repetindo a mesma conta em várias seções ou abrindo
+cada figura inteira em vez das pranchas.
+
+O custo se controla no trabalho do agente, nunca no tamanho da lição: não
+peça a autor nem a revisor que corte “até caber” num número de linhas. No
+Cálculo 3, um teto de 1 200 linhas nas regras e um pedido de corte do
+orquestrador tiraram de duas lições uma “Previsão”, perguntas de
+verificação e parte da revisão curta.

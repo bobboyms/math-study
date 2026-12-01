@@ -54,8 +54,13 @@ diz e onde está; o orquestrador decide.
 - Figuras: olhe as pranchas (`prancha-NN.png`) e abra a imagem inteira só da
   figura suspeita. Só capture escuro e 390 px se mexer em figura.
 - Corte repetição quando ela for clara (mesma conta ou mesmo contraexemplo
-  no corpo, nos erros comuns e nos exercícios), deixando uma remissão; a meta
-  é 1 000 a 1 200 linhas.
+  no corpo, nos erros comuns e nos exercícios), deixando uma remissão.
+- **Não existe alvo de número de linhas** (seção Tamanho e escopo do
+  `escrever-licao.md`). Nunca corte explicação, passo intermediário, figura,
+  “Previsão”, “Confira” nem elemento da estrutura da lição para encurtar a
+  página. Procure também o defeito oposto: onde o aluno que estuda sozinho
+  travaria por falta de um passo, de uma figura ou de um porquê. Isso é
+  achado de didática e se corrige acrescentando.
 
 ## Como corrigir
 
