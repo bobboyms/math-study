@@ -447,6 +447,31 @@ import AreaModel from '@site/src/components/AreaModel';
 | densidade de probabilidade que muda de variável: pontos sorteados no quadrado levados por T, os de um pedaço A continuam os mesmos em T(A), e a densidade se divide por \|det J\| | `MudancaVarDensidade` (animado, botões) |
 | mudança de variáveis numa integral dupla: a grade de S no plano uv e a imagem dela em R = T(S), com a célula destacada, o paralelogramo da jacobiana no centro, a razão das áreas contra \|det J\| e a soma de \|det J\| Δu Δv contra a área de R | `MudancaVarGrade` (interativo, deslizante, clique) |
 | a troca de variável na reta: pedaços iguais de u levados por x = g(u), esticando pelo fator g′(u); com g decrescente, o sentido se inverte e o comprimento usa \|g′\| | `MudancaVarReta` (animado, deslizante, botões) |
+| conferir um chute de primitiva derivando: o alvo $x e^x$ e a derivada do chute, com a faixa que sobra pintada (o produto das primitivas) ou as curvas coincidindo (a primitiva certa) | `PartesChute` (interativo, botões, deslizante) |
+| a integração por partes como área: o retângulo grande menos o pequeno dividido pela curva $(u(x), v(x))$ em $\int u\,dv$ e $\int v\,du$, com o L da regra do produto crescendo ao longo da curva | `PartesRetangulo` (animado, deslizantes) |
+| a tabela das partes repetidas: colunas “derive” e “integre”, sinais alternados e setas diagonais, que terminam em zero, numa integral que sobra ou na integral do começo | `PartesTabela` (animado) |
+| as vendas de um produto lançado: taxa $t e^{-t/2}$ e a área de 0 a $T$, como barras mensais com a soma da planilha (problema) ou com o valor exato (solução) | `PartesVendas` (animado, deslizante) |
+| área de uma ponta fixa até uma ponta que anda (ao infinito ou até onde a função dispara), com o valor da integral no painel e numa régua com o traço do limite; uma ou duas curvas, no mesmo desenho ou lado a lado; parâmetro opcional com deslizante (família $\frac{1}{x^p}$, $\lambda e^{-\lambda x}$) | `ImpropriaArea` (interativo; animado com `animate`) |
+| média ponderada como ponto de equilíbrio: a região embaixo da curva do remédio, cortada em $b$, como uma placa, com o triângulo de apoio em $\bar{t}_b = \frac{\int_0^b t\,c}{\int_0^b c}$ andando quando $b$ cresce | `GamaTempoMedio` (interativo; animado) |
+| o remédio em doses repetidas: a curva cai pela metade a cada 6 horas e salta 200 mg em cada dose, com os picos $a_n$ destacados e, se pedido, as retas de equilíbrio | `SequenciasDoses` (animado) |
+| a definição de limite de sequência com $\varepsilon$ e $N$: pontos $(n, a_n)$, a faixa em volta do candidato $L$ e o menor $N$, para três sequências (uma que converge, uma alternada e uma que oscila e não tem limite) | `SequenciasFaixa` (interativo, botões, deslizante) |
+| o fatorial vence a potência: barras de $\frac{x^n}{n!}$, as que crescem e as que encolhem, e a ordem a partir da qual o fator é no máximo $\frac{1}{2}$ | `SequenciasFatorial` (interativo, deslizante) |
+| dois ou três gráficos lado a lado (em geral `CartesianPlane`) com uma legenda comum; no celular, um embaixo do outro | `SequenciasPaineis` (estático) |
+| o destino de $r^n$: pontos $(n, r^n)$ para vários $r$ de $-1{,}5$ a $1{,}5$ e o comportamento (tende a 0, constante, alterna, cresce) | `SequenciasPotencia` (interativo, deslizante, botões) |
+| a conta $S_n - rS_n$ da soma finita da PG: a fila de baixo desliza uma casa, as parcelas iguais se riscam e sobram a primeira de cima e a última de baixo | `SerieGeoDeslocada` (animado) |
+| a quantidade logo depois de cada dose, em pilhas separadas pela dose de origem: as camadas caem à metade e entra uma camada nova de 200 mg | `SerieGeoDoseCamadas` (animado) |
+| a dose repetida em forma de serra, a cada $T$ horas, com as linhas dos níveis de equilíbrio $\frac{d}{1 - r}$ e $\frac{rd}{1 - r}$ e botões para trocar o intervalo | `SerieGeoDoseSerra` (animado, botões) |
+| a soma de Gauss pela escada dobrada: a escada $1 + 2 + \ldots + n$ e a cópia de cabeça para baixo formam um retângulo de $n$ por $n + 1$ | `SerieGeoEscada` (animado, deslizante) |
+| o quadrado de área 1 preenchido por metades, com o vazio $(\frac{1}{2})^n$ tracejado e a soma $1 - \frac{1}{2^n}$ | `SerieGeoQuadrado` (animado, deslizante) |
+| termos e somas parciais de uma série geométrica: barra do termo, ponto da soma $S_n$ e linha tracejada do limite, com deslizante na razão | `SerieGeoSomas` (animado, deslizante) |
+| série harmônica em blocos que dobram de tamanho, cada bloco rebaixado ao menor termo somando 1/2 (prova de Oresme) | `ConvergenciaBlocos` (animado) |
+| critério de comparação para séries de termos não negativos: termos lado a lado e somas parciais das duas séries, em três casos (abaixo de uma que converge, acima de uma que diverge, abaixo de uma que diverge) | `ConvergenciaComparacao` (animado, com botões) |
+| teste da integral: os termos $\frac{1}{k^p}$ como retângulos de base 1 por cima ou por baixo da curva $\frac{1}{x^p}$, com as duas desigualdades no painel | `ConvergenciaIntegral` (interativo) |
+| pilha de livros na beira da mesa (avanço harmônico 1/2 + 1/4 + … + 1/(2n)), montada por baixo, com deslizante no número de livros | `ConvergenciaLivros` (animado e interativo) |
+| teste da razão: as divisões $\lvert a_{k+1} \rvert \div \lvert a_k \rvert$ como pontos, com a linha do 1 e a do limite $L$, para cinco séries (e $x$ ajustável em $\frac{x^k}{k!}$) | `ConvergenciaRazao` (interativo) |
+| o polinômio de Taylor $T_n$ sobre a função ($e^x$, $\sen x$ ou $\ln(1 + x)$), com a faixa em volta de 0 em que o erro é menor que 0,01 crescendo com $n$ | `TaylorCurva` (interativo, deslizante) |
+| de onde vem o $k!$ do coeficiente de Taylor: um polinômio de grau 3 derivado três vezes, cada parcela descendo uma linha, e as constantes em $x = 0$ | `TaylorDerivadas` (animado) |
+| o erro de $T_n(x)$ para $e^x$ contra o limitante do resto de Lagrange, em escala logarítmica, para $n$ de 0 a 14 | `TaylorResto` (interativo, deslizante) |
 
 `AreaModel` e `DotArray` são a mesma multiplicação vista de dois jeitos: no
 primeiro a quantidade é área contínua, no segundo são objetos que dá para
@@ -7929,3 +7954,598 @@ ou |Δx| = |g′| Δu (decrescente). Deslizante: qual pedaço.
 | `initialCase` | `'quadrado'` (g = u², u de 1 a 3, passo 0,5) ou `'decrescente'` (g = 3 − 2u, u de 0 a 1, passo 0,25) |
 | `initialPiece` | índice do pedaço destacado |
 | `caption`, `explorer` | legenda e nome para a captura (use nomes diferentes com duas na página) |
+
+## PartesChute
+
+Conferir um chute de primitiva derivando (lição 9.49). Alvo x eˣ (tom 1) e a
+derivada do chute (tom 2). Botões: o produto das primitivas, (x²/2) eˣ, com a
+faixa que sobra pintada, ou a primitiva certa, (x − 1) eˣ, em que as curvas
+coincidem. Deslizante no ponto x; o painel compara alvo, F′(x) e a sobra.
+
+```mdx
+<PartesChute />
+```
+
+| Prop | O que faz |
+|---|---|
+| `initial` | `'produto'` ou `'certo'` |
+| `initialX` | ponto inicial do deslizante (padrão 1) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## PartesRetangulo
+
+A integração por partes como área (lição 9.49). No plano u × v, a curva
+(u(x), v(x)) vai de P(a) a P(b). O retângulo grande de lados u(b) e v(b),
+menos o pequeno (cinza) de lados u(a) e v(a), fica dividido pela curva na
+região à esquerda (tom 1, ∫ u dv) e na de baixo (tom 2, ∫ v du). A animação
+percorre a curva e o retângulo tracejado do ponto cresce pelo L da regra do
+produto (9.10). O painel dá o colchete, ∫ v du e ∫ u dv = colchete − ∫ v du.
+Deslizantes nas duas pontas (distância mínima 0,3). O desenho vale para u e v
+positivas e crescentes.
+
+```mdx
+<PartesRetangulo sliders={false} explorer="partes-l" />
+<PartesRetangulo initialA={0.5} initialB={1.5} explorer="partes-pontas" />
+<PartesRetangulo caso="ln" explorer="partes-ln" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caso` | `'exp'` (u = x, v = eˣ, x de 0 a 1,5) ou `'ln'` (u = ln x, v = x, x de 1 a 4,4; mesma curva v = eᵘ) |
+| `initialA`, `initialB` | pontas iniciais (padrão 0 e 1; no `'ln'`, 1 e e) |
+| `sliders` | mostra os deslizantes das pontas (padrão `true`) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## PartesTabela
+
+A tabela das partes repetidas (lição 9.49). Coluna “derive” com u e as
+derivadas sucessivas, coluna “integre” com v′ e as primitivas sucessivas,
+coluna de sinais +, −, + (tons 1 e 2 alternados). Cada seta diagonal é o
+termo u v de uma rodada. A animação acende uma linha e uma seta de cada vez;
+no fim, o painel mostra o resultado. Três finais: `'zero'` (a derivada chega a
+0), `'uma'` (seta horizontal com ∫: a integral que sobra) e `'volta'` (a seta
+horizontal devolve a integral do começo, para resolver como equação).
+
+```mdx
+<PartesTabela caso="x2ex" />
+<PartesTabela
+  rows={[['x^3', 'e^{-x}'], ['3x^2', '-e^{-x}'], ['6x', 'e^{-x}'], ['6', '-e^{-x}'], ['0', 'e^{-x}']]}
+  end="zero"
+  start="\\int x^3\\,e^{-x}\\,dx"
+  result="\\int x^3 e^{-x}\\,dx = -(x^3 + 3x^2 + 6x + 6)\\,e^{-x} + C"
+  explorer="tabela-x3"
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `caso` | tabela pronta: `'xex'`, `'xex-uma'`, `'xex-ruim'`, `'x2ex'`, `'exsen'`, `'vendas'`, `'x2sen'` |
+| `rows` | lista de pares `[derivada, primitiva]` em LaTeX (barra dupla na MDX); substitui o `caso` |
+| `end` | `'zero'`, `'uma'` ou `'volta'` |
+| `start`, `result` | integral do começo (rótulo acessível) e linha do painel, em LaTeX |
+| `caption`, `explorer` | legenda e nome para a captura (padrão `partes-tabela-<caso>`) |
+
+Até 5 linhas cabem bem a 390 px.
+
+## PartesVendas
+
+As vendas do produto lançado (lição 9.49): taxa v(t) = t e^(−t/2) mil
+unidades por mês, área de 0 a T (tom 1) varrida na animação, deslizante no
+prazo T (até 10 meses). `mode="problema"`: barras de um mês com a taxa do meio
+do mês (tom 2) e a soma da planilha no painel, valor exato em aberto.
+`mode="solucao"`: o painel dá 4 − 2(T + 2) e^(−T/2).
+
+```mdx
+<PartesVendas mode="problema" />
+<PartesVendas mode="solucao" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `mode` | `'problema'` (T inteiro, de 1 a 10) ou `'solucao'` (T de 0,5 em 0,5) |
+| `initialT` | prazo inicial (padrão 6) |
+| `caption`, `explorer` | legenda e nome para a captura (padrão `partes-vendas-<mode>`) |
+
+## ImpropriaArea
+
+Lições 9.50 e 9.51. A figura das integrais impróprias, genérica: a função, o
+intervalo, a janela e a régua vêm por props. Desenha a área (com sinal: a
+parte acima do eixo cheia, a parte abaixo hachurada) de uma ponta fixa até
+uma ponta que anda, com deslizante na ponta que anda. Embaixo de cada
+desenho, uma **régua** horizontal com o valor da integral (barra no tom da
+curva, seta na ponta quando o valor passa da régua) e o traço do limite,
+quando ele é finito. O painel escreve
+$\int_{\text{lo}}^{\text{hi}} f\,dx = \text{forma fechada} \approx \text{valor}$,
+com as pontas já trocadas por números. Quando a ponta que anda sai da janela,
+um rótulo “$b = 250 \to$” fica no canto do desenho.
+
+O valor vem da primitiva `F` quando ela é dada (`F(hi) − F(lo)`); sem ela,
+Simpson composto com 600 fatias (nós em escala geométrica quando a ponta de
+baixo é positiva e o intervalo é longo). Para integrandos sem primitiva
+elementar, como $e^{-x^2}$ ou $x^n e^{-x}$, omita `F`.
+
+```mdx
+import ImpropriaArea, {texNum} from '@site/src/components/ImpropriaArea';
+
+export const umSobreX2 = {
+  f: (x) => (x > 0 ? 1 / (x * x) : NaN), F: (x) => -1 / x,
+  tex: '\\frac{1}{x^2}', formTex: (lo, hi) => `1 - \\frac{1}{${hi}}`,
+  tone: 1, limit: 1, limitTex: '1', labelAt: [2.4, 0.62], label: 'y = \\frac{1}{x^2}',
+};
+
+{/* tipo 1, uma curva, deslizante logarítmico em b */}
+<ImpropriaArea explorer="..." curves={[umSobreX2]} fixed={1} range={[1, 1000]} log initial={10}
+  window={{xMin: 0, xMax: 12, yMin: 0, yMax: 1.25, xStep: 2, yStep: 0.5}}
+  gauge={{min: 0, max: 1.2}} presets={[2, 10, 100, 1000]} caption="..." />
+
+{/* duas curvas lado a lado, mesma ponta; anima b de 1 a 1000 ao entrar na tela */}
+<ImpropriaArea layout="side" curves={[umSobreX2, umSobreX]} ... animate={{from: 1, duration: 5}} />
+
+{/* tipo 2: a ponta de baixo encosta no 0 */}
+<ImpropriaArea curves={[raizInv]} moving="lower" fixed={1} range={[0.0001, 1]} log initial={0.0001} ... />
+
+{/* duas pontas soltas, cada uma com o seu deslizante */}
+<ImpropriaArea curves={[retaX, arcoTg]} layout="side" moving="both" rangeLeft={[-10, 0]} rangeRight={[0, 10]}
+  initial={[-5, 5]} presets={[[-5, 5], [-5, 10]]} ... />
+
+{/* família com parâmetro: f(x, p), F(x, p), tex(p), limit(p), ... */}
+<ImpropriaArea curves={[fronteira, potencia]} param={{tex: 'p', label: 'Expoente', min: 0.5, max: 3, step: 0.1, initial: 1.5}} ... />
+```
+
+**Para a 9.51 (duas curvas, uma por cima da outra):** `layout="overlay"` (o
+padrão) com duas curvas desenha as duas áreas no mesmo plano, a primeira da
+lista por baixo (opacidade menor) e a segunda por cima, e põe **duas réguas**
+empilhadas na mesma escala, uma por curva, cada uma no seu tom. Passe a curva
+de cima primeiro, para que a de baixo fique visível por cima dela. Exemplo:
+`curves={[{f: (x) => Math.exp(-x), F: (x) => -Math.exp(-x), tex: 'e^{-x}', tone: 2, name: 'Por cima', limit: Math.exp(-1)}, {f: (x) => Math.exp(-x * x), tex: 'e^{-x^2}', tone: 1, name: 'Por baixo'}]}`
+com `fixed={1}`. Use `name` para identificar cada linha do painel.
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `curves` | | 1 ou 2 curvas (objetos abaixo) |
+| `layout` | `'overlay'` | `'overlay'`: todas no mesmo desenho, réguas empilhadas. `'side'`: um desenho e uma régua por curva, lado a lado (empilhados abaixo de 640 px), com as mesmas pontas |
+| `moving` | `'upper'` | qual ponta anda: `'upper'` (de `fixed` até `b`), `'lower'` (de `ε` até `fixed`), `'both'` (duas pontas soltas, dois deslizantes) |
+| `fixed` | `0` | a ponta que não anda (`upper` e `lower`) |
+| `range` | `[1, 100]` | limites do deslizante da ponta que anda |
+| `rangeLeft`, `rangeRight` | `[-10, 0]`, `[0, 10]` | limites dos dois deslizantes, com `moving="both"` |
+| `initial` | ponta do `range` | valor inicial da ponta (par `[a, b]` com `both`) |
+| `log` | `false` | deslizante em escala logarítmica (valores com 3 algarismos significativos); use para ir de 1 a 1 000 ou de 0,0001 a 1 |
+| `step` | 1/100 do `range` | passo do deslizante linear (e dos dois de `both`, padrão 0,5) |
+| `symbol` | `'b'`, `'\\varepsilon'` ou `['a', 'b']` | LaTeX do nome da ponta que anda, no desenho, no painel e nos botões |
+| `endLabels` | “Ponta de cima” etc. | textos dos deslizantes |
+| `variable` | `'x'` | variável de integração (`'t'` dá `dt`) |
+| `axisLabels` | `['x', 'y']` | rótulos dos eixos |
+| `window` | `{xMin: 0, xMax: 10, yMin: 0, yMax: 1.2}` | janela: `xMin`…`yMax`, `xStep`, `yStep` (malha e números), ou `xTicks`/`yTicks` `[{at, label}]` com rótulo em LaTeX (para $\pi$, horas). O que passa de `yMax` é cortado |
+| `width`, `height` | 380×240 (lado a lado: 300×220) | tamanho de cada desenho, em pixels do viewBox |
+| `gauge` | `{min: 0, max: 2}` | escala da régua; `false` tira a régua |
+| `digits` | `4` | casas do valor no painel (`=` quando o valor é exato nessas casas, `≈` quando não) |
+| `unit` | `''` | unidade depois do valor (texto: `'mg·h/L'`) |
+| `param` | | `{tex, label, min, max, step, initial}`: um deslizante a mais; cada função da curva recebe o valor como último argumento |
+| `presets` | `[]` | botões que levam a ponta a valores (pares `[a, b]` com `both`) |
+| `animate` | | `{from, duration}`: ao entrar na tela, a ponta anda de `from` até `initial` (em escala log se `log`), com botão “Ver de novo”. Não vale com `both` |
+| `caption`, `explorer` | | legenda e `data-explorer` (o `explorer` também faz os ids dos recortes: use um por figura na página) |
+
+Cada curva:
+
+| Campo | O que faz |
+|---|---|
+| `f(x, p)` | o integrando; devolva `NaN` fora do domínio (o traço é interrompido ali) |
+| `F(x, p)` | primitiva opcional, para o valor exato |
+| `tex` | LaTeX do integrando no painel (texto ou função de `p`) |
+| `formTex(loTex, hiTex, p)` | forma fechada opcional, com as pontas já como LaTeX: `` (lo, hi) => `1 - \\frac{1}{${hi}}` `` |
+| `tone` | 1, 2 ou 3 (padrão: a posição na lista) |
+| `limit`, `limitTex` | número (ou função de `p`) do traço na régua e o rótulo dele; `limitTex: false` esconde o rótulo. Sem `limit`, não há traço (útil no motivador, antes de a lição dar o valor) |
+| `limitText` | frase opcional embaixo da linha do painel (texto ou função de `p`); trechos entre `$...$` saem em KaTeX |
+| `name` | texto no tom da curva antes da linha do painel |
+| `labelAt`, `label`, `labelAnchor` | rótulo LaTeX da curva no desenho, em coordenadas do plano |
+| `window`, `gauge` | substituem os da figura para esta curva (com `layout="side"`, cada desenho pode ter a sua janela) |
+
+Exporta também `texNum(v, casas)` (número em LaTeX com vírgula e milhar com
+espaço fino) e `endNum(v)` (três algarismos significativos).
+
+Cuidados: na régua, o rótulo do traço do limite fica na linha dos números da
+escala; um limite muito perto de `min` ou `max` encosta no número da ponta
+(escolha `gauge.max` com folga, como 4 para $\pi$). Com o eixo $y$ no meio do
+desenho (janela com `xMin < 0`), os números do eixo $y$ ficam à esquerda dele
+e podem encostar numa curva alta perto de $x = 0$: use `yStep` maior.
+
+## GamaTempoMedio
+
+Lição 9.51. O tempo médio do remédio (meia-vida de 6 h,
+$c(t) = 10\,e^{-kt}$, $k = \frac{\ln 2}{6}$). A área de 0 a $b$ (tom 1) é
+uma placa; o triângulo cheio (tom 2) embaixo do eixo é o ponto onde ela se
+equilibra, $\bar{t}_b$. A linha tracejada (tom 3) marca a meia-vida. O
+painel mostra $\int_0^b t\,c(t)\,dt$, $\int_0^b c(t)\,dt$ e o quociente. Ao
+entrar na tela, $b$ anda de 1 até `initial`, com botão “Ver de novo”.
+
+```mdx
+<GamaTempoMedio mode="problema" initial={24} caption="..." />
+<GamaTempoMedio mode="solucao" initial={72} caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `mode` | `'problema'` | `'problema'`: o limite fica em aberto. `'solucao'`: um triângulo vazado marca $\frac{1}{k} \approx 8{,}66$ h e o painel dá o valor exato |
+| `initial` | `24` | valor inicial de $b$ (1 a 72 h) |
+| `caption`, `explorer` | | legenda e `data-explorer` (padrão `gama-tempo-medio-<mode>`) |
+
+Os números do remédio estão fixos no componente: meia-vida de 6 h,
+$k = \frac{\ln 2}{6}$ e $c_0 = 10$ mg/L, os mesmos da 9.50 à 9.53.
+
+## SequenciasDoses
+
+Lição 9.52 (animado). O remédio em doses repetidas: 200 mg a cada 6 horas,
+meia-vida de 6 horas ($r = \frac{1}{2}$). A curva cai pela metade a cada 6
+horas e salta 200 mg em cada dose; os picos $a_n$ (200, 300, 350, 375, ...)
+são pontos laranjas, com rótulo $a_1$ a $a_4$. A animação desenha o tempo
+passando, com “Ver de novo”. Com `equilibrio`, retas tracejadas em 400 mg
+(tom 3) e 200 mg (cinza). A função `termosDose(n)` é exportada.
+
+```mdx
+<SequenciasDoses doses={4} explorer="sequencias-doses-motivador" caption="..." />
+<SequenciasDoses doses={10} equilibrio explorer="sequencias-doses-equilibrio" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `doses` | número de doses desenhadas (eixo de 0 a 6 × doses horas) |
+| `equilibrio` | mostra as retas de 400 e 200 mg |
+| `rotulos` | quantos picos ganham rótulo $a_n$ (padrão 4) |
+| `explorer` | valor de `data-explorer` (use um por figura na página) |
+| `caption` | legenda |
+
+## SequenciasFaixa
+
+Lição 9.52 (interativo). A definição de limite de sequência com
+$\varepsilon$ e $N$: pontos $(n, a_n)$, faixa de raio $\varepsilon$ em volta
+do candidato $L$ (tom 1), reta tracejada no menor $N$ (tom 3); termo dentro
+da faixa em verde, fora em laranja. Botões trocam a sequência: `dose`
+(remédio, $L = 400$), `alternada` ($1 + \frac{(-1)^n}{n}$, $L = 1$) e
+`oscila` ($(-1)^n$ com candidato 1, em que nenhum $N$ serve). Deslizante de
+$\varepsilon$; painel com $N$, $a_N$ e a distância até $L$.
+
+```mdx
+<SequenciasFaixa inicial="dose" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `inicial` | `'dose'`, `'alternada'` ou `'oscila'` |
+| `epsInicial` | $\varepsilon$ inicial da sequência inicial |
+| `caption` | legenda |
+
+## SequenciasFatorial
+
+Lição 9.52 (interativo). O fatorial vence a potência: barras de
+$\frac{x^n}{n!}$ para $n = 0$ a 30, com altura relativa ao maior termo.
+Barras que crescem em laranja (tom 2), que encolhem em azul (tom 1); reta
+tracejada (tom 3) na primeira ordem com $n + 1 \ge 2x$, a partir da qual o
+fator $\frac{x}{n + 1}$ é no máximo $\frac{1}{2}$. Deslizante de $x$ de
+$0{,}5$ a 12. Painel: $a_{n+1} = a_n \times \frac{x}{n+1}$, o maior termo e
+$a_{30}$. A função `texNumero(v)` (milhar com espaço fino, notação
+científica abaixo de 0,001) é exportada.
+
+```mdx
+<SequenciasFatorial inicial={10} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `inicial` | valor inicial de $x$ |
+| `caption` | legenda |
+
+## SequenciasPaineis
+
+Lição 9.52 (estático, só leiaute). Põe dois ou três gráficos lado a lado
+(em geral `CartesianPlane`, cada um com legenda curta), com uma legenda
+comum embaixo; no celular, um embaixo do outro.
+
+```mdx
+<SequenciasPaineis colunas={3} caption="...">
+  <CartesianPlane ... />
+  <CartesianPlane ... />
+  <CartesianPlane ... />
+</SequenciasPaineis>
+```
+
+| Prop | O que faz |
+|---|---|
+| `colunas` | `2` (padrão) ou `3` |
+| `caption` | legenda comum |
+
+## SequenciasPotencia
+
+Lição 9.52 (interativo). O destino de $r^n$: pontos $(n, r^n)$ para
+$n = 0$ a 16, numa janela de $-3$ a $3$, com tracejados em $\pm 1$.
+Deslizante de $r$ de $-1{,}5$ a $1{,}5$ e botões
+$0{,}5;\ -0{,}5;\ 0{,}9;\ 1;\ -1;\ 1{,}2;\ -1{,}2$. Painel: $r^1$ a $r^6$ e o
+comportamento (tende a 0, constante, alterna sem limite, cresce sem limite,
+alterna crescendo), com a ordem em que os termos saem da janela.
+
+```mdx
+<SequenciasPotencia inicial={0.5} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `inicial` | valor inicial de $r$ |
+| `caption` | legenda |
+
+## SerieGeoDeslocada
+
+A conta S_n − r S_n da soma finita da PG (9.53). Em cima, as parcelas de S_n em caixas (tom 1); embaixo, as de r S_n (tom 3). Na animação, a fila de baixo desliza uma casa, as duplas iguais ficam marcadas com sinal de igual e se riscam; sobram a primeira de cima e a última de baixo (tom 2), e aparece S_n − r S_n = a − ar^n. Painel: (1 − r) S_n e o valor de S_n.
+
+```mdx
+<SerieGeoDeslocada />
+<SerieGeoDeslocada a={1} r={2} rTex="2" n={4} explorer="deslocada-2" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `a`, `r`, `n` | primeiro termo, razão e número de termos (padrão 200, 1/2, 4) |
+| `rTex` | a razão em LaTeX, para os rótulos |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## SerieGeoDoseCamadas
+
+A quantidade logo depois de cada dose, separada pela dose de origem (9.53). Cada barra é uma pilha: embaixo o que resta da primeira dose, em cima a dose nova; as camadas alternam os tons 1 e 3. Na animação, cada barra nasce da anterior: as camadas caem à metade e uma camada nova de 200 mg entra por cima. Rótulos: o valor de cada camada (as de 25 mg ou mais) e o total no topo (200, 300, 350, 375, 387,5).
+
+```mdx
+<SerieGeoDoseCamadas />
+```
+
+| Prop | O que faz |
+|---|---|
+| `doses` | número de barras (padrão 5) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## SerieGeoDoseSerra
+
+A dose repetida (9.52, 9.53): 200 mg de um remédio com meia-vida de 6 horas, tomado a cada T horas, nas primeiras 48 horas. A quantidade salta 200 mg em cada dose e decai entre doses, desenhando uma serra (tom 1), animada da esquerda para a direita. Sem `equilibrio`, os quatro primeiros picos têm rótulo (200, 300, 350, 375). Com `equilibrio`, duas linhas tracejadas (tom 2) marcam d/(1 − r) e r·d/(1 − r), e o painel dá r = (1/2)^(T/6) e os dois níveis. Com `intervalos`, botões de 3, 6 e 9 horas (escala vertical fixa até 750 mg). Na 9.53 só a versão com `equilibrio` e `intervalos` é usada; a serra simples é a `SequenciasDoses` da 9.52, que este componente complementa com a troca de intervalo e o painel de d/(1 − r).
+
+```mdx
+<SerieGeoDoseSerra />
+<SerieGeoDoseSerra equilibrio intervalos explorer="dose-serra-equilibrio" />
+```
+
+| Prop | O que faz |
+|---|---|
+| `equilibrio` | mostra as linhas e o painel dos níveis de equilíbrio |
+| `intervalos` | botões de intervalo entre doses (3, 6, 9 h) |
+| `intervaloInicial` | intervalo inicial em horas (padrão 6) |
+| `yMax` | topo da escala em mg (padrão 450, ou 750 com `intervalos`) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## SerieGeoEscada
+
+A soma de Gauss pela escada dobrada (9.53). A escada 1 + 2 + … + n (tom 1) e uma cópia de cabeça para baixo (tom 2) que desliza e encaixa por cima, formando um retângulo de n por n + 1, com as medidas marcadas. Painel: 2 × (1 + … + n) = n × (n + 1) e a soma. Deslizante: n de 1 a 8.
+
+```mdx
+<SerieGeoEscada />
+```
+
+| Prop | O que faz |
+|---|---|
+| `nInicial` | número de degraus inicial (padrão 4) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## SerieGeoQuadrado
+
+O quadrado de área 1 preenchido por metades (9.53). Cada pedaço é metade do que ainda está vazio, cortando alternadamente na vertical e na horizontal; os pedaços alternam os tons 1 e 3 e têm rótulo 1/2, 1/4, … enquanto cabem. O vazio, tracejado (tom 2), tem área (1/2)^n. Animação: os pedaços aparecem um a um. Painel: S_n = 1 − 1/2^n e o que falta. Deslizante: n de 1 a 10.
+
+```mdx
+<SerieGeoQuadrado />
+```
+
+| Prop | O que faz |
+|---|---|
+| `nInicial` | número de pedaços inicial (padrão 6) |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## SerieGeoSomas
+
+Termos e somas parciais de uma série (lição 9.53). Eixo horizontal: quantos termos já foram somados (n). Cada barra (tom 3) é o termo que acabou de entrar; cada ponto (tom 1), a soma parcial S_n. Com `limite`, uma linha tracejada (tom 2) marca o limite, com rótulo na ponta direita. Os pontos aparecem um a um (animação, botão “Somar de novo”). Valor fora da janela vira seta na borda. Com `rSlider`, um deslizante troca a razão e a soma recomeça. O painel dá S_N e se as somas têm limite. Exporta também `fmt.js` (`texNum`, `reais`, `txtNum`).
+
+```mdx
+<SerieGeoSomas
+  termo={(k, r) => r ** k}
+  r={0.5}
+  rSlider={[-1.1, 1.1, 0.1]}
+  N={15}
+  y={[-2, 12]}
+  termoTex={(r) => `(${texNum(r, 2)})^k`}
+  limite={(r) => (Math.abs(r) < 1 ? 1 / (1 - r) : null)}
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `termo` | função (k, r) → termo de índice k |
+| `inicio` | primeiro índice (0 ou 1) |
+| `r` | razão inicial |
+| `rSlider` | [mín, máx, passo] do deslizante de r; sem ele, r fixo |
+| `limite` | função (r) → limite das somas parciais, ou null quando diverge |
+| `limiteTex` | função (r) → rótulo LaTeX da linha do limite |
+| `N` | número de termos |
+| `y` | janela vertical [mín, máx]; sem ela, automática |
+| `xStep` | passo dos números do eixo horizontal (padrão 1, 5 ou 10, conforme `N`) |
+| `termoTex` | função (r) → LaTeX do termo geral, para o painel |
+| `semLimite` | frase do painel quando não há limite |
+| `comLimite` | função (r) → conteúdo do painel quando há limite (padrão: “as somas parciais se aproximam de ...”) |
+| `valor` | função (v) → LaTeX de cada valor no painel (padrão: `texNum(v, digits)`) |
+| `digits` | casas decimais do painel |
+| `caption`, `explorer` | legenda e nome para a captura |
+
+## ConvergenciaBlocos
+
+Lição 9.54. Barras de altura $\frac{1}{k}$ para $k = 1$ a 16 (contorno, tom
+3), agrupadas em $\{1\}, \{2\}, \{3, 4\}, \{5, \ldots, 8\}, \{9, \ldots, 16\}$.
+Na animação (4 s), cada barra desce até o menor termo do seu bloco; a barra
+rebaixada fica cheia, em tons 1 e 2 alternados por bloco. No fim, uma chave
+embaixo de cada bloco diz “$\ge \frac{1}{2}$”. O painel escreve o
+agrupamento e $S_{16} \ge 3$ (com $S_{16} \approx 3{,}3807$). Sem props além
+de `caption` e `explorer`.
+
+```mdx
+<ConvergenciaBlocos caption="..." />
+```
+
+## ConvergenciaComparacao
+
+Lição 9.54. Duas faixas: em cima, os termos (série conhecida em barra larga e
+clara, tom 2; série a decidir em barra estreita e cheia, tom 1); embaixo, as
+somas parciais das duas para $n = 1$ a 20, que aparecem uma a uma (3 s). Com
+teto, linha tracejada no tom 2. Três casos fixos nos botões:
+$\frac{1}{k\,2^k}$ abaixo de $\frac{1}{2^k}$ (teto 1);
+$\frac{1}{\sqrt{k}}$ acima de $\frac{1}{k}$; $\frac{1}{k^2}$ abaixo de
+$\frac{1}{k}$ (não se conclui nada). O painel dá as duas somas de 20 termos e
+a frase do caso (as frases dizem “azul” e “laranja”).
+
+```mdx
+<ConvergenciaComparacao caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `casoInicial` | `'abaixo'` (padrão), `'acima'` ou `'inutil'` |
+| `caption`, `explorer` | legenda e `data-explorer` |
+
+## ConvergenciaIntegral
+
+Lição 9.54. Curva $y = \frac{1}{x^p}$ (tom 1) e os $n$ primeiros termos como
+retângulos de base 1 (tom 2), em dois modos (botões):
+
+- **por cima:** o termo $k$ ocupa $[k, k + 1]$; a área sombreada embaixo da
+  curva vai de 1 a $n + 1$, e o painel dá $S_n \ge \int_1^{n+1}$;
+- **por baixo:** o termo $k$ ocupa $[k - 1, k]$ e cabe embaixo da curva; o
+  termo 1 (tom 3, de 0 a 1) fica fora da comparação; o painel dá
+  $S_n \le 1 + \int_1^n$ e, com $p > 1$, o teto $1 + \frac{1}{p - 1}$.
+
+Deslizante de $n$ (1 a `nMax`) e, com `pSlider`, de $p$.
+
+```mdx
+<ConvergenciaIntegral explorer="integral-harmonica" caption="..." />
+<ConvergenciaIntegral pSlider={[0.5, 3, 0.1]} pInicial={2} modoInicial="baixo" nInicial={8} explorer="integral-serie-p" caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `pInicial` | 1 | expoente $p$ |
+| `pSlider` | | [mín, máx, passo] do deslizante de $p$; sem ele, $p$ fixo |
+| `nInicial`, `nMax` | 5, 12 | número de termos inicial e máximo (a janela vai até `nMax + 1,3`) |
+| `modoInicial` | `'cima'` | `'cima'` ou `'baixo'` |
+| `caption`, `explorer` | | legenda e `data-explorer` |
+
+## ConvergenciaLivros
+
+Lição 9.54. Livros iguais de comprimento 1, um por andar; o livro de número
+$k$ (contando de cima) avança $\frac{1}{2k}$ sobre o de baixo. Livros no tom 1,
+o de cima no tom 2, com a chave do avanço total (tom 2). Régua embaixo com 0,
+1 e 2 livros a partir da borda da mesa (tracejada). A animação monta a pilha
+por baixo: cada livro novo entra embaixo e a pilha desliza
+$\frac{1}{2n}$ para a direita (4 s). Com até 6 livros, cada livro mostra o
+seu avanço $\frac{1}{2k}$. Deslizante de 1 a 31 livros e botões 1, 4, 10, 31
+(mostrados direto, sem animação; “Empilhar de novo” anima). O painel dá a soma
+e diz se o avanço passou de 1 ou de 2 livros.
+
+```mdx
+<ConvergenciaLivros explorer="livros-motivador" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `nInicial` | número de livros inicial (padrão 4) |
+| `caption`, `explorer` | legenda e `data-explorer` |
+
+## ConvergenciaRazao
+
+Lição 9.54. Para $k$ de 1 a 20 (de 0 a 19 em $\frac{x^k}{k!}$), o ponto
+$\left(k, \frac{\lvert a_{k+1} \rvert}{\lvert a_k \rvert}\right)$ (tom 1);
+linha cheia no 1 (tom 3) e tracejada no limite $L$ (tom 2), com o rótulo à
+esquerda, do lado em que os pontos não estão (sem rótulo quando $L = 0$, que
+é o eixo). Janela de 0 a 2,5; ponto acima vira seta na borda. Cinco séries
+nos botões: $\frac{k}{2^k}$ ($L = \frac{1}{2}$), $\frac{x^k}{k!}$ ($L = 0$,
+deslizante de $x$ de $-10$ a 10; com $x = 0$ o painel diz que o teste não se
+aplica), $\frac{2^k}{k}$ ($L = 2$), $\frac{1}{k}$ e $\frac{1}{k^2}$
+($L = 1$, o teste não decide). O painel dá o termo, a divisão simplificada, o
+$L$ e o veredito.
+
+```mdx
+<ConvergenciaRazao caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `serieInicial` | `'metade'` (padrão), `'fatorial'`, `'dobro'`, `'harmonica'` ou `'quadrado'` |
+| `xInicial` | $x$ inicial de $\frac{x^k}{k!}$ (padrão 5) |
+| `caption`, `explorer` | legenda e `data-explorer` |
+
+## TaylorCurva
+
+Lição 9.55 (interativo). Polinômio de Taylor $T_n$ em $a = 0$ sobre a função,
+para `exp` ($e^x$), `sen` ($\sen x$) ou `ln` ($\ln(1 + x)$). A curva vai na cor
+do texto, $T_n$ em azul (tom 1). Uma faixa verde (tom 3) no eixo horizontal
+marca o trecho em volta de 0 em que o erro fica abaixo de 0,01; ela cresce com
+$n$ e, em `ln`, nunca passa de $x = 1$ (linhas tracejadas em $x = -1$ e
+$x = 1$). Com `ponto`, um ponto laranja (tom 2) em $T_n$ e um vazado na curva,
+com $f$, $T_n$ e o erro no painel. Painel: a escrita de $T_n$ (até cinco
+parcelas por extenso, depois com reticências) e a faixa. Deslizante em $n$, ou
+$n$ fixo com `fixo`.
+
+```mdx
+<TaylorCurva funcao="exp" n={1} nMax={10} ponto={2} caption="..." />
+<TaylorCurva funcao="exp" n={1} fixo semFaixa ponto={0.3}
+  janela={{x0: -0.3, x1: 0.8, y0: 0.6, y1: 2.3}} marcas={[0.3, 0.6]}
+  rotulo={[-0.27, 2.12]} explorer="taylor-motivador" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `funcao` | `'exp'`, `'sen'` ou `'ln'` |
+| `n`, `nMax` | ordem inicial e máxima do deslizante |
+| `fixo` | esconde o deslizante |
+| `ponto` | $x$ em que se comparam $f$ e $T_n$ |
+| `janela` | `{x0, x1, y0, y1}`; sem ela, a janela padrão da função |
+| `semFaixa` | esconde a faixa do erro menor que 0,01 |
+| `marcas` | lista das marcas do eixo horizontal |
+| `rotulo` | `[x, y]` dos rótulos $f(x)$ e $T_n(x)$, em coordenadas do gráfico |
+| `explorer`, `caption` | nome para a captura (padrão `taylor-<funcao>`) e legenda |
+
+## TaylorDerivadas
+
+Lição 9.55 (animado, `useAnimation`, botão “Ver de novo”). De onde vem o
+$k!$ do coeficiente de Taylor: $p(x) = c_0 + c_1x + c_2x^2 + c_3x^3$ e as suas
+três primeiras derivadas, uma por linha. A cada derivada, cada parcela desce
+uma linha e anda uma coluna para a esquerda, com o expoente multiplicando o
+coeficiente; a constante desce virando 0 e some. No quadro final, em $x = 0$,
+as parcelas com $x$ se apagam e a constante de cada linha fica laranja
+(tom 2), com a coluna da direita $c_0$, $c_1$, $2c_2 = 2!\,c_2$,
+$6c_3 = 3!\,c_3$. Sem props além da legenda.
+
+```mdx
+<TaylorDerivadas caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `caption` | legenda |
+
+## TaylorResto
+
+Lição 9.55 (interativo). O erro de $T_n(x)$ para $e^x$ em $a = 0$ e o
+limitante do resto de Lagrange, para $n = 0$ a 14, em escala logarítmica
+(grade de $1$ a $10^{-14}$). Barra azul (tom 1): erro de verdade
+$e^x - T_n(x)$; barra laranja (tom 2): $\frac{M\,x^{n+1}}{(n+1)!}$, com
+$M = 2$ para $x \le 0{,}5$ ($e^c < \sqrt{e} < 2$), $M = 3$ para $x \le 1$ e
+$M = 9$ para $x \le 2$. Linha verde tracejada (tom 3): tolerância $10^{-6}$.
+Painel: o $M$ e o porquê, a primeira ordem com limitante abaixo de $10^{-6}$,
+e $T_n(x)$ contra $e^x$ nessa ordem. Deslizante de $x$ de 0,1 a 2.
+
+```mdx
+<TaylorResto inicial={0.3} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `inicial` | valor inicial de $x$ |
+| `caption` | legenda |

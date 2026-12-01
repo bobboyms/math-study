@@ -1,0 +1,1099 @@
+---
+title: Integração por partes
+---
+
+import PartesVendas from '@site/src/components/PartesVendas';
+import PartesChute from '@site/src/components/PartesChute';
+import PartesRetangulo from '@site/src/components/PartesRetangulo';
+import PartesTabela from '@site/src/components/PartesTabela';
+
+# Integração por partes: a regra do produto lida ao contrário
+
+## Problema motivador: quanto se vendeu nos seis primeiros meses
+
+Uma empresa lança um produto novo. No começo quase ninguém o conhece, e as
+vendas são pequenas. Depois a notícia se espalha e as vendas sobem. Por fim o
+público interessado vai se esgotando e as vendas caem devagar. A equipe de
+análise modelou a **taxa de vendas** (quantas unidades saem por mês naquele
+instante) por
+
+$$
+v(t) = t\,e^{-t/2} \quad \text{mil unidades por mês},
+$$
+
+com $t$ em meses desde o lançamento. A taxa começa em $v(0) = 0$, chega ao pico
+no mês 2, com $v(2) = 2\,e^{-1} \approx 0{,}736$ mil por mês, e depois desce.
+A pergunta do gerente é direta:
+
+> Quantas unidades foram vendidas nos 6 primeiros meses?
+
+<PartesVendas
+  mode="problema"
+  caption="A taxa de vendas v(t) sobe até o mês 2 e depois cai. A área azul, de 0 a T meses, é o total vendido até o mês T. As barras laranjas são a conta da planilha: cada mês com a taxa do meio do mês. Arraste o prazo e veja a soma da planilha mudar."
+/>
+
+A planilha da equipe faz o que a figura mostra: pega a taxa no meio de cada
+mês e soma os seis meses. Dá cerca de $3{,}248$ mil unidades. Mas é uma
+aproximação, e a equipe quer duas coisas que ela não dá: o número exato e uma
+fórmula que sirva para qualquer prazo, sem refazer a planilha.
+
+O [teorema fundamental](../calculo-1/teorema-fundamental-do-calculo) diz como
+chegar lá. O total vendido é a integral da taxa, e a integral se calcula com
+uma primitiva $F$, uma função cuja derivada é $v$:
+
+$$
+\int_0^6 t\,e^{-t/2}\,dt = F(6) - F(0), \qquad \text{com } F'(t) = t\,e^{-t/2}.
+$$
+
+Falta achar $F$, e as ferramentas da
+[9.26](../calculo-1/primitivas-e-substituicao) não fecham a conta:
+
+- **a tabela de primitivas** não tem nenhuma linha da forma
+  “potência vezes exponencial”;
+- **a substituição** troca o problema por outro do mesmo tipo. Com
+  $w = -\frac{t}{2}$, temos $t = -2w$ e $dt = -2\,dw$, e a integral vira
+  $\int (-2w)\,e^{w}\,(-2)\,dw = 4\int w\,e^{w}\,dw$. Continua sendo uma
+  potência vezes uma exponencial, porque o fator $t$ de fora não é a derivada
+  da função de dentro: é ele mesmo, só reescrito.
+
+A 9.26 deixou uma promessa sobre esse tipo de integral: ela mostrou que
+$\int x\,e^x\,dx$ **não** é $\frac{x^2}{2}\,e^x$, que a primitiva certa é
+$(x - 1)\,e^x$, e disse que ela é obtida por **integração por partes**. Esta
+lição cumpre a promessa e, na seção **Resolvendo o problema das vendas**,
+entrega o total exato e a fórmula para qualquer prazo.
+
+## Roteiro da lição
+
+1. Multiplicar as primitivas dos dois fatores não dá a primitiva do produto, e
+   derivar o chute mostra o que sobra.
+2. A regra do produto, integrada dos dois lados, troca a integral de $u\,v'$
+   pela integral de $u'\,v$: é a fórmula das partes.
+3. No retângulo de lados $u$ e $v$, a curva separa as duas integrais; na
+   integral definida, o termo $u\,v$ é avaliado nas duas pontas.
+4. Para $u$ escolhe-se a parte que fica mais simples ao ser derivada; a
+   escolha errada deixa a integral pior.
+5. Com $v' = 1$, as partes acham a primitiva do logaritmo.
+6. Partes repetidas: cada rodada baixa um grau do polinômio.
+7. Quando a integral do começo volta, ela é tratada como a incógnita de uma
+   equação.
+
+## Para que isso serve?
+
+- **Vendas acumuladas:** no produto da abertura, as partes dão o total exato
+  dos 6 primeiros meses, $4 - 16\,e^{-3} \approx 3{,}2034$ mil unidades, e a
+  fórmula $4 - 2\,(T + 2)\,e^{-T/2}$ para qualquer prazo $T$.
+- **Ponto de equilíbrio de uma barra:** uma barra de 1 m fica mais pesada para
+  a direita, com densidade $e^x$ kg por metro na posição $x$. A massa é
+  $\int_0^1 e^x\,dx = e - 1 \approx 1{,}718$ kg. O ponto onde ela se equilibra
+  é a média das posições, cada pedacinho pesando a sua massa:
+  $\frac{\int_0^1 x\,e^x\,dx}{\int_0^1 e^x\,dx} = \frac{1}{e - 1} \approx 0{,}582$
+  m, à direita do meio, como se espera. A integral de cima, a posição vezes a
+  densidade, chama-se **momento**, e é um produto: pede partes.
+- **Valor presente de uma receita que cresce:** uma loja nova fatura à taxa
+  de $120\,t$ mil reais por ano. Com desconto contínuo de 10% ao ano, os 5
+  primeiros anos valem hoje $\int_0^5 120\,t\,e^{-0{,}1t}\,dt \approx 1\,082$
+  mil reais, contra os $1\,500$ mil somados sem desconto (Exemplo 6).
+- **Farmacologia:** a [9.51](./comparacao-e-funcao-gama) usa partes para
+  calcular quanto tempo, em média, um analgésico com meia-vida de 6 horas fica
+  no corpo: cerca de $8{,}66$ horas, mais que a meia-vida.
+- **Dentro da própria matemática:** as primitivas de $\ln x$ e de $\arctg x$,
+  que a tabela da 9.26 não tinha, saem por partes. A área sob $\ln x$ de 1 a
+  $e$, por exemplo, vale exatamente 1.
+
+## Ideias anteriores que voltam aqui
+
+**1. Da [regra do produto](../calculo-1/regras-do-produto-e-do-quociente):**
+qual é a derivada de $x\,e^x$? Que desenho a 9.10 usou para explicar as duas
+parcelas da regra?
+
+<details>
+<summary>Conferir</summary>
+
+Derive um fator de cada vez e some: $(x\,e^x)' = 1 \times e^x + x \times e^x = (1 + x)\,e^x$.
+O desenho foi o retângulo de lados $f$ e $g$: quando os dois lados crescem um
+pouco, a área nova é um L, feito de uma faixa $g\,\Delta f$, uma faixa
+$f\,\Delta g$ e um cantinho $\Delta f\,\Delta g$, que some quando o passo
+encolhe. Esse retângulo volta nesta lição.
+
+</details>
+
+**2. Do [teorema fundamental](../calculo-1/teorema-fundamental-do-calculo):**
+quanto vale $\int F'(x)\,dx$? E $\int_a^b F'(x)\,dx$?
+
+<details>
+<summary>Conferir</summary>
+
+Integrar uma derivada devolve a função, a menos de uma constante:
+$\int F'(x)\,dx = F(x) + C$. Na integral definida,
+$\int_a^b F'(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a)$, desde que $F'$ seja
+contínua em $[a, b]$.
+
+</details>
+
+**3. Da [substituição](../calculo-1/primitivas-e-substituicao):** por que
+$\int x\,e^{x^2}\,dx$ sai por substituição, e quanto vale?
+
+<details>
+<summary>Conferir</summary>
+
+A função de dentro é $x^2$, e a derivada dela, $2x$, aparece multiplicando (a
+menos do fator 2). Com $w = x^2$ e $dw = 2x\,dx$, fica
+$\frac{1}{2}\int e^w\,dw = \frac{1}{2}\,e^{x^2} + C$. Na 9.26 essa letra se
+chamava $u$. Nesta lição $u$ vai ter outro papel, e por isso a variável da
+substituição aqui se chama $w$.
+
+</details>
+
+**4. Das derivadas de [seno e cosseno](../calculo-1/derivadas-de-seno-e-cosseno)
+e de [exponencial e logaritmo](../calculo-1/derivadas-de-exponencial-e-logaritmo):**
+quais são as derivadas de $\sen x$, $\cos x$, $\ln x$ e $e^{kx}$? Qual é uma
+primitiva de $e^{-t/2}$?
+
+<details>
+<summary>Conferir</summary>
+
+$(\sen x)' = \cos x$, $(\cos x)' = -\sen x$, $(\ln x)' = \frac{1}{x}$ para
+$x > 0$ e $(e^{kx})' = k\,e^{kx}$. Para $e^{-t/2}$, o $k$ é $-\frac{1}{2}$.
+Então a primitiva precisa compensar esse fator, dividindo por ele:
+$-2\,e^{-t/2}$. Confira derivando: $-2 \times \left(-\frac{1}{2}\right) e^{-t/2} = e^{-t/2}$.
+
+</details>
+
+## Multiplicar as primitivas dos fatores não dá a primitiva do produto
+
+A tentação é forte: $x$ tem primitiva $\frac{x^2}{2}$, $e^x$ tem primitiva
+$e^x$, e então o chute para $\int x\,e^x\,dx$ seria o produto das duas,
+$\frac{x^2}{2}\,e^x$. Para saber se um chute de primitiva está certo, existe
+um teste que nunca falha: derivar o chute e comparar com o integrando.
+
+O chute é um produto, e por isso a derivada dele sai pela regra do produto:
+
+$$
+\left(\frac{x^2}{2}\,e^x\right)' = x \times e^x + \frac{x^2}{2} \times e^x.
+$$
+
+A primeira parcela é o alvo, $x\,e^x$. A segunda, $\frac{x^2}{2}\,e^x$, sobra.
+Ela sobra porque a regra do produto sempre produz **duas** parcelas, uma com a
+derivada de cada fator, e o chute só pensou numa delas.
+
+<PartesChute
+  caption="A curva azul é o alvo x eˣ. A laranja é a derivada do chute. Com o chute (x²/2) eˣ, a laranja passa acima do alvo, e a faixa entre as duas é a parcela que sobra, (x²/2) eˣ. Troque para o chute (x − 1) eˣ: as duas curvas coincidem em todo ponto."
+/>
+
+O mesmo erro aparece no caso mais simples possível. Em $\int x \times 1\,dx$,
+as primitivas dos fatores são $\frac{x^2}{2}$ e $x$, e o produto delas é
+$\frac{x^3}{2}$. A derivada de $\frac{x^3}{2}$ é $\frac{3x^2}{2}$, e não $x$.
+A primitiva certa é $\frac{x^2}{2}$.
+
+> Em geral, $\int f(x)\,g(x)\,dx$ **não** é
+> $\left(\int f(x)\,dx\right) \times \left(\int g(x)\,dx\right)$, do mesmo
+> jeito que a derivada de um produto não é o produto das derivadas.
+
+O que funciona é desfazer a regra do produto inteira, com as duas parcelas.
+É o que a próxima seção faz.
+
+<details>
+<summary>Confira: por que a derivada de (x − 1) eˣ dá exatamente x eˣ, sem sobra?</summary>
+
+Pela regra do produto, $\big((x - 1)\,e^x\big)' = 1 \times e^x + (x - 1)\,e^x$.
+Juntando as duas parcelas, que têm o fator $e^x$ em comum,
+$e^x + x\,e^x - e^x = x\,e^x$. O $-1$ do chute existe justamente para
+cancelar a parcela $1 \times e^x$ que a derivada do fator $x - 1$ produz.
+
+</details>
+
+## A regra do produto, integrada, troca uma integral por outra
+
+Comece pela regra do produto escrita com duas letras novas, $u$ e $v$, para
+duas funções deriváveis de $x$:
+
+$$
+(u\,v)' = u'\,v + u\,v'.
+$$
+
+Integre os dois lados em $x$. Do lado esquerdo está a derivada da função
+$u\,v$, e integrar uma derivada devolve a função (ideia anterior 2). Do lado
+direito, a integral de uma soma é a soma das integrais. Então
+
+$$
+u\,v = \int u'\,v\,dx + \int u\,v'\,dx,
+$$
+
+com a constante de integração guardada dentro das integrais que ainda não
+foram calculadas. Agora passe a primeira integral para o lado esquerdo,
+subtraindo-a dos dois lados:
+
+> **Integração por partes.** Se $u$ e $v$ são funções com derivadas contínuas
+> num intervalo, então, nesse intervalo,
+>
+> $$
+> \int u\,v'\,dx = u\,v - \int u'\,v\,dx.
+> $$
+
+A fórmula **não** calcula a integral sozinha. Ela troca a integral de
+$u\,v'$ pela integral de $u'\,v$. Para isso a mão faz dois movimentos: deriva
+o fator $u$ e integra o fator $v'$. A troca vale a pena quando a integral nova
+é mais fácil que a antiga.
+
+**Exemplo: a promessa da 9.26.** Em $\int x\,e^x\,dx$, tome $u = x$ e
+$v' = e^x$. Derivando $u$ e integrando $v'$, sai $u' = 1$ e $v = e^x$. A
+fórmula dá
+
+$$
+\int x\,e^x\,dx = x\,e^x - \int 1 \times e^x\,dx = x\,e^x - e^x + C = (x - 1)\,e^x + C.
+$$
+
+A integral nova, $\int e^x\,dx$, está na tabela. A troca valeu a pena porque o
+fator $x$, derivado, virou 1, e o fator $e^x$, integrado, continuou $e^x$. A
+derivada de $(x - 1)\,e^x$ é $x\,e^x$, como o “Confira” da seção anterior
+mostrou.
+
+**Contraexemplo: a troca que não ajuda.** A fórmula vale para qualquer escolha
+de $u$ e $v'$, mas nem toda escolha avança. Em $\int x\,e^x\,dx$ com $u = e^x$
+e $v' = x$, a integral nova é $\int e^x\,\frac{x^2}{2}\,dx$, com uma potência
+maior. A seção sobre a escolha de $u$ trata disso.
+
+**A notação dos livros.** Escrevendo $du = u'\,dx$ e $dv = v'\,dx$, como na
+substituição da 9.26, a fórmula fica
+
+$$
+\int u\,dv = u\,v - \int v\,du.
+$$
+
+É a mesma fórmula. Lê-se: “a integral de $u$ de $v$ é $u$ vezes $v$ menos a
+integral de $v$ de $u$”. Os livros e os artigos usam quase sempre esta forma.
+
+**As hipóteses.** A regra do produto exige $u$ e $v$ deriváveis. Para
+integrar $u'\,v$ e $u\,v'$ sem susto, a lição pede derivadas contínuas, a
+mesma exigência do teorema fundamental. A seção seguinte mostra o que dá
+errado quando $u$ tem um salto.
+
+**A constante de $v$.** Para integrar $v'$ serve qualquer primitiva. Ao trocar
+$v$ por $v + K$, com $K$ constante, a conta muda no meio e chega à mesma
+resposta (exercício 13). Por isso a lição escolhe sempre a primitiva mais
+curta e põe um só $+\,C$ no fim.
+
+A figura mostra a regra do produto agindo ao longo do caminho. Os dois eixos
+são $u$ e $v$. Conforme $x$ anda, o ponto $(u, v) = (x, e^x)$ percorre uma
+curva, e o retângulo tracejado de lados $u$ e $v$ cresce. Cada passo de
+crescimento é o L da 9.10: uma faixa horizontal de área $u\,\Delta v$, que se
+acumula à esquerda da curva, e uma faixa vertical de área $v\,\Delta u$, que
+se acumula abaixo dela.
+
+<PartesRetangulo
+  sliders={false}
+  explorer="partes-retangulo-l"
+  caption="O ponto (u, v) = (x, eˣ) anda de x = 0 a x = 1, e o retângulo tracejado de lados u e v cresce. As faixas horizontais acumulam a região azul, à esquerda da curva: é a integral de u dv. As verticais acumulam a laranja, abaixo da curva: é a integral de v du. No fim, as duas juntas formam o retângulo de lados 1 e e."
+/>
+
+<details>
+<summary>Confira: na fórmula, qual fator é derivado e qual é integrado? E qual dos dois aparece na integral nova?</summary>
+
+O fator $u$ é derivado e o fator $v'$ é integrado. A integral nova,
+$\int u'\,v\,dx$, tem os dois resultados: a derivada de $u$ e a primitiva de
+$v'$. O termo $u\,v$, fora da integral, já está pronto e não pede conta
+nenhuma.
+
+</details>
+
+## Na integral definida, o termo u v é avaliado nas duas pontas
+
+Para a integral definida, aplique o teorema fundamental à mesma regra do
+produto. A função $u\,v$ tem derivada $u'\,v + u\,v'$, contínua em $[a, b]$.
+Então $\int_a^b (u'\,v + u\,v')\,dx = \Big[u\,v\Big]_a^b$, e separando a
+integral da soma:
+
+> **Partes na integral definida.** Se $u$ e $v$ têm derivadas contínuas em
+> $[a, b]$, então
+>
+> $$
+> \int_a^b u\,v'\,dx = \Big[u\,v\Big]_a^b - \int_a^b u'\,v\,dx,
+> \qquad \text{com } \Big[u\,v\Big]_a^b = u(b)\,v(b) - u(a)\,v(a).
+> $$
+
+O colchete é o mesmo da 9.25: o valor na ponta de cima menos o valor na ponta
+de baixo.
+
+**Exemplo.** Em $\int_0^1 x\,e^x\,dx$, com $u = x$ e $v = e^x$:
+
+$$
+\int_0^1 x\,e^x\,dx = \Big[x\,e^x\Big]_0^1 - \int_0^1 e^x\,dx = (1 \times e - 0 \times 1) - (e - 1) = 1.
+$$
+
+A figura da seção anterior mostra esta conta. O retângulo de lados $u(1) = 1$
+e $v(1) = e$ tem área $e \approx 2{,}718$. A região laranja, abaixo da curva,
+é $\int_0^1 e^x\,dx = e - 1 \approx 1{,}718$. O que sobra, a região azul, vale
+$2{,}718 - 1{,}718 = 1$.
+
+Quando $u(a)$ e $v(a)$ não são zero, aparece um segundo retângulo. A
+curva começa no ponto $P(a) = (u(a), v(a))$, e o retângulo pequeno de lados
+$u(a)$ e $v(a)$ fica fora das duas regiões. Por isso ele é descontado: é o
+$u(a)\,v(a)$ do colchete.
+
+<PartesRetangulo
+  initialA={0.5}
+  initialB={1.5}
+  explorer="partes-retangulo-pontas"
+  caption="Curva (u, v) = (x, eˣ) de x = 0,5 a x = 1,5. O retângulo grande, de lados u(b) e v(b), menos o pequeno, cinza, de lados u(a) e v(a), é exatamente a região azul mais a laranja. Mova as duas pontas: o painel confere a conta a cada posição."
+/>
+
+**O desenho é um caso particular.** A figura funciona quando $u$ e $v$ são
+positivas e crescentes, porque só assim as duas regiões são áreas de verdade.
+A fórmula não precisa disso: no problema das vendas, $v$ vai ser negativa, e a
+fórmula continua valendo. As hipóteses da fórmula são outras: derivadas
+contínuas.
+
+**Contraexemplo: um $u$ com salto.** Em $[-1, 1]$, tome $u$ como um
+interruptor: $u(x) = 0$ para $x < 0$ e $u(x) = 1$ para $x \ge 0$. Tome também
+$v(x) = x + 1$, com $v' = 1$. A integral verdadeira é
+$\int_{-1}^{1} u\,v'\,dx = \int_0^1 1\,dx = 1$. Aplicando a fórmula às cegas,
+o colchete dá $u(1)\,v(1) - u(-1)\,v(-1) = 1 \times 2 - 0 \times 0 = 2$, e
+$u'$ vale zero onde existe, então a integral que se subtrai dá 0. A fórmula
+diria $2 - 0 = 2$, e a resposta certa é 1. Na figura, o ponto $(u, v)$ pularia
+de $(0, 1)$ para $(1, 1)$ de uma vez, e o quadrado de lado 1 debaixo do pulo
+ficaria fora da conta. A hipótese de derivada contínua impede esse pulo.
+
+<details>
+<summary>Confira: na segunda figura, com as pontas 0,5 e 1,5, quanto valem as três contas?</summary>
+
+O colchete é $1{,}5\,e^{1{,}5} - 0{,}5\,e^{0{,}5} \approx 6{,}723 - 0{,}824 = 5{,}898$.
+A região laranja é $\int_{0{,}5}^{1{,}5} e^x\,dx = e^{1{,}5} - e^{0{,}5} \approx 2{,}833$.
+A azul é a diferença, $5{,}898 - 2{,}833 = 3{,}065$. Pela primitiva
+$(x - 1)\,e^x$, dá o mesmo:
+$0{,}5\,e^{1{,}5} - (-0{,}5)\,e^{0{,}5} \approx 2{,}241 + 0{,}824 = 3{,}065$.
+
+</details>
+
+## Escolha para u a parte que fica mais simples ao ser derivada
+
+A fórmula manda derivar $u$ e integrar $v'$. Então a escolha decide o que
+acontece com cada fator, e duas perguntas a orientam:
+
+1. **$v'$ tem uma primitiva que eu sei achar?** Se não tem, a fórmula nem
+   começa.
+2. **$u'$ é mais simples que $u$?** Se é, a integral nova tende a ser mais
+   fácil que a antiga.
+
+Em $\int x\,e^x\,dx$ há duas escolhas possíveis, e a figura mostra as duas.
+Na primeira, $u = x$: derivar o $x$ dá 1, e o polinômio some. Na segunda,
+$u = e^x$ e $v' = x$: derivar a exponencial não a muda, e integrar o $x$ dá
+$\frac{x^2}{2}$. A potência sobe de grau, e a integral nova é pior que a
+antiga.
+
+<PartesTabela
+  caso="xex-uma"
+  caption="Escolha boa: u = x, v′ = eˣ. Na coluna da esquerda, derivar o x dá 1. Na da direita, integrar eˣ dá eˣ. A seta diagonal é o termo u v; a horizontal é a integral que sobra, de 1 vezes eˣ, que está na tabela."
+/>
+
+<PartesTabela
+  caso="xex-ruim"
+  caption="Escolha ruim: u = eˣ, v′ = x. Derivar eˣ dá eˣ de novo, e integrar x dá x²/2. A integral que sobra tem x² no lugar de x: a troca piorou o problema."
+/>
+
+**Um costume que ajuda.** Muitos livros ensinam uma ordem para escolher $u$:
+primeiro o **logaritmo**, depois a **inversa trigonométrica** ($\arctg x$),
+depois a **potência** de $x$, depois a **trigonométrica** ($\sen x$, $\cos x$),
+por fim a **exponencial**. O que aparece primeiro na lista vira $u$. A ordem
+resume as duas perguntas acima: o logaritmo e o arco tangente ficam mais
+simples ao derivar e são difíceis de integrar; a exponencial, o seno e o
+cosseno não pioram ao integrar.
+
+Mas a ordem é um **costume**, não um teorema, e há integrais em que ela não
+decide sozinha. Veja $\int x^3\,e^{x^2}\,dx$. A ordem diria $u = x^3$ e
+$v' = e^{x^2}$. Só que $e^{x^2}$ não tem primitiva escrita com as funções do
+curso (a 9.26 avisou disso), e a pergunta 1 barra a escolha. A saída é dividir
+o produto de outro jeito: separe um $x$ para acompanhar a exponencial.
+
+$$
+u = x^2, \qquad v' = x\,e^{x^2}, \qquad u' = 2x, \qquad v = \tfrac{1}{2}\,e^{x^2}.
+$$
+
+O $v$ veio pela substituição $w = x^2$ (ideia anterior 3). A fórmula dá
+
+$$
+\int x^3\,e^{x^2}\,dx = \frac{x^2}{2}\,e^{x^2} - \int x\,e^{x^2}\,dx = \frac{x^2}{2}\,e^{x^2} - \frac{1}{2}\,e^{x^2} + C = \frac{(x^2 - 1)\,e^{x^2}}{2} + C.
+$$
+
+Confira derivando, com a regra do produto e a da cadeia:
+$x\,e^{x^2} + \frac{x^2 - 1}{2} \times 2x\,e^{x^2} = x\,e^{x^2} + (x^3 - x)\,e^{x^2} = x^3\,e^{x^2}$.
+
+<details>
+<summary>Confira: a escolha u = eˣ em ∫ x eˣ dx é proibida?</summary>
+
+Não. A fórmula vale para qualquer divisão do produto em $u$ e $v'$ com
+derivadas contínuas, e a igualdade
+$\int x\,e^x\,dx = \frac{x^2}{2}\,e^x - \int \frac{x^2}{2}\,e^x\,dx$ é
+verdadeira. Ela só é inútil: a integral da direita é mais difícil que a da
+esquerda. Uma escolha ruim nunca dá resposta errada; ela dá uma conta que não
+termina.
+
+</details>
+
+## Com v' = 1, as partes acham a primitiva do logaritmo
+
+A primitiva de $\ln x$ não estava na tabela da 9.26, e o integrando nem parece
+um produto. O movimento é escrevê-lo como produto por 1:
+$\ln x = \ln x \times 1$. Agora há dois fatores. O logaritmo fica mais simples
+ao derivar, e o 1 se integra sem problema. Então
+
+$$
+u = \ln x, \qquad v' = 1, \qquad u' = \frac{1}{x}, \qquad v = x,
+$$
+
+e, para $x > 0$,
+
+$$
+\int \ln x\,dx = x\ln x - \int x \times \frac{1}{x}\,dx = x\ln x - \int 1\,dx = x\ln x - x + C.
+$$
+
+O $x$ que a integração do 1 produziu cancelou o $\frac{1}{x}$ que a derivação
+do logaritmo produziu. Confira derivando: $(x\ln x - x)' = \ln x + x \times \frac{1}{x} - 1 = \ln x$.
+
+A figura mostra a mesma ideia como área. Agora o ponto que anda é
+$(u, v) = (\ln x, x)$, com $x$ de 1 até $e$. Ele percorre **a mesma curva** da
+figura de $x\,e^x$: os pontos em que $v = e^{u}$, porque $x = e^{\ln x}$. A
+região azul, à esquerda da curva, agora é $\int_1^e \ln x\,dx$. A laranja,
+abaixo, é $\int_1^e x \times \frac{1}{x}\,dx = e - 1$.
+
+<PartesRetangulo
+  caso="ln"
+  explorer="partes-retangulo-ln"
+  caption="O ponto (u, v) = (ln x, x) anda de x = 1 a x = e. A região azul é a integral de ln x; a laranja é a integral de x vezes 1/x, que é e − 1. O retângulo de lados ln e = 1 e e mostra que a azul vale e − (e − 1) = 1. Mova as pontas para outros valores de x."
+/>
+
+Pelo colchete, $\int_1^e \ln x\,dx = \Big[x\ln x - x\Big]_1^e = (e - e) - (0 - 1) = 1$,
+o mesmo número da figura.
+
+**Domínio.** A fórmula vale para $x > 0$, onde o logaritmo existe. Uma
+integral de $\ln x$ que começa em $x = 0$ chega a um ponto onde a função
+dispara para $-\infty$. Ela já não é uma integral comum: é uma integral
+imprópria, o assunto da [9.50](./integrais-improprias).
+
+O mesmo truque do fator 1 serve para $\arctg x$ (Exemplo 3) e para
+$(\ln x)^2$ (exercício 10).
+
+<details>
+<summary>Confira: quanto vale a integral de ln x de 1 a 2?</summary>
+
+$\Big[x\ln x - x\Big]_1^2 = (2\ln 2 - 2) - (0 - 1) = 2\ln 2 - 1 \approx 0{,}386$.
+O número é positivo e menor que 1, como deve ser: entre 1 e 2, o logaritmo
+vai de 0 a $\ln 2 \approx 0{,}69$, e o intervalo tem comprimento 1.
+
+</details>
+
+## Partes repetidas: cada rodada baixa um grau do polinômio
+
+Em $\int x^2\,e^x\,dx$, a escolha segue a seção anterior: $u = x^2$, que
+perde um grau ao derivar, e $v' = e^x$. A primeira rodada dá
+
+$$
+\int x^2\,e^x\,dx = x^2\,e^x - \int 2x\,e^x\,dx.
+$$
+
+A integral nova ainda não está na tabela, mas é **mais simples**: o $x^2$ virou
+$2x$. E ela é a integral que esta lição já calculou, multiplicada por 2. Uma
+segunda rodada de partes, com $u = 2x$ e $v' = e^x$, dá
+$\int 2x\,e^x\,dx = 2x\,e^x - 2\,e^x$. Substituindo esse resultado na primeira
+linha, com o sinal de menos que estava na frente dele:
+
+$$
+\int x^2\,e^x\,dx = x^2\,e^x - (2x\,e^x - 2\,e^x) + C = (x^2 - 2x + 2)\,e^x + C.
+$$
+
+Confira derivando: $(2x - 2)\,e^x + (x^2 - 2x + 2)\,e^x = x^2\,e^x$.
+
+**A tabela das partes.** Quando há várias rodadas, uma tabela organiza a
+conta. Na coluna da esquerda, derive $u$ até chegar a zero. Na da direita,
+integre $v'$ o mesmo número de vezes. Cada seta diagonal liga uma linha da
+esquerda à linha seguinte da direita e dá o termo $u\,v$ de uma rodada. Os
+sinais se alternam, $+, -, +, \ldots$, porque cada rodada carrega o sinal de
+menos da fórmula, e menos vezes menos dá mais.
+
+<PartesTabela
+  caso="x2ex"
+  caption="Tabela de ∫ x² eˣ dx. A esquerda deriva x² até zero: x², 2x, 2, 0. A direita integra eˣ: sempre eˣ. As três setas diagonais, com os sinais +, −, +, dão x² eˣ − 2x eˣ + 2eˣ. Quando a esquerda chega a 0, a integral que sobraria é de 0 e acaba a conta."
+/>
+
+Para $x^n\,e^x$, com $n$ inteiro positivo, a coluna da esquerda chega a zero
+depois de $n$ derivadas, e a conta termina em $n$ rodadas. O exercício 14 dá
+a fórmula que diz isso de uma vez.
+
+<details>
+<summary>Confira: quanto vale a integral de x² eˣ de 0 a 1?</summary>
+
+$\Big[(x^2 - 2x + 2)\,e^x\Big]_0^1 = (1 - 2 + 2)\,e - 2 \times 1 = e - 2 \approx 0{,}718$.
+É positiva e menor que $\int_0^1 x\,e^x\,dx = 1$, como deve ser, porque
+$x^2 \le x$ entre 0 e 1.
+
+</details>
+
+## Quando a integral do começo volta, ela vira a incógnita de uma equação
+
+Em $\int e^x \sen x\,dx$, nenhum dos dois fatores fica mais simples ao ser
+derivado. A exponencial continua exponencial, e o seno vira cosseno, que
+depois vira menos seno. Não há grau para baixar. Mesmo assim as partes
+funcionam, por outro caminho. Chame a integral procurada de $I$:
+
+$$
+I = \int e^x \sen x\,dx.
+$$
+
+**Primeira rodada**, com $u = \sen x$ e $v' = e^x$: sai $u' = \cos x$ e
+$v = e^x$, e
+
+$$
+I = e^x \sen x - \int e^x \cos x\,dx.
+$$
+
+**Segunda rodada**, na integral nova, com o mesmo tipo de escolha:
+$u = \cos x$ e $v' = e^x$, então $u' = -\sen x$ e $v = e^x$, e
+
+$$
+\int e^x \cos x\,dx = e^x \cos x - \int (-\sen x)\,e^x\,dx = e^x \cos x + I.
+$$
+
+A integral que sobrou é a própria $I$. Substituindo na primeira rodada:
+
+$$
+I = e^x \sen x - (e^x \cos x + I) = e^x \sen x - e^x \cos x - I.
+$$
+
+Parece que a conta andou em círculo, mas não andou. O $I$ do lado direito vem
+com sinal de menos, e isso permite tratá-lo como a incógnita de uma equação do
+primeiro grau. Some $I$ aos dois lados e depois divida por 2:
+
+$$
+\begin{array}{rcl}
+I & = & e^x \sen x - e^x \cos x - I \\
+2I & = & e^x \sen x - e^x \cos x \\
+I & = & \dfrac{e^x\,(\sen x - \cos x)}{2} + C
+\end{array}
+$$
+
+O $+\,C$ entra no fim. Os dois $I$ da equação são primitivas que podem diferir
+por uma constante, e essa folga é exatamente a constante de integração.
+Confira derivando:
+$\frac{1}{2}\big(e^x(\sen x - \cos x) + e^x(\cos x + \sen x)\big) = \frac{1}{2} \times 2\,e^x \sen x = e^x \sen x$.
+
+<PartesTabela
+  caso="exsen"
+  caption="Tabela de ∫ eˣ sen x dx. A esquerda deriva sen x duas vezes e chega a −sen x, o fator do começo com o sinal trocado. A seta horizontal da última linha é a integral que sobra: + ∫ (−sen x) eˣ dx, que é −I. A conta para aí, e o I vai para o outro lado da equação."
+/>
+
+**Mantenha o mesmo tipo de escolha nas duas rodadas.** Se na segunda rodada
+você escolher $u = e^x$ e $v' = \cos x$, a conta volta exatamente ao ponto de
+partida: $\int e^x \cos x\,dx = e^x \sen x - I$, e a primeira linha vira
+$I = e^x \sen x - (e^x \sen x - I) = I$. A igualdade é verdadeira e não diz
+nada. A segunda rodada desfez a primeira, porque derivou o fator que a
+primeira tinha integrado.
+
+<details>
+<summary>Confira: quanto vale a integral de eˣ sen x de 0 a π?</summary>
+
+$\Big[\frac{e^x(\sen x - \cos x)}{2}\Big]_0^\pi = \frac{e^\pi(0 + 1)}{2} - \frac{1 \times (0 - 1)}{2} = \frac{e^\pi + 1}{2} \approx 12{,}07$.
+O número é positivo, como deve ser: entre 0 e $\pi$, o seno e a exponencial
+são positivos.
+
+</details>
+
+## Resolvendo o problema das vendas
+
+Voltemos a $\int_0^6 t\,e^{-t/2}\,dt$. **Previsão:** a planilha deu $3{,}248$
+mil, e a taxa de cada mês, tomada no meio do mês, é uma boa aproximação.
+Então o valor exato deve ficar perto de 3,2 mil unidades.
+
+**A escolha.** A potência $t$ fica mais simples ao derivar, e a exponencial
+$e^{-t/2}$ se integra pela ideia anterior 4:
+
+$$
+u = t, \qquad v' = e^{-t/2}, \qquad u' = 1, \qquad v = -2\,e^{-t/2}.
+$$
+
+**A fórmula.**
+
+$$
+\int t\,e^{-t/2}\,dt = t \times (-2\,e^{-t/2}) - \int 1 \times (-2\,e^{-t/2})\,dt = -2t\,e^{-t/2} + 2\int e^{-t/2}\,dt.
+$$
+
+A integral que sobrou está na tabela: $2\int e^{-t/2}\,dt = 2 \times (-2\,e^{-t/2}) = -4\,e^{-t/2}$.
+Juntando, com o fator $e^{-t/2}$ em evidência,
+
+$$
+F(t) = -2t\,e^{-t/2} - 4\,e^{-t/2} = -2\,(t + 2)\,e^{-t/2}.
+$$
+
+**Conferência por derivação.**
+$F'(t) = -2\,e^{-t/2} + (-2)(t + 2) \times \left(-\frac{1}{2}\right) e^{-t/2} = -2\,e^{-t/2} + (t + 2)\,e^{-t/2} = t\,e^{-t/2}$.
+
+<PartesTabela
+  caso="vendas"
+  caption="A conta das vendas na tabela. A esquerda deriva t até zero. A direita integra a exponencial duas vezes: cada vez o resultado sai multiplicado por −2, e o coeficiente vai de 1 a −2 e depois a 4. As duas setas, com os sinais + e −, dão as duas parcelas de F(t)."
+/>
+
+**O total dos 6 meses.** Pelo colchete,
+
+$$
+\int_0^6 t\,e^{-t/2}\,dt = \Big[-2\,(t + 2)\,e^{-t/2}\Big]_0^6 = -16\,e^{-3} - (-4) = 4 - 16\,e^{-3} \approx 3{,}2034.
+$$
+
+Foram vendidas cerca de **3 203 unidades**, perto da previsão. A planilha
+errou por umas 45 unidades a mais, e a conta exata diz quanto. Além disso, a
+mesma primitiva serve para qualquer prazo: o total até o mês $T$ é
+
+$$
+\int_0^T t\,e^{-t/2}\,dt = 4 - 2\,(T + 2)\,e^{-T/2}.
+$$
+
+<PartesVendas
+  mode="solucao"
+  caption="A mesma área, agora com o valor exato no painel, pela primitiva achada por partes. Arraste o prazo T: com T = 6, o total é 4 − 16 e⁻³ ≈ 3,2034 mil unidades."
+/>
+
+Repare que aqui $v = -2\,e^{-t/2}$ é negativa. A figura do retângulo não se
+aplica, porque um dos lados teria comprimento negativo. Mas a fórmula não
+depende do desenho, e a conferência por derivação confirma o resultado.
+
+## Exemplos resolvidos
+
+### Exemplo 1: potência vezes cosseno
+
+Calcule $\int x\cos x\,dx$.
+
+**Previsão:** com $u = x$, o $x$ vira 1 e o cosseno vira seno. A resposta deve
+ter uma parcela $x\sen x$ e uma parcela sem $x$.
+
+Com $u = x$, $v' = \cos x$, $u' = 1$ e $v = \sen x$:
+
+$$
+\int x\cos x\,dx = x\sen x - \int \sen x\,dx = x\sen x + \cos x + C.
+$$
+
+O sinal: a primitiva de $\sen x$ é $-\cos x$, e o menos da fórmula vezes esse
+menos dá $+\cos x$. Confira derivando:
+$\sen x + x\cos x - \sen x = x\cos x$.
+
+### Exemplo 2: o logaritmo vai para u
+
+*Pause e tente:* calcule $\int_1^e x\ln x\,dx$.
+
+**Previsão:** entre 1 e $e$, o integrando vai de 0 a $e \approx 2{,}72$. No
+meio do intervalo, em $x \approx 1{,}86$, ele vale $1{,}86 \times \ln 1{,}86 \approx 1{,}15$.
+Vezes o comprimento $e - 1 \approx 1{,}72$, a estimativa é perto de 2.
+
+A ordem do costume põe o logaritmo em $u$, e as duas perguntas concordam:
+integrar $\ln x$ exigiria partes de novo, e derivar dá $\frac{1}{x}$. Com
+$u = \ln x$, $v' = x$, $u' = \frac{1}{x}$ e $v = \frac{x^2}{2}$:
+
+$$
+\int x\ln x\,dx = \frac{x^2}{2}\ln x - \int \frac{x^2}{2} \times \frac{1}{x}\,dx = \frac{x^2}{2}\ln x - \frac{x^2}{4} + C.
+$$
+
+Nas pontas, com $\ln e = 1$ e $\ln 1 = 0$:
+
+$$
+\int_1^e x\ln x\,dx = \left(\frac{e^2}{2} - \frac{e^2}{4}\right) - \left(0 - \frac{1}{4}\right) = \frac{e^2 + 1}{4} \approx 2{,}097.
+$$
+
+Perto de 2, como previsto.
+
+### Exemplo 3: o arco tangente com o fator 1
+
+*Pause e tente:* calcule $\int \arctg x\,dx$.
+
+**Previsão:** como no logaritmo, escreva $\arctg x \times 1$. A integral que
+sobra vai ter $\frac{x}{1 + x^2}$, que a substituição resolve com um
+logaritmo.
+
+Com $u = \arctg x$, $v' = 1$, $u' = \frac{1}{1 + x^2}$ e $v = x$:
+
+$$
+\int \arctg x\,dx = x\arctg x - \int \frac{x}{1 + x^2}\,dx.
+$$
+
+Na integral que sobrou, a derivada da função de dentro, $1 + x^2$, é $2x$, e o
+$x$ está lá. Com $w = 1 + x^2$ e $dw = 2x\,dx$, ela vale
+$\frac{1}{2}\int \frac{dw}{w} = \frac{1}{2}\ln(1 + x^2)$ (sem barras de valor
+absoluto, porque $1 + x^2 > 0$). Então
+
+$$
+\int \arctg x\,dx = x\arctg x - \frac{1}{2}\ln(1 + x^2) + C.
+$$
+
+Confira derivando:
+$\arctg x + \frac{x}{1 + x^2} - \frac{1}{2} \times \frac{2x}{1 + x^2} = \arctg x$.
+Este exemplo usa as duas técnicas na mesma conta: partes primeiro, substituição
+depois.
+
+### Exemplo 4: partes repetidas numa integral definida
+
+*Pause e tente:* calcule $\int_0^\pi x^2 \sen x\,dx$.
+
+**Previsão:** entre 0 e $\pi$ o integrando é positivo, então o resultado é
+positivo. O integrando nunca passa de 4 (o máximo é perto de $3{,}95$, em
+$x \approx 2{,}3$), e o intervalo mede $\pi \approx 3{,}14$. Então o resultado
+fica abaixo de $4 \times 3{,}14 \approx 12{,}6$.
+
+São duas rodadas, com $u = x^2$. A tabela organiza as contas:
+
+<PartesTabela
+  caso="x2sen"
+  caption="Tabela de ∫ x² sen x dx. A esquerda deriva x² até zero. A direita integra sen x três vezes: −cos x, −sen x, cos x. Atenção aos sinais: cada diagonal multiplica o sinal da coluna pelo sinal da primitiva."
+/>
+
+As diagonais dão
+$(+)\,x^2(-\cos x) + (-)\,2x(-\sen x) + (+)\,2\cos x = -x^2\cos x + 2x\sen x + 2\cos x$.
+Nas pontas, com $\cos\pi = -1$, $\sen\pi = 0$ e $\cos 0 = 1$:
+
+$$
+\int_0^\pi x^2 \sen x\,dx = (\pi^2 + 0 - 2) - (0 + 0 + 2) = \pi^2 - 4 \approx 5{,}870.
+$$
+
+Positivo e abaixo de 12,6, como previsto.
+
+### Exemplo 5: a primitiva em y que a 9.44 deixou pendente
+
+Na lição de [integrais iteradas](../calculo-2/integrais-iteradas), o
+exercício 9 pedia $\iint_R y\cos(xy)\,dA$, e o gabarito observou que integrar
+primeiro em $y$ exigiria uma primitiva em $y$ de $y\cos(xy)$, que pede partes.
+Aqui está ela.
+
+*Pause e tente:* com $x$ parado e $x \neq 0$, calcule $\int y\cos(xy)\,dy$.
+
+**Previsão:** a variável é $y$, e o $x$ é uma constante. A potência $y$ vai
+para $u$, e o resultado deve ter uma parcela com $y\sen(xy)$ e uma com
+$\cos(xy)$, as duas divididas por potências de $x$.
+
+**A primitiva de $v'$.** A derivada em $y$ de $\sen(xy)$ é $x\cos(xy)$, pela
+[regra da cadeia](../calculo-1/regra-da-cadeia). Para sobrar só $\cos(xy)$,
+divida por $x$: $v = \frac{\sen(xy)}{x}$. É aqui que $x \neq 0$ é necessário.
+
+Com $u = y$, $v' = \cos(xy)$, $u' = 1$ e $v = \frac{\sen(xy)}{x}$:
+
+$$
+\int y\cos(xy)\,dy = \frac{y\sen(xy)}{x} - \int \frac{\sen(xy)}{x}\,dy = \frac{y\sen(xy)}{x} + \frac{\cos(xy)}{x^2} + C.
+$$
+
+A última integral usou a mesma ideia: a primitiva em $y$ de $\sen(xy)$ é
+$-\frac{\cos(xy)}{x}$. Confira derivando em $y$:
+$\frac{\sen(xy)}{x} + y\cos(xy) - \frac{\sen(xy)}{x} = y\cos(xy)$.
+
+Entre $y = 0$ e $y = 1$:
+
+$$
+\int_0^1 y\cos(xy)\,dy = \frac{\sen x}{x} + \frac{\cos x - 1}{x^2}.
+$$
+
+Para $x = \pi$, dá $0 + \frac{-1 - 1}{\pi^2} = -\frac{2}{\pi^2} \approx -0{,}203$.
+O exercício 12 termina a integral dupla nessa ordem e reencontra o
+$\frac{2}{\pi}$ da 9.44.
+
+### Exemplo 6: valor presente de uma receita que cresce
+
+*Pause e tente:* uma loja nova fatura à taxa de $120\,t$ mil reais por ano,
+com $t$ em anos. Quanto valem hoje os 5 primeiros anos, com desconto contínuo
+de 10% ao ano?
+
+**O desconto.** Com capitalização contínua a 10% ao ano, como na
+[9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo), R\$ 1 de hoje vira
+$e^{0{,}1t}$ reais daqui a $t$ anos. Então R\$ 1 recebido daqui a $t$ anos
+vale hoje $e^{-0{,}1t}$ reais. A receita do pedacinho de tempo perto de $t$ é
+$120\,t\,dt$ mil reais, e o valor dela hoje é $120\,t\,e^{-0{,}1t}\,dt$.
+
+**Previsão:** sem desconto, o total seria $\int_0^5 120\,t\,dt = 1\,500$ mil.
+O desconto em 5 anos chega a $e^{-0{,}5} \approx 0{,}61$, e a maior parte da
+receita vem no fim. Então o valor presente deve ficar entre 900 e 1 400 mil.
+
+Com $u = t$, $v' = e^{-0{,}1t}$, $u' = 1$ e $v = -10\,e^{-0{,}1t}$:
+
+$$
+\int t\,e^{-0{,}1t}\,dt = -10t\,e^{-0{,}1t} + 10\int e^{-0{,}1t}\,dt = -10t\,e^{-0{,}1t} - 100\,e^{-0{,}1t} + C.
+$$
+
+Nas pontas, $\Big[(-10t - 100)\,e^{-0{,}1t}\Big]_0^5 = -150\,e^{-0{,}5} + 100$.
+Multiplicando por 120:
+
+$$
+\int_0^5 120\,t\,e^{-0{,}1t}\,dt = 12\,000 - 18\,000\,e^{-0{,}5} \approx 1\,082{,}4 \text{ mil reais}.
+$$
+
+Cerca de R\$ 1,08 milhão, dentro da faixa prevista.
+
+## Erros comuns
+
+> **Erro 1: esquecer o sinal de menos.** Escrever
+> $\int x\,e^x\,dx = x\,e^x + e^x + C$ parece uma conta inofensiva. A derivação
+> denuncia: $(x\,e^x + e^x)' = e^x + x\,e^x + e^x = x\,e^x + 2\,e^x$. O menos
+> está na fórmula porque a integral $\int u'\,v\,dx$ foi passada para o outro
+> lado. Nas partes repetidas, o mesmo erro aparece como sinais que não se
+> alternam na tabela.
+
+> **Erro 2: trocar os papéis de u e v'.** Pôr em $u$ o fator que não
+> simplifica ao derivar deixa a integral pior, como na tabela da escolha ruim
+> (seção sobre a escolha de $u$). Se a integral nova ficou mais difícil que a
+> antiga, volte e troque a escolha.
+
+> **Erro 3: achar que a integral de u v' é u v.** Parar no primeiro termo dá
+> $\int x\,e^x\,dx = x\,e^x$. A derivada de $x\,e^x$ é $e^x + x\,e^x$, e a sobra
+> $e^x$ é exatamente o $u'\,v$ cuja integral foi esquecida. É o mesmo engano
+> de multiplicar as primitivas (primeira seção do corpo): a regra do produto
+> tem duas parcelas.
+
+> **Erro 4: avaliar só parte da conta nas pontas.** Em
+> $\int_0^1 x\,e^x\,dx$, escrever $x\,e^x - (e - 1)$ mistura uma função com um
+> número. O termo $u\,v$ também vai para o colchete:
+> $\Big[x\,e^x\Big]_0^1 - (e - 1) = e - e + 1 = 1$.
+
+> **Erro 5: trocar o tipo de escolha na segunda rodada.** Em
+> $\int e^x \sen x\,dx$, derivar na segunda rodada o fator que a primeira
+> integrou desfaz a primeira e termina em $I = I$ (seção da integral que
+> volta).
+
+> **Erro 6: errar a primitiva de $e^{kt}$.** A primitiva de $e^{-t/2}$ é
+> $-2\,e^{-t/2}$: divide-se por $k = -\frac{1}{2}$, o que multiplica por
+> $-2$. Multiplicar por $k$ em vez de dividir, $v = -\frac{1}{2}\,e^{-t/2}$, é
+> o erro mais comum, e a derivação o pega: a derivada de
+> $-\frac{1}{2}\,e^{-t/2}$ é $\frac{1}{4}\,e^{-t/2}$, e não $e^{-t/2}$.
+
+## Perguntas de verificação
+
+**1.** A fórmula das partes resolve a integral? O que exatamente ela faz?
+
+<details>
+<summary>Resposta</summary>
+
+Não resolve sozinha. Ela troca a integral de $u\,v'$ pela integral de
+$u'\,v$, pagando com o termo $u\,v$, que já está pronto. A conta só termina se
+a integral nova for uma que se sabe calcular, direto ou com mais rodadas.
+
+</details>
+
+**2.** De onde vem o sinal de menos na fórmula?
+
+<details>
+<summary>Resposta</summary>
+
+Da regra do produto integrada, $u\,v = \int u'\,v\,dx + \int u\,v'\,dx$. Para
+isolar $\int u\,v'\,dx$, subtrai-se $\int u'\,v\,dx$ dos dois lados. O menos é
+essa subtração.
+
+</details>
+
+**3.** Por que $\int_0^1 x\,e^x\,dx$ e $\int_1^e \ln x\,dx$ dão o mesmo
+número, 1?
+
+<details>
+<summary>Resposta</summary>
+
+Porque são a mesma área. Nas duas figuras do retângulo, o ponto $(u, v)$
+percorre a mesma curva $v = e^u$, de $(0, 1)$ a $(1, e)$, e as duas integrais
+são a região à esquerda dessa curva. Na primeira, $u = x$ e $v = e^x$; na
+segunda, $u = \ln x$ e $v = x$. As letras mudam, a curva e a região não.
+
+</details>
+
+**4.** Em $\int e^x \sen x\,dx$, a conta chegou a $I = \ldots - I$. Por que
+isso não é um círculo vicioso?
+
+<details>
+<summary>Resposta</summary>
+
+Porque o $I$ voltou com o sinal trocado. A igualdade é uma equação do primeiro
+grau em $I$: somando $I$ aos dois lados, sobra $2I$ igual a uma expressão
+conhecida. O círculo vicioso seria $I = \ldots + I$, em que os $I$ se cancelam
+e não sobra informação. É o que acontece quando a segunda rodada troca o tipo
+de escolha.
+
+</details>
+
+**5.** Como decidir entre substituição e partes num produto?
+
+<details>
+<summary>Resposta</summary>
+
+Se um dos fatores é a derivada da função de dentro do outro (a menos de uma
+constante), a substituição desfaz a regra da cadeia: é o caso de
+$\int x\,e^{x^2}\,dx$. Se não há função de dentro com a derivada por perto, e
+um dos fatores simplifica ao derivar, as partes desfazem a regra do produto:
+é o caso de $\int x\,e^x\,dx$. Às vezes as duas entram na mesma conta, como
+no arco tangente (Exemplo 3).
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Para cada integral, diga se a ferramenta certa é a substituição ou as
+   partes. Nas de partes, diga quem é $u$.
+   a) $\int x\,e^{2x}\,dx$; b) $\int \cos x\,e^{\sen x}\,dx$;
+   c) $\int x^2\ln x\,dx$; d) $\int \frac{\ln x}{x}\,dx$.
+2. Em $\int x\sen(3x)\,dx$, com $u = x$, quem é $v$?
+
+### 2. Explicação
+
+3. Com a figura do retângulo, explique por que
+   $\int_a^b u\,v'\,dx + \int_a^b v\,u'\,dx = u(b)\,v(b) - u(a)\,v(a)$ quando
+   $u$ e $v$ são positivas e crescentes.
+4. Um colega escreveu
+   $\int x\,e^{2x}\,dx = \frac{x\,e^{2x}}{2} - \int \frac{e^{2x}}{2}\,dx$ e parou,
+   dizendo: “não adiantou, continua tendo uma integral”. Explique o que a
+   fórmula fez e o que falta.
+
+### 3. Aplicação direta
+
+5. Calcule $\int x\,e^{3x}\,dx$ e confira derivando.
+6. Calcule $\int_0^\pi x\sen x\,dx$.
+7. Calcule $\int x^2\ln x\,dx$ e depois $\int_1^2 x^2\ln x\,dx$.
+
+### 4. Variação
+
+8. Calcule $\int x^2\cos x\,dx$.
+9. Calcule $\int e^{2x}\sen x\,dx$.
+10. Calcule $\int (\ln x)^2\,dx$, para $x > 0$.
+
+<details>
+<summary>Dica para o 10</summary>
+
+Escreva $(\ln x)^2 \times 1$, com $u = (\ln x)^2$. A integral que sobra é uma
+que esta lição já calculou.
+
+</details>
+
+### 5. Problema misto
+
+11. No produto da abertura, com $v(t) = t\,e^{-t/2}$:
+    a) em que mês a taxa de vendas é máxima? (Use o sinal da derivada, da
+    [9.16](../calculo-1/sinal-da-derivada).)
+    b) quanto se vendeu do lançamento até esse mês?
+    c) quanto se vendeu no segundo semestre, do mês 6 ao mês 12?
+12. Termine a integral dupla da 9.44 na ordem “primeiro em $y$”:
+    $\iint_R y\cos(xy)\,dA$ com $R = [0, \pi] \times [0, 1]$. Pelo Exemplo 5,
+    a integral de dentro é $g(x) = \frac{\sen x}{x} + \frac{\cos x - 1}{x^2}$
+    para $x > 0$, e $g(0) = \int_0^1 y\,dy = \frac{1}{2}$.
+    a) Mostre que $g(x)$ é a derivada de $F(x) = \frac{1 - \cos x}{x}$ para
+    $x > 0$.
+    b) Calcule $\int_0^\pi g(x)\,dx$ e compare com o $\frac{2}{\pi}$ da 9.44.
+
+<details>
+<summary>Dica para o 12</summary>
+
+Em a), use a regra do quociente, ou escreva $F(x) = (1 - \cos x) \times x^{-1}$
+e use a regra do produto. Em b), a fórmula de $F$ divide por $x$, então faça
+a conta de um número pequeno $\varepsilon > 0$ até $\pi$, e depois veja o que
+acontece com $F(\varepsilon)$ e com a faixa de 0 a $\varepsilon$ quando
+$\varepsilon$ encolhe. O limite de $\frac{1 - \cos x}{x}$ está na
+[9.6](../calculo-1/teorema-do-confronto).
+
+</details>
+
+### 6. Justificativa
+
+13. Mostre que trocar $v$ por $v + K$, com $K$ constante, não muda o resultado
+    da fórmula das partes.
+14. Mostre que, para $n$ inteiro com $n \ge 1$,
+    $\int x^n\,e^x\,dx = x^n\,e^x - n\int x^{n-1}\,e^x\,dx$. Use essa fórmula
+    para calcular $\int x^3\,e^x\,dx$.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. a) Partes, com $u = x$: não há função de dentro cuja derivada seja $x$.
+   b) Substituição, com $w = \sen x$: a derivada da função de dentro,
+   $\cos x$, multiplica. c) Partes, com $u = \ln x$. d) Substituição, com
+   $w = \ln x$, como no Exemplo 3 da 9.26. Se você escolheu partes no d), a
+   conta também fecha (vira uma integral que volta), mas a substituição faz
+   em uma linha.
+2. $v = -\frac{\cos(3x)}{3}$. Confira: a derivada é
+   $-\frac{-\sen(3x) \times 3}{3} = \sen(3x)$. Se achou $-3\cos(3x)$,
+   multiplicou pelo 3 em vez de dividir.
+3. Na figura, a curva $(u(x), v(x))$ vai de $P(a)$ a $P(b)$. As faixas
+   horizontais de área $u\,dv$ empilham-se à esquerda da curva, e as
+   verticais de área $v\,du$ ficam abaixo dela. Juntas, as duas regiões
+   ocupam o retângulo de lados $u(b)$ e $v(b)$, menos o retângulo de lados
+   $u(a)$ e $v(a)$, que fica fora das duas. Com $dv = v'\,dx$ e
+   $du = u'\,dx$, essa é a igualdade pedida.
+4. A fórmula trocou $\int x\,e^{2x}\,dx$ por $\int \frac{e^{2x}}{2}\,dx$, que
+   é mais simples: não tem mais o fator $x$. Partes não acaba com a integral,
+   troca uma por outra. Falta calcular a nova, que está na tabela:
+   $\frac{e^{2x}}{4}$.
+5. $u = x$, $v = \frac{e^{3x}}{3}$:
+   $\frac{x\,e^{3x}}{3} - \frac{e^{3x}}{9} + C = \frac{(3x - 1)\,e^{3x}}{9} + C$.
+   Derivando: $\frac{3\,e^{3x} + (3x - 1) \times 3\,e^{3x}}{9} = \frac{9x\,e^{3x}}{9} = x\,e^{3x}$.
+   Se achou $(3x - 1)\,e^{3x}$, usou $v = 3\,e^{3x}$, multiplicando por 3 em
+   vez de dividir.
+6. $u = x$, $v = -\cos x$: a primitiva é $-x\cos x + \sen x$, e
+   $\Big[-x\cos x + \sen x\Big]_0^\pi = \pi - 0 = \pi \approx 3{,}14$. Se achou
+   $-\pi$, trocou o sinal da primitiva de $\sen x$.
+7. $u = \ln x$, $v = \frac{x^3}{3}$:
+   $\frac{x^3\ln x}{3} - \int \frac{x^2}{3}\,dx = \frac{x^3\ln x}{3} - \frac{x^3}{9} + C$.
+   De 1 a 2: $\left(\frac{8\ln 2}{3} - \frac{8}{9}\right) - \left(0 - \frac{1}{9}\right) = \frac{8\ln 2}{3} - \frac{7}{9} \approx 1{,}071$.
+   Se tentou $u = x^2$, precisou da primitiva de $\ln x$, e a integral do
+   começo voltou: a conta fecha como equação, mas fica mais longa.
+8. Duas rodadas com $u = x^2$. Tabela: esquerda $x^2, 2x, 2, 0$; direita
+   $\cos x, \sen x, -\cos x, -\sen x$. Diagonais com $+, -, +$:
+   $x^2\sen x + 2x\cos x - 2\sen x + C$. Derivando:
+   $2x\sen x + x^2\cos x + 2\cos x - 2x\sen x - 2\cos x = x^2\cos x$.
+9. Chame de $J$. Com $u = \sen x$ e $v' = e^{2x}$, $v = \frac{e^{2x}}{2}$:
+   $J = \frac{e^{2x}\sen x}{2} - \frac{1}{2}\int e^{2x}\cos x\,dx$.
+   Com $u = \cos x$ na segunda rodada:
+   $\int e^{2x}\cos x\,dx = \frac{e^{2x}\cos x}{2} + \frac{1}{2}\,J$.
+   Então $J = \frac{e^{2x}\sen x}{2} - \frac{e^{2x}\cos x}{4} - \frac{J}{4}$, e
+   $J = \frac{e^{2x}(2\sen x - \cos x)}{5} + C$. Se chegou a $J = J$, trocou o
+   tipo de escolha na segunda rodada.
+10. $u = (\ln x)^2$, $v' = 1$, $u' = \frac{2\ln x}{x}$, $v = x$:
+    $x(\ln x)^2 - \int 2\ln x\,dx = x(\ln x)^2 - 2(x\ln x - x) + C = x(\ln x)^2 - 2x\ln x + 2x + C$.
+    Derivando: $(\ln x)^2 + 2\ln x - 2\ln x - 2 + 2 = (\ln x)^2$.
+11. a) $v'(t) = e^{-t/2} - \frac{t}{2}\,e^{-t/2} = e^{-t/2}\left(1 - \frac{t}{2}\right)$.
+    A exponencial é sempre positiva, então o sinal é o de $1 - \frac{t}{2}$:
+    positivo antes de $t = 2$ e negativo depois. O máximo é no mês 2.
+    b) $4 - 2 \times 4 \times e^{-1} = 4 - \frac{8}{e} \approx 1{,}057$ mil
+    unidades.
+    c) $F(12) - F(6) = -28\,e^{-6} + 16\,e^{-3} \approx 0{,}797 - 0{,}069 = 0{,}727$
+    mil unidades. Se achou $3{,}93$ mil, calculou $F(12) - F(0)$, o total
+    do ano inteiro, e esqueceu de descontar o primeiro semestre.
+12. a) $F'(x) = \frac{\sen x \times x - (1 - \cos x)}{x^2} = \frac{\sen x}{x} + \frac{\cos x - 1}{x^2} = g(x)$.
+    b) Para $0 < \varepsilon < \pi$,
+    $\int_\varepsilon^\pi g(x)\,dx = F(\pi) - F(\varepsilon) = \frac{2}{\pi} - \frac{1 - \cos\varepsilon}{\varepsilon}$.
+    Quando $\varepsilon$ encolhe, $\frac{1 - \cos\varepsilon}{\varepsilon}$ vai
+    a 0 (9.6). A faixa de 0 a $\varepsilon$ também some: como
+    $\lvert y\cos(xy) \rvert \le y$, vale $\lvert g(x) \rvert \le \int_0^1 y\,dy = \frac{1}{2}$,
+    e a faixa tem área no máximo $\frac{\varepsilon}{2}$. Então
+    $\int_0^\pi g(x)\,dx = \frac{2}{\pi} \approx 0{,}637$, o mesmo valor da
+    outra ordem.
+13. Com $v + K$, a fórmula dá $u\,(v + K) - \int u'\,(v + K)\,dx = u\,v + K\,u - \int u'\,v\,dx - K\int u'\,dx$.
+    Como $\int u'\,dx = u + C$, o termo $-K\int u'\,dx$ vale $-K\,u$ mais uma
+    constante, e cancela o $+K\,u$. Sobra o resultado de antes, a menos da
+    constante de integração.
+14. Com $u = x^n$ e $v' = e^x$: $u' = n\,x^{n-1}$ e $v = e^x$, e a fórmula
+    dá a igualdade. Para $n = 3$:
+    $\int x^3 e^x\,dx = x^3 e^x - 3\int x^2 e^x\,dx = x^3 e^x - 3(x^2 - 2x + 2)\,e^x + C = (x^3 - 3x^2 + 6x - 6)\,e^x + C$,
+    usando a seção das partes repetidas. A cada uso, o expoente cai 1, e
+    por isso a conta termina em $n$ passos.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** a integração por partes é a regra do produto lida ao
+  contrário. Integrando $(u\,v)' = u'\,v + u\,v'$, sai
+  $\int u\,v'\,dx = u\,v - \int u'\,v\,dx$, ou $\int u\,dv = u\,v - \int v\,du$,
+  para $u$ e $v$ com derivadas contínuas.
+- **Na definida:** $\int_a^b u\,v'\,dx = \Big[u\,v\Big]_a^b - \int_a^b u'\,v\,dx$.
+  Quando $u$ e $v$ são positivas e crescentes, o retângulo de lados $u$ e $v$
+  mostra a fórmula: as duas integrais são as duas regiões que a curva separa.
+- **Quando usar:** num produto em que um fator fica mais simples ao derivar e
+  o outro se integra sem piorar. Potência com exponencial, seno ou cosseno;
+  logaritmo e arco tangente, com $v' = 1$.
+- **A escolha de $u$:** a ordem logaritmo, inversa trigonométrica, potência,
+  trigonométrica, exponencial é um costume que costuma acertar, não uma regra;
+  as duas perguntas ($v'$ se integra? $u'$ simplifica?) decidem.
+- **Duas situações especiais:** partes repetidas, uma rodada por grau do
+  polinômio, organizadas na tabela de sinais alternados; e a integral que
+  volta com sinal trocado, resolvida como equação.
+- **Conferência:** derive sempre a primitiva encontrada.
+- **Com o que se conecta:** fecha a promessa da 9.26 ($\int x\,e^x\,dx$) e a
+  da 9.44 (a primitiva em $y$ de $y\cos(xy)$). A
+  [9.50](./integrais-improprias) estende a integral a intervalos sem fim, e a
+  [9.51](./comparacao-e-funcao-gama) junta as duas coisas: partes repetidas
+  numa integral até o infinito calculam a família $\int x^n e^{-x}\,dx$ e a
+  função gama.

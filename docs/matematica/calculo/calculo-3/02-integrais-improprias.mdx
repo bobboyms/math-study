@@ -1,0 +1,1179 @@
+---
+title: Integrais impróprias
+---
+
+import ImpropriaArea, {texNum} from '@site/src/components/ImpropriaArea';
+import CartesianPlane from '@site/src/components/CartesianPlane';
+
+export const kRem = Math.log(2) / 6;
+export const pos = (g) => (x, p) => (x > 0 ? g(x, p) : NaN);
+
+export const remedio = {f: (t) => (t >= 0 ? 10 * Math.exp(-kRem * t) : NaN), F: (t) => -(10 / kRem) * Math.exp(-kRem * t), tex: '10\\,e^{-kt}', tone: 1, labelAt: [20, 6.4], label: 'c(t) = 10\\,e^{-kt}'};
+export const remedioResolvido = {...remedio, formTex: (lo, hi) => `\\frac{60}{\\ln 2}\\left(1 - 2^{-${hi}/6}\\right)`, limit: 60 / Math.log(2), limitTex: '86{,}56'};
+export const janelaRemedio = {xMin: 0, xMax: 72, yMin: 0, yMax: 11, yStep: 2, xTicks: [12, 24, 36, 48, 60, 72].map((v) => ({at: v, label: String(v)}))};
+
+export const umSobreX2 = {f: pos((x) => 1 / (x * x)), F: (x) => -1 / x, tex: '\\frac{1}{x^2}', formTex: (lo, hi) => `1 - \\frac{1}{${hi}}`, tone: 1, limit: 1, limitTex: '1', labelAt: [2.4, 0.62], label: 'y = \\frac{1}{x^2}'};
+export const umSobreX = {f: pos((x) => 1 / x), F: Math.log, tex: '\\frac{1}{x}', formTex: (lo, hi) => `\\ln ${hi}`, tone: 2, labelAt: [4.2, 0.62], label: 'y = \\frac{1}{x}'};
+export const janelaUm = {xMin: 0, xMax: 12, yMin: 0, yMax: 1.25, xStep: 2, yStep: 0.5};
+
+export const cosseno = {f: Math.cos, F: Math.sin, tex: '\\cos x', formTex: (lo, hi) => `\\sen ${hi}`, tone: 1};
+export const janelaCos = {xMin: 0, xMax: 15, yMin: -1.3, yMax: 1.3, yStep: 1, xTicks: [1, 2, 3, 4].map((n) => ({at: n * Math.PI, label: `${n > 1 ? n : ''}\\pi`}))};
+
+export const vp = (p) => texNum(p, 2);
+export const conv = (p) => p > 1 + 1e-9;
+export const potencia = {
+  name: 'Sua escolha de p', tone: 1,
+  f: pos((x, p) => x ** -p),
+  F: (x, p) => (Math.abs(p - 1) < 1e-9 ? Math.log(x) : x ** (1 - p) / (1 - p)),
+  tex: (p) => `\\frac{1}{x^{${vp(p)}}}`,
+  limit: (p) => (conv(p) ? 1 / (p - 1) : Infinity),
+  limitTex: (p) => (conv(p) ? texNum(1 / (p - 1), 2) : false),
+  limitText: (p) => (conv(p)
+    ? `Com $p = ${vp(p)}$, maior que 1, o valor encosta em $\\frac{1}{p - 1} = ${texNum(1 / (p - 1), 4)}$ (o traço na régua).`
+    : `Com $p = ${vp(p)}$, que não passa de 1, o valor cresce sem limite.`),
+};
+export const fronteira = {name: 'Fronteira, p = 1', f: pos((x) => 1 / x), F: Math.log, tex: '\\frac{1}{x}', tone: 3};
+
+export const raizInv = {f: pos((x) => 1 / Math.sqrt(x)), F: (x) => 2 * Math.sqrt(x), tex: '\\frac{1}{\\sqrt{x}}', formTex: (lo) => `2 - 2\\sqrt{${lo}}`, tone: 1, limit: 2, limitTex: '2', labelAt: [0.3, 7], label: 'y = \\frac{1}{\\sqrt{x}}'};
+export const umSobreXBaixo = {f: pos((x) => 1 / x), F: Math.log, tex: '\\frac{1}{x}', formTex: (lo) => `-\\ln ${lo}`, tone: 2, labelAt: [0.3, 7], label: 'y = \\frac{1}{x}'};
+export const janelaBaixo = {xMin: 0, xMax: 1.1, yMin: 0, yMax: 12, yStep: 2, xTicks: [{at: 0.5, label: '0{,}5'}, {at: 1, label: '1'}]};
+
+export const retaX = {f: (x) => x, F: (x) => (x * x) / 2, tex: 'x', formTex: (lo, hi) => `\\frac{(${hi})^2 - (${lo})^2}{2}`, tone: 2, window: {xMin: -10, xMax: 10, yMin: -10, yMax: 10, xStep: 5, yStep: 5}, gauge: {min: -50, max: 50}};
+export const arcoTg = {f: (x) => 1 / (1 + x * x), F: Math.atan, tex: '\\frac{1}{1 + x^2}', formTex: (lo, hi) => `\\arctg(${hi}) - \\arctg(${lo})`, tone: 1, limit: Math.PI, limitTex: '\\pi', window: {xMin: -10, xMax: 10, yMin: 0, yMax: 1.25, xStep: 5, yStep: 1}, gauge: {min: 0, max: 4}};
+
+export const lamTex = (l) => (Math.abs(l - 1) < 1e-9 ? '' : texNum(l, 2));
+export const expLambda = {
+  f: (x, l) => (x >= 0 ? l * Math.exp(-l * x) : NaN), F: (x, l) => -Math.exp(-l * x),
+  tex: (l) => `${lamTex(l)}\\,e^{-${lamTex(l)}x}`,
+  formTex: (lo, hi, l) => `1 - e^{-${lamTex(l) ? `${lamTex(l)} \\times ` : ''}${hi}}`,
+  tone: 1, limit: 1, limitTex: '1',
+};
+export const janelaLambda = {xMin: 0, xMax: 6, yMin: 0, yMax: 3.1, xStep: 1, yStep: 1};
+
+export const ramoEsq = [[-1, 0], ...Array.from({length: 41}, (_, i) => {
+  const x = -1 + (i / 40) * (1 - 1 / Math.sqrt(10));
+  return [x, 1 / (x * x)];
+}), [0, 10], [0, 0]];
+export const ramoDir = ramoEsq.map(([x, y]) => [-x, y]);
+
+# Integrais impróprias
+
+## Problema motivador: quanto remédio o corpo recebe, somando o tempo todo
+
+O analgésico da [6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)
+tem **meia-vida de 6 horas**: a cada 6 horas, o corpo elimina metade do que
+havia no sangue. Logo depois da dose, a concentração no sangue é de 10 mg/L
+(miligramas por litro). Como na
+[9.13 Exponencial e logaritmo](../calculo-1/derivadas-de-exponencial-e-logaritmo),
+a concentração depois de $t$ horas é
+
+$$
+c(t) = 10\,e^{-kt}, \qquad k = \frac{\ln 2}{6} \approx 0{,}1155 \text{ por hora}.
+$$
+
+O efeito de um remédio no corpo não depende só do pico. Depende também de
+**quanto tempo** a concentração fica alta. Por isso os farmacologistas medem
+a **exposição total**: a área embaixo da curva $c(t)$. Uma concentração de
+10 mg/L mantida por 2 horas daria um retângulo de área
+$10 \times 2 = 20$ mg·h/L (miligramas vezes hora por litro). Com a
+concentração caindo, a área é uma integral, como a distância é a integral da
+velocidade na [9.24 A integral definida](../calculo-1/a-integral-definida).
+
+Até as 24 horas, a exposição é $\int_0^{24} c(t)\,dt$, uma integral comum.
+Mas o remédio nunca sai inteiro: $10\,e^{-kt}$ é positiva para todo $t$, e
+a curva se aproxima do eixo sem tocá-lo (6.3). Então cada hora a mais
+acrescenta um pedaço positivo de área, e a pergunta “quanto o corpo recebeu
+no total” pede a área **até o infinito**.
+
+<ImpropriaArea
+  explorer="remedio-motivador" curves={[remedio]} variable="t" axisLabels={['t', 'c']}
+  fixed={0} range={[0, 120]} step={1} initial={48} symbol="b" window={janelaRemedio}
+  gauge={{min: 0, max: 100}} digits={2} unit="mg·h/L" presets={[12, 24, 48, 96]}
+  animate={{from: 0, duration: 4}}
+  caption="A concentração do remédio no sangue (mg/L) ao longo de t horas, e a área até t = b. A régua embaixo mostra o valor da área, de 0 a 100. Mova o b: cada hora acrescenta área, mas cada vez menos."
+/>
+
+Mova o $b$ e acompanhe a régua. Até 24 horas, a área é cerca de
+$81{,}15$; até 48, cerca de $86{,}22$; até 96, cerca de $86{,}56$. Ela
+cresce sempre, mas cada vez mais devagar.
+
+> **Pergunta central:** uma área que não termina pode ser um número? Como
+> calcular a área embaixo de $c(t)$ de $t = 0$ até o infinito, e como saber
+> quando uma área assim é finita?
+
+A seção **Resolvendo o problema do remédio** dá a exposição total exata,
+$\frac{60}{\ln 2} \approx 86{,}56$ mg·h/L, e mostra que metade dela acontece
+nas primeiras 6 horas.
+
+## Roteiro da lição
+
+1. Para integrar até o infinito, calcule a integral comum até um $b$ e deixe
+   o $b$ crescer: a **integral imprópria** é esse limite. Quando ele é um
+   número, ela **converge**; quando não é, ela **diverge**.
+2. A curva ir a zero não garante área finita: embaixo de $\frac{1}{x^2}$ a
+   área encosta em 1, e embaixo de $\frac{1}{x}$ ela passa de qualquer
+   valor.
+3. Divergir não é só ir ao infinito: a área embaixo de $\cos x$ fica
+   oscilando e não se aproxima de número nenhum.
+4. A família $\frac{1}{x^p}$ no infinito converge **só** quando $p > 1$.
+5. Quando a função dispara numa ponta do intervalo, corte perto da ponta e
+   deixe o corte encostar nela. Perto de zero, $\frac{1}{x^p}$ converge
+   **só** quando $p < 1$, e $p = 1$ diverge nos dois tipos.
+6. Um disparo no meio do intervalo divide a integral em duas, e cada parte
+   precisa convergir. O teorema fundamental aplicado por cima do disparo dá
+   um número falso.
+7. Com as duas pontas no infinito, divida num ponto e exija que **cada
+   metade** convirja. O corte simétrico não é a definição.
+8. A exponencial que cai tem área finita: $\int_0^{+\infty} \lambda e^{-\lambda x}\,dx = 1$
+   para todo $\lambda > 0$. Daí sai a exposição ao remédio.
+
+## Para que isso serve?
+
+- **Farmacologia.** A exposição total, a área embaixo da curva de
+  concentração (em inglês, AUC), é o número que se compara quando dois
+  remédios ou duas doses são testados. Ela vale $\frac{c_0}{k}$ quando a
+  concentração começa em $c_0$ e cai como $e^{-kt}$. Para o analgésico, são
+  $86{,}56$ mg·h/L. Se a meia-vida fosse de 12 horas, o $k$ cairia pela
+  metade e a exposição dobraria: $\frac{120}{\ln 2} \approx 173{,}1$ mg·h/L.
+- **Física: escapar da Terra.** Levar 1 kg da superfície da Terra até “o
+  infinito” custa uma energia finita, cerca de $62{,}6$ milhões de joules,
+  porque a força da gravidade cai como $\frac{1}{r^2}$. Daí sai a velocidade
+  de escape, cerca de $11{,}2$ km/s (exemplo 5).
+- **Probabilidade.** Uma peça que falha ao acaso, com vida média de 1 000
+  horas, é descrita pela curva $\frac{1}{1\,000}\,e^{-x/1\,000}$. A área
+  embaixo dela, de 0 ao infinito, é 1 (seção da exponencial). A área de
+  2 000 horas em diante é $e^{-2} \approx 0{,}135$, e o bloco de
+  probabilidade vai ler esse número como a chance de a peça durar mais de
+  2 000 horas. Toda curva desse tipo precisa ter área total 1, e essa área é
+  uma integral imprópria.
+- **Dentro da matemática.** A integral de Gauss da
+  [9.46 Coordenadas polares](../calculo-2/coordenadas-polares),
+  $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi} \approx 1{,}7725$, é
+  uma integral imprópria, e esta lição dá a definição que a 9.46 deixou para
+  depois. Na [9.54 Convergência de séries](./convergencia-de-series), as
+  integrais de $\frac{1}{x^p}$ desta lição decidem se uma soma infinita
+  converge.
+
+## Ideias anteriores que voltam aqui
+
+**1. Limites no infinito
+([9.4 Limites infinitos e no infinito](../calculo-1/limites-infinitos-e-no-infinito)).**
+Quanto valem $\lim_{b \to +\infty} \frac{1}{b}$, $\lim_{b \to +\infty} e^{-b}$
+e $\lim_{b \to +\infty} \ln b$?
+
+<details>
+<summary>Conferir</summary>
+
+$\frac{1}{b}$ vai a 0: com $b = 1\,000$, ele vale $0{,}001$. $e^{-b}$ também
+vai a 0, e bem mais depressa: $e^{-10} \approx 0{,}000045$. Já $\ln b$ vai a
+$+\infty$: ele passa de qualquer valor, mas devagar. Para $\ln b$ passar de
+10, o $b$ precisa passar de $e^{10} \approx 22\,026$. Lembre também que
+$+\infty$ não é número: ele descreve um crescimento que não para (9.4).
+
+</details>
+
+**2. O teorema fundamental
+([9.25 Teorema fundamental](../calculo-1/teorema-fundamental-do-calculo)).**
+Calcule $\int_1^4 \frac{1}{x^2}\,dx$. Que hipótese sobre a função o teorema
+exige?
+
+<details>
+<summary>Conferir</summary>
+
+Uma primitiva de $\frac{1}{x^2} = x^{-2}$ é $-\frac{1}{x}$ (derive e
+confira: $(-x^{-1})' = x^{-2}$). Então
+$\int_1^4 \frac{1}{x^2}\,dx = \Big[-\frac{1}{x}\Big]_1^4 = -\frac{1}{4} + 1 = \frac{3}{4}$.
+O teorema exige a função **contínua no intervalo fechado** $[a, b]$; aqui
+$\frac{1}{x^2}$ é contínua em $[1, 4]$, porque o zero está fora. A 9.25
+mostrou o que acontece sem essa hipótese: $\Big[-\frac{1}{x}\Big]_{-1}^{1}$
+dá $-2$, uma área negativa de uma função positiva.
+
+</details>
+
+**3. A constante do remédio
+([9.13 Exponencial e logaritmo](../calculo-1/derivadas-de-exponencial-e-logaritmo)).**
+Por que $k = \frac{\ln 2}{6}$, e quanto vale $e^{-6k}$?
+
+<details>
+<summary>Conferir</summary>
+
+Depois de 6 horas resta metade: $10\,e^{-6k} = 5$, então $e^{-6k} = \frac{1}{2}$.
+Aplicando $\ln$ dos dois lados, $-6k = -\ln 2$, e $k = \frac{\ln 2}{6}$. Uma
+consequência que esta lição usa: $e^{-kt} = \left(e^{-6k}\right)^{t/6} = 2^{-t/6}$.
+A cada 6 horas o expoente $\frac{t}{6}$ sobe 1, e a concentração cai pela
+metade.
+
+</details>
+
+**4. O aviso da 9.46 e da 9.47.** Na
+[9.46 Coordenadas polares](../calculo-2/coordenadas-polares) e na
+[9.47 Mudança de variáveis](../calculo-2/mudanca-de-variaveis) apareceram
+integrais numa região sem fim ou de uma função que dispara, com um aviso:
+“integral imprópria, um limite de integrais comuns”. O que esta lição faz é
+transformar esse aviso em definição.
+
+## Até o infinito: calcule até b e deixe o b crescer
+
+A integral da 9.24 vive num intervalo $[a, b]$ com as duas pontas fixas. Ela
+é o limite de somas de Riemann, e uma soma de Riemann precisa de um intervalo
+que se corte num número finito de fatias de largura finita. Um intervalo
+sem fim, como $[1, +\infty[$, não se corta assim. Por isso a pergunta “qual é
+a área embaixo de $\frac{1}{x^2}$ de 1 em diante?” ainda não tem significado.
+Precisamos dar um a ela.
+
+A ideia é usar o que já existe. O procedimento tem três passos:
+
+1. Escolha uma ponta de cima $b$, um número.
+2. Calcule a integral comum de 1 até $b$.
+3. Deixe o $b$ crescer e veja para onde o valor vai.
+
+Com $\frac{1}{x^2}$, o passo 2 é a conta do item 2 da reativação, com $b$ no
+lugar do 4:
+
+$$
+\int_1^b \frac{1}{x^2}\,dx = \Big[-\frac{1}{x}\Big]_1^b = -\frac{1}{b} + 1 = 1 - \frac{1}{b}.
+$$
+
+**Antes de mover o deslizante, estime:** como $\frac{1}{b}$ vai a zero, o
+valor deve encostar em 1, sem passar.
+
+<ImpropriaArea
+  explorer="impropria-um-sobre-x2" curves={[umSobreX2]} fixed={1} range={[1, 1000]} log
+  initial={10} window={janelaUm} gauge={{min: 0, max: 1.2}} presets={[2, 10, 100, 1000]}
+  caption="A área embaixo de y = 1/x² de x = 1 até x = b. Com b = 2, a área é 0,5; com b = 10, é 0,9; com b = 1 000, é 0,999. O traço da régua marca o 1, que o valor nunca passa."
+/>
+
+Com $b = 2$, $10$, $100$ e $1\,000$, o valor é $0{,}5$, $0{,}9$, $0{,}99$ e
+$0{,}999$. O limite é $\lim_{b \to +\infty} \left(1 - \frac{1}{b}\right) = 1 - 0 = 1$.
+Essa é, por definição, a área embaixo de $\frac{1}{x^2}$ de 1 até o
+infinito. A região não tem fim para a direita, e mesmo assim a área dela é o
+número 1.
+
+> **Integral imprópria do tipo 1 (intervalo sem fim).** Seja $f$ contínua em
+> $[a, +\infty[$. Para cada $b > a$, a integral $\int_a^b f(x)\,dx$ existe
+> (9.24). Definimos
+>
+> $$
+> \int_a^{+\infty} f(x)\,dx = \lim_{b \to +\infty} \int_a^b f(x)\,dx.
+> $$
+>
+> Se esse limite existe e é um **número real**, a integral **converge**, e o
+> número é o valor dela. Se o limite não existe como número, a integral
+> **diverge**. Do mesmo modo, com $f$ contínua em $]-\infty, b]$,
+> $\int_{-\infty}^{b} f(x)\,dx = \lim_{a \to -\infty} \int_a^b f(x)\,dx$.
+
+Leia os símbolos assim: $\int_a^{+\infty}$ é “a integral de $a$ até mais
+infinito”, e o $+\infty$ no lugar da ponta de cima é um aviso, não um número.
+Ele diz que a ponta de cima vai crescer sem parar dentro de um limite. Por
+isso a escrita $\Big[-\frac{1}{x}\Big]_1^{+\infty}$ só tem sentido como
+abreviação de $\lim_{b \to +\infty} \Big[-\frac{1}{x}\Big]_1^{b}$. A
+continuidade em $[a, +\infty[$ é a hipótese que garante o passo 2: em cada
+$[a, b]$, a integral comum existe.
+
+**Exemplo:** $\int_1^{+\infty} \frac{1}{x^2}\,dx$ converge e vale 1.
+**Contraexemplo:** $\int_0^{+\infty} 1\,dx$ diverge. Até $b$, a área é a do
+retângulo de altura 1 e base $b$, que é $b$, e $b$ cresce sem limite.
+
+<details>
+<summary>Confira: quanto vale a área embaixo de 1/x² de x = 3 até o infinito?</summary>
+
+Até $b$: $\int_3^b \frac{1}{x^2}\,dx = \Big[-\frac{1}{x}\Big]_3^b = \frac{1}{3} - \frac{1}{b}$.
+Quando $b \to +\infty$, o $\frac{1}{b}$ vai a zero, e sobra $\frac{1}{3}$. A
+integral converge e vale $\frac{1}{3}$. Faz sentido que seja menos que 1:
+tiramos o pedaço de 1 a 3, que vale $1 - \frac{1}{3} = \frac{2}{3}$.
+
+</details>
+
+## A curva ir a zero não garante área finita
+
+A curva $\frac{1}{x^2}$ vai a zero quando $x$ cresce, e a área embaixo dela é
+finita. É tentador concluir que **toda** curva que vai a zero tem área
+finita. A curva $\frac{1}{x}$ mostra que não. Ela também vai a zero, e a
+área embaixo dela de 1 até $b$ é $\Big[\ln x\Big]_1^b = \ln b - \ln 1 = \ln b$.
+Pelo item 1 da reativação, $\ln b$ passa de qualquer valor.
+
+Na figura, as duas curvas estão lado a lado, com a mesma ponta $b$. Quando
+ela aparece na tela, o $b$ anda de 1 até 1 000.
+
+<ImpropriaArea
+  explorer="impropria-lado-a-lado" layout="side" curves={[umSobreX2, umSobreX]} fixed={1}
+  range={[1, 1000]} log initial={1000} window={janelaUm} gauge={{min: 0, max: 8}}
+  presets={[2, 4, 8, 16]} animate={{from: 1, duration: 5}}
+  caption="À esquerda, a área embaixo de 1/x² de 1 até b; à direita, embaixo de 1/x, com o mesmo b. As duas curvas vão a zero. A régua da esquerda para no traço do 1; a da direita passa de 6 com b = 1 000 e continua andando."
+/>
+
+As duas curvas parecem quase iguais na figura. A diferença está na
+**velocidade** com que vão a zero, e dá para vê-la contando pedaços de
+área. Corte o eixo em trechos que dobram de tamanho: de 1 a 2, de 2 a 4, de
+4 a 8, de 8 a 16 (os botões da figura levam o $b$ a essas pontas).
+
+- Embaixo de $\frac{1}{x}$, cada trecho tem a **mesma** área. O trecho de 2
+  a 4 tem o dobro da largura do trecho de 1 a 2, e a curva ali tem metade da
+  altura: largura duas vezes maior com altura duas vezes menor dá a mesma
+  área. A conta confirma: $\ln 4 - \ln 2 = \ln 2$.
+- Embaixo de $\frac{1}{x^2}$, cada trecho tem **metade** da área do anterior.
+  O trecho dobra de largura, mas a altura cai para um quarto, porque
+  $\frac{1}{(2x)^2} = \frac{1}{4} \times \frac{1}{x^2}$.
+
+| trecho | área embaixo de $\frac{1}{x}$ | área embaixo de $\frac{1}{x^2}$ |
+|---|---|---|
+| de 1 a 2 | $\ln 2 \approx 0{,}693$ | $\frac{1}{2}$ |
+| de 2 a 4 | $\ln 2 \approx 0{,}693$ | $\frac{1}{4}$ |
+| de 4 a 8 | $\ln 2 \approx 0{,}693$ | $\frac{1}{8}$ |
+| de 8 a 16 | $\ln 2 \approx 0{,}693$ | $\frac{1}{16}$ |
+
+Na coluna de $\frac{1}{x}$, somar trechos é somar $0{,}693$ de novo e de
+novo, e essa soma passa de qualquer valor: com 15 trechos, até
+$b = 2^{15} = 32\,768$, ela já passa de 10. Na coluna de $\frac{1}{x^2}$,
+cada parcela é metade da anterior, e as somas
+$\frac{1}{2}, \frac{3}{4}, \frac{7}{8}, \frac{15}{16}$ encostam em 1 (a
+[9.53 Progressões e série geométrica](./progressoes-e-serie-geometrica)
+estuda somas assim). As duas colunas contam a mesma história que o limite
+contou.
+
+> **A curva ir a zero não garante área finita.** Se $\int_a^{+\infty} f(x)\,dx$ converge
+> ou não depende de **quão depressa** $f$ vai a zero. $\frac{1}{x}$ e
+> $\frac{1}{x^2}$ vão as duas a zero; a primeira tem área infinita, e a
+> segunda tem área 1.
+
+Este é o ponto que mais confunde no assunto, e ele volta, com a mesma
+curva $\frac{1}{x}$, nas somas infinitas da 9.54.
+
+<details>
+<summary>Confira: até onde o b precisa ir para a área embaixo de 1/x, a partir de 1, passar de 5? E embaixo de 1/x²?</summary>
+
+Embaixo de $\frac{1}{x}$, a área até $b$ é $\ln b$, que passa de 5 quando
+$b$ passa de $e^5 \approx 148{,}4$. Embaixo de $\frac{1}{x^2}$, a área até
+$b$ é $1 - \frac{1}{b}$, menor que 1 para todo $b$: ela nunca passa de 5,
+por mais longe que o $b$ vá.
+
+</details>
+
+## Divergir não é só ir ao infinito: o valor pode não parar em lugar nenhum
+
+Na seção anterior, a integral de $\frac{1}{x}$ divergiu porque o valor
+cresceu sem limite. Existe outro jeito de divergir. Tome $\cos x$ de 0 até
+$b$:
+
+$$
+\int_0^b \cos x\,dx = \Big[\sen x\Big]_0^b = \sen b - \sen 0 = \sen b.
+$$
+
+O valor $\sen b$ não cresce sem limite: ele fica sempre entre $-1$ e $1$.
+Mas ele também não se aproxima de número nenhum, porque vai de $1$ a $-1$ e
+volta, uma vez a cada $2\pi$ de $b$.
+
+<ImpropriaArea
+  explorer="impropria-cosseno" curves={[cosseno]} fixed={0} range={[0, 40]} step={0.05}
+  initial={7.85} window={janelaCos} gauge={{min: -1.5, max: 1.5}}
+  presets={[3.14, 4.71, 6.28, 7.85]} animate={{from: 0, duration: 4}}
+  caption="A área com sinal embaixo de y = cos x de 0 até b. A parte acima do eixo soma (cheia), a parte abaixo desconta (hachurada). O valor, sen b, vai e volta entre −1 e 1 na régua, sem se aproximar de número nenhum."
+/>
+
+A área aqui é **com sinal**, como na 9.24: o pedaço abaixo do eixo
+desconta. A cada volta inteira de $2\pi$, um pedaço positivo e um negativo
+de mesmo tamanho se cancelam, e o valor volta ao ponto de partida. Por isso
+$\lim_{b \to +\infty} \sen b$ não existe, e
+$\int_0^{+\infty} \cos x\,dx$ **diverge**. Divergir é “o limite não é um
+número”, e isso inclui três casos: o valor vai a $+\infty$, o valor vai a
+$-\infty$, ou o valor não se aproxima de nada, como aqui.
+
+Com uma função que **nunca fica negativa**, o terceiro caso não acontece.
+Se $f(x) \ge 0$, aumentar o $b$ só acrescenta área, e o valor até $b$ nunca
+diminui. Um valor que nunca diminui só tem dois destinos: ou encosta num
+número, ou cresce sem limite. Esse fato não foi provado aqui: ele é a
+versão, para funções, do resultado sobre sequências crescentes e limitadas
+que a [9.52 Sequências](./sequencias) enuncia.
+
+<details>
+<summary>Confira: a integral de sen x de 0 até o infinito converge?</summary>
+
+Não. Até $b$, ela vale $\Big[-\cos x\Big]_0^b = 1 - \cos b$, que fica
+oscilando entre 0 (quando $\cos b = 1$) e 2 (quando $\cos b = -1$). O limite
+não existe, então a integral diverge, mesmo sem ir ao infinito.
+
+</details>
+
+## No infinito, $\frac{1}{x^p}$ converge só quando $p$ passa de 1
+
+As curvas $\frac{1}{x^2}$ e $\frac{1}{x}$ são dois membros da família
+$\frac{1}{x^p}$, com $p > 0$. Quanto maior o $p$, mais depressa a curva vai
+a zero depois de $x = 1$. A pergunta é onde fica a fronteira entre
+convergir e divergir.
+
+A conta é a mesma para todo $p$ diferente de 1. A primitiva de $x^{-p}$ é
+$\frac{x^{1 - p}}{1 - p}$ (a regra da potência ao contrário, da 9.26, que
+não vale com $p = 1$, porque o denominador seria zero). Então
+
+$$
+\int_1^b \frac{1}{x^p}\,dx = \frac{b^{1 - p} - 1}{1 - p} \qquad (p \neq 1).
+$$
+
+O destino depende do sinal do expoente $1 - p$:
+
+- **com $p > 1$**, o expoente $1 - p$ é negativo, e $b^{1 - p} = \frac{1}{b^{p - 1}}$
+  vai a zero. O valor encosta em $\frac{0 - 1}{1 - p} = \frac{1}{p - 1}$;
+- **com $p < 1$**, o expoente é positivo, e $b^{1 - p}$ cresce sem limite.
+  A integral diverge;
+- **com $p = 1$**, a conta é a da seção anterior, $\ln b$, que também
+  diverge.
+
+Na figura, escolha o $p$. A curva da fronteira, $\frac{1}{x}$, fica
+desenhada por baixo para comparar.
+
+<ImpropriaArea
+  explorer="impropria-familia-p" curves={[fronteira, potencia]}
+  param={{tex: 'p', label: 'Expoente', min: 0.5, max: 3, step: 0.1, initial: 1.5}} fixed={1}
+  range={[1, 1000]} log initial={100} window={janelaUm} gauge={{min: 0, max: 10}}
+  presets={[10, 100, 1000]}
+  caption="Em azul, a curva 1/x^p com o p escolhido; em verde, a fronteira 1/x. As duas áreas vão de 1 até b. Com p acima de 1, a régua azul para num traço; com p em 1 ou abaixo, ela passa de qualquer marca quando o b cresce."
+/>
+
+> **A integral-padrão do tipo 1.** Para $p > 0$,
+>
+> $$
+> \int_1^{+\infty} \frac{1}{x^p}\,dx \ \text{ converge se e somente se } \ p > 1, \quad \text{e então vale } \frac{1}{p - 1}.
+> $$
+>
+> Com $0 < p \le 1$, ela diverge. A fronteira $p = 1$ fica do lado que
+> diverge.
+
+O “se e somente se” diz duas coisas: todo $p$ maior que 1 converge, e todo
+$p$ que converge é maior que 1. Com $p \le 0$ a curva nem vai a zero
+($x^0 = 1$, e $x^{-p}$ cresce com $p < 0$), e a integral também diverge.
+
+**Exemplo:** $\int_1^{+\infty} \frac{1}{x^3}\,dx$ converge e vale
+$\frac{1}{3 - 1} = \frac{1}{2}$. **Contraexemplo:** $\frac{1}{x^{0{,}99}}$
+fica muito perto de $\frac{1}{x}$, e mesmo assim diverge; e
+$\frac{1}{x^{1{,}01}}$, também muito perto, converge, para
+$\frac{1}{0{,}01} = 100$. A fronteira é exata.
+
+<details>
+<summary>Confira: quanto vale a integral de 1/x⁴ de 1 até o infinito? E a de 1/√x?</summary>
+
+Para $\frac{1}{x^4}$, $p = 4 > 1$: converge e vale $\frac{1}{4 - 1} = \frac{1}{3}$.
+Para $\frac{1}{\sqrt{x}} = \frac{1}{x^{1/2}}$, $p = \frac{1}{2} < 1$:
+diverge. Até $b$, a área é $\frac{b^{1/2} - 1}{1/2} = 2\sqrt{b} - 2$, que
+cresce sem limite.
+
+</details>
+
+## Quando a função dispara numa ponta, corte perto dela e deixe o corte encostar
+
+Agora o intervalo é finito, mas a função não é limitada nele. A curva
+$\frac{1}{\sqrt{x}}$ em $]0, 1]$ sobe sem teto quando $x$ se aproxima de 0:
+em $x = 0{,}01$ ela vale 10, em $x = 0{,}0001$ vale 100. Em $x = 0$ ela nem
+existe. A região embaixo dela é finita na largura e infinita na altura.
+
+A integral da 9.24 também não serve aqui. A hipótese dela é uma função
+contínua no intervalo **fechado**, e $\frac{1}{\sqrt{x}}$ não está definida
+em 0. A saída é a mesma do tipo 1, trocando de ponta:
+
+1. Escolha um corte $\varepsilon$ entre 0 e 1, longe do disparo.
+2. Calcule a integral comum de $\varepsilon$ até 1.
+3. Deixe o corte encostar no 0 e veja para onde o valor vai.
+
+Com $\frac{1}{\sqrt{x}} = x^{-1/2}$, a primitiva é $2\sqrt{x}$, e
+
+$$
+\int_\varepsilon^1 \frac{1}{\sqrt{x}}\,dx = \Big[2\sqrt{x}\Big]_\varepsilon^1 = 2 - 2\sqrt{\varepsilon}.
+$$
+
+**Estime antes:** com $\varepsilon \to 0^{+}$, o $\sqrt{\varepsilon}$ vai a
+zero, e o valor deve encostar em 2. Com $\frac{1}{x}$, a conta dá
+$\Big[\ln x\Big]_\varepsilon^1 = -\ln \varepsilon$, e $\ln \varepsilon$ vai a
+$-\infty$ quando $\varepsilon \to 0^{+}$ (9.4): a área deve crescer sem
+limite.
+
+<ImpropriaArea
+  explorer="impropria-disparo" layout="side" curves={[raizInv, umSobreXBaixo]}
+  moving="lower" fixed={1} range={[0.0001, 1]} log initial={0.0001} window={janelaBaixo}
+  gauge={{min: 0, max: 10}} presets={[0.25, 0.01, 0.0001]} animate={{from: 1, duration: 5}}
+  caption="Áreas de ε até 1: à esquerda embaixo de 1/√x, à direita embaixo de 1/x. As duas curvas disparam perto de 0 (o desenho corta em 12). O corte ε anda de 1 até 0,0001: a régua da esquerda encosta no 2, e a da direita passa de 9."
+/>
+
+| $\varepsilon$ | $0{,}25$ | $0{,}01$ | $0{,}0001$ |
+|---|---|---|---|
+| $\int_\varepsilon^1 \frac{1}{\sqrt{x}}\,dx = 2 - 2\sqrt{\varepsilon}$ | $1$ | $1{,}8$ | $1{,}98$ |
+| $\int_\varepsilon^1 \frac{1}{x}\,dx = -\ln \varepsilon$ | $\approx 1{,}386$ | $\approx 4{,}605$ | $\approx 9{,}210$ |
+
+Uma região infinitamente alta pode ter área finita: embaixo de
+$\frac{1}{\sqrt{x}}$, ela é 2. A razão é parecida com a da seção anterior,
+com os papéis trocados: perto de 0, a curva $\frac{1}{\sqrt{x}}$ sobe, mas a
+faixa onde ela é alta fica tão estreita que a área total não passa de 2.
+
+> **Integral imprópria do tipo 2 (função que dispara numa ponta).** Seja $f$
+> contínua em $]a, b]$, como uma função que dispara quando $x \to a^{+}$.
+> Definimos
+>
+> $$
+> \int_a^b f(x)\,dx = \lim_{\varepsilon \to 0^{+}} \int_{a + \varepsilon}^{b} f(x)\,dx.
+> $$
+>
+> Se o disparo é na ponta de cima, com $f$ contínua em $[a, b[$, o corte
+> fica perto do $b$: $\int_a^b f(x)\,dx = \lim_{\varepsilon \to 0^{+}} \int_{a}^{b - \varepsilon} f(x)\,dx$.
+> Como no tipo 1, a integral **converge** quando o limite é um número real,
+> e **diverge** quando não é.
+
+O $\varepsilon$ é a distância entre o corte e a ponta que dispara: ele é
+positivo e encolhe. É o mesmo $\varepsilon$ do aviso da
+[9.47 Mudança de variáveis](../calculo-2/mudanca-de-variaveis), em que a
+integral de $\frac{1}{2\sqrt{x}}$ de $\varepsilon$ até $\frac{1}{4}$ valia
+$\frac{1}{2} - \sqrt{\varepsilon}$. A 9.47 já fez, sem o nome, uma integral
+imprópria do tipo 2.
+
+A família $\frac{1}{x^p}$ tem a sua integral-padrão também perto de zero.
+Para $p \neq 1$,
+$\int_\varepsilon^1 \frac{1}{x^p}\,dx = \frac{1 - \varepsilon^{1 - p}}{1 - p}$.
+Agora o $\varepsilon^{1 - p}$ vai a zero quando o expoente $1 - p$ é
+**positivo**, isto é, com $p < 1$. Os papéis se inverteram.
+
+> **A integral-padrão do tipo 2.** Para $p > 0$,
+>
+> $$
+> \int_0^1 \frac{1}{x^p}\,dx \ \text{ converge se e somente se } \ p < 1, \quad \text{e então vale } \frac{1}{1 - p}.
+> $$
+
+As duas integrais-padrão lado a lado:
+
+| $p$ | $\int_1^{+\infty} \frac{1}{x^p}\,dx$ (cauda longa) | $\int_0^1 \frac{1}{x^p}\,dx$ (perto do disparo) |
+|---|---|---|
+| $p < 1$, como $\frac{1}{2}$ | diverge | converge, vale $\frac{1}{1 - p}$ (com $\frac{1}{2}$, vale 2) |
+| $p = 1$ | diverge | diverge |
+| $p > 1$, como $2$ | converge, vale $\frac{1}{p - 1}$ (com $2$, vale 1) | diverge |
+
+A leitura é: no infinito, a curva precisa cair **depressa** ($p$ grande);
+perto do zero, ela precisa subir **devagar** ($p$ pequeno). A fronteira
+$p = 1$, a curva $\frac{1}{x}$, falha nos dois.
+
+<details>
+<summary>Confira: quanto vale a integral de 1/x^(3/4) de 0 até 1?</summary>
+
+Aqui $p = \frac{3}{4} < 1$: converge. Até o corte,
+$\int_\varepsilon^1 x^{-3/4}\,dx = \Big[4x^{1/4}\Big]_\varepsilon^1 = 4 - 4\varepsilon^{1/4}$,
+que vai a $4$. Confere com a fórmula: $\frac{1}{1 - 3/4} = 4$.
+
+</details>
+
+## Um disparo no meio do intervalo divide a integral em duas
+
+O item 2 da reativação lembrou uma conta da 9.25 que dá errado:
+$\Big[-\frac{1}{x}\Big]_{-1}^{1} = -1 - 1 = -2$, como se fosse
+$\int_{-1}^{1} \frac{1}{x^2}\,dx$. A função $\frac{1}{x^2}$ é positiva em
+todo o intervalo, e a área de uma função positiva não pode ser negativa. A
+contradição mostra que a conta está errada. Agora dá para dizer qual é o
+valor certo.
+
+O disparo está em $x = 0$, no **meio** do intervalo. A definição do tipo 2
+só trata de disparo numa ponta. Então divida o intervalo no ponto do
+disparo, para que ele vire ponta das duas partes:
+
+$$
+\int_{-1}^{1} \frac{1}{x^2}\,dx = \int_{-1}^{0} \frac{1}{x^2}\,dx + \int_{0}^{1} \frac{1}{x^2}\,dx.
+$$
+
+<CartesianPlane
+  xMin={-1.3}
+  xMax={1.3}
+  yMin={-0.6}
+  yMax={10}
+  xUnit={130}
+  yUnit={22}
+  xStep={0.5}
+  yStep={2}
+  polygons={[{points: ramoEsq, tone: 1}, {points: ramoDir, tone: 1}]}
+  functions={[
+    {f: (x) => 1 / (x * x), domain: [-1.3, -0.05], tone: 1},
+    {f: (x) => 1 / (x * x), domain: [0.05, 1.3], tone: 1},
+  ]}
+  axisLabels={['x', 'y']}
+  caption="A região embaixo de y = 1/x² de x = −1 a x = 1, cortada no alto do desenho. Ela sobe sem teto dos dois lados do 0, e cada metade, sozinha, já tem área infinita. A conta que dá −2 passou por cima do 0 sem olhar."
+/>
+
+A metade da direita é a integral-padrão do tipo 2 com $p = 2$, que não é
+menor que 1: diverge. Até o corte,
+$\int_\varepsilon^1 \frac{1}{x^2}\,dx = \frac{1}{\varepsilon} - 1$, que
+cresce sem limite. A metade da esquerda é o espelho da direita e também
+diverge. Então $\int_{-1}^{1} \frac{1}{x^2}\,dx$ **diverge**: a área é
+infinita, e não $-2$.
+
+O erro da conta de $-2$ foi usar o teorema fundamental sem a hipótese dele:
+$\frac{1}{x^2}$ não é contínua em $[-1, 1]$. A primitiva $-\frac{1}{x}$
+também “salta” em 0, de $+\infty$ para $-\infty$, e a subtração das duas
+pontas não enxerga esse salto.
+
+> **Disparo dentro do intervalo.** Se $f$ dispara num ponto $m$ entre $a$ e
+> $b$, e é contínua no resto de $[a, b]$, então
+> $\int_a^b f(x)\,dx = \int_a^m f(x)\,dx + \int_m^b f(x)\,dx$, e a integral
+> **converge só se cada uma das duas converge**. Se uma delas diverge, a
+> integral diverge, e não importa o que a outra faz.
+
+Por isso, antes de aplicar o teorema fundamental numa integral, olhe dentro
+do intervalo: um denominador que zera, um logaritmo de zero, uma tangente em
+$\frac{\pi}{2}$.
+
+<details>
+<summary>Confira: o que você conclui sobre a integral de 1/(x − 1) de 0 até 2?</summary>
+
+O denominador zera em $x = 1$, dentro do intervalo. Divida em $\int_0^1$ e
+$\int_1^2$. A parte de 1 a 2 é, com $u = x - 1$, a integral de
+$\frac{1}{u}$ de 0 a 1, a fronteira $p = 1$, que diverge. Então a integral
+toda diverge. A conta direta, $\Big[\ln\lvert x - 1 \rvert\Big]_0^2 = \ln 1 - \ln 1 = 0$,
+daria um 0 falso.
+
+</details>
+
+## Com as duas pontas no infinito, cada metade converge sozinha
+
+Para integrar na reta inteira, de $-\infty$ a $+\infty$, há duas pontas que
+andam. A definição faz o mesmo que no disparo do meio: divide num ponto e
+cuida de cada metade separadamente.
+
+> **As duas pontas infinitas.** Seja $f$ contínua em toda a reta. Escolha um
+> número $m$ qualquer (o mais comum é $m = 0$). Definimos
+>
+> $$
+> \int_{-\infty}^{+\infty} f(x)\,dx = \int_{-\infty}^{m} f(x)\,dx + \int_{m}^{+\infty} f(x)\,dx,
+> $$
+>
+> e a integral **converge só quando as duas metades convergem**, cada uma
+> com o seu limite, independente do outro. O valor não depende do $m$
+> escolhido (exercício 17).
+
+Na figura, as duas pontas andam independentes, cada uma com o seu
+deslizante. À esquerda, $f(x) = x$; à direita, $f(x) = \frac{1}{1 + x^2}$,
+cuja primitiva é $\arctg x$ (9.26).
+
+<ImpropriaArea
+  explorer="impropria-duas-pontas" layout="side" curves={[retaX, arcoTg]} moving="both"
+  rangeLeft={[-10, 0]} rangeRight={[0, 10]} step={0.5} initial={[-5, 5]}
+  presets={[[-5, 5], [-5, 10], [-10, 5], [-10, 10]]}
+  caption="De a até b, com as duas pontas soltas. À esquerda, y = x: com a = −b a área com sinal dá 0, mas, soltando uma ponta mais que a outra, o valor vai a 37,5 ou a −37,5. À direita, y = 1/(1 + x²): de qualquer jeito que as pontas se afastem, o valor encosta em π."
+/>
+
+**Com $f(x) = \frac{1}{1 + x^2}$, as duas metades convergem.** A metade da
+direita: $\int_0^b \frac{1}{1 + x^2}\,dx = \arctg b$, que vai a
+$\frac{\pi}{2}$ quando $b \to +\infty$ (o gráfico do arco tangente tem
+assíntota horizontal em $\frac{\pi}{2}$). A metade da esquerda é o espelho
+dela e também vale $\frac{\pi}{2}$. Então
+$\int_{-\infty}^{+\infty} \frac{1}{1 + x^2}\,dx = \frac{\pi}{2} + \frac{\pi}{2} = \pi$.
+
+**Com $f(x) = x$, as duas metades divergem.** A metade da direita,
+$\int_0^b x\,dx = \frac{b^2}{2}$, cresce sem limite. Pela definição,
+$\int_{-\infty}^{+\infty} x\,dx$ **diverge**.
+
+Agora olhe o que a figura faz com $a = -b$, as duas pontas andando juntas,
+na mesma distância do zero. O valor é
+$\int_{-b}^{b} x\,dx = \frac{b^2 - b^2}{2} = 0$ para todo $b$, e o limite
+desse **corte simétrico** é 0. É tentador concluir que a integral vale 0,
+porque a reta $y = x$ é “metade positiva, metade negativa”. Mas o 0 depende
+de as pontas andarem juntas. Com a ponta da direita andando o dobro,
+$\int_{-b}^{2b} x\,dx = \frac{4b^2 - b^2}{2} = \frac{3b^2}{2}$, que cresce sem
+limite. Um número que muda com o jeito de cortar não é a área de nada.
+
+> **O corte simétrico não é a definição.** O limite
+> $\lim_{b \to +\infty} \int_{-b}^{b} f(x)\,dx$ pode existir sem que a
+> integral convirja ($f(x) = x$ dá 0). Quando a integral **converge**, ele
+> dá o mesmo número: $\int_{-b}^{b} f(x)\,dx = \int_{-b}^{0} f(x)\,dx + \int_{0}^{b} f(x)\,dx$,
+> e cada parcela vai ao valor da sua metade.
+
+Era esse o caso da 9.46. Ela calculou a integral de Gauss com o corte
+simétrico, $\lim_{a \to +\infty} \int_{-a}^{a} e^{-x^2}\,dx$, e avisou que,
+para essa função, o corte dava o mesmo número que a definição geral. O
+motivo é a regra acima: as duas metades de $\int_{-\infty}^{+\infty} e^{-x^2}\,dx$
+convergem. A [9.51 Comparação e função gama](./comparacao-e-funcao-gama)
+mostra que a cauda $\int_1^{+\infty} e^{-x^2}\,dx$ converge sem calculá-la,
+comparando $e^{-x^2}$ com $e^{-x}$; o resto é uma integral comum e a outra
+ponta é o espelho. Com as metades convergindo, o corte simétrico da 9.46 é legítimo, e o valor
+$\sqrt{\pi}$ fica valendo.
+
+<details>
+<summary>Confira: quanto vale a integral de 1/(1 + x²) de 0 até o infinito?</summary>
+
+É a metade da direita: $\lim_{b \to +\infty} \arctg b = \frac{\pi}{2} \approx 1{,}571$.
+É metade de $\pi$, como a figura sugere, porque a curva é simétrica em torno
+do eixo $y$.
+
+</details>
+
+## A exponencial que cai tem área finita, e com λ na frente a área é 1
+
+A curva do remédio é uma exponencial que cai. Antes de voltar a ela, olhe a
+família $\lambda e^{-\lambda x}$, com $\lambda > 0$ (a letra grega
+“lambda”). O $\lambda$ aparece duas vezes: no expoente, ele diz **quão
+depressa** a curva cai; na frente, ele diz a **altura inicial**, porque em
+$x = 0$ a curva vale $\lambda e^0 = \lambda$.
+
+A primitiva sai pela regra da cadeia lida ao contrário (9.26): a derivada de
+$-e^{-\lambda x}$ é $-e^{-\lambda x} \times (-\lambda) = \lambda e^{-\lambda x}$.
+Então
+
+$$
+\int_0^b \lambda e^{-\lambda x}\,dx = \Big[-e^{-\lambda x}\Big]_0^b = -e^{-\lambda b} + 1 = 1 - e^{-\lambda b}.
+$$
+
+Com $\lambda > 0$, o expoente $-\lambda b$ vai a $-\infty$, e
+$e^{-\lambda b}$ vai a zero (item 1 da reativação). O valor encosta em 1,
+**qualquer que seja o $\lambda$ positivo**.
+
+<ImpropriaArea
+  explorer="impropria-lambda" curves={[expLambda]}
+  param={{tex: '\\lambda', label: 'Taxa', min: 0.25, max: 3, step: 0.25, initial: 1}}
+  fixed={0} range={[0, 20]} step={0.1} initial={6} window={janelaLambda}
+  gauge={{min: 0, max: 1.2}} presets={[1, 2, 6, 20]}
+  caption="A área embaixo de y = λe^(−λx) de 0 até b. Mude o λ: com λ = 3 a curva começa alta e cai depressa; com λ = 0,25 começa baixa e cai devagar. Com o b grande, a régua encosta no mesmo traço, o 1, para todo λ."
+/>
+
+O que a figura mostra é um equilíbrio. Uma curva mais alta no começo cai
+mais depressa, e uma curva mais baixa demora mais a cair. O $\lambda$ da
+frente compensa exatamente o $\lambda$ do expoente.
+
+> Para todo $\lambda > 0$,
+>
+> $$
+> \int_0^{+\infty} \lambda e^{-\lambda x}\,dx = 1, \qquad \text{e, de um ponto } m \ge 0 \text{ em diante,} \qquad \int_m^{+\infty} \lambda e^{-\lambda x}\,dx = e^{-\lambda m}.
+> $$
+
+A segunda fórmula sai da mesma conta, com $m$ no lugar do 0:
+$\Big[-e^{-\lambda x}\Big]_m^b = e^{-\lambda m} - e^{-\lambda b}$, e o
+último termo vai a zero. A hipótese $\lambda > 0$ não é enfeite. Com
+$\lambda = 0$, a função é a constante 0 e a integral vale 0, e não 1. Com
+$\lambda < 0$, a função é negativa e cresce em tamanho, e a integral
+diverge para $-\infty$.
+
+O bloco de probabilidade vai precisar exatamente desta conta: uma curva que
+descreve uma quantidade ao acaso tem de ter área total 1. Aqui ela é uma
+conta de cálculo: uma integral imprópria.
+
+<details>
+<summary>Confira: com λ = 0,5, quanto da área total fica entre x = 0 e x = 2?</summary>
+
+$\int_0^2 0{,}5\,e^{-0{,}5x}\,dx = 1 - e^{-0{,}5 \times 2} = 1 - e^{-1} \approx 0{,}632$.
+São cerca de 63% da área total, que é 1.
+
+</details>
+
+## Resolvendo o problema do remédio
+
+A concentração é $c(t) = 10\,e^{-kt}$, com $k = \frac{\ln 2}{6}$. Ela é
+$\frac{10}{k}$ vezes a curva $k\,e^{-kt}$ da seção anterior, com $\lambda = k$:
+$10\,e^{-kt} = \frac{10}{k} \times k\,e^{-kt}$. Multiplicar a função por um
+número multiplica a integral até $b$ pelo mesmo número (9.24), e o limite
+também. Então
+
+$$
+\int_0^{+\infty} c(t)\,dt = \frac{10}{k} \times \int_0^{+\infty} k\,e^{-kt}\,dt = \frac{10}{k} \times 1 = \frac{10}{k} = \frac{60}{\ln 2} \approx 86{,}56 \ \text{mg·h/L}.
+$$
+
+A conta direta dá o mesmo, e mostra o valor até cada $b$. Com
+$e^{-kb} = 2^{-b/6}$ (item 3 da reativação):
+
+$$
+\int_0^b c(t)\,dt = \frac{10}{k}\left(1 - e^{-kb}\right) = \frac{60}{\ln 2}\left(1 - 2^{-b/6}\right).
+$$
+
+| $b$ (horas) | $6$ | $12$ | $24$ | $48$ | $+\infty$ |
+|---|---|---|---|---|---|
+| parte do total, $1 - 2^{-b/6}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | $\frac{15}{16}$ | $\frac{255}{256}$ | $1$ |
+| exposição (mg·h/L) | $\approx 43{,}28$ | $\approx 64{,}92$ | $\approx 81{,}15$ | $\approx 86{,}22$ | $\approx 86{,}56$ |
+
+<ImpropriaArea
+  explorer="remedio-resolvido" curves={[remedioResolvido]} variable="t"
+  axisLabels={['t', 'c']} fixed={0} range={[0, 120]} step={1} initial={6} symbol="b"
+  window={janelaRemedio} gauge={{min: 0, max: 100}} digits={2} unit="mg·h/L"
+  presets={[6, 12, 24, 48]}
+  caption="A mesma figura do começo, agora com o traço do total, 86,56 mg·h/L, na régua. Em b = 6 (uma meia-vida) a régua está na metade do traço; cada meia-vida a mais anda metade do que falta."
+/>
+
+A resposta à pergunta da abertura: a exposição total ao remédio é finita e
+vale $\frac{c_0}{k} = \frac{60}{\ln 2} \approx 86{,}56$ mg·h/L. Metade dela
+acontece na primeira meia-vida, e cada meia-vida seguinte acrescenta metade
+do que falta. O tempo não tem fim, e a área tem.
+
+<details>
+<summary>Confira: a exposição até 12 horas é que fração do total?</summary>
+
+$1 - 2^{-12/6} = 1 - \frac{1}{4} = \frac{3}{4}$, ou 75%. Confere com a
+tabela: $\frac{64{,}92}{86{,}56} \approx 0{,}75$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: o disparo na ponta de cima
+
+Calcule $\int_0^4 \frac{1}{\sqrt{4 - x}}\,dx$.
+
+**Previsão.** O denominador zera em $x = 4$, a ponta de cima: é tipo 2.
+Perto de 4, a curva é $\frac{1}{\sqrt{x}}$ virada no espelho (com
+$u = 4 - x$), e $p = \frac{1}{2} < 1$: deve convergir.
+
+Corte em $4 - \varepsilon$. Uma primitiva é $-2\sqrt{4 - x}$ (derive: pela
+cadeia, $-2 \times \frac{1}{2\sqrt{4 - x}} \times (-1) = \frac{1}{\sqrt{4 - x}}$).
+
+$$
+\int_0^{4 - \varepsilon} \frac{1}{\sqrt{4 - x}}\,dx = \Big[-2\sqrt{4 - x}\Big]_0^{4 - \varepsilon} = -2\sqrt{\varepsilon} + 2\sqrt{4} = 4 - 2\sqrt{\varepsilon}.
+$$
+
+Com $\varepsilon \to 0^{+}$, o valor vai a $4$. A integral converge e vale 4.
+
+### Exemplo 2: uma curva que vai a zero e mesmo assim diverge
+
+*Pause e tente antes de ler.* A integral $\int_1^{+\infty} \frac{\ln x}{x}\,dx$
+converge?
+
+**Previsão.** $\frac{\ln x}{x}$ vai a zero, porque a potência vence o
+logaritmo (9.4). Mas a partir de $x = e$ o $\ln x$ passa de 1, e a curva
+fica **acima** de $\frac{1}{x}$, cuja área já é infinita. A previsão é que
+diverge.
+
+A substituição da 9.26 resolve a primitiva: com $u = \ln x$, o
+$du = \frac{1}{x}\,dx$ já está no integrando, e $\int u\,du = \frac{u^2}{2}$.
+Até $b$:
+
+$$
+\int_1^b \frac{\ln x}{x}\,dx = \Big[\frac{(\ln x)^2}{2}\Big]_1^b = \frac{(\ln b)^2}{2} - 0.
+$$
+
+$(\ln b)^2$ cresce sem limite, então a integral diverge, como previsto. É o
+aviso da seção “A curva ir a zero não garante área finita” num caso novo.
+
+### Exemplo 3: uma exponencial com a derivada de dentro na frente
+
+*Pause e tente antes de ler.* Calcule $\int_0^{+\infty} x\,e^{-x^2}\,dx$.
+
+**Previsão.** O $e^{-x^2}$ cai mais depressa que qualquer potência, e o $x$
+da frente não muda isso: deve convergir, para um número positivo.
+
+Com $u = x^2$, $du = 2x\,dx$, e uma primitiva é $-\frac{1}{2}e^{-x^2}$
+(derive para conferir: $-\frac{1}{2}e^{-x^2} \times (-2x) = x\,e^{-x^2}$).
+
+$$
+\int_0^b x\,e^{-x^2}\,dx = \Big[-\frac{1}{2}e^{-x^2}\Big]_0^b = \frac{1}{2} - \frac{1}{2}e^{-b^2} \longrightarrow \frac{1}{2}.
+$$
+
+A integral converge e vale $\frac{1}{2}$.
+
+### Exemplo 4: as duas pontas, com o módulo
+
+*Pause e tente antes de ler.* Calcule $\int_{-\infty}^{+\infty} e^{-\lvert x \rvert}\,dx$.
+
+**Previsão.** A curva é simétrica em torno do eixo $y$ e cai como $e^{-x}$
+dos dois lados. Cada metade deve dar a área de $e^{-x}$ de 0 ao infinito,
+que é 1 (a seção da exponencial com $\lambda = 1$). Total esperado: 2.
+
+Divida em $m = 0$, onde o módulo muda de fórmula. Para $x \ge 0$,
+$\lvert x \rvert = x$; para $x \le 0$, $\lvert x \rvert = -x$, e
+$e^{-\lvert x \rvert} = e^{x}$.
+
+- Metade da direita: $\int_0^{+\infty} e^{-x}\,dx = 1$ ($\lambda = 1$).
+- Metade da esquerda: $\int_a^0 e^{x}\,dx = \Big[e^x\Big]_a^0 = 1 - e^{a}$,
+  e $e^{a}$ vai a 0 quando $a \to -\infty$. Converge para 1.
+
+As duas metades convergem, cada uma sozinha. A integral converge e vale
+$1 + 1 = 2$.
+
+### Exemplo 5: a energia para escapar da Terra
+
+*Pause e tente antes de ler.* A gravidade puxa 1 kg, a uma distância $r$ do
+centro da Terra, com a força $F(r) = \frac{GM}{r^2}$ newtons, em que
+$GM \approx 3{,}986 \times 10^{14}$ m³/s² (a constante da gravitação vezes
+a massa da Terra). O trabalho para afastar o quilo de $r = R$ (o raio da
+Terra, $R \approx 6{,}371 \times 10^{6}$ m) até $r = b$ é
+$\int_R^b F(r)\,dr$ joules. Quanto custa levá-lo “até o infinito”?
+
+**Previsão.** A força é a família $\frac{1}{r^p}$ com $p = 2 > 1$: o
+trabalho total deve ser finito.
+
+$$
+\int_R^b \frac{GM}{r^2}\,dr = \Big[-\frac{GM}{r}\Big]_R^b = \frac{GM}{R} - \frac{GM}{b} \longrightarrow \frac{GM}{R} \approx \frac{3{,}986 \times 10^{14}}{6{,}371 \times 10^{6}} \approx 6{,}26 \times 10^{7}.
+$$
+
+São cerca de $62{,}6$ milhões de joules por quilo. Da física: um quilo a
+$v$ metros por segundo tem energia de movimento $\frac{v^2}{2}$ joules.
+Lançado com $\frac{v^2}{2} = \frac{GM}{R}$, ele tem a energia exata para
+escapar: $v = \sqrt{\frac{2GM}{R}} \approx 11\,186$ m/s, cerca de
+$11{,}2$ km/s. Se a força caísse como $\frac{1}{r}$, nenhuma energia
+finita seria suficiente: seria a fronteira $p = 1$.
+
+## Erros comuns
+
+> **Erro 1: “a curva vai a zero, então a área é finita”.** $\frac{1}{x}$ vai
+> a zero e tem área infinita. Veja a seção “A curva ir a zero não garante
+> área finita” e o exemplo 2.
+
+> **Erro 2: aplicar o teorema fundamental por cima de um disparo.**
+> $\Big[-\frac{1}{x}\Big]_{-1}^{1} = -2$ é falso; a integral diverge (seção
+> do disparo no meio). Antes de integrar, procure dentro do intervalo os
+> pontos onde a função não existe.
+
+> **Erro 3: usar o corte simétrico como definição.** $\int_{-b}^{b} x\,dx = 0$
+> para todo $b$, e mesmo assim $\int_{-\infty}^{+\infty} x\,dx$ diverge
+> (seção das duas pontas).
+
+> **Erro 4: separar em duas integrais que divergem.** Para
+> $\int_1^{+\infty} \left(\frac{1}{x} - \frac{1}{x + 1}\right)dx$, separar
+> em $\int_1^{+\infty} \frac{1}{x}\,dx - \int_1^{+\infty} \frac{1}{x + 1}\,dx$
+> dá “$+\infty - (+\infty)$”, que é uma indeterminação, e não 0. O certo é
+> calcular até $b$ com as duas parcelas juntas e só então passar ao limite:
+> $\Big[\ln x - \ln(x + 1)\Big]_1^b = \ln\frac{b}{b + 1} + \ln 2$. Como
+> $\frac{b}{b + 1} \to 1$, o primeiro termo vai a $\ln 1 = 0$, e a integral
+> converge para $\ln 2 \approx 0{,}693$.
+
+> **Erro 5: achar que divergir é sempre ir ao infinito.** $\int_0^{+\infty} \cos x\,dx$
+> diverge sem ir ao infinito: o valor fica oscilando (seção do cosseno).
+
+> **Erro 6: errar o lado da fronteira.** No infinito, $\frac{1}{x^p}$
+> converge com $p > 1$; perto de zero, com $p < 1$. Os dois lados se
+> invertem, e $p = 1$ diverge nos dois (tabela da seção do disparo).
+
+## Perguntas de verificação
+
+1. Duas curvas vão a zero quando $x \to +\infty$. Uma tem área finita, a
+   outra não. O que as diferencia?
+2. Por que, com uma função que nunca fica negativa, “diverge” quer dizer
+   “a área cresce sem limite”, e não pode ser “o valor oscila”?
+3. Por que a fronteira $p = 1$ diverge tanto no infinito quanto perto de
+   zero, e os outros valores de $p$ escolhem um lado?
+4. Por que o corte simétrico não pode ser a definição de
+   $\int_{-\infty}^{+\infty} f(x)\,dx$? E por que a 9.46 pôde usá-lo?
+5. A exposição ao remédio é finita, embora o remédio nunca saia inteiro do
+   corpo. Como as duas coisas podem ser verdade ao mesmo tempo?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. A velocidade com que vão a zero. $\frac{1}{x^2}$ cai depressa: cada
+   trecho que dobra de largura tem metade da área do anterior, e as somas
+   encostam em 1. $\frac{1}{x}$ cai devagar: cada trecho que dobra tem a
+   mesma área, $\ln 2$, e as somas passam de qualquer valor.
+2. Porque, com $f \ge 0$, aumentar o $b$ só acrescenta área, e o valor até
+   $b$ nunca diminui. Um valor que nunca diminui não pode ir e voltar: ou
+   encosta num número, ou cresce sem limite. A oscilação do cosseno vem dos
+   pedaços negativos, que descontam.
+3. Porque em $\frac{1}{x}$ a primitiva é $\ln x$, que vai a $+\infty$ quando
+   $x \to +\infty$ e a $-\infty$ quando $x \to 0^{+}$: ela falha nas duas
+   pontas. Com $p \neq 1$, a primitiva é uma potência $x^{1 - p}$, e uma
+   potência vai a zero numa ponta e cresce sem limite na outra, conforme o
+   sinal de $1 - p$.
+4. Porque o corte simétrico pode dar um número para uma integral que
+   diverge: $\int_{-b}^{b} x\,dx = 0$, e com outro jeito de afastar as
+   pontas o valor vai a $+\infty$. A definição exige que cada metade
+   convirja sozinha. A 9.46 pôde usá-lo porque as duas metades de
+   $\int_{-\infty}^{+\infty} e^{-x^2}\,dx$ convergem, e, quando a integral
+   converge, o corte simétrico dá o mesmo valor.
+5. Porque a área que falta depois de cada meia-vida cai pela metade. Até
+   6 horas entra metade do total; até 12, três quartos; até 24, quinze
+   dezesseis avos. Cada hora acrescenta área positiva, mas o acréscimo
+   encolhe tão depressa que a soma encosta em $86{,}56$ e não passa dele.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada integral é imprópria e, se for, de que tipo (intervalo sem
+   fim, disparo numa ponta, disparo no meio). Não calcule.
+   (a) $\int_0^5 \frac{1}{(x - 2)^2}\,dx$; (b) $\int_1^3 \frac{1}{x}\,dx$;
+   (c) $\int_0^{\pi/2} \tg x\,dx$; (d) $\int_{-\infty}^{0} e^{x}\,dx$;
+   (e) $\int_0^1 \ln x\,dx$; (f) $\int_0^{+\infty} \frac{1}{x^2}\,dx$.
+2. Sem calcular primitivas, só pelas integrais-padrão, diga se converge e,
+   se convergir, o valor: (a) $\int_1^{+\infty} x^{-3/2}\,dx$;
+   (b) $\int_0^1 x^{-3/2}\,dx$; (c) $\int_1^{+\infty} x^{-0{,}9}\,dx$;
+   (d) $\int_0^1 x^{-0{,}9}\,dx$.
+
+### 2. Explicação
+
+3. Um colega escreveu: “$\int_1^{+\infty} \frac{1}{\sqrt{x}}\,dx$ converge,
+   porque $\frac{1}{\sqrt{x}}$ vai a zero quando $x$ cresce”. O que está
+   errado no argumento, e qual é a conclusão certa?
+4. Explique por que $\int_0^{+\infty} \frac{1}{x^p}\,dx$ diverge para
+   **todo** $p > 0$.
+
+### 3. Aplicação direta
+
+5. Calcule $\int_1^{+\infty} \frac{2}{x^3}\,dx$.
+6. Calcule $\int_0^{+\infty} e^{-3x}\,dx$.
+7. Calcule $\int_0^{9} \frac{1}{\sqrt{x}}\,dx$.
+8. Calcule $\int_0^{1} \frac{1}{\sqrt[3]{x}}\,dx$.
+
+### 4. Variação
+
+9. Calcule $\int_{-\infty}^{-1} e^{2x}\,dx$.
+10. Decida se $\int_2^{+\infty} \frac{1}{x \ln x}\,dx$ converge.
+
+<details>
+<summary>Dica</summary>
+
+Substitua $u = \ln x$: o $\frac{1}{x}\,dx$ é o $du$.
+
+</details>
+
+11. Calcule $\int_0^{3} \frac{1}{\sqrt[3]{(x - 1)^2}}\,dx$.
+
+<details>
+<summary>Dica</summary>
+
+O denominador zera em $x = 1$, dentro do intervalo: divida em
+$\int_0^1 + \int_1^3$. Uma primitiva é $3\sqrt[3]{x - 1}$, e a raiz cúbica
+de um número negativo existe ($\sqrt[3]{-1} = -1$).
+
+</details>
+
+12. Decida se $\int_{-\infty}^{+\infty} x\,e^{-x^2}\,dx$ converge e, se
+    convergir, o valor. Compare com $\int_{-\infty}^{+\infty} x\,dx$.
+
+### 5. Problema misto
+
+13. Para o remédio da lição ($c_0 = 10$ mg/L, meia-vida de 6 horas):
+    (a) quanto da exposição total acontece depois das primeiras 24 horas?
+    (b) Em quanto tempo o corpo recebe 99% da exposição total?
+14. Na [9.49 Integração por partes](./integracao-por-partes), as vendas de
+    um produto lançado têm taxa $v(t) = t\,e^{-t/2}$ mil unidades por mês, e
+    uma primitiva é $-2(t + 2)\,e^{-t/2}$. Quantas unidades se vendem “para
+    sempre”, $\int_0^{+\infty} v(t)\,dt$? Que fração disso sai nos 6
+    primeiros meses, em que a 9.49 achou cerca de $3{,}2034$ mil?
+15. Para a família $\lambda e^{-\lambda x}$, com $\lambda > 0$, ache o
+    ponto $m$ que divide a área total em duas metades iguais:
+    $\int_0^m \lambda e^{-\lambda x}\,dx = \frac{1}{2}$. Com $\lambda = k$,
+    a constante do remédio, quanto vale $m$? Por que esse número não é
+    surpresa?
+
+### 6. Justificativa
+
+16. Seja $f$ contínua em $[a, +\infty[$ e com $f(x) \ge 0$. Explique por
+    que o valor $\int_a^b f(x)\,dx$ nunca diminui quando $b$ aumenta, e o
+    que isso diz sobre os destinos possíveis da integral imprópria.
+17. Mostre que, na definição de $\int_{-\infty}^{+\infty} f(x)\,dx$, trocar
+    o ponto de divisão $m$ por outro ponto $m'$ não muda nem a convergência
+    nem o valor.
+18. Por que a definição do tipo 2 é coerente com a 9.24? Isto é: se $f$ é
+    contínua no intervalo fechado $[a, b]$, por que
+    $\lim_{\varepsilon \to 0^{+}} \int_{a + \varepsilon}^{b} f(x)\,dx$ dá o
+    mesmo que a integral comum?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Imprópria, disparo no meio, em $x = 2$. (b) Não é imprópria:
+   $\frac{1}{x}$ é contínua em $[1, 3]$. (c) Imprópria, disparo na ponta de
+   cima: $\tg x$ cresce sem limite quando $x \to \frac{\pi}{2}^{-}$.
+   (d) Imprópria, intervalo sem fim (à esquerda). (e) Imprópria, disparo na
+   ponta de baixo: $\ln x \to -\infty$ quando $x \to 0^{+}$. Um disparo para
+   baixo também conta. (f) Imprópria dos dois tipos ao mesmo tempo:
+   intervalo sem fim e disparo em 0. Divida em $\int_0^1 + \int_1^{+\infty}$.
+   Se você classificou a (b) como imprópria, conferiu “tem $x$ no
+   denominador” em vez de “o denominador zera dentro do intervalo”.
+2. (a) $p = \frac{3}{2} > 1$ no infinito: converge, vale
+   $\frac{1}{3/2 - 1} = 2$. (b) $p = \frac{3}{2}$, que não é menor que 1,
+   perto de zero: diverge. (c) $p = 0{,}9$, que não passa de 1, no infinito:
+   diverge. (d) $p = 0{,}9 < 1$ perto de zero: converge, vale
+   $\frac{1}{1 - 0{,}9} = 10$. Se você trocou (a) com (b), usou a regra do
+   infinito perto de zero: os dois lados se invertem.
+3. O argumento usa “vai a zero, então converge”, que é falso
+   ($\frac{1}{x}$ vai a zero e diverge). Com $p = \frac{1}{2}$, que não
+   passa de 1, a integral diverge: até $b$ ela vale $2\sqrt{b} - 2$, que
+   cresce sem limite.
+4. Divida em $\int_0^1 + \int_1^{+\infty}$; a integral só converge se as
+   duas partes convergirem. A de 0 a 1 converge só com $p < 1$; a de 1 ao
+   infinito, só com $p > 1$. Nenhum $p$ é ao mesmo tempo menor e maior que
+   1, então sempre pelo menos uma parte diverge.
+5. $\int_1^b 2x^{-3}\,dx = \Big[-\frac{1}{x^2}\Big]_1^b = 1 - \frac{1}{b^2} \to 1$.
+   Converge, vale 1. Se deu 2, você esqueceu o $-2$ do expoente ao
+   integrar: a primitiva de $x^{-3}$ é $\frac{x^{-2}}{-2}$.
+6. É $\frac{1}{3}$ vezes a família com $\lambda = 3$:
+   $\int_0^b e^{-3x}\,dx = \frac{1 - e^{-3b}}{3} \to \frac{1}{3}$. Converge,
+   vale $\frac{1}{3}$.
+7. Disparo em 0: $\int_\varepsilon^9 x^{-1/2}\,dx = 2\sqrt{9} - 2\sqrt{\varepsilon} = 6 - 2\sqrt{\varepsilon} \to 6$.
+   Converge, vale 6.
+8. $p = \frac{1}{3} < 1$: converge, para $\frac{1}{1 - 1/3} = \frac{3}{2}$.
+   Pela conta: $\int_\varepsilon^1 x^{-1/3}\,dx = \Big[\frac{3}{2}x^{2/3}\Big]_\varepsilon^1 = \frac{3}{2} - \frac{3}{2}\varepsilon^{2/3} \to \frac{3}{2}$.
+9. $\int_a^{-1} e^{2x}\,dx = \Big[\frac{e^{2x}}{2}\Big]_a^{-1} = \frac{e^{-2}}{2} - \frac{e^{2a}}{2}$,
+   e $e^{2a} \to 0$ quando $a \to -\infty$. Converge, vale
+   $\frac{e^{-2}}{2} \approx 0{,}0677$.
+10. Com $u = \ln x$: $\int_2^b \frac{1}{x \ln x}\,dx = \Big[\ln(\ln x)\Big]_2^b = \ln(\ln b) - \ln(\ln 2)$.
+    $\ln(\ln b)$ cresce sem limite, então diverge, e muito devagar: com
+    $b = 10^{100}$, o valor ainda é cerca de $5{,}81$. Se você concluiu
+    “converge” olhando valores na calculadora, este é o caso que mostra por
+    que a tabela não decide: só o limite decide.
+11. Primitiva $3\sqrt[3]{x - 1}$. De 0 a 1:
+    $\lim_{\varepsilon \to 0^{+}} \Big[3\sqrt[3]{x - 1}\Big]_0^{1 - \varepsilon} = \lim \left(3\sqrt[3]{-\varepsilon} + 3\right) = 3$.
+    De 1 a 3: $\lim \Big[3\sqrt[3]{x - 1}\Big]_{1 + \varepsilon}^{3} = 3\sqrt[3]{2} \approx 3{,}780$.
+    As duas convergem (é o $p = \frac{2}{3} < 1$ dos dois lados do disparo),
+    e a integral vale $3 + 3\sqrt[3]{2} \approx 6{,}780$. Se deu
+    $3\sqrt[3]{2} - 3 \approx 0{,}78$, você errou o sinal de
+    $\sqrt[3]{-1} = -1$ na ponta de baixo.
+12. Metade da direita: $\frac{1}{2}$, pelo exemplo 3. A da esquerda é o
+    espelho com sinal trocado, porque a função é ímpar:
+    $\int_a^0 x\,e^{-x^2}\,dx = -\frac{1}{2} + \frac{1}{2}e^{-a^2} \to -\frac{1}{2}$.
+    As duas convergem, e a integral vale $\frac{1}{2} - \frac{1}{2} = 0$.
+    Aqui o 0 é legítimo, porque cada metade converge. Em
+    $\int_{-\infty}^{+\infty} x\,dx$, as metades divergem, e o 0 do corte
+    simétrico não vale.
+13. (a) Depois de 24 horas fica $\frac{60}{\ln 2} \times 2^{-24/6} = \frac{86{,}56}{16} \approx 5{,}41$ mg·h/L,
+    um dezesseis avos do total. (b) $1 - 2^{-b/6} = 0{,}99$ dá
+    $2^{-b/6} = 0{,}01$, então $\frac{b}{6} = \log_2 100 \approx 6{,}644$ e
+    $b \approx 39{,}86$ horas. Se você achou cerca de $0{,}087$ hora,
+    resolveu $2^{-b/6} = 0{,}99$: trocou o que falta entrar (1%) pelo que
+    já entrou (99%).
+14. $\int_0^b v(t)\,dt = \Big[-2(t + 2)e^{-t/2}\Big]_0^b = 4 - 2(b + 2)e^{-b/2}$.
+    O termo $(b + 2)e^{-b/2}$ vai a 0, porque a exponencial vence a potência
+    (9.4). O total para sempre é 4 mil unidades. Nos 6 primeiros meses,
+    $\frac{3{,}2034}{4} \approx 0{,}80$: cerca de 80% de tudo o que o
+    produto vai vender.
+15. $1 - e^{-\lambda m} = \frac{1}{2}$ dá $e^{-\lambda m} = \frac{1}{2}$ e
+    $m = \frac{\ln 2}{\lambda}$. Com $\lambda = k = \frac{\ln 2}{6}$,
+    $m = 6$ horas: a meia-vida. Não é surpresa, porque a área que resta de
+    $m$ em diante é $e^{-km}$, a mesma fração de remédio que resta no tempo
+    $m$; e a fração que resta é $\frac{1}{2}$ exatamente na meia-vida.
+16. Para $b' > b$, $\int_a^{b'} f = \int_a^b f + \int_b^{b'} f$, e a última
+    integral é a área embaixo de uma função que não fica negativa, então
+    não é negativa. O valor só cresce ou fica parado. Por isso ele não
+    oscila: ou encosta num número (converge), ou cresce sem limite (diverge
+    para $+\infty$). O cosseno, que oscila, precisa de pedaços negativos.
+17. Com $m < m'$:
+    $\int_{-\infty}^{m'} f = \int_{-\infty}^{m} f + \int_m^{m'} f$ e
+    $\int_{m}^{+\infty} f = \int_m^{m'} f + \int_{m'}^{+\infty} f$, em que
+    $\int_m^{m'} f$ é uma integral comum, um número. Somar um número não
+    muda se um limite existe, então cada metade com $m'$ converge se e
+    somente se a metade correspondente com $m$ converge. E o total é o
+    mesmo: o pedaço $\int_m^{m'} f$ só passou de uma metade para a outra.
+18. Porque, com $f$ contínua em $[a, b]$, a função área
+    $A(s) = \int_s^b f(x)\,dx$ é contínua em $s$ (o teorema fundamental,
+    9.25, diz até que ela é derivável). Então
+    $\lim_{\varepsilon \to 0^{+}} A(a + \varepsilon) = A(a)$, que é a integral
+    comum. A definição nova só muda alguma coisa quando a função dispara na
+    ponta.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** uma integral imprópria é uma integral comum seguida
+  de um limite. No tipo 1, a ponta vai ao infinito:
+  $\int_a^{+\infty} f(x)\,dx = \lim_{b \to +\infty} \int_a^b f(x)\,dx$, com
+  $f$ contínua em $[a, +\infty[$. No tipo 2, o corte encosta na ponta onde
+  a função dispara: $\int_a^b f(x)\,dx = \lim_{\varepsilon \to 0^{+}} \int_{a + \varepsilon}^b f(x)\,dx$.
+  Se o limite é um número real, ela converge; senão, diverge, e isso inclui
+  o valor que oscila.
+- **As integrais-padrão:** $\int_1^{+\infty} \frac{1}{x^p}\,dx$ converge se
+  e somente se $p > 1$ (vale $\frac{1}{p - 1}$); $\int_0^1 \frac{1}{x^p}\,dx$
+  converge se e somente se $p < 1$ (vale $\frac{1}{1 - p}$); $p = 1$ diverge
+  nos dois. E $\int_0^{+\infty} \lambda e^{-\lambda x}\,dx = 1$ para todo
+  $\lambda > 0$.
+- **Os três cuidados:** a curva ir a zero não garante área finita; um
+  disparo dentro do intervalo divide a integral, e cada parte precisa
+  convergir; com as duas pontas infinitas, cada metade converge sozinha, e
+  o corte simétrico só vale quando a integral converge.
+- **O remédio:** a exposição total é $\frac{c_0}{k} = \frac{60}{\ln 2} \approx 86{,}56$ mg·h/L,
+  com metade dela na primeira meia-vida.
+- **Com o que se conecta:** os limites no infinito da 9.4, a integral
+  definida da 9.24 e o teorema fundamental da 9.25 (agora com a hipótese de
+  continuidade levada a sério), a substituição da 9.26, e os avisos da 9.46
+  e da 9.47, que viraram definição.
+- **O que vem depois:** a [9.51 Comparação e função gama](./comparacao-e-funcao-gama)
+  decide se uma integral imprópria converge sem calculá-la, comparando com
+  as integrais-padrão desta lição, e calcula o tempo médio que o remédio
+  fica no corpo. A [9.54 Convergência de séries](./convergencia-de-series)
+  usa as integrais de $\frac{1}{x^p}$ para decidir somas infinitas.

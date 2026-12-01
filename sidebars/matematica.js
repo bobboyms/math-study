@@ -863,6 +863,56 @@ const matematica = [
           },
         ],
       },
+      {
+        type: 'category',
+        label: 'Cálculo 3',
+        link: {
+          type: 'doc',
+          id: 'matematica/calculo/calculo-3/index',
+        },
+        items: [
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/index',
+            label: '9.48 Roteiro do Cálculo 3',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/integracao-por-partes',
+            label: '9.49 Integração por partes',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/integrais-improprias',
+            label: '9.50 Integrais impróprias',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/comparacao-e-funcao-gama',
+            label: '9.51 Comparação e função gama',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/sequencias',
+            label: '9.52 Sequências',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/progressoes-e-serie-geometrica',
+            label: '9.53 Progressões e série geométrica',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/convergencia-de-series',
+            label: '9.54 Convergência de séries',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/calculo/calculo-3/serie-de-taylor',
+            label: '9.55 Polinômio e série de Taylor',
+          },
+        ],
+      },
     ],
   },
   {

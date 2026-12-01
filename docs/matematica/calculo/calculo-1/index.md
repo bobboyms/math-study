@@ -339,11 +339,11 @@ manter o passo firme:
 ## O que vem depois
 
 O [Cálculo 2](../calculo-2/) continua daqui com funções de várias variáveis:
-derivadas parciais, gradiente e integrais duplas. Ficam para um **Cálculo 3**,
-ainda não escrito, as técnicas de integração além da substituição (como
-integração por partes e frações parciais), as integrais impróprias em
-intervalos infinitos, os volumes de sólidos por integração e as sequências e
-séries de potências. A [última lição](./area-entre-curvas) mostra, em poucas
+derivadas parciais, gradiente e integrais duplas. O [Cálculo 3](../calculo-3/)
+volta a uma variável com a integração por partes, as integrais impróprias em
+intervalos infinitos, as sequências e as séries, até a série de Taylor. Ficam
+para depois as frações parciais, os volumes de sólidos por integração e as
+séries de potências em geral. A [última lição](./area-entre-curvas) mostra, em poucas
 linhas, o que cada um desses temas faz com as ferramentas construídas aqui.
 
 Dentro deste próprio curso, outros dois capítulos conversam com o cálculo,

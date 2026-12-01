@@ -32,8 +32,10 @@ Estude os capítulos nesta ordem:
 9. Cálculo: medir o que muda a cada instante. O capítulo começa pelo
    [Cálculo 1](./calculo/calculo-1/): limite, derivada e integral. Segue o
    [Cálculo 2](./calculo/calculo-2/), de funções de várias variáveis: gradiente,
-   hessiana e integrais duplas. Outros cursos de cálculo entram no mesmo
-   capítulo, depois dele.
+   hessiana e integrais duplas. O [Cálculo 3](./calculo/calculo-3/) volta a
+   uma variável: integração por partes, integrais impróprias,
+   sequências, séries e a série de Taylor. Outros cursos de cálculo entram no
+   mesmo capítulo, depois dele.
 10. [Análise combinatória](./analise-combinatoria/): contar maneiras de
     escolher e ordenar, construindo a base de contagem para probabilidade.
 11. [Álgebra linear](./algebra-linear/): vetores com qualquer número de

@@ -1,0 +1,1191 @@
+---
+title: Progressões e série geométrica
+---
+
+import SequenciasDoses from '@site/src/components/SequenciasDoses';
+import SerieGeoDoseSerra from '@site/src/components/SerieGeoDoseSerra';
+import SerieGeoDoseCamadas from '@site/src/components/SerieGeoDoseCamadas';
+import SerieGeoEscada from '@site/src/components/SerieGeoEscada';
+import SerieGeoDeslocada from '@site/src/components/SerieGeoDeslocada';
+import SerieGeoQuadrado from '@site/src/components/SerieGeoQuadrado';
+import SerieGeoSomas from '@site/src/components/SerieGeoSomas';
+import {texNum} from '@site/src/components/SerieGeoSomas/fmt';
+
+# Progressões e série geométrica
+
+## Problema motivador: o remédio que se acumula e o título que paga para sempre
+
+O analgésico da [6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)
+tem meia-vida de 6 horas. Uma pessoa toma **200 mg a cada 6 horas**. Entre
+uma dose e a seguinte passam exatamente 6 horas, então o corpo elimina metade
+do que havia. Na [9.52 Sequências](./sequencias), a quantidade logo depois da
+dose $n$ foi chamada de $a_n$, e ela segue a regra
+
+$$
+a_1 = 200, \qquad a_{n+1} = \tfrac{1}{2}\,a_n + 200.
+$$
+
+A primeira parcela, $\tfrac{1}{2}\,a_n$, é o que sobrou das doses anteriores;
+a segunda, $200$, é a dose nova. A 9.52 calculou os primeiros valores pela
+tabela: $200,\ 300,\ 350,\ 375,\ 387{,}5,\ 393{,}75,\ \ldots$
+
+<SequenciasDoses
+  doses={8}
+  explorer="dose-serra-motivador"
+  caption="Quantidade de remédio no corpo nas primeiras 48 horas, com 200 mg a cada 6 horas (a figura da 9.52). Cada dose faz a curva saltar 200 mg; entre doses, a quantidade cai até a metade. Os picos (200, 300, 350, 375, …) crescem cada vez menos."
+/>
+
+Os picos sobem, mas cada salto líquido é a metade do anterior: $+100$, $+50$,
+$+25$. A 9.52 mostrou pela tabela e pelo gráfico que eles se aproximam de
+400 mg. Ficou uma pergunta sem resposta: **de onde sai o 400?** Se a dose
+fosse 300 mg, ou se o intervalo fosse 9 horas, que número apareceria no
+lugar dele?
+
+A segunda situação vem das finanças. Um título paga **R\$ 100 por ano, para
+sempre**, com o primeiro pagamento daqui a um ano. Os juros são de 5% ao ano.
+Quanto vale esse título hoje? São infinitos pagamentos de R\$ 100, e mesmo
+assim o preço não pode ser infinito: nenhum banco venderia nem compraria o
+título por um valor sem fim.
+
+> **Pergunta central:** o que significa somar uma lista infinita de números,
+> e quando o resultado é um número? Quanto remédio a pessoa acumula, e quanto
+> vale o título?
+
+As duas respostas estão nas seções **Resolvendo o remédio: o nível de
+equilíbrio** e **Resolvendo o título: a perpetuidade vale R\$ 2.000**.
+
+## Roteiro da lição
+
+1. Numa progressão aritmética, cada termo é o anterior mais um número fixo, e
+   a soma sai dobrando a escada: $1 + 2 + \ldots + n = \frac{n(n + 1)}{2}$.
+2. Numa progressão geométrica, cada termo é o anterior vezes um número fixo
+   $r$, e a quantidade de remédio no corpo é uma soma desse tipo.
+3. A soma finita de uma progressão geométrica sai subtraindo dela a mesma
+   lista deslocada: $S_n = a\,\frac{1 - r^n}{1 - r}$, para $r \neq 1$.
+4. Uma série é uma soma infinita, e o valor dela é o limite das somas
+   parciais, quando esse limite existe.
+5. A série geométrica converge para $\frac{a}{1 - r}$ quando
+   $\lvert r \rvert < 1$, e diverge quando $\lvert r \rvert \ge 1$.
+6. A conta $S - rS$ feita direto na soma infinita só vale depois de saber que
+   a soma é um número.
+7. Com a série geométrica pronta, saem o remédio, o título, a dízima
+   $0{,}999\ldots = 1$ e a soma $\sum k\,r^{k-1} = \frac{1}{(1 - r)^2}$.
+
+## Para que isso serve?
+
+- **Farmacologia.** Com uma dose $d$ repetida em intervalos fixos, e uma
+  fração $r$ restando de uma dose para a outra, o nível logo depois de cada
+  dose encosta em $\frac{d}{1 - r}$. Com 200 mg a cada 6 horas e
+  $r = \frac{1}{2}$, são $\frac{200}{1/2} = 400$ mg. Os médicos chamam esse
+  nível de **estado de equilíbrio** do tratamento.
+- **Finanças.** Um pagamento de R\$ 100 daqui a $k$ anos vale hoje
+  $\frac{100}{1{,}05^k}$. Somando todos, o título perpétuo do motivador vale
+  $\frac{100}{0{,}05} = 2\,000$ reais.
+- **Aprendizado por reforço.** Um agente (um programa que aprende jogando)
+  soma as recompensas futuras com um **fator de desconto** $\gamma$: a
+  próxima recompensa entra inteira, a seguinte multiplicada por $\gamma$, a
+  outra por $\gamma^2$, e assim por diante. Com
+  recompensa 1 em todo passo e $\gamma = 0{,}9$, a soma infinita vale
+  $\frac{1}{1 - 0{,}9} = 10$; com $\gamma = 0{,}99$, vale 100.
+- **Dentro da matemática.** A dízima $0{,}999\ldots$ é a soma
+  $\frac{9}{10} + \frac{9}{100} + \ldots$, e ela vale exatamente 1. E a soma
+  $1 \times \frac{1}{2} + 2 \times \frac{1}{4} + 3 \times \frac{1}{8} + \ldots = 2$
+  é a conta que o bloco de probabilidade vai usar para o número médio de
+  lançamentos de uma moeda até sair a primeira cara.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Juros compostos ([6.2 Função exponencial](../../exponenciais-e-logaritmos/funcao-exponencial)).**
+Com juros de 5% ao ano, quanto é preciso aplicar hoje para ter R\$ 105 daqui a
+um ano? E para ter R\$ 100 daqui a dois anos?
+
+<details>
+<summary>Conferir</summary>
+
+Render 5% é multiplicar por $1 + 0{,}05 = 1{,}05$ a cada ano. Para ter
+R\$ 105 daqui a um ano, a aplicação de hoje, vezes $1{,}05$, precisa dar 105:
+são $\frac{105}{1{,}05} = 100$ reais. Para dois anos, multiplica-se duas vezes
+por $1{,}05$, então desfaz-se dividindo duas vezes:
+$\frac{100}{1{,}05^2} = \frac{100}{1{,}1025} \approx 90{,}70$ reais.
+
+Guarde o movimento: **trazer um valor do futuro para hoje é dividir por
+$1{,}05$ uma vez para cada ano**. É a conta de cada pagamento do título.
+
+</details>
+
+**2. O somatório ([9.23 A integral como área](../calculo-1/a-integral-como-area)).**
+Quanto valem $\sum_{k=0}^{3} 2^k$ e $\sum_{i=1}^{4} 5$?
+
+<details>
+<summary>Conferir</summary>
+
+O primeiro manda trocar $k$ por $0, 1, 2, 3$ e somar:
+$2^0 + 2^1 + 2^2 + 2^3 = 1 + 2 + 4 + 8 = 15$. Repare que $2^0 = 1$: o termo
+de índice 0 existe e entra na soma. O segundo repete a parcela 5 quatro
+vezes, porque ela não tem $i$: $5 + 5 + 5 + 5 = 20$.
+
+</details>
+
+**3. Para onde vai $r^n$ ([9.52 Sequências](./sequencias)).** Quando
+$n \to +\infty$, o que acontece com $\left(\frac{1}{2}\right)^n$,
+$\left(-\frac{1}{2}\right)^n$, $1^n$, $(-1)^n$ e $2^n$?
+
+<details>
+<summary>Conferir</summary>
+
+- $\left(\frac{1}{2}\right)^n \to 0$ e $\left(-\frac{1}{2}\right)^n \to 0$:
+  com $\lvert r \rvert < 1$, cada multiplicação encolhe o tamanho, e o sinal
+  alternado não impede a aproximação de 0;
+- $1^n = 1$ para todo $n$, e o limite é 1;
+- $(-1)^n$ pula entre $-1$ e $1$ e não tem limite;
+- $2^n \to +\infty$.
+
+Esses quatro comportamentos decidem tudo nesta lição.
+
+</details>
+
+**4. A recorrência do remédio ([9.52 Sequências](./sequencias)).** Com
+$a_1 = 200$ e $a_{n+1} = \frac{1}{2}\,a_n + 200$, calcule $a_2$, $a_3$ e
+$a_4$ sem olhar a tabela.
+
+<details>
+<summary>Conferir</summary>
+
+$a_2 = 100 + 200 = 300$; $a_3 = 150 + 200 = 350$;
+$a_4 = 175 + 200 = 375$. Cada termo exige o anterior: para achar $a_{100}$
+por esse caminho seriam 99 contas. Esta lição troca a recorrência por uma
+fórmula direta.
+
+</details>
+
+## Numa progressão aritmética, a soma sai dobrando a escada
+
+Comece pelo caso mais simples de lista com regra fixa. Uma pessoa guarda
+R\$ 100 no primeiro mês e aumenta o depósito em R\$ 20 a cada mês:
+100, 120, 140, 160, … Cada número é o anterior **mais** 20.
+
+> Uma **progressão aritmética** (PA) é uma sequência em que cada termo é o
+> anterior mais um número fixo $d$, a **diferença**:
+>
+> $$
+> a_{n+1} = a_n + d \quad \text{para todo } n \ge 1.
+> $$
+
+Somar $d$ uma vez por passo, $n - 1$ vezes, leva do primeiro termo ao termo de
+número $n$: $a_n = a_1 + (n - 1)\,d$. Nos depósitos, $a_{24} = 100 + 23 \times 20 = 560$.
+
+Exemplo: $3, 7, 11, 15$ é uma PA de diferença 4. Contraexemplo:
+$1, 4, 9, 16$ não é, porque as diferenças são 3, 5 e 7, e não um número fixo.
+A diferença pode ser negativa ($10, 7, 4, 1$, com $d = -3$) ou zero
+($5, 5, 5$).
+
+Muitos livros escolares chamam $d$ de **razão** da PA e escrevem $r$. Aqui o
+$r$ fica reservado para a progressão geométrica, como nos livros de cálculo.
+O $d$ da PA é só desta seção: no remédio, $d$ voltará a ser a dose.
+
+Agora a soma. Quanto dá $1 + 2 + 3 + 4$? Desenhe cada parcela como uma coluna
+de quadradinhos: uma escada de 4 degraus. Faça com as mãos:
+
+1. Desenhe a escada de colunas 1, 2, 3 e 4.
+2. Desenhe uma cópia dela de cabeça para baixo.
+3. Encaixe a cópia por cima da escada.
+4. Conte o retângulo: 4 colunas e 5 linhas.
+
+<SerieGeoEscada
+  caption="A escada 1 + 2 + … + n (azul) e uma cópia de cabeça para baixo (laranja). Encaixadas, formam um retângulo de n colunas por n + 1 linhas. Mova o deslizante: o retângulo sempre tem o dobro dos quadradinhos da escada."
+/>
+
+Cada coluna do retângulo tem a altura de uma coluna da escada mais a altura
+da coluna da cópia que caiu em cima dela: $1 + 4$, $2 + 3$, $3 + 2$, $4 + 1$.
+Todas dão 5. São 4 colunas de 5, então duas escadas têm $4 \times 5 = 20$
+quadradinhos, e uma escada tem 10. Com $n$ degraus, as colunas somam $n + 1$
+e são $n$ colunas:
+
+$$
+1 + 2 + \ldots + n = \frac{n\,(n + 1)}{2}.
+$$
+
+Conta-se que Gauss, ainda menino, somou assim $1 + 2 + \ldots + 100$:
+$\frac{100 \times 101}{2} = 5\,050$.
+
+O mesmo encaixe vale para qualquer PA. Escreva a soma de frente para trás e
+de trás para frente, uma em cima da outra. Em cada coluna, o termo de cima
+sobe $d$ e o de baixo desce $d$, então toda coluna dá o mesmo que a primeira,
+$a_1 + a_n$. São $n$ colunas iguais:
+
+> **Soma de uma PA:** $\displaystyle a_1 + a_2 + \ldots + a_n = \frac{n\,(a_1 + a_n)}{2}$.
+> Em palavras: o número de termos vezes a média entre o primeiro e o último.
+
+**E se a PA não acabasse?** Com $a_n = a_1 + (n - 1)d$ na fórmula, a soma
+dos $n$ primeiros termos fica $n\,a_1 + d\,\frac{n(n - 1)}{2}$. Com
+$d \neq 0$, a parcela com $n^2$ manda, e a soma vai a $+\infty$ ou a
+$-\infty$. Com $d = 0$, a soma é $n\,a_1$, que vai a $+\infty$ ou a $-\infty$, a
+menos que $a_1 = 0$. Por isso uma PA infinita nunca tem soma finita, salvo a
+lista de zeros. Para somar infinitas parcelas e obter um número, as parcelas
+precisam encolher, e a progressão seguinte faz exatamente isso.
+
+<details>
+<summary>Confira: quanto dá 2 + 4 + 6 + … + 40?</summary>
+
+É uma PA com $a_1 = 2$, $d = 2$ e último termo 40. O número de termos é
+$\frac{40 - 2}{2} + 1 = 20$. A soma é $\frac{20 \times (2 + 40)}{2} = 420$.
+Outro caminho: é $2 \times (1 + \ldots + 20) = 2 \times 210 = 420$.
+
+</details>
+
+## Numa progressão geométrica, cada termo é o anterior vezes r
+
+Nos juros compostos da [6.2](../../exponenciais-e-logaritmos/funcao-exponencial),
+R\$ 1.000 a 10% ao ano viram 1 000, 1 100, 1 210, 1 331, … Cada número é o
+anterior **vezes** 1,1. No remédio da 6.3, uma dose de 200 mg vira 200, 100,
+50, 25 a cada 6 horas: cada número é o anterior vezes $\frac{1}{2}$.
+
+> Uma **progressão geométrica** (PG) é uma sequência em que cada termo é o
+> anterior vezes um número fixo $r$, a **razão**. Com primeiro termo $a$,
+> os termos são
+>
+> $$
+> a,\ a\,r,\ a\,r^2,\ a\,r^3,\ \ldots
+> $$
+>
+> e o termo de índice $k$ é $a\,r^k$, com $k = 0, 1, 2, \ldots$
+
+Nesta lição a PG começa no índice 0, para que o expoente seja o próprio
+índice: o primeiro termo é $a\,r^0 = a$.
+
+Exemplo: $81, -27, 9, -3$ é uma PG de razão $-\frac{1}{3}$, porque cada termo
+é o anterior vezes $-\frac{1}{3}$; razão negativa troca o sinal a cada passo.
+Contraexemplo: $1, 4, 9, 16$ também não é PG, porque as divisões
+$\frac{4}{1}, \frac{9}{4}, \frac{16}{9}$ dão 4, 2,25 e 1,78. A troca de óleo
+da [6.4 Misturas e trocas sucessivas](../../exponenciais-e-logaritmos/misturas-e-trocas-sucessivas)
+é outra PG: a fração de óleo antigo depois de cada troca é a anterior vezes
+$\frac{6}{11}$.
+
+Separe as duas progressões de frente: **na PA, o passo soma $d$; na PG, o
+passo multiplica por $r$.** A lista constante $5, 5, 5$ é as duas coisas ao
+mesmo tempo: PA com $d = 0$ e PG com $r = 1$.
+
+Agora volte ao remédio. A quantidade logo depois da dose 4 é 375 mg. De onde
+vêm esses 375? Separe por dose de origem:
+
+- a dose 4 acabou de entrar: 200 mg;
+- a dose 3 entrou 6 horas antes e já caiu à metade: 100 mg;
+- a dose 2 entrou 12 horas antes: 50 mg;
+- a dose 1 entrou 18 horas antes: 25 mg.
+
+<SerieGeoDoseCamadas
+  caption="Cada barra é a quantidade logo depois de uma dose, separada pela dose de onde o remédio veio. A barra seguinte nasce da anterior: todas as camadas caem à metade, e uma camada nova de 200 mg entra por cima. A altura de cada barra é 200 + 100 + 50 + …, uma soma de PG."
+/>
+
+Então $a_4 = 200 + 100 + 50 + 25 = 375$. A quantidade no corpo não é uma
+PG: ela é a **soma** dos termos de uma PG, a de primeiro termo 200 e razão
+$\frac{1}{2}$. Em geral,
+
+$$
+a_n = 200 + 200 \times \tfrac{1}{2} + 200 \times \left(\tfrac{1}{2}\right)^2 + \ldots + 200 \times \left(\tfrac{1}{2}\right)^{n - 1}.
+$$
+
+São $n$ parcelas, uma por dose tomada. A recorrência da 9.52 diz a mesma
+coisa: multiplicar $a_n$ por $\frac{1}{2}$ derruba cada camada à metade, e o
+$+\,200$ põe a camada nova.
+
+<details>
+<summary>Confira: escreva a₆ como soma de parcelas e confira com a tabela da 9.52.</summary>
+
+São 6 doses, então 6 parcelas:
+$a_6 = 200 + 100 + 50 + 25 + 12{,}5 + 6{,}25 = 393{,}75$. É o sexto valor da
+tabela.
+
+</details>
+
+## A soma finita de uma PG sai subtraindo a lista deslocada
+
+Para achar $a_{100}$ do remédio, somar 100 parcelas uma a uma é trabalhoso.
+Queremos uma fórmula. A ideia vem de reparar que **multiplicar a soma por
+$r$ quase não muda a lista de parcelas**: cada parcela vira a parcela
+seguinte.
+
+Faça com $S_4 = 200 + 100 + 50 + 25$ e $r = \frac{1}{2}$:
+
+1. Escreva as parcelas de $S_4$ numa fila.
+2. Multiplique cada uma por $\frac{1}{2}$ e escreva a nova fila embaixo:
+   $100 + 50 + 25 + 12{,}5$. Pela distributiva, essa fila soma
+   $\frac{1}{2}\,S_4$.
+3. Deslize a fila de baixo uma casa para a direita: cada parcela fica embaixo
+   de uma parcela igual.
+4. Subtraia a fila de baixo da de cima. As duplas iguais se cancelam.
+
+<SerieGeoDeslocada
+  caption="Em cima, as parcelas de S₄; embaixo, as de ½ S₄, que são as mesmas deslocadas uma casa. Depois do deslize, as duplas iguais se cancelam na subtração. Sobram só a primeira parcela de cima (200) e a última de baixo (12,5)."
+/>
+
+Sobra $S_4 - \frac{1}{2}\,S_4 = 200 - 12{,}5 = 187{,}5$. O lado esquerdo é
+$\frac{1}{2}\,S_4$, então $S_4 = 375$, o $a_4$ do remédio.
+
+A mesma conta com letras. Chame de $S_n$ a soma dos $n$ primeiros termos:
+
+$$
+\begin{array}{rcrcrcrcrcr}
+S_n &=& a &+& ar &+& ar^2 &+& \cdots &+& ar^{n-1} \\[2pt]
+r\,S_n &=& && ar &+& ar^2 &+& \cdots &+& ar^{n-1} + ar^n \\[2pt]
+\hline
+S_n - r\,S_n &=& a &&&&&&&& -\ ar^n
+\end{array}
+$$
+
+A segunda linha é a primeira vezes $r$, pela distributiva: cada parcela
+$ar^k$ vira $ar^{k+1}$. O que muda é a escrita: a fila de baixo começa uma
+casa depois e termina uma casa depois. O que permanece é que todas as
+parcelas do meio aparecem nas duas filas, por isso se cancelam. Sobra
+$(1 - r)\,S_n = a - ar^n = a\,(1 - r^n)$. Para isolar $S_n$, divide-se pelos
+dois lados por $1 - r$, e isso só é permitido quando $1 - r \neq 0$:
+
+> **Soma finita de uma PG.** Para $r \neq 1$,
+>
+> $$
+> S_n = a + ar + \ldots + ar^{n-1} = \sum_{k=0}^{n-1} a\,r^k = a\,\frac{1 - r^n}{1 - r}.
+> $$
+>
+> Para $r = 1$, todas as parcelas valem $a$, e $S_n = n\,a$.
+
+Confira com um caso em que $r > 1$: $1 + 2 + 4 + 8$, com $a = 1$, $r = 2$ e
+$n = 4$. A fórmula dá $\frac{1 - 16}{1 - 2} = \frac{-15}{-1} = 15$, a mesma
+soma da pergunta 2 das ideias anteriores. **A fórmula finita vale para qualquer
+$r \neq 1$**, também para $r$ maior que 1 ou negativo, porque $S_n$ é uma soma
+de $n$ números, um número de verdade, e a conta $S_n - r\,S_n$ é legítima.
+
+No remédio, $a = 200$, $r = \frac{1}{2}$, e a soma das $n$ parcelas é
+
+$$
+a_n = 200 \times \frac{1 - \left(\frac{1}{2}\right)^n}{1 - \frac{1}{2}} = 400\,\left(1 - \left(\tfrac{1}{2}\right)^n\right).
+$$
+
+Com $n = 4$: $400 \times \left(1 - \frac{1}{16}\right) = 400 \times \frac{15}{16} = 375$ ✓.
+Agora $a_{100}$ sai numa conta só: $400\,(1 - 2^{-100})$. A diferença para
+400 é $400 \times 2^{-100} \approx 3 \times 10^{-28}$ mg.
+
+<details>
+<summary>Confira: quanto dá 3 + 6 + 12 + … + 3 × 2⁹?</summary>
+
+É uma PG com $a = 3$ e $r = 2$, e os expoentes vão de 0 a 9: são 10 termos.
+$S_{10} = 3 \times \frac{1 - 2^{10}}{1 - 2} = 3 \times \frac{-1023}{-1} = 3\,069$.
+Se você usou $n = 9$, contou os expoentes de 1 a 9 e esqueceu o termo
+$3 \times 2^0 = 3$.
+
+</details>
+
+## Uma série é o limite das somas parciais
+
+Até aqui as somas tinham fim. O remédio pergunta outra coisa: o que acontece
+com $a_n$ quando $n$ cresce sem parar? Isso é somar infinitas parcelas, e uma
+soma infinita não se faz parcela por parcela: ela nunca terminaria. Veja
+primeiro um caso que dá para ver.
+
+Pinte um quadrado de área 1 assim: pinte metade dele; depois, metade do que
+ficou vazio; depois, metade do que ainda ficou vazio; e siga.
+
+<SerieGeoQuadrado
+  caption="Um quadrado de área 1. Cada pedaço pintado é metade do que ainda estava vazio, e por isso tem metade da área do pedaço anterior: 1/2, 1/4, 1/8, … O vazio (tracejado) é sempre igual ao último pedaço pintado. Mova o deslizante: o vazio encolhe à metade a cada pedaço."
+/>
+
+Depois de $n$ pedaços, a área pintada é
+$S_n = \frac{1}{2} + \frac{1}{4} + \ldots + \frac{1}{2^n}$, e o vazio tem área
+$\frac{1}{2^n}$. Por isso $S_n = 1 - \frac{1}{2^n}$: o que está pintado é o
+quadrado inteiro menos o vazio. Duas coisas acontecem ao mesmo tempo:
+
+- **nenhuma soma $S_n$ chega a 1**, porque sempre sobra um vazio de área
+  positiva;
+- **o vazio fica menor que qualquer tamanho**, porque
+  $\frac{1}{2^n} \to 0$ (pergunta 3 das ideias anteriores). Então $S_n \to 1$.
+
+Faz sentido dizer que a soma infinita $\frac{1}{2} + \frac{1}{4} + \ldots$
+**vale** 1: é o número de que as somas parciais se aproximam tanto quanto se
+queira. Essa é a definição.
+
+> Uma **série** é uma soma infinita $a_0 + a_1 + a_2 + \ldots$, escrita
+> $\sum_{k=0}^{+\infty} a_k$. A **soma parcial** $S_n$ é a soma dos $n$
+> primeiros termos. A série **converge** quando a sequência
+> $S_1, S_2, S_3, \ldots$ tem limite $S$, um número real; nesse caso
+> $S$ é a **soma** da série, e escreve-se
+>
+> $$
+> \sum_{k=0}^{+\infty} a_k = \lim_{n \to +\infty} S_n = S.
+> $$
+>
+> Quando as somas parciais não têm limite real, a série **diverge**, e o
+> símbolo $\sum_{k=0}^{+\infty} a_k$ não representa número nenhum.
+
+É a mesma ideia da [9.50 Integrais impróprias](./integrais-improprias): lá, a
+área até o infinito era o limite das áreas até $b$; aqui, a soma infinita é o
+limite das somas até $n$. E o $S_n$ é parente do $S_n$ das somas de Riemann
+da 9.23: as duas letras vêm de “soma”, e as duas viram outra coisa no
+limite.
+
+Exemplo: $\sum_{k=1}^{+\infty} \frac{1}{2^k}$ converge e vale 1 (o quadrado).
+Contraexemplos, um de cada jeito de divergir:
+
+- $1 + 1 + 1 + \ldots$ tem $S_n = n$, que vai a $+\infty$. Também se escreve
+  $\sum_{k=0}^{+\infty} 1 = +\infty$, mas o $+\infty$ aí não é uma soma: é o
+  aviso de que as somas parciais crescem sem limite;
+- $1 - 1 + 1 - 1 + \ldots$ tem somas parciais $1, 0, 1, 0, \ldots$, que pulam
+  e não têm limite.
+
+Três objetos se confundem aqui, e vale separá-los: **o termo $a_k$** é um
+número da lista; **a soma parcial $S_n$** é a soma dos $n$ primeiros; **a
+série** é o limite das somas parciais. Os termos formam uma sequência, as
+somas parciais formam outra, e a série converge quando a **segunda** tem
+limite. No quadrado, os termos vão a 0 e as somas parciais vão a 1.
+
+**Sobre o infinito do somatório.** Este curso escreve o limite de cima com
+sinal, $\sum_{k=0}^{+\infty}$, pela mesma regra dos limites e das integrais
+impróprias. Fora daqui, nos livros e nos artigos, você vai encontrar
+$\sum_{k=0}^{\infty}$, sem o sinal. É a mesma coisa: o índice $k$ só anda
+para cima, então não há outro infinito com que confundir.
+
+<details>
+<summary>Confira: as somas parciais de 1 − 1 + 1 − … pulam entre 1 e 0. Por que não dá para dizer que a série vale 1/2, a média dos dois?</summary>
+
+Porque o valor de uma série é, por definição, o limite das somas parciais, e
+uma sequência que pula entre 1 e 0 não tem limite (9.52): ela não fica perto
+de nenhum número, nem de $\frac{1}{2}$, de que as duas ficam a $\frac{1}{2}$
+de distância. Dizer “vale $\frac{1}{2}$” seria usar outra definição de soma,
+que não é a deste curso.
+
+</details>
+
+## A série geométrica converge quando o tamanho de r é menor que 1
+
+Agora a série que resolve o remédio e o título:
+
+$$
+\sum_{k=0}^{+\infty} a\,r^k = a + ar + ar^2 + \ldots, \qquad a \neq 0.
+$$
+
+A soma parcial já tem fórmula. Para $r \neq 1$, $S_n = a\,\frac{1 - r^n}{1 - r}$,
+e nessa fórmula só $r^n$ depende de $n$. **Então o destino de $S_n$ é o
+destino de $r^n$**, e a pergunta 3 das ideias anteriores já respondeu essa questão.
+Antes da conta, preveja com a figura: mova o deslizante e veja para que
+valores de $r$ os pontos assentam numa altura.
+
+<SerieGeoSomas
+  termo={(k, r) => r ** k}
+  inicio={0}
+  r={0.5}
+  rSlider={[-1.1, 1.1, 0.1]}
+  N={15}
+  y={[-2, 12]}
+  termoTex={(r) => `(${texNum(r, 2)})^k`}
+  limite={(r) => (Math.abs(r) < 1 ? 1 / (1 - r) : null)}
+  limiteTex={(r) => `\\frac{1}{1 - r} = ${texNum(1 / (1 - r), 3)}`}
+  explorer="serie-razao"
+  caption="A série geométrica com a = 1 e razão r. As barras são os termos rᵏ; os pontos, as somas parciais. Com o tamanho de r menor que 1, os pontos assentam na linha tracejada 1/(1 − r). Com r = 1 sobem sem parar; com r = −1 pulam entre 1 e 0; com o tamanho de r maior que 1, se afastam. Setas na borda: a soma saiu da janela."
+/>
+
+Agora a conta, caso a caso.
+
+- **Com $\lvert r \rvert < 1$:** $r^n \to 0$, então
+  $S_n \to a\,\frac{1 - 0}{1 - r} = \frac{a}{1 - r}$. A série converge.
+- **Com $r = 1$:** $S_n = n\,a$, que vai a $+\infty$ (se $a > 0$) ou a
+  $-\infty$ (se $a < 0$). Diverge.
+- **Com $r = -1$:** as somas parciais pulam entre $a$ e $0$. Diverge.
+- **Com $\lvert r \rvert > 1$:** se $S_n$ tivesse um limite $S$, então
+  $r^n = 1 - \frac{(1 - r)\,S_n}{a}$, isolando $r^n$ na fórmula, também
+  teria um limite. Mas $r^n$ não tem limite real com $\lvert r \rvert > 1$.
+  Diverge.
+
+> **Série geométrica.** Para $a \neq 0$,
+>
+> $$
+> \sum_{k=0}^{+\infty} a\,r^k = \frac{a}{1 - r} \qquad \text{quando } \lvert r \rvert < 1,
+> $$
+>
+> e a série diverge quando $\lvert r \rvert \ge 1$. Em palavras: a soma é o
+> **primeiro termo** dividido por **um menos a razão**, e só existe quando a
+> razão tem tamanho menor que 1.
+
+A condição está nos dois sentidos: converge **se e somente se**
+$\lvert r \rvert < 1$. (Com $a = 0$, todos os termos são zero e a soma é 0
+para qualquer $r$, um caso sem interesse.)
+
+Confira com o quadrado: $\frac{1}{2} + \frac{1}{4} + \ldots$ tem primeiro
+termo $\frac{1}{2}$ e razão $\frac{1}{2}$, e
+$\frac{1/2}{1 - 1/2} = 1$ ✓.
+
+**Erro comum: usar $\frac{a}{1 - r}$ com $\lvert r \rvert \ge 1$.** A
+fórmula aplicada a $1 + 2 + 4 + 8 + \ldots$ “dá” $\frac{1}{1 - 2} = -1$: uma
+soma de números positivos dando negativo. A contradição denuncia o erro. A
+fórmula vem do limite $r^n \to 0$, e com $r = 2$ esse limite não existe:
+$2^n \to +\infty$. A fórmula finita $S_n = \frac{1 - 2^n}{1 - 2} = 2^n - 1$
+continua certa; o que não existe é o limite dela.
+
+<details>
+<summary>Confira: quanto vale 5 − 5/2 + 5/4 − 5/8 + …?</summary>
+
+Primeiro termo $a = 5$; cada termo é o anterior vezes $-\frac{1}{2}$, então
+$r = -\frac{1}{2}$, e $\lvert r \rvert < 1$. A soma é
+$\frac{5}{1 - (-1/2)} = \frac{5}{3/2} = \frac{10}{3} \approx 3{,}33$. As somas
+parciais $5;\ 2{,}5;\ 3{,}75;\ 3{,}125;\ \ldots$ ficam ora acima, ora abaixo
+de $\frac{10}{3}$, cada vez mais perto.
+
+</details>
+
+## A conta S − rS na soma infinita só vale depois de saber que a soma existe
+
+Há um atalho tentador. Chame a soma infinita de $S$, multiplique por $r$,
+subtraia, e pronto: $S - rS = a$, então $S = \frac{a}{1 - r}$. Para
+$\lvert r \rvert < 1$ o atalho acerta. Mas veja o que ele faz com as séries
+que divergem.
+
+<SerieGeoSomas
+  termo={(k) => (-1) ** k}
+  inicio={0}
+  N={12}
+  y={[-0.6, 1.6]}
+  termoTex={() => '(-1)^k'}
+  digits={2}
+  semLimite="As somas parciais pulam entre 1 e 0, e não se aproximam de nenhum número: a série diverge."
+  explorer="serie-alternada"
+  caption="A série 1 − 1 + 1 − 1 + …, que é a série geométrica com r = −1. As barras sobem e descem, e os pontos pulam entre 1 e 0 sem assentar em altura nenhuma."
+/>
+
+- Com $S = 1 - 1 + 1 - 1 + \ldots$, o atalho diz $S = 1 - S$, e então
+  $S = \frac{1}{2}$. Mas as somas parciais, na figura, pulam entre 1 e 0: não
+  há número $S$ nenhum.
+- Com $S = 1 + 2 + 4 + 8 + \ldots$, o atalho diz $S = 1 + 2S$, e então
+  $S = -1$. Uma soma de positivos dando negativo.
+
+Onde está a falha? A conta $S - rS$ trata $S$ como um número: multiplica,
+subtrai, isola. **Essas operações só valem para números.** Se a série
+diverge, o símbolo $S$ não representa número algum, e operar com ele é
+operar com nada. A dedução da seção da soma finita não tem esse problema:
+lá, $S_n$ é uma soma de $n$ números, sempre um número, e o limite vem
+**depois**.
+
+> **Regra:** manipular uma soma infinita como se fosse um número só é
+> permitido depois de provar que ela converge. O caminho seguro é fazer a
+> conta na soma finita $S_n$ e passar ao limite no fim.
+
+<details>
+<summary>Confira: quando o tamanho de r é menor que 1, o atalho S − rS dá a resposta certa. Então ele é uma prova nesse caso?</summary>
+
+Só se antes se souber que a série converge. Com a fórmula de $S_n$ e
+$r^n \to 0$, sabemos; aí o atalho vira uma conta legítima com um número $S$,
+e confirma $\frac{a}{1 - r}$. Sem essa informação, o mesmo atalho “provaria”
+também o $S = -1$ da série de potências de 2.
+
+</details>
+
+## Resolvendo o remédio: o nível de equilíbrio
+
+Volte ao motivador. A quantidade logo depois da dose $n$ é a soma parcial
+$a_n = S_n$ da série geométrica de primeiro termo 200 e razão
+$r = \frac{1}{2}$ (agora $d$ é a dose, 200 mg, e não a diferença de uma PA). Como $\lvert r \rvert < 1$, ela converge:
+
+$$
+\lim_{n \to +\infty} a_n = \sum_{k=0}^{+\infty} 200 \times \left(\tfrac{1}{2}\right)^k = \frac{200}{1 - \frac{1}{2}} = 400 \text{ mg}.
+$$
+
+O 400 é a dose dividida pela fração que o corpo elimina entre doses:
+$\frac{200}{1/2}$. Em geral, com dose $d$ e fração restante $r$, o **nível de
+equilíbrio** é
+
+$$
+\frac{d}{1 - r}.
+$$
+
+Logo **antes** de cada dose, a quantidade é $r$ vezes a de logo depois, e ela
+encosta em $r \times 400 = 200$ mg. A serra passa a oscilar entre 200 e
+400 mg.
+
+<SerieGeoDoseSerra
+  equilibrio
+  intervalos
+  explorer="dose-serra-equilibrio"
+  caption="A mesma dose de 200 mg, com três intervalos. As linhas tracejadas são os dois níveis em que a serra encosta: d/(1 − r) logo depois da dose e r·d/(1 − r) logo antes. Intervalo maior deixa r menor (o corpo elimina mais entre doses) e o nível mais baixo."
+/>
+
+Dois cuidados com o 400.
+
+- **Nenhuma dose leva exatamente a 400.** A 9.52 provou isso nos
+  exercícios; a fórmula finita mostra a razão numa linha:
+  $400 - a_n = 400 \times \left(\frac{1}{2}\right)^n$, que é positivo para todo
+  $n$. O limite é 400, e todos os termos ficam abaixo dele.
+- **O atalho do ponto fixo pede a mesma cautela da seção anterior.** Se
+  $a_n \to L$, a recorrência $a_{n+1} = r\,a_n + d$ passa ao limite dos dois
+  lados e dá $L = rL + d$, então $L = \frac{d}{1 - r}$. É uma conta rápida,
+  mas ela supõe que o limite existe. Com $r = 2$, a mesma conta daria
+  $L = -200$, e a sequência $200, 600, 1\,400, \ldots$ cresce sem parar. A
+  série geométrica é o que garante que, com $\lvert r \rvert < 1$, o limite
+  existe.
+
+Os outros intervalos da figura saem da mesma fórmula. A cada $T$ horas, a
+fração restante é $r = \left(\frac{1}{2}\right)^{T/6}$ (a meia-vida é de 6
+horas). A cada 9 horas, $r = \left(\frac{1}{2}\right)^{1{,}5} \approx 0{,}354$
+e o nível cai para $\frac{200}{1 - 0{,}354} \approx 309{,}4$ mg; a cada 3
+horas, $r = \left(\frac{1}{2}\right)^{0{,}5} = \frac{1}{\sqrt{2}} \approx 0{,}707$
+e o nível sobe para $\approx 682{,}8$ mg.
+
+<details>
+<summary>Confira: com 300 mg a cada 6 horas, qual é o nível de equilíbrio?</summary>
+
+$r = \frac{1}{2}$ continua (o intervalo é a meia-vida), e
+$\frac{300}{1 - 1/2} = 600$ mg logo depois da dose, 300 mg logo antes. O
+nível é proporcional à dose: dose 1,5 vez maior, nível 1,5 vez maior.
+
+</details>
+
+## Resolvendo o título: a perpetuidade vale R\$ 2.000
+
+O título paga R\$ 100 por ano para sempre, a partir de daqui a um ano, com
+juros de 5% ao ano. Pela pergunta 1 das ideias anteriores, o pagamento do ano $k$ vale
+hoje $\frac{100}{1{,}05^k}$. O valor do título hoje é a soma de todos:
+
+$$
+\sum_{k=1}^{+\infty} \frac{100}{1{,}05^k} = \frac{100}{1{,}05} + \frac{100}{1{,}05^2} + \frac{100}{1{,}05^3} + \ldots
+$$
+
+**Previsão.** Os primeiros pagamentos valem quase R\$ 100 cada, e os
+distantes quase nada: o de daqui a 50 anos vale menos de R\$ 9. A soma deve
+ser grande, mas finita.
+
+É uma série geométrica: cada termo é o anterior dividido por 1,05, então
+$r = \frac{1}{1{,}05}$, e $\lvert r \rvert < 1$. **Cuidado com o primeiro
+termo:** a soma começa em $k = 1$, e o primeiro termo é
+$a = \frac{100}{1{,}05}$, não 100.
+
+$$
+\frac{a}{1 - r} = \frac{\frac{100}{1{,}05}}{1 - \frac{1}{1{,}05}} = \frac{\frac{100}{1{,}05}}{\frac{0{,}05}{1{,}05}} = \frac{100}{0{,}05} = 2\,000.
+$$
+
+No passo do meio, $1 - \frac{1}{1{,}05} = \frac{1{,}05 - 1}{1{,}05}$: o
+denominador comum é 1,05. Depois, os dois $1{,}05$ se cancelam, porque
+dividir por $\frac{0{,}05}{1{,}05}$ é multiplicar por $\frac{1{,}05}{0{,}05}$.
+
+<SerieGeoSomas
+  termo={(k) => 100 / 1.05 ** k}
+  inicio={1}
+  N={80}
+  y={[0, 2200]}
+  termoTex={() => '\\frac{100}{1{,}05^k}'}
+  limite={() => 2000}
+  limiteTex={() => '2000'}
+  digits={2}
+  explorer="perpetuidade"
+  caption="O título perpétuo, em reais. Cada barra é o valor de hoje do pagamento do ano n; os pontos são o valor dos n primeiros pagamentos somados. Os 80 primeiros pagamentos valem cerca de 1 959,65 reais, e a soma encosta em 2 000."
+/>
+
+O título vale **R\$ 2.000**. Há uma conferência que não usa série: R\$ 2.000
+aplicados a 5% rendem exatamente R\$ 100 por ano. Quem tem R\$ 2.000 hoje
+pode retirar R\$ 100 todo ano para sempre, sem nunca mexer no principal. Por
+isso o título e os R\$ 2.000 valem o mesmo.
+
+**Erro comum: o primeiro termo errado.** Usar $a = 100$ dá
+$\frac{100}{1 - 1/1{,}05} = 2\,100$ reais. Esse é o valor de outro título,
+que faz o primeiro pagamento hoje, e ele vale R\$ 100 a mais porque inclui um
+pagamento a mais, sem desconto nenhum. Para não errar, escreva os dois
+primeiros termos da soma antes de usar a fórmula: o primeiro é $a$, e a
+divisão do segundo pelo primeiro é $r$.
+
+<details>
+<summary>Confira: com juros de 4% ao ano, quanto vale a mesma perpetuidade de R\$ 100?</summary>
+
+O mesmo raciocínio dá $\frac{100}{0{,}04} = 2\,500$ reais. Juros menores
+descontam menos os pagamentos distantes, e o título vale mais. A regra que
+sobrou da conta é: perpetuidade = pagamento anual dividido pela taxa.
+
+</details>
+
+## A dízima 0,999… é uma série geométrica, e vale 1
+
+O que o símbolo $0{,}999\ldots$ quer dizer? Ele não é o número
+$0{,}9$, nem $0{,}99$, nem nenhuma dessas escritas com uma quantidade fixa de
+noves: cada uma delas é menor que 1. A escrita com reticências é a série
+
+$$
+0{,}999\ldots = \frac{9}{10} + \frac{9}{100} + \frac{9}{1\,000} + \ldots = \sum_{k=1}^{+\infty} \frac{9}{10^k},
+$$
+
+e as escritas $0{,}9;\ 0{,}99;\ 0{,}999$ são as somas parciais $S_1, S_2, S_3$.
+
+<SerieGeoSomas
+  termo={(k) => 9 / 10 ** k}
+  inicio={1}
+  N={6}
+  y={[0, 1.12]}
+  termoTex={() => '\\frac{9}{10^k}'}
+  limite={() => 1}
+  limiteTex={() => '1'}
+  digits={6}
+  explorer="dizima"
+  caption="A dízima 0,999… como série. As somas parciais 0,9; 0,99; 0,999; … ficam a 0,1, 0,01, 0,001 de distância de 1. Cada nove a mais divide a distância por 10."
+/>
+
+Primeiro termo $\frac{9}{10}$, razão $\frac{1}{10}$:
+
+$$
+0{,}999\ldots = \frac{\frac{9}{10}}{1 - \frac{1}{10}} = \frac{\frac{9}{10}}{\frac{9}{10}} = 1.
+$$
+
+Não é uma aproximação: $0{,}999\ldots$ e $1$ são duas escritas do mesmo
+número, como $\frac{1}{2}$ e $0{,}5$. A sensação de que “falta um
+pouquinho” vem de olhar uma soma parcial, que sempre fica abaixo de 1. A
+série é o limite, e o limite é 1. O mesmo raciocínio converte qualquer dízima
+periódica em fração: $0{,}333\ldots = \frac{3/10}{9/10} = \frac{1}{3}$.
+
+<details>
+<summary>Confira: escreva 0,2727… como fração.</summary>
+
+O bloco “27” se repete, então os termos são $\frac{27}{100}$,
+$\frac{27}{10\,000}, \ldots$: primeiro termo $\frac{27}{100}$, razão
+$\frac{1}{100}$. A soma é
+$\frac{27/100}{99/100} = \frac{27}{99} = \frac{3}{11}$. Confira na
+calculadora: $3 \div 11 = 0{,}272727\ldots$
+
+</details>
+
+## Pesos crescentes: a soma de k vezes r elevado a k − 1
+
+O bloco de probabilidade vai precisar de uma série que não é geométrica, mas
+nasce dela:
+
+$$
+\sum_{k=1}^{+\infty} k\,r^{k-1} = 1 + 2r + 3r^2 + 4r^3 + \ldots
+$$
+
+Cada termo é uma potência de $r$ com um peso, o próprio $k$. A divisão de um
+termo pelo anterior não é fixa (com $r = \frac{1}{2}$ dá $1$, depois
+$\frac{3}{4}$, depois $\frac{2}{3}$), então a fórmula da série geométrica não
+se aplica diretamente. E pela seção anterior, não podemos chamar a soma de
+$S$ e fazer contas com ela antes de saber que ela converge. O caminho seguro
+é o de sempre: fazer a conta na soma finita.
+
+**Passo 1: a soma finita.** Seja $T_n = 1 + 2r + 3r^2 + \ldots + n\,r^{n-1}$.
+Multiplique por $r$ e desloque uma casa, como na soma finita da PG:
+
+$$
+\begin{array}{rcrcrcrcrcl}
+T_n &=& 1 &+& 2r &+& 3r^2 &+& \cdots &+& n\,r^{n-1} \\[2pt]
+r\,T_n &=& && r &+& 2r^2 &+& \cdots &+& (n - 1)\,r^{n-1} + n\,r^n \\[2pt]
+\hline
+T_n - r\,T_n &=& 1 &+& r &+& r^2 &+& \cdots &+& r^{n-1} - n\,r^n
+\end{array}
+$$
+
+Desta vez as colunas não se cancelam: em cada uma, o peso de cima é 1 maior
+que o de baixo, e sobra **uma** cópia da potência. As sobras formam a soma
+finita de uma PG, que já tem fórmula. Então, para $r \neq 1$,
+
+$$
+(1 - r)\,T_n = \frac{1 - r^n}{1 - r} - n\,r^n,
+\qquad
+T_n = \frac{1 - r^n}{(1 - r)^2} - \frac{n\,r^n}{1 - r}.
+$$
+
+**Passo 2: o limite.** Com $\lvert r \rvert < 1$, $r^n \to 0$. Falta
+$n\,r^n$, que é um produto de algo que cresce ($n$) com algo que encolhe
+($r^n$). Para $0 < r < 1$, escreva $n\,r^n = \frac{n}{b^n}$ com
+$b = \frac{1}{r} > 1$. A função $\frac{x}{b^x}$ tem a forma
+$\frac{+\infty}{+\infty}$ quando $x \to +\infty$, e pela
+[9.22 Regra de L'Hôpital](../calculo-1/regra-de-lhopital) o limite é o de
+$\frac{1}{b^x \ln b}$, que é 0. Os valores $\frac{n}{b^n}$ são os valores da
+função nos inteiros: se a função fica tão perto de 0 quanto se queira a
+partir de algum $x$, os valores nos inteiros também ficam. Então
+$n\,r^n \to 0$. Para $-1 < r < 0$, o tamanho $\lvert n\,r^n \rvert = n\,\lvert r \rvert^n$
+é o mesmo caso com $\lvert r \rvert$ no lugar de $r$, e também vai a 0; com
+$r = 0$, $n\,r^n = 0$. Portanto
+
+> Para $\lvert r \rvert < 1$:
+>
+> $$
+> \sum_{k=1}^{+\infty} k\,r^{k-1} = \frac{1}{(1 - r)^2}.
+> $$
+
+<SerieGeoSomas
+  termo={(k) => k * 0.5 ** (k - 1)}
+  inicio={1}
+  N={15}
+  y={[0, 4.5]}
+  termoTex={() => 'k\\left(\\tfrac{1}{2}\\right)^{k-1}'}
+  limite={() => 4}
+  limiteTex={() => '\\frac{1}{(1 - 1/2)^2} = 4'}
+  digits={4}
+  explorer="serie-pesos"
+  caption="A série 1 + 2·(1/2) + 3·(1/4) + … Os termos (barras) começam iguais, 1 e 1, e só depois encolhem: o peso k cresce, mas a potência de 1/2 encolhe mais depressa. As somas parciais encostam em 4."
+/>
+
+Com $r = \frac{1}{2}$: $\frac{1}{(1/2)^2} = 4$. E multiplicando tudo por
+$r = \frac{1}{2}$, cada termo $k\,\left(\frac{1}{2}\right)^{k-1}$ vira
+$k\,\left(\frac{1}{2}\right)^{k}$:
+
+$$
+\sum_{k=1}^{+\infty} k\,\left(\tfrac{1}{2}\right)^{k} = 1 \times \tfrac{1}{2} + 2 \times \tfrac{1}{4} + 3 \times \tfrac{1}{8} + \ldots = \tfrac{1}{2} \times 4 = 2.
+$$
+
+É o 2 dos usos: o bloco de probabilidade vai ler essa soma como o número
+médio de lançamentos de uma moeda até sair a primeira cara.
+
+Agora que a convergência está provada, o atalho da seção anterior pode ser
+usado como conferência. Chame a soma de $T$, um número. A conta das filas, sem
+a última parcela, dá $T - rT = 1 + r + r^2 + \ldots = \frac{1}{1 - r}$, e daí
+$T = \frac{1}{(1 - r)^2}$, o mesmo resultado.
+
+<details>
+<summary>Confira: quanto vale 1 + 2 × 0,1 + 3 × 0,01 + 4 × 0,001 + …?</summary>
+
+É a série com $r = 0{,}1$:
+$\frac{1}{(1 - 0{,}1)^2} = \frac{1}{0{,}81} \approx 1{,}2346$. As somas
+parciais $1;\ 1{,}2;\ 1{,}23;\ 1{,}234;\ 1{,}2345$ mostram os algarismos
+aparecendo um a um.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+O que esta lição escreveu, você vai encontrar fora dela com outras letras:
+
+| Aqui | Nos livros e artigos | Leia |
+|---|---|---|
+| $\sum_{k=0}^{+\infty} a\,r^k$ | $\sum_{k=0}^{\infty} a r^k$, $\sum_{n=0}^{\infty} a r^n$, $\sum_{k \ge 0} a r^k$ | a soma de $a r^k$ para $k$ de zero em diante |
+| a série converge | $\sum a_k < \infty$ | a série tem soma finita (escrita usada quando nenhum termo é negativo) |
+| $\lim_{n \to +\infty} S_n$ | $\lim_{N \to \infty} \sum_{k=0}^{N} a_k$ | a soma infinita como limite das somas até $N$ |
+
+Os nomes do índice ($k$, $n$, $i$, $t$) não mudam nada: a letra embaixo do
+$\sum$ serve de contador. Mas, numa conta, não use a mesma letra para o
+contador e para o número de termos: em $S_n = \sum_{k=0}^{n-1} a\,r^k$, o $k$
+anda e o $n$ fica parado.
+
+No aprendizado por reforço, a soma das recompensas futuras com desconto
+aparece assim:
+
+$$
+G_t = \sum_{k=0}^{\infty} \gamma^k\,R_{t+k+1}, \qquad 0 \le \gamma < 1.
+$$
+
+Leia: “o retorno a partir do instante $t$ é a recompensa do passo seguinte,
+mais $\gamma$ vezes a do outro, mais $\gamma^2$ vezes a do outro, e assim por
+diante”. O $R_{t+k+1}$ é a recompensa que chega $k + 1$ passos depois de $t$.
+Com $R$ igual a 1 em todo passo, $G_t$ é a série geométrica
+$\sum \gamma^k = \frac{1}{1 - \gamma}$; com recompensas que mudam, ela deixa
+de ser geométrica, e a convergência é assunto da
+[9.54 Convergência de séries](./convergencia-de-series).
+
+## Exemplos resolvidos
+
+### Exemplo 1: a poupança que cresce
+
+Uma pessoa guarda R\$ 100 no primeiro mês e, a cada mês, R\$ 20 a mais que no
+anterior. Quanto terá guardado em 2 anos, sem contar juros?
+
+**Previsão.** O depósito vai de 100 a pouco mais de 500; a média fica perto
+de 330, e 24 meses dão perto de $24 \times 330 \approx 7\,900$ reais.
+
+**Solução.** É uma PA com $a_1 = 100$ e $d = 20$. O último depósito é
+$a_{24} = 100 + 23 \times 20 = 560$. A soma:
+
+$$
+\frac{24 \times (100 + 560)}{2} = 12 \times 660 = 7\,920 \text{ reais}.
+$$
+
+A previsão confere. Repare no 23: do primeiro ao vigésimo quarto mês há 23
+aumentos, não 24.
+
+### Exemplo 2: a bola que quica
+
+Uma bola cai de 10 m de altura. Cada vez que bate no chão, ela sobe até 60%
+da altura de onde caiu. Supondo que ela quique para sempre, que distância
+vertical ela percorre? Pause e tente antes de ler.
+
+**Previsão.** Só a primeira queda e o primeiro quique, subindo e descendo,
+somam $10 + 6 + 6 = 22$ m. Os outros quiques são cada vez menores; o total
+deve ser algumas vezes 10 m, e finito.
+
+**Solução.** Escreva os trechos: desce 10; sobe 6 e desce 6; sobe 3,6 e desce
+3,6; e assim por diante. A queda inicial acontece uma vez só, e cada altura
+depois dela é percorrida duas vezes (subida e descida):
+
+$$
+10 + 2 \times (6 + 3{,}6 + 2{,}16 + \ldots) = 10 + 2 \times \frac{6}{1 - 0{,}6} = 10 + 2 \times 15 = 40 \text{ m}.
+$$
+
+A série entre parênteses tem primeiro termo 6 (não 10) e razão $0{,}6$.
+
+**Sanidade.** Se a bola subisse 100% da altura, a razão seria 1 e ela
+quicaria para sempre na mesma altura: distância infinita. A fórmula
+concorda: com $r = 1$ a série diverge.
+
+### Exemplo 3: reconhecer a série geométrica escondida
+
+Calcule $\sum_{k=1}^{+\infty} \frac{2^k}{3^{k+1}}$. Pause e tente.
+
+**Previsão.** O termo é parecido com $\left(\frac{2}{3}\right)^k$, que encolhe;
+a série deve convergir para um número menor que a série de
+$\left(\frac{2}{3}\right)^k$ a partir de $k = 1$, que vale
+$\frac{2/3}{1/3} = 2$.
+
+**Solução.** Separe o termo em “número fixo vezes potência”:
+$\frac{2^k}{3^{k+1}} = \frac{2^k}{3^k \times 3} = \frac{1}{3}\left(\frac{2}{3}\right)^k$.
+A razão é $\frac{2}{3}$, e $\lvert r \rvert < 1$. O primeiro termo é o de
+$k = 1$: $\frac{2}{9}$. A soma:
+
+$$
+\frac{\frac{2}{9}}{1 - \frac{2}{3}} = \frac{2}{9} \times 3 = \frac{2}{3}.
+$$
+
+Como $\frac{1}{3} \times 2 = \frac{2}{3}$, a previsão confere: a série é um
+terço da série de $\left(\frac{2}{3}\right)^k$ de $k = 1$ em diante.
+
+## Erros comuns
+
+- **Usar $\frac{a}{1 - r}$ com $\lvert r \rvert \ge 1$.** A fórmula só vale
+  quando $r^n \to 0$ (seção da série geométrica: $1 + 2 + 4 + \ldots$ não vale
+  $-1$).
+- **Errar o primeiro termo quando a soma começa em $k = 1$.** No título,
+  $a = \frac{100}{1{,}05}$, não 100 (seção do título). Escreva os dois
+  primeiros termos antes de aplicar a fórmula.
+- **Errar o número de termos da soma finita.** De $k = 0$ a $k = 9$ são 10
+  termos. Na fórmula $a\,\frac{1 - r^n}{1 - r}$, o $n$ é o número de termos, e
+  o último expoente é $n - 1$.
+- **Operar com a soma infinita antes de saber que ela converge.** O atalho
+  $S - rS$ “prova” que $1 - 1 + 1 - \ldots = \frac{1}{2}$ (seção do atalho).
+- **Confundir o termo com a série.** $a\,r^k$ é um termo; os termos formam uma
+  sequência. A série $\sum a\,r^k$ é a soma deles. Os termos de
+  $\frac{1}{2} + \frac{1}{4} + \ldots$ vão a 0, e a série vale 1.
+- **Confundir PA com PG.** Na PA o passo soma; na PG o passo multiplica.
+  $2, 4, 6, 8$ é PA; $2, 4, 8, 16$ é PG. Uma PA infinita nunca tem soma finita,
+  salvo a lista de zeros.
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Por que a fórmula da soma finita da PG vale para r = 2, e a da série não?</summary>
+
+A soma finita $S_n$ é a soma de $n$ números, sempre um número, e a conta
+$S_n - r\,S_n$ é legítima com qualquer $r$; só a divisão por $1 - r$ pede
+$r \neq 1$. A série é o limite de $S_n$, e com $r = 2$ esse limite não
+existe, porque $2^n \to +\infty$.
+
+</details>
+
+<details>
+<summary>2. Somar infinitas parcelas positivas pode dar um número finito?</summary>
+
+Pode, quando as parcelas encolhem depressa o bastante. No quadrado, as
+parcelas $\frac{1}{2}, \frac{1}{4}, \ldots$ são todas positivas, e as somas
+parciais crescem sempre, mas nunca passam de 1: elas se aproximam de 1. Somar
+parcelas positivas faz a soma crescer; não faz a soma crescer sem limite.
+
+</details>
+
+<details>
+<summary>3. O nível de equilíbrio do remédio é atingido em alguma dose?</summary>
+
+Não. Logo depois da dose $n$ há $400\,\left(1 - \left(\frac{1}{2}\right)^n\right)$ mg,
+sempre abaixo de 400 por $400 \times \left(\frac{1}{2}\right)^n$, que é
+positivo. O 400 é o limite. Isso é uma propriedade desta sequência, não de
+todo limite: a sequência constante $5, 5, 5, \ldots$ vale o seu limite em todo
+termo.
+
+</details>
+
+<details>
+<summary>4. Na série geométrica, por que o destino de Sₙ é o destino de rⁿ?</summary>
+
+Porque na fórmula $S_n = a\,\frac{1 - r^n}{1 - r}$ só $r^n$ depende de $n$;
+$a$ e $1 - r$ são números fixos. Se $r^n$ tem limite, $S_n$ tem; e, isolando
+$r^n$ na fórmula (com $a \neq 0$), se $S_n$ tem limite, $r^n$ também tem.
+
+</details>
+
+<details>
+<summary>5. Por que a perpetuidade vale menos quando os juros sobem?</summary>
+
+Porque o valor de hoje de cada pagamento é $\frac{100}{(1 + i)^k}$, e um $i$
+maior divide por mais. A razão $\frac{1}{1 + i}$ fica menor, e a soma
+$\frac{100}{i}$ cai: a 5%, R\$ 2.000; a 10%, R\$ 1.000.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada lista é PA, PG, as duas ou nenhuma, e dê a diferença ou a
+   razão:
+   (a) $6, 11, 16, 21$; (b) $5, 10, 20, 40$; (c) $1, 2, 4, 7$;
+   (d) $64, -16, 4, -1$; (e) $2, 2, 2, 2$.
+2. Diga quais séries convergem e, nessas, quanto valem:
+   (a) $\sum_{k=0}^{+\infty} (0{,}3)^k$;
+   (b) $\sum_{k=0}^{+\infty} (-1{,}2)^k$;
+   (c) $\sum_{k=0}^{+\infty} 4\,\left(-\frac{1}{3}\right)^k$;
+   (d) $\sum_{k=0}^{+\infty} 1^k$.
+
+### 2. Explicação
+
+3. Um colega diz: “as somas parciais $0{,}3;\ 0{,}33;\ 0{,}333;\ \ldots$ são
+   todas menores que $\frac{1}{3}$, então a série
+   $\frac{3}{10} + \frac{3}{100} + \ldots$ vale menos que $\frac{1}{3}$”. O
+   que está certo e o que está errado na frase dele?
+4. A fórmula $S_n = a\,\frac{1 - r^n}{1 - r}$ exige $r \neq 1$. Explique de
+   onde vem essa exigência na dedução e quanto vale $S_n$ quando $r = 1$.
+
+### 3. Aplicação direta
+
+5. Calcule $2 + 5 + 8 + \ldots + 59$.
+6. Calcule $\sum_{k=0}^{7} 5 \times 3^k$ pela fórmula, e confira somando
+   numa calculadora.
+7. Escreva $0{,}4545\ldots$ como fração.
+
+### 4. Variação
+
+8. Calcule $\sum_{k=1}^{+\infty} 6\,\left(\frac{1}{4}\right)^k$.
+9. O mesmo analgésico (meia-vida de 6 horas), agora em **100 mg a cada 3
+   horas**. Qual é a quantidade logo depois de cada dose, no equilíbrio, e
+   logo antes? Compare com 200 mg a cada 6 horas, que dá a mesma quantidade
+   de remédio por dia: o que muda?
+
+<details>
+<summary>Dica para o 9</summary>
+
+Primeiro ache $r$: 3 horas são meia meia-vida, então
+$r = \left(\frac{1}{2}\right)^{1/2}$. Depois use
+$\frac{d}{1 - r}$ para o nível de logo depois, e multiplique por $r$ para o
+de logo antes.
+
+</details>
+
+### 5. Problema misto
+
+10. Um título paga R\$ 100 por ano durante **30 anos**, o primeiro pagamento
+    daqui a um ano, com juros de 5% ao ano. Quanto ele vale hoje? Que fração
+    do valor da perpetuidade de R\$ 2.000 isso representa?
+11. (a) Calcule $\sum_{k=1}^{+\infty} k\,\left(\frac{1}{3}\right)^{k-1}$.
+    (b) Calcule $\frac{1}{6}\sum_{k=1}^{+\infty} k\,\left(\frac{5}{6}\right)^{k-1}$.
+    O bloco de probabilidade vai ler o resultado do item (b) como o número
+    médio de lançamentos de um dado até sair o primeiro 6.
+
+<details>
+<summary>Dica para o 10</summary>
+
+É a soma finita de uma PG de 30 termos, com primeiro termo
+$\frac{100}{1{,}05}$ e razão $\frac{1}{1{,}05}$. Na fórmula, o
+$1 - \frac{1}{1{,}05}$ do denominador simplifica como na seção do título.
+
+</details>
+
+### 6. Justificativa
+
+12. A recorrência $a_1 = 100$, $a_{n+1} = 3\,a_n + 100$ descreve um saldo
+    que triplica a cada período e recebe mais 100. Um colega procura o
+    “nível de equilíbrio” resolvendo $L = 3L + 100$ e acha $L = -50$. Calcule $a_2$, $a_3$ e $a_4$, e explique onde está o erro do
+    colega.
+13. Mostre que a série $\sum_{k=0}^{+\infty} (-2)^k$ diverge, usando a
+    definição de série. Depois explique por que a conta “$S = 1 - 2S$, então
+    $S = \frac{1}{3}$” não prova nada.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) PA, $d = 5$. (b) PG, $r = 2$. (c) Nenhuma: as diferenças são 1, 2, 3
+   e as divisões, 2; 2; 1,75. (d) PG, $r = -\frac{1}{4}$. (e) As duas: PA
+   com $d = 0$ e PG com $r = 1$.
+   *Se você marcou (d) como PA, olhe as diferenças: $-80$, $20$, $-5$ não
+   são iguais; o que é fixo é a divisão. E em (c), as diferenças crescem
+   1, 2, 3, mas as divisões não são fixas: nenhuma das duas.*
+2. (a) Converge: $\frac{1}{1 - 0{,}3} = \frac{1}{0{,}7} = \frac{10}{7} \approx 1{,}43$.
+   (b) Diverge: $\lvert -1{,}2 \rvert \ge 1$. (c) Converge:
+   $\frac{4}{1 + 1/3} = 3$. (d) Diverge: $r = 1$, as somas parciais
+   são $1, 2, 3, \ldots$
+   *Se você achou $-5$ em (b), usou a fórmula fora da condição
+   $\lvert r \rvert < 1$.*
+3. Está certo que cada soma parcial, $\frac{1 - 10^{-n}}{3}$, é menor que
+   $\frac{1}{3}$. Está errado concluir que o **limite** também é menor: a
+   série é o limite das somas parciais, e esse limite é
+   $\frac{3/10}{9/10} = \frac{1}{3}$. Números sempre menores que
+   $\frac{1}{3}$ podem ter limite $\frac{1}{3}$, como no $0{,}999\ldots = 1$.
+4. Na dedução, $(1 - r)\,S_n = a\,(1 - r^n)$, e para isolar $S_n$ divide-se
+   por $1 - r$, o que exige $1 - r \neq 0$. Com $r = 1$, os dois lados
+   valem zero e a igualdade não diz nada sobre $S_n$. Mas aí todas as
+   parcelas valem $a$, e $S_n = n\,a$.
+5. PA com $a_1 = 2$, $d = 3$ e último termo 59. Número de termos:
+   $\frac{59 - 2}{3} + 1 = 20$. Soma: $\frac{20 \times (2 + 59)}{2} = 610$.
+   *Se achou 579,5, contou 19 termos: esqueceu o “+ 1”, que conta o primeiro
+   termo.*
+6. $a = 5$, $r = 3$, 8 termos (expoentes de 0 a 7):
+   $5 \times \frac{1 - 3^8}{1 - 3} = 5 \times 3\,280 = 16\,400$.
+   *Se achou 5 465, usou 7 termos.*
+7. Primeiro termo $\frac{45}{100}$, razão $\frac{1}{100}$:
+   $\frac{45/100}{99/100} = \frac{45}{99} = \frac{5}{11}$. Na calculadora,
+   $5 \div 11 = 0{,}4545\ldots$
+8. A soma começa em $k = 1$: o primeiro termo é $6 \times \frac{1}{4} = 1{,}5$,
+   e $r = \frac{1}{4}$. A soma é $\frac{1{,}5}{3/4} = 2$.
+   *Se achou 8, usou $a = 6$, que é o termo de $k = 0$, fora da soma.*
+9. Em 3 horas, $r = \left(\frac{1}{2}\right)^{1/2} = \frac{1}{\sqrt{2}} \approx 0{,}7071$.
+   Logo depois da dose: $\frac{100}{1 - 0{,}7071} \approx 341{,}4$ mg. Logo
+   antes: $0{,}7071 \times 341{,}4 \approx 241{,}4$ mg. Com 200 mg a cada 6
+   horas, a serra vai de 200 a 400 mg; com 100 mg a cada 3 horas, vai de
+   241 a 341 mg. A mesma quantidade por dia, dividida em doses menores e mais
+   frequentes, oscila menos: o pico baixa e o vale sobe. (É metade do nível
+   do botão “a cada 3 h” da figura, porque a dose é metade.)
+   *Se achou 200 mg, usou $r = \frac{1}{2}$: em 3 horas o corpo não chega a
+   eliminar metade, porque 3 horas são só meia meia-vida.*
+10. $\frac{100}{1{,}05} \times \frac{1 - (1/1{,}05)^{30}}{1 - 1/1{,}05} = 2\,000 \times \left(1 - 1{,}05^{-30}\right) \approx 2\,000 \times 0{,}7686 \approx 1\,537{,}25$
+    reais, cerca de 77% da perpetuidade. Os 30 primeiros anos valem mais de
+    três quartos do título perpétuo; todos os pagamentos depois deles, somados,
+    valem hoje menos de R\$ 463.
+11. (a) $\frac{1}{(1 - 1/3)^2} = \frac{1}{4/9} = \frac{9}{4} = 2{,}25$.
+    (b) $\frac{1}{6} \times \frac{1}{(1 - 5/6)^2} = \frac{1}{6} \times 36 = 6$.
+    *Se achou $\frac{3}{2}$ em (a), usou a série geométrica
+    $\frac{1}{1 - r}$ sem os pesos: o expoente 2 vem dos pesos $k$.*
+12. $a_2 = 400$, $a_3 = 1\,300$, $a_4 = 4\,000$: a sequência cresce sem
+    parar e não tem limite. A conta $L = 3L + 100$ supõe que existe um
+    limite $L$ para passar à recorrência; como não existe, a equação descreve
+    um número que não é limite de nada. O $-50$ é até um ponto fixo da regra
+    ($3 \times (-50) + 100 = -50$), mas a sequência que começa em 100 se
+    afasta dele.
+13. Como $r = -2$ e $a = 1$, $S_n = \frac{1 - (-2)^n}{3}$: as somas parciais
+    são $1, -1, 3, -5, 11, \ldots$ Se elas tivessem limite $S$, duas
+    consecutivas ficariam, a partir de algum ponto, a menos de $\frac{1}{4}$
+    de $S$, e então a menos de $\frac{1}{2}$ uma da outra. Mas
+    $S_{n+1} - S_n = (-2)^n$ tem tamanho $2^n$, que passa de $\frac{1}{2}$
+    desde $n = 0$ e cresce. Então não há limite, e a série diverge. A conta
+    “$S = 1 - 2S$” trata $S$ como um número, e numa série que diverge o
+    símbolo $S$ não é número nenhum.
+
+</details>
+
+## Revisão curta
+
+- **Progressão aritmética:** o passo soma $d$. A soma dos $n$ primeiros
+  termos é $\frac{n\,(a_1 + a_n)}{2}$, pela escada dobrada. Uma PA infinita
+  só tem soma finita se for a lista de zeros.
+- **Progressão geométrica:** o passo multiplica por $r$. A soma finita é
+  $a\,\frac{1 - r^n}{1 - r}$ para $r \neq 1$, pela subtração da lista
+  deslocada, e vale com qualquer $r \neq 1$.
+- **Série:** o valor de uma soma infinita é o limite das somas parciais,
+  quando existe. O termo, a soma parcial e a série são três objetos
+  diferentes.
+- **Série geométrica:** $\sum_{k=0}^{+\infty} a\,r^k = \frac{a}{1 - r}$ se e
+  somente se $\lvert r \rvert < 1$ (com $a \neq 0$). Primeiro termo sobre um
+  menos a razão.
+- **Cautela:** operar com uma soma infinita como número só depois de provar
+  que ela converge. A conta segura é na soma finita, com o limite no fim.
+- **Resultados:** o remédio encosta em $\frac{d}{1 - r} = 400$ mg; a
+  perpetuidade vale R\$ 2.000; $0{,}999\ldots = 1$;
+  $\sum_{k=1}^{+\infty} k\,r^{k-1} = \frac{1}{(1 - r)^2}$.
+
+## O que vem depois
+
+A série geométrica é a única série desta lição, e ela tem uma vantagem rara:
+a fórmula da soma parcial, que dá a soma e decide a convergência numa conta
+só. A maioria das séries não tem fórmula para $S_n$. A soma
+$1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \ldots$, por exemplo, tem
+termos que vão a zero, e mesmo assim diverge. A
+[9.54 Convergência de séries](./convergencia-de-series) mostra como decidir
+sem a fórmula, comparando com integrais e com a própria série geométrica. Lá
+entra também a série $\sum \frac{x^k}{k!}$: a 9.52 mostrou que os termos
+$\frac{x^k}{k!}$ vão a zero para todo $x$, e a 9.54 decide se a série
+converge. A [9.55 Polinômio e série de Taylor](./serie-de-taylor) mostra que
+a soma dela é $e^x$.

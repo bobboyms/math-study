@@ -71,9 +71,12 @@ só de acentuação sem o usuário pedir.
 - O capítulo de cálculo é dividido em cursos, um por pasta:
   `docs/matematica/calculo/calculo-1/` (uma variável, 9.1 a 9.27) e
   `calculo-2/` (várias variáveis, 9.28 a 9.47, plano em
-  `planos/calculo-2.md`); técnicas de integração e séries ficam para um
-  `calculo-3/`. Na barra lateral, “9. Cálculo” contém as categorias
-  “Cálculo 1” e “Cálculo 2”, como os módulos da geometria.
+  `planos/calculo-2.md`) e `calculo-3/` (integração por partes, integrais
+  impróprias, sequências e séries até Taylor, 9.48 a 9.55, plano em
+  `planos/calculo-3.md`); frações parciais, substituição trigonométrica,
+  volumes e séries de potências em geral ficam para depois. Na barra lateral,
+  “9. Cálculo” contém as categorias “Cálculo 1”, “Cálculo 2” e “Cálculo 3”,
+  como os módulos da geometria.
 - **Endereços antigos redirecionam** (`plugin-client-redirects`, em
   `docusaurus.config.js`): a matemática morava na raiz do site, então
   `/algebra/<lição>` leva a `/matematica/algebra/<lição>`; e o Cálculo 1
@@ -315,6 +318,14 @@ símbolos diferentes significam a mesma coisa:
   precisar dela (apresentada em `calculo/calculo-1/a-derivada`); segunda derivada
   `f''(x)`;
 - integral: `\int_a^b f(x)\,dx`, com o `\,` antes de `dx`;
+- integração por partes, impróprias e séries (Cálculo 3): avaliação
+  `\Big[u\,v\Big]_a^b`; integral imprópria `\int_a^{+\infty} f(x)\,dx` e
+  `\int_{-\infty}^{+\infty} f(x)\,dx`; função gama `\Gamma(s)`; sequência
+  `(a_n)` e termo `a_n`; limite `\lim_{n \to +\infty} a_n`; soma parcial
+  `S_n`; série `\sum_{k=0}^{+\infty} a_k`, com índice `k` e o `+\infty` com
+  sinal também no somatório (a 9.53 avisa que fora do curso aparece sem
+  sinal); derivada de ordem $n$ `f^{(n)}(a)`; polinômio de Taylor `T_n(x)` e
+  resto `R_n(x)`;
 - variação: `\Delta x` (introduzido em `funcoes/taxa-media-de-variacao`);
 - várias variáveis (Cálculo 2): função `f(x, y)` e `f(x_1, \ldots, x_n)`;
   derivada parcial `\frac{\partial f}{\partial x}` (principal) e `f_x`

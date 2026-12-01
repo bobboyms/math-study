@@ -1,0 +1,1207 @@
+---
+title: Comparação e função gama
+---
+
+import ImpropriaArea, {texNum} from '@site/src/components/ImpropriaArea';
+import PartesTabela from '@site/src/components/PartesTabela';
+import GamaTempoMedio from '@site/src/components/GamaTempoMedio';
+
+export const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61503916999185, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+export const gamaFn = (z) => {
+  const w = z - 1;
+  const tt = w + 7.5;
+  const a = LANCZOS.slice(1).reduce((acc, c, i) => acc + c / (w + i + 1), LANCZOS[0]);
+  return Math.sqrt(2 * Math.PI) * tt ** (w + 0.5) * Math.exp(-tt) * a;
+};
+export const fat = (n) => (n === 0 ? 1 : n * fat(n - 1));
+export const pos0 = (g) => (x, p) => (x >= 0 ? g(x, p) : NaN);
+export const posX = (g) => (x, p) => (x > 0 ? g(x, p) : NaN);
+
+export const expMenos = {f: pos0((x) => Math.exp(-x)), F: (x) => -Math.exp(-x), tex: 'e^{-x}', formTex: (lo, hi) => `e^{-1} - e^{-${hi}}`, tone: 2, name: 'Por cima', limit: Math.exp(-1), limitTex: 'e^{-1}', labelAt: [1.9, 0.25], label: 'y = e^{-x}'};
+export const gaussCauda = {f: pos0((x) => Math.exp(-x * x)), tex: 'e^{-x^2}', tone: 1, name: 'Por baixo', labelAt: [0.95, 0.66], label: 'y = e^{-x^2}'};
+export const janelaGauss = {xMin: 0, xMax: 5, yMin: 0, yMax: 1.1, xStep: 1, yStep: 0.5};
+
+export const umSobreXCima = {f: posX((x) => 1 / x), F: Math.log, tex: '\\frac{1}{x}', formTex: (lo, hi) => `\\ln ${hi}`, tone: 2, name: 'Por cima'};
+export const vp = (p) => texNum(p, 2);
+export const convP = (p) => p > 1 + 1e-9;
+export const potBaixo = {
+  name: 'Por baixo', tone: 1,
+  f: posX((x, p) => x ** -p),
+  F: (x, p) => (convP(p) ? x ** (1 - p) / (1 - p) : Math.log(x)),
+  tex: (p) => `\\frac{1}{x^{${vp(p)}}}`,
+  limit: (p) => (convP(p) ? 1 / (p - 1) : Infinity),
+  limitTex: (p) => (convP(p) ? texNum(1 / (p - 1), 2) : false),
+  limitText: (p) => (convP(p)
+    ? `Com $p = ${vp(p)}$, a curva de baixo tem área $\\frac{1}{p - 1} = ${texNum(1 / (p - 1), 4)}$. A de cima continua sem limite.`
+    : `Com $p = 1$, as duas curvas são a mesma, e as duas áreas crescem sem limite.`),
+};
+export const janelaUm = {xMin: 0, xMax: 12, yMin: 0, yMax: 1.25, xStep: 2, yStep: 0.5};
+
+export const gaussInteira = {f: (x) => Math.exp(-x * x), tex: 'e^{-x^2}', tone: 1, limit: Math.sqrt(Math.PI), limitTex: '\\sqrt{\\pi}', window: {xMin: -4, xMax: 4, yMin: 0, yMax: 1.15, xStep: 1, yStep: 0.5}, gauge: {min: 0, max: 2.5}};
+
+export const xExp = {f: pos0((x) => x * Math.exp(-x)), F: (x) => -(x + 1) * Math.exp(-x), tex: 'x\\,e^{-x}', formTex: (lo, hi) => `1 - (${hi} + 1)\\,e^{-${hi}}`, tone: 1, limit: 1, limitTex: '1', labelAt: [3.2, 0.3], label: 'y = x\\,e^{-x}', limitText: 'O termo $-(b + 1)\\,e^{-b}$, que veio do $u\\,v$ das partes, vai a 0: a exponencial vence a potência.'};
+export const janelaXExp = {xMin: 0, xMax: 12, yMin: 0, yMax: 0.45, xStep: 2, yStep: 0.1};
+
+export const sEhZero = (s) => Math.abs(s) < 1e-9;
+export const sPos = (s) => s > 1e-9;
+export const vs1 = (s) => texNum(s - 1, 1);
+export const gamaBaixoSoma = (s) => Array.from({length: 40}, (_, n) => ((n % 2 ? -1 : 1) / fat(n)) / (s + n)).reduce((a, b) => a + b, 0);
+export const potCima0 = {
+  name: 'Por cima', tone: 2,
+  f: posX((x, s) => x ** (s - 1)),
+  F: (x, s) => (sEhZero(s) ? Math.log(x) : x ** s / s),
+  tex: (s) => `x^{${vs1(s)}}`,
+  limit: (s) => (sPos(s) ? 1 / s : Infinity),
+  limitTex: false,
+};
+export const gamaPerto0 = {
+  name: 'Por baixo', tone: 1,
+  f: posX((x, s) => x ** (s - 1) * Math.exp(-x)),
+  tex: (s) => `x^{${vs1(s)}}\\,e^{-x}`,
+  limit: (s) => (sPos(s) ? gamaBaixoSoma(s) : Infinity),
+  limitTex: false,
+  limitText: (s) => (sPos(s)
+    ? `Com $s = ${texNum(s, 1)}$, maior que 0: a de cima encosta em $\\frac{1}{s} = ${texNum(1 / s, 3)}$, e a de baixo, que fica embaixo dela, encosta em cerca de $${texNum(gamaBaixoSoma(s), 3)}$.`
+    : `Com $s = ${texNum(s, 1)}$, que não passa de 0: as duas réguas passam de qualquer marca quando o corte encosta no 0.`),
+};
+export const janelaPerto0 = {xMin: 0, xMax: 1.1, yMin: 0, yMax: 12, yStep: 2, xTicks: [{at: 0.5, label: '0{,}5'}, {at: 1, label: '1'}]};
+
+export const ehInteiro = (s) => Math.abs(s - Math.round(s)) < 1e-9;
+export const familiaGama = {
+  tone: 1,
+  f: pos0((x, s) => x ** (s - 1) * Math.exp(-x)),
+  tex: (s) => (ehInteiro(s) && Math.round(s) === 1 ? 'e^{-x}' : `x^{${vs1(s)}}\\,e^{-x}`),
+  limit: (s) => gamaFn(s),
+  limitTex: (s) => (ehInteiro(s) && Math.round(s) >= 3 ? String(fat(Math.round(s) - 1)) : false),
+  limitText: (s) => (ehInteiro(s)
+    ? `Com $s = ${Math.round(s)}$: $\\Gamma(${Math.round(s)}) = ${Math.round(s) - 1}! = ${fat(Math.round(s) - 1)}$.`
+    : `Com $s = ${texNum(s, 1)}$: $\\Gamma(${texNum(s, 1)}) \\approx ${texNum(gamaFn(s), 3)}$, entre $\\Gamma(${Math.floor(s)}) = ${fat(Math.floor(s) - 1)}$ e $\\Gamma(${Math.ceil(s)}) = ${fat(Math.ceil(s) - 1)}$.`),
+};
+export const janelaFamilia = {xMin: 0, xMax: 16, yMin: 0, yMax: 5, xStep: 4, yStep: 1};
+
+export const x2Gauss = {f: (x) => x * x * Math.exp(-x * x / 2), tex: 'x^2\\,e^{-x^2/2}', tone: 1, limit: Math.sqrt(2 * Math.PI), limitTex: '\\sqrt{2\\pi}', window: {xMin: -5, xMax: 5, yMin: 0, yMax: 0.85, xStep: 1, yTicks: [{at: 0.8, label: '0{,}8'}]}, gauge: {min: 0, max: 3}};
+
+# Comparação e função gama
+
+## Problema motivador: quanto tempo o remédio fica no corpo, em média
+
+O analgésico da [9.50 Integrais impróprias](./integrais-improprias) tem
+**meia-vida de 6 horas**. Logo depois da dose, a concentração no sangue é de
+10 mg/L, e depois de $t$ horas ela é
+
+$$
+c(t) = 10\,e^{-kt}, \qquad k = \frac{\ln 2}{6} \approx 0{,}1155 \text{ por hora}.
+$$
+
+A 9.50 mediu a exposição total, a área embaixo dessa curva:
+$\int_0^{+\infty} c(t)\,dt = \frac{10}{k} = \frac{60}{\ln 2} \approx 86{,}56$
+mg·h/L. Agora a pergunta do farmacologista é outra: **quanto tempo, em média,
+o remédio fica no corpo?**
+
+A meia-vida não responde. Ela diz que metade do remédio já saiu às 6 horas,
+mas a outra metade sai depois, e uma parte dela demora muito. Para tirar a
+média, olhe de onde vem cada saída. O corpo elimina o remédio a uma taxa
+proporcional à quantidade presente (é daí que veio a exponencial, na
+[6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)).
+Então a quantidade que sai num intervalo curto perto do instante $t$ é
+proporcional a $c(t)$. O tempo médio é a média dos instantes de saída, cada
+instante pesando $c(t)$.
+
+É a mesma conta do ponto de equilíbrio da barra na
+[9.49 Integração por partes](./integracao-por-partes): a média das posições,
+cada posição pesando a sua massa. Aqui a “barra” é a região embaixo da curva,
+recortada como uma placa, e o tempo médio é o ponto onde essa placa se
+equilibra. Com a placa cortada no instante $b$:
+
+$$
+\bar{t}_b = \frac{\int_0^b t\,c(t)\,dt}{\int_0^b c(t)\,dt}.
+$$
+
+O $\bar{t}$ se lê “t barra”, e a barra em cima de uma letra é o símbolo
+costumeiro de média.
+
+<GamaTempoMedio
+  mode="problema" initial={24} explorer="gama-motivador"
+  caption="A região embaixo da concentração, de 0 até b horas, recortada como uma placa. O triângulo embaixo do eixo é o ponto onde a placa se equilibra. A linha verde marca a meia-vida. Mova o b: o ponto de equilíbrio anda para a direita, passa das 6 horas e anda cada vez menos."
+/>
+
+Mova o $b$. Com $b = 24$, o ponto de equilíbrio está em cerca de
+$7{,}06$ horas; com $b = 48$, em $8{,}47$; com $b = 72$, em $8{,}64$. Ele já
+passou da meia-vida e continua andando, cada vez mais devagar.
+
+O que torna a pergunta delicada é o fator $t$ na integral de cima. Ele
+cresce sem parar. Numa alavanca, um peso longe do apoio puxa mais que o mesmo
+peso perto: é o que o $t$ faz com a concentração. A curva cai, mas o peso de
+cada pedaço é multiplicado por um $t$ cada vez maior. Pode acontecer de a
+área ser finita e a integral de cima não (o exercício 16 mostra uma curva
+assim).
+
+> **Pergunta central:** a integral $\int_0^{+\infty} t\,c(t)\,dt$ converge?
+> E, de modo geral, como saber se uma integral imprópria converge quando não
+> se consegue, ou não se quer, calculá-la?
+
+A seção **Resolvendo o problema do remédio** dá o tempo médio exato,
+$\frac{1}{k} = \frac{6}{\ln 2} \approx 8{,}66$ horas, maior que a meia-vida.
+
+## Roteiro da lição
+
+1. Uma função que não fica negativa e fica **embaixo** de outra com área
+   finita também tem área finita. Uma que fica **em cima** de outra com área
+   infinita também tem área infinita. É o **critério de comparação**.
+2. Os outros dois casos não decidem nada: estar embaixo de uma área infinita
+   ou em cima de uma área finita. E o critério exige funções que não ficam
+   negativas.
+3. A cauda de $e^{-x^2}$ converge por comparação com $e^{-x}$. Somando o
+   trecho de 0 a 1 e o espelho, as duas metades da integral de Gauss
+   convergem, e o corte simétrico da 9.46 fica justificado.
+4. Integrar por partes até o infinito é integrar por partes até $b$ e passar
+   ao limite: o termo $u\,v$ some na ponta que anda. Daí sai
+   $\int_0^{+\infty} x\,e^{-x}\,dx = 1$ e o tempo médio do remédio.
+5. Cada rodada de partes em $\int_0^{+\infty} x^n e^{-x}\,dx$ tira um fator
+   $n$, e o resultado é $n!$.
+6. A **função gama**, $\Gamma(s) = \int_0^{+\infty} x^{s-1} e^{-x}\,dx$,
+   converge para todo $s > 0$, e só para eles. Ela cumpre
+   $\Gamma(s + 1) = s\,\Gamma(s)$, e nos inteiros dá os fatoriais
+   deslocados de 1: $\Gamma(n + 1) = n!$.
+7. A substituição $x = u^2$ leva $\Gamma(\frac{1}{2})$ à integral de Gauss:
+   $\Gamma(\frac{1}{2}) = \sqrt{\pi}$. E partes com Gauss dão
+   $\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx = \sqrt{2\pi}$.
+
+## Para que isso serve?
+
+- **Farmacologia.** O tempo médio que um remédio fica no corpo (os
+  farmacologistas o chamam de **tempo médio de residência**) é
+  $\frac{1}{k}$. Como $k = \frac{\ln 2}{\text{meia-vida}}$, ele é a meia-vida
+  dividida por $\ln 2$, cerca de $1{,}443$ vezes a meia-vida. Para o
+  analgésico de meia-vida 6 horas, são $\frac{6}{\ln 2} \approx 8{,}66$ horas.
+- **Confiabilidade e probabilidade.** A 9.50 descreveu uma peça que falha
+  ao acaso, com “vida média de 1 000 horas”, pela curva
+  $\frac{1}{1\,000}\,e^{-x/1\,000}$. Esta lição mostra de onde vem o nome:
+  $\int_0^{+\infty} x \times \frac{1}{1\,000}\,e^{-x/1\,000}\,dx = 1\,000$
+  (com $u = \frac{x}{1\,000}$, ela vira $1\,000\int_0^{+\infty} u\,e^{-u}\,du$, e a seção de partes até o infinito mostra que essa última integral vale 1). O bloco de probabilidade vai chamar essa
+  integral de **esperança**, e a função gama aparece na fórmula de várias
+  curvas que ele estuda.
+- **Geometria em muitas dimensões.** A bola de raio 1 em $\mathbb{R}^n$ tem
+  volume $\frac{\pi^{n/2}}{\Gamma(\frac{n}{2} + 1)}$ (fórmula só citada aqui).
+  Com $n = 3$, $\Gamma(\frac{5}{2}) = \frac{3\sqrt{\pi}}{4}$, e a fórmula dá
+  $\frac{4\pi}{3} \approx 4{,}19$, o volume da esfera que você conhece. Com
+  $n = 10$, o volume cai para cerca de $2{,}55$, e com $n = 20$, para
+  $0{,}026$. Em deep learning os vetores têm centenas de coordenadas, e esse
+  encolhimento é uma das surpresas da geometria em dimensão alta.
+- **Dentro da matemática.** O critério de comparação justifica o corte
+  simétrico da integral de Gauss na
+  [9.46 Coordenadas polares](../calculo-2/coordenadas-polares), e a
+  [9.54 Convergência de séries](./convergencia-de-series) usa a mesma ideia
+  para decidir se uma soma infinita converge.
+
+## Ideias anteriores que voltam aqui
+
+**1. Área de uma função que não fica negativa
+([9.50 Integrais impróprias](./integrais-improprias)).** Se $f(x) \ge 0$,
+quais são os destinos possíveis de $\int_a^b f(x)\,dx$ quando $b$ cresce? E
+o que dizem as integrais-padrão $\int_1^{+\infty} \frac{1}{x^p}\,dx$ e
+$\int_0^1 \frac{1}{x^p}\,dx$?
+
+<details>
+<summary>Conferir</summary>
+
+Com $f \ge 0$, aumentar o $b$ só acrescenta área, e o valor nunca diminui.
+Então só há dois destinos: ou ele encosta num número (converge), ou cresce
+sem limite (diverge para $+\infty$). Oscilar, como o cosseno, não pode. As
+integrais-padrão: no infinito, $\frac{1}{x^p}$ converge se e somente se
+$p > 1$; perto de zero, se e somente se $p < 1$; e $p = 1$ diverge nos dois.
+
+</details>
+
+**2. A integral respeita desigualdades
+([9.24 A integral definida](../calculo-1/a-integral-definida)).** Se
+$f(x) \le g(x)$ para todo $x$ em $[a, b]$, o que se pode dizer das
+integrais?
+
+<details>
+<summary>Conferir</summary>
+
+$\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx$, com $f$ e $g$ contínuas e
+$a \le b$. Cada parcela $f(x_i)\,\Delta x$ da soma de Riemann fica abaixo da
+parcela $g(x_i)\,\Delta x$, e a desigualdade passa para o limite.
+
+</details>
+
+**3. A exponencial vence a potência
+([9.22 Regra de L'Hôpital](../calculo-1/regra-de-lhopital)).** Quanto vale
+$\lim_{x \to +\infty} x^3 e^{-x}$?
+
+<details>
+<summary>Conferir</summary>
+
+Escreva como $\frac{x^3}{e^x}$, da forma $\frac{+\infty}{+\infty}$. Três
+aplicações da regra baixam o $x^3$ até a constante 6, e
+$\frac{6}{e^x} \to 0$. O limite é 0, e o mesmo vale para qualquer potência
+$x^p$ no lugar de $x^3$ (a 9.22 mostrou os expoentes que não são inteiros).
+Com $x = 20$: $20^3 e^{-20} \approx 1{,}6 \times 10^{-5}$.
+
+</details>
+
+**4. Fatorial
+([10.4 Fatorial e permutações](../../analise-combinatoria/fatorial-e-permutacoes)).**
+Quanto valem $4!$, $1!$ e $0!$, e que relação liga $n!$ a $(n - 1)!$?
+
+<details>
+<summary>Conferir</summary>
+
+$4! = 4 \times 3 \times 2 \times 1 = 24$, $1! = 1$ e $0! = 1$ (por
+definição, para que a relação continue valendo). A relação é
+$n! = n \times (n - 1)!$: com $n = 1$, ela pede $1! = 1 \times 0!$, e por
+isso $0! = 1$.
+
+</details>
+
+**5. A integral de Gauss e o corte simétrico
+([9.46 Coordenadas polares](../calculo-2/coordenadas-polares) e 9.50).**
+Quanto vale $\int_{-\infty}^{+\infty} e^{-x^2}\,dx$, e o que a 9.50 disse
+sobre a conta da 9.46?
+
+<details>
+<summary>Conferir</summary>
+
+Vale $\sqrt{\pi} \approx 1{,}7725$. A 9.46 calculou com o corte simétrico,
+$\lim_{a \to +\infty} \int_{-a}^{a} e^{-x^2}\,dx$. A 9.50 mostrou que o corte
+simétrico não é a definição: ele dá o valor certo **quando as duas metades
+convergem**, e deixou para esta lição provar que elas convergem.
+
+</details>
+
+## Embaixo de uma área finita, a área é finita
+
+A curva $e^{-x^2}$ não tem primitiva que se escreva com as funções do curso
+(a 9.46 disse isso). Então não dá para calcular $\int_1^b e^{-x^2}\,dx$ e
+passar ao limite, como a 9.50 fazia. Mas dá para decidir se a área converge
+sem calcular nada.
+
+O gesto é este:
+
+1. Ache uma curva conhecida que fique **por cima** de $e^{-x^2}$ de 1 em
+   diante. Serve $e^{-x}$: para $x \ge 1$, vale $x^2 \ge x$, então
+   $-x^2 \le -x$, e $e^{-x^2} \le e^{-x}$ (a exponencial de base $e$ cresce
+   com o expoente).
+2. Calcule a área da curva de cima:
+   $\int_1^b e^{-x}\,dx = e^{-1} - e^{-b}$, que encosta em
+   $e^{-1} \approx 0{,}368$.
+3. Compare: até qualquer $b$, a área de baixo é menor que a de cima (ideia
+   anterior 2), e a de cima nunca passa de $e^{-1}$.
+
+**Antes de mover o deslizante, estime:** a régua de baixo anda sempre atrás
+da de cima, e a de cima para no traço. A de baixo também tem de parar, em
+algum ponto antes do traço.
+
+<ImpropriaArea
+  explorer="comparacao-gauss" curves={[expMenos, gaussCauda]} fixed={1}
+  range={[1, 10]} step={0.05} initial={5} window={janelaGauss}
+  gauge={{min: 0, max: 0.5}} presets={[1.5, 2, 3, 5]} animate={{from: 1, duration: 4}}
+  caption="De 1 até b, a área embaixo de e^(−x²) (azul) e a área embaixo de e^(−x) (laranja), que fica por cima. As duas réguas estão na mesma escala. A laranja para no traço e^(−1) ≈ 0,368; a azul anda sempre atrás dela, e por isso também para. À esquerda de 1 a ordem das curvas se inverte, e esse trecho fica fora da comparação."
+/>
+
+Com $b = 2$, a área de baixo é cerca de $0{,}1353$; com $b = 3$, cerca de
+$0{,}1394$; com $b = 5$, ela já não muda nas quatro primeiras casas. Ela
+cresce (a função é positiva) e nunca passa de $0{,}368$. Um valor que nunca
+diminui e tem um teto só tem um destino: encostar num número. A 9.50 citou
+esse fato como a versão, para funções, de “crescente e limitada converge”,
+que a [9.52 Sequências](./sequencias) enuncia.
+
+> **Critério de comparação.** Sejam $f$ e $g$ contínuas em $[a, +\infty[$,
+> com
+>
+> $$
+> 0 \le f(x) \le g(x) \quad \text{para todo } x \ge a.
+> $$
+>
+> - Se $\int_a^{+\infty} g(x)\,dx$ **converge**, então $\int_a^{+\infty} f(x)\,dx$
+>   também converge, e $\int_a^{+\infty} f(x)\,dx \le \int_a^{+\infty} g(x)\,dx$.
+> - Se $\int_a^{+\infty} f(x)\,dx$ **diverge**, então $\int_a^{+\infty} g(x)\,dx$
+>   também diverge.
+>
+> O mesmo vale para o tipo 2, com $f$ e $g$ contínuas em $]a, b]$ e a
+> desigualdade valendo em $]a, b]$.
+
+**Por que a primeira parte vale.** Chame de $F(b)$ a área de $f$ até $b$ e
+de $G(b)$ a de $g$. Como $f \ge 0$, o $F(b)$ nunca diminui. Como $f \le g$,
+$F(b) \le G(b)$ (ideia anterior 2). E como $g \ge 0$, o $G(b)$ também nunca
+diminui; então ele fica sempre abaixo do número para o qual encosta. Juntando:
+$F(b)$ nunca diminui e nunca passa de $\int_a^{+\infty} g$. Por isso ele
+encosta num número que também não passa de $\int_a^{+\infty} g$. A segunda
+parte sai da primeira (exercício 14).
+
+**A desigualdade só precisa valer de um ponto em diante.** Se
+$0 \le f \le g$ vale só para $x \ge M$, com $M$ maior que $a$, divida:
+$\int_a^{+\infty} f = \int_a^M f + \int_M^{+\infty} f$. O primeiro pedaço é
+uma integral comum, um número (a 9.50 viu que somar um número não muda se
+um limite existe). O critério decide o segundo pedaço. É o que acontece com
+$e^{-x^2}$ e $e^{-x}$: em $[0, 1[$ a ordem se inverte ($e^{-0{,}25} \approx 0{,}78$
+fica acima de $e^{-0{,}5} \approx 0{,}61$), e a comparação começa em 1.
+
+**Exemplo:** $\int_1^{+\infty} \frac{1}{x^2 + x}\,dx$ converge, porque
+$0 \le \frac{1}{x^2 + x} \le \frac{1}{x^2}$ para $x \ge 1$ (o denominador
+da esquerda é maior), e $\int_1^{+\infty} \frac{1}{x^2}\,dx = 1$. A
+comparação diz também que o valor não passa de 1 (ele é $\ln 2 \approx 0{,}693$).
+
+A comparação diz **se** converge e dá um teto, mas não dá o valor. O teto
+$0{,}368$ está longe do valor de verdade, cerca de $0{,}1394$. O exercício 15
+acha um teto melhor.
+
+<details>
+<summary>Confira: a integral de 1/(x³ + 1) de 1 até o infinito converge? Qual teto a comparação dá?</summary>
+
+Converge. Para $x \ge 1$, $x^3 + 1 > x^3$, então
+$0 \le \frac{1}{x^3 + 1} \le \frac{1}{x^3}$. A integral de $\frac{1}{x^3}$ de 1
+ao infinito é a integral-padrão com $p = 3 > 1$, que vale
+$\frac{1}{3 - 1} = \frac{1}{2}$. Pelo critério, a integral converge e não
+passa de $\frac{1}{2}$.
+
+</details>
+
+## Embaixo de uma área infinita, nada se conclui
+
+O critério tem duas metades, e cada uma olha numa direção. A de cima
+**convergir** decide a de baixo. A de baixo **divergir** decide a de cima.
+Os outros dois casos não decidem nada:
+
+- estar **embaixo** de uma curva com área infinita;
+- estar **em cima** de uma curva com área finita.
+
+A figura mostra o primeiro caso. A curva de cima é $\frac{1}{x}$, cuja área
+de 1 em diante é infinita. Embaixo dela, para $x \ge 1$, está toda a família
+$\frac{1}{x^p}$ com $p \ge 1$, porque $x^p \ge x$ quando $x \ge 1$. Escolha o
+$p$.
+
+<ImpropriaArea
+  explorer="comparacao-sentido" curves={[umSobreXCima, potBaixo]}
+  param={{tex: 'p', label: 'Expoente da curva de baixo', min: 1, max: 3, step: 0.1, initial: 2}}
+  fixed={1} range={[1, 1000]} log initial={100} window={janelaUm}
+  gauge={{min: 0, max: 8}} presets={[10, 100, 1000]}
+  caption="Por cima, 1/x (laranja), com área infinita de 1 em diante. Por baixo, 1/x^p (azul), com o p escolhido. Com p = 1 as duas coincidem e divergem; com p maior que 1 a de baixo para num traço. Estar embaixo de 1/x não decide o destino da curva azul."
+/>
+
+Com $p = 2$, a curva de baixo tem área 1. Com $p = 1$, ela é a própria
+$\frac{1}{x}$, e diverge. As duas estão embaixo de $\frac{1}{x}$, e uma
+converge e a outra não. Por isso “está embaixo de uma que diverge” não é
+argumento nem para convergir nem para divergir. O segundo caso é parecido:
+$\frac{1}{x}$ e $\frac{1}{x^{1/2}}$ estão as duas em cima de $\frac{1}{x^2}$,
+que converge, e as duas divergem; $\frac{2}{x^2}$ também está em cima, e
+converge.
+
+**A hipótese $f \ge 0$ também não é enfeite.** A função constante $-1$ fica
+embaixo de $\frac{1}{x^2}$ para todo $x$, e $\int_1^{+\infty} \frac{1}{x^2}\,dx$
+converge. Mas $\int_1^b (-1)\,dx = -(b - 1)$ vai a $-\infty$: a integral de
+$-1$ diverge. O argumento da seção anterior usou o $f \ge 0$ para dizer que
+$F(b)$ nunca diminui. Sem ele, a área pode descer sem limite enquanto fica
+abaixo do teto.
+
+<details>
+<summary>Confira: 1/(x + 1) fica embaixo de 1/x para x ≥ 1. O que isso diz sobre a integral de 1/(x + 1) de 1 ao infinito?</summary>
+
+Nada: estar embaixo de uma curva com área infinita não decide. A integral
+diverge, mas por outro motivo: até $b$ ela vale
+$\ln(b + 1) - \ln 2$, que cresce sem limite. Uma comparação que decide é com
+$\frac{1}{2x}$, que fica **embaixo** de $\frac{1}{x + 1}$ para $x \ge 1$
+(porque $2x \ge x + 1$) e tem área infinita.
+
+</details>
+
+## As duas metades da integral de Gauss convergem
+
+A 9.50 prometeu esta conta. Ela tem três partes, uma para cada pedaço da
+reta.
+
+**A cauda da direita, de 1 ao infinito.** É a seção “Embaixo de uma área
+finita, a área é finita”: para $x \ge 1$, $0 \le e^{-x^2} \le e^{-x}$, e
+$\int_1^{+\infty} e^{-x}\,dx = e^{-1}$ converge. Pelo critério,
+$\int_1^{+\infty} e^{-x^2}\,dx$ converge.
+
+**O trecho de 0 a 1.** Aqui não há nada de impróprio. A função $e^{-x^2}$ é
+contínua no intervalo fechado $[0, 1]$, então $\int_0^1 e^{-x^2}\,dx$ é uma
+integral comum (9.24), um número, cerca de $0{,}7468$. Somar esse número à
+cauda não muda a convergência. Então a metade da direita,
+
+$$
+\int_0^{+\infty} e^{-x^2}\,dx = \int_0^1 e^{-x^2}\,dx + \int_1^{+\infty} e^{-x^2}\,dx,
+$$
+
+converge.
+
+**A metade da esquerda é o espelho.** A função é par:
+$e^{-(-x)^2} = e^{-x^2}$. Na 9.24, uma função par tem a mesma área nos dois
+lados do zero: $\int_{-a}^{0} e^{-x^2}\,dx = \int_0^a e^{-x^2}\,dx$ para
+todo $a > 0$. Quando $a \to +\infty$, o lado direito converge, então o
+esquerdo também, para o mesmo número.
+
+As duas metades convergem, cada uma sozinha. Pela definição da 9.50, a
+integral $\int_{-\infty}^{+\infty} e^{-x^2}\,dx$ converge. E a 9.50 mostrou
+que, quando a integral converge, o corte simétrico dá o mesmo valor que a
+definição. Então a conta da 9.46 vale, e
+
+$$
+\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}, \qquad \int_0^{+\infty} e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2} \approx 0{,}8862,
+$$
+
+a segunda porque as duas metades são iguais e somam $\sqrt{\pi}$.
+
+Na figura, as duas pontas andam soltas, cada uma com o seu deslizante.
+
+<ImpropriaArea
+  explorer="gauss-duas-metades" curves={[gaussInteira]} moving="both"
+  rangeLeft={[-6, 0]} rangeRight={[0, 6]} step={0.25} initial={[-1, 3]}
+  presets={[[-1, 3], [-3, 1], [-3, 3], [-6, 6]]}
+  caption="A área embaixo de e^(−x²) de a até b, com as duas pontas soltas. Afaste uma ponta mais que a outra, ou as duas juntas: quando as duas vão longe, a régua encosta no mesmo traço, √π ≈ 1,7725. É isso que as duas metades convergentes garantem."
+/>
+
+Compare com a reta $y = x$ da 9.50: lá o valor dependia do jeito de afastar
+as pontas, e aqui não depende. Com $a = -1$ e $b = 3$, o valor é cerca de
+$1{,}6330$; com $a = -3$ e $b = 3$, já é $1{,}7724$.
+
+<details>
+<summary>Confira: por que não dá para fazer a comparação com e^(−x) de 0 em diante, sem separar o trecho de 0 a 1?</summary>
+
+Porque em $[0, 1[$ a desigualdade vai ao contrário: lá $x^2 \lt x$, e
+$e^{-x^2}$ fica **acima** de $e^{-x}$. Em $x = 0{,}5$, $e^{-0{,}25} \approx 0{,}78$
+contra $e^{-0{,}5} \approx 0{,}61$. O critério pede $f \le g$ em todo o
+intervalo. O trecho de 0 a 1 não precisa de comparação nenhuma, porque é
+uma integral comum.
+
+</details>
+
+## Partes até o infinito: o termo u v some na ponta que anda
+
+O tempo médio do remédio pede $\int_0^{+\infty} t\,e^{-kt}\,dt$, um produto
+de potência por exponencial. Na 9.49, esse produto pedia integração por
+partes. A novidade é a ponta infinita, e a regra é a da 9.50: faça a conta
+até $b$ e só depois passe ao limite. Comece pelo caso mais limpo, com $k = 1$.
+
+**Previsão:** $x\,e^{-x}$ sobe até $x = 1$, onde vale $e^{-1} \approx 0{,}37$,
+e depois cai como $e^{-x}$, com um $x$ que a exponencial vence (ideia
+anterior 3). A área deve ser finita, da ordem de 1.
+
+Com $u = x$ e $v' = e^{-x}$, sai $u' = 1$ e $v = -e^{-x}$. A versão definida
+das partes, com o colchete da 9.49, dá
+
+$$
+\int_0^b x\,e^{-x}\,dx = \Big[-x\,e^{-x}\Big]_0^b + \int_0^b e^{-x}\,dx = -b\,e^{-b} + \left(1 - e^{-b}\right) = 1 - (b + 1)\,e^{-b}.
+$$
+
+Agora o limite. O termo $-b\,e^{-b}$ veio do $u\,v$ avaliado na ponta que
+anda, e vai a 0 porque a exponencial vence a potência. O $e^{-b}$ também vai
+a 0. Então
+
+$$
+\int_0^{+\infty} x\,e^{-x}\,dx = \lim_{b \to +\infty} \left(1 - (b + 1)\,e^{-b}\right) = 1.
+$$
+
+<ImpropriaArea
+  explorer="partes-infinito" curves={[xExp]} fixed={0} range={[0, 30]} step={0.1}
+  initial={10} window={janelaXExp} gauge={{min: 0, max: 1.2}} presets={[2, 5, 10, 20]}
+  animate={{from: 0, duration: 4}}
+  caption="A área embaixo de y = x e^(−x) de 0 até b, com o valor que as partes deram, 1 − (b + 1)e^(−b). Com b = 2 a área é cerca de 0,594; com b = 5, cerca de 0,960; com b = 10, 0,9995. A régua encosta no traço do 1."
+/>
+
+> **Partes numa integral imprópria.** Calcule por partes até $b$,
+> $\int_a^b u\,v'\,dx = \Big[u\,v\Big]_a^b - \int_a^b u'\,v\,dx$, e passe ao
+> limite. Se o termo $u(b)\,v(b)$ e a integral que sobrou têm limite, a
+> integral imprópria converge e vale a diferença dos limites.
+
+A escrita $\Big[-x\,e^{-x}\Big]_0^{+\infty}$ aparece nos livros como
+abreviação. Ela só tem sentido como $\lim_{b \to +\infty}$ do colchete até
+$b$. Ler “$+\infty \times e^{-\infty} = +\infty \times 0 = 0$” é errado: a
+forma $+\infty \times 0$ é indeterminada (9.22), e o 0 vem do limite, que
+precisa ser calculado.
+
+<details>
+<summary>Confira: calcule a integral de x e^(−x) de 2 até o infinito.</summary>
+
+A primitiva é a soma do colchete com a integral que sobrou das partes,
+$-(x + 1)\,e^{-x}$, agora com 2 na ponta de baixo:
+$\Big[-(x + 1)\,e^{-x}\Big]_2^b = 3\,e^{-2} - (b + 1)\,e^{-b} \to 3\,e^{-2} \approx 0{,}406$.
+Faz sentido: tiramos de 1 o pedaço de 0 a 2, que vale cerca de $0{,}594$.
+
+</details>
+
+## Resolvendo o problema do remédio
+
+O tempo médio é
+$\bar{t} = \frac{\int_0^{+\infty} t\,c(t)\,dt}{\int_0^{+\infty} c(t)\,dt}$, e
+a integral de baixo a 9.50 já deu: $\frac{10}{k}$. Falta a de cima.
+
+**Previsão.** A integral de baixo converge, e o $t$ da de cima é vencido
+pela exponencial, como na seção anterior. A de cima deve convergir. Quanto
+ao valor, a figura do motivador mostrou o ponto de equilíbrio passando de
+$8{,}6$ horas.
+
+**As partes até $b$.** Com $u = t$ e $v' = e^{-kt}$, sai $u' = 1$ e
+$v = -\frac{1}{k}\,e^{-kt}$ (derive para conferir: a cadeia devolve o $-k$).
+
+$$
+\int_0^b t\,e^{-kt}\,dt = \Big[-\frac{t}{k}\,e^{-kt}\Big]_0^b + \frac{1}{k}\int_0^b e^{-kt}\,dt = -\frac{b}{k}\,e^{-kb} + \frac{1}{k^2}\left(1 - e^{-kb}\right).
+$$
+
+**O limite.** O termo $\frac{b}{k}\,e^{-kb}$ é a potência $b$ contra a
+exponencial $e^{kb}$, e vai a 0. O $e^{-kb}$ também vai a 0. Sobra
+$\frac{1}{k^2}$. Então a integral de cima converge, e
+
+$$
+\int_0^{+\infty} t\,c(t)\,dt = 10 \times \frac{1}{k^2} = \frac{360}{(\ln 2)^2} \approx 749{,}29 \ \text{mg·h²/L}.
+$$
+
+**O quociente.**
+
+$$
+\bar{t} = \frac{10/k^2}{10/k} = \frac{1}{k} = \frac{6}{\ln 2} \approx 8{,}66 \ \text{horas}.
+$$
+
+O 10 da concentração inicial se cancelou: o tempo médio não depende do
+tamanho da dose, só da velocidade com que o corpo elimina o remédio.
+
+<GamaTempoMedio
+  mode="solucao" initial={72} explorer="gama-solucao"
+  caption="A mesma placa do começo. O triângulo vazado marca o ponto de equilíbrio da região inteira, até o infinito: 1/k ≈ 8,66 horas. Com b = 72, o triângulo cheio já está quase em cima dele."
+/>
+
+**Por que o tempo médio passa da meia-vida.** Às 6 horas, metade do
+remédio já saiu. Mas a metade que fica sai devagar, e uma parte dela
+demora muito: às 24 horas ainda resta $\frac{1}{16}$, e às 48 horas,
+$\frac{1}{256}$. Essas saídas tardias pesam muito na média, porque cada uma
+entra multiplicada por um $t$ grande. É o que acontece com o salário médio
+de uma empresa em que poucos ganham muito: ele costuma ficar acima do
+salário que divide os funcionários ao meio. Até o tempo médio, $\frac{1}{k}$, sai a
+fração $1 - e^{-k \times (1/k)} = 1 - e^{-1} \approx 63\%$ do remédio, e não
+a metade.
+
+A resposta à pergunta da abertura: o remédio fica no corpo, em média,
+$\frac{6}{\ln 2} \approx 8{,}66$ horas, cerca de 1,44 vezes a meia-vida.
+
+<details>
+<summary>Confira: com o b cortado em 6 horas, onde fica o ponto de equilíbrio? Por que tão longe de 8,66?</summary>
+
+Pelas fórmulas até $b$, com $e^{-6k} = \frac{1}{2}$:
+$\int_0^6 t\,c(t)\,dt = 10\left(-\frac{6}{k} \times \frac{1}{2} + \frac{1}{k^2} \times \frac{1}{2}\right) \approx 114{,}96$
+e $\int_0^6 c(t)\,dt = \frac{10}{k} \times \frac{1}{2} \approx 43{,}28$. O
+quociente é cerca de $2{,}66$ horas. A placa cortada em 6 horas perdeu toda a
+cauda, e é a cauda, com os seus $t$ grandes, que puxa o equilíbrio para a
+direita.
+
+</details>
+
+## Partes repetidas: cada rodada tira um fator, e sai n!
+
+A família $\int_0^{+\infty} x^n e^{-x}\,dx$, com $n$ inteiro e $n \ge 0$,
+aparece em probabilidade e na física. Os dois primeiros já estão prontos:
+com $n = 0$, é $\int_0^{+\infty} e^{-x}\,dx = 1$ (9.50); com $n = 1$, é a
+seção anterior, também 1.
+
+Para $n = 3$, a tabela das partes da 9.49 faz a conta. A coluna da esquerda
+deriva $x^3$ até zero; a da direita integra $e^{-x}$, que alterna o sinal a
+cada rodada.
+
+<PartesTabela
+  rows={[['x^3', 'e^{-x}'], ['3x^2', '-e^{-x}'], ['6x', 'e^{-x}'], ['6', '-e^{-x}'], ['0', 'e^{-x}']]}
+  end="zero"
+  start={'\\int x^3\\,e^{-x}\\,dx'}
+  result={'\\int x^3 e^{-x}\\,dx = -(x^3 + 3x^2 + 6x + 6)\\,e^{-x} + C'}
+  explorer="gama-tabela-x3"
+  caption="Tabela de ∫ x³ e^(−x) dx. A esquerda deriva x³ até zero: x³, 3x², 6x, 6, 0. A direita integra e^(−x), e o sinal troca a cada vez. As quatro diagonais, com os sinais +, −, +, −, dão −(x³ + 3x² + 6x + 6) e^(−x)."
+/>
+
+Avaliada de 0 até $b$, a primitiva dá
+$6 - (b^3 + 3b^2 + 6b + 6)\,e^{-b}$. O termo com $e^{-b}$ vai a 0, porque a
+exponencial vence cada potência do parêntese. Então
+$\int_0^{+\infty} x^3 e^{-x}\,dx = 6$. O 6 é o último número da coluna da
+esquerda, $3 \times 2 \times 1 = 3!$.
+
+**A fórmula de redução.** O exercício 14 da 9.49 deu
+$\int x^n e^x\,dx = x^n e^x - n\int x^{n-1} e^x\,dx$. A mesma conta com
+$e^{-x}$ ($u = x^n$, $v' = e^{-x}$, $v = -e^{-x}$), feita de 0 até $b$, dá
+
+$$
+\int_0^b x^n e^{-x}\,dx = -b^n e^{-b} + n\int_0^b x^{n-1} e^{-x}\,dx \qquad (n \ge 1).
+$$
+
+O termo $u\,v$ vale 0 na ponta de baixo, porque $0^n = 0$, e vai a 0 na ponta
+que anda. Chamando $I_n = \int_0^{+\infty} x^n e^{-x}\,dx$, o limite dá
+
+$$
+I_n = n\,I_{n-1}, \qquad I_0 = 1.
+$$
+
+Cada rodada tira um fator $n$ e baixa um grau. Descendo até $I_0$:
+
+| $n$ | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+|---|---|---|---|---|---|---|
+| $I_n = n\,I_{n-1}$ | $1$ | $1 \times 1 = 1$ | $2 \times 1 = 2$ | $3 \times 2 = 6$ | $4 \times 6 = 24$ | $5 \times 24 = 120$ |
+
+É a mesma relação do fatorial, $n! = n \times (n - 1)!$, com o mesmo começo,
+$0! = 1$ (ideia anterior 4). Então
+
+> Para todo inteiro $n \ge 0$,
+>
+> $$
+> \int_0^{+\infty} x^n e^{-x}\,dx = n!.
+> $$
+
+Cada passo usou duas coisas já vistas: que $I_{n-1}$ converge (o passo
+anterior) e que $b^n e^{-b} \to 0$. Por isso a convergência também desce em
+escada, de $I_0$ até qualquer $n$.
+
+<details>
+<summary>Confira: quanto vale a integral de x⁴ e^(−x) de 0 ao infinito? E a de (x² + x) e^(−x)?</summary>
+
+$I_4 = 4! = 24$. A segunda é a soma de duas da família:
+$\int_0^{+\infty} x^2 e^{-x}\,dx + \int_0^{+\infty} x\,e^{-x}\,dx = 2! + 1! = 3$.
+Separar em duas é legítimo aqui porque as duas convergem.
+
+</details>
+
+## A função gama converge exatamente quando s é positivo
+
+Na família anterior, o expoente $n$ era inteiro. Nada na integral exige
+isso: $x^{1/2} e^{-x} = \sqrt{x}\,e^{-x}$ também tem área embaixo de si. A
+**função gama** (a letra grega $\Gamma$, “gama maiúsculo”) é essa família
+com qualquer expoente, escrita com um deslocamento que a seção seguinte
+explica:
+
+> **Função gama.** Para todo número real $s > 0$,
+>
+> $$
+> \Gamma(s) = \int_0^{+\infty} x^{s-1} e^{-x}\,dx.
+> $$
+>
+> A integral converge para todo $s > 0$ e diverge para todo $s \le 0$.
+
+Para $s$ menor que 1, o expoente $s - 1$ é negativo, e o integrando dispara
+em $x = 0$. Então a integral pode ser imprópria dos dois tipos ao mesmo
+tempo, e a 9.50 manda dividir: $\int_0^1 + \int_1^{+\infty}$. A convergência
+sai da comparação, uma ponta de cada vez.
+
+**Perto do zero, compare com $\frac{1}{x^{1-s}}$.** Em $]0, 1]$, o fator
+$e^{-x}$ fica entre $e^{-1}$ e 1. Multiplicando por $x^{s-1}$, que é
+positivo:
+
+$$
+e^{-1}\,x^{s-1} \le x^{s-1} e^{-x} \le x^{s-1} = \frac{1}{x^{1-s}} \qquad \text{para } 0 \lt x \le 1.
+$$
+
+É a integral-padrão do tipo 2 com $p = 1 - s$, que converge se e somente se
+$p < 1$, isto é, $s > 0$.
+
+- Com $s > 0$, a curva de cima tem área finita, e a de baixo,
+  $x^{s-1}e^{-x}$, também (primeira parte do critério).
+- Com $s \le 0$, $p = 1 - s \ge 1$, e a curva $e^{-1}\,x^{s-1}$, que fica
+  **embaixo** de $x^{s-1}e^{-x}$, tem área infinita. Pela segunda parte do
+  critério, $x^{s-1}e^{-x}$ também.
+
+<ImpropriaArea
+  explorer="gama-perto-de-zero" curves={[potCima0, gamaPerto0]}
+  param={{tex: 's', label: 'Valor de s', min: -0.5, max: 1.5, step: 0.1, initial: 0.5}}
+  moving="lower" fixed={1} range={[0.0001, 1]} log initial={0.0001} window={janelaPerto0}
+  gauge={{min: 0, max: 12}} presets={[0.1, 0.01, 0.0001]}
+  caption="Áreas de ε até 1, perto do disparo em 0. Por cima, x^(s − 1) (laranja); por baixo, o integrando da gama, x^(s − 1) e^(−x) (azul). Com s maior que 0 as duas réguas param; com s = 0 ou negativo, as duas passam de qualquer marca quando o corte ε encosta no 0."
+/>
+
+**No infinito, compare com $\frac{1}{x^2}$.** O produto $x^{s+1} e^{-x}$
+vai a 0 quando $x \to +\infty$, porque a exponencial vence a potência (ideia
+anterior 3). Então existe um ponto $M \ge 1$ a partir do qual
+$x^{s+1} e^{-x} \le 1$. Dividindo os dois lados por $x^2$:
+
+$$
+0 \le x^{s-1} e^{-x} \le \frac{1}{x^2} \qquad \text{para } x \ge M.
+$$
+
+A integral de $\frac{1}{x^2}$ converge ($p = 2$), e o trecho de 1 a $M$ é
+integral comum. Então $\int_1^{+\infty} x^{s-1} e^{-x}\,dx$ converge para
+**todo** $s$, positivo ou não. A ponta infinita nunca atrapalha: é a ponta
+do zero que decide.
+
+**Exemplo:** $\Gamma(\frac{1}{2}) = \int_0^{+\infty} \frac{e^{-x}}{\sqrt{x}}\,dx$
+converge, embora o integrando dispare em 0. **Contraexemplo:**
+$\int_0^{+\infty} \frac{e^{-x}}{x}\,dx$, o “$\Gamma(0)$”, diverge: perto de
+0 ele fica acima de $\frac{e^{-1}}{x}$, a fronteira $p = 1$. Por isso a
+definição pede $s > 0$. Fora do curso você vai ver $\Gamma(s)$ também para
+$s$ negativo que não é inteiro (por exemplo, $\Gamma(-\frac{1}{2})$). Esses
+valores vêm de outro caminho, que estende a função usando a relação da
+próxima seção, e não desta integral, que ali diverge. Esta lição não trata
+disso.
+
+<details>
+<summary>Confira: a integral de x^(−0,9) e^(−x) de 0 ao infinito converge? E a de x^(−1,2) e^(−x)?</summary>
+
+A primeira é $\Gamma(s)$ com $s - 1 = -0{,}9$, isto é, $s = 0{,}1 > 0$:
+converge. A segunda tem $s = -0{,}2 \le 0$: diverge, porque perto de 0 ela
+fica acima de $\frac{e^{-1}}{x^{1{,}2}}$, e $p = 1{,}2$ não é menor que 1.
+
+</details>
+
+## Na gama, Γ(s + 1) = s Γ(s), e nos inteiros Γ(n + 1) = n!
+
+A conta das partes repetidas não usou que $n$ era inteiro, a não ser no fim
+da escada. Refaça-a com $s > 0$ qualquer, $u = x^s$ e $v' = e^{-x}$, de um
+corte $\varepsilon$ até $b$:
+
+$$
+\int_\varepsilon^b x^s e^{-x}\,dx = \Big[-x^s e^{-x}\Big]_\varepsilon^b + s\int_\varepsilon^b x^{s-1} e^{-x}\,dx.
+$$
+
+Agora os dois limites. Na ponta que vai ao infinito, $b^s e^{-b} \to 0$. Na
+ponta que encosta no zero, $\varepsilon^s e^{-\varepsilon} \to 0 \times 1 = 0$,
+porque $s > 0$. A integral da direita é $s$ vezes a integral da gama em $s$.
+Então
+
+> **A relação da gama.** Para todo $s > 0$,
+>
+> $$
+> \Gamma(s + 1) = s\,\Gamma(s).
+> $$
+
+Com $\Gamma(1) = \int_0^{+\infty} e^{-x}\,dx = 1$ e a relação aplicada
+várias vezes, $\Gamma(2) = 1 \times 1 = 1$, $\Gamma(3) = 2 \times 1 = 2$,
+$\Gamma(4) = 3 \times 2 = 6$, e de modo geral
+
+$$
+\Gamma(n + 1) = n! \qquad \text{para todo inteiro } n \ge 0.
+$$
+
+**Este é o ponto que mais confunde na lição: o deslocamento de 1.**
+$\Gamma(5)$ é $4! = 24$, e não $5! = 120$. O integrando de $\Gamma(s)$ tem
+$x^{s-1}$, um grau abaixo do $s$. Então $\Gamma(5)$ é
+$\int_0^{+\infty} x^4 e^{-x}\,dx$, que é $4!$. O deslocamento é uma convenção
+antiga, fixada por Legendre no começo do século XIX, e todos os livros e bibliotecas de programação
+a usam (em Python, `math.gamma(5)` devolve `24.0`).
+
+Entre os inteiros, a gama passa pelos valores intermediários. Na figura,
+escolha o $s$.
+
+<ImpropriaArea
+  explorer="gama-familia" curves={[familiaGama]}
+  param={{tex: 's', label: 'Valor de s', min: 1, max: 5, step: 0.5, initial: 4}}
+  fixed={0} range={[1, 40]} step={0.5} initial={30} window={janelaFamilia}
+  gauge={{min: 0, max: 30}} digits={3} presets={[5, 10, 20, 40]}
+  caption="A área embaixo de x^(s − 1) e^(−x) de 0 até b. Com s inteiro, a régua encosta no fatorial de s − 1: 1, 1, 2, 6, 24. Com s no meio do caminho, como 3,5, ela encosta num valor entre dois fatoriais. Quanto maior o s, mais a curva se espalha para a direita, e mais longe o b precisa ir."
+/>
+
+| $s$ | $1$ | $1{,}5$ | $2$ | $2{,}5$ | $3$ | $3{,}5$ | $4$ | $4{,}5$ | $5$ |
+|---|---|---|---|---|---|---|---|---|---|
+| $\Gamma(s)$ | $1$ | $\approx 0{,}886$ | $1$ | $\approx 1{,}329$ | $2$ | $\approx 3{,}323$ | $6$ | $\approx 11{,}632$ | $24$ |
+
+<details>
+<summary>Confira: use a relação para escrever Γ(4,5) a partir de Γ(3,5). E Γ(6) é que fatorial?</summary>
+
+Com $s = 3{,}5$: $\Gamma(4{,}5) = 3{,}5 \times \Gamma(3{,}5) \approx 3{,}5 \times 3{,}323 \approx 11{,}63$,
+como na tabela. E $\Gamma(6) = 5! = 120$: o fatorial de um a menos.
+
+</details>
+
+## Γ(1/2) = √π: a substituição x = u² leva a gama à integral de Gauss
+
+A tabela tem $\Gamma(1{,}5) \approx 0{,}886$, que é o mesmo número que
+$\frac{\sqrt{\pi}}{2}$ da seção da integral de Gauss. Não é coincidência. Pela
+relação, $\Gamma(\frac{3}{2}) = \frac{1}{2}\,\Gamma(\frac{1}{2})$, e a
+coincidência pede $\Gamma(\frac{1}{2}) = \sqrt{\pi}$.
+
+**O que queremos:** trocar $\Gamma(\frac{1}{2}) = \int_0^{+\infty} x^{-1/2} e^{-x}\,dx$
+por uma integral conhecida. **Por que a forma atual não serve:** a raiz de
+$x$ no denominador e o $e^{-x}$ não têm primitiva juntos. **O que permite a
+troca:** a substituição da 9.26. Se $x = u^2$, a raiz some
+($\sqrt{x} = u$, com $u \ge 0$) e o expoente vira $-u^2$, o da integral de
+Gauss.
+
+A substituição se faz numa integral comum, então faça-a entre um corte
+$\varepsilon > 0$ e um $b$, e passe ao limite no fim. Com $x = u^2$, vale
+$dx = 2u\,du$. As pontas mudam: $x = \varepsilon$ vira $u = \sqrt{\varepsilon}$,
+e $x = b$ vira $u = \sqrt{b}$.
+
+$$
+\begin{array}{rcl}
+\displaystyle\int_\varepsilon^b \frac{e^{-x}}{\sqrt{x}}\,dx & = & \displaystyle\int_{\sqrt{\varepsilon}}^{\sqrt{b}} \frac{e^{-u^2}}{u} \times 2u\,du \\[2ex]
+& = & \displaystyle 2\int_{\sqrt{\varepsilon}}^{\sqrt{b}} e^{-u^2}\,du.
+\end{array}
+$$
+
+O $u$ do denominador se cancelou com o $u$ do $dx$: era isso que a troca
+queria. Quando $\varepsilon \to 0^{+}$ e $b \to +\infty$, as pontas
+$\sqrt{\varepsilon}$ e $\sqrt{b}$ vão a 0 e a $+\infty$. A integral da
+direita vai à metade da direita da integral de Gauss, que converge e vale
+$\frac{\sqrt{\pi}}{2}$ (seção das duas metades). Então
+
+$$
+\Gamma\!\left(\tfrac{1}{2}\right) = 2 \times \frac{\sqrt{\pi}}{2} = \sqrt{\pi} \approx 1{,}7725.
+$$
+
+Esta conta usou a convergência das metades de Gauss. Sem a seção da
+comparação, o $\frac{\sqrt{\pi}}{2}$ não estaria garantido.
+
+<details>
+<summary>Confira: quanto vale Γ(3/2)? E a integral de √x e^(−x) de 0 ao infinito?</summary>
+
+$\Gamma(\frac{3}{2}) = \frac{1}{2}\,\Gamma(\frac{1}{2}) = \frac{\sqrt{\pi}}{2} \approx 0{,}886$.
+A integral de $\sqrt{x}\,e^{-x} = x^{1/2} e^{-x}$ é a gama com
+$s - 1 = \frac{1}{2}$, isto é, $\Gamma(\frac{3}{2})$: o mesmo
+$\frac{\sqrt{\pi}}{2}$.
+
+</details>
+
+## Na reta inteira, partes e Gauss dão a integral de x² e^(−x²/2)
+
+O bloco de probabilidade vai precisar de uma integral parecida com a de
+Gauss, com um $x^2$ na frente e o expoente dividido por 2:
+
+$$
+\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx.
+$$
+
+**Primeiro, a integral sem o $x^2$.** Com $x = \sqrt{2}\,u$, o expoente
+$-\frac{x^2}{2}$ vira $-u^2$, e $dx = \sqrt{2}\,du$. As pontas infinitas
+continuam infinitas, e cada metade continua convergindo. Então
+
+$$
+\int_{-\infty}^{+\infty} e^{-x^2/2}\,dx = \sqrt{2}\int_{-\infty}^{+\infty} e^{-u^2}\,du = \sqrt{2}\,\sqrt{\pi} = \sqrt{2\pi} \approx 2{,}5066.
+$$
+
+**Agora as partes, na metade da direita.** Escreva $x^2 e^{-x^2/2}$ como
+$x \times x\,e^{-x^2/2}$. O segundo fator tem primitiva pronta, pela cadeia:
+a derivada de $-e^{-x^2/2}$ é $x\,e^{-x^2/2}$. Então tome $u = x$ e
+$v' = x\,e^{-x^2/2}$, com $u' = 1$ e $v = -e^{-x^2/2}$:
+
+$$
+\int_0^b x^2 e^{-x^2/2}\,dx = \Big[-x\,e^{-x^2/2}\Big]_0^b + \int_0^b e^{-x^2/2}\,dx = -b\,e^{-b^2/2} + \int_0^b e^{-x^2/2}\,dx.
+$$
+
+O termo $u\,v$, $-b\,e^{-b^2/2}$, vai a 0 (a exponencial cai ainda mais
+depressa que $e^{-b}$). A integral que sobrou vai a metade de $\sqrt{2\pi}$.
+A metade da direita converge para $\frac{\sqrt{2\pi}}{2}$. A função é par,
+então a da esquerda é o espelho e dá o mesmo. Somando:
+
+$$
+\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx = \sqrt{2\pi} \approx 2{,}5066.
+$$
+
+<ImpropriaArea
+  explorer="x2-gauss" curves={[x2Gauss]} moving="both"
+  rangeLeft={[-6, 0]} rangeRight={[0, 6]} step={0.25} initial={[-2, 2]}
+  presets={[[-1, 1], [-2, 2], [-3, 3], [-6, 6]]}
+  caption="A área embaixo de x² e^(−x²/2) de a até b. A curva é zero no meio e tem duas corcovas, com o máximo em x = ±√2. Afastando as pontas, a régua encosta em √(2π) ≈ 2,5066, o mesmo número da área embaixo de e^(−x²/2)."
+/>
+
+O resultado diz que, com o peso $e^{-x^2/2}$, a média de $x^2$ é
+$\frac{\sqrt{2\pi}}{\sqrt{2\pi}} = 1$. O bloco de probabilidade vai ler esse 1
+como a variância da curva normal padrão. Aqui ele é uma conta de cálculo.
+
+<details>
+<summary>Confira: quanto vale a integral de x² e^(−x²/2) de 0 ao infinito?</summary>
+
+É a metade da direita: $\frac{\sqrt{2\pi}}{2} \approx 1{,}2533$. A figura,
+com $a = 0$ e $b = 5$, mostra cerca de $1{,}2533$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: comparar por cima
+
+Decida se $\int_1^{+\infty} \frac{\sqrt{x}}{x^2 + 1}\,dx$ converge.
+
+**Previsão.** Para $x$ grande, o $+1$ quase não pesa, e a fração se parece
+com $\frac{\sqrt{x}}{x^2} = \frac{1}{x^{3/2}}$, com $p = \frac{3}{2} > 1$.
+Deve convergir.
+
+A fração é positiva. Tirar o 1 do denominador deixa o denominador menor, e
+a fração maior: $\frac{\sqrt{x}}{x^2 + 1} \le \frac{\sqrt{x}}{x^2} = \frac{1}{x^{3/2}}$
+para $x \ge 1$. A integral de $\frac{1}{x^{3/2}}$ de 1 ao infinito converge
+e vale $\frac{1}{3/2 - 1} = 2$. Pelo critério, a nossa converge e não passa
+de 2 (ela vale cerca de $1{,}734$).
+
+### Exemplo 2: comparar por baixo
+
+*Pause e tente antes de ler.* Decida se $\int_1^{+\infty} \frac{2 + \cos x}{\sqrt{x}}\,dx$
+converge.
+
+**Previsão.** O numerador fica entre 1 e 3, e não vai a zero. O que manda é
+o $\frac{1}{\sqrt{x}}$, com $p = \frac{1}{2}$, que diverge. Deve divergir.
+
+Como $\cos x \ge -1$, o numerador é pelo menos 1, e
+$\frac{2 + \cos x}{\sqrt{x}} \ge \frac{1}{\sqrt{x}} \ge 0$. A curva de
+**baixo**, $\frac{1}{\sqrt{x}}$, tem área infinita. Pela segunda parte do
+critério, a de cima também: a integral diverge. Repare que o teto
+$\frac{3}{\sqrt{x}}$ não serviria, porque estar embaixo de uma área infinita
+não decide.
+
+### Exemplo 3: uma exponencial mais rápida
+
+*Pause e tente antes de ler.* Calcule $\int_0^{+\infty} x^3 e^{-2x}\,dx$.
+
+**Previsão.** A curva cai mais depressa que $x^3 e^{-x}$, cuja área é 6.
+Deve dar bem menos que 6.
+
+**O que queremos:** chegar à forma $x^3 e^{-x}$, cuja área já conhecemos.
+Com $u = 2x$, o expoente vira $-u$, $x = \frac{u}{2}$ e $dx = \frac{du}{2}$.
+As pontas 0 e $+\infty$ continuam 0 e $+\infty$ (faça até $b$, que vira
+$2b$, e passe ao limite):
+
+$$
+\int_0^{+\infty} x^3 e^{-2x}\,dx = \int_0^{+\infty} \frac{u^3}{8}\,e^{-u}\,\frac{du}{2} = \frac{1}{16}\int_0^{+\infty} u^3 e^{-u}\,du = \frac{3!}{16} = \frac{6}{16} = \frac{3}{8}.
+$$
+
+Bem menos que 6, como previsto.
+
+### Exemplo 4: reconhecer uma gama
+
+*Pause e tente antes de ler.* Calcule $\int_0^{+\infty} x^{5/2} e^{-x}\,dx$.
+
+**Previsão.** O expoente $\frac{5}{2}$ fica entre 2 e 3. A integral deve
+ficar entre $2! = 2$ e $3! = 6$.
+
+O integrando é $x^{s-1}e^{-x}$ com $s - 1 = \frac{5}{2}$, então a integral é
+$\Gamma(\frac{7}{2})$. A relação $\Gamma(s + 1) = s\,\Gamma(s)$, três vezes,
+desce até $\Gamma(\frac{1}{2}) = \sqrt{\pi}$:
+
+$$
+\Gamma\!\left(\tfrac{7}{2}\right) = \tfrac{5}{2} \times \Gamma\!\left(\tfrac{5}{2}\right) = \tfrac{5}{2} \times \tfrac{3}{2} \times \Gamma\!\left(\tfrac{3}{2}\right) = \tfrac{5}{2} \times \tfrac{3}{2} \times \tfrac{1}{2} \times \sqrt{\pi} = \frac{15\sqrt{\pi}}{8} \approx 3{,}323.
+$$
+
+Entre 2 e 6, e confere com a tabela da gama.
+
+## Erros comuns
+
+> **Erro 1: comparar no sentido errado.** “$\frac{1}{x + 1} \le \frac{1}{x}$,
+> e $\frac{1}{x}$ diverge, então $\frac{1}{x + 1}$ diverge” é um argumento
+> inválido, mesmo com a conclusão certa. Estar embaixo de uma área infinita
+> não decide nada (seção “Embaixo de uma área infinita, nada se conclui”).
+
+> **Erro 2: comparar com uma função que fica negativa.** $-1 \le \frac{1}{x^2}$,
+> e mesmo assim $\int_1^{+\infty} (-1)\,dx$ diverge. O critério exige
+> $0 \le f$ (mesma seção).
+
+> **Erro 3: esquecer onde a desigualdade vale.** $e^{-x^2} \le e^{-x}$ só
+> vale para $x \ge 1$. Em $[0, 1[$ é o contrário, e o trecho tem de ser
+> tratado à parte (seção da integral de Gauss).
+
+> **Erro 4: achar que a comparação dá o valor.** Ela dá um teto:
+> $\int_1^{+\infty} e^{-x^2}\,dx \le e^{-1} \approx 0{,}368$, e o valor é
+> $0{,}1394$.
+
+> **Erro 5: o deslocamento da gama.** $\Gamma(n) = (n - 1)!$, e
+> $\Gamma(n + 1) = n!$. Quem escreve $\Gamma(5) = 120$ esqueceu que o
+> integrando tem $x^{s-1}$. E a integral da gama só existe com $s > 0$.
+
+> **Erro 6: tratar o termo u v no infinito como número.** Escrever
+> $\Big[-x\,e^{-x}\Big]_0^{+\infty} = -\infty \times 0$ e parar, ou decidir
+> que $\infty \times 0 = 0$ sem conta. O valor vem de
+> $\lim_{b \to +\infty} b\,e^{-b} = 0$, que a regra de L'Hôpital prova.
+
+## Perguntas de verificação
+
+1. Por que o critério de comparação exige $f \ge 0$? Que passo do argumento
+   cai sem essa hipótese?
+2. Duas integrais impróprias, $f$ embaixo de $g$. Em quais dos quatro casos
+   (cada uma convergindo ou divergindo) a informação sobre uma decide a
+   outra?
+3. Por que a integral de Gauss precisou de três partes para convergir, e não
+   de uma comparação só?
+4. Por que a gama diverge para $s \le 0$ e converge para $s > 0$, se a ponta
+   infinita converge para qualquer $s$?
+5. Qual é a diferença entre $\Gamma(n)$ e $n!$, e de onde ela vem?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque o argumento usa que a área até $b$ nunca diminui, e isso vem de
+   $f \ge 0$ (contraexemplo: a constante $-1$ abaixo de $\frac{1}{x^2}$).
+2. Só em dois: se a de cima ($g$) converge, a de baixo converge; se a de
+   baixo ($f$) diverge, a de cima diverge. Se a de cima diverge, ou se a de
+   baixo converge, a outra pode fazer qualquer coisa.
+3. Porque a comparação com $e^{-x}$ só vale de 1 em diante. O trecho de 0 a
+   1 é integral comum, e a metade da esquerda vem pela simetria. As três
+   juntas dão as duas metades convergentes que a definição da 9.50 exige.
+4. Porque a gama tem duas pontas, e a convergência exige as duas. A do
+   infinito converge sempre, pela comparação com $\frac{1}{x^2}$. A do zero
+   se compara com $\frac{1}{x^{1-s}}$, que converge só com $1 - s < 1$, isto
+   é, $s > 0$.
+5. $\Gamma(n) = (n - 1)!$: a gama vem deslocada de 1. A integral de
+   $\Gamma(s)$ tem $x^{s-1}$, e $\int_0^{+\infty} x^{n-1} e^{-x}\,dx = (n - 1)!$
+   pela escada das partes.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Em cada item, a comparação indicada, para $x \ge 1$, decide a
+   convergência? Se decidir, diga o resultado.
+   (a) $\frac{1}{x^2 + 3x}$ contra $\frac{1}{x^2}$;
+   (b) $\frac{1}{\ln(x + 1)}$ contra $\frac{1}{x}$;
+   (c) $\frac{1}{x^3}$ contra $\frac{1}{x}$;
+   (d) $\frac{e^{-x}}{x}$ contra $e^{-x}$.
+2. Calcule, sem integrar: (a) $\Gamma(8)$; (b) $\Gamma(1)$;
+   (c) $\frac{\Gamma(7)}{\Gamma(6)}$; (d) $\int_0^{+\infty} x^6 e^{-x}\,dx$.
+
+### 2. Explicação
+
+3. Um colega escreveu: “$\frac{1}{x^2 + 1} \le 1$ para todo $x$, e a
+   integral de 1 diverge; então $\int_1^{+\infty} \frac{1}{x^2 + 1}\,dx$
+   diverge”. O que está errado, e qual é a conclusão certa?
+4. Outro colega escreveu: “$\frac{\sen x}{x^2} \le \frac{1}{x^2}$, então
+   $\int_1^{+\infty} \frac{\sen x}{x^2}\,dx$ converge pela comparação”. O
+   argumento vale? A conclusão é verdadeira?
+
+<details>
+<summary>Dica para o 4</summary>
+
+Escreva $\frac{\sen x}{x^2} = \frac{1 + \sen x}{x^2} - \frac{1}{x^2}$ e olhe
+o sinal de cada parcela.
+
+</details>
+
+### 3. Aplicação direta
+
+5. Decida se $\int_1^{+\infty} \frac{x + 1}{x^{5/2}}\,dx$ converge e dê um
+   teto para o valor.
+6. Decida se $\int_0^1 \frac{1}{\sqrt{x + x^3}}\,dx$ converge e dê um teto
+   para o valor.
+7. Calcule $\int_0^{+\infty} (x^2 + 3x + 1)\,e^{-x}\,dx$.
+
+### 4. Variação
+
+8. Calcule $\int_0^{+\infty} x^4 e^{-x/3}\,dx$.
+9. Calcule $\int_0^{+\infty} x^{3/2} e^{-x}\,dx$, em termos de $\sqrt{\pi}$.
+10. Decida se $\int_0^{+\infty} \frac{e^{-x}}{\sqrt[3]{x^4}}\,dx$ converge.
+
+### 5. Problema misto
+
+11. Um segundo remédio fica no corpo, em média, 20 horas (mesmo modelo,
+    $c(t) = c_0\,e^{-kt}$). (a) Qual é a meia-vida dele? (b) Que fração
+    do remédio já saiu às 40 horas?
+12. Na [9.49 Integração por partes](./integracao-por-partes), as vendas de
+    um produto lançado têm taxa $v(t) = t\,e^{-t/2}$ mil unidades por mês, e
+    a 9.50 achou o total para sempre: $\int_0^{+\infty} v(t)\,dt = 4$ mil.
+    Em que mês, em média, sai uma unidade vendida? Isto é, calcule
+    $\frac{\int_0^{+\infty} t\,v(t)\,dt}{\int_0^{+\infty} v(t)\,dt}$ e
+    compare com o mês do pico de vendas, o mês 2.
+13. Use partes, com $u = x^3$, para mostrar que
+    $\int_{-\infty}^{+\infty} x^4 e^{-x^2/2}\,dx = 3\sqrt{2\pi}$.
+
+### 6. Justificativa
+
+14. Prove a segunda parte do critério de comparação a partir da primeira:
+    se $0 \le f \le g$ e $\int_a^{+\infty} f$ diverge, então
+    $\int_a^{+\infty} g$ diverge.
+15. Mostre que $e^{-x^2} \le x\,e^{-x^2}$ para $x \ge 1$, e use isso para
+    provar que $\int_1^{+\infty} e^{-x^2}\,dx \le \frac{e^{-1}}{2}$. Esse
+    teto é melhor que o $e^{-1}$ da lição?
+16. A curva $c(t) = \frac{1}{(1 + t)^2}$ tem área finita de 0 ao infinito.
+    Mostre que vale 1, e que $\int_0^{+\infty} t\,c(t)\,dt$ diverge. O que
+    isso diz sobre o “tempo médio” dessa curva?
+
+<details>
+<summary>Dica para o 16</summary>
+
+Para a segunda integral, mostre que $\frac{t}{(1 + t)^2} \ge \frac{1}{4t}$
+para $t \ge 1$ (use $1 + t \le 2t$) e compare.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Decide: $0 \le \frac{1}{x^2 + 3x} \le \frac{1}{x^2}$, e a de cima
+   converge; a integral converge. (b) Decide: $\ln(x + 1) \le x$ para
+   $x \ge 1$ (de $e^x \ge 1 + x$; em $x = 1$, $\ln 2 \approx 0{,}69$),
+   então $\frac{1}{\ln(x + 1)} \ge \frac{1}{x} \ge 0$, e a de baixo diverge;
+   a integral diverge. (c) Não decide: $\frac{1}{x^3}$ está embaixo de uma
+   área infinita. (Ela converge, pela integral-padrão com $p = 3$, mas não
+   por esta comparação.) (d) Decide: $0 \le \frac{e^{-x}}{x} \le e^{-x}$
+   para $x \ge 1$, e a de cima converge; a integral converge. Se você
+   marcou (c) como “diverge”, usou a comparação no sentido errado.
+2. (a) $\Gamma(8) = 7! = 5\,040$. (b) $\Gamma(1) = 0! = 1$.
+   (c) $\frac{\Gamma(7)}{\Gamma(6)} = \frac{6!}{5!} = 6$, ou pela relação,
+   $\Gamma(7) = 6\,\Gamma(6)$. (d) $6! = 720$. Se (a) deu $40\,320$, você
+   usou $\Gamma(n) = n!$, sem o deslocamento.
+3. A comparação está no sentido errado: estar embaixo de uma área infinita
+   não decide nada. A conclusão também está errada:
+   $0 \le \frac{1}{x^2 + 1} \le \frac{1}{x^2}$ para $x \ge 1$, e a integral
+   converge. Ela vale $\frac{\pi}{2} - \arctg 1 = \frac{\pi}{4} \approx 0{,}785$.
+4. O argumento não vale: $\frac{\sen x}{x^2}$ fica negativa em vários
+   trechos, e o critério exige $f \ge 0$. A conclusão é verdadeira, por
+   outro caminho: $\frac{1 + \sen x}{x^2}$ fica entre 0 e $\frac{2}{x^2}$,
+   então converge pela comparação; $\frac{1}{x^2}$ converge; e a diferença
+   de duas integrais que convergem converge.
+5. Converge: para $x \ge 1$, $x + 1 \le 2x$, então
+   $0 \le \frac{x + 1}{x^{5/2}} \le \frac{2x}{x^{5/2}} = \frac{2}{x^{3/2}}$,
+   e a de cima vale $2 \times \frac{1}{3/2 - 1} = 4$. Teto: 4 (o valor é
+   $2 + \frac{2}{3} \approx 2{,}667$, pois a fração é $x^{-3/2} + x^{-5/2}$).
+6. É tipo 2, com disparo em 0. Como $x + x^3 \ge x$,
+   $0 \le \frac{1}{\sqrt{x + x^3}} \le \frac{1}{\sqrt{x}}$ em $]0, 1]$, e
+   $\int_0^1 \frac{1}{\sqrt{x}}\,dx = 2$ converge ($p = \frac{1}{2} < 1$).
+   Converge, com teto 2 (o valor é cerca de $1{,}854$).
+7. Separe em três integrais da família, que convergem as três:
+   $2! + 3 \times 1! + 0! = 2 + 3 + 1 = 6$.
+8. Com $u = \frac{x}{3}$, $x = 3u$ e $dx = 3\,du$:
+   $\int_0^{+\infty} 81u^4 e^{-u} \times 3\,du = 243 \times 4! = 5\,832$. Se
+   deu $1\,944$ ou $72$, esqueceu um dos fatores 3: o de $x^4 = 81u^4$
+   ($3^4$) ou o do $dx$.
+9. É $\Gamma(\frac{5}{2}) = \frac{3}{2} \times \frac{1}{2} \times \sqrt{\pi} = \frac{3\sqrt{\pi}}{4} \approx 1{,}329$.
+10. $\frac{e^{-x}}{\sqrt[3]{x^4}} = x^{-4/3} e^{-x}$ é o integrando da gama
+    com $s - 1 = -\frac{4}{3}$, isto é, $s = -\frac{1}{3} \le 0$. Diverge,
+    na ponta do zero: lá ela fica acima de $\frac{e^{-1}}{x^{4/3}}$, com
+    $p = \frac{4}{3} \ge 1$.
+11. (a) O tempo médio é $\frac{1}{k} = 20$, então $k = \frac{1}{20}$ e a
+    meia-vida é $\frac{\ln 2}{k} = 20 \ln 2 \approx 13{,}86$ horas. (b) Às
+    40 horas, $kt = \frac{40}{20} = 2$, resta $e^{-2} \approx 13{,}5\%$, e
+    saiu cerca de $86{,}5\%$.
+12. Pelo exemplo 3, com $u = \frac{t}{2}$:
+    $\int_0^{+\infty} t^2 e^{-t/2}\,dt = 4 \times 2 \times 2! = 16$ (o 4 vem
+    de $t^2 = 4u^2$, e o 2, do $dt = 2\,du$). Então o mês médio é
+    $\frac{16}{4} = 4$: o dobro do mês do pico. Depois do pico as vendas caem
+    devagar, e a cauda longa puxa a média para a direita, como no remédio.
+13. Escreva $x^4 e^{-x^2/2} = x^3 \times x\,e^{-x^2/2}$, com $u = x^3$ e
+    $v = -e^{-x^2/2}$. De 0 até $b$:
+    $\Big[-x^3 e^{-x^2/2}\Big]_0^b + 3\int_0^b x^2 e^{-x^2/2}\,dx$. O primeiro
+    termo vai a 0, e a integral vai a $3 \times \frac{\sqrt{2\pi}}{2}$ (seção
+    da reta inteira). A metade da esquerda é igual, porque a função é par.
+    Total: $3\sqrt{2\pi} \approx 7{,}520$.
+14. Suponha, ao contrário, que $\int_a^{+\infty} g$ converge. Pela primeira
+    parte, $\int_a^{+\infty} f$ convergiria, e isso contradiz a hipótese.
+    Então $\int_a^{+\infty} g$ diverge. (Como $g \ge 0$, “diverge” aqui quer
+    dizer “cresce sem limite”.)
+15. Para $x \ge 1$, multiplicar $e^{-x^2} > 0$ por $x \ge 1$ não diminui:
+    $e^{-x^2} \le x\,e^{-x^2}$. A de cima tem primitiva:
+    $\int_1^b x\,e^{-x^2}\,dx = \frac{1}{2}\left(e^{-1} - e^{-b^2}\right) \to \frac{e^{-1}}{2} \approx 0{,}184$.
+    Pelo critério, $\int_1^{+\infty} e^{-x^2}\,dx \le 0{,}184$. É melhor que
+    $0{,}368$, e mais perto do valor de verdade, $0{,}1394$.
+16. $\int_0^b \frac{1}{(1 + t)^2}\,dt = 1 - \frac{1}{1 + b} \to 1$. Para
+    $t \ge 1$, $1 + t \le 2t$, então $(1 + t)^2 \le 4t^2$ e
+    $\frac{t}{(1 + t)^2} \ge \frac{t}{4t^2} = \frac{1}{4t} \ge 0$. A de baixo
+    tem área infinita (a fronteira $p = 1$), então a de cima diverge. A placa
+    com o formato dessa curva não tem ponto de equilíbrio: cortando em $b$,
+    o equilíbrio anda para a direita sem limite. Ter área finita não basta
+    para ter tempo médio.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** dá para saber se uma integral imprópria converge sem
+  calculá-la. Com $0 \le f \le g$ de um ponto em diante: se $\int g$
+  converge, $\int f$ converge; se $\int f$ diverge, $\int g$ diverge. Os
+  outros dois casos não decidem, e sem $f \ge 0$ o critério não vale.
+- **A integral de Gauss:** a cauda converge por comparação com $e^{-x}$, o
+  trecho de 0 a 1 é integral comum, e a outra ponta é o espelho. As duas
+  metades convergem, e o corte simétrico da 9.46 está justificado.
+- **Partes até o infinito:** faça até $b$ e passe ao limite. O termo
+  $u\,v$ some quando a exponencial vence a potência. Daí
+  $\int_0^{+\infty} x^n e^{-x}\,dx = n!$.
+- **A função gama:** $\Gamma(s) = \int_0^{+\infty} x^{s-1}e^{-x}\,dx$
+  converge se e somente se $s > 0$; $\Gamma(s + 1) = s\,\Gamma(s)$;
+  $\Gamma(n + 1) = n!$ (deslocada de 1); $\Gamma(\frac{1}{2}) = \sqrt{\pi}$.
+  E $\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx = \sqrt{2\pi}$.
+- **O remédio:** o tempo médio no corpo é $\frac{1}{k} = \frac{6}{\ln 2} \approx 8{,}66$
+  horas, maior que a meia-vida, porque as saídas tardias pesam mais na
+  média.
+- **O que vem depois:** a [9.52 Sequências](./sequencias) começa a segunda
+  parte do curso, as somas infinitas. A
+  [9.54 Convergência de séries](./convergencia-de-series) usa a mesma ideia
+  de comparação para decidir se uma soma infinita converge.

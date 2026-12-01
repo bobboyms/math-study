@@ -1,0 +1,1226 @@
+---
+title: Convergência de séries
+---
+
+import ConvergenciaLivros from '@site/src/components/ConvergenciaLivros';
+import ConvergenciaBlocos from '@site/src/components/ConvergenciaBlocos';
+import ConvergenciaIntegral from '@site/src/components/ConvergenciaIntegral';
+import ConvergenciaComparacao from '@site/src/components/ConvergenciaComparacao';
+import ConvergenciaRazao from '@site/src/components/ConvergenciaRazao';
+import SerieGeoSomas from '@site/src/components/SerieGeoSomas';
+
+export const fatorial = (k) => {
+  let f = 1;
+  for (let i = 2; i <= k; i++) f *= i;
+  return f;
+};
+
+# Convergência de séries
+
+## Problema motivador: quanto uma pilha de livros avança além da mesa
+
+Pegue vários livros iguais e empilhe-os na beira de uma mesa, um por andar.
+Cada livro pode avançar um pouco além do livro de baixo, e o de baixo pode
+avançar além da borda da mesa. A pergunta é: **o livro de cima pode ficar
+inteiro fora da mesa, sem nada embaixo dele?** E pode ficar dois livros além
+da borda? Dez?
+
+A física diz qual é o maior avanço possível em cada andar, sem a pilha tombar
+(a seção **Resolvendo o problema dos livros** mostra de onde saem esses
+números). Medindo em comprimentos de livro:
+
+- o livro de cima avança $\frac{1}{2}$ sobre o segundo;
+- o segundo avança $\frac{1}{4}$ sobre o terceiro;
+- o terceiro avança $\frac{1}{6}$ sobre o quarto;
+- e assim por diante: o livro de número $k$, contando de cima, avança
+  $\frac{1}{2k}$ sobre o de baixo. O último avança sobre a mesa.
+
+<ConvergenciaLivros
+  explorer="livros-motivador"
+  caption="Uma pilha de livros iguais na beira da mesa, montada por baixo: cada livro novo entra embaixo da pilha, e a pilha desliza para a direita em cima dele. O livro de cima (laranja) avança 1/2 sobre o segundo, o segundo avança 1/4 sobre o terceiro, e assim por diante. Com 4 livros, o avanço total passa de 1: o livro de cima está inteiro além da borda tracejada."
+/>
+
+Com $n$ livros, o avanço do livro de cima, contado a partir da borda da mesa, é
+
+$$
+\frac{1}{2} + \frac{1}{4} + \frac{1}{6} + \cdots + \frac{1}{2n}.
+$$
+
+Com 4 livros, a figura já mostra o livro de cima inteiro fora da mesa:
+$\frac{1}{2} + \frac{1}{4} + \frac{1}{6} + \frac{1}{8} = \frac{25}{24}$, um
+pouco mais que um livro. Mas cada livro novo acrescenta menos que o anterior.
+Mova o deslizante até 31 livros: o avanço mal passa de 2. Parece que o avanço
+vai parar em algum lugar. Será que para?
+
+> **Pergunta central:** a soma $\frac{1}{2} + \frac{1}{4} + \frac{1}{6} + \ldots$
+> tem limite, ou cresce sem parar? E como decidir isso quando, ao contrário da
+> série geométrica, não há fórmula para a soma dos $n$ primeiros termos?
+
+A resposta está na seção **Resolvendo o problema dos livros**.
+
+## Roteiro da lição
+
+1. Se os termos não vão a zero, a série diverge. Esse teste só serve para
+   provar divergência.
+2. Os termos irem a zero não é suficiente: a série harmônica
+   $1 + \frac{1}{2} + \frac{1}{3} + \ldots$ diverge, e o agrupamento em blocos
+   que dobram de tamanho mostra por quê.
+3. Uma série de termos positivos e decrescentes converge exatamente quando a
+   integral imprópria da curva correspondente converge: os retângulos dos
+   termos ficam por cima e por baixo da curva.
+4. Daí sai a família das séries $p$: $\sum \frac{1}{k^p}$ converge se e
+   somente se $p > 1$.
+5. Uma série de termos não negativos que fica abaixo de outra que converge
+   também converge; uma que fica acima de outra que diverge também diverge.
+6. Com sinais misturados, olha-se a série dos tamanhos: se ela converge, a
+   série original converge.
+7. Quando a divisão de um termo pelo anterior tende a um número menor que 1,
+   a série se comporta como uma geométrica e converge. Com isso,
+   $\sum \frac{x^k}{k!}$ converge para todo $x$.
+8. A série harmônica alternada $1 - \frac{1}{2} + \frac{1}{3} - \ldots$
+   converge, mas a série dos tamanhos dela é a harmônica, que diverge.
+
+## Para que isso serve?
+
+- **Física e engenharia.** A pilha de livros do motivador avança sem limite,
+  mas devagar: para o livro de cima ficar 2 livros além da borda são
+  precisos 31 livros, e para ficar 10 livros além da borda, mais de 178
+  milhões. A mesma soma mede quanto uma estrutura em balanço consegue
+  avançar com peças iguais.
+- **Computação e contagem.** Um álbum tem 100 figurinhas diferentes, compradas
+  uma a uma ao acaso e sem trocas. O número médio de compras até completar o
+  álbum é $100 \times \left(1 + \frac{1}{2} + \cdots + \frac{1}{100}\right) \approx 519$.
+  O bloco de probabilidade vai provar essa fórmula. Esta lição mostra por que
+  a soma entre parênteses cresce como $\ln 100 \approx 4{,}6$, e não como 100.
+- **Deep learning.** Na descida do gradiente com amostras sorteadas, um
+  teorema clássico (Robbins e Monro, 1951) garante a convergência, sob
+  hipóteses sobre a função e sobre o ruído do sorteio, quando as taxas de aprendizado $\eta_k$ cumprem
+  duas condições: $\sum \eta_k$ diverge e $\sum \eta_k^2$ converge (com
+  $\eta_k > 0$). É um teorema com hipóteses, não uma garantia de que toda
+  descida converge. Com
+  $\eta_k = \frac{0{,}1}{k}$, a primeira soma é 0,1 vezes a série harmônica,
+  que diverge (depois de 1 000 passos ela vale cerca de 0,749, e continua
+  crescendo); a segunda é $0{,}01 \times \sum \frac{1}{k^2}$, que converge
+  para cerca de 0,0164. Elas dizem como a taxa deve encolher, não qual
+  constante $c$ usar. A taxa da
+  [descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+  era fixa; essas condições são para a taxa que diminui a cada passo.
+- **Probabilidade.** A distribuição de Poisson, que conta eventos raros
+  (chamadas numa central, defeitos numa peça), depende da série
+  $\sum_{k=0}^{+\infty} \frac{\lambda^k}{k!}$. Esta lição prova que ela
+  converge para todo $\lambda$; a
+  [9.55 Polinômio e série de Taylor](./serie-de-taylor) mostra que a soma é
+  $e^{\lambda}$. Com $\lambda = 3$, as somas parciais encostam em
+  $e^3 \approx 20{,}09$.
+- **Dentro da matemática.** $1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + \ldots = \frac{\pi^2}{6} \approx 1{,}6449$,
+  um resultado de Euler (1734) que esta lição só cita. O que ela prova é a
+  parte que vem antes: que essa soma é um número.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. O que é o valor de uma série ([9.53 Progressões e série geométrica](./progressoes-e-serie-geometrica)).**
+Por que se diz que $\sum_{k=0}^{+\infty} \left(\frac{1}{3}\right)^k = \frac{3}{2}$?
+E por que $1 + 1 + 1 + \ldots$ diverge?
+
+<details>
+<summary>Conferir</summary>
+
+O valor de uma série é o limite das somas parciais $S_n$, a soma dos $n$
+primeiros termos. A série geométrica de primeiro termo 1 e razão
+$\frac{1}{3}$ tem $S_n = \frac{1 - (1/3)^n}{1 - 1/3}$, que tende a
+$\frac{1}{2/3} = \frac{3}{2}$. Em $1 + 1 + 1 + \ldots$, $S_n = n$, que cresce
+sem limite: não há número de que as somas parciais se aproximem.
+
+Guarde que **a série converge quando a sequência das somas parciais tem
+limite**. Nesta lição quase nenhuma série tem fórmula para $S_n$, e mesmo
+assim vamos decidir se esse limite existe.
+
+</details>
+
+**2. Integrais de $\frac{1}{x^p}$ ([9.50 Integrais impróprias](./integrais-improprias)).**
+Quanto vale $\int_1^{+\infty} \frac{1}{x^2}\,dx$? E $\int_1^{b} \frac{1}{x}\,dx$,
+quando $b$ cresce?
+
+<details>
+<summary>Conferir</summary>
+
+Até $b$, $\int_1^b \frac{1}{x^2}\,dx = 1 - \frac{1}{b}$, que tende a 1: a
+integral converge e vale 1. E $\int_1^b \frac{1}{x}\,dx = \ln b$, que cresce
+sem limite: a integral de 1 até o infinito diverge. A regra geral da 9.50:
+$\int_1^{+\infty} \frac{1}{x^p}\,dx$ converge se e somente se $p > 1$, e
+então vale $\frac{1}{p - 1}$.
+
+</details>
+
+**3. Crescente e com teto ([9.52 Sequências](./sequencias)).** Todos os
+termos de uma série são positivos. O que acontece com as somas parciais de
+uma para a seguinte? E o que a 9.52 garante se, além disso, nenhuma soma
+parcial passa de 5?
+
+<details>
+<summary>Conferir</summary>
+
+Cada soma parcial é a anterior mais um termo positivo:
+$S_{n+1} = S_n + a_{n+1} > S_n$. A sequência das somas parciais é
+crescente. Se, além disso, ela nunca passa de 5, ela é crescente e limitada,
+e a 9.52 garante que ela converge (para um número que não passa de 5). O
+teorema não diz qual é o número.
+
+Este é o fato que sustenta quase toda a lição: **com termos não negativos,
+a série converge se e somente se as somas parciais têm um teto.** Se não têm
+teto, elas crescem sem limite.
+
+</details>
+
+**4. O fatorial vence a potência ([9.52 Sequências](./sequencias)).** Por
+que $\frac{10^n}{n!} \to 0$, se os primeiros termos crescem?
+
+<details>
+<summary>Conferir</summary>
+
+Cada termo é o anterior vezes $\frac{10}{n + 1}$. De $n = 19$ em diante esse
+fator é no máximo $\frac{1}{2}$, então cada termo é no máximo metade do
+anterior, e os termos ficam abaixo de uma progressão geométrica de razão
+$\frac{1}{2}$, que vai a 0. Esse argumento, comparar a divisão de um termo
+pelo anterior com uma razão fixa, vai virar o teste da razão.
+
+</details>
+
+## Se o termo não vai a zero, a série diverge
+
+Comece pelo que é necessário. Se uma série converge para um número $S$, as
+somas parciais ficam cada vez mais perto de $S$. Duas somas parciais seguidas,
+$S_n$ e $S_{n-1}$, ficam as duas perto de $S$, e portanto perto uma da outra.
+Mas a diferença entre elas é exatamente o termo que entrou:
+$S_n - S_{n-1} = a_n$. Então o termo precisa ficar pequeno.
+
+Veja o que acontece quando ele não fica. Na série
+$\frac{1}{2} + \frac{2}{3} + \frac{3}{4} + \ldots$, de termo
+$\frac{k}{k + 1}$, cada termo é quase 1.
+
+<SerieGeoSomas
+  termo={(k) => k / (k + 1)}
+  inicio={1}
+  N={15}
+  y={[0, 14]}
+  termoTex={() => '\\frac{k}{k + 1}'}
+  digits={3}
+  semLimite="Os termos se aproximam de 1, e cada soma parcial é a anterior mais quase 1: as somas crescem sem limite."
+  explorer="termo-geral"
+  caption="A série de termo k/(k + 1). As barras (os termos) se aproximam da altura 1 e não encolhem; os pontos (as somas parciais) sobem quase 1 a cada passo, como os degraus de uma escada."
+/>
+
+Cada soma parcial é a anterior mais um número perto de 1, e as somas sobem
+como $n$: não há número de que elas se aproximem.
+
+> **Teste do termo geral.** Se a série $\sum a_k$ converge, então
+> $\lim_{k \to +\infty} a_k = 0$. Lido ao contrário: se os termos **não**
+> tendem a 0 (tendem a outro número, ou não têm limite), a série diverge.
+
+A prova é a conta da intuição. Se $S_n \to S$, então também
+$S_{n-1} \to S$ (é a mesma sequência, atrasada uma casa). Pela regra do
+limite da diferença, $a_n = S_n - S_{n-1} \to S - S = 0$.
+
+**Exemplo:** $\sum_{k=1}^{+\infty} \frac{k}{k + 1}$ diverge, porque
+$\frac{k}{k + 1} \to 1$. A série $1 - 1 + 1 - \ldots$ da 9.53 também
+diverge pelo teste: os termos pulam entre 1 e $-1$ e não têm limite.
+
+O teste vale num sentido só. Ele diz “termo que não vai a 0, série que
+diverge”. Ele **não** diz “termo que vai a 0, série que converge”. A seção
+seguinte mostra que essa volta é falsa. Por isso o teste do termo geral
+nunca prova que uma série converge: quando o termo vai a 0, ele não decide
+nada, e outro teste precisa entrar.
+
+<details>
+<summary>Confira: a série de termo (1 + 1/k)ᵏ converge?</summary>
+
+Não. Pela 9.52, $\left(1 + \frac{1}{k}\right)^k \to e \approx 2{,}718$, que
+não é 0. Cada soma parcial é a anterior mais um número perto de 2,7, e a série
+diverge pelo teste do termo geral.
+
+</details>
+
+## O termo ir a zero não é suficiente: a série harmônica diverge
+
+A série mais importante desta lição é
+
+$$
+\sum_{k=1}^{+\infty} \frac{1}{k} = 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots,
+$$
+
+a **série harmônica**. Os termos vão a 0, então o teste do termo geral não
+decide nada. As somas parciais crescem devagar: a de 10 termos é cerca de
+2,93, e a de 1 000 termos, cerca de 7,49. Olhando só esses números, parece
+que elas vão parar. Não vão.
+
+A soma dos $n$ primeiros termos tem nome próprio nos livros:
+$H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$, o **número harmônico** de
+ordem $n$.
+
+A ideia para ver que $H_n$ cresce sem limite é agrupar os termos em blocos
+que dobram de tamanho e trocar cada termo de um bloco pelo menor termo do
+bloco. Faça com as mãos:
+
+1. Separe o 1 e o $\frac{1}{2}$.
+2. Junte os 2 termos seguintes num bloco: $\frac{1}{3} + \frac{1}{4}$.
+3. Junte os 4 seguintes noutro bloco: $\frac{1}{5}$ a $\frac{1}{8}$. Depois
+   os 8 seguintes: $\frac{1}{9}$ a $\frac{1}{16}$. Cada bloco tem o dobro de
+   termos do anterior.
+4. Em cada bloco, troque todo termo pelo último, que é o menor. A soma do
+   bloco só pode diminuir.
+5. Some cada bloco rebaixado.
+
+<ConvergenciaBlocos
+  caption="Os termos 1/k da série harmônica, de k = 1 a 16 (contornos verdes). Em cada bloco que dobra de tamanho, as barras descem até o menor termo do bloco (barras cheias). Cada bloco rebaixado soma exatamente 1/2: 2 barras de 1/4, 4 de 1/8, 8 de 1/16. Então cada bloco original soma pelo menos 1/2."
+/>
+
+O bloco de $\frac{1}{3}$ e $\frac{1}{4}$ rebaixado é
+$\frac{1}{4} + \frac{1}{4} = \frac{1}{2}$. O de $\frac{1}{5}$ a $\frac{1}{8}$
+rebaixado é $4 \times \frac{1}{8} = \frac{1}{2}$. O de $\frac{1}{9}$ a
+$\frac{1}{16}$, $8 \times \frac{1}{16} = \frac{1}{2}$. O padrão é sempre o
+mesmo: o bloco que termina em $\frac{1}{2^j}$ tem $2^{j-1}$ termos, e cada um
+é pelo menos $\frac{1}{2^j}$, então o bloco soma pelo menos
+$2^{j-1} \times \frac{1}{2^j} = \frac{1}{2}$.
+
+Somando o 1 e $m$ blocos (o primeiro deles é o $\frac{1}{2}$ sozinho):
+
+$$
+H_{2^m} \ge 1 + \underbrace{\frac{1}{2} + \frac{1}{2} + \cdots + \frac{1}{2}}_{m \text{ vezes}} = 1 + \frac{m}{2}.
+$$
+
+O lado direito passa de qualquer número quando $m$ cresce. Para passar de 10,
+por exemplo, $m = 18$ serve: com $2^{18} = 262\,144$ termos, $H_n \ge 10$. As
+somas parciais são crescentes e não têm teto, então **a série harmônica
+diverge**: $H_n \to +\infty$.
+
+> **A série harmônica diverge**, embora os termos $\frac{1}{k}$ vão a 0.
+> Termo indo a zero é necessário para a série convergir, mas não é suficiente.
+
+Um parente desta conta já apareceu: na 9.50, a área embaixo de $\frac{1}{x}$
+foi cortada em trechos que dobram de largura, e cada trecho tinha área
+$\ln 2 \approx 0{,}693$. Aqui, cada bloco soma pelo menos $\frac{1}{2}$. É a
+mesma curva, com retângulos no lugar da área, e a seção seguinte junta as
+duas coisas. E a armadilha é a de $\ln n$ na 9.52: o salto de $H_n$ para
+$H_{n+1}$ é $\frac{1}{n + 1}$, que vai a 0, e as somas crescem sem limite.
+
+<details>
+<summary>Confira: quantos termos da série harmônica o agrupamento garante para a soma chegar a pelo menos 5?</summary>
+
+$1 + \frac{m}{2} \ge 5$ quando $m \ge 8$. Com $m = 8$ blocos, são
+$2^8 = 256$ termos, e $H_{256} \ge 5$. O agrupamento dá uma garantia, não o
+número exato: somando de verdade, $H_n$ chega a 5 já com 83 termos, e
+$H_{256} \approx 6{,}12$.
+
+</details>
+
+## O teste da integral: retângulos por cima e por baixo da curva
+
+O agrupamento resolveu a série harmônica, mas ele foi feito sob medida. Para
+um método que serve a muitas séries, desenhe cada termo $\frac{1}{k}$ como um
+retângulo de base 1 e altura $\frac{1}{k}$. A área do retângulo é o próprio
+termo, e a soma dos termos é a área total dos retângulos. Agora encoste os
+retângulos na curva $y = \frac{1}{x}$, de dois jeitos.
+
+<ConvergenciaIntegral
+  explorer="integral-harmonica"
+  caption="Os termos 1/k como retângulos de base 1 (laranja) e a curva y = 1/x (azul). Por cima: o retângulo do termo k vai de k a k + 1, com a altura da curva na ponta esquerda, e cobre a área sombreada. Por baixo: o retângulo do termo k vai de k − 1 a k e cabe embaixo da curva; o termo 1 (verde) fica de fora. Mova o deslizante e troque o modo."
+/>
+
+**Por cima.** O retângulo do termo $k$ vai de $x = k$ a $x = k + 1$. A curva
+desce nesse trecho, então a altura $\frac{1}{k}$ (a da curva na ponta
+esquerda) é a maior altura da curva ali, e o retângulo cobre toda a faixa
+embaixo dela. Os $n$ primeiros retângulos cobrem a área de 1 até $n + 1$:
+
+$$
+H_n = \sum_{k=1}^{n} \frac{1}{k} \;\ge\; \int_1^{n+1} \frac{1}{x}\,dx = \ln(n + 1).
+$$
+
+**Por baixo.** Agora o retângulo do termo $k$ vai de $x = k - 1$ a $x = k$.
+A altura $\frac{1}{k}$ é a da curva na ponta direita, a menor do trecho, e o
+retângulo cabe embaixo da curva. Do termo 2 ao $n$, os retângulos ficam dentro
+da área de 1 até $n$. O termo 1 fica de fora, porque o retângulo dele iria de
+0 a 1, e embaixo da curva, de 0 a 1, a área é infinita (9.50): um teto
+infinito não segura nada. Somando o termo 1 à parte:
+
+$$
+H_n = 1 + \sum_{k=2}^{n} \frac{1}{k} \;\le\; 1 + \int_1^{n} \frac{1}{x}\,dx = 1 + \ln n.
+$$
+
+Juntas, as duas desigualdades prendem as somas parciais:
+
+$$
+\ln(n + 1) \;\le\; H_n \;\le\; 1 + \ln n.
+$$
+
+| $n$ | $\ln(n + 1)$ | $H_n$ | $1 + \ln n$ |
+|---|---|---|---|
+| 10 | 2,398 | 2,929 | 3,303 |
+| 100 | 4,615 | 5,187 | 5,605 |
+| 1 000 | 6,909 | 7,485 | 7,908 |
+| 1 000 000 | 13,816 | 14,393 | 14,816 |
+
+A desigualdade da esquerda dá uma segunda prova de que a série harmônica
+diverge: $\ln(n + 1)$ cresce sem limite, e $H_n$ fica acima dele. E a tabela
+mostra mais: $H_n$ cresce **como** $\ln n$, sempre a menos de 1 de distância.
+(A diferença $H_n - \ln n$ encosta em $0{,}5772\ldots$, a constante de Euler,
+que esta lição só cita.)
+
+O raciocínio não usou nada de especial sobre $\frac{1}{x}$: usou só que a
+curva fica acima de zero e desce. Com uma função $f$ qualquer desse tipo e
+os termos $a_k = f(k)$, as mesmas duas figuras dão
+
+$$
+\int_1^{n+1} f(x)\,dx \;\le\; \sum_{k=1}^{n} a_k \;\le\; a_1 + \int_1^{n} f(x)\,dx.
+$$
+
+- Se a integral imprópria $\int_1^{+\infty} f(x)\,dx$ converge, a
+  desigualdade da direita dá um teto para as somas parciais:
+  $a_1 + \int_1^{+\infty} f(x)\,dx$. Elas são crescentes (termos positivos) e
+  têm teto, então a série converge (pergunta de resgate 3).
+- Se a integral diverge, ela vai a $+\infty$ (com $f \ge 0$ não há outro
+  jeito de divergir, pela 9.50), e a desigualdade da esquerda empurra as
+  somas parciais para $+\infty$. A série diverge.
+
+> **Teste da integral.** Seja $f$ contínua, positiva e decrescente em
+> $[1, +\infty[$, e $a_k = f(k)$. Então
+>
+> $$
+> \sum_{k=1}^{+\infty} a_k \text{ converge} \quad \text{se e somente se} \quad \int_1^{+\infty} f(x)\,dx \text{ converge.}
+> $$
+>
+> Quando as duas convergem,
+> $\int_1^{+\infty} f(x)\,dx \le \sum_{k=1}^{+\infty} a_k \le a_1 + \int_1^{+\infty} f(x)\,dx$.
+
+Três cuidados delimitam o teste.
+
+- **Ele diz se converge, não quanto dá.** Com $f(x) = \frac{1}{x^2}$, a
+  integral de 1 ao infinito vale 1, e a série
+  $1 + \frac{1}{4} + \frac{1}{9} + \ldots$ vale $\frac{\pi^2}{6} \approx 1{,}645$.
+  A desigualdade acima só garante que a soma fica entre 1 e $1 + 1 = 2$. A
+  soma e a integral são áreas diferentes: uma é a dos retângulos, a outra é a
+  embaixo da curva.
+- **A curva precisa descer.** É a descida que põe cada retângulo por cima
+  (ou por baixo) da curva. Sem ela, o teste falha. A função
+  $f(x) = \sen^2(\pi x) + \frac{1}{x^2}$ é contínua e positiva, mas sobe e
+  desce. Nos inteiros, $\sen(\pi k) = 0$, então $f(k) = \frac{1}{k^2}$, e a
+  série converge. Mas a parte $\sen^2(\pi x)$ põe área $\frac{1}{2}$ em cada
+  intervalo de comprimento 1, e a integral diverge.
+- **O começo não importa.** Se $f$ só passa a descer a partir de algum
+  ponto $m$, aplique o teste em $[m, +\infty[$. Os termos anteriores a $m$
+  são uma quantidade finita de números: eles mudam o valor da soma, mas não
+  decidem se ela converge. O mesmo vale para qualquer série, e para qualquer
+  teste desta lição.
+
+<details>
+<summary>Confira: a série de termo 1/(k² + 1) converge? Entre que números fica a soma?</summary>
+
+A função $f(x) = \frac{1}{1 + x^2}$ é contínua, positiva e decrescente em
+$[1, +\infty[$. A primitiva é $\arctg x$ (a 9.50 usou essa integral), e
+$\int_1^{+\infty} \frac{dx}{1 + x^2} = \frac{\pi}{2} - \frac{\pi}{4} = \frac{\pi}{4} \approx 0{,}785$.
+A integral converge, então a série converge, e a soma fica entre
+$\frac{\pi}{4} \approx 0{,}785$ e $\frac{1}{2} + \frac{\pi}{4} \approx 1{,}285$
+(o $\frac{1}{2}$ é o primeiro termo, $f(1)$). Somando numa calculadora, ela
+dá cerca de 1,077.
+
+</details>
+
+## Resolvendo o problema dos livros
+
+Primeiro, de onde vêm os avanços $\frac{1}{2}, \frac{1}{4}, \frac{1}{6}, \ldots$
+A física da estática diz que um objeto apoiado não tomba enquanto o seu
+**ponto de equilíbrio** (o centro de massa) estiver em cima do apoio. Num livro
+uniforme, o ponto de equilíbrio é o meio. Em vários livros iguais, é a média
+dos meios. Este curso não prova esses dois fatos: eles entram como dados da
+física.
+
+- O livro de cima fica em equilíbrio enquanto o meio dele estiver em cima do
+  segundo livro. O maior avanço é meio livro: $\frac{1}{2}$.
+- Suponha que os $k$ livros de cima já estejam montados, com o ponto de
+  equilíbrio deles exatamente na borda do livro $k + 1$. Chame essa posição
+  de $e$. O livro $k + 1$ tem o meio em $e - \frac{1}{2}$. O ponto de
+  equilíbrio dos $k + 1$ livros é a média dos meios, com $k$ livros contando
+  como um bloco em $e$:
+  $\frac{k \times e + \left(e - \frac{1}{2}\right)}{k + 1} = e - \frac{1}{2(k + 1)}$.
+  Essa é a posição da borda do livro de baixo. Então o livro $k + 1$ avança
+  $\frac{1}{2(k + 1)}$ sobre ele.
+
+Com $k = 1$, o segundo livro avança $\frac{1}{4}$; com $k = 2$, o terceiro,
+$\frac{1}{6}$. Esses são os avanços **máximos**, no limite do equilíbrio: na
+prática, cada um tem de ser um pouco menor.
+
+Agora a pergunta do motivador. Com $n$ livros, o avanço é
+
+$$
+\frac{1}{2} + \frac{1}{4} + \cdots + \frac{1}{2n} = \frac{1}{2}\left(1 + \frac{1}{2} + \cdots + \frac{1}{n}\right) = \frac{H_n}{2}.
+$$
+
+A passagem do meio põe $\frac{1}{2}$ em evidência: cada parcela
+$\frac{1}{2k}$ é $\frac{1}{2} \times \frac{1}{k}$. Como $H_n \to +\infty$,
+**o avanço cresce sem limite**: com livros suficientes, o livro de cima fica
+tão longe da mesa quanto se queira. A intuição de que “cada livro acrescenta
+menos, então o avanço para” é o erro do teste do termo geral lido ao
+contrário.
+
+Quantos livros são precisos? O avanço passa de 2 livros quando $H_n > 4$. As
+desigualdades do teste da integral respondem sem somar termo a termo:
+
+- se $\ln(n + 1) \ge 4$, então $H_n \ge 4$. Isso acontece quando
+  $n + 1 \ge e^4 \approx 54{,}6$, e portanto 54 livros garantem;
+- se $1 + \ln n \lt 4$, então $H_n \lt 4$. Isso acontece quando
+  $n \lt e^3 \approx 20{,}1$, e portanto 20 livros ficam aquém.
+
+A resposta está entre 21 e 54, e somando de verdade ela é 31, o número do
+botão da figura. Para um avanço de 10 livros, $H_n > 20$: pelas mesmas contas,
+$e^{19} \approx 1{,}78 \times 10^{8}$ livros ficam aquém, e
+$e^{20} \approx 4{,}85 \times 10^{8}$ garantem. Com livros de 3 cm de
+espessura, a pilha teria mais de 5 mil quilômetros de altura.
+
+## As séries $p$: $\sum \frac{1}{k^p}$ converge só quando $p$ passa de 1
+
+A série harmônica é o caso $p = 1$ da família
+
+$$
+\sum_{k=1}^{+\infty} \frac{1}{k^p},
+$$
+
+as **séries $p$**. Para $p > 0$, a função $\frac{1}{x^p}$ é contínua,
+positiva e decrescente em $[1, +\infty[$, e o teste da integral manda a
+pergunta para a 9.50: a integral $\int_1^{+\infty} \frac{1}{x^p}\,dx$
+converge se e somente se $p > 1$. Na figura, escolha o $p$ e olhe os
+retângulos por baixo.
+
+<ConvergenciaIntegral
+  pSlider={[0.5, 3, 0.1]}
+  pInicial={2}
+  modoInicial="baixo"
+  nInicial={8}
+  explorer="integral-serie-p"
+  caption="Os termos 1/kᵖ como retângulos por baixo da curva y = 1/xᵖ. Com p = 2, os retângulos do termo 2 em diante cabem na área embaixo da curva de 1 ao infinito, que vale 1; somando o termo 1, toda soma parcial fica abaixo de 2. Com p em 1 ou abaixo, a área cresce sem limite e não segura a soma."
+/>
+
+> **Séries $p$.** A série $\sum_{k=1}^{+\infty} \frac{1}{k^p}$ converge se
+> e somente se $p > 1$. Quando converge, a soma fica entre
+> $\frac{1}{p - 1}$ e $1 + \frac{1}{p - 1}$.
+
+Para $p > 0$ a conta é a do teste da integral. Para $p \le 0$ os termos nem
+vão a 0 ($\frac{1}{k^0} = 1$, e com $p$ negativo $\frac{1}{k^p} = k^{-p}$
+cresce), e a série diverge pelo teste do termo geral.
+
+A fronteira é exata, como na 9.50. $\sum \frac{1}{k^{1{,}01}}$ converge (a
+soma fica abaixo de $1 + \frac{1}{0{,}01} = 101$), e
+$\sum \frac{1}{k^{0{,}99}}$ diverge, embora os termos das duas sejam quase
+iguais aos de $\frac{1}{k}$. **O que decide não é o termo ir a zero, é quão
+depressa ele vai.** $\frac{1}{k^2}$ vai a zero depressa o suficiente;
+$\frac{1}{k}$, não.
+
+Dois valores famosos, só citados: $\sum \frac{1}{k^2} = \frac{\pi^2}{6} \approx 1{,}6449$
+e $\sum \frac{1}{k^4} = \frac{\pi^4}{90} \approx 1{,}0823$. Para a maioria
+dos $p$ não existe fórmula, e o teste decide a convergência sem dar o valor.
+
+<details>
+<summary>Confira: quais destas convergem: a soma de 1/k³, a de 1/√k, a de k/k³?</summary>
+
+$\frac{1}{k^3}$: $p = 3 > 1$, converge. $\frac{1}{\sqrt{k}} = \frac{1}{k^{1/2}}$:
+$p = \frac{1}{2}$, diverge. $\frac{k}{k^3} = \frac{1}{k^2}$ depois de
+simplificar: $p = 2$, converge. Simplifique o termo antes de procurar o $p$.
+
+</details>
+
+## Comparação: abaixo de uma que converge, converge; acima de uma que diverge, diverge
+
+Agora temos uma coleção de séries conhecidas: as geométricas da 9.53 e as
+séries $p$. A maioria das séries que aparecem não é nenhuma delas, mas
+**fica perto** de uma. Por exemplo, $\frac{1}{k\,2^k}$ é menor que
+$\frac{1}{2^k}$, porque o denominador tem um fator $k$ a mais. A ideia é
+usar essa desigualdade termo a termo.
+
+<ConvergenciaComparacao
+  caption="Em cima, os termos: a série conhecida (barras largas, laranja) e a série a decidir (barras estreitas, azuis). Embaixo, as somas parciais das duas. Troque o caso nos botões: abaixo de uma série que converge, as somas ficam presas sob o teto; acima de uma que diverge, são empurradas para cima; abaixo de uma que diverge, não se conclui nada."
+/>
+
+**Por que funciona.** Os termos das duas séries são não negativos, então as
+duas sequências de somas parciais são crescentes. Se cada termo azul é no
+máximo o laranja do mesmo $k$, cada soma parcial azul é no máximo a laranja.
+No primeiro caso da figura, as somas laranja nunca passam de 1, a soma da
+série geométrica $\sum_{k=1}^{+\infty} \frac{1}{2^k}$. Então as azuis também
+nunca passam de 1: são crescentes e têm teto, e convergem (pergunta de
+resgate 3). No segundo caso, as azuis ficam **acima** das laranja, que são as
+somas da série harmônica e crescem sem limite, então as azuis também crescem
+sem limite.
+
+> **Critério de comparação.** Suponha $0 \le a_k \le b_k$ para todo $k$ a
+> partir de algum $k_0$.
+>
+> - Se $\sum b_k$ converge, então $\sum a_k$ converge.
+> - Se $\sum a_k$ diverge, então $\sum b_k$ diverge.
+
+É a versão para somas do critério de comparação para integrais da
+[9.51 Comparação e função gama](./comparacao-e-funcao-gama), com a mesma
+leitura: estar abaixo de uma que converge prende; estar acima de uma que
+diverge empurra.
+
+**O sentido errado não diz nada.** Estar abaixo de uma série que diverge não
+decide: $\frac{1}{k^2} \le \frac{1}{k}$, e $\sum \frac{1}{k^2}$ converge (o
+terceiro botão da figura); $\frac{1}{2k} \le \frac{1}{k}$, e
+$\sum \frac{1}{2k}$ diverge (é a pilha de livros). Do mesmo jeito, estar acima
+de uma que converge não decide nada. Antes de comparar, pergunte o que você
+espera: se espera convergência, procure uma série **maior** que converge; se
+espera divergência, uma **menor** que diverge.
+
+**Os termos precisam ser não negativos.** O argumento usou somas parciais
+crescentes. Sem essa hipótese ele quebra: $-1 \le \frac{1}{2^k}$ para todo
+$k$, a série $\sum \frac{1}{2^k}$ converge, e $\sum (-1)$ diverge, porque as
+somas parciais são $-1, -2, -3, \ldots$
+
+**Como achar a série para comparar.** Olhe o que manda no termo quando $k$ é
+grande. Em $\frac{1}{k^2 + k + 1}$, o $k^2$ do denominador manda, e o termo
+se parece com $\frac{1}{k^2}$. Depois, escreva a desigualdade de verdade:
+como $k^2 + k + 1 \ge k^2$, a fração com o denominador maior é menor, e
+$\frac{1}{k^2 + k + 1} \le \frac{1}{k^2}$. A série $\sum \frac{1}{k^2}$
+converge, então a outra também converge.
+
+<details>
+<summary>Confira: decida a soma de ln k/k, de k = 3 em diante, por comparação.</summary>
+
+Para $k \ge 3$, $\ln k \ge \ln 3 \approx 1{,}099 > 1$, então
+$\frac{\ln k}{k} \ge \frac{1}{k}$. A série harmônica diverge, e esta fica
+acima dela: diverge. A comparação só precisou valer de $k = 3$ em diante.
+
+</details>
+
+## Convergência absoluta: com sinais misturados, olhe os tamanhos
+
+A comparação e o teste da integral exigem termos não negativos. Muitas séries
+têm sinais misturados, como
+$1 - \frac{1}{4} + \frac{1}{9} - \frac{1}{16} + \ldots$ Para elas há um
+recurso: trocar cada termo pelo seu tamanho e decidir a série dos tamanhos.
+
+> Uma série $\sum a_k$ **converge absolutamente** quando a série dos
+> tamanhos, $\sum \lvert a_k \rvert$, converge.
+
+> **Convergência absoluta implica convergência.** Se $\sum \lvert a_k \rvert$
+> converge, então $\sum a_k$ converge.
+
+A intuição: os sinais negativos só podem fazer a soma andar para trás, e o
+total de tudo o que ela anda, para a frente e para trás, é finito. A prova
+usa a comparação. Para cada $k$, o número $a_k + \lvert a_k \rvert$ vale
+$2\,\lvert a_k \rvert$ (quando $a_k \ge 0$) ou $0$ (quando $a_k \lt 0$). Então
+
+$$
+0 \le a_k + \lvert a_k \rvert \le 2\,\lvert a_k \rvert.
+$$
+
+A série $\sum 2\,\lvert a_k \rvert$ converge, porque é o dobro de uma que
+converge. Pela comparação, $\sum \left(a_k + \lvert a_k \rvert\right)$
+converge. E $a_k$ é a diferença $\left(a_k + \lvert a_k \rvert\right) - \lvert a_k \rvert$,
+de dois termos de séries que convergem. A soma parcial de uma diferença é a
+diferença das somas parciais, e a diferença de duas sequências com limite
+tem limite. Então $\sum a_k$ converge.
+
+**Exemplo:** $1 - \frac{1}{4} + \frac{1}{9} - \ldots = \sum_{k=1}^{+\infty} \frac{(-1)^{k+1}}{k^2}$
+converge, porque a série dos tamanhos é $\sum \frac{1}{k^2}$, que converge.
+
+<SerieGeoSomas
+  termo={(k) => (-1) ** (k + 1) / (k * k)}
+  inicio={1}
+  N={15}
+  y={[-0.3, 1.1]}
+  termoTex={() => '\\frac{(-1)^{k+1}}{k^2}'}
+  limite={() => Math.PI ** 2 / 12}
+  limiteTex={() => '0{,}822\\ldots'}
+  comLimite={() => 'As somas parciais se aproximam de 0,822…, um número abaixo da soma dos tamanhos, 1,645…'}
+  digits={4}
+  explorer="absoluta"
+  caption="A série 1 − 1/4 + 1/9 − 1/16 + … As barras negativas fazem a soma andar para trás, mas o tamanho de cada passo, para a frente ou para trás, é um termo de 1/k², e o total desses tamanhos é finito. As somas parciais assentam na linha tracejada."
+/>
+
+A implicação vale num sentido só. Uma série pode convergir sem convergir
+absolutamente, e o exemplo, a série harmônica alternada, é o assunto da
+última seção do corpo da lição. Quando a série dos tamanhos diverge, este
+recurso não decide nada.
+
+<details>
+<summary>Confira: a soma de cos(k)/2ᵏ converge?</summary>
+
+Os sinais de $\cos k$ mudam sem padrão simples, mas o tamanho
+$\lvert \cos k \rvert$ nunca passa de 1. Então
+$\left\lvert \frac{\cos k}{2^k} \right\rvert \le \frac{1}{2^k}$, e a série
+dos tamanhos converge por comparação com a geométrica. A série converge
+absolutamente, e portanto converge.
+
+</details>
+
+## O teste da razão: no fim, a série se parece com uma geométrica
+
+Numa série geométrica, a divisão de um termo pelo anterior é sempre a mesma,
+a razão $r$, e a série converge quando $\lvert r \rvert \lt 1$. Em muitas
+séries essa divisão não é fixa, mas **tende** a um número. Na série
+$\frac{1}{2} + \frac{2}{4} + \frac{3}{8} + \ldots$, de termo $\frac{k}{2^k}$,
+a divisão de um termo pelo anterior é
+
+$$
+\frac{a_{k+1}}{a_k} = \frac{k + 1}{2^{k+1}} \times \frac{2^k}{k} = \frac{k + 1}{2k},
+$$
+
+que vale $1;\ 0{,}75;\ 0{,}67;\ 0{,}63;\ \ldots$ e tende a $\frac{1}{2}$.
+Lá na frente, cada termo é mais ou menos metade do anterior, e a série deve
+se comportar como uma geométrica de razão perto de $\frac{1}{2}$. Na figura,
+cada ponto é uma dessas divisões.
+
+<ConvergenciaRazao
+  caption="Cada ponto é a divisão de um termo pelo anterior, em tamanho; a linha verde marca o 1, e a tracejada laranja, o limite L das divisões. Troque a série nos botões. Com k/2ᵏ, os pontos assentam em 1/2. Com 2ᵏ/k, em 2. Com 1/k e 1/k², os pontos ficam abaixo do 1 e encostam nele."
+/>
+
+> **Teste da razão.** Suponha $a_k \neq 0$ a partir de algum $k$, e que
+> exista o limite
+>
+> $$
+> L = \lim_{k \to +\infty} \frac{\lvert a_{k+1} \rvert}{\lvert a_k \rvert}
+> $$
+>
+> (podendo ser $+\infty$).
+>
+> - Se $L \lt 1$, a série $\sum a_k$ converge absolutamente, e portanto converge.
+> - Se $L > 1$ (ou $L = +\infty$), a série diverge.
+> - Se $L = 1$, o teste não decide.
+
+**Por que $L \lt 1$ dá convergência.** Escolha um número $q$ entre $L$ e 1,
+por exemplo o ponto do meio, $q = \frac{L + 1}{2}$. Como as divisões tendem
+a $L$, a partir de alguma ordem $N$ todas ficam abaixo de $q$. Então
+$\lvert a_{N+1} \rvert \le q\,\lvert a_N \rvert$,
+$\lvert a_{N+2} \rvert \le q^2\,\lvert a_N \rvert$, e em geral
+
+$$
+\lvert a_{N+j} \rvert \le \lvert a_N \rvert\,q^j.
+$$
+
+O lado direito são os termos de uma série geométrica de razão $q \lt 1$, que
+converge. Pela comparação, a série dos tamanhos converge a partir de $N$, e os
+termos anteriores a $N$ não mudam a convergência. É o argumento da 9.52 para
+$\frac{10^n}{n!}$, com $q = \frac{1}{2}$ e $N = 19$ (pergunta de resgate 4).
+
+**Por que $L > 1$ dá divergência.** A partir de alguma ordem, as divisões
+ficam acima de 1, e cada termo é, em tamanho, maior que o anterior. Os
+tamanhos crescem, não vão a 0, e a série diverge pelo teste do termo geral.
+
+**Por que $L = 1$ não decide.** Os dois últimos botões da figura mostram:
+$\frac{1}{k}$ tem divisões $\frac{k}{k + 1} \to 1$, e
+$\frac{1}{k^2}$ tem divisões $\left(\frac{k}{k + 1}\right)^2 \to 1$. O mesmo
+$L = 1$, e uma série diverge enquanto a outra converge. Quando o limite dá 1,
+volte para a comparação ou para o teste da integral.
+
+Repare num detalhe da série harmônica: **todas** as divisões
+$\frac{k}{k + 1}$ são menores que 1, e mesmo assim a série diverge. O que o
+teste pede não é “cada divisão menor que 1”: é que as divisões fiquem abaixo
+de um número fixo $q$ menor que 1, e é isso que $L \lt 1$ garante. As
+divisões da harmônica se aproximam de 1 tanto quanto se queira, e nenhum $q$
+menor que 1 fica acima de todas elas.
+
+Uma última fronteira: se o limite $L$ não existe (as divisões ficam pulando
+entre dois valores, por exemplo), esta forma do teste não se aplica, e é
+preciso outro caminho.
+
+<details>
+<summary>Confira: aplique o teste da razão à soma de 3ᵏ/k² e à de k/3ᵏ.</summary>
+
+Em $\frac{3^k}{k^2}$, a divisão é
+$\frac{3^{k+1}}{(k + 1)^2} \times \frac{k^2}{3^k} = 3\left(\frac{k}{k + 1}\right)^2 \to 3$.
+Como $L = 3 > 1$, diverge. Em $\frac{k}{3^k}$, a divisão é
+$\frac{k + 1}{3k} \to \frac{1}{3}$. Como $L = \frac{1}{3} \lt 1$, converge.
+
+</details>
+
+## $\sum \frac{x^k}{k!}$ converge para todo $x$
+
+A 9.52 provou que os termos $\frac{x^k}{k!}$ vão a 0 para todo $x$. A 9.53
+avisou que isso não é suficiente, e a série harmônica mostrou o porquê. O teste da
+razão decide. Para $x \neq 0$, com $a_k = \frac{x^k}{k!}$,
+
+$$
+\frac{\lvert a_{k+1} \rvert}{\lvert a_k \rvert} = \frac{\lvert x \rvert^{k+1}}{(k + 1)!} \times \frac{k!}{\lvert x \rvert^k} = \frac{\lvert x \rvert}{k + 1}.
+$$
+
+Na segunda igualdade, $\lvert x \rvert^{k+1}$ dividido por $\lvert x \rvert^k$
+deixa um $\lvert x \rvert$, e $k!$ dividido por $(k + 1)!$ deixa
+$\frac{1}{k + 1}$, porque $(k + 1)! = (k + 1) \times k!$ (a
+[10.4 Fatorial e permutações](../../analise-combinatoria/fatorial-e-permutacoes)).
+O $x$ está fixo e o denominador cresce, então o limite é $L = 0$, menor que
+1, **qualquer que seja o $x$**. Com $x = 0$ a série é $1 + 0 + 0 + \ldots$,
+que vale 1.
+
+> Para todo número real $x$, a série $\sum_{k=0}^{+\infty} \frac{x^k}{k!}$
+> converge absolutamente.
+
+<SerieGeoSomas
+  termo={(k) => 5 ** k / fatorial(k)}
+  inicio={0}
+  N={20}
+  y={[0, 165]}
+  termoTex={() => '\\frac{5^k}{k!}'}
+  limite={() => Math.exp(5)}
+  limiteTex={() => '148{,}41\\ldots'}
+  comLimite={() => 'As somas parciais se aproximam de 148,41…; a 9.55 mostra que esse número é e⁵.'}
+  digits={2}
+  explorer="serie-exponencial"
+  caption="A série de 5ᵏ/k!, do termo k = 0 em diante. Os termos (barras) sobem até k = 4 e 5, porque a divisão 5/(k + 1) ainda passa de 1, e depois encolhem cada vez mais depressa. As somas parciais assentam na linha tracejada."
+/>
+
+Com $x = 5$, as primeiras divisões passam de 1 ($\frac{5}{1}$, $\frac{5}{2}$,
+$\frac{5}{3}$, $\frac{5}{4}$), e os termos crescem até
+$\frac{5^4}{4!} = \frac{5^5}{5!} \approx 26{,}04$. Isso não atrapalha: o
+teste olha só para onde as divisões vão, e os primeiros termos não decidem a
+convergência. No botão $x^k/k!$ da figura do teste da razão, arraste o $x$
+até 10 ou até $-10$: os primeiros pontos saem da janela, e todos os outros
+descem até 0.
+
+O teste dá a convergência, não o valor. A
+[9.55 Polinômio e série de Taylor](./serie-de-taylor) mostra que a soma é
+$e^x$.
+
+<details>
+<summary>Confira: a soma de 2ᵏ/k!, de k = 0 em diante, passa de 10?</summary>
+
+O teste da razão diz só que ela converge. Uma conta rápida dá uma ideia do
+tamanho: os termos são $1;\ 2;\ 2;\ 1{,}33;\ 0{,}67;\ 0{,}27;\ \ldots$, e a
+partir do $k = 3$ os termos caem: a divisão do termo $k + 1$ pelo termo
+$k$ é $\frac{2}{k + 1} \le \frac{1}{2}$ para $k \ge 3$, então cada termo de
+$k = 4$ em diante é no máximo metade do anterior. Então do termo $k = 3$ em
+diante a soma é no máximo $\frac{4/3}{1 - 1/2} = \frac{8}{3}$, e o total
+fica abaixo de $1 + 2 + 2 + \frac{8}{3} \approx 7{,}67$. Não passa de 10. (A
+9.55 mostra que ela vale $e^2 \approx 7{,}389$.)
+
+</details>
+
+## A série harmônica alternada converge, mas não absolutamente
+
+Troque o sinal de um termo sim, outro não, na série harmônica:
+
+$$
+1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \cdots = \sum_{k=1}^{+\infty} \frac{(-1)^{k+1}}{k}.
+$$
+
+A série dos tamanhos é a harmônica, que diverge. Então esta série **não**
+converge absolutamente, e a seção anterior não decide nada. Veja as somas
+parciais.
+
+<SerieGeoSomas
+  termo={(k) => (-1) ** (k + 1) / k}
+  inicio={1}
+  N={20}
+  y={[-0.6, 1.15]}
+  termoTex={() => '\\frac{(-1)^{k+1}}{k}'}
+  limite={() => Math.log(2)}
+  limiteTex={() => '\\ln 2 \\approx 0{,}693'}
+  comLimite={() => 'As somas parciais ficam ora acima, ora abaixo de ln 2 ≈ 0,693, cada vez mais perto.'}
+  digits={4}
+  explorer="harmonica-alternada"
+  caption="A série harmônica alternada. As barras alternam para cima e para baixo, cada uma menor que a anterior. Os pontos andam em zigue-zague: cada passo volta menos do que o passo anterior avançou, e o zigue-zague se fecha em volta da linha tracejada."
+/>
+
+As somas parciais são $1;\ 0{,}5;\ 0{,}833;\ 0{,}583;\ 0{,}783;\ 0{,}617;\ \ldots$
+Elas sobem e descem, e cada passo é menor que o anterior. Esse padrão é
+suficiente para provar que elas convergem, com o teorema de crescente e com teto da 9.52.
+
+- **As somas de ordem par sobem.** De $S_{2m}$ para $S_{2m+2}$ entram dois
+  termos, $+\frac{1}{2m + 1} - \frac{1}{2m + 2}$, e esse par é positivo,
+  porque o primeiro é maior. Então $S_2 \lt S_4 \lt S_6 \lt \ldots$
+- **E elas têm teto.** Agrupando de outro jeito,
+  $S_{2m} = 1 - \left(\frac{1}{2} - \frac{1}{3}\right) - \left(\frac{1}{4} - \frac{1}{5}\right) - \cdots - \frac{1}{2m}$,
+  e cada parêntese é positivo. Então $S_{2m} \lt 1$.
+- Crescentes e com teto, as somas de ordem par convergem para um número $S$.
+  As de ordem ímpar são $S_{2m+1} = S_{2m} + \frac{1}{2m + 1}$, e a parcela
+  $\frac{1}{2m + 1}$ vai a 0, então elas convergem para o mesmo $S$. As duas
+  metades da sequência das somas parciais encostam no mesmo número, e a série
+  converge.
+
+O argumento prova que a soma existe, mas não diz qual é. O valor é
+$\ln 2 \approx 0{,}693$, e quem o prova é a
+[9.55 Polinômio e série de Taylor](./serie-de-taylor), pelo resto da série de
+$\ln(1 + x)$ com $x = 1$.
+
+> Uma série que converge, mas cuja série dos tamanhos diverge, **converge
+> condicionalmente**. A série harmônica alternada é o exemplo-padrão.
+
+**Por que o nome importa: a ordem dos termos.** Numa soma finita, mudar a
+ordem das parcelas não muda o total. Numa série que converge
+condicionalmente, muda. Com os mesmos termos da série harmônica alternada, na
+ordem “um positivo, dois negativos”,
+
+$$
+1 - \frac{1}{2} - \frac{1}{4} + \frac{1}{3} - \frac{1}{6} - \frac{1}{8} + \frac{1}{5} - \cdots,
+$$
+
+a soma passa a ser $\frac{\ln 2}{2} \approx 0{,}347$, a metade. Um teorema de
+Riemann, que fica sem prova, diz mais: reordenando, uma série que converge
+condicionalmente pode dar qualquer número que se queira. Numa série que
+converge absolutamente isso não acontece, e toda ordem dá a mesma soma. É mais
+um motivo para conferir a convergência absoluta antes de mexer nos termos.
+
+<details>
+<summary>Confira: a soma de (−1)ᵏ/√k, de k = 1 em diante, converge absolutamente?</summary>
+
+Não: a série dos tamanhos é $\sum \frac{1}{\sqrt{k}}$, a série $p$ com
+$p = \frac{1}{2}$, que diverge. Mas a série converge, pelo mesmo argumento
+da harmônica alternada: os tamanhos $\frac{1}{\sqrt{k}}$ diminuem e vão a 0,
+então as somas de ordem par sobem com teto, e as de ordem ímpar encostam no
+mesmo número. Ela converge condicionalmente.
+
+</details>
+
+## Qual teste usar
+
+Cada teste tem o seu tipo de série. Antes de calcular, olhe o termo e
+pergunte o que ele lembra.
+
+| O termo… | Primeiro passo | Exemplo |
+|---|---|---|
+| não vai a 0 | teste do termo geral: diverge | $\frac{k}{k + 1}$ |
+| é $a\,r^k$ ou $\frac{1}{k^p}$ | já conhecido: geométrica (9.53) ou série $p$ | $\frac{3}{2^k}$, $\frac{1}{k^{1{,}5}}$ |
+| tem fatorial ou potência $r^k$ | teste da razão | $\frac{x^k}{k!}$, $\frac{k^2}{2^k}$ |
+| é uma fração de potências de $k$ | comparação com uma série $p$ | $\frac{k}{k^3 + 1}$ |
+| é $f(k)$, com $f$ positiva, decrescente e de primitiva conhecida | teste da integral | $\frac{1}{k \ln k}$ |
+| tem sinais misturados | olhe os tamanhos; se eles divergem, mas decrescem a 0 e os sinais alternam, o argumento da harmônica alternada | $\frac{(-1)^k}{k^2}$, $\frac{(-1)^k}{k}$ |
+
+A tabela é um costume de quem resolve, não um teorema: uma série pode caber em
+duas linhas, e às vezes o primeiro teste não decide (a razão dá 1 nas séries
+$p$). Aí se passa ao seguinte.
+
+## A notação dos livros e dos artigos
+
+| Aqui | Nos livros e artigos | Leia |
+|---|---|---|
+| $\sum_{k=1}^{+\infty} \frac{1}{k}$ diverge | $\sum_{n=1}^{\infty} \frac{1}{n} = \infty$ | a série harmônica diverge (para $+\infty$) |
+| $H_n = \sum_{k=1}^{n} \frac{1}{k}$ | $H_n = \ln n + \gamma + o(1)$ | o número harmônico é $\ln n$ mais a constante de Euler, mais algo que vai a 0 |
+| $\sum \lvert a_k \rvert$ converge | $\sum \lvert a_n \rvert \lt \infty$ | a série converge absolutamente |
+| a soma de $\frac{1}{k^p}$ | $\zeta(p)$ | a função zeta de Riemann; $\zeta(2) = \frac{\pi^2}{6}$ |
+| $\lim \frac{\lvert a_{k+1} \rvert}{\lvert a_k \rvert}$ | $\limsup \frac{\lvert a_{n+1} \rvert}{\lvert a_n \rvert}$ | uma versão do teste da razão, em que $\limsup \lt 1$ ainda prova convergência mesmo sem o limite existir; o curso não trata dela |
+
+O $\gamma$ da segunda linha é a constante de Euler, $0{,}5772\ldots$; não é o
+fator de desconto $\gamma$ da 9.53, e só o contexto separa os dois.
+
+Nos textos de otimização, as condições de Robbins e Monro aparecem assim:
+
+$$
+\sum_{t=1}^{\infty} \eta_t = \infty, \qquad \sum_{t=1}^{\infty} \eta_t^2 \lt \infty.
+$$
+
+Leia: “a soma das taxas diverge, e a soma dos quadrados converge”. Com
+$\eta_t = \frac{c}{t}$, as duas valem: a primeira é $c$ vezes a série
+harmônica, a segunda é $c^2$ vezes a série $p$ com $p = 2$.
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma fração de potências
+
+Decida se $\sum_{k=1}^{+\infty} \frac{k}{k^3 + 1}$ converge.
+
+**Previsão.** Para $k$ grande, o $+1$ quase não pesa, e o termo se parece
+com $\frac{k}{k^3} = \frac{1}{k^2}$: uma série $p$ com $p = 2$. Deve
+convergir.
+
+**Solução.** Os termos são positivos. O denominador $k^3 + 1$ é maior que
+$k^3$, então a fração é menor:
+
+$$
+\frac{k}{k^3 + 1} \le \frac{k}{k^3} = \frac{1}{k^2}.
+$$
+
+A série $\sum \frac{1}{k^2}$ converge, e a nossa fica abaixo dela. Pela
+comparação, converge. A soma fica abaixo de $\frac{\pi^2}{6} \approx 1{,}645$
+(somando, ela dá cerca de 1,112).
+
+### Exemplo 2: potência de k sobre potência de 2
+
+Decida se $\sum_{k=1}^{+\infty} \frac{k^2}{2^k}$ converge. Pause e tente
+antes de ler.
+
+**Previsão.** O $2^k$ cresce muito mais depressa que o $k^2$, e a divisão de
+um termo pelo anterior deve se aproximar da divisão de $2^k$ por $2^{k+1}$,
+que é $\frac{1}{2}$. Deve convergir.
+
+**Solução.** A divisão de um termo pelo anterior é
+
+$$
+\frac{(k + 1)^2}{2^{k+1}} \times \frac{2^k}{k^2} = \frac{1}{2}\left(\frac{k + 1}{k}\right)^2 = \frac{1}{2}\left(1 + \frac{1}{k}\right)^2 \to \frac{1}{2}.
+$$
+
+Como $L = \frac{1}{2} \lt 1$, a série converge. As primeiras divisões são
+$2;\ 1{,}125;\ 0{,}89;\ 0{,}78$, e os termos sobem até o terceiro
+($\frac{1}{2}$, 1 e $\frac{9}{8}$) antes de começarem a cair: o teste olha só para o fim. A
+soma, que o teste não dá, é 6.
+
+### Exemplo 3: quando a comparação não decide
+
+Decida se $\sum_{k=2}^{+\infty} \frac{1}{k \ln k}$ converge. Pause e tente.
+
+**Previsão.** O termo é um pouco menor que $\frac{1}{k}$, e ficar abaixo da
+harmônica não decide nada. Para qualquer $p > 1$, ele acaba maior que
+$\frac{1}{k^p}$ (o $\ln k$ cresce mais devagar que qualquer potência
+$k^{p-1}$), e ficar acima de uma que converge também não decide. A razão
+tende a 1. Resta o teste da integral.
+
+**Solução.** A função $f(x) = \frac{1}{x \ln x}$ é contínua e positiva em
+$[2, +\infty[$, e decrescente, porque o denominador $x \ln x$ cresce. A
+integral até $b$ sai pela substituição $u = \ln x$, com $du = \frac{1}{x}\,dx$
+([9.26 Primitivas e substituição](../calculo-1/primitivas-e-substituicao)):
+
+$$
+\int_2^b \frac{1}{x \ln x}\,dx = \int_{\ln 2}^{\ln b} \frac{1}{u}\,du = \ln(\ln b) - \ln(\ln 2).
+$$
+
+Quando $b \to +\infty$, $\ln b \to +\infty$, e $\ln(\ln b)$ também. A integral
+diverge, e pelo teste da integral (aplicado em $[2, +\infty[$) a série
+diverge.
+
+**Sanidade.** Ela diverge, mas devagar demais para se notar numa planilha: a
+soma de $k = 2$ até um milhão é cerca de 3,42. É o mesmo aviso da série
+harmônica, mais forte: somar muitos termos e ver os números mudarem pouco não
+prova convergência.
+
+### Exemplo 4: o retorno com recompensas que mudam
+
+Na 9.53, o retorno do aprendizado por reforço com recompensa 1 em todo passo
+era a série geométrica $\sum \gamma^k = \frac{1}{1 - \gamma}$. Agora as
+recompensas $R_k$ mudam a cada passo, podem ser negativas (uma penalidade), e
+a única informação é que nenhuma passa de 1 em tamanho:
+$\lvert R_k \rvert \le 1$. A série $G = \sum_{k=0}^{+\infty} \gamma^k R_k$,
+com $0 \le \gamma \lt 1$, converge? Pause e tente.
+
+**Previsão.** Os sinais são misturados e não há fórmula para os termos. Mas
+cada termo, em tamanho, é no máximo $\gamma^k$, e a série dos $\gamma^k$
+converge. Deve convergir absolutamente.
+
+**Solução.** Em tamanho,
+$\lvert \gamma^k R_k \rvert = \gamma^k \lvert R_k \rvert \le \gamma^k$. A
+série geométrica $\sum \gamma^k$ converge, porque $0 \le \gamma \lt 1$. Pela
+comparação, $\sum \lvert \gamma^k R_k \rvert$ converge; a série converge
+absolutamente, e portanto converge. E como cada soma parcial dos tamanhos fica
+abaixo de $\frac{1}{1 - \gamma}$, o retorno fica entre $-\frac{1}{1 - \gamma}$
+e $\frac{1}{1 - \gamma}$. Com $\gamma = 0{,}9$, entre $-10$ e $10$.
+
+## Erros comuns
+
+- **Concluir convergência porque o termo vai a zero.** A harmônica diverge
+  (seção da série harmônica).
+- **Concluir divergência porque a razão deu 1.** Com $L = 1$ o teste não
+  decide (seção do teste da razão).
+- **Concluir convergência porque cada divisão é menor que 1.** O teste pede
+  o **limite** menor que 1 (seção do teste da razão, com a harmônica).
+- **Comparar no sentido errado.** Abaixo de uma que diverge, ou acima de uma
+  que converge, não diz nada (seção da comparação).
+- **Escrever a desigualdade ao contrário.** Em $\frac{1}{k^2 - k}$ (de
+  $k = 2$ em diante), o denominador é **menor** que $k^2$, e a fração é
+  **maior** que $\frac{1}{k^2}$: a comparação direta não serve. Antes de
+  comparar, confira a desigualdade com um $k$ concreto.
+- **Usar a comparação ou a integral com termos negativos.** Os dois testes
+  supõem termos não negativos; com sinais misturados, olhe a série dos
+  tamanhos.
+- **Tomar a integral pela soma.** O teste diz se converge, não quanto dá
+  (seção do teste da integral).
+- **Reordenar termos de uma série que não converge absolutamente.** A soma
+  pode mudar (seção da harmônica alternada).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. O teste da integral mostrou que a pilha de livros avança sem limite. Ele mostrou também quantos livros são precisos para 2 livros de avanço?</summary>
+
+Não exatamente: ele deu um intervalo. As desigualdades
+$\ln(n + 1) \le H_n \le 1 + \ln n$ dizem que 20 livros ficam aquém e que 54
+garantem. O número exato, 31, sai somando os termos. O teste prende as somas
+parciais entre duas áreas, sem dizer o valor de cada uma.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga qual teste decide mais depressa cada série, sem resolver:
+   (a) $\sum \frac{3^k}{k!}$; (b) $\sum \frac{1}{k^3}$;
+   (c) $\sum \frac{k}{2k + 1}$; (d) $\sum \frac{1}{k^2 + 5}$;
+   (e) $\sum \frac{(-1)^k}{k^3}$.
+2. Verdadeiro ou falso? Justifique em uma frase.
+   (a) Se $a_k \to 0$, então $\sum a_k$ converge.
+   (b) Se $\sum a_k$ converge, então $a_k \to 0$.
+   (c) Se o limite da razão é 1, a série diverge.
+   (d) Se $0 \le a_k \le \frac{1}{k}$ para todo $k$, então $\sum a_k$ diverge.
+
+### 2. Explicação
+
+3. Explique por que o agrupamento em blocos que dobram de tamanho prova que
+   a série harmônica diverge, e por que o mesmo agrupamento, feito em
+   $\sum \frac{1}{k^2}$, não prova nada.
+4. Um colega diz: “pelo teste da integral, $\sum_{k=1}^{+\infty} \frac{1}{k^2} = \int_1^{+\infty} \frac{dx}{x^2} = 1$”.
+   O que o teste de fato garante, e onde está o erro?
+
+### 3. Aplicação direta
+
+5. Decida se cada série converge:
+   (a) $\sum_{k=1}^{+\infty} \frac{1}{k^2 + 3k}$;
+   (b) $\sum_{k=1}^{+\infty} \frac{k^3}{3^k}$;
+   (c) $\sum_{k=1}^{+\infty} \frac{k}{k + 100}$;
+   (d) $\sum_{k=1}^{+\infty} \frac{1}{\sqrt[3]{k}}$.
+6. Use as desigualdades do teste da integral para dizer entre que números
+   fica $H_{50} = 1 + \frac{1}{2} + \cdots + \frac{1}{50}$.
+
+### 4. Variação
+
+7. Decida se $\sum_{k=2}^{+\infty} \frac{1}{k^2 - 1}$ converge. Por que a
+   comparação direta com $\frac{1}{k^2}$ não serve, e que comparação serve?
+8. Decida se $\sum_{k=1}^{+\infty} \frac{(-1)^k\,k^2}{3^k}$ converge, e se
+   converge absolutamente.
+
+<details>
+<summary>Dica para o 7</summary>
+
+Procure um número $c$ tal que $k^2 - 1 \ge \frac{k^2}{c}$ para todo
+$k \ge 2$. Com $c = 2$, a desigualdade vira $k^2 \ge 2$.
+
+</details>
+
+### 5. Problema misto
+
+9. Na pilha de livros, use as desigualdades do teste da integral para achar
+   um número de livros que **garante** um avanço de 3 livros, e um número que
+   **fica aquém**. Somando de verdade, o número exato é 227: ele está no seu
+   intervalo?
+10. Decida se $\sum_{k=1}^{+\infty} \frac{k!}{k^k}$ converge. Você vai
+    precisar de um limite da
+    [9.52 Sequências](./sequencias).
+11. Para a taxa de aprendizado da seção de usos, teste as duas condições de
+    Robbins e Monro ($\sum \eta_k$ diverge e $\sum \eta_k^2$ converge) com
+    (a) $\eta_k = \frac{1}{\sqrt{k}}$ e (b) $\eta_k = \frac{1}{k^{0{,}75}}$.
+
+<details>
+<summary>Dica para o 10</summary>
+
+A divisão de um termo pelo anterior simplifica para
+$\left(\frac{k}{k + 1}\right)^k$. Escreva $\frac{k}{k + 1}$ como
+$\frac{1}{1 + 1/k}$.
+
+</details>
+
+### 6. Justificativa
+
+12. Suponha $a_k \ge 0$ e que $\sum a_k$ converge. Prove que $\sum a_k^2$
+    também converge. A volta vale? Dê um exemplo. Use o teste do termo geral
+    e a comparação.
+13. Mostre que $k! \ge 2^{k-1}$ para todo $k \ge 1$, e use isso para provar,
+    por comparação, que $\sum_{k=1}^{+\infty} \frac{1}{k!}$ converge e que a
+    soma não passa de 2.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Razão (fatorial e potência). (b) Série $p$, com $p = 3$: converge.
+   (c) Termo geral: $\frac{k}{2k + 1} \to \frac{1}{2}$, diverge.
+   (d) Comparação com $\frac{1}{k^2}$ (ou teste da integral). (e) Tamanhos:
+   $\sum \frac{1}{k^3}$ converge, então converge absolutamente.
+2. (a) Falso: a série harmônica. (b) Verdadeiro: é o teste do termo geral.
+   (c) Falso: $\sum \frac{1}{k^2}$ tem razão tendendo a 1 e converge.
+   (d) Falso: ficar abaixo de uma que diverge não decide;
+   $a_k = \frac{1}{k^2}$ cumpre a hipótese e converge.
+   *Se você marcou (d) como verdadeiro, leu a comparação no sentido errado:
+   é ficar **acima** de uma que diverge que obriga a divergir.*
+3. Na harmônica, cada bloco tem $2^{j-1}$ termos, cada um pelo menos
+   $\frac{1}{2^j}$, e soma pelo menos $\frac{1}{2}$. Infinitos blocos de
+   pelo menos $\frac{1}{2}$ dão somas parciais sem teto. Em
+   $\sum \frac{1}{k^2}$, o mesmo raciocínio dá que cada bloco soma pelo menos
+   $2^{j-1} \times \frac{1}{4^j} = \frac{1}{2^{j+1}}$, e esses pisos formam
+   uma série geométrica que converge. Uma soma **maior** que um número finito
+   pode ser finita: o agrupamento só prova divergência quando os pisos somam
+   infinito.
+4. O teste garante que a série converge e que a soma fica entre a integral e
+   a integral mais o primeiro termo: entre 1 e 2. Ele não diz que a soma é a
+   integral. A soma dos retângulos e a área embaixo da curva são áreas
+   diferentes; a soma é $\frac{\pi^2}{6} \approx 1{,}645$.
+5. (a) $\frac{1}{k^2 + 3k} \le \frac{1}{k^2}$, converge por comparação.
+   (b) Razão: $\frac{(k + 1)^3}{3^{k+1}} \times \frac{3^k}{k^3} = \frac{1}{3}\left(1 + \frac{1}{k}\right)^3 \to \frac{1}{3} \lt 1$,
+   converge (a soma é 4,125).
+   (c) $\frac{k}{k + 100} \to 1$, diverge pelo termo geral.
+   (d) Série $p$ com $p = \frac{1}{3} \le 1$, diverge.
+   *Se você usou a razão em (c) ou (d), achou $L = 1$ e não concluiu nada:
+   procure primeiro o teste do termo geral e as séries $p$.*
+6. $\ln 51 \le H_{50} \le 1 + \ln 50$, isto é,
+   $3{,}932 \le H_{50} \le 4{,}912$. (O valor é $H_{50} \approx 4{,}499$.)
+   *Se escreveu $\ln 50$ à esquerda, trocou o intervalo dos retângulos por
+   cima: eles vão de 1 até $n + 1 = 51$.*
+7. Converge. Para $k \ge 2$, $k^2 - 1 \lt k^2$, então
+   $\frac{1}{k^2 - 1} > \frac{1}{k^2}$: ficar acima de uma que converge não
+   decide. Mas $k^2 - 1 \ge \frac{k^2}{2}$ quando $k^2 \ge 2$, o que vale
+   para $k \ge 2$. Então $\frac{1}{k^2 - 1} \le \frac{2}{k^2}$, e
+   $\sum \frac{2}{k^2}$ converge (é o dobro de uma série $p$ com $p = 2$).
+   Pela comparação, converge. (A soma é $\frac{3}{4}$.)
+8. A série dos tamanhos é $\sum \frac{k^2}{3^k}$, cuja razão
+   $\frac{1}{3}\left(1 + \frac{1}{k}\right)^2$ tende a $\frac{1}{3} \lt 1$.
+   Ela converge, então a série converge absolutamente, e portanto converge.
+9. O avanço passa de 3 quando $H_n > 6$. Garantia: $\ln(n + 1) \ge 6$
+   quando $n + 1 \ge e^6 \approx 403{,}4$, então $n = 403$ livros garantem.
+   Fica aquém: $1 + \ln n \lt 6$ quando $n \lt e^5 \approx 148{,}4$, então 148
+   livros ficam aquém. O 227 está entre 149 e 403 ✓.
+   *Se achou 54 e 20, resolveu para um avanço de 2 livros ($H_n > 4$): o
+   avanço é $\frac{H_n}{2}$, então 3 livros pedem $H_n > 6$.*
+10. A divisão é
+    $\frac{(k + 1)!}{(k + 1)^{k+1}} \times \frac{k^k}{k!} = \frac{(k + 1)\,k^k}{(k + 1)^{k+1}} = \left(\frac{k}{k + 1}\right)^k = \frac{1}{\left(1 + \frac{1}{k}\right)^k}$.
+    Pela 9.52, $\left(1 + \frac{1}{k}\right)^k \to e$, então
+    $L = \frac{1}{e} \approx 0{,}368 \lt 1$, e a série converge.
+    *Se achou $L = 1$, provavelmente tratou $\left(\frac{k}{k + 1}\right)^k$
+    como $1^k$: a base vai a 1 enquanto o expoente cresce, e o limite é
+    $\frac{1}{e}$, não 1 (a forma 1 elevado a infinito da 9.52).*
+11. (a) $\sum \frac{1}{\sqrt{k}}$ diverge ($p = \frac{1}{2}$), a primeira
+    condição vale. Mas $\eta_k^2 = \frac{1}{k}$, e a série harmônica
+    diverge: a segunda condição falha. (b) $\sum \frac{1}{k^{0{,}75}}$
+    diverge ($p = 0{,}75 \le 1$) e $\sum \frac{1}{k^{1{,}5}}$ converge
+    ($p = 1{,}5 > 1$): as duas valem.
+12. Como $\sum a_k$ converge, $a_k \to 0$ (teste do termo geral), então existe
+    $k_0$ com $a_k \le 1$ para $k \ge k_0$. Nesses $k$, $0 \le a_k^2 \le a_k$. Pela comparação, $\sum a_k^2$ converge. A volta é falsa:
+    $a_k = \frac{1}{k}$ tem $\sum a_k^2 = \sum \frac{1}{k^2}$ convergente e
+    $\sum a_k$ divergente. O $a_k \ge 0$ importa: com sinais, $a_k = \frac{(-1)^k}{\sqrt{k}}$
+    converge (como a harmônica alternada) e $a_k^2 = \frac{1}{k}$ diverge.
+13. $k! = 1 \times 2 \times 3 \times \cdots \times k$. Com $k \ge 2$, cada um
+    dos $k - 1$ fatores de 2 a $k$ é pelo menos 2, então
+    $k! \ge 2^{k-1}$; com $k = 1$, $1! = 1 = 2^0$. Então
+    $\frac{1}{k!} \le \frac{1}{2^{k-1}}$, e
+    $\sum_{k=1}^{+\infty} \frac{1}{2^{k-1}} = \frac{1}{1 - 1/2} = 2$. Pela
+    comparação, $\sum \frac{1}{k!}$ converge, e a soma não passa de 2. (Ela
+    vale $e - 1 \approx 1{,}718$.)
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** decidir se uma série converge sem fórmula para as
+  somas parciais. Com termos não negativos, convergir é as somas parciais
+  terem teto.
+- **Termo geral:** se $a_k$ não vai a 0, diverge. A volta é falsa: a
+  harmônica, com $\ln(n + 1) \le H_n \le 1 + \ln n$.
+- **Integral:** com $f$ contínua, positiva e decrescente,
+  $\sum f(k)$ e $\int_1^{+\infty} f(x)\,dx$ convergem ou divergem juntas, mas
+  a soma não é a integral. Daí, $\sum \frac{1}{k^p}$ converge se e somente se
+  $p > 1$.
+- **Comparação** (termos não negativos): abaixo de uma que converge,
+  converge; acima de uma que diverge, diverge; o sentido contrário não diz
+  nada.
+- **Razão:** $L = \lim \frac{\lvert a_{k+1} \rvert}{\lvert a_k \rvert}$;
+  $L \lt 1$ converge, $L > 1$ diverge, $L = 1$ não decide. Com ele,
+  $\sum \frac{x^k}{k!}$ converge para todo $x$.
+- **Sinais misturados:** convergência absoluta implica convergência. A
+  harmônica alternada converge (para $\ln 2$) sem convergir absolutamente, e
+  numa série assim a ordem dos termos pode mudar a soma.
+- **O motivador:** a pilha de livros avança $\frac{H_n}{2}$, sem limite; 4
+  livros passam de 1 livro de avanço, 31 passam de 2.
+
+## O que vem depois
+
+A [9.55 Polinômio e série de Taylor](./serie-de-taylor) escreve funções como
+somas infinitas. A série $\sum \frac{x^k}{k!}$, que aqui só se sabe que
+converge, ganha o valor $e^x$ pelo resto de Taylor e pelo limite
+$\frac{x^n}{n!} \to 0$ da 9.52, não pelo teste da razão. E a série de
+$\ln(1 + x)$, também pelo resto, prova que a harmônica alternada soma
+$\ln 2$. No bloco de probabilidade, a série de Poisson e as esperanças de
+variáveis com infinitos valores são séries como as desta lição, e a primeira
+pergunta sobre cada uma é a desta página: ela converge?

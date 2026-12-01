@@ -1,0 +1,1214 @@
+---
+title: Polinômio e série de Taylor
+---
+
+import TaylorCurva from '@site/src/components/TaylorCurva';
+import TaylorDerivadas from '@site/src/components/TaylorDerivadas';
+import TaylorResto from '@site/src/components/TaylorResto';
+import SerieGeoSomas from '@site/src/components/SerieGeoSomas';
+
+export const fat = (k) => (k <= 1 ? 1 : k * fat(k - 1));
+
+# Polinômio e série de Taylor
+
+## Problema motivador: como a calculadora acha $e^{0{,}3}$?
+
+O circuito de uma calculadora sabe fazer pouca coisa: somar, subtrair,
+multiplicar, dividir e comparar números. Com essas quatro operações ele calcula
+qualquer **polinômio**: para achar $1 + x + 3x^2$ em $x = 0{,}3$, ele multiplica,
+soma e pronto.
+
+Agora digite $e^{0{,}3}$. Não existe jeito de “multiplicar $e$ por ele mesmo
+0,3 vez”. E mesmo assim a tela mostra $1{,}349859$ em menos de um segundo. De
+onde sai esse número?
+
+A [9.7 A derivada](../calculo-1/a-derivada) já deu uma primeira resposta: perto
+de $x = 0$, a curva $y = e^x$ se confunde com a reta tangente $y = 1 + x$, e a
+reta é um polinômio. Ela estima $e^{0{,}3} \approx 1{,}3$.
+
+<TaylorCurva
+  funcao="exp"
+  n={1}
+  fixo
+  semFaixa
+  ponto={0.3}
+  janela={{x0: -0.3, x1: 0.8, y0: 0.6, y1: 2.3}}
+  marcas={[0.3, 0.6]}
+  rotulo={[-0.27, 2.12]}
+  explorer="taylor-motivador"
+  caption="A curva y = eˣ (na cor do texto) e a reta tangente em x = 0, y = 1 + x (azul). Em x = 0,3, o ponto laranja está na reta, à altura 1,3, e o ponto vazado está na curva, à altura 1,349859. A distância entre os dois, cerca de 0,05, é o erro da reta."
+/>
+
+A reta erra por cerca de $0{,}05$: já a segunda casa decimal sai errada. A
+calculadora mostra seis casas certas.
+
+> **Pergunta central:** como trocar uma função como $e^x$ ou $\sen x$ por um
+> polinômio que a calculadora sabe fazer, errando menos que um milionésimo? E
+> como **saber** que o erro é tão pequeno, sem conhecer a resposta certa?
+
+A seção **Resolvendo o problema da calculadora** responde: o polinômio
+$1 + x + \frac{x^2}{2} + \ldots + \frac{x^6}{720}$, com sete parcelas, dá
+$e^{0{,}3}$ com erro menor que $10^{-6}$, e uma fórmula para o erro garante isso
+antes de qualquer comparação com a resposta certa.
+
+## Roteiro da lição
+
+1. A **derivada de ordem $k$**, $f^{(k)}$, é o resultado de derivar $k$ vezes
+   seguidas.
+2. A reta tangente copia o valor e a primeira derivada de $f$ num ponto $a$; a
+   parábola da 9.39 copia também a segunda. O **polinômio de Taylor** $T_n$
+   copia o valor e as $n$ primeiras derivadas, e por isso o coeficiente de
+   $(x - a)^k$ é $\frac{f^{(k)}(a)}{k!}$.
+3. Perto de $a$, $T_n$ fica grudado na curva, e o trecho em que ele erra pouco
+   cresce com $n$. Longe de $a$, ele pode errar muito.
+4. O **resto de Lagrange** dá o tamanho do erro: ele tem a forma do próximo
+   termo, com a derivada calculada num ponto $c$ desconhecido. Com $n = 0$, ele
+   é o teorema do valor médio.
+5. Com o resto, o problema da calculadora fica resolvido.
+6. A **série de Taylor** é o polinômio que não para. Ela soma $f(x)$ exatamente
+   quando o resto vai a zero, e convergir não basta.
+7. A série de $e^x$ soma $e^x$ **para todo $x$**. Daí sai
+   $\sum_{k=0}^{+\infty} \frac{\lambda^k}{k!} = e^{\lambda}$.
+8. As séries do seno e do cosseno também valem para todo $x$; a de
+   $\ln(1 + x)$ só vale de $-1$ (exclusive) a $1$ (inclusive).
+
+## Para que isso serve?
+
+- **A calculadora e o computador.** O polinômio de Taylor de ordem 6 de $e^x$
+  dá $e^{0{,}3}$ com erro de $4{,}5 \times 10^{-8}$. As bibliotecas de
+  verdade refinam a ideia (por exemplo, trazem o $x$ para perto de 0 antes,
+  usando $e^{a + b} = e^a e^b$), mas o princípio é este: um polinômio e uma
+  garantia sobre o erro.
+- **Física: o pêndulo.** A equação do pêndulo tem um $\sen\theta$ que não deixa
+  resolvê-la à mão. Para ângulos pequenos, troca-se $\sen\theta$ por $\theta$,
+  o polinômio de Taylor de ordem 1. Com $\theta = 0{,}2$ rad (uns 11,5°),
+  $\sen 0{,}2 = 0{,}198669$: o erro é $0{,}00133$, menos de 0,7%. É dessa troca
+  que sai a fórmula do período, $2\pi\sqrt{L/g}$, que dá cerca de 2,007 s para
+  um fio de 1 m com $g = 9{,}8$ m/s².
+- **Finanças.** Juros de 5% ao ano compostos continuamente multiplicam o
+  capital por $e^{0{,}05}$. O polinômio $1 + 0{,}05 + \frac{0{,}05^2}{2} = 1{,}05125$
+  acerta $e^{0{,}05} = 1{,}051271$ com erro de $2 \times 10^{-5}$: o rendimento é
+  de cerca de 5,127%, um pouco mais que os 5% da taxa.
+- **Otimização.** O método de Newton troca a função de perda $L(w)$ pela
+  parábola de segunda ordem da 9.39 e pula para o vértice dela. Para
+  $L(w) = e^w - 2w$, que tem o mínimo em $\ln 2 \approx 0{,}693147$, os passos a
+  partir de $w_0 = 0$ dão $1$; $0{,}7358$; $0{,}6940$; $0{,}693148$. A
+  [9.41 Descida do gradiente](../calculo-2/descida-do-gradiente) usa só a reta;
+  os métodos de segunda ordem usam a parábola.
+- **Dentro da matemática.** A série $\sum_{k=0}^{+\infty} \frac{\lambda^k}{k!} = e^{\lambda}$
+  desta lição é a conta que o bloco de probabilidade vai usar para mostrar que
+  as chances de uma distribuição chamada de Poisson somam 1.
+
+## Ideias anteriores que voltam aqui
+
+**1. A reta tangente ([9.7 A derivada](../calculo-1/a-derivada)).** Qual é a
+reta tangente a $y = e^x$ em $x = 0$, e quanto ela estima para $e^{0{,}1}$?
+
+<details>
+<summary>Conferir</summary>
+
+A reta tangente em $a$ é $y = f(a) + f'(a)(x - a)$. Com $f(x) = e^x$, $f(0) = 1$
+e $f'(0) = e^0 = 1$, então $y = 1 + x$. Ela estima $e^{0{,}1} \approx 1{,}1$,
+e o valor certo é $1{,}10517$. A reta acerta o valor e a inclinação da curva
+em 0, e mais nada.
+
+</details>
+
+**2. A aproximação de segunda ordem ([9.39 Segunda ordem e hessiana](../calculo-2/derivadas-de-segunda-ordem-e-hessiana)).**
+Lá, a parábola $p(h) = c_0 + c_1 h + c_2 h^2$ foi escolhida para ter o mesmo
+valor, a mesma primeira e a mesma segunda derivada que $f$ em $a$. Como saiu o
+$c_2$? E qual é a parábola de $e^x$ em $a = 0$?
+
+<details>
+<summary>Conferir</summary>
+
+Derivando duas vezes, $p''(h) = 2c_2$. Para ter $p''(0) = f''(a)$, é preciso
+$2c_2 = f''(a)$, e então $c_2 = \frac{1}{2}f''(a)$. Para $e^x$ em 0, as três
+derivadas valem 1, e a parábola é $1 + h + \frac{h^2}{2}$. Em $h = 0{,}3$, ela
+dá $1{,}345$, bem mais perto de $1{,}349859$ que o $1{,}3$ da reta. Esta lição
+repete a conta com mais derivadas.
+
+</details>
+
+**3. Derivadas de $e^x$, $\sen x$, $\cos x$ e $\ln$ ([9.12](../calculo-1/derivadas-de-seno-e-cosseno), [9.13](../calculo-1/derivadas-de-exponencial-e-logaritmo) e [9.11 Regra da cadeia](../calculo-1/regra-da-cadeia)).**
+Derive $\sen x$ quatro vezes seguidas. E qual é a derivada de $\ln(1 + x)$?
+
+<details>
+<summary>Conferir</summary>
+
+$\sen x \to \cos x \to -\sen x \to -\cos x \to \sen x$: depois de quatro
+derivadas, o seno volta. Lembre que $(\sen x)' = \cos x$ vale com $x$ em
+**radianos** (9.12). Pela regra da cadeia, a derivada de $\ln(1 + x)$ é
+$\frac{1}{1 + x} \times 1 = \frac{1}{1 + x}$, para $x > -1$.
+
+</details>
+
+**4. O teorema do valor médio ([9.18 Teorema do valor médio](../calculo-1/teorema-do-valor-medio)).**
+O que o teorema garante para $f(x) = e^x$ no intervalo $[0;\ 0{,}3]$?
+
+<details>
+<summary>Conferir</summary>
+
+$e^x$ é contínua e derivável em toda parte, então existe $c$ em $]0;\ 0{,}3[$
+com $\frac{e^{0{,}3} - e^0}{0{,}3} = e^c$, isto é,
+$e^{0{,}3} = 1 + e^c \times 0{,}3$. O teorema não diz quem é $c$, mas diz que
+ele existe. Como $1 < e^c < e^{0{,}3}$, o erro de trocar $e^{0{,}3}$ por 1 fica
+entre $0{,}3$ e $0{,}3 \times e^{0{,}3}$. A seção do resto generaliza essa
+conta.
+
+</details>
+
+**5. Sequências e séries ([9.52 Sequências](./sequencias), [9.53 Progressões e série geométrica](./progressoes-e-serie-geometrica) e [9.54 Convergência de séries](./convergencia-de-series)).**
+O que quer dizer que $\sum_{k=0}^{+\infty} a_k$ converge? A 9.54 mostrou, pelo
+teste da razão, que $\sum_{k=0}^{+\infty} \frac{x^k}{k!}$ converge para todo
+$x$. Isso diz qual é a soma?
+
+<details>
+<summary>Conferir</summary>
+
+A série converge quando a sequência das somas parciais tem limite (9.53), e o
+limite é a soma. O teste da razão (9.54) diz **que** a soma existe, mas não diz
+**qual** é ela. Esta lição mostra que é $e^x$, usando outra peça: o resultado
+“o fatorial vence a potência” da 9.52, $\frac{x^n}{n!} \to 0$ para todo $x$
+real.
+
+</details>
+
+## Derivar de novo e de novo: a derivada de ordem $k$
+
+A derivada $f'$ é outra função, e ela também pode ser derivada: isso deu a
+segunda derivada $f''$ da
+[9.20 Segunda derivada e concavidade](../calculo-1/segunda-derivada-e-concavidade).
+Nada impede de continuar: derive $f''$ e saia $f'''$; derive de novo, e assim
+por diante.
+
+Depois de três linhas, os tracinhos ficam difíceis de contar. Por isso se
+escreve o número de derivadas entre parênteses, no alto:
+
+> A **derivada de ordem $k$** de $f$, escrita $f^{(k)}$, é o que sai ao
+> derivar $f$ $k$ vezes seguidas, quando todas essas derivadas existem. Por
+> convenção, $f^{(0)} = f$ (nenhuma derivada). Assim $f^{(1)} = f'$,
+> $f^{(2)} = f''$, $f^{(3)} = f'''$, e $f^{(4)}$ é a quarta derivada.
+
+Os parênteses estão ali para separar a ordem da derivada de uma potência:
+$f^{(2)}(x)$ é a segunda derivada, e $f^2(x)$ costuma ser $f(x) \times f(x)$.
+
+As quatro funções desta lição, com as derivadas calculadas em $x = 0$:
+
+| | $f(x)$ | $f'(x)$ | $f''(x)$ | $f'''(x)$ | $f^{(4)}(x)$ | em $x = 0$: $f, f', f'', f''', f^{(4)}$ |
+|---|---|---|---|---|---|---|
+| exponencial | $e^x$ | $e^x$ | $e^x$ | $e^x$ | $e^x$ | $1, 1, 1, 1, 1$ |
+| seno | $\sen x$ | $\cos x$ | $-\sen x$ | $-\cos x$ | $\sen x$ | $0, 1, 0, -1, 0$ |
+| cosseno | $\cos x$ | $-\sen x$ | $-\cos x$ | $\sen x$ | $\cos x$ | $1, 0, -1, 0, 1$ |
+| $\ln(1 + x)$ | $\ln(1 + x)$ | $\frac{1}{1 + x}$ | $-\frac{1}{(1 + x)^2}$ | $\frac{2}{(1 + x)^3}$ | $-\frac{6}{(1 + x)^4}$ | $0, 1, -1, 2, -6$ |
+
+A linha do logaritmo pede atenção. Escreva $\frac{1}{1 + x}$ como
+$(1 + x)^{-1}$ e derive pela regra da potência e da cadeia: o expoente desce e
+diminui 1. Assim $(1 + x)^{-1}$ vira $-1 \times (1 + x)^{-2}$, que vira
+$(-1)(-2)(1 + x)^{-3} = 2(1 + x)^{-3}$, que vira $2 \times (-3)(1 + x)^{-4}$.
+Os números $1, 1, 2, 6$ que aparecem na frente são $0!, 1!, 2!, 3!$, e o
+sinal alterna. Em
+geral, para $k \ge 1$,
+
+$$
+\frac{d^k}{dx^k}\ln(1 + x) = \frac{(-1)^{k-1}\,(k - 1)!}{(1 + x)^k}.
+$$
+
+**Exemplo.** Um polinômio de grau 3 tem derivadas de toda ordem: para
+$p(x) = x^3$, $p' = 3x^2$, $p'' = 6x$, $p''' = 6$, e de $p^{(4)}$ em diante tudo
+é 0.
+
+**Contraexemplo.** Nem toda função tem todas as ordens. $g(x) = x^2\lvert x \rvert$
+tem $g'(x) = 3x\lvert x \rvert$ e $g''(x) = 6\lvert x \rvert$, mas $g'''(0)$ não
+existe: a segunda derivada tem bico em 0, como o $\lvert x \rvert$ da
+[9.8 Quando a derivada não existe](../calculo-1/quando-a-derivada-nao-existe).
+
+<details>
+<summary>Confira: quanto vale a derivada de ordem 10 de sen x em x = 0? E a de ordem 9?</summary>
+
+As derivadas do seno se repetem de quatro em quatro. Como $10 = 2 \times 4 + 2$,
+a de ordem 10 é igual à de ordem 2, $-\sen x$, que vale 0 em $x = 0$. Como
+$9 = 2 \times 4 + 1$, a de ordem 9 é igual à de ordem 1, $\cos x$, que vale 1
+em $x = 0$.
+
+</details>
+
+## Cada degrau copia mais uma derivada: o coeficiente é $f^{(k)}(a)/k!$
+
+A reta tangente copia de $f$, no ponto $a$, duas informações: o valor e a
+inclinação. A parábola da 9.39 copia três: valor, inclinação e segunda
+derivada. A ideia agora é subir a escada: um polinômio de grau 3 pode copiar
+também a terceira derivada, um de grau 4 a quarta, e assim por diante. Cada
+derivada copiada é mais uma informação sobre como a curva se dobra perto de
+$a$.
+
+Comece com $a = 0$ e grau 3. Procuramos os números $c_0, c_1, c_2, c_3$ do
+polinômio
+
+$$
+p(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3
+$$
+
+para que $p(0) = f(0)$, $p'(0) = f'(0)$, $p''(0) = f''(0)$ e
+$p'''(0) = f'''(0)$. Para isso, precisamos das derivadas de $p$ em 0. Faça
+assim:
+
+1. Escreva $p(x)$ numa linha, uma parcela por coluna.
+2. Derive cada parcela: o expoente desce multiplicando, e a potência perde 1.
+   A parcela anda uma coluna para a esquerda. A constante vira 0 e some.
+3. Repita, até a terceira derivada.
+4. Ponha $x = 0$ em cada linha: toda parcela que ainda tem $x$ vira 0, e só a
+   constante da linha sobra.
+
+<TaylorDerivadas caption="O polinômio p(x) e as suas três primeiras derivadas, uma por linha. A cada derivada, cada parcela desce uma linha e anda uma coluna para a esquerda, com o expoente multiplicando o coeficiente; a constante some. Em x = 0, as parcelas com x se apagam, e de cada linha sobra só a primeira (laranja): c₀, c₁, 2c₂ e 6c₃." />
+
+A coluna da direita diz tudo:
+
+$$
+p(0) = c_0, \qquad p'(0) = c_1, \qquad p''(0) = 2c_2, \qquad p'''(0) = 6c_3 = 3!\,c_3.
+$$
+
+Igualando cada uma à derivada de $f$, sai cada coeficiente sozinho:
+$c_0 = f(0)$, $c_1 = f'(0)$, $c_2 = \frac{f''(0)}{2}$ e
+$c_3 = \frac{f'''(0)}{6}$. O $c_2$ é o mesmo da 9.39.
+
+O 6 não é acaso. A parcela $c_3x^3$ só chega à coluna da constante depois de
+três derivadas, e cada derivada põe na frente o expoente que tinha:
+$3$, depois $2$, depois $1$. Ela chega como $3 \times 2 \times 1 \times c_3 = 3!\,c_3$.
+Do mesmo jeito, $c_kx^k$ chega à coluna da constante depois de $k$ derivadas,
+como $k!\,c_k$. E as outras parcelas não atrapalham na linha $k$: as de
+expoente menor que $k$ já viraram 0, e as de expoente maior ainda têm $x$, que
+se anula em 0. Então $p^{(k)}(0) = k!\,c_k$, e copiar a derivada de ordem $k$
+exige
+
+$$
+c_k = \frac{f^{(k)}(0)}{k!}.
+$$
+
+Com $k = 0$ e $k = 1$, a fórmula também vale, porque $0! = 1$ e $1! = 1$.
+
+Para um ponto $a$ qualquer, escreva o polinômio em potências de $(x - a)$, que
+se anulam em $x = a$ como as potências de $x$ se anulavam em 0. Derivar
+$(x - a)^k$ dá $k(x - a)^{k-1}$, pela regra da cadeia com derivada de dentro
+igual a 1, e a conta é a mesma letra por letra. O $h$ da 9.39 é este
+$x - a$.
+
+> **Polinômio de Taylor.** Se $f$ tem derivadas até a ordem $n$ no ponto
+> $a$, o **polinômio de Taylor de ordem $n$ de $f$ em $a$** é
+>
+> $$
+> T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k
+> = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \ldots + \frac{f^{(n)}(a)}{n!}(x - a)^n.
+> $$
+>
+> Ele é o único polinômio de grau no máximo $n$ que tem, em $x = a$, o mesmo
+> valor e as mesmas derivadas até a ordem $n$ que $f$.
+
+Leia cada símbolo: $k$ é o contador, que vai de 0 a $n$; $f^{(k)}(a)$ é a
+derivada de ordem $k$ calculada em $a$, um número; $k!$ é o fatorial da
+[10.4 Fatorial e permutações](../../analise-combinatoria/fatorial-e-permutacoes);
+e $(x - a)^0 = 1$, também em $x = a$. A palavra “único” vem da conta acima:
+cada coeficiente foi forçado a ter um valor só.
+
+Dois avisos de contagem. $T_n$ tem $n + 1$ parcelas, de $k = 0$ a $k = n$: na
+letra da 9.53, $T_n(x)$ é a soma parcial $S_{n+1}$. E a ordem $n$ não é sempre
+o grau: se $f^{(n)}(a) = 0$, a última parcela some. O $T_2$ do seno em 0 é
+$0 + x + 0 \times x^2 = x$, de grau 1.
+
+**Exemplo.** Para $e^x$ em $a = 0$, todas as derivadas valem 1 (tabela da
+seção anterior), e
+
+$$
+T_n(x) = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \ldots + \frac{x^n}{n!} = \sum_{k=0}^{n} \frac{x^k}{k!}.
+$$
+
+Com $n = 1$ é a reta tangente; com $n = 2$, a parábola da 9.39.
+
+**Contraexemplo.** O polinômio $1 + x + x^2 + x^3$ parece a continuação natural
+de $1 + x$, mas não é o $T_3$ de $e^x$. A segunda derivada dele em 0 é
+$2 \times 1 = 2$, e a de $e^x$ é 1. Sem dividir por $k!$, o polinômio copia o
+valor e a inclinação, e erra todas as derivadas seguintes.
+
+<details>
+<summary>Confira: qual é o T₃ de f(x) = 1/(1 − x) em a = 0? Onde você já viu esse polinômio?</summary>
+
+$f(x) = (1 - x)^{-1}$. Derivando, $f' = (1 - x)^{-2}$, $f'' = 2(1 - x)^{-3}$,
+$f''' = 6(1 - x)^{-4}$ (cada derivada põe o expoente na frente e, pela regra
+da cadeia, um $-1$ que cancela o sinal do expoente). Em 0: $1, 1, 2, 6$, que
+são $0!, 1!, 2!, 3!$. Divididos pelos fatoriais, todos os coeficientes dão 1:
+$T_3(x) = 1 + x + x^2 + x^3$. É a soma parcial da série geométrica de razão
+$x$ (9.53), cuja soma infinita é $\frac{1}{1 - x}$ quando $\lvert x \rvert < 1$.
+
+</details>
+
+## Perto de $a$, o polinômio gruda na curva, e o trecho bom cresce com $n$
+
+Copiar mais derivadas em $a$ quer dizer copiar com mais detalhe o jeito como a
+curva sai de $a$: a direção, a curvatura, a mudança da curvatura. Por isso a
+expectativa é que $T_n$ fique perto de $f$ num trecho cada vez maior em volta
+de $a$. Arraste o $n$ e confira.
+
+<TaylorCurva
+  funcao="exp"
+  n={1}
+  nMax={10}
+  ponto={2}
+  caption="A curva y = eˣ (na cor do texto) e o polinômio de Taylor Tₙ em a = 0 (azul). A faixa verde no eixo horizontal é o trecho em volta de 0 em que o erro fica menor que 0,01. Arraste n: a faixa cresce para os dois lados. O ponto laranja compara Tₙ(2) com e² ≈ 7,389."
+/>
+
+Em $x = 0{,}3$, os primeiros polinômios dão:
+
+| $n$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| $T_n(0{,}3)$ | $1$ | $1{,}3$ | $1{,}345$ | $1{,}3495$ | $1{,}3498375$ | $1{,}34985775$ | $1{,}349858763$ |
+| erro, $e^{0{,}3} - T_n(0{,}3)$ | $0{,}35$ | $0{,}050$ | $0{,}0049$ | $0{,}00036$ | $0{,}000021$ | $1{,}1 \times 10^{-6}$ | $4{,}5 \times 10^{-8}$ |
+
+Cada parcela nova é a anterior vezes $\frac{0{,}3}{k}$, que é no máximo 0,3, e
+fica menor a cada linha. Por isso, de $n = 1$ em diante, o erro encolhe
+10 vezes ou mais de uma coluna para a seguinte. Com os **quatro primeiros
+termos**, $1 + 0{,}3 + 0{,}045 + 0{,}0045 = 1{,}3495$, o erro já é de só
+$0{,}00036$.
+
+A faixa verde cresce, mas não cobre a reta inteira. **$T_n$ é uma aproximação
+perto de $a$, não em todo lugar.** O $T_3$ de $e^x$, tão bom em $0{,}3$, dá em
+$x = 5$ o valor $1 + 5 + 12{,}5 + 20{,}83 = 39{,}33$, e $e^5 \approx 148{,}4$.
+Um polinômio de grau 3 cresce como $x^3$, e a exponencial cresce mais depressa
+que qualquer potência (9.22): nenhum $T_n$ acompanha $e^x$ até o infinito. O
+que cresce com $n$ é o trecho bom, não a reta inteira.
+
+<details>
+<summary>Confira: na figura, com n = 3, o erro em x = 2 é bem maior que em x = 0,3. Quantas parcelas a mais o x = 2 pede, mais ou menos, para o erro ficar menor que 0,01?</summary>
+
+Arrastando, o erro em 2 fica menor que 0,01 só com $n = 7$ (ele vale cerca de
+$0{,}0081$; com $n = 6$, $0{,}034$). Em $0{,}3$, $n = 2$ já bastava. Quanto
+mais longe de $a$, mais parcelas: as potências $2^k$ começam maiores que os
+fatoriais, e só depois o fatorial vence (9.52).
+
+</details>
+
+## O resto de Lagrange: o erro tem a forma do próximo termo
+
+A tabela comparou $T_n(0{,}3)$ com a resposta certa. Mas a calculadora não tem a
+resposta certa para comparar: ela precisa saber o tamanho do erro **sem**
+conhecer $e^{0{,}3}$. Chame esse erro de **resto**:
+
+$$
+R_n(x) = f(x) - T_n(x).
+$$
+
+Para $n = 0$, a pergunta 4 das ideias anteriores já respondeu. $T_0(x) = f(a)$
+é a constante, e o teorema do valor médio diz que
+$f(x) - f(a) = f'(c)(x - a)$ para algum $c$ entre $a$ e $x$. O resto de ordem
+0 tem a forma do termo seguinte, $f'(a)(x - a)$, com uma troca: a derivada é
+calculada em $c$, e não em $a$. O resultado geral diz que isso continua valendo
+em toda ordem.
+
+> **Resto de Lagrange.** Seja $I$ um intervalo aberto que contém $a$ e $x$, e
+> suponha que $f$ tem derivadas até a ordem $n + 1$ em todo ponto de $I$.
+> Então existe um número $c$ entre $a$ e $x$ tal que
+>
+> $$
+> f(x) = T_n(x) + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}\,(x - a)^{n+1}.
+> $$
+>
+> Quando $x \neq a$, o $c$ fica estritamente entre os dois. O teorema garante
+> que $c$ existe, mas não diz onde ele está, e ele muda quando $x$ ou $n$
+> mudam.
+
+Com $n = 0$, o enunciado é o teorema do valor médio da 9.18, e as hipóteses
+batem: derivável em $I$ garante contínua em $[a, x]$ e derivável em $]a, x[$. A
+prova para $n$ qualquer repete a ideia da 9.18, aplicando o teorema de Rolle
+$n + 1$ vezes a uma função auxiliar. Ela não entra neste curso.
+
+**Confira com um caso que se pode calcular.** Para $e^x$ com $a = 0$, $n = 1$ e
+$x = 0{,}3$, o erro de verdade é $e^{0{,}3} - 1{,}3 = 0{,}049859$. O resto
+diz que ele vale $\frac{e^c}{2} \times 0{,}3^2 = 0{,}045\,e^c$, com $c$ em
+$]0;\ 0{,}3[$. Resolvendo $0{,}045\,e^c = 0{,}049859$, sai $e^c = 1{,}108$ e
+$c \approx 0{,}1025$: está mesmo entre 0 e 0,3.
+
+**Como se usa sem conhecer $c$.** Não se procura o $c$. Procura-se um teto $M$
+para o tamanho de $f^{(n+1)}$ entre $a$ e $x$. Se $\lvert f^{(n+1)}(t) \rvert \le M$
+para todo $t$ entre $a$ e $x$, então vale também para o $c$, onde quer que ele
+esteja, e
+
+$$
+\lvert R_n(x) \rvert \le \frac{M}{(n + 1)!}\,\lvert x - a \rvert^{n+1}.
+$$
+
+Para $e^x$ em $a = 0$ com $0 \le c \le x \le 0{,}5$, as derivadas são todas
+$e^c$, e $e^c \le e^{0{,}5} = \sqrt{e} < \sqrt{4} = 2$. Então $M = 2$ serve,
+sem calcular nenhuma exponencial. Como $e^c > e^0 = 1$, o próprio resto dá
+também um piso.
+
+Veja com os quatro primeiros termos em $x = 0{,}3$, o $T_3$ da tabela:
+
+$$
+\frac{0{,}3^4}{4!} = 0{,}0003375 \;\le\; R_3(0{,}3) \;\le\; 2 \times \frac{0{,}3^4}{4!} = 0{,}000675.
+$$
+
+Sem conhecer $e^{0{,}3}$, sabemos que $1{,}3495$ erra para menos, por algo entre
+$0{,}00034$ e $0{,}00068$. O erro de verdade, da tabela, é $0{,}00036$.
+
+<TaylorResto caption="Para cada ordem n, a barra azul é o erro de verdade de Tₙ(x) para eˣ, e a barra laranja é o limitante M·xⁿ⁺¹/(n + 1)! do resto de Lagrange, em escala logarítmica: cada linha da grade é 100 vezes menor que a de cima. A linha verde tracejada é a tolerância de um milionésimo. Arraste x: quanto mais longe de 0, mais ordens até a barra laranja passar para baixo da linha."/>
+
+A barra laranja fica sempre acima da azul: o limitante nunca promete menos erro
+do que o que acontece. E ela fica perto da azul, então a promessa não é
+exagerada.
+
+<details>
+<summary>Confira: para sen x em a = 0, qual teto M serve para todas as derivadas? Qual é a garantia para o erro de sen 0,5 ≈ 0,5?</summary>
+
+As derivadas do seno são $\pm\sen$ e $\pm\cos$, e todas ficam entre $-1$ e
+$1$. Então $M = 1$ serve em qualquer intervalo. Com $T_1(x) = x$ e $n = 1$,
+$\lvert R_1(0{,}5) \rvert \le \frac{0{,}5^2}{2} = 0{,}125$. A garantia é fraca
+porque não aproveita que a segunda derivada do seno em 0 é zero. Como
+$T_1 = T_2$, dá para usar o resto de ordem 2: $\frac{0{,}5^3}{6} \approx 0{,}0208$.
+O erro de verdade é $0{,}5 - 0{,}479426 = 0{,}0206$.
+
+</details>
+
+## Resolvendo o problema da calculadora
+
+Queremos $e^{0{,}3}$ com erro menor que um milionésimo, $10^{-6}$, garantido
+pelo resto. Antes da conta, uma previsão pela tabela: o erro de $T_5$ ainda
+estava perto de $10^{-6}$, e o de $T_6$ bem abaixo. A resposta deve ser $n = 6$.
+
+Com $M = 2$ (seção anterior), a garantia de ordem $n$ é
+$2 \times \frac{0{,}3^{n+1}}{(n + 1)!}$:
+
+| $n$ | 4 | 5 | 6 |
+|---|---:|---:|---:|
+| garantia $2 \times \frac{0{,}3^{n+1}}{(n+1)!}$ | $4{,}1 \times 10^{-5}$ | $2{,}0 \times 10^{-6}$ | $8{,}7 \times 10^{-8}$ |
+
+A primeira abaixo de $10^{-6}$ é a de $n = 6$. A calculadora faz então
+
+$$
+T_6(0{,}3) = 1 + 0{,}3 + \frac{0{,}3^2}{2} + \frac{0{,}3^3}{6} + \frac{0{,}3^4}{24} + \frac{0{,}3^5}{120} + \frac{0{,}3^6}{720} = 1{,}3498588 \ldots
+$$
+
+com sete parcelas, e **sabe**, pelo resto, que o erro é menor que
+$8{,}7 \times 10^{-8}$. A tela mostra $1{,}349859$. Nenhuma exponencial foi
+calculada: só somas, multiplicações e divisões.
+
+O $\sen(0{,}2)$ sai do mesmo jeito, com o polinômio do seno da tabela das
+derivadas: $T_5(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!}$. Como a derivada de
+ordem 6 do seno em 0 é zero, $T_5 = T_6$, e a garantia pode usar o resto de
+ordem 6 com $M = 1$: $\frac{0{,}2^7}{7!} \approx 2{,}5 \times 10^{-9}$. O
+polinômio dá $0{,}2 - 0{,}001333 + 0{,}0000027 = 0{,}198669$, e
+$\sen(0{,}2) = 0{,}19866933$.
+
+## A série de Taylor: o polinômio que não para
+
+Se cada parcela a mais melhora a aproximação, a pergunta seguinte é natural:
+e se não pararmos nunca?
+
+> Se $f$ tem derivadas de todas as ordens em $a$, a **série de Taylor de $f$
+> em $a$** é
+>
+> $$
+> \sum_{k=0}^{+\infty} \frac{f^{(k)}(a)}{k!}\,(x - a)^k.
+> $$
+>
+> Com $a = 0$, muitos livros a chamam de **série de Maclaurin**.
+
+Para cada número $x$ fixado, isso é uma série de números, como as da 9.53, e as
+somas parciais dela são $T_0(x), T_1(x), T_2(x), \ldots$ A série converge em $x$
+quando $T_n(x)$ tem limite com $n \to +\infty$.
+
+<SerieGeoSomas
+  termo={(k) => 2 ** k / fat(k)}
+  inicio={0}
+  N={13}
+  y={[0, 8.5]}
+  termoTex={() => '\\frac{2^k}{k!}'}
+  limite={() => Math.exp(2)}
+  limiteTex={() => 'e^2 \\approx 7{,}389'}
+  digits={6}
+  explorer="taylor-serie-e2"
+  caption="A série de Taylor de eˣ em a = 0, no ponto x = 2. As barras são os termos 2ᵏ/k!; os pontos, as somas parciais, que são os polinômios de Taylor: o ponto de número n é T de ordem n − 1 em x = 2. Os termos sobem até 2 (em k = 1 e k = 2) e depois encolhem, e as somas parciais assentam na linha de e² ≈ 7,389."
+/>
+
+Duas perguntas diferentes moram aqui, e o aluno costuma juntar as duas numa só:
+
+1. **A série converge em $x$?** Isso é sobre as somas parciais terem limite. Os
+   testes da 9.54 respondem.
+2. **Se converge, a soma é $f(x)$?** Isso é outra coisa, e os testes da 9.54
+   não respondem: eles nem olham para $f$.
+
+Quem responde a segunda é o resto. Para todo $n$, $f(x) = T_n(x) + R_n(x)$.
+Então $T_n(x)$ se aproxima de $f(x)$ exatamente quando $R_n(x)$ se aproxima de
+0:
+
+> Se $f$ tem derivadas de todas as ordens num intervalo aberto que contém $a$ e
+> $x$, a série de Taylor de $f$ em $a$ converge para $f(x)$ **se e somente
+> se** $\lim_{n \to +\infty} R_n(x) = 0$.
+
+**Contraexemplo: convergir não basta.** A função $g(x) = e^{-1/x^2}$, com
+$g(0) = 0$, tem derivadas de todas as ordens, e todas valem 0 em $x = 0$. A
+série de Taylor dela em 0 é $0 + 0 + 0 + \ldots$, que converge para todo $x$,
+com soma 0; mas $g(x) > 0$ para todo $x \neq 0$. A série converge em toda parte
+e só acerta a função em um ponto. Funções assim são raras nas aplicações, mas
+existem, e por isso a prova de que uma série soma a sua função passa pelo resto
+e não pela convergência.
+
+<details>
+<summary>Confira: na figura, o ponto de número 6 está em cerca de 7,267. Que polinômio de Taylor é esse, e quanto falta para e²?</summary>
+
+O ponto de número 6 é a soma dos 6 primeiros termos, de $k = 0$ a $k = 5$:
+$1 + 2 + 2 + \frac{8}{6} + \frac{16}{24} + \frac{32}{120} = 7{,}2667$. É o
+$T_5(2)$, porque $T_n$ tem $n + 1$ parcelas. Falta
+$7{,}3891 - 7{,}2667 \approx 0{,}122$ para $e^2$.
+
+</details>
+
+## A série de $e^x$ soma $e^x$ para todo $x$
+
+A figura sugere que a série acerta $e^2$. Para **provar**, e para todo $x$,
+é preciso mostrar que o resto vai a zero. Fixe um número $x$ qualquer, positivo,
+negativo ou zero.
+
+**Passo 1: o resto.** Todas as derivadas de $e^x$ são $e^x$, então
+$R_n(x) = \frac{e^c}{(n + 1)!}\,x^{n+1}$, com $c$ entre 0 e $x$.
+
+**Passo 2: um teto para $e^c$ que não depende de $n$.** Se $x > 0$, o $c$ está
+em $]0, x[$ e $e^c < e^x$. Se $x < 0$, o $c$ está em $]x, 0[$ e $e^c < e^0 = 1$.
+Nos dois casos, $e^c \le e^{\lvert x \rvert}$. O $c$ muda com $n$, mas o teto
+não muda. Então
+
+$$
+\lvert R_n(x) \rvert \le e^{\lvert x \rvert} \times \frac{\lvert x \rvert^{n+1}}{(n + 1)!}.
+$$
+
+**Passo 3: o fatorial vence a potência.** Pelo enunciado da 9.52, com
+$\lvert x \rvert$ no lugar de $x$, $\frac{\lvert x \rvert^{m}}{m!} \to 0$
+quando $m \to +\infty$. Aqui $m = n + 1$: é a mesma sequência a partir do
+segundo termo, e o limite não depende dos primeiros termos. O número
+$e^{\lvert x \rvert}$ está parado. Então o lado direito vai a 0, e o resto, preso
+entre 0 e ele, também vai (confronto, 9.6).
+
+> **A série da exponencial.** Para todo número real $x$,
+>
+> $$
+> e^x = \sum_{k=0}^{+\infty} \frac{x^k}{k!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \ldots
+> $$
+
+Essa é a promessa da 9.53: a série $\sum \frac{x^k}{k!}$, que a 9.54 mostrou
+convergir, soma $e^x$.
+
+<SerieGeoSomas
+  termo={(k) => (-3) ** k / fat(k)}
+  inicio={0}
+  N={16}
+  y={[-5, 5]}
+  termoTex={() => '\\frac{(-3)^k}{k!}'}
+  limite={() => Math.exp(-3)}
+  limiteTex={() => 'e^{-3} \\approx 0{,}0498'}
+  digits={6}
+  explorer="taylor-serie-em3"
+  caption="A mesma série em x = −3. Os termos alternam de sinal e começam grandes (−3, depois 4,5, depois −4,5), e as somas parciais saltam acima e abaixo do limite antes de assentar em e⁻³ ≈ 0,0498. O fatorial vence a potência também aqui: a série vale para todo x, inclusive negativo."
+/>
+
+**Duas consequências.**
+
+Com $x = 1$, sai o número $e$ como soma:
+$e = 1 + 1 + \frac{1}{2} + \frac{1}{6} + \frac{1}{24} + \ldots$ Com 10
+parcelas, a soma é $2{,}7182815$, e $e = 2{,}7182818\ldots$ Compare com o
+caminho da 6.3: $\left(1 + \frac{1}{n}\right)^n$ com $n = 1\,000$ ainda dá
+$2{,}7169$, só duas casas certas.
+
+Trocando o nome da variável de $x$ para $\lambda$ (lê-se “lambda”), nada muda
+na conta:
+
+$$
+\sum_{k=0}^{+\infty} \frac{\lambda^k}{k!} = e^{\lambda} \quad \text{para todo } \lambda \text{ real}, \qquad \text{e por isso} \qquad \sum_{k=0}^{+\infty} e^{-\lambda}\,\frac{\lambda^k}{k!} = e^{-\lambda} \times e^{\lambda} = 1.
+$$
+
+O $e^{-\lambda}$ não depende de $k$, e sai da soma como um fator comum. Com
+$\lambda = 2$, as parcelas da segunda soma são $0{,}1353$; $0{,}2707$;
+$0{,}2707$; $0{,}1804$; $0{,}0902$; e assim por diante, somando 1. O bloco de
+probabilidade vai chamar esses números de chances, e esta conta vai mostrar que
+elas somam 100%.
+
+<details>
+<summary>Confira: no passo 2, por que não se pode usar e^c como se fosse um número fixo?</summary>
+
+Porque o $c$ do resto de Lagrange depende de $n$: para cada ordem, o teorema
+garante um $c$, possivelmente outro. Se $e^c$ mudasse com $n$ sem controle, ele
+poderia crescer e atrapalhar o limite. O teto $e^{\lvert x \rvert}$ resolve
+isso: ele vale para todo $c$ entre 0 e $x$, e não muda com $n$.
+
+</details>
+
+## As séries do seno e do cosseno também valem para todo $x$
+
+Na tabela das derivadas, os valores do seno em 0 são $0, 1, 0, -1$, e depois se
+repetem. As parcelas pares somem, e as ímpares alternam de sinal. Com o cosseno,
+$1, 0, -1, 0$: somem as ímpares.
+
+$$
+\sen x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \ldots = \sum_{j=0}^{+\infty} \frac{(-1)^j\,x^{2j+1}}{(2j + 1)!}
+$$
+
+$$
+\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \ldots = \sum_{j=0}^{+\infty} \frac{(-1)^j\,x^{2j}}{(2j)!}
+$$
+
+Aqui o contador se chama $j$, e $2j + 1$ passa só pelos ímpares
+($1, 3, 5, \ldots$), $2j$ só pelos pares; o $(-1)^j$ faz o sinal alternar.
+
+A prova de que elas valem para todo $x$ é a do $e^x$, mais curta: todas as
+derivadas do seno e do cosseno ficam entre $-1$ e $1$, então $M = 1$ e
+
+$$
+\lvert R_n(x) \rvert \le \frac{\lvert x \rvert^{n+1}}{(n + 1)!} \to 0
+$$
+
+pelo enunciado da 9.52. **O $x$ está em radianos**: a tabela das derivadas usou
+$(\sen x)' = \cos x$, que só vale em radianos (9.12).
+
+<TaylorCurva
+  funcao="sen"
+  n={1}
+  nMax={15}
+  ponto={3}
+  caption="A curva y = sen x (na cor do texto) e o polinômio de Taylor Tₙ em a = 0 (azul). Com n = 1, Tₙ é a reta y = x, boa só de −0,39 a 0,39 (faixa verde, erro menor que 0,01). Arraste n: a faixa cresce para os dois lados e os polinômios abraçam mais ondas. Repare que T₂ = T₁ e T₄ = T₃: as ordens pares não acrescentam parcela."
+/>
+
+**De volta ao pêndulo.** A troca $\sen\theta \approx \theta$ é o $T_1$, igual ao
+$T_2$. Pelo resto de ordem 2, o erro é no máximo $\frac{\lvert\theta\rvert^3}{6}$.
+Com $\theta = 0{,}2$, isso dá $0{,}001333$, e o erro de verdade é $0{,}001331$
+(seção Para que isso serve). A garantia é quase exata porque o termo seguinte,
+$-\frac{\theta^3}{6}$, é quase todo o erro.
+
+<details>
+<summary>Confira: estime cos(0,1) com o T₂ do cosseno e dê a garantia do erro.</summary>
+
+$T_2(0{,}1) = 1 - \frac{0{,}01}{2} = 0{,}995$. Como a derivada de ordem 3 do
+cosseno em 0 é zero, $T_2 = T_3$, e o resto de ordem 3 garante
+$\lvert R_3 \rvert \le \frac{0{,}1^4}{4!} \approx 4{,}2 \times 10^{-6}$. De fato,
+$\cos(0{,}1) = 0{,}9950042$, e o erro é $4{,}2 \times 10^{-6}$.
+
+</details>
+
+## A série de $\ln(1 + x)$ só vale de $-1$ a $1$
+
+Na tabela das derivadas, $f^{(k)}(0) = (-1)^{k-1}(k - 1)!$ para $k \ge 1$, e
+$f(0) = \ln 1 = 0$. Dividindo por $k!$, o coeficiente de $x^k$ é
+$\frac{(-1)^{k-1}(k - 1)!}{k!} = \frac{(-1)^{k-1}}{k}$, porque
+$k! = k \times (k - 1)!$. A série é
+
+$$
+\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \ldots = \sum_{k=1}^{+\infty} \frac{(-1)^{k-1}\,x^k}{k}.
+$$
+
+Agora não há fatorial embaixo, só o $k$. E um $k$ não vence uma potência: com
+$x = 2$, os termos $\frac{2^k}{k}$ crescem sem limite (L'Hôpital pela função
+$\frac{2^t}{t}$, como na 9.52). Pelo teste do termo geral da 9.54, a série
+diverge em $x = 2$, embora $\ln 3$ exista. Veja o que isso faz com os
+polinômios:
+
+<TaylorCurva
+  funcao="ln"
+  n={1}
+  nMax={25}
+  ponto={2}
+  caption="A curva y = ln(1 + x) (na cor do texto), que existe para todo x maior que −1, e o polinômio de Taylor Tₙ em a = 0 (azul). A faixa verde, onde o erro é menor que 0,01, cresce com n, mas nunca passa de x = 1 (linha pontilhada). Em x = 2, o ponto laranja Tₙ(2) piora a cada parcela: com n = 10 já vale −64,8, e ln 3 ≈ 1,0986."
+/>
+
+Os valores de $T_n$ em três pontos contam a história:
+
+| $n$ | 1 | 2 | 3 | 4 | 5 | 10 | valor certo |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| $T_n(0{,}5)$ | $0{,}5$ | $0{,}375$ | $0{,}4167$ | $0{,}4010$ | $0{,}4073$ | $0{,}40543$ | $\ln 1{,}5 = 0{,}40547$ |
+| $T_n(1)$ | $1$ | $0{,}5$ | $0{,}8333$ | $0{,}5833$ | $0{,}7833$ | $0{,}6456$ | $\ln 2 = 0{,}6931$ |
+| $T_n(2)$ | $2$ | $0$ | $2{,}667$ | $-1{,}333$ | $5{,}067$ | $-64{,}8$ | $\ln 3 = 1{,}0986$ |
+
+Em $0{,}5$ a aproximação é rápida; em 1, lenta; em 2, desastrosa.
+
+**Onde a série acerta, pelo resto.** A derivada de ordem $n + 1$ é
+$\frac{(-1)^n\,n!}{(1 + c)^{n+1}}$, e dividida por $(n + 1)!$ fica com tamanho
+$\frac{1}{(n + 1)(1 + c)^{n+1}}$. Então
+
+$$
+\lvert R_n(x) \rvert = \frac{1}{n + 1} \left(\frac{\lvert x \rvert}{1 + c}\right)^{n+1}.
+$$
+
+- Para $0 \le x \le 1$: o $c$ é positivo, $1 + c > 1 \ge x$, e a fração entre
+  parênteses é menor que 1. Então $\lvert R_n(x) \rvert \le \frac{1}{n + 1} \to 0$.
+  Em particular, com $x = 1$: $\ln 2 = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \ldots$,
+  a série harmônica alternada que a 9.54 mostrou convergir. Aqui ganha o valor.
+- Para $-\frac{1}{2} \le x < 0$: o $c$ está em $]x, 0[$, então
+  $1 + c > 1 + x \ge \frac{1}{2} \ge \lvert x \rvert$, e o mesmo argumento
+  funciona.
+- Para $-1 < x < -\frac{1}{2}$: o $1 + c$ pode ser menor que $\lvert x \rvert$,
+  e o resto de Lagrange não decide. A série converge para $\ln(1 + x)$ também
+  aí, por outro caminho, que o exercício 6.2 percorre.
+- Para $x > 1$ ou $x < -1$: os termos $\frac{\lvert x \rvert^k}{k}$ não vão a
+  0, e a série diverge. Com $x = -1$, os termos vão a 0, mas a série é a
+  harmônica com sinal trocado, que diverge (9.54).
+
+> **A série do logaritmo.** $\ln(1 + x) = \sum_{k=1}^{+\infty} \frac{(-1)^{k-1}\,x^k}{k}$
+> vale para $-1 < x \le 1$, e só para eles. Para $x > 1$ a série diverge,
+> embora $\ln(1 + x)$ exista.
+
+Uma série de Taylor pode convergir só num intervalo em volta de $a$, mesmo
+quando a função existe muito além dele. Para achar $\ln 3$, usa-se outra
+escrita do 3 (exercício 5.3), e não $x = 2$.
+
+<details>
+<summary>Confira: a série de ln(1 + x) em x = 1 converge para ln 2. Por que ela é tão mais lenta que a de e em x = 1?</summary>
+
+Os termos de $\ln 2$ são $\frac{1}{k}$; os de $e$ são $\frac{1}{k!}$. O
+décimo termo vale $\frac{1}{10} = 0{,}1$ numa e $\frac{1}{9!} \approx 2{,}8 \times 10^{-6}$ na
+outra. A garantia do
+resto também mostra isso: $\frac{1}{n + 1}$ para o logaritmo, que pede
+cerca de mil parcelas para errar menos que $0{,}001$, contra $\frac{3}{(n+1)!}$ para $e$.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+| Aqui | Fora daqui | Leia |
+|---|---|---|
+| $T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k$ | $P_n(x)$, $\sum_{n=0}^{N} \frac{f^{(n)}(a)}{n!}(x - a)^n$ | polinômio de Taylor; às vezes o contador é $n$ |
+| série de Taylor em $a = 0$ | série de Maclaurin | o mesmo objeto, com o centro em 0 |
+| $f(a + h) = f(a) + f'(a)h + \frac{f''(a)}{2}h^2 + R_2$ | $f(a + h) = f(a) + f'(a)h + \frac{1}{2}f''(a)h^2 + O(h^3)$ | o erro é no máximo uma constante vezes $h^3$, para $h$ pequeno |
+| $\frac{d^k f}{dx^k}$ | $f^{(k)}$, $D^k f$ | derivada de ordem $k$ |
+
+O $O(h^3)$ (lê-se “ó grande de $h$ ao cubo”) é um jeito curto de dizer o que o
+resto de Lagrange diz: se $f'''$ é limitada perto de $a$ por $M$, o erro fica
+abaixo de $\frac{M}{6}\lvert h \rvert^3$.
+
+Nos artigos de otimização, a aproximação de segunda ordem de uma perda com
+muitos parâmetros é a da 9.39:
+
+$$
+L(\mathbf{w} + \mathbf{h}) \approx L(\mathbf{w}) + \nabla L(\mathbf{w})^{\mathsf{T}}\mathbf{h} + \frac{1}{2}\,\mathbf{h}^{\mathsf{T}} H\,\mathbf{h}.
+$$
+
+Leia: “perda depois do passo $\mathbf{h}$ é a perda atual, mais a inclinação
+vezes o passo, mais metade da curvatura vezes o passo duas vezes”. É o $T_2$
+desta lição, com vetores no lugar de números.
+
+## Exemplos resolvidos
+
+### Exemplo 1: $\sqrt{1{,}1}$ com garantia
+
+Estime $\sqrt{1{,}1}$ pelo $T_2$ de $f(x) = \sqrt{1 + x}$ em $a = 0$, e dê a
+garantia do erro.
+
+**Previsão.** $\sqrt{1{,}1}$ é um pouco menos que $1{,}05$, porque
+$1{,}05^2 = 1{,}1025$ passa de $1{,}1$.
+
+**Derivadas.** $f(x) = (1 + x)^{1/2}$, $f'(x) = \frac{1}{2}(1 + x)^{-1/2}$,
+$f''(x) = -\frac{1}{4}(1 + x)^{-3/2}$, $f'''(x) = \frac{3}{8}(1 + x)^{-5/2}$.
+Em 0: $1$, $\frac{1}{2}$, $-\frac{1}{4}$.
+
+**Polinômio.** $T_2(x) = 1 + \frac{x}{2} - \frac{1}{4} \times \frac{x^2}{2} = 1 + \frac{x}{2} - \frac{x^2}{8}$.
+Em $x = 0{,}1$: $1 + 0{,}05 - 0{,}00125 = 1{,}04875$.
+
+**Garantia.** Para $t$ entre 0 e $0{,}1$, $(1 + t)^{-5/2} \le 1$, então
+$\lvert f''' \rvert \le \frac{3}{8}$ e
+$\lvert R_2 \rvert \le \frac{3/8}{3!} \times 0{,}1^3 = 6{,}25 \times 10^{-5}$.
+
+**Conferência.** $\sqrt{1{,}1} = 1{,}0488088$; o erro é $5{,}9 \times 10^{-5}$,
+abaixo da garantia, e a previsão (pouco menos que $1{,}05$) bateu.
+
+### Exemplo 2: $\sen 31°$, com centro fora do zero
+
+Pause e tente antes de ler: estime $\sen 31°$ usando o que se sabe de $30°$.
+
+**A ideia.** Em $0$, o seno precisaria de muitas parcelas para chegar a $31°$.
+Mas em $30°$ tudo é conhecido: $\sen 30° = \frac{1}{2}$ e
+$\cos 30° = \frac{\sqrt{3}}{2}$. Centre em $a = \frac{\pi}{6}$ (30° em
+radianos, [7.17 Radianos](../../geometria/radianos)). O passo é
+$1° = \frac{\pi}{180} \approx 0{,}0174533$ rad.
+
+**Previsão.** O seno sobe com inclinação $\cos 30° \approx 0{,}866$ perto de
+30°, então $\sen 31°$ deve ser cerca de $0{,}5 + 0{,}866 \times 0{,}01745 \approx 0{,}515$.
+
+**Polinômio.** As derivadas em $a$: $f(a) = \frac{1}{2}$,
+$f'(a) = \cos a = \frac{\sqrt{3}}{2}$, $f''(a) = -\sen a = -\frac{1}{2}$. Com
+$h = x - a$,
+
+$$
+T_2 = \frac{1}{2} + \frac{\sqrt{3}}{2}\,h - \frac{1}{4}\,h^2 = 0{,}5 + 0{,}0151150 - 0{,}0000762 = 0{,}5150388.
+$$
+
+**Garantia.** Com $M = 1$, $\lvert R_2 \rvert \le \frac{h^3}{6} \approx 8{,}9 \times 10^{-7}$.
+O valor certo é $\sen 31° = 0{,}5150381$, e o erro, $7{,}7 \times 10^{-7}$.
+Centrar perto do ponto pedido economizou parcelas.
+
+### Exemplo 3: a integral que não tem primitiva
+
+Pause e tente: $\int_0^1 e^{-x^2}\,dx$ aparece na integral de Gauss da
+[9.46 Coordenadas polares](../calculo-2/coordenadas-polares), e $e^{-x^2}$ não
+tem primitiva escrita com as funções do curso. Estime a integral com um
+polinômio.
+
+**A ideia.** Troque $e^{-x^2}$ por um polinômio, e polinômio se integra.
+
+**O polinômio.** Para $u \ge 0$, o $T_3$ de $e^{-u}$ em 0 é
+$1 - u + \frac{u^2}{2} - \frac{u^3}{6}$, e o resto é
+$R_3 = \frac{e^{-c}}{4!}u^4$ com $0 \le c \le u$, então
+$0 \le R_3 \le \frac{u^4}{24}$. Pondo $u = x^2$, o que vale para cada $x$:
+
+$$
+e^{-x^2} = 1 - x^2 + \frac{x^4}{2} - \frac{x^6}{6} + R, \qquad 0 \le R \le \frac{x^8}{24}.
+$$
+
+**Integrando de 0 a 1.** $1 - \frac{1}{3} + \frac{1}{10} - \frac{1}{42} = \frac{26}{35} \approx 0{,}742857$,
+e a integral de $R$ fica entre 0 e $\int_0^1 \frac{x^8}{24}\,dx = \frac{1}{216} \approx 0{,}00463$.
+Então a integral está entre $0{,}7429$ e $0{,}7475$.
+
+**Conferência.** O valor certo é $0{,}746824$: dentro do intervalo. Esta
+integral é a área da curva do sino entre 0 e 1, e o bloco de probabilidade vai
+precisar dela.
+
+### Exemplo 4: um limite sem L'Hôpital
+
+Pause e tente: calcule $\lim_{x \to 0} \frac{\sen x - x}{x^3}$.
+
+**Previsão da forma.** O numerador é o erro de trocar $\sen x$ por $x$, e esse
+erro começa com $-\frac{x^3}{6}$. O limite deve ser $-\frac{1}{6}$.
+
+**Conta.** Com $T_3 = T_4$ e o resto de ordem 4,
+$\sen x = x - \frac{x^3}{6} + \frac{\cos c}{5!}x^5$. Então
+
+$$
+\frac{\sen x - x}{x^3} = -\frac{1}{6} + \frac{\cos c}{120}\,x^2,
+$$
+
+e a última parcela tem tamanho no máximo $\frac{x^2}{120}$, que vai a 0. O
+limite é $-\frac{1}{6}$. Pela regra de L'Hôpital (9.22), o mesmo resultado sai
+derivando três vezes em cima e embaixo; o polinômio mostra de onde vem o
+número.
+
+## Erros comuns
+
+> **Erro 1: esquecer o fatorial.** Escrever $1 + x + x^2 + x^3$ para $e^x$. O
+> contraexemplo da seção dos coeficientes mostra que esse polinômio erra a
+> segunda derivada. Teste rápido: em $x = 0{,}3$ ele dá $1{,}417$, pior que a
+> reta $1{,}3$.
+
+> **Erro 2: usar a série de $\ln(1 + x)$ com $x = 2$.** A série só vale em
+> $]-1, 1]$; em 2, as somas parciais pulam cada vez mais (seção do logaritmo).
+> Que $\ln 3$ exista não diz nada sobre a série convergir.
+
+> **Erro 3: pôr graus na série do seno.** $\sen 30° = 0{,}5$, mas
+> $30 - \frac{30^3}{6} = -4\,470$. A série usa $x$ em radianos: com
+> $x = \frac{\pi}{6} \approx 0{,}5236$, os dois primeiros termos dão
+> $0{,}5236 - 0{,}0239 = 0{,}4997$.
+
+> **Erro 4: tratar o $c$ como um número conhecido ou fixo.** O resto de
+> Lagrange garante que algum $c$ existe. Não se calcula $R_n$ pondo $c = a$ (com
+> $c = 0$, o resto de $e^{0{,}3}$ com $n = 3$ daria $0{,}0003375$, que é só o
+> piso). Usa-se um teto $M$ que valha para todo $c$ possível.
+
+> **Erro 5: concluir “a série converge, então soma $f(x)$”.** O teste da razão
+> diz que a soma existe; o resto é que diz que ela é $f(x)$. A função
+> $e^{-1/x^2}$ tem série de Taylor convergente que não soma a função (seção da
+> série).
+
+## Perguntas de verificação
+
+**1.** Por que o polinômio de Taylor do seno em 0 só tem potências ímpares?
+
+<details>
+<summary>Resposta</summary>
+
+O coeficiente de $x^k$ é $\frac{f^{(k)}(0)}{k!}$, e as derivadas pares do seno
+são $\pm\sen x$, que valem 0 em $x = 0$. As parcelas pares têm coeficiente 0 e
+somem. Em termos de gráfico: o seno é ímpar ($\sen(-x) = -\sen x$), e
+potências pares estragariam essa simetria.
+
+</details>
+
+**2.** O $T_3$ e o $T_4$ do seno em 0 são o mesmo polinômio. Para dar a
+garantia do erro de $T_3(0{,}2)$, qual resto você usa, e por quê?
+
+<details>
+<summary>Resposta</summary>
+
+O de ordem 4, $\frac{\lvert x \rvert^5}{5!}$, porque o polinômio também é o
+$T_4$ e o teorema vale para ele. Dá $2{,}7 \times 10^{-6}$, contra
+$\frac{0{,}2^4}{4!} \approx 6{,}7 \times 10^{-5}$ do resto de ordem 3. As duas
+garantias são verdadeiras; a primeira é 25 vezes mais apertada.
+
+</details>
+
+**3.** Por que mais parcelas ajudam a série de $e^x$ em $x = 2$ e atrapalham a
+de $\ln(1 + x)$ em $x = 2$?
+
+<details>
+<summary>Resposta</summary>
+
+Os termos da primeira são $\frac{2^k}{k!}$: o fatorial vence a potência, e
+eles vão a 0 depressa. Os da segunda são $\frac{2^k}{k}$ em tamanho: o $k$ não
+vence a potência, e eles crescem. Somar termos que crescem afasta as somas
+parciais de qualquer número.
+
+</details>
+
+**4.** O que o resto de Lagrange com $n = 0$ diz, e que teorema é esse?
+
+<details>
+<summary>Resposta</summary>
+
+Diz que $f(x) = f(a) + f'(c)(x - a)$ para algum $c$ entre $a$ e $x$. É o
+teorema do valor médio (9.18): a inclinação da secante entre $a$ e $x$ é igual
+à da tangente em algum $c$.
+
+</details>
+
+**5.** Por que a prova de que $e^x = \sum \frac{x^k}{k!}$ precisou do resto, se a
+9.54 já tinha mostrado que a série converge?
+
+<details>
+<summary>Resposta</summary>
+
+Porque convergir só diz que as somas parciais têm limite, não qual é ele. A
+única ligação entre as somas parciais e $e^x$ é a igualdade
+$e^x = T_n(x) + R_n(x)$, e ela só dá $T_n(x) \to e^x$ se $R_n(x) \to 0$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+**1.1** Qual destes é o $T_3$ de $e^x$ em 0? (a) $1 + x + x^2 + x^3$;
+(b) $1 + x + \frac{x^2}{2} + \frac{x^3}{6}$; (c) $x + \frac{x^2}{2} + \frac{x^3}{6}$.
+
+**1.2** Uma função tem $f(1) = 2$, $f'(1) = -1$, $f''(1) = 4$ e $f'''(1) = 12$.
+Escreva o $T_3$ dela em $a = 1$.
+
+**1.3** O $T_4$ de uma função em 0 é $3 - 2x + 5x^2 + x^4$. Quanto valem
+$f''(0)$, $f'''(0)$ e $f^{(4)}(0)$?
+
+### 2. Explicação
+
+**2.1** Explique com palavras por que o coeficiente de $x^k$ no polinômio de
+Taylor tem um $k!$ embaixo.
+
+**2.2** O resto de Lagrange diz que o erro “tem a forma do próximo termo”. Que
+termo é esse, e qual é a única diferença?
+
+### 3. Aplicação direta
+
+**3.1** Estime $\cos(0{,}5)$ com o $T_4$ do cosseno em 0 e dê a garantia do erro.
+
+**3.2** Estime $e^{-0{,}2}$ com o $T_3$ de $e^x$ em 0. Mostre que, para $x$
+negativo, $M = 1$ serve, e dê a garantia.
+
+**3.3** Quantas parcelas da série de $e^x$ em $x = 1$ garantem $e$ com erro
+menor que $10^{-6}$? Use $M = 3$.
+
+### 4. Variação
+
+**4.1** Escreva o $T_3$ de $\ln x$ em $a = 1$ e estime $\ln 1{,}1$. Dê a
+garantia do erro.
+
+**4.2** Usando a série de $e^u$, escreva as quatro primeiras parcelas da série
+de $e^{2x}$ em 0. Por que a troca $u = 2x$ é permitida? Confira o coeficiente
+de $x^3$ pela fórmula $\frac{f'''(0)}{3!}$.
+
+**4.3** Estime $e^{1{,}1}$ com o $T_2$ de $e^x$ em $a = 1$, usando
+$e \approx 2{,}718282$.
+
+### 5. Problema misto
+
+**5.1** No pêndulo, até que ângulo $\theta$ (em radianos e em graus) a
+garantia do resto assegura que o erro de $\sen\theta \approx \theta$ é menor
+que $0{,}001$?
+
+**5.2** (a) Quanto vale $\sum_{k=0}^{+\infty} \frac{3^k}{k!}$? (b) Mostre que
+$\sum_{k=1}^{+\infty} k\,\frac{\lambda^k}{k!} = \lambda\,e^{\lambda}$ para todo
+$\lambda$ real.
+
+<details>
+<summary>Dica</summary>
+
+Em (b), simplifique $\frac{k}{k!}$ usando $k! = k \times (k - 1)!$, tire um
+$\lambda$ para fora e troque o contador por $j = k - 1$.
+
+</details>
+
+**5.3** Para achar $\ln 3$: (a) por que não usar a série de $\ln(1 + x)$ em
+$x = 2$? (b) Escreva $3 = \frac{4}{\frac{4}{3}}$ e, com $\ln 2 \approx 0{,}693147$,
+estime $\ln \frac{4}{3}$ pelo $T_4$ de $\ln(1 + x)$ em $x = \frac{1}{3}$. Dê a garantia do erro e a
+estimativa de $\ln 3$.
+
+### 6. Justificativa
+
+**6.1** Mostre que, se $p$ é um polinômio de grau $n$, o $T_n$ de $p$ em
+qualquer ponto $a$ é o próprio $p$. Confira com $p(x) = x^3 - 3x$ em $a = 2$,
+o exemplo da 9.39.
+
+**6.2** Este exercício completa a série do logaritmo para $-1 < x < 0$, onde o
+resto de Lagrange não decidia.
+(a) Pela soma finita da PG (9.53), mostre que, para $t \neq -1$,
+$\frac{1}{1 + t} = 1 - t + t^2 - \ldots + (-t)^{n-1} + \frac{(-t)^n}{1 + t}$.
+(b) Integre de 0 a $x$ e mostre que $\ln(1 + x) = T_n(x) + E_n$, com
+$E_n = \int_0^x \frac{(-t)^n}{1 + t}\,dt$.
+(c) Para $-1 < x < 0$, mostre que
+$\lvert E_n \rvert \le \frac{\lvert x \rvert^{n+1}}{(n + 1)(1 + x)}$, e conclua.
+
+<details>
+<summary>Dica</summary>
+
+Em (a), a soma $1 + (-t) + (-t)^2 + \ldots + (-t)^{n-1}$ é uma PG de razão
+$-t$. Em (b), $\ln(1 + x) = \int_0^x \frac{dt}{1 + t}$ pelo teorema
+fundamental (9.25). Em (c), para $t$ entre $x$ e 0, $1 + t \ge 1 + x > 0$.
+
+</details>
+
+**6.3** Use o resto de Lagrange com $n = 1$ para mostrar que $e^x \ge 1 + x$
+para todo $x$ real, com igualdade só em $x = 0$.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1.1** (b). A (a) esqueceu os fatoriais (Erro 1). A (c) esqueceu a parcela
+$f(0) = 1$: ela começa em $k = 1$. Se você marcou (c), lembre que $k$ começa
+em 0 e $f^{(0)}(0) = e^0 = 1$.
+
+**1.2** $T_3(x) = 2 - (x - 1) + \frac{4}{2}(x - 1)^2 + \frac{12}{6}(x - 1)^3 = 2 - (x - 1) + 2(x - 1)^2 + 2(x - 1)^3$.
+Se você escreveu $4(x - 1)^2 + 12(x - 1)^3$, faltou dividir por $2!$ e $3!$.
+
+**1.3** O coeficiente de $x^k$ é $\frac{f^{(k)}(0)}{k!}$, então
+$f^{(k)}(0) = k! \times \text{coeficiente}$: $f''(0) = 2 \times 5 = 10$;
+$f'''(0) = 6 \times 0 = 0$ (não há $x^3$); $f^{(4)}(0) = 24 \times 1 = 24$. Se
+você respondeu $5$ e $1$, leu o coeficiente como se fosse a derivada.
+
+**2.1** Para copiar a derivada de ordem $k$ em $a$, o polinômio precisa ter
+$p^{(k)}(a) = f^{(k)}(a)$. A parcela $c_k(x - a)^k$, derivada $k$ vezes, vira
+$k \times (k - 1) \times \cdots \times 1 \times c_k = k!\,c_k$: cada derivada
+põe na frente o expoente da vez. As outras parcelas somem em $x = a$. Para que
+$k!\,c_k$ seja $f^{(k)}(a)$, o $c_k$ precisa ser $\frac{f^{(k)}(a)}{k!}$.
+
+**2.2** O termo de ordem $n + 1$ do polinômio de Taylor,
+$\frac{f^{(n+1)}(a)}{(n+1)!}(x - a)^{n+1}$. A única diferença é que, no resto,
+a derivada é calculada num ponto $c$ entre $a$ e $x$, e não em $a$.
+
+**3.1** $T_4(x) = 1 - \frac{x^2}{2} + \frac{x^4}{24}$, e
+$T_4(0{,}5) = 1 - 0{,}125 + 0{,}0026042 = 0{,}8776042$. Como a derivada de ordem
+5 do cosseno em 0 é zero, $T_4 = T_5$, e com $M = 1$ o resto de ordem 5 dá
+$\lvert R_5 \rvert \le \frac{0{,}5^6}{6!} \approx 2{,}2 \times 10^{-5}$. O valor
+certo é $\cos(0{,}5) = 0{,}8775826$, e o erro é $2{,}2 \times 10^{-5}$. (Com o
+resto de ordem 4, a garantia seria $\frac{0{,}5^5}{5!} \approx 2{,}6 \times 10^{-4}$:
+verdadeira, mas mais folgada.)
+
+**3.2** $T_3(-0{,}2) = 1 - 0{,}2 + 0{,}02 - 0{,}0013333 = 0{,}8186667$. O $c$
+está entre $-0{,}2$ e 0, então $e^c < e^0 = 1$, e $M = 1$. A garantia:
+$\lvert R_3 \rvert \le \frac{0{,}2^4}{4!} \approx 6{,}7 \times 10^{-5}$. O valor
+certo é $0{,}8187308$, erro $6{,}4 \times 10^{-5}$. Se você usou
+$e^{-0{,}2}$ como teto, a conta fica certa, mas precisa do número que queríamos
+calcular.
+
+**3.3** A garantia de ordem $n$ é $\frac{3}{(n + 1)!}$. Com $n = 8$,
+$\frac{3}{9!} \approx 8{,}3 \times 10^{-6}$, ainda grande; com $n = 9$,
+$\frac{3}{10!} \approx 8{,}3 \times 10^{-7}$. Então $T_9$, com **10 parcelas**
+($k = 0$ a $9$): $T_9(1) = 2{,}7182815$, erro real $3 \times 10^{-7}$. Se você
+respondeu 9 parcelas, contou a ordem, não as parcelas: $T_n$ tem $n + 1$.
+
+**4.1** Para $f(x) = \ln x$: $f(1) = 0$, $f'(1) = 1$, $f''(1) = -1$,
+$f'''(1) = 2$, então $T_3(x) = (x - 1) - \frac{(x - 1)^2}{2} + \frac{(x - 1)^3}{3}$.
+Em $1{,}1$: $0{,}1 - 0{,}005 + 0{,}000333 = 0{,}0953333$. A quarta derivada é
+$-\frac{6}{t^4}$, de tamanho no máximo 6 para $t$ entre 1 e $1{,}1$, então
+$\lvert R_3 \rvert \le \frac{6}{24} \times 0{,}1^4 = 2{,}5 \times 10^{-5}$. O
+valor certo é $0{,}0953102$, erro $2{,}3 \times 10^{-5}$. É a série de
+$\ln(1 + x)$ com $x - 1$ no lugar de $x$.
+
+**4.2** $e^{2x} = 1 + 2x + \frac{(2x)^2}{2} + \frac{(2x)^3}{6} + \ldots = 1 + 2x + 2x^2 + \frac{4}{3}x^3 + \ldots$
+A troca é permitida porque $e^u = \sum \frac{u^k}{k!}$ vale para **todo** $u$
+real, e $2x$ é um número real para cada $x$. Conferência: $f'''(x) = 8e^{2x}$,
+$f'''(0) = 8$, e $\frac{8}{6} = \frac{4}{3}$. Se você achou $x^2$ no lugar de
+$2x^2$, elevou só o $x$ ao quadrado: $(2x)^2 = 4x^2$, que dividido por 2 dá
+$2x^2$.
+
+**4.3** Em $a = 1$, todas as derivadas valem $e$: $T_2 = e\left(1 + h + \frac{h^2}{2}\right)$
+com $h = 0{,}1$, que dá $2{,}718282 \times 1{,}105 = 3{,}003702$. O valor certo
+é $3{,}004166$, erro $4{,}6 \times 10^{-4}$.
+
+**5.1** A garantia é $\frac{\theta^3}{6}$ (resto de ordem 2, porque
+$T_1 = T_2$). Ela fica menor que $0{,}001$ quando $\theta^3 < 0{,}006$, isto é,
+$\theta < \sqrt[3]{0{,}006} \approx 0{,}1817$ rad, cerca de $10{,}4°$. Se você
+usou o resto de ordem 1, $\frac{\theta^2}{2}$, a garantia também é
+verdadeira, mas só assegura até $\theta \approx 0{,}045$ rad.
+
+**5.2** (a) É a série de $e^x$ com $x = 3$: $e^3 \approx 20{,}0855$.
+(b) Para $k \ge 1$, $\frac{k}{k!} = \frac{1}{(k - 1)!}$. Então
+$\sum_{k=1}^{+\infty} \frac{\lambda^k}{(k - 1)!} = \lambda \sum_{k=1}^{+\infty} \frac{\lambda^{k-1}}{(k - 1)!} = \lambda \sum_{j=0}^{+\infty} \frac{\lambda^j}{j!} = \lambda\,e^{\lambda}$.
+Tirar o $\lambda$ para fora é permitido porque ele multiplica cada soma
+parcial, e o limite de $\lambda \times S_n$ é $\lambda \times \lim S_n$. Com
+$\lambda = 3$: $3e^3 \approx 60{,}2566$. O bloco de probabilidade usa esta
+conta para a média da distribuição de Poisson.
+
+**5.3** (a) A série só vale para $-1 < x \le 1$; em 2 os termos
+$\frac{2^k}{k}$ crescem, e ela diverge. (b) $\ln 3 = \ln 4 - \ln \frac{4}{3} = 2\ln 2 - \ln\left(1 + \frac{1}{3}\right)$.
+$T_4\left(\frac{1}{3}\right) = 0{,}333333 - 0{,}055556 + 0{,}012346 - 0{,}003086 = 0{,}287037$;
+garantia (seção do logaritmo, $0 \le x \le 1$):
+$\lvert R_4 \rvert \le \frac{(1/3)^5}{5} \approx 0{,}00082$. O erro real é $0{,}00065$
+($\ln \frac{4}{3} = 0{,}287682$). Então $\ln 3 \approx 1{,}386294 - 0{,}287037 = 1{,}099257$,
+contra $\ln 3 = 1{,}098612$, com o mesmo erro de $0{,}00065$.
+
+**6.1** As derivadas de ordem $n + 1$ em diante de um polinômio de grau $n$
+são todas 0. Então $R_n(x) = \frac{0}{(n+1)!}(x - a)^{n+1} = 0$ para todo $x$,
+e $p = T_n$. Conferência: $p(2) = 2$, $p'(2) = 9$, $p''(2) = 12$,
+$p'''(2) = 6$, e $T_3 = 2 + 9h + \frac{12}{2}h^2 + \frac{6}{6}h^3 = 2 + 9h + 6h^2 + h^3$,
+o mesmo que abrir $(2 + h)^3 - 3(2 + h)$ na 9.39.
+
+**6.2** (a) A soma da PG de razão $-t$ com $n$ termos é
+$\frac{1 - (-t)^n}{1 - (-t)} = \frac{1 - (-t)^n}{1 + t}$. Passando a parcela
+$\frac{(-t)^n}{1 + t}$ para o outro lado, sai a igualdade. Ela é exata, sem
+infinito. (b) Integrando cada parcela, $\int_0^x (-t)^k\,dt = \frac{(-1)^k x^{k+1}}{k + 1}$,
+e a soma delas é $x - \frac{x^2}{2} + \ldots$ até a potência $n$, o $T_n(x)$.
+(c) Para $t$ entre $x$ e 0, o numerador tem tamanho $\lvert t \rvert^n$ e
+$0 < \frac{1}{1 + t} \le \frac{1}{1 + x}$, então
+$\lvert E_n \rvert \le \frac{1}{1 + x} \int_x^0 \lvert t \rvert^n\,dt = \frac{\lvert x \rvert^{n+1}}{(n + 1)(1 + x)}$.
+Como $\lvert x \rvert < 1$ e $1 + x$ é um número positivo fixo, isso vai a 0, e
+$T_n(x) \to \ln(1 + x)$.
+
+**6.3** Com $n = 1$ e $a = 0$: $e^x = 1 + x + \frac{e^c}{2}x^2$ para algum $c$
+entre 0 e $x$. A parcela $\frac{e^c}{2}x^2$ nunca é negativa, porque
+$e^c > 0$ e $x^2 \ge 0$. Então $e^x \ge 1 + x$. Ela é zero só quando $x = 0$.
+Geometricamente: a curva $e^x$ fica sempre acima da sua reta tangente em 0,
+como pede a concavidade para cima (9.20).
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** o polinômio de Taylor de ordem $n$ em $a$ copia o valor e
+  as $n$ primeiras derivadas de $f$ em $a$, e por isso o coeficiente de
+  $(x - a)^k$ é $\frac{f^{(k)}(a)}{k!}$. A reta tangente é $T_1$; a parábola da
+  9.39, $T_2$.
+- **O erro:** $R_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$ para algum $c$
+  entre $a$ e $x$, se $f$ tem derivadas até a ordem $n + 1$ num intervalo aberto
+  que contém os dois. Com um teto $M$ para a derivada, o erro fica garantido
+  sem conhecer a resposta. Com $n = 0$, é o teorema do valor médio.
+- **A série:** soma $f(x)$ se e somente se $R_n(x) \to 0$. Convergir não basta.
+- **As quatro séries:** $e^x = \sum \frac{x^k}{k!}$, $\sen x$ e $\cos x$ valem
+  para todo $x$ (em radianos); $\ln(1 + x) = \sum \frac{(-1)^{k-1}x^k}{k}$ só
+  para $-1 < x \le 1$. E $\sum \frac{\lambda^k}{k!} = e^{\lambda}$.
+- **Quando usar:** para calcular uma função com operações simples e erro
+  garantido; para trocar uma função por um polinômio perto de um ponto (o
+  pêndulo, a otimização de segunda ordem); para integrais sem primitiva e
+  limites.
+- **Com o que se conecta:** a reta tangente da 9.7, a parábola da 9.39, o
+  teorema do valor médio da 9.18, o fatorial vence a potência da 9.52, as
+  séries da 9.53 e os testes da 9.54.
+
+## O que vem depois
+
+Esta é a última lição do Cálculo 3. O curso mostrou como somar infinitas coisas
+e quando o resultado é um número: áreas sem fim (9.50 e 9.51), listas sem fim
+(9.52 a 9.54) e, aqui, funções inteiras escritas como somas de potências.
+
+O próximo bloco do curso é **probabilidade e estatística**, e ele começa usando
+estas contas. A área 1 sob $\lambda e^{-\lambda x}$ (9.50), a função gama
+(9.51), a soma $\sum k\,r^{k-1}$ (9.53) e a série
+$\sum \frac{\lambda^k}{k!} = e^{\lambda}$ desta lição vão reaparecer com outros
+nomes: área total de uma distribuição, média, chances que somam 1. A
+matemática estará pronta; o que muda é a pergunta.

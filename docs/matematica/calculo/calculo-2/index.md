@@ -393,9 +393,10 @@ escrito ainda:
 - **Otimização.** A 9.41 só garante a convergência da descida numa perda
   quadrática. O estudo geral (funções convexas, quando a descida converge e
   com que velocidade, as variantes que os treinos usam) é um bloco próprio.
-- **Cálculo 3.** As técnicas de integração além da substituição
-  (integração por partes, frações parciais), as integrais impróprias, que a
-  9.46 usa só com um aviso, e as sequências e séries de potências.
+- **Cálculo 3.** Já existe: a [integração por partes](../calculo-3/integracao-por-partes),
+  as [integrais impróprias](../calculo-3/integrais-improprias), que a 9.46 usa
+  só com um aviso, as sequências e as séries, até a série de Taylor. Ficam
+  para depois as frações parciais e as séries de potências em geral.
 
 As integrais triplas seguem o mesmo padrão da integral dupla, com uma fatia a
 mais. As integrais ao longo de curvas e de superfícies, com os teoremas de

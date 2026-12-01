@@ -1,0 +1,1189 @@
+---
+title: Sequências
+---
+
+import CartesianPlane from '@site/src/components/CartesianPlane';
+import SequenciasDoses from '@site/src/components/SequenciasDoses';
+import SequenciasPaineis from '@site/src/components/SequenciasPaineis';
+import SequenciasFaixa from '@site/src/components/SequenciasFaixa';
+import SequenciasPotencia from '@site/src/components/SequenciasPotencia';
+import SequenciasFatorial from '@site/src/components/SequenciasFatorial';
+
+export const dose = (n) => 400 - 200 / 2 ** (n - 1);
+
+export const ate = (k) => Array.from({length: k}, (_, i) => i + 1);
+
+# Sequências
+
+## Problema motivador: o remédio que se acumula
+
+O analgésico da [6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)
+tem **meia-vida de 6 horas**: a cada 6 horas, o corpo elimina metade do que
+havia no sangue. Lá, a pessoa tomava uma dose só. Agora o médico receita
+**200 mg a cada 6 horas**, por vários dias.
+
+Acompanhe a quantidade de remédio no corpo logo depois de cada dose:
+
+1. A primeira dose põe 200 mg no corpo.
+2. Seis horas depois, sobrou metade: 100 mg. A segunda dose soma 200 mg, e o
+   corpo fica com 300 mg.
+3. Mais seis horas, sobrou metade de 300, que é 150 mg. A terceira dose leva a
+   350 mg.
+4. Mais seis horas, metade de 350 é 175 mg. A quarta dose leva a 375 mg.
+
+<SequenciasDoses
+  doses={4}
+  explorer="sequencias-doses-motivador"
+  caption="A quantidade de remédio no corpo nas primeiras 24 horas. Entre duas doses, a curva cai pela metade a cada 6 horas; em cada dose, ela dá um salto de 200 mg. Os pontos laranjas são as quantidades logo depois de cada dose: 200, 300, 350 e 375 mg."
+/>
+
+Cada dose acrescenta os mesmos 200 mg. Por isso a primeira impressão é que o
+remédio vai se acumular sem parar, e que em algum momento passa de um nível
+perigoso. Mas os saltos para cima não são a história inteira: quanto mais
+remédio há no corpo, mais o corpo elimina em 6 horas, porque elimina
+**metade** do que há. Os aumentos de um pico para o seguinte foram 100, 50 e
+25 mg: estão encolhendo.
+
+Os picos formam uma lista que não acaba: 200, 300, 350, 375, e assim por
+diante, uma entrada por dose.
+
+> **Pergunta central:** quando uma lista de números não acaba, como dizer para
+> onde ela vai, e com que garantia? A quantidade de remédio logo depois das
+> doses cresce para sempre, ou se aproxima de algum nível fixo?
+
+A seção **Resolvendo o problema do remédio** responde: os picos se aproximam
+de **400 mg** e nunca passam disso, e logo antes de cada dose a quantidade se
+aproxima de 200 mg. A conta que explica de onde vem o 400 fica para a
+[9.53 Progressões e série geométrica](./progressoes-e-serie-geometrica).
+
+## Roteiro da lição
+
+1. Uma **sequência** é uma função cuja entrada é o número de ordem $n$: o
+   primeiro termo, o segundo, o terceiro. Ela pode ser dada por uma fórmula
+   em $n$ (o **termo geral**) ou pela regra que tira cada termo do anterior
+   (a **recorrência**).
+2. O **limite** de uma sequência é o número de que os termos ficam tão perto
+   quanto se queira, a partir de certa ordem, e de onde não saem mais. Primeiro
+   pela tabela e pela figura.
+3. Depois, pela definição: para toda tolerância $\varepsilon > 0$ existe uma
+   ordem $N$ a partir da qual todos os termos estão a menos de $\varepsilon$
+   do limite.
+4. Quando $f(x)$ tem limite $L$ com $x \to +\infty$, a sequência $f(n)$ também
+   tem. Por isso a regra de L'Hôpital passa a servir para sequências, e o
+   limite $\left(1 + \frac{1}{n}\right)^n \to e$ da 6.3 ganha prova. A volta é
+   falsa.
+5. As potências $r^n$ vão a 0 quando $\lvert r \rvert < 1$, ficam paradas em
+   1 quando $r = 1$, alternam sem limite quando $r = -1$ e crescem em tamanho
+   sem limite quando $\lvert r \rvert > 1$.
+6. O fatorial vence a potência: $\frac{x^n}{n!} \to 0$ para todo número $x$.
+7. Uma sequência crescente que nunca passa de um teto tem limite. Com isso e
+   com uma tabela, o problema do remédio fica resolvido.
+
+## Para que isso serve?
+
+- **Remédio em doses repetidas.** É o problema desta lição. Depois da quarta
+  dose, 18 horas depois da primeira, o corpo já tem 375 mg, que são
+  $\frac{375}{400} = 93{,}75\%$ do nível em que a quantidade se estabiliza. A
+  farmacologia chama esse nível de **estado de equilíbrio**, e é ele que o
+  médico compara com a dose segura.
+- **Como a calculadora acha raízes.** Para calcular $\sqrt{2}$, um método com
+  quase dois mil anos começa em $x_1 = 1$ e repete
+  $x_{n+1} = \frac{1}{2}\left(x_n + \frac{2}{x_n}\right)$. Os termos são
+  $1$; $1{,}5$; $1{,}41667$; $1{,}414216$. O quarto já difere de
+  $\sqrt{2} \approx 1{,}414214$ só na sexta casa decimal. A resposta da
+  máquina é o limite de uma sequência, cortado num termo de ordem alta.
+- **Treinar uma rede neural.** A descida do gradiente da
+  [9.41 Descida do gradiente](../calculo-2/descida-do-gradiente) produz uma
+  sequência de pesos $w_0, w_1, w_2, \ldots$, e dizer que o treino **converge**
+  é dizer que essa sequência tem limite. Muitos treinos também diminuem a taxa
+  de aprendizado a cada passo, como $\eta_k = 0{,}1 \times 0{,}9^k$: depois de
+  20 passos, $\eta_{20} \approx 0{,}0122$. É uma potência $r^k$ com
+  $r = 0{,}9$, e a seção das potências mostra que ela vai a 0.
+- **Dentro da matemática.** O número $e$ é o limite de uma sequência,
+  $\left(1 + \frac{1}{n}\right)^n$. Uma soma infinita, como
+  $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \ldots$, é o limite da sequência
+  das somas parciais, e esse é o assunto da 9.53 e da
+  [9.54 Convergência de séries](./convergencia-de-series). O limite
+  $\frac{x^n}{n!} \to 0$ desta lição é a peça que a
+  [9.55 Polinômio e série de Taylor](./serie-de-taylor) usa para mostrar como a
+  calculadora acha $e^{0{,}3}$.
+
+## Ideias anteriores que voltam aqui
+
+**1. Função, domínio e imagem ([5.2 Funções](../../funcoes/funcoes)).** A
+função $f(x) = \frac{1}{x}$ passa a aceitar só as entradas $1, 2, 3, 4, \ldots$
+Quais saídas ela produz? O número 0 é uma delas?
+
+<details>
+<summary>Conferir</summary>
+
+As saídas são $1, \frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \ldots$ O 0 não é
+saída de nenhuma entrada, porque $\frac{1}{n}$ é positivo para todo $n$
+positivo. Mas as saídas chegam tão perto de 0 quanto se queira: com
+$n = 1\,000$, a saída é $0{,}001$. Guarde a diferença entre “o 0 é uma
+saída” (falso) e “as saídas chegam perto de 0” (verdadeiro): ela volta na
+seção do limite.
+
+</details>
+
+**2. Limite no infinito ([9.4 Limites infinitos e no infinito](../calculo-1/limites-infinitos-e-no-infinito)).**
+Sabemos que $\lim_{x \to +\infty} \frac{2x + 1}{x + 3} = 2$. A partir de que
+$x$ a distância até 2 fica menor que $0{,}01$?
+
+<details>
+<summary>Conferir</summary>
+
+Juntando numa fração só,
+$\frac{2x + 1}{x + 3} - 2 = \frac{2x + 1 - 2x - 6}{x + 3} = \frac{-5}{x + 3}$.
+Para $x > 0$, a distância é $\frac{5}{x + 3}$, e ela fica menor que
+$0{,}01$ quando $x + 3 > 500$, isto é, para todo $x > 497$. Esse é o $M$ da
+definição da 9.4: para cada tolerância existe um ponto a partir do qual a
+distância fica menor que ela. A definição desta lição troca o $M$ por uma
+ordem $N$.
+
+</details>
+
+**3. A regra de L'Hôpital no infinito ([9.22 Regra de L'Hôpital](../calculo-1/regra-de-lhopital)).**
+Quanto vale $\lim_{x \to +\infty} \frac{x^2}{e^x}$?
+
+<details>
+<summary>Conferir</summary>
+
+A forma é $\frac{+\infty}{+\infty}$. Derivando em cima e embaixo duas vezes:
+$\frac{x^2}{e^x} \to \frac{2x}{e^x} \to \frac{2}{e^x}$, e o último vai a 0.
+O limite é 0: a exponencial vence a potência. Na mesma lição, o logaritmo e a
+regra provaram que $\lim_{x \to +\infty} \left(1 + \frac{1}{x}\right)^x = e$,
+com $x$ real. Esse resultado volta aqui.
+
+</details>
+
+**4. Fatorial ([10.4 Fatorial e permutações](../../analise-combinatoria/fatorial-e-permutacoes)).**
+Quanto valem $6!$ e $\frac{7!}{6!}$? E quanto vale $0!$?
+
+<details>
+<summary>Conferir</summary>
+
+$6! = 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 720$. Como
+$7! = 7 \times 6!$, a divisão dá $\frac{7!}{6!} = 7$. Em geral,
+$(n + 1)! = (n + 1) \times n!$: para ir de um fatorial ao seguinte,
+multiplica-se pelo próximo número. E $0! = 1$, por definição. A seção do
+fatorial usa essa passagem de um fatorial ao seguinte.
+
+</details>
+
+**5. Exponencial de base menor que 1 (6.3 e 9.4).** Quanto vale
+$\lim_{x \to +\infty} \left(\frac{1}{2}\right)^x$?
+
+<details>
+<summary>Conferir</summary>
+
+$\left(\frac{1}{2}\right)^x = \frac{1}{2^x}$. Quando $x$ cresce, o
+denominador $2^x$ cresce sem limite, e um número fixo dividido por um
+divisor cada vez maior chega tão perto de 0 quanto se queira (9.4). O limite
+é 0. É o remédio da 6.3, que nunca some mas fica cada vez mais diluído.
+
+</details>
+
+## Uma sequência é uma função que só aceita números de ordem
+
+Uma lista em ordem tem um primeiro número, um segundo, um terceiro, e assim
+por diante. No remédio, o primeiro número é 200, o segundo é 300, o terceiro
+é 350. O que importa é a **posição** de cada número na lista: 350 é o
+número que está na terceira posição.
+
+Escrever isso como uma função é dar à posição o papel da entrada:
+
+| Ordem $n$ (entrada) | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| $a_n$, quantidade logo depois da dose $n$ (saída, mg) | 200 | 300 | 350 | 375 | 387,5 | 393,75 |
+
+O gráfico dessa função não é uma curva, porque não existe a dose de ordem
+$2{,}5$. Ele é uma fila de pontos soltos, um em cima de cada número inteiro.
+
+<CartesianPlane
+  xMin={0} xMax={9} yMin={0} yMax={450}
+  xUnit={52} yUnit={0.62} xStep={1} yStep={100}
+  axisLabels={['n', 'a_n']}
+  points={ate(8).map((n) => ({
+    at: [n, dose(n)], tone: 2, r: 5,
+    label: n <= 3 ? `a_${n} = ${dose(n)}` : undefined, dy: 22,
+  }))}
+  caption="O gráfico da sequência do remédio: um ponto em cima de cada ordem n = 1, 2, 3, ..., à altura a_n. Entre um inteiro e o seguinte não há nada, porque não existe dose de ordem fracionária. A curva do tempo, da figura de abertura, foi trocada pelos picos dela."
+/>
+
+> Uma **sequência** de números reais é uma função cujo domínio é o conjunto
+> dos números inteiros positivos $\{1, 2, 3, \ldots\}$. O valor dela em $n$ é
+> escrito $a_n$ (lê-se “a índice $n$”) e se chama **termo de ordem $n$**. A
+> sequência inteira se escreve $(a_n)$, ou $(a_n)_{n \ge 1}$ quando é preciso
+> dizer onde ela começa. Algumas sequências começam em $n = 0$, e então o
+> domínio é $\{0, 1, 2, \ldots\}$.
+
+Duas coisas se confundem aqui, e vale separá-las em uma frase: **$n$ é a
+posição, e $a_n$ é o número que está nela**. Em $a_3 = 350$, o 3 diz qual dose
+e o 350 diz quantos miligramas. Do mesmo jeito, **$a_n$ é um número e $(a_n)$
+é a lista inteira**, como $f(x)$ é um número e $f$ é a regra.
+
+Uma sequência pode ser dada de duas maneiras:
+
+- pelo **termo geral**, uma fórmula que dá o termo direto a partir de $n$. Em
+  $a_n = \frac{1}{n}$, o centésimo termo é $a_{100} = \frac{1}{100}$, sem
+  calcular os 99 anteriores;
+- pela **recorrência**, o primeiro termo e a regra que tira cada termo do
+  anterior. O remédio é assim: $a_1 = 200$ e
+  $a_{n+1} = \frac{1}{2}\,a_n + 200$. Lido em voz alta: “o próximo pico é
+  metade do pico atual, mais a dose”. Para chegar a $a_{10}$ pela
+  recorrência, é preciso passar pelos nove anteriores. A 9.53 acha um termo
+  geral para o remédio.
+
+Escrevendo a recorrência com letras, $a_{n+1} = r\,a_n + d$, o $r$ é a fração
+que sobra entre duas doses e o $d$ é a dose. No remédio, $r = \frac{1}{2}$ e
+$d = 200$.
+
+**Exemplo.** A sequência $a_n = (-1)^n$ começa em $-1, 1, -1, 1, \ldots$ O
+termo de ordem 7 é $(-1)^7 = -1$, e o de ordem 10 é $1$.
+
+**Contraexemplo.** O conjunto $\{-1, 1\}$ não é a sequência $(-1)^n$. O
+conjunto guarda só os valores que aparecem, sem ordem e sem repetição. A
+sequência guarda em que posição cada valor aparece, e repete o $-1$ e o $1$
+infinitas vezes. A sequência $1, -1, 1, -1, \ldots$ tem o mesmo conjunto de
+valores e é outra sequência, porque troca o que está em cada posição.
+
+<details>
+<summary>Confira: quais são os quatro primeiros termos de a_n = n² − 1 e de b_1 = 1, b_(n+1) = 2b_n + 1? Qual das duas é dada por termo geral?</summary>
+
+$a_1 = 0$, $a_2 = 3$, $a_3 = 8$, $a_4 = 15$: cada um sai direto da fórmula
+$n^2 - 1$, que é um termo geral. A outra é uma recorrência: $b_1 = 1$,
+$b_2 = 2 \times 1 + 1 = 3$, $b_3 = 2 \times 3 + 1 = 7$,
+$b_4 = 2 \times 7 + 1 = 15$. Cada termo precisou do anterior.
+
+</details>
+
+## O limite: os termos encostam num número e não saem mais de perto dele
+
+Volte à tabela do remédio e acrescente uma linha: quanto falta para 400.
+
+| $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $a_n$ (mg) | 200 | 300 | 350 | 375 | 387,5 | 393,75 | 396,875 | 398,4375 | 399,21875 |
+| $400 - a_n$ | 200 | 100 | 50 | 25 | 12,5 | 6,25 | 3,125 | 1,5625 | 0,78125 |
+
+A linha de baixo cai pela metade de uma coluna para a seguinte. Depois de
+nove doses, falta menos de 1 mg. Seguindo a tabela, a distância até 400 fica
+abaixo de 0,1 mg na dose 12 e abaixo de 0,001 mg na dose 19. Ela nunca chega a 0, porque
+metade de um número positivo ainda é positivo. Mas fica menor que qualquer
+margem que alguém escolha, e depois de ficar menor não volta a crescer. É isso
+que vamos chamar de limite: **os termos encostam em 400 e não saem mais de
+perto dele**.
+
+Nem toda sequência faz isso. A figura compara três sequências do mesmo
+paciente e mais uma.
+
+<SequenciasPaineis
+  colunas={3}
+  caption="Três destinos. À esquerda, a quantidade no corpo logo depois de cada dose encosta em 400 (tracejado verde). No meio, o total de remédio já tomado, 200n, cresce 200 mg por dose e passa de qualquer número. À direita, (−1)ⁿ pula entre −1 e 1 para sempre e não se aproxima de nenhum número."
+>
+  <CartesianPlane
+    xMin={0} xMax={11} yMin={0} yMax={450}
+    xUnit={26} yUnit={0.5} xStep={1} yStep={100} xLabelEvery={5}
+    axisLabels={['n', 'a_n']}
+    lines={[{m: 0, n: 400, tone: 3, dashed: true}]}
+    points={ate(10).map((n) => ({at: [n, dose(n)], tone: 2, r: 4.5}))}
+    caption="Quantidade no corpo: tende a 400."
+  />
+  <CartesianPlane
+    xMin={0} xMax={11} yMin={0} yMax={2100}
+    xUnit={26} yUnit={0.107} xStep={1} yStep={500} xLabelEvery={5}
+    axisLabels={['n', 'T_n']}
+    points={ate(10).map((n) => ({at: [n, 200 * n], tone: 2, r: 4.5}))}
+    caption="Total tomado, 200n: cresce sem limite."
+  />
+  <CartesianPlane
+    xMin={0} xMax={11} yMin={-1.5} yMax={1.5}
+    xUnit={26} yUnit={75} xStep={1} yStep={1} xLabelEvery={5}
+    axisLabels={['n', 'c_n']}
+    points={ate(10).map((n) => ({at: [n, (-1) ** n], tone: 2, r: 4.5}))}
+    caption="(−1)ⁿ: pula entre −1 e 1, sem limite."
+  />
+</SequenciasPaineis>
+
+Repare que as duas primeiras sequências vêm do mesmo remédio e fazem coisas
+opostas. O total tomado, $T_n = 200n$, cresce sem limite: depois de 50 doses
+são 10 000 mg. A quantidade **no corpo** se estabiliza perto de 400, porque o
+corpo elimina o resto.
+
+Em palavras, a primeira versão da ideia:
+
+> Uma sequência $(a_n)$ **tende** a um número $L$ quando, por menor que seja a
+> margem escolhida em volta de $L$, os termos entram nessa margem a partir de
+> alguma ordem e não saem mais. Escreve-se $\lim_{n \to +\infty} a_n = L$, ou
+> $a_n \to L$. Nesse caso a sequência **converge**, e $L$ é o seu
+> **limite**. Uma sequência que não converge **diverge**.
+
+“Diverge” cobre dois casos diferentes, e os dois aparecem na figura. O total
+tomado diverge porque **cresce sem limite**: escreve-se $T_n \to +\infty$
+(e $-n$ diverge do mesmo jeito, para $-\infty$). A sequência $(-1)^n$ diverge
+porque **oscila**: ela não vai a $\pm\infty$ e também não se aproxima de
+número nenhum.
+
+**Exemplo.** $a_n = \frac{1}{n}$ tende a 0: os termos $1; 0{,}5; 0{,}333;
+\ldots; 0{,}001$ (em $n = 1\,000$) ficam a menos de qualquer margem de 0
+e não voltam.
+
+**Contraexemplo.** $(-1)^n$ não tende a 1. Os termos de ordem par valem 1,
+dentro de qualquer margem em volta de 1. Mas os de ordem ímpar valem $-1$, a
+uma distância 2, e eles continuam aparecendo por mais longe que se vá. A
+frase “a partir de alguma ordem, não saem mais” falha.
+
+<details>
+<summary>Confira: a sequência 3, 3, 3, 3, ... (todos os termos iguais a 3) tem limite? Ela “se aproxima sem nunca chegar”?</summary>
+
+Tem limite, e o limite é 3. A distância de cada termo até 3 é zero, que é
+menor que qualquer margem, desde o primeiro termo. A imagem “se aproxima sem
+nunca chegar” serve para o remédio, que nunca alcança 400, mas não faz parte
+da definição: uma sequência pode estar no limite o tempo todo.
+
+</details>
+
+## A definição: para toda tolerância ε, existe uma ordem N
+
+A definição em palavras deixa uma dúvida: “margem” e “a partir de alguma
+ordem” quanto, exatamente? A 9.2 resolveu a mesma dúvida para o limite num
+ponto, com a tolerância $\varepsilon$ do cliente e a resposta $\delta$ do
+operador. A 9.4 fez o mesmo no infinito, trocando o $\delta$ por um ponto de
+partida $M$. Aqui a pergunta é igual, e a resposta é uma **ordem** $N$.
+
+Se esta seção exigir mais de uma leitura, isso é esperado. Ela é o rigor
+por trás da ideia da seção anterior, e o resto da lição usa as duas versões.
+
+O diálogo tem dois passos:
+
+1. **Alguém escolhe a tolerância** $\varepsilon > 0$: o tamanho da margem em
+   volta do candidato $L$. Na figura, é a faixa azul, de $L - \varepsilon$ a
+   $L + \varepsilon$.
+2. **Você responde com uma ordem** $N$, tal que todo termo de ordem $N$ ou
+   maior está dentro da faixa. Na figura, é a reta verde.
+
+No remédio, com $\varepsilon = 10$ mg: a tabela mostra que $a_5 = 387{,}5$
+está a $12{,}5$ de 400, ainda fora, e que $a_6 = 393{,}75$ está a $6{,}25$,
+dentro. Como a distância só diminui dali em diante, $N = 6$ responde a essa
+tolerância. Com $\varepsilon = 1$ mg, a resposta é $N = 9$. A tolerância
+menor pediu uma ordem maior, e é assim que tem de ser.
+
+<SequenciasFaixa
+  caption="Os termos (n, aₙ) e a faixa de raio ε em volta do candidato L. Verde: termo dentro da faixa; laranja: fora. A reta verde tracejada é o menor N a partir do qual nenhum termo sai. No remédio e na alternada, toda faixa tem o seu N. Na que oscila, os termos −1 ficam de fora de toda faixa estreita em volta de 1, e nenhum N existe."
+/>
+
+Na sequência alternada, $a_n = 1 + \frac{(-1)^n}{n}$, os termos chegam a 1
+pulando de um lado para o outro: $0;\ 1{,}5;\ 0{,}667;\ 1{,}25;\ \ldots$ A
+faixa não se importa com o lado. Ela mede só a distância
+$\lvert a_n - 1 \rvert = \frac{1}{n}$, e essa distância fica menor que
+$\varepsilon$ quando $n > \frac{1}{\varepsilon}$.
+
+> **Definição de limite de sequência.** Dizer que
+> $\lim_{n \to +\infty} a_n = L$ significa: para **todo** $\varepsilon > 0$,
+> **existe** um inteiro $N$ tal que
+>
+> $$
+> \lvert a_n - L \rvert < \varepsilon \quad \text{para todo } n \ge N.
+> $$
+
+Cada peça da frase:
+
+- $\lvert a_n - L \rvert$ é a distância entre o termo de ordem $n$ e o
+  candidato $L$; “$< \varepsilon$” diz que o termo está dentro da faixa;
+- “para todo $n \ge N$”: um termo entrar na faixa não é suficiente. **Todos**
+  os termos da ordem $N$ em diante precisam estar dentro;
+- “para todo $\varepsilon > 0$, existe $N$”: a ordem importa. A tolerância
+  vem primeiro, e o $N$ pode depender dela, como no remédio ($N = 6$ para 10
+  mg, $N = 9$ para 1 mg);
+- o $N$ da figura é o menor que funciona. Qualquer $N$ maior também funciona,
+  e a definição pede só que exista um.
+
+**Exemplo com prova.** $\lim_{n \to +\infty} \frac{1}{n} = 0$. Dado
+$\varepsilon > 0$, a distância é $\lvert \frac{1}{n} - 0 \rvert = \frac{1}{n}$,
+e $\frac{1}{n} < \varepsilon$ equivale a $n > \frac{1}{\varepsilon}$
+(multiplicando os dois lados por $\frac{n}{\varepsilon}$, que é positivo).
+Escolha para $N$ um inteiro maior que $\frac{1}{\varepsilon}$. Para todo
+$n \ge N$, vale $n > \frac{1}{\varepsilon}$ e, portanto,
+$\frac{1}{n} < \varepsilon$. Com $\varepsilon = 0{,}001$, serve $N = 1\,001$.
+
+**Contraexemplo.** $(-1)^n$ não tem limite nenhum. Suponha um candidato $L$ e
+escolha $\varepsilon = 1$. Uma faixa de raio 1 tem largura total 2, e os
+valores $-1$ e $1$ estão a uma distância 2, então eles não cabem os dois numa
+faixa aberta dessas. Mas os dois valores aparecem em ordens tão grandes
+quanto se queira. Então, seja qual for o $N$, algum termo de ordem maior que
+$N$ fica de fora.
+
+Três consequências, que a definição decide sem discussão:
+
+- **Uma sequência tem no máximo um limite.** Se ela tendesse a $L$ e a $M$,
+  diferentes, escolha $\varepsilon$ igual a metade da distância entre os dois.
+  As duas faixas não se tocam, e um termo não pode estar nas duas ao mesmo
+  tempo. Por isso “$(-1)^n$ tende a 1 e a $-1$” não tem sentido.
+- **O limite não depende dos primeiros termos.** Troque os mil primeiros
+  termos do remédio por qualquer coisa. Para cada $\varepsilon$, tome um $N$
+  maior que 1 000 que funcione para a sequência original: os termos de ordem
+  $N$ em diante não mudaram, então continuam na faixa. O limite continua 400.
+  Só o $N$ pode mudar.
+- **Crescer sem limite também tem definição.** $a_n \to +\infty$ quando, para
+  todo número $K$, existe $N$ tal que $a_n > K$ para todo $n \ge N$. No total
+  tomado, $T_n = 200n > K$ quando $n > \frac{K}{200}$.
+
+<details>
+<summary>Confira: no remédio, que N responde à tolerância ε = 50 mg? Por que a dose 3 não serve, se a₃ = 350 está a 50 mg de 400?</summary>
+
+A dose 3 está a exatamente 50 mg, e a definição pede distância **menor** que
+$\varepsilon$: 50 não é menor que 50. A dose 4 está a 25 mg, e dali em diante
+a distância só diminui. Então $N = 4$. É isso que a figura mostra com
+$\varepsilon = 50$.
+
+</details>
+
+## Se f(x) tende a L, a sequência f(n) também tende
+
+Muitas sequências têm termo geral dado por uma fórmula que também aceita $x$
+real: $a_n = \frac{n}{2^n}$ vem de $f(x) = \frac{x}{2^x}$, e
+$\left(1 + \frac{1}{n}\right)^n$ vem de $f(x) = \left(1 + \frac{1}{x}\right)^x$.
+Nesse caso, os termos da sequência são pontos em cima do gráfico de $f$. Se a
+curva inteira encosta em $L$, os pontos que estão nela encostam também.
+
+<SequenciasPaineis
+  colunas={2}
+  caption="À esquerda, a curva (1 + 1/x)ˣ (azul) encosta na reta tracejada y = e, e os pontos laranjas, que são os termos (1 + 1/n)ⁿ, estão em cima da curva e vão junto. À direita, a volta falha: sen(πx) oscila entre −1 e 1 para sempre, mas nos inteiros vale 0, e a sequência sen(πn) é 0, 0, 0, ..."
+>
+  <CartesianPlane
+    xMin={0} xMax={21} yMin={1.5} yMax={2.9}
+    xUnit={14} yUnit={160} xStep={1} yStep={0.5} xLabelEvery={5}
+    axisLabels={['x', 'y']}
+    functions={[{f: (x) => (1 + 1 / x) ** x, domain: [0.4, 21], tone: 1}]}
+    lines={[{m: 0, n: Math.E, tone: 3, dashed: true}]}
+    points={ate(20).map((n) => ({at: [n, (1 + 1 / n) ** n], tone: 2, r: 3.5}))}
+    labels={[{at: [20.5, Math.E], math: 'e', tone: 3, anchor: 'end', dy: -12, fontSize: 14}]}
+    caption="Se f(x) → e, então f(n) → e."
+  />
+  <CartesianPlane
+    xMin={0} xMax={8.5} yMin={-1.5} yMax={1.4}
+    xUnit={34} yUnit={80} xStep={1} yStep={1}
+    xTicks={[]}
+    axisLabels={['x', 'y']}
+    labels={ate(8).map((n) => ({at: [n, -1.3], math: String(n), fontSize: 12}))}
+    functions={[{f: (x) => Math.sin(Math.PI * x), tone: 1}]}
+    points={ate(8).map((n) => ({at: [n, 0], tone: 2, r: 4.5}))}
+    caption="f(n) → 0, e f(x) não tem limite."
+  />
+</SequenciasPaineis>
+
+> **Da função para a sequência.** Seja $f$ uma função definida para todo $x$
+> maior ou igual a algum número, e $a_n = f(n)$. Se
+> $\lim_{x \to +\infty} f(x) = L$, então $\lim_{n \to +\infty} a_n = L$. O
+> mesmo vale com $L = +\infty$ ou $L = -\infty$.
+
+**Por que vale.** A definição da 9.4 diz: para cada $\varepsilon > 0$ existe
+um ponto $M$ tal que $\lvert f(x) - L \rvert < \varepsilon$ para todo
+$x > M$. Escolha para $N$ um inteiro maior que $M$. Todo $n \ge N$ também é
+maior que $M$, e então $\lvert f(n) - L \rvert < \varepsilon$. É a definição
+de limite de sequência, com esse $N$.
+
+**O que isso permite.** A regra de L'Hôpital deriva em $x$, e não existe
+derivada em $n$: entre $n = 3$ e $n = 4$ a sequência não tem valores. A ponte
+resolve: calcule o limite da função $f(x)$, com L'Hôpital se for preciso, e
+leve o resultado para a sequência.
+
+**A promessa da 6.3.** Lá, a tabela sugeriu que
+$\left(1 + \frac{1}{n}\right)^n$ se aproxima de $2{,}71828$, e esse número
+recebeu o nome de $e$. A 9.22 provou, com o logaritmo e a regra de L'Hôpital,
+o resultado para $x$ real: chamando $y = \left(1 + \frac{1}{x}\right)^x$,
+
+$$
+\ln y = \frac{\ln\left(1 + \frac{1}{x}\right)}{1/x}
+\ \xrightarrow{\text{L'Hôpital}}\ \frac{1}{1 + 1/x} \to 1,
+\qquad\text{e então}\qquad y = e^{\ln y} \to e^1 = e.
+$$
+
+A ponte desta seção leva o resultado para os inteiros:
+
+$$
+\lim_{n \to +\infty} \left(1 + \frac{1}{n}\right)^n = e.
+$$
+
+A tabela da 6.3 era uma observação. Agora é um teorema.
+
+**A volta é falsa.** $a_n = f(n) \to L$ **não** implica
+$f(x) \to L$. A função $f(x) = \sen(\pi x)$ vale
+$\sen(\pi) = 0$, $\sen(2\pi) = 0$, e 0 em todo inteiro. A sequência é
+$0, 0, 0, \ldots$, e tende a 0. Mas entre dois inteiros a função sobe até 1 ou
+desce até $-1$, e $\lim_{x \to +\infty} \sen(\pi x)$ não existe. Os pontos
+inteiros não veem o que a curva faz entre eles.
+
+E a ponte só serve quando existe uma fórmula em $x$. Em $(-1)^n$, a expressão
+$(-1)^x$ não está definida para $x = \frac{1}{2}$, e em $n!$ a fórmula
+$1 \times 2 \times \ldots \times n$ só faz sentido para $n$ inteiro. Para
+essas, as duas próximas seções usam outros caminhos.
+
+<details>
+<summary>Confira: a sequência aₙ = (ln n)/n tende a quê? Que função você usou?</summary>
+
+Use $f(x) = \frac{\ln x}{x}$, da forma $\frac{+\infty}{+\infty}$. Pela regra
+de L'Hôpital, $\frac{1/x}{1} = \frac{1}{x} \to 0$. Pela ponte,
+$\frac{\ln n}{n} \to 0$. Conferência: $\frac{\ln 1\,000}{1\,000} \approx 0{,}0069$.
+
+</details>
+
+## As potências rⁿ: o tamanho de r decide o destino
+
+A sequência $r^n$ aparece em toda a lição: no remédio, a distância até 400
+cai pela metade a cada dose, e metade de metade de metade é
+$\left(\frac{1}{2}\right)^n$. Multiplicar sempre pelo mesmo $r$ produz um de
+quatro destinos, e o que decide é o tamanho de $r$, sem o sinal: o valor
+absoluto $\lvert r \rvert$.
+
+<SequenciasPotencia
+  caption="Os termos rⁿ para n = 0 a 16. Arraste r: entre −1 e 1, os pontos encolhem até 0 (com r negativo, trocando de lado a cada passo). Em r = 1 ficam parados em 1; em r = −1 pulam entre 1 e −1; fora de [−1, 1], o tamanho cresce sem limite e os pontos saem da janela."
+/>
+
+> **Destino de $r^n$.**
+>
+> - Se $\lvert r \rvert < 1$, então $r^n \to 0$.
+> - Se $r = 1$, a sequência é $1, 1, 1, \ldots$ e tende a 1.
+> - Se $r = -1$, a sequência alterna entre $-1$ e $1$ e não tem limite.
+> - Se $r > 1$, então $r^n \to +\infty$.
+> - Se $r < -1$, o tamanho $\lvert r^n \rvert$ cresce sem limite e o sinal
+>   alterna: não há limite, nem $+\infty$ nem $-\infty$.
+
+**Por que vale, para $0 < r < 1$.** A ponte da seção anterior serve, porque
+$r^x$ está definida para todo $x$ real quando $r > 0$. Escreva
+$r^x = \frac{1}{(1/r)^x}$. A base $\frac{1}{r}$ é maior que 1, então
+$(1/r)^x$ cresce sem limite (6.2), e um número fixo dividido por algo que
+cresce sem limite vai a 0 (9.4). Logo $r^x \to 0$, e $r^n \to 0$.
+
+**Para $-1 < r < 0$.** Aqui $r^x$ não serve, porque a base é negativa. Mas a
+distância de $r^n$ até 0 é $\lvert r^n \rvert = \lvert r \rvert^n$, e
+$\lvert r \rvert$ está entre 0 e 1: pelo caso anterior, essa distância vai a
+0. Uma sequência tende a 0 exatamente quando a distância dos termos até 0
+tende a 0, porque a definição só olha $\lvert a_n - 0 \rvert$. Com
+$r = -\frac{1}{2}$: $-0{,}5;\ 0{,}25;\ -0{,}125;\ 0{,}0625;\ \ldots$
+
+Para $r > 1$, o mesmo $r^x$ cresce sem limite (6.2), e a ponte leva isso para
+$r^n$. Para $r < -1$, o tamanho $\lvert r^n \rvert = \lvert r \rvert^n$ cresce
+sem limite pelo caso anterior, e o sinal alterna: os termos ímpares vão a
+$-\infty$ e os pares a $+\infty$, então não há limite. Para $r = 0$, os termos de
+$n = 1$ em diante valem 0.
+
+**Exemplo.** O remédio da 6.3 sem novas doses deixa
+$200 \times \left(\frac{1}{2}\right)^n$ mg depois de $n$ meias-vidas, que vai
+a 0. A taxa de aprendizado $0{,}1 \times 0{,}9^k$ também vai a 0, mais
+devagar: $0{,}9$ está mais perto de 1.
+
+**Contraexemplo.** $r = -1$ tem $\lvert r \rvert = 1$, e não entra no
+primeiro caso: a sequência $(-1)^n$ não tem limite (seção da definição). A
+fronteira $\lvert r \rvert = 1$ é exatamente onde o comportamento muda, e lá
+os dois sinais dão destinos diferentes.
+
+<details>
+<summary>Confira: para onde vai (0,99)ⁿ? E (1,01)ⁿ? Os dois números estão perto de 1; os destinos também?</summary>
+
+$0{,}99^n \to 0$, porque $0{,}99 < 1$; e $1{,}01^n \to +\infty$, porque
+$1{,}01 > 1$. Os destinos são opostos, mesmo com bases quase iguais.
+Devagar, mas sem volta: $0{,}99^{500} \approx 0{,}0066$ e
+$1{,}01^{500} \approx 144{,}8$.
+
+</details>
+
+## O fatorial vence a potência: xⁿ/n! vai a 0
+
+Compare $10^n$ com $n!$. No começo, a potência ganha de longe: $10^3 = 1\,000$
+e $3! = 6$. Mas olhe o que cada um faz para ir de $n$ a $n + 1$:
+
+- a potência multiplica sempre por **10**;
+- o fatorial multiplica por **$n + 1$**, que cresce: por 11, depois 12, depois
+  13.
+
+Enquanto $n + 1$ é menor que 10, a potência cresce mais depressa. Depois que
+passa de 10, o fatorial cresce mais depressa a cada passo, e nunca mais perde
+a vantagem.
+
+Escrevendo o quociente $a_n = \frac{x^n}{n!}$, a passagem de um termo ao
+seguinte é uma multiplicação:
+
+$$
+a_{n+1} = \frac{x^{n+1}}{(n + 1)!} = \frac{x^n \times x}{n! \times (n + 1)} = a_n \times \frac{x}{n + 1}.
+$$
+
+A primeira igualdade é a definição do termo. Na segunda, $x^{n+1}$ foi
+escrito como $x^n \times x$ e $(n + 1)!$ como $n! \times (n + 1)$, a passagem
+de um fatorial ao seguinte (10.4). Nada muda no valor. Na terceira, o
+$\frac{x^n}{n!}$ que aparece é o próprio $a_n$.
+
+O fator $\frac{x}{n + 1}$ decide tudo: com $x = 10$, ele vale $\frac{10}{1}$,
+$\frac{10}{2}$, até $\frac{10}{10} = 1$, e depois $\frac{10}{11}$,
+$\frac{10}{12}$, cada vez menor.
+
+<SequenciasFatorial
+  caption="Barras de xⁿ/n! para n = 0 a 30, com altura relativa ao maior termo. Cada barra é a anterior vezes x/(n + 1). As laranjas crescem, as azuis encolhem. A reta verde marca a ordem a partir da qual o fator é no máximo 1/2. Arraste x: o pico se desloca para a direita e fica mais alto, mas a queda sempre chega."
+/>
+
+Com $x = 10$, os termos sobem até $a_9 = a_{10} \approx 2\,755{,}7$, porque o
+fator passa por $\frac{10}{10} = 1$ e os dois termos empatam. Depois descem. De
+$n = 19$ em diante, o fator é $\frac{10}{20} = \frac{1}{2}$ ou menor, então
+cada termo é no máximo metade do anterior:
+
+$$
+a_{19 + k} \le a_{19} \times \left(\frac{1}{2}\right)^k, \qquad a_{19} \approx 82{,}2.
+$$
+
+O lado direito vai a 0, pela seção das potências. O lado esquerdo é positivo
+e fica abaixo dele. Uma sequência presa entre 0 e outra que vai a 0 também vai
+a 0: dado $\varepsilon$, o $N$ que funciona para a de cima funciona para ela,
+porque a distância dela até 0 é menor ainda. É o
+[9.6 Teorema do confronto](../calculo-1/teorema-do-confronto) para sequências,
+com o mesmo argumento. Logo $\frac{10^n}{n!} \to 0$.
+
+Para um $x$ qualquer, o mesmo argumento funciona. O que muda é o ponto em
+que o fator chega a $\frac{1}{2}$: a desigualdade $\frac{x}{n + 1} \le \frac{1}{2}$
+vale quando $n + 1 \ge 2x$. Por maior que seja o $x$, os números $n$ passam
+de $2x - 1$ em algum momento. Para $x$ negativo, a distância até 0 é
+$\frac{\lvert x \rvert^n}{n!}$, que é o caso de $\lvert x \rvert$. E com
+$x = 0$ os termos são $1, 0, 0, \ldots$ (com $0^0 = 1$).
+
+> **O fatorial vence a potência.** Para todo número real $x$,
+>
+> $$
+> \lim_{n \to +\infty} \frac{x^n}{n!} = 0.
+> $$
+>
+> Para $x$ grande, os primeiros termos podem ser enormes ($\frac{10^{10}}{10!} \approx 2\,755{,}7$),
+> mas a partir da ordem em que $n + 1 \ge 2x$ cada termo é no máximo metade do
+> anterior.
+
+A regra de L'Hôpital não ajuda aqui: $n!$ não é uma fórmula em $x$ que o
+curso saiba derivar. A ponte da seção anterior não se aplica, e o caminho foi
+comparar um termo com o seguinte.
+
+**Contraexemplo.** O fatorial não vence tudo. Em $\frac{n^n}{n!}$, a base da
+potência também cresce. Escrevendo como produto de frações,
+$\frac{n^n}{n!} = \frac{n}{1} \times \frac{n}{2} \times \cdots \times \frac{n}{n}$,
+e cada fração é pelo menos 1. Então o produto é pelo menos a primeira,
+$\frac{n}{1} = n$, e $\frac{n^n}{n!} \to +\infty$. O enunciado vale com $x$
+**fixo**, que não muda com $n$.
+
+<details>
+<summary>Confira: em xⁿ/n! com x = 3, qual é o maior termo, e a partir de que ordem cada termo é no máximo metade do anterior?</summary>
+
+O fator é $\frac{3}{n + 1}$. Ele é maior que 1 para $n = 0$ e $n = 1$, vale
+exatamente 1 para $n = 2$ e é menor dali em diante. Os termos são
+$1;\ 3;\ 4{,}5;\ 4{,}5;\ 3{,}375;\ \ldots$, e o maior é $a_2 = a_3 = 4{,}5$. O fator
+fica no máximo $\frac{1}{2}$ quando $n + 1 \ge 6$, isto é, de $n = 5$ em
+diante.
+
+</details>
+
+## Crescente e com teto: a sequência converge
+
+O remédio tem duas propriedades que a tabela mostra. Cada termo é maior que o
+anterior: a sequência é **crescente**. E nenhum termo passa de 400: ela tem
+um **teto**. Uma sequência que sobe sempre, mas não pode passar de um teto,
+não tem para onde fugir. Ela não sobe sem limite, porque bate no teto. E não
+oscila, porque nunca desce. Esse é o conteúdo do teorema desta seção.
+
+<SequenciasPaineis
+  colunas={2}
+  caption="À esquerda, o remédio sobe sempre e fica abaixo do teto 400 (verde); 450 (cinza) também é um teto, e o limite é 400, o menor deles. À direita, ln n também sobe sempre, cada vez mais devagar, mas não tem teto: passa de 10 na ordem 22 027 e de qualquer número em alguma ordem."
+>
+  <CartesianPlane
+    xMin={0} xMax={13} yMin={150} yMax={480}
+    xUnit={26} yUnit={0.8} xStep={1} yStep={50} xLabelEvery={2}
+    axisLabels={['n', 'a_n']}
+    lines={[{m: 0, n: 400, tone: 3, dashed: true}, {m: 0, n: 450, muted: true, dashed: true}]}
+    points={ate(12).map((n) => ({at: [n, dose(n)], tone: 2, r: 4.5}))}
+    caption="Crescente, com teto: converge."
+  />
+  <CartesianPlane
+    xMin={0} xMax={41} yMin={0} yMax={4.5}
+    xUnit={8.3} yUnit={58} xStep={5} yStep={1}
+    axisLabels={['n', '\\ln n']}
+    points={ate(40).map((n) => ({at: [n, Math.log(n)], tone: 2, r: 3}))}
+    caption="Crescente, sem teto: diverge."
+  />
+</SequenciasPaineis>
+
+> **Sequência monótona e limitada.** Se $(a_n)$ é **crescente**
+> ($a_{n+1} \ge a_n$ para todo $n$) e **limitada superiormente** (existe um
+> número $K$ com $a_n \le K$ para todo $n$), então $(a_n)$ converge, e o
+> limite é menor ou igual a $K$. Do mesmo jeito, uma sequência decrescente e
+> limitada inferiormente converge.
+
+Este curso não prova o teorema. A prova depende de uma propriedade dos números
+reais, chamada **completude**, que diz que a reta não tem buracos: é ela que
+garante que existe um ponto para onde a sequência vai. Três observações
+delimitam o que o teorema diz:
+
+- ele garante que **existe** um limite, mas **não diz qual é**. O teto 450
+  também serve para o remédio, e o limite é 400. O limite é o menor de todos
+  os tetos, mas achar esse número é outra conta;
+- as duas hipóteses são necessárias. Crescente sem teto pode divergir: $n$ e
+  $\ln n$ crescem sem limite. Com teto e sem ser crescente também: $(-1)^n$
+  fica entre $-1$ e $1$ e oscila;
+- os saltos ficarem pequenos **não** substituem o teto. Em $\ln n$, o salto de
+  uma ordem para a seguinte é $\ln(n + 1) - \ln n = \ln\left(1 + \frac{1}{n}\right)$,
+  que vai a 0 (de $n = 1\,000$ para $1\,001$, sobe menos de $0{,}001$), e a
+  sequência mesmo assim passa de qualquer número. A 9.54 volta a esta
+  armadilha com as somas infinitas.
+
+**Exemplo.** $\left(1 + \frac{1}{n}\right)^n$ é crescente e fica abaixo de 3.
+A tabela da 6.3 mostra isso ($2;\ 2{,}25;\ 2{,}37;\ 2{,}44;\ \ldots$), e dá para
+provar com o binômio de Newton, o que este curso não faz. É por isso que a 6.3
+podia dizer que os valores não passam de um teto. A seção da ponte já provou
+por outro caminho qual é o limite: $e$.
+
+**Contraexemplo da volta.** $b_n = 5 - \frac{(-1)^n}{n}$ tem teto 6 e
+converge para 5 sem ser crescente: $6;\ 4{,}5;\ 5{,}33;\ \ldots$ O teorema dá
+uma condição que **garante** a convergência, e não uma condição que toda
+sequência convergente cumpre. A implicação vale num sentido só.
+
+<details>
+<summary>Confira: a sequência 2, 2,9, 2,99, 2,999, ... é crescente e limitada? O teorema garante que ela converge? Para quanto?</summary>
+
+É crescente (cada termo acrescenta um 9) e limitada: nenhum termo passa de 3.
+O teorema garante que ela converge, mas não diz para onde. O limite é 3: o
+termo de ordem $n$ é $3 - 10^{-(n-1)}$, e a distância $10^{-(n-1)}$ é uma
+potência de $\frac{1}{10}$, que vai a 0. Repare que 4 também é um teto, e o
+limite não é 4.
+
+</details>
+
+## Resolvendo o problema do remédio
+
+A pergunta era: a quantidade de remédio logo depois de cada dose cresce para
+sempre, ou se aproxima de um nível fixo?
+
+**A sequência converge.** A tabela mostra que $a_n$ é crescente e que nenhum
+termo passou de 400. Se isso vale para todos os termos (e vale: o exercício 12
+prova), o teorema da seção anterior garante que $(a_n)$ tem limite. A
+quantidade não cresce para sempre, mesmo com os 200 mg somados a cada dose.
+
+**O limite é 400.** A linha “quanto falta para 400” da tabela cai pela
+metade a cada dose: $200, 100, 50, 25, \ldots$ Ela é
+$200 \times \left(\frac{1}{2}\right)^{n-1}$, uma potência de $\frac{1}{2}$, que
+vai a 0 (o exercício 13 confere que a recorrência faz exatamente isso). A
+distância até 400 vai a 0, e isso é a definição de $a_n \to 400$. Para
+qualquer tolerância, a tabela dá o $N$: com $\varepsilon = 1$ mg, $N = 9$,
+porque $400 - a_8 = 1{,}5625$ e $400 - a_9 = 0{,}78125$.
+
+<SequenciasDoses
+  doses={10}
+  equilibrio
+  explorer="sequencias-doses-equilibrio"
+  caption="Dez doses, 60 horas. Os picos (laranja) sobem cada vez menos e encostam na reta de 400 mg (verde), sem passar dela. Os vales, logo antes de cada dose, são metade dos picos e encostam em 200 mg (cinza)."
+/>
+
+**A resposta.** A quantidade logo depois de cada dose se aproxima de
+**400 mg** e nunca chega lá, porque a distância até 400 é sempre positiva.
+Logo antes de cada dose, ela é metade do pico anterior, e se aproxima de
+**200 mg**. Depois de 9 doses (48 horas desde a primeira), o pico já está a
+menos de 1 mg do equilíbrio. Na prática, o médico sabe que o nível no corpo
+vai oscilar entre cerca de 200 e 400 mg, e compara esses números com a faixa
+segura do remédio.
+
+O que esta lição não explicou é **por que 400**, e não outro número. Com
+outra dose ou outro intervalo entre doses, o equilíbrio muda. A 9.53 escreve o
+pico como uma soma, $200 + 200 \times \frac{1}{2} + 200 \times \frac{1}{4} + \ldots$,
+e deduz o nível de equilíbrio para qualquer dose e qualquer fração $r$.
+
+## Exemplos resolvidos
+
+### Exemplo 1: um quociente de polinômios e o N de uma tolerância
+
+Calcule $\lim_{n \to +\infty} \frac{3n + 2}{n + 1}$ e ache o menor $N$ para
+$\varepsilon = 0{,}01$.
+
+**Previsão:** em cima e embaixo, o que pesa para $n$ grande é $3n$ e $n$. O
+limite deve ser 3. Os primeiros termos são $2{,}5$ e $2{,}67$, abaixo de 3.
+
+Dividindo em cima e embaixo por $n$, como na 9.4:
+$\frac{3 + 2/n}{1 + 1/n} \to \frac{3 + 0}{1 + 0} = 3$. Para o $N$, a
+distância até 3:
+
+$$
+\left\lvert \frac{3n + 2}{n + 1} - 3 \right\rvert = \left\lvert \frac{3n + 2 - 3n - 3}{n + 1} \right\rvert = \frac{1}{n + 1}.
+$$
+
+Ela fica menor que $0{,}01$ quando $n + 1 > 100$, isto é, $n > 99$. O menor
+$N$ é 100. Conferência: $a_{99} = \frac{299}{100} = 2{,}99$, a exatamente
+$0{,}01$ de 3 (ainda fora, porque não é menor), e
+$a_{100} = \frac{302}{101} \approx 2{,}9901$, dentro.
+
+### Exemplo 2: L'Hôpital por meio da função
+
+*Pause e tente:* calcule $\lim_{n \to +\infty} \frac{n}{2^n}$.
+
+**Previsão:** a exponencial vence a potência (9.4), então deve dar 0. Os
+termos $0{,}5;\ 0{,}5;\ 0{,}375;\ \ldots;\ 0{,}0098$ (em $n = 10$) confirmam.
+
+A sequência vem de $f(x) = \frac{x}{2^x}$, da forma $\frac{+\infty}{+\infty}$.
+Pela regra de L'Hôpital, com $(2^x)' = 2^x \ln 2$ (9.13):
+
+$$
+\lim_{x \to +\infty} \frac{x}{2^x} = \lim_{x \to +\infty} \frac{1}{2^x \ln 2} = 0.
+$$
+
+Pela ponte, $\frac{n}{2^n} \to 0$. O caminho foi derivar $f$, e não a
+sequência.
+
+### Exemplo 3: a forma 1 elevado a infinito
+
+*Pause e tente:* calcule $\lim_{n \to +\infty} \left(1 + \frac{3}{n}\right)^n$.
+
+**Previsão:** parecido com o $e$, mas com 3 no lugar de 1. Em $n = 100$, o
+termo é $1{,}03^{100} \approx 19{,}22$. Talvez $e^3 \approx 20{,}09$.
+
+Passe para a função $y = \left(1 + \frac{3}{x}\right)^x$ e tome o logaritmo:
+$\ln y = \frac{\ln(1 + 3/x)}{1/x}$, forma $\frac{0}{0}$. Derivando em cima
+(regra da cadeia) e embaixo:
+
+$$
+\frac{\frac{1}{1 + 3/x} \times \left(-\frac{3}{x^2}\right)}{-\frac{1}{x^2}} = \frac{3}{1 + 3/x} \to 3.
+$$
+
+Então $y = e^{\ln y} \to e^3$, e pela ponte
+$\left(1 + \frac{3}{n}\right)^n \to e^3 \approx 20{,}09$. A previsão acertou.
+A convergência é lenta: em $n = 1\,000$, o termo ainda é cerca de $19{,}9955$.
+
+### Exemplo 4: dividir pela potência dominante
+
+*Pause e tente:* calcule $\lim_{n \to +\infty} \frac{3^n - 2^n}{3^n + 2^n}$.
+
+**Previsão:** o $3^n$ cresce mais depressa que o $2^n$ e deve dominar em cima
+e embaixo. O limite deve ser 1. Os termos
+$0{,}2;\ 0{,}385;\ \ldots;\ 0{,}966$ (em $n = 10$) sobem nessa direção.
+
+Divida em cima e embaixo por $3^n$, que é positivo (o valor da fração não
+muda). Como $\frac{2^n}{3^n} = \left(\frac{2}{3}\right)^n$:
+
+$$
+\frac{3^n - 2^n}{3^n + 2^n} = \frac{1 - \left(\frac{2}{3}\right)^n}{1 + \left(\frac{2}{3}\right)^n} \to \frac{1 - 0}{1 + 0} = 1,
+$$
+
+porque $\left(\frac{2}{3}\right)^n \to 0$ (seção das potências, com
+$r = \frac{2}{3}$). A regra de L'Hôpital aqui andaria em círculo: as
+derivadas de $3^x$ e $2^x$ devolvem $3^x$ e $2^x$, com fatores $\ln 3$ e
+$\ln 2$.
+
+### Exemplo 5: o fatorial com x = 5
+
+*Pause e tente:* para $a_n = \frac{5^n}{n!}$, ache o maior termo e mostre que
+$a_n \to 0$ sem usar o enunciado pronto.
+
+**Previsão:** o fator $\frac{5}{n + 1}$ passa por 1 em $n = 4$. O pico deve
+estar em $a_4$ e $a_5$, empatados.
+
+Os termos: $1;\ 5;\ 12{,}5;\ 20{,}83;\ 26{,}04;\ 26{,}04;\ 21{,}70;\ \ldots$ O
+maior é $a_4 = a_5 = \frac{625}{24} \approx 26{,}04$. O fator fica no máximo
+$\frac{1}{2}$ quando $n + 1 \ge 10$, ou seja, de $n = 9$ em diante, e
+$a_9 = \frac{5^9}{9!} \approx 5{,}38$. Então
+
+$$
+0 < a_{9 + k} \le 5{,}38 \times \left(\frac{1}{2}\right)^k,
+$$
+
+e o lado direito vai a 0. Pelo confronto, $a_n \to 0$. Conferência:
+$a_{13} \approx 0{,}196$, abaixo da cota
+$5{,}38 \times \frac{1}{16} \approx 0{,}336$.
+
+## Erros comuns
+
+> **Erro 1: “a sequência oscila e tende aos dois valores”.** Uma sequência tem
+> no máximo um limite (seção da definição). $(-1)^n$ não tende a 1 nem a $-1$:
+> ela diverge.
+
+> **Erro 2: confundir a sequência com a soma dos termos.** No remédio há três
+> sequências diferentes: a dose de cada vez ($200, 200, 200, \ldots$, que tende
+> a 200), o total tomado ($200n$, que tende a $+\infty$) e a quantidade no
+> corpo ($a_n$, que tende a 400). Do mesmo jeito, $\left(\frac{1}{2}\right)^n$
+> tende a 0, mas a soma $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \ldots$ das
+> mesmas parcelas se aproxima de 1, e não de 0 (9.53). Antes de falar em
+> limite, pergunte: os termos, ou a soma deles?
+
+> **Erro 3: ler a ponte ao contrário.** Se $f(n) \to L$, isso não diz nada
+> sobre $f(x)$ entre os inteiros: $\sen(\pi n) = 0$ para todo $n$, e
+> $\sen(\pi x)$ não tem limite (seção da ponte).
+
+> **Erro 4: “crescente, então converge”.** Falta o teto: $\ln n$ é crescente,
+> com saltos que vão a 0, e cresce sem limite (seção do teto).
+
+> **Erro 5: “o limite é um valor que os termos nunca alcançam”.** A sequência
+> constante $3, 3, 3, \ldots$ tem limite 3 e está nele desde o primeiro termo.
+> No remédio, os termos nunca alcançam 400, mas isso é uma propriedade dessa
+> sequência, e não da definição.
+
+> **Erro 6: trocar $a_{n+1}$ por $a_n + 1$.** O índice $n + 1$ fala da
+> **posição** seguinte; somar 1 mexe no **valor**. Em $a_n = \frac{1}{n}$,
+> $a_{n+1} = \frac{1}{n + 1}$, e com $n = 2$ isso dá $\frac{1}{3}$, enquanto
+> $a_2 + 1 = \frac{3}{2}$.
+
+> **Erro 7: decidir o limite pelos primeiros termos.** Há sequências cujos
+> termos sobem por dezenas de ordens e depois caem a 0 (exercício 7). A tabela
+> sugere; quem decide é a conta.
+
+## Perguntas de verificação
+
+1. Por que dizemos que uma sequência é uma função? Qual é o domínio, e por
+   que o gráfico é feito de pontos soltos?
+2. Na definição com $\varepsilon$ e $N$, por que a ordem “para todo
+   $\varepsilon$, existe $N$” importa? O que mudaria se o mesmo $N$ tivesse de
+   servir para todas as tolerâncias?
+3. Por que mudar os mil primeiros termos de uma sequência não muda o limite,
+   e o que pode mudar?
+4. Por que não se aplica a regra de L'Hôpital direto em $a_n = \frac{n}{2^n}$,
+   e como ela entra mesmo assim?
+5. Por que $(-1)^n$ não tem limite, se ela não cresce sem limite?
+6. Na prova de $\frac{x^n}{n!} \to 0$, por que não importa que os primeiros
+   termos sejam enormes quando $x$ é grande?
+7. O teorema da sequência crescente e limitada diz qual é o limite do
+   remédio? O que ele diz, e o que precisou de outra conta?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a cada número de ordem $n$ corresponde um único valor $a_n$, que é
+   o que define uma função. O domínio é $\{1, 2, 3, \ldots\}$ (ou começa em
+   0). Entre dois inteiros não há entrada, e por isso não há ponto: o
+   gráfico é um ponto em cima de cada inteiro.
+2. Porque o $N$ pode depender de $\varepsilon$: no remédio, 10 mg pede
+   $N = 6$, e 1 mg pede $N = 9$. Se um único $N$ tivesse de servir para toda
+   tolerância, os termos de ordem $N$ em diante teriam distância menor que
+   qualquer número positivo, isto é, distância zero: a sequência teria de
+   ficar constante, igual a $L$, a partir de $N$. O remédio, que nunca chega a
+   400, não teria limite.
+3. Porque a definição só olha os termos de ordem $N$ em diante, e para cada
+   $\varepsilon$ podemos escolher um $N$ maior que 1 000. O que pode mudar é o
+   menor $N$ que funciona para cada tolerância.
+4. Porque a regra deriva em relação a uma variável que anda continuamente, e
+   a sequência só tem valores nos inteiros. Ela entra pela função
+   $f(x) = \frac{x}{2^x}$: a regra dá $\lim f(x) = 0$, e a ponte leva o
+   resultado para $f(n)$.
+5. Porque crescer sem limite é um dos dois jeitos de divergir, e o outro é
+   oscilar. $(-1)^n$ fica entre $-1$ e
+   $1$, mas os dois valores aparecem em ordens tão grandes quanto se queira,
+   e eles estão a uma distância 2. Uma faixa de raio 1 em volta de qualquer
+   candidato deixa um deles de fora.
+6. Porque o limite não depende dos primeiros termos. O que decide é o fator
+   $\frac{x}{n + 1}$, que fica no máximo $\frac{1}{2}$ a partir de
+   $n + 1 \ge 2x$. Dali em diante, o termo, por maior que seja, cai pelo
+   menos pela metade a cada passo.
+7. Não. Ele garante que o limite existe e que é no máximo 400 (o teto). O
+   valor 400 veio da linha “quanto falta para 400”, que cai pela metade e vai
+   a 0. Por que o equilíbrio é 400, e não outro número, é a conta da 9.53.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Escreva os quatro primeiros termos de cada sequência e diga se ela é dada
+   por termo geral ou por recorrência: (a) $a_n = \frac{n^2}{n + 1}$;
+   (b) $b_1 = 3$, $b_{n+1} = b_n + 4$; (c) $c_n = 2 \times (-1)^n$.
+2. Diga o destino de cada sequência (tende a 0, tende a um número diferente
+   de 0, cresce sem limite ou diverge oscilando), sem conta longa:
+   (a) $0{,}3^n$; (b) $(-2)^n$; (c) $5 - \frac{1}{n}$; (d) $\cos(n\pi)$;
+   (e) $1{,}01^n$.
+
+### 2. Explicação
+
+3. Os termos de $b_n = 2 + (-1)^n$ são $1, 3, 1, 3, \ldots$ Um colega diz que
+   o limite é 2, “a média dos dois valores”. Use a definição para mostrar
+   que 2 não é o limite.
+4. Traduza em palavras: “para todo $\varepsilon > 0$ existe $N$ tal que
+   $\lvert a_n - 7 \rvert < \varepsilon$ para todo $n \ge N$”. Depois diga o
+   que a frase passa a exigir com a ordem trocada: “existe $N$ tal que, para
+   todo $\varepsilon > 0$, $\lvert a_n - 7 \rvert < \varepsilon$ para todo
+   $n \ge N$”.
+
+### 3. Aplicação direta
+
+5. Calcule $\lim_{n \to +\infty} \frac{5n^2 - 3}{2n^2 + n}$.
+6. Para $a_n = \frac{2n + 3}{n}$, ache o limite e o menor $N$ tal que
+   $\lvert a_n - L \rvert < 0{,}01$ para todo $n \ge N$.
+7. Calcule $a_{50}$ e $a_{100}$ para $a_n = \frac{n^3}{1{,}1^n}$ e depois o
+   limite. O que a tabela até $n = 50$ sugeriria a quem parasse nela?
+
+### 4. Variação
+
+8. Calcule $\lim_{n \to +\infty} \left(1 - \frac{1}{n}\right)^n$. Confira com
+   $n = 100$.
+9. Mostre que $\frac{(-4)^n}{n!} \to 0$, achando o termo de maior tamanho e a
+   ordem a partir da qual cada termo tem no máximo metade do tamanho do
+   anterior.
+
+### 5. Problema misto
+
+10. O mesmo remédio (meia-vida de 6 horas) passa a ser tomado a cada **12
+    horas**, sempre 200 mg. (a) Que fração sobra entre duas doses? Escreva a
+    recorrência. (b) Calcule os cinco primeiros picos. (c) A tabela sugere um
+    nível perto de quanto? (d) Confira que, com o candidato $\frac{800}{3}$,
+    a distância até ele cai para um quarto a cada dose, e conclua o limite.
+11. Um banco paga 5% ao ano sobre R\$ 1.000, capitalizados $n$ vezes por ano:
+    o saldo depois de um ano é $1\,000\left(1 + \frac{0{,}05}{n}\right)^n$
+    ([6.2 Função exponencial](../../exponenciais-e-logaritmos/funcao-exponencial)).
+    Para quanto ele tende quando $n$ cresce? Compare com a capitalização
+    mensal.
+
+### 6. Justificativa
+
+12. Para o remédio ($a_1 = 200$, $a_{n+1} = \frac{1}{2}\,a_n + 200$), mostre
+    que: (a) se $a_n < 400$, então $a_{n+1} < 400$, e conclua que todo termo
+    fica abaixo de 400; (b) a sequência é crescente; (c) ela converge.
+13. Ainda no remédio, mostre que $400 - a_{n+1} = \frac{1}{2}(400 - a_n)$.
+    Conclua que $400 - a_n = 200 \times \left(\frac{1}{2}\right)^{n-1}$ e que
+    $a_n \to 400$.
+14. Mostre que $\ln n$ é crescente, que o salto $\ln(n + 1) - \ln n$ vai a 0
+    e que, mesmo assim, $\ln n \to +\infty$: para cada número $K$, ache uma
+    ordem a partir da qual $\ln n > K$.
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+O tamanho de cada termo é $\frac{4^n}{n!}$, e uma sequência tende a 0 quando
+a distância dos termos até 0 tende a 0. O fator de um tamanho para o seguinte
+é $\frac{4}{n + 1}$.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 12</summary>
+
+Em (a), parta de $a_n < 400$, divida os dois lados por 2 e some 200. Em
+(b), calcule $a_{n+1} - a_n = 200 - \frac{1}{2}\,a_n$ e use (a). Em (c), qual
+teorema junta as duas propriedades?
+
+</details>
+
+<details>
+<summary>Dica para o exercício 13</summary>
+
+Troque $a_{n+1}$ pela recorrência:
+$400 - a_{n+1} = 400 - \frac{1}{2}\,a_n - 200$. Para a fórmula, a distância
+começa em $400 - a_1 = 200$ e é multiplicada por $\frac{1}{2}$ a cada dose.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) $\frac{1}{2}, \frac{4}{3}, \frac{9}{4}, \frac{16}{5}$: termo geral.
+   (b) $3, 7, 11, 15$: recorrência (cada termo soma 4 ao anterior).
+   (c) $-2, 2, -2, 2$: termo geral. Se em (c) você começou por 2, usou
+   $n = 0$: a sequência começa em $n = 1$, e $(-1)^1 = -1$.
+2. (a) Tende a 0, porque $\lvert 0{,}3 \rvert < 1$. (b) Diverge oscilando:
+   $-2, 4, -8, 16, \ldots$, com tamanho crescendo e sinal alternando; não
+   tende a $+\infty$. (c) Tende a 5. (d) $\cos(n\pi) = (-1)^n$: diverge
+   oscilando. (e) Cresce sem limite, porque $1{,}01 > 1$, devagar: em
+   $n = 100$, o termo é cerca de $2{,}70$. Se você marcou (b) como “cresce
+   sem limite”, olhou só o tamanho e esqueceu o sinal.
+3. Os termos estão sempre a distância 1 de 2: $\lvert 1 - 2 \rvert = 1$ e
+   $\lvert 3 - 2 \rvert = 1$. Com $\varepsilon = \frac{1}{2}$, nenhum termo
+   entra na faixa, para nenhum $N$. Média de valores não é limite: o limite
+   exige que **todos** os termos de alguma ordem em diante fiquem perto dele.
+   A sequência diverge.
+4. “Por menor que seja a tolerância escolhida, a partir de alguma ordem todos
+   os termos estão a menos dela de 7”: $a_n \to 7$. Com a ordem trocada, um
+   **único** $N$ tem de servir para toda tolerância. Então, de $N$ em diante,
+   $\lvert a_n - 7 \rvert$ é menor que todo número positivo, e o único número
+   não negativo assim é 0: a sequência tem de ser igual a 7 de $N$ em
+   diante. A frase trocada exige muito mais, e $7 + \frac{1}{n}$, que tende a
+   7, não a cumpre.
+5. Dividindo em cima e embaixo por $n^2$:
+   $\frac{5 - 3/n^2}{2 + 1/n} \to \frac{5}{2} = 2{,}5$. Se achou 5, ignorou o
+   2 do denominador, que pesa tanto quanto o 5 do numerador.
+6. $a_n = 2 + \frac{3}{n} \to 2$. A distância é $\frac{3}{n}$, menor que
+   $0{,}01$ quando $n > 300$. O menor $N$ é 301. Se você respondeu 300,
+   repare que $a_{300}$ está a exatamente $0{,}01$, e a definição pede
+   distância **menor**.
+7. $a_{50} \approx 1\,064{,}8$ e $a_{100} \approx 72{,}6$. Pela função
+   $\frac{x^3}{1{,}1^x}$ e três aplicações da regra de L'Hôpital, o numerador
+   vira a constante 6 e o denominador continua
+   $1{,}1^x (\ln 1{,}1)^3 \to +\infty$: o limite é 0. A tabela até 50 mostra
+   termos crescendo (o pico é perto de $n = 31$, cerca de $1\,552$) e
+   sugeriria “cresce sem limite”, que é falso. Em $n = 200$, o termo já é
+   cerca de $0{,}042$.
+8. Com $y = \left(1 - \frac{1}{x}\right)^x$:
+   $\ln y = \frac{\ln(1 - 1/x)}{1/x}$, forma $\frac{0}{0}$. Derivando,
+   $\frac{\frac{1}{1 - 1/x} \times \frac{1}{x^2}}{-\frac{1}{x^2}} = -\frac{1}{1 - 1/x} \to -1$.
+   Então o limite é $e^{-1} \approx 0{,}3679$. Com $n = 100$:
+   $0{,}99^{100} \approx 0{,}3660$ ✓. Se o sinal saiu positivo e você achou
+   $e$, perdeu o sinal de menos da derivada de $\frac{1}{x}$, no
+   denominador.
+9. Os tamanhos são $\frac{4^n}{n!}$: $1;\ 4;\ 8;\ 10{,}67;\ 10{,}67;\ 8{,}53;\ \ldots$ O maior tamanho é $\frac{4^3}{3!} = \frac{4^4}{4!} = \frac{32}{3} \approx 10{,}67$
+   (os termos $a_3 \approx -10{,}67$ e $a_4 \approx 10{,}67$). O fator
+   $\frac{4}{n + 1}$ fica no máximo $\frac{1}{2}$ quando $n + 1 \ge 8$, isto
+   é, de $n = 7$ em diante, com $\lvert a_7 \rvert \approx 3{,}25$. Então
+   $\lvert a_{7 + k} \rvert \le 3{,}25 \times \left(\frac{1}{2}\right)^k \to 0$,
+   e a distância até 0 vai a 0: $a_n \to 0$. Se você travou no sinal, a
+   dica mostra que só o tamanho importa.
+10. (a) Doze horas são duas meias-vidas: sobra
+    $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. A recorrência é
+    $a_1 = 200$, $a_{n+1} = \frac{1}{4}\,a_n + 200$. (b)
+    $200;\ 250;\ 262{,}5;\ 265{,}625;\ 266{,}40625$. (c) Perto de $266{,}7$. (d)
+    $\frac{800}{3} - a_{n+1} = \frac{800}{3} - \frac{1}{4}\,a_n - 200 = \frac{200}{3} - \frac{1}{4}\,a_n = \frac{1}{4}\left(\frac{800}{3} - a_n\right)$.
+    A distância é multiplicada por $\frac{1}{4}$ a cada dose, uma potência de
+    $\frac{1}{4}$, que vai a 0: o limite é $\frac{800}{3} \approx 266{,}67$
+    mg. Com o intervalo maior, o equilíbrio é menor que os 400 mg do
+    problema. Se em (a) você usou $\frac{1}{2}$, esqueceu que 12 horas são
+    duas meias-vidas.
+11. É a forma $\left(1 + \frac{a}{n}\right)^n$, como no exemplo 3, com
+    $a = 0{,}05$: pelo mesmo caminho, $\left(1 + \frac{0{,}05}{n}\right)^n \to e^{0{,}05}$.
+    O saldo tende a $1\,000\,e^{0{,}05} \approx$ R\$ 1.051,27, o juro
+    contínuo da 6.3. Mensal ($n = 12$): R\$ 1.051,16. A
+    diferença é de 11 centavos: capitalizar mais vezes rende cada vez menos a
+    mais, e o teto é R\$ 1.051,27.
+12. (a) Se $a_n < 400$, então $\frac{1}{2}\,a_n < 200$ e
+    $a_{n+1} = \frac{1}{2}\,a_n + 200 < 400$. Como $a_1 = 200 < 400$, a
+    propriedade passa de cada termo para o seguinte, e vale para todos.
+    (b) $a_{n+1} - a_n = 200 - \frac{1}{2}\,a_n$, que é positivo porque
+    $a_n < 400$ pelo item (a). (c) Crescente e com teto 400: pelo teorema
+    da sequência monótona e limitada, converge, para um limite de no máximo
+    400.
+13. $400 - a_{n+1} = 400 - \frac{1}{2}\,a_n - 200 = 200 - \frac{1}{2}\,a_n = \frac{1}{2}(400 - a_n)$.
+    A distância começa em $400 - a_1 = 200$ e é multiplicada por $\frac{1}{2}$
+    a cada dose: depois de $n - 1$ multiplicações,
+    $400 - a_n = 200 \times \left(\frac{1}{2}\right)^{n-1}$. Essa potência
+    vai a 0 ($\lvert r \rvert = \frac{1}{2} < 1$), e então
+    $\lvert a_n - 400 \rvert \to 0$, que é $a_n \to 400$. Conferência:
+    $n = 4$ dá $200 \times \frac{1}{8} = 25$, e $400 - 375 = 25$ ✓.
+14. O logaritmo é crescente ($(\ln x)' = \frac{1}{x} > 0$, 9.13), então
+    $\ln(n + 1) > \ln n$. O salto é $\ln\left(1 + \frac{1}{n}\right)$, e
+    $1 + \frac{1}{n} \to 1$, com $\ln 1 = 0$ e o logaritmo contínuo: o salto
+    vai a 0. Mas $\ln n > K$ equivale a $n > e^K$ (o logaritmo e a exponencial
+    desfazem um ao outro), e existem inteiros maiores que $e^K$ para todo $K$.
+    Com $K = 10$: $e^{10} \approx 22\,026{,}5$, então de $n = 22\,027$ em
+    diante. Saltos que encolhem não garantem um teto.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** uma sequência é uma função de $n = 1, 2, 3, \ldots$, e
+  $\lim_{n \to +\infty} a_n = L$ quando, para todo $\varepsilon > 0$, existe
+  $N$ com $\lvert a_n - L \rvert < \varepsilon$ para todo $n \ge N$. A
+  sequência tem no máximo um limite, e ele não depende dos primeiros termos.
+  Divergir é crescer sem limite ou oscilar.
+- **Como calcular:** se $a_n = f(n)$ e $f(x) \to L$, então $a_n \to L$, e a
+  regra de L'Hôpital entra pela função (a volta é falsa: $\sen(\pi n)$). Daí
+  sai $\left(1 + \frac{1}{n}\right)^n \to e$. Sem fórmula em $x$, compare um
+  termo com o seguinte, como no fatorial.
+- **Os resultados para guardar:** $r^n \to 0$ quando $\lvert r \rvert < 1$,
+  com os casos $r = 1$, $r = -1$ e $\lvert r \rvert > 1$ à parte; e
+  $\frac{x^n}{n!} \to 0$ para todo $x$ real.
+- **Quando só se sabe que existe:** crescente e limitada superiormente
+  converge, mas o teorema não dá o valor.
+- **O remédio:** 200 mg a cada 6 horas leva os picos a 400 mg e os vales a
+  200 mg, sem passar deles.
+- **Com o que se conecta:** a função da 5.2, o limite no infinito da 9.4, a
+  regra de L'Hôpital da 9.22, o confronto da 9.6, o fatorial da 10.4 e o
+  número $e$ da 6.3.
+- **O que vem depois:** a [9.53 Progressões e série geométrica](./progressoes-e-serie-geometrica)
+  soma os termos de uma sequência e deduz o nível de equilíbrio do remédio; a
+  [9.54 Convergência de séries](./convergencia-de-series) mostra que termos
+  indo a 0 não são suficientes para a soma ter limite; e a
+  [9.55 Polinômio e série de Taylor](./serie-de-taylor) usa
+  $\frac{x^n}{n!} \to 0$ para escrever $e^x$ como soma infinita.
