@@ -1,0 +1,1223 @@
+---
+title: Probabilidade condicional
+---
+
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+import ArvoreProbabilidades from '@site/src/components/ArvoreProbabilidades';
+
+export const gruposClientes = [
+  {nome: 'básico, cancelou', n: 150, tone: 1},
+  {nome: 'básico, ficou', n: 450, tone: 1, claro: true},
+  {nome: 'premium, cancelou', n: 40, tone: 3},
+  {nome: 'premium, ficou', n: 360, tone: 3, claro: true},
+];
+
+export const cancelou = {nome: 'C', retangulos: [[0, 0.6, 0.75, 1], [0.6, 1, 0.9, 1]]};
+export const basico = {nome: 'B', ret: [0, 0.6, 0, 1], rotulo: [0.04, 0.07]};
+export const ficou = {nome: 'F', retangulos: [[0, 0.6, 0, 0.75], [0.6, 1, 0, 0.9]]};
+
+export const arvoreClientes = {filhos: [
+  {rotulo: 'B', p: 0.6, filhos: [{rotulo: 'C', p: 0.25}, {rotulo: 'F', p: 0.75}]},
+  {rotulo: 'B^c', p: 0.4, filhos: [{rotulo: 'C', p: 0.1}, {rotulo: 'F', p: 0.9}]},
+]};
+
+export const arvoreLoteDuas = {filhos: [
+  {rotulo: 'D', p: [3, 10], filhos: [{rotulo: 'D', p: [2, 9]}, {rotulo: 'N', p: [7, 9]}]},
+  {rotulo: 'N', p: [7, 10], filhos: [{rotulo: 'D', p: [3, 9]}, {rotulo: 'N', p: [6, 9]}]},
+]};
+
+export const terceira = (d, n) => [{rotulo: 'D', p: [d, 8]}, {rotulo: 'N', p: [n, 8]}];
+export const arvoreLoteTres = {filhos: [
+  {rotulo: 'D', p: [3, 10], filhos: [
+    {rotulo: 'D', p: [2, 9], filhos: terceira(1, 7)},
+    {rotulo: 'N', p: [7, 9], filhos: terceira(2, 6)},
+  ]},
+  {rotulo: 'N', p: [7, 10], filhos: [
+    {rotulo: 'D', p: [3, 9], filhos: terceira(2, 6)},
+    {rotulo: 'N', p: [6, 9], filhos: terceira(3, 5)},
+  ]},
+]};
+
+# Probabilidade condicional
+
+## Problema motivador: quem cancela a assinatura
+
+Uma empresa de software vende assinaturas em dois planos, **básico** e
+**premium**. No fim do ano, a equipe pegou os 1 000 clientes que tinham
+entrado em janeiro e separou cada um por plano e por situação: cancelou a
+assinatura durante o ano ou ficou até dezembro.
+
+| | Cancelou | Ficou | Total |
+|---|---:|---:|---:|
+| Básico | 150 | 450 | 600 |
+| Premium | 40 | 360 | 400 |
+| Total | 190 | 810 | 1 000 |
+
+A figura mostra os mesmos 1 000 clientes, um quadradinho por cliente. Cada
+plano tem a sua cor, e a cor forte marca os clientes que cancelaram. A
+legenda embaixo do quadro diz qual grupo é qual.
+
+<ProbabilidadeArea
+  modo="grade"
+  explorer="clientes-motivador"
+  unidade="um por cliente"
+  grupos={gruposClientes}
+  colunas={50}
+  caption="Os 1 000 clientes, um quadradinho por cliente. As 12 primeiras linhas são os 600 do básico (as 3 linhas fortes são os 150 que cancelaram); as 8 últimas são os 400 do premium (os 40 fortes cancelaram)."
+/>
+
+Um analista sorteia um desses clientes, com a mesma chance para cada um dos
+1 000. Sem saber nada sobre o cliente, a chance de ele ter cancelado é
+$\frac{190}{1\,000} = 19\%$, como na
+[10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade).
+Agora o sistema mostra uma informação a mais: o cliente sorteado é do plano
+básico.
+
+> **Pergunta central:** sabendo que o cliente é do plano básico, qual é a
+> chance de ele ter cancelado? E como escrever essa conta para qualquer par
+> de eventos, mesmo quando não há uma tabela de contagens?
+
+A seção **Resolvendo o problema dos clientes** responde: 25%, contra 10% no
+premium. E mostra também o que esse número **não** diz.
+
+## Roteiro da lição
+
+1. Saber que o cliente é do básico exclui os outros. A chance passa a ser
+   contada só dentro da linha do básico: 150 de 600.
+2. No quadrado de área 1, o evento dado cresce até virar o quadrado inteiro,
+   e tudo dentro dele cresce na mesma proporção. Daí sai a definição
+   $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, que só vale com $P(B) > 0$.
+3. Com a definição, o problema dos clientes se resolve, e a comparação entre
+   os planos aparece. A condicional mede como as chances se redividem, não o
+   que causa o quê.
+4. Fixado o evento dado $B$, a regra $P(\,\cdot \mid B)$ cumpre os três
+   axiomas: ela é uma probabilidade. O complementar funciona na frente da
+   barra, não atrás dela.
+5. Multiplicando a definição de volta, sai a regra do produto,
+   $P(A \cap B) = P(B)\,P(A \mid B)$. Ela é a conta de cada caminho da
+   árvore, onde os ramos do segundo nível são condicionais.
+6. Numa retirada sem reposição, a segunda peça depende da primeira. A árvore
+   e a regra do produto fazem a conta que a combinatória fazia.
+7. Com três eventos, a regra do produto se aplica duas vezes e vira uma
+   cadeia.
+8. A ordem importa: $P(A \mid B)$ e $P(B \mid A)$ têm o mesmo numerador e
+   denominadores diferentes.
+
+## Para que isso serve?
+
+- **Seguros.** Uma seguradora tem 20 000 motoristas, e 1 000 deles tiveram
+  um sinistro no ano: 5%. Entre os 2 000 motoristas de até 25 anos, foram
+  160 sinistros. A chance de sinistro **dado** que o motorista tem até 25
+  anos é $\frac{160}{2\,000} = 8\%$. O preço do seguro por faixa de idade sai
+  de condicionais como essa.
+- **Medicina.** A **sensibilidade** de um teste é uma condicional: a chance de
+  o teste dar positivo, dado que a pessoa está doente. Um teste com
+  sensibilidade de 99% tem $P(+ \mid \text{doente}) = 0{,}99$. A pergunta do
+  paciente é a outra, $P(\text{doente} \mid +)$, e a
+  [12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) mostra
+  que, para uma doença rara, ela pode ficar perto de 17%.
+- **Controle de qualidade.** Tirar duas peças de um lote de 10 com 3
+  defeituosas, sem devolver a primeira, dá chance $\frac{1}{15} \approx 0{,}067$
+  de as duas serem defeituosas, e não $\frac{3}{10} \times \frac{3}{10} = 0{,}09$
+  (seção da retirada sem reposição).
+- **Deep learning.** Um classificador de imagens devolve, para cada classe,
+  uma condicional: $P(\text{gato} \mid \text{esta imagem}) = 0{,}92$, por
+  exemplo. Um modelo de linguagem dá a chance da próxima palavra dado o
+  texto anterior, e a chance de uma frase inteira sai da regra do produto em
+  cadeia: se $P(\text{“o”}) = 0{,}05$,
+  $P(\text{“gato”} \mid \text{“o”}) = 0{,}02$ e
+  $P(\text{“dorme”} \mid \text{“o gato”}) = 0{,}3$, a frase “o gato dorme”
+  tem chance $0{,}05 \times 0{,}02 \times 0{,}3 = 0{,}0003$.
+- **Dentro da matemática.** Dois eventos são independentes quando saber de
+  um não muda a chance do outro, $P(A \mid B) = P(A)$: é a
+  [12.4 Independência](./independencia). E o teorema de Bayes, na 12.5, é a
+  ferramenta que passa de $P(B \mid A)$ para $P(A \mid B)$.
+
+## Ideias anteriores que voltam aqui
+
+**1. Frações ([2.5 Frações](../../numeros-e-operacoes/fracoes) e
+[2.6 Decimais e porcentagem](../../numeros-e-operacoes/decimais-e-porcentagem)).**
+Escreva 150 de 600 como fração irredutível e como porcentagem. E 150 de
+1 000?
+
+<details>
+<summary>Conferir</summary>
+
+$\frac{150}{600}$: divida em cima e embaixo por 150 e fica $\frac{1}{4}$,
+que é $0{,}25 = 25\%$. Já $\frac{150}{1\,000} = 0{,}15 = 15\%$. O mesmo 150
+dá frações diferentes porque o total mudou, e é exatamente essa diferença que
+esta lição vai usar.
+
+</details>
+
+**2. Os axiomas e o complementar
+([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)).** Quais são as
+três regras que toda probabilidade cumpre? Se a chance de um cliente
+cancelar é $0{,}19$, qual é a de não cancelar?
+
+<details>
+<summary>Conferir</summary>
+
+Os três axiomas: (1) $P(A) \ge 0$ para todo evento $A$; (2)
+$P(\Omega) = 1$; (3) se $A_1, A_2, A_3, \ldots$ são eventos disjuntos dois a
+dois (nenhum resultado está em dois deles), então
+$P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots$. Dos axiomas, a
+12.2 tirou $P(A^c) = 1 - P(A)$. Então a chance de não cancelar é
+$1 - 0{,}19 = 0{,}81$, os 810 de 1 000 da tabela.
+
+</details>
+
+**3. Inclusão e exclusão (12.2, e
+[10.8 Restrições, casos e complemento](../../analise-combinatoria/restricoes-casos-e-complemento)
+na contagem).** Num servidor, 12% das requisições dão erro de tempo, 5% dão
+erro de memória e 2% dão os dois. Qual é a chance de uma requisição dar
+algum erro?
+
+<details>
+<summary>Conferir</summary>
+
+$P(T \cup M) = P(T) + P(M) - P(T \cap M) = 0{,}12 + 0{,}05 - 0{,}02 = 0{,}15$.
+O $0{,}02$ sai uma vez porque as requisições com os dois erros foram contadas
+duas vezes na soma $0{,}12 + 0{,}05$.
+
+</details>
+
+**4. Contar com combinações
+([10.6 Combinações](../../analise-combinatoria/combinacoes) e 10.10).** Um
+lote tem 10 peças, 3 delas defeituosas. Sorteiam-se 2 peças ao mesmo tempo,
+com a mesma chance para cada dupla. Qual é a chance de as duas serem
+defeituosas?
+
+<details>
+<summary>Conferir</summary>
+
+Há $C_{10,2} = 45$ duplas, e $C_{3,2} = 3$ delas têm só peças defeituosas.
+A chance é $\frac{3}{45} = \frac{1}{15}$. Guarde esse número: a seção da
+retirada sem reposição chega nele por outro caminho, peça por peça.
+
+</details>
+
+## Saber que o cliente é do básico: conte só dentro da linha do básico
+
+A informação “o cliente é do básico” não muda o cliente sorteado. Ela muda o
+que **nós sabemos** sobre ele. Os 400 clientes do premium deixam de ser
+possíveis: o sorteado não é nenhum deles.
+
+E entre os 600 do básico, a informação não favorece nenhum. O sorteio dava a
+mesma chance a cada um dos 1 000 clientes. Saber o plano elimina os do
+premium, mas não diz nada que separe um cliente do básico de outro. Por isso
+os 600 que sobram continuam com chances iguais entre si.
+
+O procedimento tem quatro passos:
+
+1. Risque os clientes que a informação exclui: os 400 do premium.
+2. Tome os que sobram como o novo total: 600.
+3. Conte, entre eles, os que cancelaram: 150.
+4. Divida: $\frac{150}{600} = \frac{1}{4} = 25\%$.
+
+<ProbabilidadeArea
+  modo="grade"
+  explorer="clientes-so-basico"
+  unidade="um por cliente"
+  grupos={gruposClientes}
+  colunas={50}
+  destaqueGrupos={[0, 1]}
+  razao={{num: [0], den: [0, 1]}}
+  casas={2}
+  caption="Sabendo que o cliente é do básico, os 400 do premium (apagados) saem da conta. O novo total é a parte acesa, 600 clientes, e 150 deles cancelaram."
+/>
+
+**Antes, estime:** 150 é um quarto de 600, então a resposta deve ser 25%. A
+chance sem informação era 19%. A informação aumentou a chance, porque os
+cancelamentos se concentram no básico: o básico tem 60% dos clientes e
+$\frac{150}{190} \approx 79\%$ dos cancelamentos.
+
+Compare as duas contas lado a lado. O numerador é o mesmo tipo de coisa (os
+que cancelaram), mas só os que **também** estão no básico entram. O
+denominador deixou de ser 1 000 e passou a ser 600. A informação encolheu o
+espaço amostral: o $\Omega$ de 1 000 clientes virou o grupo de 600 do
+básico.
+
+<details>
+<summary>Confira: sem saber o plano, a chance de cancelar é 19%. Por que saber “básico” a empurra para cima, e que valor ela teria se o básico tivesse a mesma proporção de cancelamentos que a empresa toda?</summary>
+
+O básico tem 150 cancelamentos em 600 clientes, uma proporção de 25%, maior
+que os 19% da empresa toda. Saber que o cliente é do básico põe a conta
+dentro de um grupo onde se cancela mais. Se o básico tivesse a mesma
+proporção da empresa toda, ele teria $0{,}19 \times 600 = 114$
+cancelamentos, e a chance continuaria $\frac{114}{600} = 19\%$: a
+informação não mudaria nada. Esse caso tem nome, independência, e é o
+assunto da [12.4](./independencia).
+
+</details>
+
+## Em área: o evento dado vira o quadrado inteiro
+
+A tabela de contagens é um caso especial. Muitas vezes só temos as
+probabilidades, sem nenhuma contagem por trás: “60% dos clientes são do
+básico, 15% são do básico e cancelaram”. Precisamos escrever o passo da
+seção anterior em probabilidades.
+
+Use o quadrado da 12.2: um quadrado de área 1, em que a chance de cada
+evento é a área da região dele. Chame de $B$ o evento “o cliente é do
+básico” e de $C$ o evento “o cliente cancelou”. Na figura, $B$ é a faixa da
+esquerda, com largura $0{,}6$ e altura 1, e por isso área $0{,}6$. O evento
+$C$ é a faixa de cima: dentro de $B$, ela ocupa um quarto da altura; fora de
+$B$, um décimo. A região $C \cap B$ (“básico **e** cancelou”) tem área
+$0{,}6 \times 0{,}25 = 0{,}15$.
+
+Saber que $B$ aconteceu faz duas coisas com o quadrado:
+
+1. Tudo o que está fora de $B$ fica impossível e sai da figura.
+2. A região $B$ passa a ser o espaço inteiro. Como o espaço inteiro tem
+   chance 1, a área de $B$ precisa passar de $0{,}6$ para 1. Então $B$ é
+   esticado até ocupar o quadrado.
+
+Esticar $B$ de $0{,}6$ para 1 é multiplicar a área por $\frac{1}{0{,}6}$.
+E tudo o que está dentro de $B$ vai junto, com a área multiplicada pelo
+**mesmo** número. Pense numa foto esticada só na largura: as formas mudam,
+mas a fração da foto que cada pedaço ocupa continua a mesma. Na figura,
+$C \cap B$ ocupava um quarto de $B$, e continua ocupando um quarto do
+quadrado novo. A comparação com a foto para aí: o que importa nas chances é
+só a área de cada pedaço, e não a forma dele.
+
+<ProbabilidadeArea
+  modo="condicional"
+  explorer="condicional-clientes"
+  eventos={[cancelou, basico]}
+  denominador={1000}
+  caption="O quadrado de área 1 com B (o básico, faixa da esquerda) e C (cancelou, faixa de cima). Saber que B aconteceu apaga o que está fora de B e estica B até ocupar o quadrado, levando C ∩ B junto. No fim, C ∩ B ocupa 0,25 do quadrado."
+/>
+
+Por que o mesmo fator para tudo dentro de $B$? É o que a contagem da seção
+anterior mostrou: a informação “básico” elimina os de fora e não favorece
+nenhum dos de dentro. Ampliar tudo dentro de $B$ pelo mesmo fator é a versão
+em áreas de “os 600 continuam com chances iguais entre si”.
+
+Agora a conta. A área de $C \cap B$ era $0{,}15$ e foi multiplicada por
+$\frac{1}{0{,}6}$:
+
+$$
+0{,}15 \times \frac{1}{0{,}6} = \frac{0{,}15}{0{,}6} = 0{,}25.
+$$
+
+É o mesmo 25% da contagem. A ponte entre as duas contas é dividir em cima e
+embaixo por 1 000, o que não muda o valor de uma fração:
+
+$$
+\frac{150}{600} = \frac{150 \div 1\,000}{600 \div 1\,000} = \frac{0{,}15}{0{,}6}.
+$$
+
+Na contagem, dividimos clientes por clientes. Em probabilidades, dividimos
+$P(C \cap B)$ por $P(B)$. São a mesma razão.
+
+> **Probabilidade condicional.** Sejam $A$ e $B$ eventos do mesmo espaço
+> amostral, com $P(B) > 0$. A **probabilidade de $A$ dado $B$** é
+>
+> $$
+> P(A \mid B) = \frac{P(A \cap B)}{P(B)}.
+> $$
+>
+> Quando $P(B) = 0$, a fórmula não define $P(A \mid B)$.
+
+Como ler a escrita:
+
+- a barra vertical $\mid$ se lê “dado”: $P(A \mid B)$ é “probabilidade de
+  $A$ dado $B$”;
+- o evento **à direita** da barra é o que se sabe que aconteceu (a
+  condição); o evento **à esquerda** é aquele cuja chance se pergunta;
+- alguns livros escrevem $P(A/B)$. Os artigos usam a barra vertical, e este
+  curso também.
+
+**Exemplo:** $P(C \mid B) = \frac{P(C \cap B)}{P(B)} = \frac{0{,}15}{0{,}6} = 0{,}25$.
+
+**Contraexemplo:** suponha que a empresa tenha também um plano
+“empresarial”, e que nenhum dos 1 000 clientes seja desse plano. Chame de
+$E$ o evento “o cliente é do empresarial”. Então $P(E) = 0$, e a fórmula
+pediria $\frac{0}{0}$, que não é número nenhum (2.5). A pergunta “sabendo que
+o cliente é do empresarial, qual a chance de ter cancelado?” não tem
+resposta, porque essa informação nunca pode chegar: nenhum cliente sorteado
+é do empresarial. A hipótese $P(B) > 0$ faz parte da definição.
+
+Nos espaços da 12.2, todo resultado tem peso positivo, e então $P(B) = 0$
+só acontece quando $B$ é o evento impossível $\varnothing$. A
+[12.11 Densidade de probabilidade](./densidade-de-probabilidade) vai mostrar
+eventos possíveis com probabilidade 0. A fórmula também não serve para
+eles, e a [12.13 Distribuição conjunta](./distribuicao-conjunta) mostra como
+condicionar nesse caso.
+
+**Quando os resultados são equiprováveis**, a definição volta à contagem.
+Com $P(E) = \frac{n(E)}{n(\Omega)}$ da 10.10, o $n(\Omega)$ aparece em cima
+e embaixo e se cancela:
+
+$$
+P(A \mid B) = \frac{n(A \cap B) \div n(\Omega)}{n(B) \div n(\Omega)} = \frac{n(A \cap B)}{n(B)}.
+$$
+
+É o procedimento da seção anterior: conte $A$ dentro de $B$ e divida pelo
+tamanho de $B$. Fora do caso equiprovável, a fórmula é a definição, e ela
+foi escolhida para concordar com a contagem sempre que a contagem vale.
+
+O erro mais comum aqui é **dividir pelo total**. O número $0{,}15$ é
+$P(C \cap B)$: a chance de o cliente ser do básico **e** ter cancelado,
+olhando os 1 000. Ele responde outra pergunta. A pergunta “sabendo que é do
+básico” troca o total de 1 000 pelo grupo de 600, e em probabilidades isso é
+dividir por $P(B)$.
+
+<details>
+<summary>Confira: num quadrado de área 1, B tem área 0,2 e A ∩ B tem área 0,05. Quanto vale P(A | B)? E se B estivesse inteiro dentro de A?</summary>
+
+$P(A \mid B) = \frac{0{,}05}{0{,}2} = 0{,}25$: a região $A \cap B$ ocupa um
+quarto de $B$. Se $B$ estivesse inteiro dentro de $A$, então $A \cap B$
+seria o próprio $B$, e $P(A \mid B) = \frac{0{,}2}{0{,}2} = 1$. Faz sentido:
+se todo resultado de $B$ está em $A$, saber que $B$ aconteceu garante $A$.
+
+</details>
+
+## Resolvendo o problema dos clientes
+
+Com a definição, a pergunta da abertura tem resposta em uma linha. Pela
+tabela, $P(B) = \frac{600}{1\,000} = 0{,}6$ e
+$P(C \cap B) = \frac{150}{1\,000} = 0{,}15$. Então
+
+$$
+P(C \mid B) = \frac{0{,}15}{0{,}6} = 0{,}25.
+$$
+
+**Resposta ao problema motivador:** sabendo que o cliente sorteado é do
+plano básico, a chance de ele ter cancelado é 25%.
+
+O plano premium é o complementar $B^c$ (todo cliente que não é do básico é
+do premium). A mesma conta dá
+
+$$
+P(C \mid B^c) = \frac{P(C \cap B^c)}{P(B^c)} = \frac{0{,}04}{0{,}4} = 0{,}10.
+$$
+
+O básico cancela 25%, o premium 10%, e a empresa toda 19%. O 19% fica entre
+os dois, mais perto de 25% porque o básico tem mais clientes. A seção da
+regra do produto mostra a conta que junta os três números.
+
+A figura mostra os três de uma vez. Em cada coluna, a altura da faixa $C$ é
+a chance de cancelar **naquela coluna**: um quarto da altura no básico, um
+décimo no premium.
+
+<ProbabilidadeArea
+  explorer="clientes-duas-colunas"
+  eventos={[cancelou, basico]}
+  destaque="C"
+  denominador={1000}
+  caption="A faixa de cima é C (cancelou). Na coluna do básico, ela ocupa 0,25 da altura; na do premium, 0,10. A área total de C é 0,19, a chance de cancelar sem saber o plano."
+/>
+
+**O que esse número não diz.** É tentador ler a tabela como “o plano básico
+faz o cliente cancelar”, e concluir que passar todos para o premium baixaria
+os cancelamentos para 10%. A condicional não autoriza essa conclusão. Ela
+mede como as chances se redividem quando se sabe o plano, e não diz **por
+que**. Uma explicação diferente cabe nos mesmos números: quem só quer
+experimentar o produto escolhe o plano mais barato e cancelaria em qualquer
+plano. Com essa explicação, mudar o plano de alguém não muda a vontade dele
+de cancelar. Separar as duas explicações exige outro tipo de dado (um
+experimento em que o plano é sorteado), assunto da Estatística.
+
+A condicional também não é uma ordem no tempo. O cliente escolheu o plano em
+janeiro e cancelou depois, e mesmo assim faz sentido perguntar
+$P(B \mid C)$: sabendo que cancelou, qual a chance de ser do básico? A
+seção “A ordem importa” calcula essa chance. “Dado” quer dizer “sabendo
+que”, e não “depois de” nem “por causa de”.
+
+Um último cuidado: os 25% são uma contagem destes 1 000 clientes. Usar o
+número para os clientes do ano que vem é tratar uma frequência observada
+como probabilidade, e a 12.2 já avisou que isso é uma **estimativa**.
+
+<details>
+<summary>Confira: na figura, a faixa C ocupa 0,25 da altura da coluna do básico. Por que a área de C ∩ B é 0,15, e não 0,25?</summary>
+
+Porque a coluna do básico tem largura $0{,}6$, e não 1. A área de
+$C \cap B$ é altura vezes largura: $0{,}25 \times 0{,}6 = 0{,}15$. A altura
+$0{,}25$ é a fração de $B$ que $C$ ocupa, $P(C \mid B)$. A área $0{,}15$ é a
+fração do quadrado inteiro, $P(C \cap B)$. A seção da regra do produto
+transforma essa multiplicação numa regra.
+
+</details>
+
+## A condicional é uma probabilidade, dentro do evento dado
+
+Fixe o evento dado $B$, com $P(B) > 0$. Para cada evento $A$, a definição
+dá um número $P(A \mid B)$. Escreva essa regra como $P(\,\cdot \mid B)$: o
+ponto marca o lugar onde entra o evento $A$. A pergunta desta seção é se
+essa regra é uma probabilidade, isto é, se ela cumpre os três axiomas da
+12.2.
+
+A figura sugere que sim. Depois de esticado, $B$ é um quadrado de área 1,
+e cada evento ocupa uma parte dele. Na figura abaixo, $F$ é o evento “o
+cliente ficou”, o complementar $C^c$. Dentro do quadrado novo, a parte
+$C \cap B$ ocupa $0{,}25$ e a parte $F \cap B$ ocupa $0{,}75$. As duas
+juntas cobrem o quadrado novo, e $0{,}25 + 0{,}75 = 1$.
+
+<ProbabilidadeArea
+  modo="condicional"
+  explorer="condicional-complementar"
+  eventos={[ficou, basico, {...cancelou, tone: 0}]}
+  destaque={'F \\cap B'}
+  denominador={1000}
+  caption="O mesmo quadrado, agora com F (ficou) destacado. Esticado B, a faixa de cima (C ∩ B, cinza) ocupa 0,25 e a de baixo (F ∩ B) ocupa 0,75: as duas cobrem o quadrado novo."
+/>
+
+Agora a prova, axioma por axioma. Ela usa só a definição e os axiomas de
+$P$.
+
+**Axioma 1: nenhuma chance negativa.** Em
+$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, o numerador é $\ge 0$ pelo axioma
+1 de $P$, e o denominador é $> 0$ pela hipótese. Uma divisão de um número
+$\ge 0$ por um número $> 0$ dá um número $\ge 0$.
+
+**Axioma 2: o espaço inteiro tem chance 1.** Todo resultado de $B$ está em
+$\Omega$, então $\Omega \cap B = B$, e
+
+$$
+P(\Omega \mid B) = \frac{P(\Omega \cap B)}{P(B)} = \frac{P(B)}{P(B)} = 1.
+$$
+
+**Axioma 3: eventos disjuntos somam.** Sejam $A_1, A_2, A_3, \ldots$
+disjuntos dois a dois. Precisamos de dois fatos sobre os pedaços
+$A_1 \cap B$, $A_2 \cap B$, $\ldots$
+
+1. Os pedaços são disjuntos. Um resultado que estivesse em $A_1 \cap B$ e em
+   $A_2 \cap B$ estaria em $A_1$ e em $A_2$, e isso não acontece.
+2. Juntos, eles formam $(A_1 \cup A_2 \cup \cdots) \cap B$. Um resultado está
+   nesse conjunto quando está em algum dos $A_i$ e em $B$, ou seja, quando
+   está em algum dos pedaços $A_i \cap B$.
+
+Com os dois fatos, o axioma 3 de $P$ se aplica aos pedaços:
+
+$$
+P(A_1 \cup A_2 \cup \cdots \mid B)
+= \frac{P\big((A_1 \cap B) \cup (A_2 \cap B) \cup \cdots\big)}{P(B)}
+= \frac{P(A_1 \cap B) + P(A_2 \cap B) + \cdots}{P(B)}.
+$$
+
+Dividir uma soma por $P(B)$ é dividir cada parcela por $P(B)$. Cada parcela
+vira $\frac{P(A_i \cap B)}{P(B)} = P(A_i \mid B)$, e a soma fica
+$P(A_1 \mid B) + P(A_2 \mid B) + \cdots$. O axioma 3 vale.
+
+> **A condicional é uma probabilidade.** Se $P(B) > 0$, a regra
+> $P(\,\cdot \mid B)$ cumpre os três axiomas. Por isso, toda consequência que
+> a 12.2 provou a partir dos axiomas vale também para ela, com “$\mid B$”
+> escrito depois de cada evento.
+
+A 12.2 provou as consequências usando só os axiomas. Então a mesma prova,
+palavra por palavra, vale para $P(\,\cdot \mid B)$. Duas delas, com os
+números dos clientes:
+
+- **Complementar:** $P(A^c \mid B) = 1 - P(A \mid B)$. Sabendo que o cliente
+  é do básico, a chance de ter ficado é
+  $P(F \mid B) = 1 - P(C \mid B) = 1 - 0{,}25 = 0{,}75$. A tabela confirma:
+  $\frac{450}{600} = 0{,}75$.
+- **Inclusão e exclusão:**
+  $P(A \cup D \mid B) = P(A \mid B) + P(D \mid B) - P(A \cap D \mid B)$.
+  Se, entre os clientes do básico, 40% abriram um chamado de suporte ($S$) e
+  10% abriram chamado e cancelaram, então
+  $P(C \cup S \mid B) = 0{,}25 + 0{,}40 - 0{,}10 = 0{,}55$.
+
+Uma consequência direta do complementar: $P(A \mid B) \le 1$. Como
+$P(A^c \mid B) \ge 0$ (axioma 1), $P(A \mid B) = 1 - P(A^c \mid B)$ não
+passa de 1. Em áreas: $A \cap B$ é uma parte de $B$, e uma parte não é maior
+que o todo.
+
+**O complementar só funciona na frente da barra.** A regra
+$P(\,\cdot \mid B)$ é uma probabilidade com $B$ **fixo**. Trocar o evento
+de trás da barra é trocar de probabilidade, e nada obriga as duas a se
+completarem. Nos clientes, $1 - P(C \mid B) = 0{,}75$, mas
+$P(C \mid B^c) = 0{,}10$. O primeiro número é a chance de ficar entre os do
+básico. O segundo é a chance de cancelar entre os do premium. São grupos
+diferentes, e os números não têm por que somar 1.
+
+<details>
+<summary>Confira: quanto vale P(F | Bᶜ)? E quanto dá P(F | B) + P(F | Bᶜ)?</summary>
+
+Pelo complementar dentro de $B^c$: $P(F \mid B^c) = 1 - P(C \mid B^c) = 1 - 0{,}10 = 0{,}90$,
+os 360 de 400 da tabela. A soma $P(F \mid B) + P(F \mid B^c) = 0{,}75 + 0{,}90 = 1{,}65$
+passa de 1, e isso não é erro: as duas condicionais olham grupos diferentes
+(o básico e o premium), e cada uma soma 1 com o seu próprio complementar.
+
+</details>
+
+## Regra do produto: a chance dos dois é a chance de um vezes a condicional
+
+A definição divide: $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$. Muitas vezes a
+informação chega ao contrário: sabemos a condicional e queremos a
+interseção. Na figura das duas colunas, foi a conta do “Confira”: a altura
+de $C$ na coluna do básico, $0{,}25$, vezes a largura da coluna, $0{,}6$,
+deu a área $0{,}15$.
+
+Para escrever isso em geral, multiplique os dois lados da definição por
+$P(B)$. Multiplicar os dois lados de uma igualdade pelo mesmo número mantém
+a igualdade, e o $P(B)$ que dividia do lado direito se cancela:
+
+> **Regra do produto.** Se $P(B) > 0$,
+>
+> $$
+> P(A \cap B) = P(B)\,P(A \mid B).
+> $$
+>
+> E, trocando os papéis, se $P(A) > 0$, também
+> $P(A \cap B) = P(A)\,P(B \mid A)$.
+
+A hipótese $P(B) > 0$ é a da definição: sem ela, $P(A \mid B)$ não existe e
+o lado direito não tem sentido. (A igualdade em si não corre risco, porque
+$P(A \cap B) \le P(B) = 0$ obriga os dois lados a serem 0, mas aí ela não
+diz nada de útil.)
+
+Em palavras: para os dois acontecerem, $B$ precisa acontecer, e depois,
+dentro de $B$, $A$ precisa acontecer. A chance do primeiro passo vezes a
+chance do segundo passo **dado o primeiro**.
+
+A árvore desenha essa leitura em dois níveis. O primeiro nível escolhe o
+plano, com as chances $P(B) = 0{,}6$ e $P(B^c) = 0{,}4$. O segundo nível
+escolhe a situação, **dentro de cada plano**. Por isso os números do
+segundo nível são condicionais: o $0{,}25$ do ramo de cima é
+$P(C \mid B)$, e o $0{,}1$ do ramo de baixo é $P(C \mid B^c)$. Cada folha é
+a regra do produto aplicada ao caminho até ela.
+
+<ArvoreProbabilidades
+  explorer="arvore-clientes"
+  arvore={arvoreClientes}
+  destaque={[['B', 'C'], ['B^c', 'C']]}
+  somaDestaque
+  somaTex="P(C)"
+  caption="Primeiro nível: o plano. Segundo nível: a situação, com a chance dentro de cada plano (condicional). Cada folha é o produto do caminho. As folhas destacadas são os dois jeitos de cancelar, e a soma delas é 0,19."
+/>
+
+As quatro folhas reproduzem a tabela dividida por 1 000:
+$0{,}15$, $0{,}45$, $0{,}04$ e $0{,}36$. Elas somam 1, porque os quatro
+caminhos são disjuntos e cobrem todos os clientes. E as duas folhas
+destacadas mostram de onde veio o 19% da seção anterior: um cliente cancela
+pelo básico ou pelo premium, e
+
+$$
+P(C) = 0{,}6 \times 0{,}25 + 0{,}4 \times 0{,}1 = 0{,}15 + 0{,}04 = 0{,}19.
+$$
+
+É a média das duas condicionais, pesada pelo tamanho de cada plano. A
+[12.5](./probabilidade-total-e-bayes) transforma essa soma de folhas num
+método geral, a probabilidade total.
+
+**Cuidado ao ler a árvore.** O número escrito num ramo do segundo nível
+**não** é a chance do evento sozinho. O $0{,}25$ do ramo $C$ de cima não é
+$P(C)$, que vale $0{,}19$. Ele é a chance de $C$ dado o caminho até ali.
+
+<details>
+<summary>Confira: pela árvore, qual é a chance de um cliente ser do premium e ficar?</summary>
+
+É o caminho $B^c$ e depois $F$: $P(B^c \cap F) = P(B^c)\,P(F \mid B^c) = 0{,}4 \times 0{,}9 = 0{,}36$.
+A tabela confirma: 360 dos 1 000 clientes são do premium e ficaram.
+
+</details>
+
+## Sem reposição, a segunda retirada depende da primeira
+
+Volte ao lote do item 4 da reativação: 10 peças, 3 defeituosas. Agora um
+inspetor tira uma peça ao acaso, olha, deixa de lado e tira outra entre as
+que sobraram. É uma **retirada sem reposição**: a primeira peça não volta
+ao lote. Chame de $D_1$ o evento “a primeira peça é defeituosa” e de $D_2$
+o evento “a segunda é defeituosa”.
+
+A primeira retirada é a da 10.10: 3 defeituosas em 10 peças, chances
+iguais, então $P(D_1) = \frac{3}{10}$.
+
+A segunda depende do que saiu na primeira. O procedimento é olhar o lote
+**como ele ficou**:
+
+1. Se a primeira foi defeituosa, sobraram 9 peças, das quais 2 defeituosas.
+   Então $P(D_2 \mid D_1) = \frac{2}{9}$.
+2. Se a primeira foi boa, sobraram 9 peças, das quais ainda 3 defeituosas.
+   Então $P(D_2 \mid D_1^c) = \frac{3}{9}$.
+
+A condição está fazendo aqui o que fez com os clientes: dizendo em que
+grupo a conta acontece. Na árvore, $D$ marca uma peça defeituosa e $N$ uma
+peça não defeituosa. Os ramos do segundo nível levam as chances do lote
+como ele ficou, e cada folha mostra a multiplicação inteira.
+
+<ArvoreProbabilidades
+  explorer="arvore-lote-duas"
+  arvore={arvoreLoteDuas}
+  produtos="contas"
+  caption="Duas retiradas sem reposição de um lote de 10 peças com 3 defeituosas (D) e 7 não defeituosas (N). Os denominadores do segundo nível são 9, porque uma peça saiu; os numeradores dependem de qual saiu."
+/>
+
+**Antes, estime:** a primeira defeituosa tem chance $0{,}3$, e a segunda,
+com uma defeituosa a menos, um pouco menos que isso. O resultado deve ficar
+abaixo de $0{,}3 \times 0{,}3 = 0{,}09$.
+
+Pela regra do produto:
+
+$$
+P(D_1 \cap D_2) = P(D_1)\,P(D_2 \mid D_1) = \frac{3}{10} \times \frac{2}{9} = \frac{6}{90} = \frac{1}{15} \approx 0{,}067.
+$$
+
+É o mesmo $\frac{1}{15}$ que a contagem de duplas deu na reativação. As duas
+contas olham a mesma retirada de jeitos diferentes: a contagem olha a dupla
+inteira de uma vez; a árvore olha uma peça de cada vez, e a condicional
+acompanha o lote mudando.
+
+O erro tentador é multiplicar $\frac{3}{10} \times \frac{3}{10} = \frac{9}{100}$.
+Essa conta usa, para a segunda peça, a chance do lote cheio, como se a
+primeira tivesse voltado. Ela esquece a condição: depois de uma defeituosa,
+o lote tem só 2 defeituosas em 9.
+
+<details>
+<summary>Confira: se a primeira peça voltasse ao lote antes da segunda retirada (com reposição), qual seria a chance de as duas serem defeituosas? Por que ela é maior que 1/15?</summary>
+
+Com reposição, o lote volta a ter 3 defeituosas em 10 antes da segunda
+retirada, e $P(D_2 \mid D_1) = \frac{3}{10}$. A chance fica
+$\frac{3}{10} \times \frac{3}{10} = \frac{9}{100} = 0{,}09$. Ela é maior que
+$\frac{1}{15} \approx 0{,}067$ porque, sem reposição, tirar uma defeituosa
+deixa o lote com menos defeituosas, e a segunda fica mais difícil. Com
+reposição, a primeira retirada não muda a segunda: esse é um caso de
+independência (12.4).
+
+</details>
+
+## Três eventos: a regra do produto em cadeia
+
+E se o inspetor tirar três peças, sem reposição? Queremos a chance de as
+três serem defeituosas, $P(D_1 \cap D_2 \cap D_3)$.
+
+A regra do produto fala de dois eventos. A saída é ver os três como dois:
+o evento $D_1 \cap D_2$ (“as duas primeiras defeituosas”) e o evento $D_3$.
+Aplicando a regra do produto a esses dois:
+
+$$
+P(D_1 \cap D_2 \cap D_3) = P(D_1 \cap D_2)\,P(D_3 \mid D_1 \cap D_2).
+$$
+
+O primeiro fator é uma regra do produto de novo, a da seção anterior:
+$P(D_1 \cap D_2) = P(D_1)\,P(D_2 \mid D_1)$. Substituindo:
+
+> **Regra do produto em cadeia.** Se $P(A \cap B) > 0$,
+>
+> $$
+> P(A \cap B \cap C) = P(A)\,P(B \mid A)\,P(C \mid A \cap B).
+> $$
+
+A hipótese $P(A \cap B) > 0$ é o que deixa a última condicional definida. Ela
+também garante $P(A) > 0$, que a do meio precisa. Por quê? O evento $A$ se
+divide em dois pedaços disjuntos, $A \cap B$ e $A \cap B^c$. Pelo axioma 3,
+$P(A) = P(A \cap B) + P(A \cap B^c)$, e o segundo pedaço não é negativo.
+Então $P(A) \ge P(A \cap B) > 0$.
+
+Cada fator olha o lote como ele está naquele momento. Na terceira retirada,
+depois de duas defeituosas, sobram 8 peças com 1 defeituosa:
+
+$$
+P(D_1 \cap D_2 \cap D_3) = \frac{3}{10} \times \frac{2}{9} \times \frac{1}{8} = \frac{6}{720} = \frac{1}{120}.
+$$
+
+A contagem confere: há $C_{10,3} = 120$ trios, e um só tem as três
+defeituosas. A árvore de três níveis mostra os oito caminhos, com o das
+três defeituosas destacado.
+
+<ArvoreProbabilidades
+  explorer="arvore-lote-tres"
+  arvore={arvoreLoteTres}
+  juntar=""
+  passo={42}
+  destaque={[['D', 'D', 'D']]}
+  caption="Três retiradas sem reposição do lote de 10 peças com 3 defeituosas. No terceiro nível sobram 8 peças, e o número de defeituosas depende do caminho. As oito folhas somam 1; a destacada é DDD, com chance 1/120."
+/>
+
+As oito folhas somam 1, porque os oito caminhos são disjuntos e cobrem
+todas as retiradas possíveis.
+
+Com mais eventos, a regra se estende do mesmo jeito: cada fator novo é a
+chance do próximo evento dado **todos** os anteriores. Se
+$P(A_1 \cap \cdots \cap A_{n-1}) > 0$,
+
+$$
+P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2) \cdots P(A_n \mid A_1 \cap \cdots \cap A_{n-1}).
+$$
+
+**Como os artigos escrevem.** Duas abreviações aparecem em quase todo
+artigo que usa a regra em cadeia:
+
+- a vírgula no lugar do $\cap$ (a 12.2 já avisou): $P(A, B)$ quer dizer $P(A \cap B)$, e
+  $P(C \mid A, B)$ quer dizer $P(C \mid A \cap B)$;
+- a letra grega $\prod$ (pi maiúsculo), que faz com a multiplicação o que o
+  $\sum$ faz com a soma: $\prod_{k=1}^{n} a_k = a_1 \times a_2 \times \cdots \times a_n$.
+
+Com as duas, a regra em cadeia de um modelo de linguagem, para uma frase de
+$n$ palavras $w_1, \ldots, w_n$, fica
+$P(w_1, \ldots, w_n) = \prod_{k=1}^{n} P(w_k \mid w_1, \ldots, w_{k-1})$,
+em que o fator com $k = 1$ é $P(w_1)$, sem condição. Aqui $w_k$ é o evento
+“a palavra na posição $k$ é essa”, e a fórmula pede que cada prefixo tenha
+chance positiva, como a regra em cadeia acima. A frase “o gato dorme” da
+seção de usos é o caso $n = 3$.
+
+<details>
+<summary>Confira: pela árvore, qual é a chance de nenhuma das três peças ser defeituosa? Confira com a contagem de trios.</summary>
+
+É o caminho NNN: $\frac{7}{10} \times \frac{6}{9} \times \frac{5}{8} = \frac{210}{720} = \frac{7}{24} \approx 0{,}29$.
+Pela contagem: os trios sem defeituosa são escolhidos entre as 7 boas,
+$C_{7,3} = 35$, num total de $C_{10,3} = 120$. E $\frac{35}{120} = \frac{7}{24}$.
+
+</details>
+
+## A ordem importa: $P(A \mid B)$ não é $P(B \mid A)$
+
+Volte aos clientes e troque a pergunta. Em vez de “sabendo que é do básico,
+qual a chance de ter cancelado?”, pergunte: “sabendo que **cancelou**, qual
+a chance de ser do básico?”. A escrita é $P(B \mid C)$, com os eventos
+trocados de lado na barra.
+
+Pelo procedimento da primeira seção, agora a informação é “cancelou”. Os
+810 que ficaram saem da conta, e o novo total são os 190 que cancelaram.
+Desses, 150 são do básico.
+
+<ProbabilidadeArea
+  modo="grade"
+  explorer="clientes-so-cancelados"
+  unidade="um por cliente"
+  grupos={gruposClientes}
+  colunas={50}
+  destaqueGrupos={[0, 2]}
+  razao={{tex: 'P(B \\mid C)', num: [0], den: [0, 2]}}
+  casas={4}
+  caption="Sabendo que o cliente cancelou, sobram os 190 quadradinhos fortes: 150 do básico e 40 do premium. A fração do básico entre eles é perto de 79%."
+/>
+
+$$
+P(B \mid C) = \frac{P(B \cap C)}{P(C)} = \frac{0{,}15}{0{,}19} \approx 0{,}789.
+$$
+
+Compare com $P(C \mid B) = 0{,}25$. O numerador é o mesmo, $0{,}15$, porque
+$B \cap C$ e $C \cap B$ são o mesmo evento (os clientes do básico que
+cancelaram). O que muda é o denominador, o grupo onde a conta acontece:
+
+- em $P(C \mid B)$, o grupo é o básico, com $P(B) = 0{,}6$;
+- em $P(B \mid C)$, o grupo são os que cancelaram, com $P(C) = 0{,}19$.
+
+As duas perguntas servem a pessoas diferentes. A equipe de produto quer
+$P(C \mid B)$: “quanto o básico perde?”. A equipe de retenção, olhando a
+lista de quem cancelou, quer $P(B \mid C)$: “de que plano vem quem sai?”. E
+quase 79% de quem sai vem do básico, embora só 25% do básico saia.
+
+As duas condicionais só são iguais quando os denominadores são iguais: com
+$P(A \cap B) > 0$, vale $P(A \mid B) = P(B \mid A)$ se e somente se
+$P(A) = P(B)$. Nos clientes, $P(B) = 0{,}6$ e $P(C) = 0{,}19$, e as
+condicionais ficam muito diferentes.
+
+Trocar as duas é um dos erros mais caros da probabilidade. A sensibilidade
+de um teste médico é $P(+ \mid \text{doente})$; o paciente quer saber
+$P(\text{doente} \mid +)$. A
+[12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) mostra que
+a primeira pode ser 99% enquanto a segunda fica em 17%, e dá a fórmula que
+passa de uma para a outra.
+
+<details>
+<summary>Confira: entre os clientes que ficaram, qual é a fração do básico? Compare com a chance de ficar, dado o básico.</summary>
+
+$P(B \mid F) = \frac{450}{810} = \frac{5}{9} \approx 0{,}556$: dos 810 que
+ficaram, 450 são do básico. Já $P(F \mid B) = \frac{450}{600} = 0{,}75$. O
+numerador é o mesmo (os 450 do básico que ficaram), e os grupos são
+diferentes: 810 que ficaram contra 600 do básico.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: compras que vieram de anúncio
+
+Numa loja online, 30% das visitas chegam por um anúncio, e 12% das visitas
+chegam por anúncio **e** terminam em compra. Sabendo que uma visita chegou
+por anúncio, qual é a chance de ela terminar em compra?
+
+**Estimativa:** $0{,}12$ é menos que metade de $0{,}30$, então a resposta
+fica um pouco abaixo de 50%.
+
+Chame de $A$ o evento “chegou por anúncio” e de $K$ o evento “comprou”. O
+enunciado dá $P(A) = 0{,}30$ e $P(K \cap A) = 0{,}12$. A pergunta tem a
+informação “chegou por anúncio”, então $A$ vai à direita da barra:
+
+$$
+P(K \mid A) = \frac{P(K \cap A)}{P(A)} = \frac{0{,}12}{0{,}30} = 0{,}4.
+$$
+
+Sabendo que a visita veio de anúncio, a chance de compra é 40%. Responder
+12% seria dividir pelo total: o $0{,}12$ é a chance de “anúncio e compra”
+entre todas as visitas.
+
+### Exemplo 2: transações internacionais e fraude
+
+**Pause e tente.** Num banco, 4% das transações com cartão são
+internacionais, e 5% das transações internacionais são fraude. Qual é a
+chance de uma transação ser internacional e fraude?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Estimativa:** 5% de 4% é uma fração pequena de uma fração pequena, perto
+de 0,2%.
+
+Chame de $I$ “internacional” e de $R$ “fraude”. A frase “5% **das
+transações internacionais**” fala só do grupo das internacionais: é uma
+condicional, $P(R \mid I) = 0{,}05$. E $P(I) = 0{,}04$. Pela regra do
+produto:
+
+$$
+P(I \cap R) = P(I)\,P(R \mid I) = 0{,}04 \times 0{,}05 = 0{,}002.
+$$
+
+São 2 transações em cada 1 000. Se você respondeu 5%, leu a condicional como
+se fosse a chance de fraude entre todas as transações.
+
+</details>
+
+### Exemplo 3: a chave certa na terceira tentativa
+
+**Pause e tente.** Num chaveiro há 5 chaves, e só uma abre a porta. Você
+testa as chaves ao acaso, uma de cada vez, sem repetir uma chave que já
+falhou. Qual é a chance de a porta abrir exatamente na terceira tentativa?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Estimativa:** abrir na terceira exige errar duas vezes antes, o que faz a
+chance parecer pequena. Mas cada erro tira uma chave errada do chaveiro, e a
+próxima tentativa tem mais chance. Os dois efeitos puxam em sentidos
+opostos.
+
+Chame de $E_1$ “a primeira falha”, de $E_2$ “a segunda falha” e de $A_3$ “a
+terceira abre”. Abrir exatamente na terceira é $E_1 \cap E_2 \cap A_3$. Pela
+regra em cadeia, cada fator olha o chaveiro como ele está:
+
+1. $P(E_1) = \frac{4}{5}$: 4 chaves erradas entre 5.
+2. $P(E_2 \mid E_1) = \frac{3}{4}$: depois de uma falha, sobram 4 chaves, 3
+   erradas.
+3. $P(A_3 \mid E_1 \cap E_2) = \frac{1}{3}$: sobram 3 chaves, e a certa está
+   entre elas.
+
+$$
+P(E_1 \cap E_2 \cap A_3) = \frac{4}{5} \times \frac{3}{4} \times \frac{1}{3} = \frac{12}{60} = \frac{1}{5}.
+$$
+
+A mesma conta dá $\frac{1}{5}$ para qualquer posição de 1 a 5. Faz sentido:
+testar as chaves ao acaso sem repetir é colocá-las numa fila ao acaso, e a
+chave certa tem a mesma chance de estar em cada uma das 5 posições.
+
+</details>
+
+### Exemplo 4: dois dados, sabendo que saiu pelo menos um 6
+
+**Pause e tente.** Lançamos dois dados, A e B, com os 36 pares equiprováveis
+da 10.10. Alguém olha os dados e avisa: “saiu pelo menos um 6”. Qual é a
+chance de os dois serem 6?
+
+<details>
+<summary>Dica</summary>
+
+Conte quantos dos 36 pares têm pelo menos um 6. O complementar (nenhum 6)
+dá menos trabalho para contar.
+
+</details>
+
+<details>
+<summary>Ver a solução</summary>
+
+Os resultados são equiprováveis, então a condicional é uma contagem dentro
+do grupo dado: $P(\text{dois 6} \mid \text{pelo menos um 6}) = \frac{n(\text{dois 6})}{n(\text{pelo menos um 6})}$.
+
+Os pares **sem** nenhum 6 têm 5 opções em cada dado: $5 \times 5 = 25$. Pelo
+complemento (10.8), os pares com pelo menos um 6 são $36 - 25 = 11$. Só um
+deles, $(6, 6)$, tem os dois 6. Então
+
+$$
+P(\text{dois 6} \mid \text{pelo menos um 6}) = \frac{1}{11}.
+$$
+
+Se você respondeu $\frac{1}{6}$, pensou “um dado já é 6, falta o outro ser
+6”. Mas o aviso não diz **qual** dado é 6. Ele deixa 11 pares possíveis, e
+não os 6 pares de “o dado A é 6”. Com o aviso “o dado A é 6”, a resposta
+seria $\frac{1}{6}$. A informação exata muda o grupo, e o grupo muda a
+resposta.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: dividir pelo total.** $P(C \cap B) = 0{,}15$ não é
+> $P(C \mid B) = 0{,}25$. A condição troca o total pelo grupo dado (seção “Em
+> área”).
+
+> **Erro 2: trocar a ordem.** $P(C \mid B) = 0{,}25$ e
+> $P(B \mid C) \approx 0{,}789$. O que está à direita da barra é o que se
+> sabe (seção “A ordem importa”).
+
+> **Erro 3: usar o complementar atrás da barra.** $P(A^c \mid B) = 1 - P(A \mid B)$
+> vale; $P(A \mid B^c) = 1 - P(A \mid B)$ não vale. Nos clientes,
+> $P(C \mid B^c) = 0{,}10$, e não $0{,}75$ (seção da condicional como
+> probabilidade).
+
+> **Erro 4: multiplicar sem condicionar.** Sem reposição, a chance de duas
+> peças defeituosas é $\frac{3}{10} \times \frac{2}{9} = \frac{1}{15}$, e não
+> $\frac{3}{10} \times \frac{3}{10}$. O segundo fator da regra do produto é
+> sempre a condicional (seção da retirada sem reposição). Multiplicar as
+> chances sozinhas só vale para eventos independentes, o assunto da 12.4.
+
+> **Erro 5: ler o ramo do segundo nível como chance sozinha.** Na árvore dos
+> clientes, o $0{,}25$ é $P(C \mid B)$, e não $P(C) = 0{,}19$ (seção da regra
+> do produto).
+
+> **Erro 6: ler a condicional como causa ou como tempo.** $P(C \mid B) > P(C \mid B^c)$
+> não prova que o plano básico causa cancelamentos, e $P(B \mid C)$ faz
+> sentido embora o plano venha antes do cancelamento (seção “Resolvendo o
+> problema dos clientes”).
+
+## Perguntas de verificação
+
+1. Na definição $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, por que o
+   numerador é $P(A \cap B)$, e não $P(A)$?
+2. Por que dividir por $P(B)$ mantém as proporções entre as partes de $B$?
+3. Numa árvore, por que o número escrito num ramo do segundo nível pode
+   mudar de um ramo do primeiro nível para outro?
+4. A regra $P(\,\cdot \mid B)$ é uma probabilidade. Por que isso não permite
+   concluir que $P(A \mid B) + P(A \mid B^c) = 1$?
+5. A empresa da abertura vê que $P(B \mid C) \approx 79\%$ e conclui: “quase
+   todo cliente do básico cancela”. Onde está o erro?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque, sabendo que $B$ aconteceu, só conta a parte de $A$ que está
+   dentro de $B$. A parte de $A$ fora de $B$ ficou impossível. Nos clientes,
+   os 40 cancelamentos do premium não entram quando se sabe que o cliente é
+   do básico.
+2. Porque divide todas as partes pelo mesmo número. Se uma parte tinha o
+   dobro da área de outra antes, continua com o dobro depois. Dividir por
+   $P(B)$ é a ampliação da figura animada, que leva $B$ até área 1 sem
+   deformar o que está dentro.
+3. Porque cada ramo do segundo nível é uma condicional, dada a escolha do
+   primeiro nível. Mudou o primeiro ramo, mudou o grupo onde a conta
+   acontece: no lote, depois de uma defeituosa sobram 2 defeituosas em 9;
+   depois de uma boa, sobram 3 em 9.
+4. Porque $P(\,\cdot \mid B)$ e $P(\,\cdot \mid B^c)$ são duas
+   probabilidades diferentes, uma dentro de $B$ e outra dentro de $B^c$. O
+   complementar vale dentro de cada uma, para o evento à esquerda da barra.
+   Somar uma chance de cada não tem regra nenhuma: nos clientes,
+   $0{,}25 + 0{,}10 = 0{,}35$.
+5. O 79% é $P(B \mid C)$: entre os que cancelaram, a fração do básico. A
+   frase “quase todo cliente do básico cancela” fala de $P(C \mid B)$, que é
+   só 25%. A empresa trocou a ordem dos eventos na barra.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Escreva cada frase como $P(\ldots)$ ou $P(\ldots \mid \ldots)$, com $D$
+   para “tem a doença” e $M$ para “fuma”:
+   (a) “Entre os fumantes, 15% desenvolvem a doença.”
+   (b) “Entre os que têm a doença, 80% fumam.”
+   (c) “6% das pessoas fumam e têm a doença.”
+2. Numa árvore, o primeiro nível tem “chove” com $0{,}3$ e “não chove” com
+   $0{,}7$. Depois de “chove”, o ramo “o ônibus atrasa” tem $0{,}4$ e “não
+   atrasa” tem $0{,}6$. Depois de “não chove”, “atrasa” tem $0{,}1$ e “não
+   atrasa” tem $0{,}9$. Quais desses números são condicionais? O que é o
+   produto $0{,}3 \times 0{,}4$?
+
+### 2. Explicação
+
+3. Explique, em palavras e sem fórmula, por que $P(A \mid B)$ não está
+   definida quando $P(B) = 0$.
+4. Um relatório diz: “Entre os clientes que usam o aplicativo, 8% cancelam;
+   entre os que não usam, 20%. Então o aplicativo reduz os cancelamentos.” O
+   que os números dizem, e o que eles não dizem?
+
+### 3. Aplicação direta
+
+5. Um curso online teve 500 alunos. 300 estudaram pelo celular, e 60 deles
+   concluíram o curso. 200 estudaram pelo computador, e 90 deles concluíram.
+   Calcule: (a) $P(\text{concluiu} \mid \text{celular})$;
+   (b) $P(\text{celular} \mid \text{concluiu})$;
+   (c) $P(\text{celular} \cap \text{concluiu})$;
+   (d) $P(\text{concluiu} \mid \text{computador})$.
+6. Com $P(A) = 0{,}5$, $P(B) = 0{,}4$ e $P(A \cap B) = 0{,}1$, calcule
+   $P(A \mid B)$, $P(B \mid A)$ e $P(A^c \mid B)$.
+7. Uma loja envia 70% dos pedidos pela transportadora X, e 3% dos pedidos
+   enviados pela X atrasam. Qual é a chance de um pedido ser enviado pela X
+   e atrasar?
+
+### 4. Variação
+
+8. Uma caixa tem 8 baterias, 2 delas com defeito. Tiram-se 2 baterias, sem
+   reposição. Calcule a chance de (a) as duas terem defeito; (b) exatamente
+   uma ter defeito. (c) Refaça o item (a) com reposição.
+9. Sabe-se que $P(A \mid B) = 0{,}3$, $P(B) = 0{,}5$ e
+   $P(A \cup B) = 0{,}7$. Calcule $P(A \cap B)$, $P(A)$ e $P(B \mid A)$.
+10. Dois dados, com os 36 pares equiprováveis. Calcule
+    (a) $P(\text{soma 8} \mid \text{o primeiro dado é 3})$;
+    (b) $P(\text{soma 8} \mid \text{os dois dados são iguais})$;
+    (c) $P(\text{os dois dados são iguais} \mid \text{soma 8})$.
+
+### 5. Problema misto
+
+11. Um invasor sabe que a senha de um sistema é uma de 10 senhas possíveis,
+    todas com a mesma chance. O sistema bloqueia depois de 3 tentativas
+    erradas. Testando senhas diferentes ao acaso, qual é a chance de ele
+    acertar antes do bloqueio?
+12. Tiram-se duas cartas de um baralho de 52, sem reposição. Calcule a chance
+    de as duas serem ases de dois jeitos: pela regra do produto e pela
+    contagem de duplas (10.6). Os dois resultados precisam ser iguais.
+13. Um sistema sorteia um código de 4 algarismos (de 0 a 9, com repetição,
+    todos os códigos com a mesma chance). Sabendo que o código não tem
+    nenhum 0, qual é a chance de ter pelo menos um 9? Compare com a chance
+    de ter pelo menos um 9 sem essa informação.
+
+### 6. Justificativa
+
+14. Mostre que, se $B$ está contido em $A$ e $P(B) > 0$, então
+    $P(A \mid B) = 1$. Mostre também que $P(A \mid \Omega) = P(A)$ para todo
+    evento $A$.
+15. No lote de 10 peças com 3 defeituosas, sem reposição, mostre que a
+    chance de a **segunda** peça ser defeituosa, sem saber nada da primeira,
+    é $\frac{3}{10}$. Por que isso não contradiz
+    $P(D_2 \mid D_1) = \frac{2}{9}$?
+16. Sejam $P(A) > 0$ e $P(B) > 0$. Mostre que, se $P(A \mid B) > P(A)$,
+    então $P(B \mid A) > P(B)$. Confira com os clientes da abertura.
+
+<details>
+<summary>Dica para o exercício 11</summary>
+
+Calcule a chance de errar as três tentativas pela regra em cadeia e use o
+complementar. A cada erro, sobra uma senha a menos.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 13</summary>
+
+Com a informação, o grupo dado são os códigos sem 0: cada algarismo tem 9
+opções. Dentro desse grupo, conte pelo complemento os códigos sem 9.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 15</summary>
+
+A segunda peça é defeituosa por dois caminhos da árvore: DD e ND. Some as
+duas folhas.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) $P(D \mid M) = 0{,}15$: o grupo é o dos fumantes, que fica à direita
+   da barra. (b) $P(M \mid D) = 0{,}80$: agora o grupo é o dos que têm a
+   doença. (c) $P(M \cap D) = 0{,}06$: não há grupo dado, a fração é de
+   todas as pessoas.
+2. $0{,}3$ e $0{,}7$ (primeiro nível) não são condicionais. $0{,}4$, $0{,}6$,
+   $0{,}1$ e $0{,}9$ são: cada um é a chance de atrasar ou não, **dado** o
+   tempo. O produto $0{,}3 \times 0{,}4 = 0{,}12$ é
+   $P(\text{chove} \cap \text{atrasa})$, pela regra do produto.
+3. A condicional conta $A$ dentro do grupo $B$. Se $B$ tem chance 0, a
+   informação “$B$ aconteceu” nunca chega, e não há grupo onde contar: a
+   conta seria $\frac{0}{0}$. Se você respondeu “porque a resposta é 0”,
+   reveja o contraexemplo do plano empresarial: a resposta não é 0, ela não
+   existe.
+4. Os números dizem que, sabendo que o cliente usa o aplicativo, a chance de
+   cancelar é 8%, contra 20% sem o aplicativo. Eles não dizem por quê. Os
+   clientes mais engajados podem usar o aplicativo **e** cancelar menos, e
+   então dar o aplicativo a um cliente desinteressado pode não mudar nada. A
+   condicional mede como as chances se redividem, não a causa.
+5. (a) $\frac{60}{300} = 0{,}2$. (b) Concluíram $60 + 90 = 150$, e
+   $\frac{60}{150} = 0{,}4$. (c) $\frac{60}{500} = 0{,}12$.
+   (d) $\frac{90}{200} = 0{,}45$. Se (a) e (b) saíram iguais, os dois
+   denominadores ficaram trocados: em (a) o grupo é o celular (300), em (b)
+   quem concluiu (150).
+6. $P(A \mid B) = \frac{0{,}1}{0{,}4} = 0{,}25$;
+   $P(B \mid A) = \frac{0{,}1}{0{,}5} = 0{,}2$;
+   $P(A^c \mid B) = 1 - 0{,}25 = 0{,}75$, pelo complementar dentro de $B$.
+7. “3% dos pedidos enviados pela X” é $P(\text{atrasa} \mid X) = 0{,}03$.
+   Pela regra do produto, $0{,}7 \times 0{,}03 = 0{,}021$, ou 2,1%.
+8. (a) $\frac{2}{8} \times \frac{1}{7} = \frac{2}{56} = \frac{1}{28}$.
+   (b) Dois caminhos: defeito e depois boa, $\frac{2}{8} \times \frac{6}{7} = \frac{12}{56}$;
+   boa e depois defeito, $\frac{6}{8} \times \frac{2}{7} = \frac{12}{56}$. A
+   soma é $\frac{24}{56} = \frac{3}{7}$. (Pela contagem:
+   $\frac{C_{2,1} \times C_{6,1}}{C_{8,2}} = \frac{12}{28} = \frac{3}{7}$.)
+   Se você achou $\frac{12}{56}$, contou só uma ordem.
+   (c) $\frac{2}{8} \times \frac{2}{8} = \frac{1}{16}$, maior que
+   $\frac{1}{28}$, porque com reposição a defeituosa volta.
+9. Regra do produto: $P(A \cap B) = P(B)\,P(A \mid B) = 0{,}5 \times 0{,}3 = 0{,}15$.
+   Inclusão e exclusão: $0{,}7 = P(A) + 0{,}5 - 0{,}15$, então
+   $P(A) = 0{,}35$. Por fim,
+   $P(B \mid A) = \frac{0{,}15}{0{,}35} = \frac{3}{7} \approx 0{,}43$.
+10. (a) Com o primeiro dado 3, o segundo tem 6 faces equiprováveis, e só o 5
+    dá soma 8: $\frac{1}{6}$. (b) Há 6 pares iguais, e só $(4, 4)$ soma 8:
+    $\frac{1}{6}$. (c) Há 5 pares com soma 8: $(2, 6)$, $(3, 5)$, $(4, 4)$,
+    $(5, 3)$ e $(6, 2)$. Só um tem os dados iguais: $\frac{1}{5}$. Os itens
+    (b) e (c) têm a mesma interseção e grupos diferentes, e por isso
+    respostas diferentes.
+11. Errar as três:
+    $\frac{9}{10} \times \frac{8}{9} \times \frac{7}{8} = \frac{7}{10}$. Pelo
+    complementar, acertar antes do bloqueio tem chance
+    $1 - \frac{7}{10} = \frac{3}{10}$. Faz sentido: testar 3 senhas diferentes
+    cobre 3 das 10 possibilidades, e cada uma tem chance $\frac{1}{10}$ de
+    ser a certa.
+12. Regra do produto: $\frac{4}{52} \times \frac{3}{51} = \frac{12}{2\,652} = \frac{1}{221}$.
+    Contagem: $\frac{C_{4,2}}{C_{52,2}} = \frac{6}{1\,326} = \frac{1}{221}$.
+13. Sem 0, cada algarismo tem 9 opções: $9^4 = 6\,561$ códigos. Entre eles,
+    os sem 9 (e sem 0) são $8^4 = 4\,096$. Com pelo menos um 9:
+    $6\,561 - 4\,096 = 2\,465$. A chance é
+    $\frac{2\,465}{6\,561} \approx 0{,}376$. Sem a informação:
+    $1 - 0{,}9^4 = 0{,}3439$. A informação aumentou a chance, porque, sem o 0,
+    cada algarismo é um entre 9, e não entre 10: a chance de cada posição ser
+    9 sobe de $\frac{1}{10}$ para $\frac{1}{9}$.
+14. Se $B$ está contido em $A$, todo resultado de $B$ está em $A$, então
+    $A \cap B = B$ e $P(A \mid B) = \frac{P(B)}{P(B)} = 1$. E, como
+    $A \cap \Omega = A$ e $P(\Omega) = 1$,
+    $P(A \mid \Omega) = \frac{P(A)}{1} = P(A)$: saber que “algum resultado
+    aconteceu” não acrescenta informação.
+15. Somando as folhas DD e ND:
+    $\frac{3}{10} \times \frac{2}{9} + \frac{7}{10} \times \frac{3}{9} = \frac{6}{90} + \frac{21}{90} = \frac{27}{90} = \frac{3}{10}$.
+    Não há contradição, porque são perguntas diferentes:
+    $P(D_2 \mid D_1) = \frac{2}{9}$ é a chance sabendo que a primeira foi
+    defeituosa; $P(D_2) = \frac{3}{10}$ é a chance sem saber nada. Sem
+    informação, a segunda peça é uma peça ao acaso do lote como qualquer
+    outra.
+16. Multiplique os dois lados de $\frac{P(A \cap B)}{P(B)} > P(A)$ por
+    $P(B) > 0$ (o sentido da desigualdade não muda): $P(A \cap B) > P(A)\,P(B)$.
+    Divida os dois lados por $P(A) > 0$:
+    $\frac{P(A \cap B)}{P(A)} > P(B)$, que é $P(B \mid A) > P(B)$. Nos
+    clientes: $P(C \mid B) = 0{,}25 > P(C) = 0{,}19$, e
+    $P(B \mid C) \approx 0{,}789 > P(B) = 0{,}6$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** saber que $B$ aconteceu encolhe o espaço amostral
+  para $B$, e as chances se redividem dentro dele, na mesma proporção. Com
+  $P(B) > 0$, $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$. Com resultados
+  equiprováveis, é contar $A$ dentro de $B$: $\frac{n(A \cap B)}{n(B)}$.
+- **A condicional é uma probabilidade:** fixado $B$, a regra
+  $P(\,\cdot \mid B)$ cumpre os três axiomas, e por isso
+  $P(A^c \mid B) = 1 - P(A \mid B)$. O complementar não passa para trás da
+  barra.
+- **A regra do produto:** $P(A \cap B) = P(B)\,P(A \mid B)$, e em cadeia
+  $P(A \cap B \cap C) = P(A)\,P(B \mid A)\,P(C \mid A \cap B)$. Na árvore,
+  cada folha é o produto do caminho, e os ramos depois do primeiro nível são
+  condicionais. Nas retiradas sem reposição, a condição acompanha o lote
+  mudando.
+- **Os três cuidados:** $P(A \mid B)$ não é $P(B \mid A)$; a condicional não
+  diz o que causa o quê; e ela só existe com $P(B) > 0$.
+- **Os clientes:** $P(C \mid B) = 25\%$, $P(C \mid B^c) = 10\%$,
+  $P(C) = 19\%$ e $P(B \mid C) \approx 79\%$.
+- **Com o que se conecta:** as frações da 2.5 (o mesmo numerador sobre
+  totais diferentes), a contagem da 10.10 (o caso equiprovável) e os axiomas
+  da [12.2](./axiomas-da-probabilidade).
+- **O que vem depois:** a [12.4 Independência](./independencia) estuda o
+  caso em que saber $B$ não muda nada, $P(A \mid B) = P(A)$. A
+  [12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) soma as
+  folhas da árvore em geral e passa de $P(B \mid A)$ para $P(A \mid B)$.

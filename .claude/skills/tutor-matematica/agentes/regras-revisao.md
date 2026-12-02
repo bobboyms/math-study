@@ -24,6 +24,16 @@ passar os dois tipos.
 2. Para **cada** diagnóstico de erro do gabarito, refaça a conta errada
    descrita e confirme que ela dá o número errado citado.
 
+## Conferência contra livros de referência
+
+Obrigatória: siga [referencias.md](referencias.md). Confira cada afirmação
+matemática da lição (definição, teorema, hipóteses, sentido da implicação,
+valores) contra os livros que o prompt indicar, já baixados em
+`$AG/livros/`. O livro confere se a matemática está certa; ele **não** é
+modelo de didática. Ordem, exemplos, linguagem e estrutura continuam os da
+skill `tutor-matematica`, e a correção entra com diff mínimo, na voz da
+lição.
+
 ## O que mais conferir
 
 1. **Cada conta**, cada número de figura (props do componente), cada item de
@@ -77,4 +87,5 @@ diz e onde está; o orquestrador decide.
 
 Os achados: o que estava errado, onde (seção), como ficou. Separe “erro
 matemático”, “gabarito/diagnóstico”, “precisão”, “didática/linguagem”,
-“figura” e “numeração (só aviso)”. Diga o que não conseguiu conferir.
+“figura” e “numeração (só aviso)”, mais a linha “Referências” de
+[referencias.md](referencias.md). Diga o que não conseguiu conferir.

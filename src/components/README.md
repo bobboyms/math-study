@@ -472,6 +472,51 @@ import AreaModel from '@site/src/components/AreaModel';
 | o polinômio de Taylor $T_n$ sobre a função ($e^x$, $\sen x$ ou $\ln(1 + x)$), com a faixa em volta de 0 em que o erro é menor que 0,01 crescendo com $n$ | `TaylorCurva` (interativo, deslizante) |
 | de onde vem o $k!$ do coeficiente de Taylor: um polinômio de grau 3 derivado três vezes, cada parcela descendo uma linha, e as constantes em $x = 0$ | `TaylorDerivadas` (animado) |
 | o erro de $T_n(x)$ para $e^x$ contra o limitante do resto de Lagrange, em escala logarítmica, para $n$ de 0 a 14 | `TaylorResto` (interativo, deslizante) |
+| sorteio com semente para uma figura nova com acaso (mulberry32; uniforme, inteiro, discreto por pesos, Bernoulli, exponencial pela taxa, normal por Box-Muller) e as contas das distribuições (binomial, Poisson, geométrica, erf, $\Phi$, Simpson, números com vírgula) | `probabilidade/sorteio.js` e `probabilidade/distribuicoes.js` (módulos) |
+| probabilidade como área: o quadrado de área 1 com até três eventos (retângulos), união, interseção e complementar destacados por expressão; o evento dado crescendo até ocupar o quadrado (condicional); faixas independentes contra um $B$ torto; população em quadradinhos para Bayes (componente-base da Probabilidade) | `ProbabilidadeArea` (estático, animado ou interativo, conforme o `modo`) |
+| árvore de probabilidades: chances nos ramos (decimal ou fração), produto de cada caminho na folha, caminhos destacados e a soma deles no painel; 2 ou 3 níveis (componente-base da Probabilidade) | `ArvoreProbabilidades` (estático) |
+| barras de uma distribuição discreta (lista ou família: binomial, Bernoulli, geométrica, Poisson, soma de $n$ parcelas): escada da acumulada $F$, esperança, faixa $\mu \pm k\sigma$, barras de um evento com a soma, deslizantes nos parâmetros, segunda distribuição ou a normal por cima (componente-base da Probabilidade) | `DistribuicaoBarras` (interativo com `deslizantes`) |
+| curva de densidade (uniforme, exponencial pela taxa, normal pela variância, ou função dada) com a área entre $a$ e $b$ pintada e o valor de $P(a \le X \le b)$ no painel; deslizantes em $a$, $b$ e nos parâmetros, faixas de 1, 2 e 3 desvios, padronização, segunda curva tracejada (componente-base da Probabilidade) | `DensidadeArea` (interativo com `deslizantes`) |
+| média acumulada (ou frequência) de sorteios repetidos em função de $n$, várias trajetórias com sementes diferentes, linha de $\mu$ e faixa $\mu \pm \frac{k\sigma}{\sqrt{n}}$; botões de 1, 10 e 100 sorteios, recomeçar e sortear de novo; Monte Carlo (componente-base da Probabilidade) | `SimulacaoMedia` (animado e interativo, botões) |
+| nuvem de pontos sorteados de uma normal de duas variáveis, por correlação $\rho$ (deslizante) ou por matriz ($\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$): elipses de nível, eixos nos autovetores de $\Sigma$, marginais em histograma, quadrantes pelo sinal de $(x - \mu_X)(y - \mu_Y)$, nuvem circular virando elíptica (componente-base da Probabilidade) | `NuvemDePontos` (interativo e animado) |
+| “ou”, “e”, “não” e “disjuntos” como regiões: quatro cópias do espaço amostral com A e B, pintando a união, a interseção, o complementar e dois eventos sem parte comum (12.2) | `OperacoesComEventos` (estático) |
+| contar nomes contra dar pesos: duas barras de comprimento 1, uma com faixas iguais e outra com cada faixa do tamanho do seu peso, e a chance de um evento pelas duas contas (12.2) | `PesosDaProbabilidade` (animado) |
+| a moeda lançada até a primeira cara: o quadrado de área 1 cortado em pedaços de área $\frac{1}{2^k}$, um por resultado, com os pedaços pares destacados (evento infinito, aditividade para sequências, soma $\frac{1}{3}$) (12.2) | `PrimeiraCaraQuadrado` (animado, deslizante) |
+| resultados equiprováveis em grade (dois dados 6 por 6, duas moedas 2 por 2) com até três eventos e a interseção pintada; o painel conta as casas e compara a interseção com o produto das chances, em frações exatas; botões trocam o par ou a interseção (12.4) | `IndependenciaGrade` (botões) |
+| dois servidores com 1% de queda cada: linha do tempo de 1 000 horas em 10 linhas, horas fora de cada um e as horas com os dois fora; botões “energias separadas” (0 h juntos) e “mesma energia” (8 h juntos) (motivador da 12.4) | `IndependenciaServidores` (botões) |
+| a taxa de base em Bayes: P(D dado +) como função da prevalência, com deslizantes de prevalência, sensibilidade e especificidade, e a barra dos positivos verdadeiros e falsos em 1 000 000 de pessoas | `BayesTaxaDeBase` (interativo) |
+| probabilidade total e Bayes como área: faixas da partição com os pedaços de A, que viram faixas de altura 1 encostadas (largura P(A)) e depois se esticam até ocupar o quadrado (larguras P(B_i dado A)) | `ProbabilidadeTotalBayes` (animado) |
+| a acumulada $F(x) = P(X \le x)$ de uma distribuição discreta com um deslizante em $x$ real: barras até $x$ (inclusive) destacadas, ponto em $(x, F(x))$ na escada, painel com $F(x)$, $P(X < x)$ e o degrau $P(X = x)$ (lição 12.6) | `AcumuladaDeslizante` (interativo) |
+| setas de uma coluna (resultados ou valores de uma variável, com as chances) para os valores de outra variável, com barras que somam as chances que chegam: função de uma variável aleatória, $Y = g(X)$, juntando valores; ou duas regras sobre os mesmos resultados com a mesma distribuição (lição 12.6) | `MapaDeValoresVA` (animado; botões com `alternativas`) |
+| a soma de dois dados como variável aleatória: os 36 pares numa grade, uma seta de cada par até o seu valor (2 a 12), e os pares descendo pelas setas até empilhar nas barras da distribuição (lição 12.6) | `SomaDoisDadosSetas` (animado; interativo com `interativo`) |
+| cartas devolvidas ao acaso (pontos fixos de uma permutação): grade com uma linha por ordem e uma coluna por pessoa; somar por linhas (distribuição de $X$) e por colunas (indicadoras) dá o mesmo total, $\mathbb{E}[X] = 1$ | `CartasDevolvidas` (botões de $n$) |
+| esperança como área: uma faixa por resultado $\omega$, largura $P(\{\omega\})$ e altura $X(\omega)$; as faixas deslizam até se agruparem por valor (soma por resultados = soma por valores), ou duas peças empilhadas $X(\omega)$ e $Y(\omega)$ (linearidade sem independência); indicadora | `EsperancaFaixas` (animado) |
+| esperança como ponto de equilíbrio: blocos de altura $p(x)$ em pé sobre uma régua, apoio móvel, a régua pende para o lado de $\mathbb{E}[X] - c$; chance de um valor ajustável; marca extra no chão (como $g(\mathbb{E}[X])$) | `EsperancaRegua` (interativo; animado no botão) |
+| duas distribuições com a mesma esperança e espalhamentos diferentes na mesma régua (aplicações A e B da 12.8), com a faixa μ ± σ; ou a régua em desvios-padrão (padronização) | `AplicacoesMesmoRetorno` (interativo no modo `regua`) |
+| prova da desigualdade de Markov: as barras a partir de a escorregam até a, as de baixo até 0, e a esperança só desce (12.8) | `MarkovEmpurrar` (animado, deslizante em a) |
+| desvios de uma distribuição discreta em relação à esperança: setas com sinal que se cancelam, ou os quadrados dos desvios desenhados como quadrados de verdade e o quadrado médio (área σ², lado σ); com deslizantes, Y = aX + b (12.8) | `QuadradosDosDesvios` (animado; interativo com `escala`) |
+| árvore de três ensaios independentes com botões que agrupam os caminhos pelo número de sucessos: o grupo destacado, a soma das folhas e a mesma soma como $\binom{3}{k}p^k(1-p)^{3-k}$ (12.9) | `BinomialCaminhos` (interativo) |
+| lotes de $n$ peças sorteadas peça por peça (chance $p$ de defeito): o último lote desenhado e a fração dos lotes com cada número de defeituosas, com os recusados ($\ge$ `limite`) no tom 2; botões para fabricar 1 ou 100 lotes (motivador da 12.9) | `BinomialLote` (interativo) |
+| chegadas ao acaso numa central (modelo de Poisson): várias horas com cada chamada no seu minuto e o total da hora, chegadas em grupo (`grupo`), ou uma hora cortada em $n$ pedaços com os pedaços de uma e de duas ou mais chamadas e $(1 - \frac{\lambda}{n})^n$ contra $e^{-\lambda}$ no painel (12.10) | `ChamadasNaHora` (animado; deslizante no modo `pedacos`) |
+| a falta de memória da geométrica: as barras de $X > m$ andam $m$ casas e crescem por $\frac{1}{P(X > m)}$ até cair sobre o contorno da $\operatorname{Geom}(p)$ original (12.10) | `GeometricaSemMemoria` (animado, deslizante) |
+| a vida da peça de 1 000 h (9.50, 9.51) como variável contínua: histograma de vidas sorteadas com faixas que estreitam (altura fração, ou fração ÷ largura virando a curva), esperança como equilíbrio de faixas exatas, área até x contra a acumulada com tangente, e a falta de memória (cauda deslocada e esticada) | `VidaDaPeca` (animado e interativo, lição 12.11) |
+| histograma de valores sorteados de uma normal (faixas de 1 unidade), com as faixas abaixo de um limite destacadas, a contagem no painel e, opcional, a densidade vezes $n$ por cima (12.12) | `GarrafasNormal` |
+| a curva do sino da normal: normalizar $e^{-z^2/2}$ até $\varphi$ (animado), esticar $\varphi$ até $\mathcal{N}(x; \mu, \sigma^2)$ com a faixa que guarda a área (animado), as integrais de $z\varphi$ e $z^2\varphi$ de $-b$ a $b$, as duas caudas $\Phi(-z) = 1 - \Phi(z)$ (12.12) | `SinoNormal` (`modo`) |
+| duas variáveis contínuas em $[0, 1]$: o quadrado visto de cima com as marginais nas bordas, pontos sorteados em cenários de mesma marginal, regiões de eventos, suporte da densidade, faixa que encolhe (condicionar num valor de chance zero) | `ConjuntaPlano` |
+| tabela conjunta de duas variáveis discretas: margens que se somam (animado), coluna condicional reescalada, comparação com o produto das margens (independência), diagonais da soma $X + Y$ | `ConjuntaTabela` |
+| saída z = Σ wᵢxᵢ de neurônios sorteados na reta, com a faixa ±σ de σ² = n Var(w) Var(x), deslizante em n e botões Var(w) = 1 ou 1/n (12.14, inicialização) | `CamadaVarianciaSoma` (interativo) |
+| carteira meio a meio em duas ações: anos sorteados com os retornos de A, B e da carteira, e o desvio da carteira em função da correlação, com deslizante em ρ (12.14, motivador) | `CarteiraDuasAcoes` (interativo) |
+| variância de uma soma de n variáveis como a soma das n² células de uma grade: variâncias na diagonal, covariâncias fora, com botões de cenário (12.14) | `GradeDeCovariancias` (interativo) |
+| desigualdade de Cauchy-Schwarz para variáveis aleatórias: a parábola q(t) = E[(U − tV)²] que nunca desce abaixo do eixo, com deslizante em t, discriminante e ρ no painel (12.14) | `ParabolaCovariancia` (interativo) |
+| covariância de uma distribuição discreta de duas variáveis como área com sinal: retângulos da cruz das esperanças até cada ponto, saldo pesado pelas chances; com deslizantes, X trocado por aX + b (12.14) | `RetangulosDosDesvios` (animado; interativo com `escala`) |
+| matriz de covariância como média pesada de produtos externos: poucos valores de um vetor no plano, a seta do desvio $\mathbf{x} - \boldsymbol{\mu}$ e a tabela $2 \times 2$ de $\mathbf{d}\mathbf{d}^{\mathsf{T}}$ com cada casa desenhada como retângulo de lados $\lvert d_i \rvert$ e $\lvert d_j \rvert$ (sinal pela cor); botão Média dá $\Sigma$; com `matriz`, os pontos andam até $A\mathbf{x} + \mathbf{b}$ e o painel confere $A\Sigma A^{\mathsf{T}}$ (12.15) | `CovarianciaProdutoExterno` (interativo e animado) |
+| duas normais que não formam uma normal multivariada: pares $(X, SX)$ com $S = \pm 1$ sorteado, nuvem em X sobre as duas diagonais, marginais normais nas bordas, e o histograma de $X + Y$ com metade dos pontos em 0 (12.15) | `NormaisSemNormalConjunta` |
+| variância numa direção: nuvem normal de duas variáveis com $\Sigma$ dada, a reta pela média na direção $\mathbf{u} = (\cos\theta, \sen\theta)$ (deslizante), as sombras dos pontos na reta e o segmento de um desvio; painel com $\mathbf{u}^{\mathsf{T}}\Sigma\mathbf{u}$; opcionais: retas dos autovetores e histograma das sombras com a densidade normal (12.15) | `VarianciaNaDirecao` (interativo) |
+| lei fraca dos grandes números com um dado: a chance **exata** $P(\lvert \overline{X}_n - 3{,}5 \rvert \ge \varepsilon)$ para $n$ de 1 a 300 (pela distribuição exata da soma, sem sorteio) e o teto de Chebyshev $\frac{35/12}{n\varepsilon^2}$; deslizantes em $\varepsilon$ e no $n$ marcado | `ChanceDeErrarMedia` (interativo) |
+| diluição, e não compensação: as mesmas sequências de lançamentos de moeda em dois gráficos, o excesso de caras $S_n - \frac{n}{2}$ com a faixa $\pm\sqrt{n}$ que alarga, e a frequência $\frac{S_n}{n}$ com a faixa $\frac{1}{2} \pm \frac{1}{\sqrt{n}}$ que estreita | `ExcessoDeCaras` (animado e interativo, botões) |
+| Monte Carlo com pontos sorteados no quadrado de lado 1: os de baixo da curva no tom 1, a fração no painel estimando a área ($\int_0^1 e^{-x^2}\,dx$ ou $\frac{\pi}{4}$, com $4 \times$ fração estimando $\pi$); botões +100, +1 000, recomeçar, sortear de novo | `MonteCarloQuadrado` (animado e interativo, botões) |
+| histograma de somas sorteadas $S_n$ de $n$ parcelas i.i.d. (dado, uniforme, exponencial, “20 ms + exponencial”, ou o mesmo dado repetido), no eixo da soma, da média ou padronizado, com a normal de mesma esperança e variância por cima; deslizante em $n$, botões de parcela e de eixo, limite com a fração acima dele (teorema central do limite) | `HistogramaDeSomas` (interativo, semente fixa) |
+| por que a correção de meio ponto funciona: barras da binomial como retângulos de largura 1, a normal por cima, a área até $k$ e a faixa de $k$ a $k + \frac{1}{2}$ pintadas, com a soma exata e as duas contas da normal no painel | `CorrecaoMeioPonto` (estático) |
 
 `AreaModel` e `DotArray` são a mesma multiplicação vista de dois jeitos: no
 primeiro a quantidade é área contínua, no segundo são objetos que dá para
@@ -8549,3 +8594,1773 @@ e $T_n(x)$ contra $e^x$ nessa ordem. Deslizante de $x$ de 0,1 a 2.
 |---|---|
 | `inicial` | valor inicial de $x$ |
 | `caption` | legenda |
+
+## probabilidade/sorteio.js e probabilidade/distribuicoes.js
+
+Módulos dos componentes-base da Probabilidade, para quem cria uma figura
+própria de uma lição do capítulo 12.
+
+**Nunca use `Math.random` numa figura**: o HTML do build e a página no
+navegador sairiam diferentes (erro de hidratação), e a captura não seria a
+figura que o aluno vê. Use o gerador com semente:
+
+```js
+import {criarSorteio, misturarSemente} from '@site/src/components/probabilidade/sorteio';
+
+const s = criarSorteio(7);   // mesma semente, mesma sequência, em todo lugar
+s.uniforme();                // em [0, 1)
+s.uniforme(2, 5);            // em [2, 5)
+s.inteiro(1, 6);             // 1 a 6, cada um com chance 1/6
+s.discreto([1, 2, 7]);       // índice 0, 1 ou 2, com chances 1/10, 2/10, 7/10
+s.escolha(['a', 'b'], [0.9, 0.1]);
+s.bernoulli(0.3);            // 1 com chance 0,3
+s.exponencial(2);            // Exp(λ = 2), pela TAXA
+s.normal(500, 4);            // média 500 e DESVIO 4 (não variância)
+criarSorteio(misturarSemente(7, j));  // trajetória j, sem parentesco com a j + 1
+```
+
+Para “sortear de novo”, guarde a semente no estado e some 1. Gere os pontos
+num `useMemo` que depende da semente.
+
+`distribuicoes.js` exporta, entre outras: `numTex(v, casas, fixo)` (número em
+LaTeX com vírgula), `igualOuAprox(v, casas)` (`'='` ou `'\\approx'`),
+`pctTex`, `binomialPmf`, `poissonPmf`, `geometricaPmf`,
+`distribuicao({familia, ...})`, `probEvento`, `erf`, `Phi`, `phi`,
+`simpson`, `densidade({familia, ...})`, `probIntervalo`. A `erf` é exata a
+$10^{-15}$ (conferida contra o scipy).
+
+## ProbabilidadeArea
+
+Componente-base da Probabilidade (12.2 a 12.5). O quadrado tem área 1 e cada
+evento é uma região dentro dele: a chance do evento é a área. Os eventos são
+**retângulos** (ou uniões de retângulos), em coordenadas do quadrado unitário
+(`[x0, x1, y0, y1]`, com $y$ para cima). As áreas são exatas: o quadrado é
+cortado nas bordas de todos os retângulos, e o painel soma os pedaços.
+
+Cores: o primeiro evento no tom 1, o segundo no tom 3, o terceiro cinza
+tracejado; a região destacada no tom 2 (`tomDestaque`).
+
+Quatro modos:
+
+- **`eventos`** (padrão, estático): `destaque` é uma expressão em LaTeX com
+  nomes de eventos, `\cap`, `\cup`, `^c` (ou `^{c}`) e parênteses:
+  `'A \\cap B'`, `'A^c'`, `'A \\cup B \\cup C'`, `'(A \\cup B)^c'`,
+  `'A \\cap B^c'`. `\cap` vale antes de `\cup`.
+- **`condicional`** (animado): o evento `dado` (padrão `'B'`, **um
+  retângulo só**) cresce até ocupar o quadrado todo, levando $A \cap B$ junto;
+  o resto some. O quadro final (o que ensina) é o quadrado inteiro valendo
+  $B$, com $A \cap B$ ocupando a fração $P(A \mid B)$. Painel:
+  $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ com os números. Botão “Ver de novo”.
+- **`independencia`** (interativo com `deslizantes`): $A$ é a faixa vertical
+  de largura `pA`, $B$ a faixa horizontal de altura `pB`; a interseção é o
+  retângulo de área $P(A)P(B)$. A `torcao` (de $-1$ a $1$) entorta $B$: mais
+  alto dentro de $A$ e mais baixo fora (ou o contrário), **sem mudar** $P(B)$.
+  Painel: $P(A \cap B)$ contra $P(A)P(B)$, $P(B \mid A)$ e $P(B \mid A^c)$, e
+  a frase “independentes” ou “não independentes”.
+- **`grade`** (estático): uma população em quadradinhos, preenchida linha a
+  linha na ordem dos `grupos`, com legenda e contagens; `razao` escreve uma
+  divisão de contagens no painel.
+
+```mdx
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.3, 0, 0.4]},
+    {nome: 'B', ret: [0.2, 0.45, 0, 0.2], rotulo: [0.33, 0.15]},
+  ]}
+  destaque={'A \\cup B'}
+  caption="..."
+/>
+
+<ProbabilidadeArea
+  modo="condicional"
+  eventos={[
+    {nome: 'A', ret: [0, 0.6, 0.3, 1]},
+    {nome: 'B', ret: [0.3, 1, 0, 0.5]},
+  ]}
+  caption="..."
+/>
+
+<ProbabilidadeArea modo="independencia" pA={0.4} pB={0.5} torcao={0.5} deslizantes caption="..." />
+
+<ProbabilidadeArea
+  modo="grade"
+  grupos={[
+    {nome: 'doentes com teste positivo', n: 99, tone: 1},
+    {nome: 'doentes com teste negativo', n: 1, tone: 1, claro: true},
+    {nome: 'saudáveis com teste positivo', n: 495, tone: 2},
+    {nome: 'saudáveis com teste negativo', n: 9405},
+  ]}
+  razao={{tex: 'P(\\text{doente} \\mid +)', num: [0], den: [0, 2]}}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'eventos'` (padrão), `'condicional'`, `'independencia'` ou `'grade'` |
+| `eventos` | `[{nome, ret: [x0, x1, y0, y1]}]` ou `{nome, retangulos: [[...], [...]]}`; opcionais `tone`, `tex` (nome em LaTeX, como `'A_1'`) e `rotulo: [x, y]` (posição do nome; padrão: canto de cima à esquerda do primeiro retângulo) |
+| `destaque` | expressão em LaTeX da região pintada no tom 2; no condicional o padrão é `'A \\cap B'` |
+| `tomDestaque` | tom da região destacada (padrão 2) |
+| `rotuloDestaque` | no modo `eventos`, `[x, y]` ou `[x, y, 'LaTeX']`: escreve a expressão dentro da região; no condicional, só o texto |
+| `dado` | nome do evento que cresce no condicional (padrão `'B'`) |
+| `pA`, `pB`, `torcao`, `deslizantes` | modo `independencia`: valores iniciais e os três deslizantes |
+| `grupos` | modo `grade`: `[{nome, n, tone, claro}]`; sem `tone`, cinza claro; `claro` deixa o tom mais fraco |
+| `colunas` | quadradinhos por linha na grade (padrão 100: 10 000 pessoas viram um quadrado) |
+| `unidade` | texto do rótulo em cima da grade, depois de “N quadradinhos,” (padrão `'um por pessoa'`; `'um por lote'`, por exemplo) |
+| `destaqueGrupos` | índices dos grupos que ficam fortes; os outros apagam |
+| `razao` | `{tex, num: [índices], den: [índices]}`: escreve $\frac{\text{soma de num}}{\text{soma de den}}$ |
+| `casas` | casas decimais do painel (padrão 4) |
+| `denominador` | escreve cada chance também como fração com esse denominador (`1000` numa tabela de 1 000 clientes) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: só retângulos (um círculo ou uma região torta não entram); no
+condicional, o evento dado precisa ser um retângulo só. Na grade, 10 000
+quadradinhos ficam com cerca de 3 pixels: o grupo pequeno (99) aparece como
+uma linha fina, e é essa a ideia (os falsos positivos são cinco linhas).
+
+Quando usar: 12.2 (axiomas, união, complemento), 12.3 (condicional animado),
+12.4 (independência interativa), 12.5 (Bayes na grade).
+
+## ArvoreProbabilidades
+
+Componente-base da Probabilidade (12.3, 12.5, 12.9). A raiz fica à esquerda;
+cada ramo leva a sua chance em KaTeX, e cada folha mostra o produto das
+chances do caminho: `P(D ∩ +) = 0,0099`. Os caminhos de `destaque` saem no
+tom 2 (ramos, nomes e folhas) e os outros apagam; com `somaDestaque`, o painel
+soma as folhas destacadas.
+
+A chance de um ramo é um número (`0.99`) ou uma fração `[n, d]` (`[7, 9]`).
+Quando todas as chances de um caminho são frações, a folha sai como fração
+simplificada ($\frac{3}{10} \times \frac{2}{9} = \frac{1}{15}$). **Depois do
+primeiro nível, as chances escritas nos ramos são condicionais**: quem monta
+a árvore escreve, em cada ramo, a chance dado o caminho até ali.
+
+A árvore vem explícita (`arvore`) ou repetida (`ramos` e `niveis`), como nos
+ensaios independentes da binomial.
+
+```mdx
+import ArvoreProbabilidades from '@site/src/components/ArvoreProbabilidades';
+
+<ArvoreProbabilidades
+  arvore={{filhos: [
+    {rotulo: 'D', p: 0.01, filhos: [{rotulo: '+', p: 0.99}, {rotulo: '-', p: 0.01}]},
+    {rotulo: 'D^c', p: 0.99, filhos: [{rotulo: '+', p: 0.05}, {rotulo: '-', p: 0.95}]},
+  ]}}
+  destaque={[['D', '+'], ['D^c', '+']]}
+  somaDestaque
+  somaTex="P(+)"
+  caption="..."
+/>
+
+<ArvoreProbabilidades
+  ramos={[{rotulo: 'S', p: [1, 2]}, {rotulo: 'F', p: [1, 2]}]}
+  niveis={3}
+  juntar=""
+  destaque={(r) => r.filter((x) => x === 'S').length === 2}
+  somaDestaque
+  somaTex="P(X = 2)"
+  caption="..."
+/>
+
+<ArvoreProbabilidades
+  arvore={{filhos: [
+    {rotulo: 'D_1', p: [3, 10], filhos: [{rotulo: 'D_2', p: [2, 9]}, {rotulo: 'B_2', p: [7, 9]}]},
+    {rotulo: 'B_1', p: [7, 10], filhos: [{rotulo: 'D_2', p: [3, 9]}, {rotulo: 'B_2', p: [6, 9]}]},
+  ]}}
+  produtos="contas"
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `arvore` | `{filhos: [{rotulo, p, filhos, pTex, tex}]}`; `rotulo` é LaTeX e também a chave do destaque; `pTex` troca a escrita da chance; `tex` troca a escrita do nome |
+| `ramos`, `niveis` | em vez de `arvore`: os mesmos ramos repetidos em cada nível |
+| `juntar` | o que vai entre os nomes do caminho na folha (padrão `' \\cap '`; `''` dá `SSF`) |
+| `nomes` | `false` tira o `P(...)` da folha e deixa só o produto |
+| `produtos` | `'valor'` (padrão) ou `'contas'`: a folha mostra a multiplicação inteira |
+| `casas` | casas decimais (padrão 4) |
+| `destaque` | lista de caminhos (`[['D', '+'], ...]`, pelos rótulos) ou função que recebe a lista de rótulos do caminho e devolve verdadeiro ou falso |
+| `somaDestaque`, `somaTex` | painel com a soma das folhas destacadas, e o que vem antes do `=` |
+| `passo` | distância vertical entre folhas (padrão 38; 34 com mais de 6 folhas) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+A 390 px, a árvore de três níveis (8 folhas) fica legível, mas pequena;
+quatro níveis não cabem.
+
+Quando usar: 12.3 (regra do produto, retiradas sem reposição), 12.5 (as duas
+leituras do teste), 12.9 (caminhos com o mesmo número de sucessos). A
+`ChoiceTree` da combinatória conta caminhos e não põe chance nos ramos.
+
+## DistribuicaoBarras
+
+Componente-base da Probabilidade (12.6 a 12.10, 12.17). Barras de
+$p(x) = P(X = x)$ no tom 1. Opcionais:
+
+- **evento** (`evento`): as barras dele no tom 2, as outras apagadas, e
+  $P(\text{evento})$ no painel com quatro casas;
+- **esperança** (`esperanca`): linha tracejada em $\mathbb{E}[X]$, com o
+  valor em cima, e no painel $\mathbb{E}[X]$, $\operatorname{Var}(X)$, $\sigma$;
+- **faixa** (`faixaSigma`): faixa cinza de $\mu - k\sigma$ a $\mu + k\sigma$
+  (`true` é $k = 1$);
+- **acumulada** (`acumulada`): um segundo gráfico embaixo, com a escada de
+  $F(x)$ definida para todo $x$ (bolinha cheia no valor, vazada no limite pela
+  esquerda: contínua à direita);
+- **segunda distribuição** (`sobrepor`, tom 3): outra distribuição discreta
+  como marcas de altura em cima das barras, ou `'normal'`, a curva normal com
+  a mesma média e a mesma variância (multiplicada pela largura entre barras,
+  para ficar na escala das barras); com `evento`, o painel dá a chance do
+  evento nas duas;
+- **correção de meio ponto** (`correcao`, com `sobrepor="normal"` e um
+  evento por intervalo): o painel dá a normal sem e com a correção;
+- **deslizantes** nos parâmetros (`n`, `p`, `lambda`).
+
+Famílias (convenções do plano): `binomial` ($n$, $p$; com `lambda` em vez de
+`p`, $p = \frac{\lambda}{n}$, para a binomial que vira Poisson), `bernoulli`,
+`geometrica` (**tentativas** até o primeiro sucesso: $1, 2, 3, \ldots$),
+`poisson` ($\lambda$), `soma` (soma de $n$ parcelas independentes com a
+distribuição `parcela`, por convolução exata; valores inteiros). Ou uma lista
+(`valores`, `probs`). Distribuições com infinitos valores são calculadas até a
+massa que falta ficar abaixo de $10^{-13}$; o desenho mostra até onde a
+acumulada passa de 0,9995 (ou a janela `x`).
+
+Os valores do painel foram conferidos com o scipy:
+$\operatorname{Bin}(20;\ 0{,}05)$, $P(X \ge 2) = 0{,}2642$;
+$\operatorname{Poisson}(4)$, $P(X = 0) = 0{,}0183$;
+$\operatorname{Bin}(1000, \frac{4}{1000})$, $P(X = 0) = 0{,}0182$;
+$\operatorname{Bin}(100;\ 0{,}5)$, $P(X \le 55) = 0{,}8644$, normal
+$0{,}8413$ sem correção e $0{,}8643$ com ela.
+
+```mdx
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+
+<DistribuicaoBarras familia="binomial" n={20} p={0.05} evento={{de: 2}}
+  esperanca faixaSigma deslizantes={['n', 'p']} x={[0, 8]} caption="..." />
+
+<DistribuicaoBarras familia="soma" n={2}
+  parcela={{valores: [1, 2, 3, 4, 5, 6], probs: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]}}
+  rotulos={['\\tfrac{1}{36}', '\\tfrac{2}{36}', '\\tfrac{3}{36}', '\\tfrac{4}{36}', '\\tfrac{5}{36}', '\\tfrac{6}{36}',
+            '\\tfrac{5}{36}', '\\tfrac{4}{36}', '\\tfrac{3}{36}', '\\tfrac{2}{36}', '\\tfrac{1}{36}']}
+  acumulada esperanca caption="..." />
+
+<DistribuicaoBarras familia="binomial" n={10} lambda={4}
+  sobrepor={{familia: 'poisson', lambda: 4}} evento={{de: 0, ate: 0}}
+  deslizantes={['n']} faixas={{n: [5, 1000, 1]}} x={[0, 12]} yMax={0.3} caption="..." />
+
+<DistribuicaoBarras familia="binomial" n={100} p={0.5} sobrepor="normal"
+  evento={{ate: 55}} correcao x={[30, 70]} caption="..." />
+
+<DistribuicaoBarras valores={[0, 50, 500]} probs={[0.9, 0.08, 0.02]} categorias rotulos
+  rotulosX={['R\\$\\,0', 'R\\$\\,50', 'R\\$\\,500']} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `familia` | `'binomial'`, `'bernoulli'`, `'geometrica'`, `'poisson'` ou `'soma'`; sem ela, `valores` e `probs` |
+| `n`, `p`, `lambda` | parâmetros (valores iniciais, se houver deslizante) |
+| `parcela` | `{valores, probs}` da parcela na família `soma` |
+| `valores`, `probs` | distribuição dada por lista |
+| `tex` | LaTeX da distribuição no painel (`X \sim ...`); padrão: o da família; `null` tira a linha |
+| `nome` | nome da variável (padrão `'X'`) |
+| `x` | janela `[primeiro, último]` dos valores mostrados; **passe `x` e `yMax` quando houver deslizante**, para a escala não mudar e a mudança aparecer |
+| `yMax` | topo do eixo vertical |
+| `categorias` | barras igualmente espaçadas, uma por valor (para valores como R\$ 0, 50, 500); sem esperança nem faixa |
+| `rotulos` | `true`: a chance em cima de cada barra (até 16 barras, `casas` casas); ou lista de LaTeX, **na ordem de todos os valores da distribuição** (na soma de dois dados, começa no valor 2) |
+| `rotulosX` | lista de LaTeX para os nomes dos valores no eixo (mesma ordem) |
+| `acumulada` | segundo gráfico com a escada de $F(x)$ |
+| `esperanca` | linha e valor de $\mathbb{E}[X]$; painel com esperança, variância e desvio |
+| `faixaSigma` | `true` ou o $k$ da faixa $\mu \pm k\sigma$ |
+| `evento`, `eventoTex` | `{de, ate}` (qualquer um pode faltar), lista de valores ou função; o LaTeX do evento sai sozinho (`P(X \ge 2)`) ou vem em `eventoTex` |
+| `sobrepor` | `{familia, ...}` (outra distribuição discreta), `'poisson'` (com $\lambda$ igual à média) ou `'normal'` (ou `{familia: 'normal', media, variancia, tex}`) |
+| `correcao` | com a normal e um evento `{de, ate}`: painel com a normal sem e com a correção de meio ponto |
+| `deslizantes`, `faixas` | lista dos parâmetros com deslizante (`['n', 'p']`) e `{n: [mín, máx, passo]}` |
+| `legenda` | `false` tira a legenda embaixo |
+| `casas` | casas dos números em cima das barras (padrão 3) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Quando usar: 12.6 (barras e escada), 12.7 e 12.8 (esperança, faixa), 12.9
+(binomial com deslizantes), 12.10 (geométrica, Poisson, binomial virando
+Poisson), 12.17 (soma de dados com a normal por cima, correção de meio
+ponto). A régua equilibrada da 12.7 e os quadrados dos desvios da 12.8 não
+estão aqui: são figuras da lição.
+
+## DensidadeArea
+
+Componente-base da Probabilidade (12.11, 12.12, 12.17). A curva $p(x)$ na cor
+do texto, a área entre $a$ e $b$ no tom 1, e no painel
+$P(a \le X \le b)$ com quatro casas. As três famílias seguem as convenções do
+plano: `uniforme` ($\mathcal{U}$ de `inicio` a `fim`), `exponencial` pela
+**taxa** $\lambda$ (`taxa`), `normal` pela **variância** (`variancia`; ou
+`desvio`). A probabilidade sai da fórmula fechada (a normal por uma erf com
+erro abaixo de $10^{-15}$, conferida com o scipy); numa função dada, por
+Simpson com 4 000 faixas. $a$ e $b$ podem ser $-\infty$ e $+\infty$
+(`-Infinity`, `Infinity`): o painel escreve $P(X \le b)$ ou $P(X \ge a)$.
+
+Valores conferidos: $\mathcal{N}(0, 1)$, $P(-1 \le X \le 1) = 0{,}6827$;
+$\operatorname{Exp}(\frac{1}{1000})$, $P(T \ge 2000) = 0{,}1353$;
+$\mathcal{N}(500, 16)$, $P(X \le 492) = \Phi(-2) = 0{,}0228$;
+faixas 68,27%, 95,45% e 99,73%.
+
+Opcionais: `faixasDesvio` (chaves embaixo do eixo de $\mu - k\sigma$ a
+$\mu + k\sigma$, com a porcentagem de cada uma e linhas pontilhadas até a
+curva); `padronizar` (na normal, o painel continua com
+$P(Z \le z) = \Phi(z)$); `sobrepor` (segunda curva tracejada no tom 2, de uma
+família ou função); `parametros` (deslizantes genéricos para uma função
+dada).
+
+```mdx
+import DensidadeArea from '@site/src/components/DensidadeArea';
+
+<DensidadeArea familia="normal" media={0} variancia={1} a={-1} b={1}
+  faixasDesvio deslizantes={['a', 'b', 'media', 'desvio']} yMax={0.5} caption="..." />
+
+<DensidadeArea familia="exponencial" taxa={0.001} a={2000} rotulo="p(t)" nome="T" caption="..." />
+
+<DensidadeArea familia="uniforme" inicio={0} fim={0.5} a={0.1} b={0.3} deslizantes={['a', 'b']} caption="..." />
+
+<DensidadeArea familia="normal" media={500} variancia={16} b={492} padronizar caption="..." />
+
+<DensidadeArea funcao={(x) => 1 / (Math.PI * (1 + x * x))} funcaoTex={'\\frac{1}{\\pi(1 + x^2)}'}
+  sobrepor={{familia: 'normal', media: 0, variancia: 1}} x={[-6, 6]} a={-1} b={1} caption="..." />
+```
+
+Função com parâmetro (a soma padronizada de $n$ parcelas no teorema central
+do limite, por exemplo): `funcao={(x, par) => ...}` e
+`parametros={{n: {min: 1, max: 30, passo: 1, valor: 1, tex: 'n'}}}`; o
+`sobrepor` também pode ser `(x, par) => ...`.
+
+| Prop | O que faz |
+|---|---|
+| `familia` | `'uniforme'`, `'exponencial'` ou `'normal'`; sem ela, `funcao` |
+| `inicio`, `fim` | os extremos da uniforme |
+| `taxa` | $\lambda$ da exponencial (média $\frac{1}{\lambda}$) |
+| `media`, `variancia`, `desvio` | parâmetros da normal (dê a variância ou o desvio) |
+| `funcao`, `funcaoTex` | densidade dada, `(x, par) => número`, e o LaTeX dela para o painel |
+| `parametros` | `{nome: {min, max, passo, valor, tex}}`: deslizantes que chegam à função em `par` |
+| `a`, `b` | o intervalo pintado (padrão $-\infty$ e $+\infty$) |
+| `deslizantes`, `faixas` | lista entre `'a'`, `'b'`, `'media'`, `'desvio'`, `'taxa'`, `'inicio'`, `'fim'`, e `{a: [mín, máx, passo]}`; o deslizante de $a$ não passa de $b$ |
+| `x` | janela horizontal `[início, fim]`; padrão pela família com os parâmetros **iniciais** (fica fixa quando o aluno mexe) |
+| `yMax` | topo do eixo vertical; com deslizante em $\sigma$ ou $\lambda$, passe um valor que caiba a curva mais alta |
+| `marcasX` | lista das marcas do eixo horizontal |
+| `faixasDesvio` | `true` (1, 2 e 3 desvios) ou lista de $k$ |
+| `padronizar` | na normal, o painel mostra a conta por $Z$ e $\Phi$ |
+| `sobrepor`, `sobreporTex` | segunda curva tracejada (tom 2): `{familia, ...}` ou função, e o rótulo dela |
+| `nome`, `rotulo`, `rotuloEm` | nome da variável (padrão `X`), rótulo da curva (padrão `'p(x)'`) e posição `[x, y]` dele |
+| `casas` | casas do painel (padrão 4) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: com `funcao`, a integral é cortada nas bordas da janela `x` (um $a$
+igual a $-\infty$ vira o início da janela); escolha a janela larga o
+bastante. As faixas de desvio só existem nas três famílias.
+
+Quando usar: 12.11 (área como probabilidade, uniforme, exponencial e a peça
+da 9.50), 12.12 (normal, deslizantes em $\mu$ e $\sigma$, regra 68, 95 e
+99,7, garrafas), 12.17 (normal por cima de uma densidade de soma).
+
+## SimulacaoMedia
+
+Componente-base da Probabilidade (12.2 e 12.16). Cada trajetória é uma
+sequência de sorteios com a sua semente; o gráfico mostra
+$\overline{X}_n$ (ou a frequência do evento) em função de $n$. Trajetórias
+nos tons 1, 2 e 3 (da quarta em diante, cinza), $\mu$ tracejada, e a faixa
+cinza opcional $\mu \pm \frac{k\sigma}{\sqrt{n}}$, que se estreita.
+
+A figura estática (build, captura, menos movimento) **já mostra `inicial`
+sorteios**: é o quadro que ensina. Com movimento, as trajetórias crescem até
+lá quando a figura entra na tela. Botões: “+1 sorteio”, “+10”, “+100”,
+“Recomeçar” (volta a zero, com os mesmos sorteios) e “Sortear de novo” (troca
+a semente e volta a `inicial`). O eixo de $n$ cresce com os sorteios (10, 20,
+50, 100, ...), ou fica em escala logarítmica (`escala="log"`).
+
+Todo sorteio usa semente (`seed`, padrão 1): a figura é a mesma no build, na
+captura e no celular. **Os números do painel vêm da simulação**: o texto da
+lição só cita os que o painel mostra, e os valores teóricos ($\mu$, $\sigma$)
+conferidos em `python3`.
+
+```mdx
+import SimulacaoMedia from '@site/src/components/SimulacaoMedia';
+
+<SimulacaoMedia fonte="dado" trajetorias={3} faixa={2} inicial={500} caption="..." />
+
+<SimulacaoMedia fonte="moeda" escala="log" inicial={2000} trajetorias={2} faixa={2} caption="..." />
+
+<SimulacaoMedia fonte="dado" evento={[6]} inicial={600} caption="Frequência do 6." />
+
+<SimulacaoMedia fonte="uniforme" g={(u) => Math.exp(-u * u)} inicial={1000} faixa={2} y={[0.6, 0.9]} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `fonte` | `'dado'`, `'moeda'` (1 = cara), `'bernoulli'` (com `p`), `'uniforme'` em $[0, 1)$, `'exponencial'` (com `taxa`), `'normal'` (com `media` e `desvio`), ou `{valores, probs}` |
+| `p`, `taxa`, `media`, `desvio` | parâmetros da fonte |
+| `g` | com `'uniforme'`: sorteia $g(U)$ (Monte Carlo de $\int_0^1 g(x)\,dx$); $\mu$ e $\sigma$ saem por Simpson |
+| `evento` | lista de valores de uma fonte discreta: o gráfico passa a ser a frequência desse evento, com $\mu = P(\text{evento})$ |
+| `mu`, `sigma` | trocam a esperança e o desvio calculados |
+| `trajetorias` | quantas sequências (padrão 1) |
+| `seed` | semente inicial (padrão 1) |
+| `inicial` | sorteios da figura estática (padrão 100) |
+| `nMax` | máximo de sorteios por trajetória (padrão 10 000) |
+| `faixa` | o $k$ da faixa $\mu \pm \frac{k\sigma}{\sqrt{n}}$ (0 tira a faixa) |
+| `escala` | `'linear'` (padrão) ou `'log'` |
+| `y` | janela vertical `[mín, máx]`; padrão pela fonte |
+| `rotuloY`, `rotuloMu` | LaTeX do nome do eixo vertical e do rótulo da linha de $\mu$ |
+| `animar` | `false` desliga a animação de entrada |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Quando usar: 12.2 (a frequência oscila e se acomoda; a definição não é ela),
+12.16 (lei dos grandes números, faixa de Chebyshev ou do desvio, Monte Carlo).
+A média de Cauchy (a lei falhando) não está entre as fontes.
+
+## NuvemDePontos
+
+Componente-base da Probabilidade (12.14 e 12.15). Os pontos são
+$\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$, com $\mathbf{z}$ formado por
+duas normais padrão independentes, sorteadas com semente fixa (`seed`). $A$ é
+a matriz dada (`matriz`) ou, no modo de correlação, a fatoração de Cholesky
+de $\Sigma$ (desvios `desvios` e correlação `rho`). As duas escalas são
+iguais: a elipse tem a forma certa e os autovetores saem perpendiculares.
+
+Opcionais:
+
+- `elipse`: as curvas de nível, que são a imagem por $A$ dos círculos de raio
+  $k$ (padrão $k = 1$ e $2$, tom 3); com $\Sigma$ não invertível, a elipse
+  vira um segmento e a nuvem cai numa reta;
+- `autovetores`: os eixos da elipse, nos autovetores de $\Sigma = AA^{\mathsf{T}}$,
+  com meio comprimento $k\sqrt{\lambda}$, rotulados $\mathbf{v}_1$ e $\mathbf{v}_2$;
+- `marginais`: histogramas de $x$ (em cima) e de $y$ (à direita), com a
+  densidade normal da marginal por cima;
+- `quadrantes`: os quatro quadrantes em volta das médias pintados pelo sinal
+  de $(x - \mu_X)(y - \mu_Y)$ (positivo no tom 1, negativo no tom 2), os
+  pontos na cor do quadrante e a contagem no painel;
+- `animar`: a nuvem circular de $\mathbf{z}$ vai para a nuvem elíptica (a
+  matriz passa de $I$ a $A$ em linha reta, e o centro de $\mathbf{0}$ a
+  $\boldsymbol{\mu}$); botão “Ver de novo”.
+
+Painel: no modo de correlação, $\rho$ e $\Sigma$; no modo de matriz, $A$,
+$\Sigma = AA^{\mathsf{T}}$, $\det \Sigma$, $\lambda_1$ e $\lambda_2$. Nos dois,
+a correlação $r$ **dos pontos sorteados** (número de simulação: o texto só o
+cita porque o painel mostra). Botão “Sortear de novo” (troca a semente).
+
+```mdx
+import NuvemDePontos from '@site/src/components/NuvemDePontos';
+
+<NuvemDePontos rho={0.6} deslizante quadrantes marginais caption="..." />
+
+<NuvemDePontos matriz={[[2, 0.5], [1, 1]]} medias={[1, 1]} elipse autovetores animar deslizante caption="..." />
+
+<NuvemDePontos matriz={[[1, 2], [0.5, 1]]} elipse caption="Sigma não invertível: a nuvem cai numa reta." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `rho`, `desvios`, `medias` | correlação inicial, `[σx, σy]` (padrão `[1, 1]`) e `[μx, μy]` (padrão `[0, 0]`) |
+| `matriz` | `[[a11, a12], [a21, a22]]`: usa $A$ dada em vez de $\rho$ |
+| `deslizante` | modo de correlação: deslizante em $\rho$ de $-1$ a $1$; modo de matriz: quatro deslizantes nas entradas de $A$ |
+| `faixaMatriz` | `[mín, máx, passo]` dos deslizantes da matriz (padrão `[-2, 2, 0.1]`) |
+| `n`, `seed` | número de pontos (padrão 400) e semente (padrão 1) |
+| `elipse` | `true` ($k = 1$ e $2$) ou lista de $k$ |
+| `autovetores`, `marginais`, `quadrantes`, `animar` | ver acima |
+| `janela` | `[x0, x1, y0, y1]`; vira quadrada (o lado maior vale para os dois); padrão: $3{,}3$ desvios em volta da média (com a origem incluída, se animar) |
+| `nomes` | nomes dos eixos (padrão `['x', 'y']`) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: na animação, a matriz anda em linha reta de $I$ a $A$; se
+$\det A < 0$, ela passa por uma matriz não invertível no meio do caminho (a
+nuvem se achata numa reta por um instante). Para mostrar rotação e
+esticamento em etapas, a lição precisa de uma figura própria.
+
+Quando usar: 12.13 (pontos de duas normais padrão independentes, com
+`rho={0}`), 12.14 (correlação e o sinal dos produtos), 12.15 (normal
+multivariada, $A$, elipses e autovetores, $\Sigma$ não invertível).
+
+## OperacoesComEventos
+
+Lição 12.2. Quatro quadrados pequenos em grade 2 por 2, cada um o espaço
+amostral inteiro, com os eventos $A$ (contorno no tom 1) e $B$ (contorno no
+tom 3) como retângulos. A região pintada (tom 2) é a do título:
+$A \cup B$ (“A ou B, ou os dois”), $A \cap B$ (“A e B”), $A^{c}$ (“não A”). O
+quarto quadrado mostra $A$ e $B$ separados, com o título
+$A \cap B = \varnothing$ (disjuntos). Sem props de conteúdo: a figura é fixa.
+
+```mdx
+import OperacoesComEventos from '@site/src/components/OperacoesComEventos';
+
+<OperacoesComEventos caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Para uma região com números (áreas exatas no painel), use a
+`ProbabilidadeArea`.
+
+## PesosDaProbabilidade
+
+Lição 12.2. Duas barras de comprimento 1, cortadas em uma faixa por
+resultado. Na de cima, as faixas são iguais ($\frac{1}{n}$ cada: o modelo
+equiprovável da 10.10, “contar nomes”). Na de baixo, cada faixa tem o
+comprimento do seu peso. A animação começa com a barra de baixo igual à de
+cima e alarga ou estreita cada faixa até o peso; o quadro final mostra as duas
+barras. As faixas do evento ficam no tom 1; as outras, cinza. O nome do
+resultado vai dentro da faixa quando cabe, e embaixo dela quando não cabe; o
+peso vai sempre embaixo. Painel: $P(E)$ contando nomes ($\frac{n(E)}{n}$) e
+somando pesos. Botão “Ver de novo”.
+
+```mdx
+import PesosDaProbabilidade from '@site/src/components/PesosDaProbabilidade';
+
+<PesosDaProbabilidade
+  resultados={[
+    {nome: 'celular', peso: 0.62},
+    {nome: 'computador', peso: 0.31},
+    {nome: 'tablet', peso: 0.07},
+  ]}
+  evento={[0, 2]}
+  eventoTex="\text{móvel}"
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `resultados` | `[{nome, peso, tex}]`: o nome em texto, o peso (soma 1) e, opcional, o peso em LaTeX (padrão: o número com vírgula) |
+| `evento` | índices dos resultados do evento (pintados no tom 1) |
+| `eventoTex` | nome do evento em LaTeX, para o painel |
+| `rotuloIguais`, `rotuloPesos` | títulos das duas barras (texto) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: pensado para 2 a 6 resultados; com faixas muito estreitas vizinhas,
+os rótulos de baixo podem se encostar.
+
+## PrimeiraCaraQuadrado
+
+Lição 12.2. O espaço amostral $\Omega = \{1, 2, 3, \ldots\}$ da moeda lançada
+até a primeira cara, desenhado no quadrado de área 1 com os mesmos cortes da
+`SerieGeoQuadrado` (9.53): cada pedaço é metade do que ainda está vazio. O
+pedaço $k$ é o resultado “a primeira cara sai no lançamento $k$”, com rótulo
+$k$ e área $\frac{1}{2^k}$ (enquanto cabem). Os pedaços pares (evento
+“lançamento par”) ficam no tom 2; os ímpares, no tom 1 claro; o vazio,
+tracejado. Animação: os pedaços aparecem um a um. Painel: a área desenhada,
+$1 - \frac{1}{2^n}$, e a soma dos pedaços pares desenhados, com o limite
+$\frac{1}{3}$. Deslizante: de 1 a 12 pedaços.
+
+```mdx
+import PrimeiraCaraQuadrado from '@site/src/components/PrimeiraCaraQuadrado';
+
+<PrimeiraCaraQuadrado caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `nInicial` | pedaços desenhados de início (padrão 8) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## IndependenciaGrade
+
+Figuras da 12.4 Independência. Um espaço de resultados igualmente prováveis
+desenhado como grade: a coluna é o primeiro sorteio, a linha é o segundo
+(linha 0 embaixo). Até três eventos, cada um dado por `pertence(c, l)` com
+índices a partir de 0: o primeiro preenchido no tom 1, o segundo contornado
+no tom 3, o terceiro contornado em cinza tracejado. A interseção dos eventos
+de `destaque` sai no tom 2. A legenda conta as casas de cada evento.
+
+Painel: $P(\text{interseção})$ como fração (simplificada), o produto
+$P(A)\,P(B)\ldots$ com os fatores, e, com dois eventos,
+$P(B \mid A) = \frac{n(A \cap B)}{n(A)}$ contra $P(B)$; depois a frase
+“Iguais: … independentes” ou “Diferentes: …”. Com três eventos, a frase fala
+do produto dos três.
+
+```mdx
+import IndependenciaGrade from '@site/src/components/IndependenciaGrade';
+
+export const faces = ['1', '2', '3', '4', '5', '6'];
+export const dadoA = {nome: 'A', descricao: 'o primeiro dado é par', pertence: (c, l) => (c + 1) % 2 === 0};
+export const dadoB = {nome: 'B', descricao: 'a soma é 7', pertence: (c, l) => c + l + 2 === 7};
+
+<IndependenciaGrade
+  explorer="independencia-dados"
+  colunas={faces}
+  linhas={faces}
+  tituloColunas="\text{primeiro dado}"
+  tituloLinhas="\text{segundo dado}"
+  cenarios={[
+    {botao: 'A e B (soma 7)', eventos: [dadoA, dadoB], destaque: ['A', 'B']},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `colunas`, `linhas` | rótulos em LaTeX (linhas de baixo para cima) |
+| `tituloColunas`, `tituloLinhas` | títulos dos eixos, em LaTeX |
+| `eventos` | `[{nome, tex, descricao, pertence: (c, l) => bool}]`, até três |
+| `cenarios` | `[{botao, eventos, destaque: ['A', 'B']}]`; sem `eventos`, usa os de `eventos`; sem `cenarios`, um só com todos os eventos destacados |
+| `inicial` | índice do cenário inicial |
+| `celula` | opcional: `(c, l) => 'LaTeX'` escrito em cada casa |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: só resultados igualmente prováveis (as chances são contagens); a
+grade fica com no máximo 240 px de lado (casa de até 90 px).
+
+## IndependenciaServidores
+
+Motivador da 12.4 Independência. A linha do tempo de 1 000 horas está quebrada
+em 10 linhas de 100 horas; em cada linha, a faixa de cima é o servidor 1 e a
+de baixo, o servidor 2. Horas com só o servidor 1 fora no tom 1, só o 2 no
+tom 3, os dois juntos no tom 2 (nas duas faixas). Os dados são fixos, não
+sorteados: cada servidor fica fora 10 horas nos dois cenários. Com energias
+separadas, nenhuma hora conjunta; com a mesma energia, 8 horas conjuntas
+(as quedas de energia em 112, 430 e 781). Painel: $P(S_1)$, $P(S_2)$, horas
+com os dois fora e “nas 10 horas com o servidor 1 fora, o 2 também estava
+fora em …”.
+
+```mdx
+import IndependenciaServidores from '@site/src/components/IndependenciaServidores';
+
+<IndependenciaServidores caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `inicial` | cenário inicial: `0` energias separadas (padrão), `1` mesma energia |
+| `explorer`, `caption` | nome para a captura (padrão `independencia-servidores`) e legenda |
+
+A 390 px, uma hora tem cerca de 3 pixels: as quedas de 2 a 4 horas aparecem
+como marcas pequenas, mas visíveis.
+
+## BayesTaxaDeBase
+
+Da lição 12.5. Gráfico de
+$P(D \mid +) = \frac{p\,s}{p\,s + (1 - p)(1 - e)}$ para a prevalência $p$ de
+0 a 20%, com o ponto da prevalência escolhida e o valor ao lado. Embaixo,
+uma barra com os positivos de 1 000 000 de pessoas: doentes (tom 1) e
+saudáveis (tom 2), com as contagens na legenda. Painel com a conta em
+números. Deslizantes: prevalência (0,1% a 20%, passo 0,1%), sensibilidade
+(50% a 100%, passo 1%), especificidade (80% a 99,9%, passo 0,1%); com esses
+passos, as contagens em 1 000 000 saem inteiras.
+
+```mdx
+import BayesTaxaDeBase from '@site/src/components/BayesTaxaDeBase';
+
+<BayesTaxaDeBase prevalencia={0.01} sensibilidade={0.99} especificidade={0.95} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `prevalencia`, `sensibilidade`, `especificidade` | valores iniciais (padrão 0,01, 0,99 e 0,95, o teste médico da 12.5) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## ProbabilidadeTotalBayes
+
+Da lição 12.5. O quadrado de área 1 é cortado em faixas verticais, uma por
+causa: a largura é $P(B_i)$, e o pedaço de baixo, de altura $P(A \mid B_i)$,
+é $A \cap B_i$. A animação transforma cada pedaço numa faixa de altura 1 com
+a mesma área e encosta as faixas a partir da esquerda: juntas, têm largura
+$P(A)$ (probabilidade total, com uma chave embaixo). Com `ate="bayes"`, o
+retângulo de largura $P(A)$ se estica até ocupar o quadrado todo, e cada
+faixa termina com largura $P(B_i \mid A)$ (valores embaixo). Painel: a soma
+dos pedaços; no Bayes, a fórmula para a causa `pergunta` e todas as
+posterioris. Cores: tons 1, 3 e 2 para as três primeiras causas.
+
+```mdx
+import ProbabilidadeTotalBayes from '@site/src/components/ProbabilidadeTotalBayes';
+
+<ProbabilidadeTotalBayes
+  causas={[
+    {nome: 'S', p: 0.6, pA: 0.1},
+    {nome: 'N', p: 0.25, pA: 0.2},
+    {nome: 'C', p: 0.15, pA: 0.5},
+  ]}
+  ate="bayes"
+  pergunta={2}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `causas` | `[{nome, p, pA, tex, tone}]`: chance da causa, chance de A dada a causa; `tex` troca a escrita do nome |
+| `evento` | nome do evento em LaTeX (padrão `'A'`) |
+| `ate` | `'total'` (para nas faixas encostadas) ou `'bayes'` (padrão: estica até o quadrado) |
+| `pergunta` | índice da causa cuja posteriori sai em destaque no painel |
+| `casas`, `explorer`, `caption` | casas decimais (padrão 4), nome para a captura, legenda |
+
+Limites: os pedaços precisam ter altura visível (chances condicionais de uns
+5% para cima); com 1% de prevalência, como no teste médico, use a grade do
+`ProbabilidadeArea`. Com mais de três causas, os tons se repetem.
+
+## AcumuladaDeslizante
+
+Lição 12.6. Em cima, as barras de $p$; as dos valores $\le x$ ficam no tom
+2 (a do próprio $x$ entra). Embaixo, a escada de $F$, definida para todo $x$
+real, com bolinha cheia no nível de cima de cada degrau e vazada no de
+baixo. Uma linha tracejada no tom 2 marca o $x$ do deslizante nos dois
+gráficos, e um ponto marca $(x, F(x))$. O painel dá
+$F(x) = P(X \le x)$, $P(X < x)$ e, quando $x$ é valor possível, o degrau
+$P(X = x) = F(x) - P(X < x)$ (senão, “sem degrau”). Com `denominador`, as
+chances saem como frações com esse denominador.
+
+Serve para mostrar que $F$ existe entre os valores ($F(6{,}5) = F(6)$), que
+ela só muda ao passar por um valor possível, e que no próprio valor ela já
+está no nível de cima (contínua à direita), com $P(X < b) = F(b) - p(b)$.
+
+```mdx
+import AcumuladaDeslizante from '@site/src/components/AcumuladaDeslizante';
+
+<AcumuladaDeslizante valores={[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+  probs={[1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map((c) => c / 36)}
+  denominador={36} nome="S" x={7} janela={[0, 13]} passo={0.25} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `valores`, `probs` | a distribuição (valores em ordem crescente) |
+| `denominador` | escreve as chances como $\frac{k}{\text{denominador}}$; sem ele, decimais |
+| `nome` | nome da variável (padrão `'X'`) |
+| `x` | valor inicial do deslizante |
+| `janela` | `[início, fim]` do eixo e do deslizante |
+| `passo` | passo do deslizante (padrão 0,25) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## MapaDeValoresVA
+
+Lição 12.6. À esquerda, uma lista de itens em caixas, cada um com a sua
+chance (tom 1) ao lado. À direita, os valores de uma variável. De cada item
+sai **uma** seta até o seu valor (animado, uma de cada vez), e depois cresce,
+ao lado de cada valor da direita, uma barra horizontal com a soma das
+chances que chegaram nele, com o rótulo dado em `rotulosDir`.
+
+Dois modos:
+
+- `mapa`: uma regra só (ex.: $D = \lvert S - 7 \rvert$, em que 6 e 8 vão
+  para 1). `destaqueDir` pinta no tom 2 um valor da direita e as setas que
+  chegam nele;
+- `alternativas`: várias regras sobre a mesma coluna da esquerda, trocadas
+  por botões (ex.: a face de cima $X$ e a de baixo $7 - X$ de um dado). As
+  barras ficam paradas e só as setas animam: as setas mudam, as barras não.
+
+```mdx
+import MapaDeValoresVA from '@site/src/components/MapaDeValoresVA';
+
+export const faces = [1, 2, 3, 4, 5, 6].map((k) => ({tex: `${k}`, p: '\\tfrac{1}{6}'}));
+export const cimaBaixo = [
+  {botao: 'X (face de cima)', titulo: 'X\\ (\\text{face de cima})', mapa: [0, 1, 2, 3, 4, 5]},
+  {botao: '7 − X (face de baixo)', titulo: '7 - X\\ (\\text{face de baixo})', mapa: [5, 4, 3, 2, 1, 0]},
+];
+
+<MapaDeValoresVA esquerda={faces} pesos={[1/6, 1/6, 1/6, 1/6, 1/6, 1/6]}
+  direita={['1', '2', '3', '4', '5', '6']} rotulosDir={[...]}
+  alternativas={cimaBaixo} tituloEsq="\text{face que sai em cima}" caption="..." />
+
+<MapaDeValoresVA esquerda={valoresS} pesos={probsSoma}
+  direita={['0', '1', '2', '3', '4', '5']} rotulosDir={rotDistancia}
+  mapa={distancia} destaqueDir={1}
+  tituloEsq="\text{valores de } S" tituloDir="D = \lvert S - 7 \rvert" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `esquerda` | `[{tex, p}]`: rótulo LaTeX de cada item e a chance (LaTeX) escrita ao lado |
+| `pesos` | chance numérica de cada item da esquerda (para o comprimento das barras) |
+| `direita` | rótulos LaTeX dos valores da direita |
+| `rotulosDir` | chance (LaTeX) de cada valor da direita, ao lado da barra |
+| `mapa` | índice da direita para cada item da esquerda |
+| `alternativas` | `[{botao, titulo, mapa}]`: botão em texto simples, título da coluna da direita em LaTeX |
+| `tituloEsq`, `tituloDir` | títulos LaTeX das colunas (em prop de texto, barra simples) |
+| `destaqueDir` | índice da direita destacado no tom 2 |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Cabem até uns 12 itens à esquerda (linhas de 28 px); a coluna da direita se
+espalha na mesma altura.
+
+## SomaDoisDadosSetas
+
+Lição 12.6. Em cima, os 36 resultados $(a,\ b)$ de dois dados numa grade
+6 por 6 (linha = dado A, coluna = dado B), com a soma $S(\omega) = a + b$
+escrita em cada casa. Embaixo, o eixo dos valores 2 a 12. Três etapas:
+
+- `'resultados'`: só a grade e o eixo, com “?” em tom 2 em cima de cada
+  valor (problema motivador; estático);
+- `'setas'`: de cada casa sai **uma** seta até o ponto do seu valor no eixo
+  (animado, ~3,4 s): a variável aleatória como função de $\Omega$ em
+  $\mathbb{R}$;
+- `'barras'` (padrão): as setas, e depois cada casa desce pela sua seta e se
+  empilha em cima do seu valor, uma casinha de $\frac{1}{36}$ por resultado;
+  no fim aparecem as frações $\frac{k}{36}$ em cima das pilhas (animado,
+  ~5,2 s).
+
+`destaque` (2 a 12) pinta no tom 2 as casas, as setas e a pilha desse valor.
+Com `interativo` (precisa de `destaque`), um deslizante troca o valor, e o
+painel lista o evento $\{S = s\}$ e $P(S = s)$.
+
+```mdx
+import SomaDoisDadosSetas from '@site/src/components/SomaDoisDadosSetas';
+
+<SomaDoisDadosSetas etapa="resultados" caption="..." />
+<SomaDoisDadosSetas etapa="setas" destaque={7} caption="..." />
+<SomaDoisDadosSetas etapa="barras" destaque={7} interativo caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `etapa` | `'resultados'`, `'setas'` ou `'barras'` |
+| `destaque` | valor da soma destacado no tom 2 (ou `null`) |
+| `interativo` | deslizante do valor destacado e painel com o evento |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## CartasDevolvidas
+
+Figura da 12.7 (Esperança). Uma linha por ordem de entrega ($n!$ linhas),
+uma coluna por pessoa; a célula mostra o número da carta recebida e fica
+pintada (tom 1) quando é a própria. À direita, $X(\omega)$ (soma da linha);
+embaixo, a soma de cada coluna (tom 2), $(n - 1)!$. O painel faz as duas
+contas: por linhas, agrupadas pelo valor de $X$, e por colunas,
+$n \times \frac{(n-1)!}{n!} = 1$. Botões para 3 e 4 pessoas.
+
+```mdx
+import CartasDevolvidas from '@site/src/components/CartasDevolvidas';
+
+<CartasDevolvidas caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `n` | número inicial de pessoas (padrão 3) |
+| `opcoes` | botões (padrão `[3, 4]`; 5 já dá 120 linhas) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## EsperancaFaixas
+
+Figura da 12.7 (Esperança). Cada resultado é uma faixa de largura igual à
+chance (as larguras somam 1) e altura igual ao valor da variável: a área
+total é $\sum_\omega X(\omega)\,P(\{\omega\}) = \mathbb{E}[X]$.
+
+- `modo="agrupar"` (padrão): as faixas começam na ordem dada e deslizam até
+  ficarem ordenadas pela altura; as de mesma altura formam um retângulo de
+  largura $p(x)$, com o valor escrito em cima. Com valores 0 e 1 é a
+  indicadora: a área é a chance do evento. Um tracinho embaixo marca cada
+  faixa (até 40 faixas), inclusive as de altura 0.
+- `modo="soma"`: cada faixa tem $X(\omega)$ embaixo (tom 1) e $Y(\omega)$ em
+  cima (tom 2), que crescem uma depois da outra; nome e chance de cada
+  resultado embaixo; painel com $\mathbb{E}[X]$, $\mathbb{E}[Y]$ e
+  $\mathbb{E}[X + Y]$ calculados. Valores não negativos.
+
+```mdx
+import EsperancaFaixas from '@site/src/components/EsperancaFaixas';
+
+export const faces = [1, 2, 3, 4, 5, 6];
+export const doisDados = faces.flatMap((a) => faces.map((b) => ({x: a + b, p: 1 / 36})));
+
+<EsperancaFaixas modo="agrupar" resultados={doisDados}
+  linhas={[{tex: '\\text{por resultados: } \\tfrac{252}{36} = 7'}]} caption="..." />
+
+<EsperancaFaixas modo="soma" rotuloY="\text{reais}" resultados={[
+  {nome: '\\text{sol}', p: 0.5, x: 500, y: 0},
+  {nome: '\\text{nublado}', p: 0.3, x: 300, y: 100},
+  {nome: '\\text{chuva}', p: 0.2, x: 100, y: 400},
+]} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'agrupar'` ou `'soma'` |
+| `resultados` | `[{p, x}]` (agrupar) ou `[{nome, p, x, y, pTex}]` (soma); `nome` e `pTex` em LaTeX |
+| `nome`, `nomeY` | LaTeX das variáveis no painel automático |
+| `yMax`, `rotuloY` | topo do eixo vertical e nome dele |
+| `valorTex` | função que escreve os números (padrão: vírgula decimal) |
+| `linhas` | painel próprio: `[{tex, tom}]`; sem ele, o painel é calculado |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## EsperancaRegua
+
+A régua equilibrada da 12.7 (Esperança). Cada valor $x$ é um bloco (tom 1)
+de altura proporcional a $p(x)$, em pé sobre uma régua com os valores
+escritos nela. O apoio (triângulo cheio, tom 2) fica em $c$. A soma das
+forças de giro é $\sum (x - c)\,p(x) = \mathbb{E}[X] - c$, e a régua inclina
+para esse lado (inclinação proporcional, limitada para a ponta não passar do
+chão: é um indicador do lado, não uma simulação física). Sem `apoioLivre`, o
+apoio fica sempre na esperança e o rótulo diz o valor.
+
+- `apoioLivre`: deslizante da posição do apoio, triângulo tracejado em
+  $\mathbb{E}[X]$, linha do painel com $\sum (x - c)\,p(x)$ e o lado para onde
+  a régua pende, botão “Pôr o apoio na esperança” (animado);
+- `ajustavel`: índice de um valor com deslizante na chance; as outras chances
+  são reescaladas na mesma proporção (a soma continua 1). Passe `pMax` para a
+  altura dos blocos não mudar de escala;
+- `marca`: `{x, tex}`, losango no chão (tom 3) com rótulo, por exemplo
+  $(\mathbb{E}[X])^2$ ao lado de $\mathbb{E}[X^2]$.
+
+```mdx
+import EsperancaRegua from '@site/src/components/EsperancaRegua';
+
+<EsperancaRegua valores={[0, 1, 2, 3, 4]} probs={[0.3, 0.35, 0.2, 0.1, 0.05]}
+  apoio={2} apoioLivre faixaApoio={[0, 4, 0.05]} ajustavel={4}
+  faixaPeso={[0.01, 0.6, 0.01]} pMax={0.6} caption="..." />
+
+<EsperancaRegua valores={[0, 1200]} probs={[0.92, 0.08]} valoresTex={['0', '1\\,200']}
+  probsTex={['0{,}92', '0{,}08']} marcasRegua={[0, 200, 400, 600, 800, 1000, 1200]} caption="..." />
+
+<EsperancaRegua valores={[1, 4, 9, 16, 25, 36]} probs={[1/6, 1/6, 1/6, 1/6, 1/6, 1/6]}
+  janela={[0, 36]} nome="X^2" marca={{x: 12.25, tex: '(\\mathbb{E}[X])^2 = 12{,}25'}} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `valores`, `probs` | a distribuição (finita) |
+| `valoresTex`, `probsTex` | LaTeX dos valores (na régua e no painel) e das chances (em cima dos blocos); `probsTex` é ignorado com `ajustavel` |
+| `marcasRegua` | posições das marcas escritas na régua (padrão: os valores); 4 algarismos ganham o espaço fino |
+| `janela` | `[mín, máx]` da régua (padrão: menor e maior valor) |
+| `nome` | LaTeX da variável no painel e nos rótulos (padrão `'X'`) |
+| `apoio`, `apoioLivre`, `faixaApoio` | posição inicial do apoio (padrão: a esperança), deslizante e `[mín, máx, passo]` |
+| `ajustavel`, `faixaPeso`, `pMax` | índice do valor com chance ajustável, `[mín, máx, passo]`, altura de referência dos blocos |
+| `marca` | `{x, tex}` losango e rótulo no tom 3 |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## AplicacoesMesmoRetorno
+
+Lição 12.8 Variância e desvio-padrão. Os dados são fixos, os do motivador:
+retorno em % no ano, com chances $0{,}05$, $0{,}3$, $0{,}3$, $0{,}3$,
+$0{,}05$; a aplicação A vale 4, 5, 6, 7 ou 8 ($\sigma = 1$), e a B vale
+$-14$, $-4$, 6, 16 ou 26 ($\sigma = 10$, $B = 10A - 54$). As duas têm
+esperança 6.
+
+- `modo="comparar"` (padrão): A (tom 1) e B (tom 3) uma embaixo da outra, na
+  mesma régua de $-17$ a $29$, com a esperança tracejada; com `faixa`, a
+  faixa $\mu \pm \sigma$ de cada uma no tom 2 e os desvios-padrão no painel.
+- `modo="regua"`: uma aplicação por vez (botões), com duas réguas alinhadas,
+  a do retorno e a de $z = \frac{x - 6}{\sigma}$; as barras são as mesmas nas
+  duas aplicações.
+
+```mdx
+import AplicacoesMesmoRetorno from '@site/src/components/AplicacoesMesmoRetorno';
+
+<AplicacoesMesmoRetorno caption="..." />
+<AplicacoesMesmoRetorno faixa caption="..." />
+<AplicacoesMesmoRetorno modo="regua" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'comparar'` (padrão) ou `'regua'` |
+| `faixa` | no modo `comparar`, a faixa $\mu \pm \sigma$ |
+| `inicial` | no modo `regua`, 0 para A e 1 para B |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## MarkovEmpurrar
+
+Lição 12.8 Variância e desvio-padrão. Barras de uma distribuição de
+$X \ge 0$. A animação troca $X$ por $Y = a\,\mathbf{1}_{\{X \ge a\}}$: as
+barras com valor a partir de $a$ (tom 2) deslizam até $a$, as de baixo
+(tom 1) deslizam até 0, empilhando-se; contornos tracejados guardam as barras
+originais, e um triângulo embaixo do eixo leva a esperança de
+$\mathbb{E}[X]$ até $\mathbb{E}[Y] = a\,P(X \ge a)$. O painel dá
+$P(X \ge a)$, $\mathbb{E}[Y] \le \mathbb{E}[X]$ e o teto de Markov. Mover o
+deslizante mostra direto o quadro final; “Ver de novo” repete.
+
+```mdx
+import MarkovEmpurrar from '@site/src/components/MarkovEmpurrar';
+
+<MarkovEmpurrar valores={[0, 1, 2, 3, 4, 5, 6]} probs={[0.2, 0.26, 0.2, 0.15, 0.1, 0.05, 0.04]}
+  a={4} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `valores`, `probs` | a distribuição (valores $\ge 0$) |
+| `a` | valor inicial de $a$ |
+| `faixaA` | `[mín, máx, passo]` do deslizante (padrão `[1, 6, 1]`) |
+| `nome` | nome da variável (padrão `'X'`) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## QuadradosDosDesvios
+
+Lição 12.8 Variância e desvio-padrão. Em cima, as barras de $p(x)$ (tom 3)
+sobre a reta dos valores, com a chance em cima e o valor embaixo de cada
+barra; a esperança $\mu$ tracejada atravessa a figura. Embaixo, uma segunda
+reta com $\mu$ no meio e, conforme o modo:
+
+- `modo="desvios"`: uma seta de $\mu$ até cada valor, uma por linha (tom 1
+  para a direita, tom 2 para a esquerda), com o desvio na ponta; a tabela do
+  painel pesa cada desvio, e a soma $\mathbb{E}[X - \mu]$ dá 0;
+- `modo="quadrados"` (padrão): o quadrado de cada desvio, com um lado sobre a
+  reta, de $\mu$ até o valor (tom 1), e a área no canto; no fim, o quadrado
+  médio, de área $\operatorname{Var}(X)$ e lado $\sigma$, tracejado no tom 2
+  dos dois lados de $\mu$ (o lado de cima dos dois é a faixa $\mu \pm \sigma$).
+  Animado: cada segmento desce e vira o quadrado, e o quadrado médio vem no
+  fim; botões trocam a distribuição e repetem a animação.
+
+Com `escala`, a figura mostra $Y = aX + b$ com deslizantes em $a$ e $b$, sem
+animação. A reta fica centrada na esperança de $Y$ e na mesma escala para
+todo $a$ dos deslizantes: mudar $b$ só troca os números da régua, mudar $a$
+estica os lados por $\lvert a \rvert$ e as áreas por $a^2$. Valores iguais se
+juntam numa barra (com $a = 0$, uma barra de chance 1).
+
+```mdx
+import QuadradosDosDesvios from '@site/src/components/QuadradosDosDesvios';
+
+export const dado = {botao: 'Dado', valores: [1, 2, 3, 4, 5, 6], probs: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6],
+  probsTex: ['\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}']};
+
+<QuadradosDosDesvios modo="desvios" distribuicoes={[aplicA, aplicB, dado]} caption="..." />
+<QuadradosDosDesvios distribuicoes={[aplicA, aplicB, dado]} caption="..." />
+<QuadradosDosDesvios escala distribuicoes={[dado]} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `distribuicoes` | lista de `{botao, valores, probs, probsTex?}`; com mais de uma, aparecem botões |
+| `inicial` | índice da distribuição inicial |
+| `modo` | `'quadrados'` (padrão) ou `'desvios'` |
+| `escala` | deslizantes em $a$ e $b$, figura de $Y = aX + b$ (usa a primeira distribuição) |
+| `faixas` | `{a: [mín, máx, passo], b: [...]}`; padrão `a` de $-2$ a $2$ e `b` de $-3$ a $3$, passo $0{,}5$ |
+| `nome` | nome da variável (padrão `'X'`) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Os rótulos de área só aparecem em quadrados com lado de pelo menos 26 px.
+
+## BinomialCaminhos
+
+12.9 Distribuição binomial. Envolve a `ArvoreProbabilidades` (componente-base)
+com três níveis de ramos repetidos (sucesso com chance `p`, fracasso com
+$1 - p$) e quatro botões, um para cada número $k$ de sucessos. O botão $k$
+destaca os caminhos com exatamente $k$ sucessos; a árvore soma as folhas
+destacadas (`P(X = k) = ...`), e uma linha a mais escreve a mesma soma como
+número de caminhos vezes a chance de um:
+$\binom{3}{k} \times p^k \times (1 - p)^{3-k} = \binom{3}{k} \times (\text{folha})$.
+A árvore interna vai com `explorer={null}` (sem `data-explorer`), para a
+captura pegar o conjunto uma vez só, e um CSS local tira a moldura dela.
+
+```mdx
+import BinomialCaminhos from '@site/src/components/BinomialCaminhos';
+
+<BinomialCaminhos p={0.05} sucesso="D" fracasso="N" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `p` | chance de sucesso em cada ensaio (padrão 0,05) |
+| `sucesso`, `fracasso` | rótulos LaTeX dos ramos (padrão `D` e `N`, defeituosa e não defeituosa, como na 12.3) |
+| `nomesBotoes` | textos dos quatro botões (padrão “nenhuma defeituosa”, “1 defeituosa”, …) |
+| `inicial` | $k$ destacado ao abrir (padrão 1) |
+| `casas` | casas decimais (padrão 6: com $p = 0{,}05$, todas as folhas são exatas) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## BinomialLote
+
+Motivador da 12.9 Distribuição binomial. Em cima, o último lote fabricado:
+peças boas no tom 1 (contorno), defeituosas no tom 2 (cheias, com uma
+rachadura). Embaixo, a fração dos lotes já fabricados com 0, 1, …,
+`maxBarra - 1` e “`maxBarra`+” defeituosas, com as barras dos lotes
+recusados no tom 2 (eixo de 0 a 0,6). O painel dá o número de lotes e a
+fração dos recusados. Sorteio com semente (`probabilidade/sorteio.js`): o
+lote $i$ usa `misturarSemente(semente, i)`; com a semente 14 e 100 lotes
+iniciais, o último lote tem 2 defeituosas e 25 dos 100 são recusados. O
+texto da lição não cita esses números: cita o valor teórico, $0{,}2642$.
+
+```mdx
+import BinomialLote from '@site/src/components/BinomialLote';
+
+<BinomialLote n={20} p={0.05} limite={2} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `n`, `p` | peças por lote e chance de defeito de cada uma (padrão 20 e 0,05) |
+| `limite` | número de defeituosas a partir do qual o lote é recusado (padrão 2) |
+| `semente`, `inicial` | semente do sorteio (padrão 14) e lotes já fabricados ao abrir (padrão 100) |
+| `maxBarra` | a última barra junta “`maxBarra` ou mais” (padrão 5) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Botões: “Fabricar mais um lote”, “Fabricar mais 100 lotes”, “Sortear tudo de
+novo” (troca a semente e volta a `inicial` lotes). O desenho do lote foi
+feito para $n \le 20$ (duas filas de 10).
+
+## ChamadasNaHora
+
+Lição 12.10. Chegadas sorteadas com semente (esperas exponenciais com a taxa
+dada, o modelo de Poisson), por `probabilidade/sorteio.js`.
+
+- **modo `horas`** (padrão): `horas` linhas, uma por hora, cada chamada como
+  um ponto no minuto em que chegou e o total à direita (zero no tom 2). Um
+  cursor varre a hora e os pontos aparecem quando ele passa. Com `grupo={2}`,
+  cada chegada traz duas chamadas (dois pontos empilhados, tom 3), com a
+  mesma média por hora: o caso em que a Poisson falha. Painel: média da
+  amostra e horas sem chamada. Botões “ver de novo” e “sortear outras horas”.
+- **modo `pedacos`**: uma hora cortada em $n$ pedaços (deslizante sobre
+  `opcoesN`); pedaço com uma chamada no tom 2, com duas ou mais no tom 3.
+  Acima de 60 pedaços, as divisas não são desenhadas e o pedaço com chamada
+  ganha 3 px de largura mínima. Painel: chamadas e pedaços com chamada da
+  amostra, a chance $\frac{\lambda}{n}$ por pedaço e
+  $(1 - \frac{\lambda}{n})^n$ contra $e^{-\lambda}$.
+
+Os números da amostra só aparecem no painel; o texto cita os teóricos.
+Sementes usadas na 12.10: 4 (horas: totais 1, 3, 5, 2, 3, 5, 5, 8, 4, 4),
+7 com `grupo={2}` (duas horas vazias), 14 no modo `pedacos` (7 chamadas,
+duas no mesmo minuto: só os pedaços de 15 s separam todas).
+
+```mdx
+import ChamadasNaHora from '@site/src/components/ChamadasNaHora';
+
+<ChamadasNaHora semente={4} caption="..." />
+<ChamadasNaHora grupo={2} semente={7} caption="..." />
+<ChamadasNaHora modo="pedacos" semente={14} nInicial={12} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'horas'` (padrão) ou `'pedacos'` |
+| `taxa` | chamadas por hora em média (padrão 4) |
+| `horas` | linhas no modo `horas` (padrão 10) |
+| `grupo` | chamadas por chegada (padrão 1); a taxa de chegadas vira `taxa / grupo` |
+| `semente` | semente inicial do sorteio |
+| `opcoesN`, `nInicial` | valores do deslizante de pedaços (padrão `[6, 12, 30, 60, 240, 3600]`) e o inicial |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## GeometricaSemMemoria
+
+Lição 12.10. Barras de $\operatorname{Geom}(p)$ (tentativas $1, 2, 3, \ldots$),
+com o contorno tracejado da distribuição original. A animação faz as três
+passagens da condicional $P(X = m + j \mid X > m)$: as barras $k \le m$
+somem; as barras $k > m$ (tom 2) andam $m$ casas para a esquerda (o eixo
+passa a ser $j = k - m$); todas crescem pelo fator $\frac{1}{(1 - p)^m}$. No
+quadro final, as barras caem exatamente sobre o contorno. Painel:
+$P(X > m)$, a conta da condicional e o fator. Deslizante em $m$, de 1 a
+`mMax`; mudar $m$ roda a animação de novo.
+
+```mdx
+import GeometricaSemMemoria from '@site/src/components/GeometricaSemMemoria';
+
+<GeometricaSemMemoria p={0.2} mInicial={3} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `p` | chance de sucesso (padrão 0,2) |
+| `mInicial`, `mMax` | fracassos já ocorridos, inicial e máximo do deslizante (padrão 3 e 8) |
+| `K` | número de barras mostradas (padrão 16) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## VidaDaPeca
+
+Lição 12.11. A vida $T$ (horas) de uma peça $\operatorname{Exp}(\lambda)$, com
+$\lambda = \frac{1}{1\,000}$ por padrão. Quatro modos:
+
+- `histograma`: `amostras` vidas sorteadas com `semente` (sorteio.js),
+  agrupadas em faixas de cada largura de `larguras` (animação: uma largura por
+  segundo; termina na última). `altura="fracao"`: altura = fração (as barras
+  afundam). `altura="densidade"`: altura = fração ÷ largura, e a curva
+  $p(t)$ aparece no último quadro. A faixa que começa em `destaque` fica no
+  tom 2; o painel dá a fração dela (e a fração por hora). Botões: “Ver de
+  novo”, um por largura (“faixas de 500 h”), “Sortear outras peças”.
+- `esperanca`: faixas com a chance **exata** (sem sorteio), altura chance ÷
+  largura, triângulo no tom 2 no ponto de equilíbrio
+  $\sum (\text{meio}) \times (\text{chance})$ (1 081,98; 1 020,75; 1 005,20;
+  1 000,83 para 1 000, 500, 250, 100 h), linha tracejada em
+  $\mathbb{E}[T]$. Animado, com botões por largura.
+- `acumulada`: em cima, a densidade com a área até `x` (tom 1); embaixo,
+  $F(t)$ com o ponto $(x, F(x))$ e a tangente (tom 2) de inclinação $p(x)$.
+  Deslizante em $x$ de $-500$ a 5 000; em $x = 0$ o painel avisa do bico.
+- `memoria`: a cauda a partir de `m` (tom 1) é copiada (tracejado no tom 2),
+  deslocada $m$ horas e esticada por $e^{\lambda m}$, caindo sobre a curva.
+  Deslizante em $m$ de 0 a 3 000, botão “Ver de novo”.
+
+```mdx
+import VidaDaPeca from '@site/src/components/VidaDaPeca';
+
+<VidaDaPeca modo="histograma" altura="fracao" larguras={[500]} explorer="..." caption="..." />
+<VidaDaPeca modo="histograma" altura="densidade" explorer="..." caption="..." />
+<VidaDaPeca modo="esperanca" larguras={[1000, 500, 250, 100]} explorer="..." caption="..." />
+<VidaDaPeca modo="acumulada" x={1000} explorer="..." caption="..." />
+<VidaDaPeca modo="memoria" m={1000} explorer="..." caption="..." />
+```
+
+| Prop | Padrão | O que faz |
+|---|---|---|
+| `modo` | `'histograma'` | `'histograma'`, `'esperanca'`, `'acumulada'`, `'memoria'` |
+| `altura` | `'densidade'` | no histograma: `'fracao'` ou `'densidade'` |
+| `larguras` | `[1000, 500, 250, 100, 50]` | larguras das faixas, em ordem de animação (divisores de `destaque`) |
+| `amostras`, `semente` | 50 000, 11 | sorteio do histograma |
+| `taxa` | 0,001 | $\lambda$ |
+| `janela` | `[0, 5000]` | trecho do eixo do tempo (histograma e esperança) |
+| `destaque` | 1 000 | início da faixa no tom 2 |
+| `yMax` | 0,7 ou 0,0012 | topo do eixo no histograma |
+| `x`, `m` | 1 000 | valores iniciais dos deslizantes |
+| `explorer`, `caption` | | captura e legenda |
+
+Limites: as marcas e rótulos dos eixos estão fixos para a peça (0 a 5 000 h,
+densidade até 0,0012); outra taxa pede ajustar o código. Números de sorteio
+só no painel: o texto cita os teóricos.
+
+## GarrafasNormal
+
+Lição 12.12 (garrafas de 500 ml, desvio 4 ml). Sorteia `n` valores de
+$\mathcal{N}$(`media`, `desvio`$^2$) com semente fixa (`sorteio.js`), em faixas
+de 1 unidade de $\lfloor \mu - 4{,}5\sigma \rfloor$ a $\lceil \mu + 4{,}5\sigma \rceil$.
+As faixas abaixo de `limite` ficam no tom 2, as outras no tom 1; linha
+tracejada no limite. O painel conta os sorteios abaixo do limite (número de
+simulação: o texto só o cita porque o painel o mostra). Com `curva`, desenha
+$n \times \mathcal{N}(x; \mu, \sigma^2)$, o número esperado por faixa. Botão
+“Sortear outras” troca a semente. Com `semente={6}` e os padrões, 46 de 2 000
+abaixo de 492 (o modelo espera 45,5).
+
+```mdx
+import GarrafasNormal from '@site/src/components/GarrafasNormal';
+
+<GarrafasNormal semente={6} caption="..." />
+<GarrafasNormal semente={6} curva caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `media`, `desvio` | parâmetros da normal (o **desvio**, não a variância); padrão 500 e 4 |
+| `n` | número de sorteios (padrão 2 000) |
+| `limite` | faixas abaixo dele no tom 2 (padrão 492) |
+| `semente` | semente inicial |
+| `curva` | desenha a densidade vezes $n$ por cima |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## SinoNormal
+
+Lição 12.12. Quatro figuras da curva normal, escolhidas por `modo`:
+
+- `normalizar` (animado): $e^{-z^2/2}$, de altura 1 e área $\sqrt{2\pi}$,
+  encolhe na vertical até $\varphi(z)$, de área 1; o tracejado guarda a curva
+  do começo;
+- `esticar` (animado, botões): $\varphi$ vira $\mathcal{N}(x; \mu, \sigma^2)$
+  em três etapas (largura vezes $\sigma$, altura dividida por $\sigma$, centro
+  em $\mu$). Uma faixa de $z = 0{,}5$ a $1{,}5$ acompanha a curva; o painel
+  mostra a largura e a área da faixa e a área total ($\frac{\text{largura}}{\text{altura}}$);
+- `momentos` (deslizante $b$, botões): $z\,\varphi(z)$ (metades nos tons 1 e
+  2, com sinais opostos) ou $z^2\varphi(z)$, áreas de $-b$ a $b$ no painel;
+- `caudas` (deslizante $z$): as duas caudas de $\varphi$ no tom 2, com
+  $\Phi(-z)$ e $1 - \Phi(z)$ no painel.
+
+```mdx
+import SinoNormal from '@site/src/components/SinoNormal';
+
+<SinoNormal modo="normalizar" caption="..." />
+<SinoNormal modo="esticar" casos={[{mu: 3, sigma: 2}, {mu: -2, sigma: 0.5}]} caption="..." />
+<SinoNormal modo="momentos" b={4} caption="..." />
+<SinoNormal modo="caudas" z={1} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `modo` | `'normalizar'`, `'esticar'`, `'momentos'` ou `'caudas'` |
+| `casos` | no `esticar`, lista de `{mu, sigma}`, um botão cada (janela fixa de $-7$ a $11$, altura até $0{,}9$: $\sigma \ge 0{,}45$) |
+| `b`, `z` | valor inicial do deslizante em `momentos` e `caudas` |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## ConjuntaPlano
+
+Lição 12.13. O quadrado $[0, 1] \times [0, 1]$ visto de cima, com a densidade
+marginal de $X$ desenhada em cima e a de $Y$ à direita (com uma linha
+pontilhada de referência na densidade 1).
+
+- `cenarios`: `[{botao, tipo, painel}]` com `tipo` `'independentes'`,
+  `'iguais'` ($Y = X$) ou `'opostos'` ($Y = 1 - X$): `n` pontos sorteados com
+  `semente` (sorteio.js) e botão “Sortear de novo”. As marginais saem como
+  histogramas dos pontos (10 faixas, em densidade), com `margX`/`margY`
+  tracejadas por cima (tom 3). `painel` é uma lista de linhas LaTeX. Com uma
+  `regiao`, o painel conta os pontos dentro dela.
+- `regioes`: `[{botao, poligono: [[x, y], ...], tex, at, painel}]`, sombreadas
+  no tom 2; com mais de uma, botões.
+- `suporte`: polígono onde a densidade é positiva (tom 1 claro).
+- `margX`, `margY`, `margMax`, `margXTex`, `margYTex`: densidades marginais
+  (funções), topo da escala e rótulos.
+- `faixa`: `{y0, a, hMin, hMax, razao: (h) => número, tex, limiteTex}`. A
+  faixa $y_0 \le y \le y_0 + h$ encolhe de `hMax` a `hMin` na entrada (3,2 s)
+  e tem deslizante em $h$; a parte dentro do `suporte` fica no tom 2, a parte
+  com $x \le a$ mais forte, e a reta $x = a$ tracejada no tom 3. O painel
+  escreve `tex` e o valor de `razao(h)` (a condicional na faixa, calculada
+  pela lição).
+- `pontos`: `[{at, tex, tone, dx, dy, anchor}]`; `guias`:
+  `[{from: [x, y], ate: 'margX' | 'margY', tex, tone}]`, tracejado do ponto
+  até a curva da marginal, com bolinha e valor.
+
+```mdx
+import ConjuntaPlano from '@site/src/components/ConjuntaPlano';
+
+<ConjuntaPlano
+  cenarios={[{botao: 'Sem ligação', tipo: 'independentes', painel: ['...']}, {botao: 'Y = X', tipo: 'iguais'}]}
+  regioes={[{poligono: [[0, 0], [0.5, 0], [0, 0.5]], tex: 'x + y \\le 0{,}5', at: [0.42, 0.36]}]}
+  margX={() => 1} margY={() => 1} margMax={1.6} caption="..." />
+
+<ConjuntaPlano suporte={[[0, 0], [1, 0], [1, 1]]}
+  faixa={{y0: 0.4, a: 0.7, hMax: 0.3, hMin: 0.005, razao: (h) => (0.6 - h) / (1.2 - h), tex: 'P(X \\le 0{,}7 \\mid 0{,}4 \\le Y \\le 0{,}4 + h)'}}
+  margX={(x) => 2 * x} margY={(y) => 2 * (1 - y)} margMax={2.2} caption="..." />
+```
+
+Limitações: só o quadrado unitário; regiões e suporte são polígonos; o
+número da faixa vem da função `razao` da lição (o componente não integra).
+
+## ConjuntaTabela
+
+Lição 12.13. Tabela conjunta $p(x, y)$ de duas variáveis discretas: linhas
+são os valores de $X$ (`xs`, de cima para baixo), colunas os de $Y$ (`ys`).
+Cada célula é pintada no tom 1, mais forte quanto maior a chance. As margens
+ficam no tom 2 ($p_X(x)$, à direita) e no tom 3 ($p_Y(y)$, embaixo).
+
+Modos:
+
+- `'tabela'`: só a tabela, sem margens (estática);
+- `'margens'`: animação; os valores deslizam para a direita e as somas das
+  linhas aparecem, depois deslizam para baixo e aparecem as somas das
+  colunas; botão “Ver de novo”;
+- `'condicional'`: botões $Y = y$ destacam uma coluna (contorno tom 2) e
+  apagam as outras; embaixo, barras da coluna (tom 1) crescem até a coluna
+  dividida por $p_Y(y)$ (contorno tom 2); o painel escreve
+  $P(X = x \mid Y = y) = \frac{p(x, y)}{p_Y(y)}$;
+- `'comparar'`: cada célula com $p(x, y)$ e, embaixo, $p(x)\,p(y)$; contorno
+  cheio tom 2 quando iguais, tracejado tom 3 quando diferentes; painel conta
+  as células iguais; botões trocam a tabela (`tabelas`);
+- `'soma'`: deslizante em $s$ pinta a diagonal $x + y = s$ (tom 2) e o painel
+  soma as células, $P(X + Y = s)$; botões trocam a tabela.
+
+```mdx
+import ConjuntaTabela from '@site/src/components/ConjuntaTabela';
+
+<ConjuntaTabela modo="margens" xs={[0, 1, 2]} ys={[0, 1, 2]}
+  p={[[0.40, 0.15, 0.05], [0.08, 0.12, 0.10], [0.02, 0.03, 0.05]]}
+  tituloColunas="\text{multas } y" tituloLinhas="\text{sinistros } x" caption="..." />
+
+<ConjuntaTabela modo="comparar" xs={[0, 1, 2]} ys={[0, 1, 2]}
+  tabelas={[{botao: 'Tabela dos segurados', p: seguro}, {botao: 'Produto das margens', p: seguroProduto}]}
+  caption="..." />
+
+<ConjuntaTabela modo="soma" xs={faces} ys={faces} denominador={36} sInicial={7} celula={40}
+  tabelas={[{botao: 'Dois dados separados', p: dadosSeparados}, {botao: 'Face de cima e face de baixo', p: cimaEBaixo}]}
+  caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `xs`, `ys` | valores de $X$ (linhas) e de $Y$ (colunas) |
+| `p` | matriz `linhas × colunas` das chances; ou `tabelas` |
+| `tabelas` | `[{botao, p}]`: várias tabelas com botões (modos `comparar` e `soma`) |
+| `modo` | `'tabela'`, `'margens'`, `'condicional'`, `'comparar'`, `'soma'` |
+| `nomeX`, `nomeY` | nomes das variáveis (padrão `X`, `Y`) |
+| `tituloLinhas`, `tituloColunas` | LaTeX dos títulos (o das linhas fica à esquerda dos valores das colunas) |
+| `denominador` | escreve os valores como frações simplificadas de `k/denominador` (dados: 36) |
+| `casas` | casas decimais fixas sem `denominador` (padrão 2) |
+| `celula` | lado da célula em px (padrão 66, ou 40 com mais de 4 colunas) |
+| `colunaInicial`, `sInicial` | coluna inicial (condicional) e soma inicial (soma) |
+| `explorer`, `caption` | `data-explorer` e legenda |
+
+Cuidados: no modo `comparar`, o produto embaixo usa as mesmas `casas`; com
+produtos de mais casas, passe `casas` maior. A 390 px, uma tabela 6 por 6 com
+frações fica pequena, mas legível.
+
+## CamadaVarianciaSoma
+
+Lição 12.14 Covariância e correlação, seção da camada de rede neural. Cada
+ponto é a saída $z = \sum_{i=1}^{n} w_ix_i$ de um neurônio sorteado
+(semente fixa), com entradas normais de esperança 0 e variância 1 e pesos
+normais de esperança 0 e variância $\operatorname{Var}(w)$, todos
+independentes. Os pontos ficam na reta de $z$, com um espalhamento vertical
+só para não se cobrirem. A faixa (tom 3) vai de $-\sigma$ a $\sigma$, com o
+$\sigma$ da teoria. Deslizante em $n$ (1 a 400); botões “Var(w) = 1”,
+“Var(w) = 1/n” e “Sortear de novo”. O painel mostra
+$\operatorname{Var}(z) = n\operatorname{Var}(w)\operatorname{Var}(x)$ e o
+desvio-padrão dos neurônios sorteados (número de simulação); pontos fora da
+janela ficam presos na borda (tom 2) e são contados.
+
+```mdx
+import CamadaVarianciaSoma from '@site/src/components/CamadaVarianciaSoma';
+
+<CamadaVarianciaSoma caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `n` | número inicial de entradas (padrão 100) |
+| `normalizar` | começa com $\operatorname{Var}(w) = 1/n$ (padrão `false`) |
+| `neuronios`, `seed` | pontos e semente (padrões 300 e 5) |
+| `janela` | meia largura da reta (padrão 60) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## CarteiraDuasAcoes
+
+Lição 12.14 Covariância e correlação, problema motivador. Em cima, `anos`
+anos sorteados (semente fixa): em cada um, a barra do retorno da ação A
+(tom 1), da ação B (tom 2) e da carteira, a média das duas (tom 3), com a
+linha tracejada do retorno esperado. Os retornos são $A = m + s z_1$ e
+$B = m + s(\rho z_1 + \sqrt{1 - \rho^2}\,z_2)$, com $z_1$, $z_2$ normais
+padrão independentes. Embaixo, a curva do desvio da carteira,
+$s\sqrt{(1 + \rho)/2}$, com a marca no $\rho$ do deslizante e os pontos de
+referência rotulados. Botão “Sortear outros anos”.
+
+```mdx
+import CarteiraDuasAcoes from '@site/src/components/CarteiraDuasAcoes';
+
+<CarteiraDuasAcoes caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `rho` | correlação inicial (padrão 0,5) |
+| `media`, `desvio` | retorno esperado e desvio de cada ação, em % (padrões 8 e 20) |
+| `anos`, `seed` | número de anos e semente (padrões 10 e 3) |
+| `referencias` | valores de $\rho$ marcados na curva (padrão `[0.5, 0, -0.5]`) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limite: as barras são cortadas na janela de −50% a 70%.
+
+## GradeDeCovariancias
+
+Lição 12.14 Covariância e correlação. Grade $n$ por $n$: a célula $(i, j)$
+guarda $\operatorname{Cov}(X_i, X_j)$. Diagonal no tom 3 (as variâncias);
+fora dela, tom 1 se a covariância é positiva, tom 2 se negativa, sem cor se
+0. O painel soma a diagonal ($n$ células), o resto ($n(n - 1)$ células) e o
+total, $\operatorname{Var}(X_1 + \ldots + X_n)$. Todas as células da
+diagonal são iguais, e todas as de fora também.
+
+```mdx
+import GradeDeCovariancias from '@site/src/components/GradeDeCovariancias';
+
+<GradeDeCovariancias
+  cenarios={[
+    {botao: 'Com reposição', n: 3, diag: 0.21, fora: 0},
+    {botao: 'Sem reposição', n: 3, diag: 0.21, fora: -7 / 300, foraTex: '-\\tfrac{7}{300}'},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `cenarios` | lista de `{botao, n, diag, fora, diagTex?, foraTex?, nome?}` (`nome` padrão `X`) |
+| `inicial` | índice do cenário inicial |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limite: células diferentes entre si (covariâncias que variam de par para
+par) não são suportadas. Uso previsto também na 12.15 (a matriz $\Sigma$) e
+na 12.16 (média de $n$ independentes).
+
+## ParabolaCovariancia
+
+Lição 12.14 Covariância e correlação; a versão probabilística da
+`CauchyParabola` da 11.2. Com $U = X - \mu_X$ e $V = Y - \mu_Y$, desenha
+$q(t) = \operatorname{Var}(X) - 2t\operatorname{Cov}(X, Y) + t^2\operatorname{Var}(Y)$
+(tom 1), o mínimo marcado (tom 2) e o ponto do $t$ do deslizante (tom 3). O
+painel mostra a expressão com os números, $q(t)$, o discriminante
+$4\operatorname{Cov}^2 - 4\operatorname{Var}(X)\operatorname{Var}(Y)$ e
+$\rho$. Botões trocam o caso.
+
+```mdx
+import ParabolaCovariancia from '@site/src/components/ParabolaCovariancia';
+
+<ParabolaCovariancia
+  casos={[
+    {botao: 'Banca de praia', varX: 24400, varY: 22900, cov: -22600},
+    {botao: 'Faces opostas', varX: 35 / 12, varY: 35 / 12, cov: -35 / 12, tex: {varX: '\\tfrac{35}{12}', varY: '\\tfrac{35}{12}', cov: '-\\tfrac{35}{12}'}},
+  ]}
+  caption="..."
+/>
+```
+
+| Prop | O que faz |
+|---|---|
+| `casos` | lista de `{botao, varX, varY, cov, nomes?, tMin?, tMax?, tInicial?, tex?: {varX, varY, cov}}`; janela de $t$ padrão $[-2{,}5;\ 1]$ |
+| `inicial` | índice do caso inicial |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limite: pede $\operatorname{Var}(Y) > 0$.
+
+## RetangulosDosDesvios
+
+Lição 12.14 Covariância e correlação. Cada resultado é um ponto $(x, y)$,
+com o tamanho pela chance. A cruz tracejada passa por $(\mu_X, \mu_Y)$, e de
+lá sai um retângulo até cada ponto, de lados $x - \mu_X$ e $y - \mu_Y$, com
+escalas iguais nos dois eixos (a área desenhada é o produto). Tom 1 quando o
+produto é positivo, tom 2 quando é negativo; o produto fica escrito no canto
+(só quando o retângulo tem mais de 40 px de largura). Embaixo, a barra do
+saldo: cada produto vezes a chance, positivos para a direita, negativos para
+a esquerda, e o triângulo (tom 3) no saldo, que é a covariância. Animado: os
+retângulos crescem um de cada vez, e o saldo vem no fim; botões trocam a
+distribuição e repetem. O painel tem a tabela (chance, desvios, produto,
+chance vezes produto) e $\mu_X$, $\mu_Y$, $\operatorname{Cov}$.
+
+Com `escala`, deslizantes em $a$ e $b$ trocam $X$ por $X' = aX + b$, sem
+animação. A figura fica centrada nas esperanças e na escala do maior
+$\lvert a \rvert$: $b$ só troca os números da régua, e $a$ estica a largura
+(e a área) por $a$, trocando o lado e o sinal quando $a < 0$.
+
+```mdx
+import RetangulosDosDesvios from '@site/src/components/RetangulosDosDesvios';
+
+export const banca = {botao: 'Banca de praia', nomes: ['X', 'Y'], pontos: [
+  {x: 500, y: 0, p: 0.5, pTex: '0{,}5', nome: 'sol'},
+  {x: 300, y: 100, p: 0.3, pTex: '0{,}3', nome: 'nublado'},
+  {x: 100, y: 400, p: 0.2, pTex: '0{,}2', nome: 'chuva'},
+]};
+
+<RetangulosDosDesvios distribuicoes={[banca]} caption="..." />
+<RetangulosDosDesvios distribuicoes={[banca]} escala faixaA={[-2, 2, 0.1]} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `distribuicoes` | lista de `{botao, nomes: [X, Y], pontos: [{x, y, p, pTex?, nome?}]}`; `nome` escreve “nome (chance)” junto do ponto |
+| `inicial` | índice da distribuição inicial |
+| `escala`, `faixaA`, `faixaB` | deslizantes de $a$ e $b$ (padrões `[-2, 2, 0.25]` e `[-200, 200, 50]`) |
+| `casas` | casas dos números dos eixos e dos rótulos (padrão 2) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: pontos com o mesmo $(x, y)$ não se juntam; com muitos pontos (mais
+de uns 8) os rótulos se amontoam.
+
+## CovarianciaProdutoExterno
+
+12.15 Vetores aleatórios e normal multivariada. Um vetor aleatório de duas
+coordenadas com poucos valores (`pontos`, chances `probs`, padrão iguais).
+Primeiro desenho: os valores no plano, a cruz de $\boldsymbol{\mu}$ e a seta
+até o cenário escolhido. Segundo desenho (ao lado, ou embaixo no celular): a
+tabela do produto externo do desvio, casa $(i,\ j)$ com um retângulo de lados
+$\lvert d_i \rvert$ e $\lvert d_j \rvert$ (tom 1 se o produto é positivo,
+tom 2 se negativo); no modo Média, cada casa tem um quadrado de área
+$\lvert \Sigma_{ij} \rvert$. Painel: a conta coluna vezes linha do cenário,
+ou $\boldsymbol{\mu}$ e $\Sigma$.
+
+```mdx
+export const cenarios = [[-1, -1], [3, 5], [3, 1], [-1, 3]];
+
+<CovarianciaProdutoExterno pontos={cenarios} nomes={['X_1', 'X_2']} caption="..." />
+
+<CovarianciaProdutoExterno pontos={cenarios} nomes={['X_1', 'X_2']} nomesY={['Y_1', 'Y_2']}
+  matriz={[[0.5, 0.5], [-1, 1]]} inicial="media" transformado caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `pontos`, `probs` | valores `[x1, x2]` e chances (padrão: iguais) |
+| `nomes`, `nomesY` | nomes das coordenadas antes e depois de $A$ |
+| `matriz`, `deslocamento` | $A$ e $\mathbf{b}$; aparece o botão “Levar para y = Ax + b” (animado, 1,8 s) |
+| `inicial` | índice do cenário inicial (padrão 0) ou `'media'` |
+| `transformado` | começa já em $\mathbf{y}$ |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Limites: só duas coordenadas; a janela inclui os pontos antes e depois de
+$A$, então uma $A$ que estica muito encolhe o desenho.
+
+## NormaisSemNormalConjunta
+
+12.15 Vetores aleatórios e normal multivariada. $X$ normal padrão, $S$ igual
+a 1 ou $-1$ com chance $\frac{1}{2}$, independente, e $Y = SX$. Nuvem dos
+pares (tom 1 na diagonal $y = x$, tom 2 na $y = -x$), histogramas de $X$ (em
+cima) e de $Y$ (à direita) com a densidade normal padrão, e embaixo o
+histograma de $X + Y$: a parte espalhada (com a densidade
+$\frac{1}{4}\varphi(s/2)$) e uma seta no tom 2 em 0 com a contagem dos pontos
+de soma 0. Painel: a correlação dos pontos sorteados e a contagem. Botão
+“Sortear de novo”. A semente padrão (12) dá $r \approx 0{,}01$ e 201 de 400
+pontos em 0.
+
+```mdx
+<NormaisSemNormalConjunta caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `n`, `seed` | número de pontos (400) e semente (12) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## VarianciaNaDirecao
+
+12.15 Vetores aleatórios e normal multivariada. Pontos
+$\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$ ($A$ triangular com
+$AA^{\mathsf{T}} = \Sigma$, semente fixa), em cinza. A reta pela média na
+direção $\mathbf{u}$ (tom 1), as sombras de cada ponto sobre ela (tom 1) e o
+segmento de $-\sigma_{\mathbf{u}}$ a $+\sigma_{\mathbf{u}}$ (tom 3), com
+$\sigma_{\mathbf{u}}^2 = \mathbf{u}^{\mathsf{T}}\Sigma\mathbf{u}$. Painel:
+$\theta$, $\mathbf{u}$, $\mathbf{u}^{\mathsf{T}}\Sigma\mathbf{u}$ exato, o
+desvio, e a variância das sombras dos pontos sorteados (número de
+simulação, que o painel mostra). Deslizante em $\theta$ de $0^\circ$ a
+$175^\circ$, de 5 em 5; botão “Sortear de novo”.
+
+```mdx
+<VarianciaNaDirecao sigma={[[2, 1], [1, 2]]} angulo={0} caption="..." />
+
+<VarianciaNaDirecao sigma={[[2, 1], [1, 2]]} angulo={30} histograma autovetores caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `sigma`, `medias` | $\Sigma$ (simétrica, semidefinida) e $\boldsymbol{\mu}$ (padrão $\mathbf{0}$) |
+| `angulo` | $\theta$ inicial, em graus |
+| `histograma` | embaixo, o histograma de $\mathbf{u}^{\mathsf{T}}(\mathbf{x} - \boldsymbol{\mu})$ com a densidade $\mathcal{N}(0, \mathbf{u}^{\mathsf{T}}\Sigma\mathbf{u})$ (tom 3) |
+| `autovetores` | retas tracejadas de $\mathbf{v}_1$ e $\mathbf{v}_2$ e os autovalores no painel |
+| `n`, `seed`, `nomes` | pontos (400), semente (3), nomes dos eixos |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## ChanceDeErrarMedia
+
+Lição 12.16 (Lei dos grandes números). Para cada $n$ de 1 a `nMax`, a chance
+exata de a média de $n$ dados honestos ficar a $\varepsilon$ ou mais de
+$3{,}5$ (tom 1, linha cheia), calculada pela distribuição exata da soma de
+$n$ dados (convoluções repetidas) e pela simetria
+$P(\lvert S_n - 3{,}5n \rvert \ge n\varepsilon) = 2P(S_n \le 3{,}5n - n\varepsilon)$;
+e o teto de Chebyshev $\min\big(1, \frac{35/12}{n\varepsilon^2}\big)$ (tom 2,
+tracejado). Legenda das duas linhas embaixo do gráfico. O painel dá os dois
+números no $n$ marcado; quando a conta do teto passa de 1, ele diz “não diz
+nada”.
+
+**Nada aqui é simulação**: os números do painel podem ir para o texto
+(conferidos em python3 com frações exatas: $\varepsilon = 0{,}5$, $n = 100$:
+$0{,}0036$ e $0{,}1167$; $\varepsilon = 0{,}1$, $n = 200$: $0{,}4197$).
+
+```mdx
+import ChanceDeErrarMedia from '@site/src/components/ChanceDeErrarMedia';
+
+<ChanceDeErrarMedia epsilon={0.5} nMarcado={100} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `epsilon` | $\varepsilon$ inicial (deslizante de $0{,}1$ a 1, passo $0{,}05$) |
+| `nMarcado` | $n$ inicial da linha vertical e do painel |
+| `nMax` | último $n$ do gráfico (padrão 300; o custo cresce como $n^2$) |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+Com $\varepsilon$ pequeno, a curva exata desce em zigue-zague (a soma é
+inteira, e a fronteira cai ora num valor possível, ora entre dois).
+
+## ExcessoDeCaras
+
+Lição 12.16 (Lei dos grandes números). Até três sequências de lançamentos de
+uma moeda honesta (tons 1, 2 e 3, semente fixa), com o mesmo eixo linear de
+$n$ nos dois gráficos. Em cima, o excesso de caras sobre a metade,
+$S_n - \frac{n}{2}$, com a faixa cinza de dois desvios, $\pm\sqrt{n}$, que se
+alarga. Embaixo, a frequência $\frac{S_n}{n}$, com a faixa
+$\frac{1}{2} \pm \frac{1}{\sqrt{n}}$, que se estreita (janela vertical fixa
+de $0{,}3$ a $0{,}7$). A figura estática mostra `inicial` lançamentos; com
+movimento, as curvas crescem até lá. Botões: +100, +1 000, +10 000
+lançamentos e sortear de novo. O painel dá, para cada sequência, o excesso e
+a frequência, e as larguras das duas faixas.
+
+**Os números do painel vêm da simulação**: o texto só cita os que o painel
+mostra.
+
+```mdx
+import ExcessoDeCaras from '@site/src/components/ExcessoDeCaras';
+
+<ExcessoDeCaras inicial={2000} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `trajetorias` | quantas sequências, até 3 (padrão 3) |
+| `inicial` | lançamentos da figura estática (padrão 2 000) |
+| `nMax` | máximo de lançamentos (padrão 20 000) |
+| `seed` | semente inicial (padrão 1) |
+| `animar` | `false` desliga a entrada animada |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## MonteCarloQuadrado
+
+Lição 12.16 (Lei dos grandes números). Pontos $(u, v)$ uniformes e
+independentes no quadrado $[0, 1] \times [0, 1]$, com semente fixa
+(`probabilidade/sorteio.js`). Os pontos abaixo da curva ficam no tom 1, os de
+cima em cinza; a área sob a curva fica levemente pintada. O painel dá quantos
+pontos caíram abaixo da curva, a fração e o valor exato para comparar (no
+círculo, também $4 \times$ fração e $\pi$). A figura estática mostra `inicial`
+pontos; com movimento, eles aparecem aos poucos.
+
+**Os números do painel vêm da simulação**: o texto só cita os que o painel
+mostra.
+
+```mdx
+import MonteCarloQuadrado from '@site/src/components/MonteCarloQuadrado';
+
+<MonteCarloQuadrado curva="gauss" inicial={500} caption="..." />
+<MonteCarloQuadrado curva="circulo" inicial={1000} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `curva` | `'gauss'` ($y = e^{-x^2}$, área $\approx 0{,}746824$) ou `'circulo'` (quarto de círculo $x^2 + y^2 \le 1$, área $\frac{\pi}{4}$) |
+| `inicial` | pontos da figura estática (padrão 500) |
+| `nMax` | máximo de pontos (padrão 5 000; acima disso o SVG pesa) |
+| `seed` | semente inicial (padrão 1) |
+| `animar` | `false` desliga a entrada animada |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## HistogramaDeSomas
+
+Figura da 12.17 Teorema central do limite. Sorteia `amostras` (padrão
+5 000) somas $S_n = X_1 + \cdots + X_n$ com semente fixa e desenha o
+histograma como densidade (área 1), no tom 1, com a curva normal de mesma
+esperança e mesma variância na cor do texto. Três eixos: `'soma'` ($S_n$),
+`'media'` ($\overline{X}_n$) e `'padronizada'`
+($Z_n = \frac{S_n - \mathbb{E}[S_n]}{\text{desvio}(S_n)}$, janela de $-4$ a
+$4$, curva $\varphi$). Parcelas discretas (dado) têm uma caixa por valor
+possível da soma; contínuas, caixas de largura redonda.
+
+Fontes: `'dado'`; `'uniforme'` em $[0, 1]$; `'exponencial'` de taxa 1;
+`'tempo'` (20 ms mais exponencial de média 30 ms: média 50, desvio 30, em
+ms); `'copias'` ($S_n = nX_1$, o mesmo dado somado $n$ vezes: sem
+independência, variância $n^2\sigma^2$, e o padronizado é o próprio dado
+padronizado em todo $n$).
+
+Com deslizante, as escalas ficam fixas para a mudança aparecer: no eixo da
+soma, a janela vai de 0 ao alcance de `nMax` e a altura é a da parcela (a
+soma anda, se espalha e abaixa); no da média, a altura é a do `nMax` (a média
+se concentra e sobe).
+
+Os números do painel que vêm do sorteio (fração acima do `limite`) só são
+citados no texto como “o painel mostra”; os teóricos ($\mu$, $\sigma$,
+$\sigma\sqrt{n}$, $1 - \Phi(z)$) saem de fórmula.
+
+```mdx
+import HistogramaDeSomas from '@site/src/components/HistogramaDeSomas';
+
+<HistogramaDeSomas fonte="tempo" n={100} escala="soma" limite={5500} parcela caption="..." />
+
+<HistogramaDeSomas fonte="dado" n={5} deslizante nMax={30} escala="soma"
+  escalas={['soma', 'padronizada']} caption="..." />
+
+<HistogramaDeSomas fonte="exponencial" fontes={['dado', 'uniforme', 'exponencial']}
+  n={1} deslizante nMax={50} escala="padronizada" parcela caption="..." />
+
+<HistogramaDeSomas fonte="copias" fontes={['dado', 'copias']} n={10} deslizante escala="padronizada" caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `fonte` | parcela inicial: `'dado'`, `'uniforme'`, `'exponencial'`, `'tempo'`, `'copias'` |
+| `fontes` | lista de parcelas com botão para trocar |
+| `n`, `deslizante`, `nMin`, `nMax` | número de parcelas e o deslizante (padrão de 1 a 30) |
+| `escala`, `escalas` | eixo inicial (`'soma'`, `'media'`, `'padronizada'`) e a lista com botão |
+| `amostras`, `semente` | quantas somas e a semente (botão “Sortear de novo” soma 1) |
+| `curva` | `false` tira a normal |
+| `parcela` | gráfico pequeno da parcela embaixo do histograma |
+| `limite` | valor no eixo da soma: caixas acima no tom 2, linha tracejada, e no painel a fração da amostra acima e $1 - \Phi(z)$ |
+| `rotuloX` | LaTeX do nome do eixo |
+| `explorer`, `caption` | nome para a captura e legenda |
+
+## CorrecaoMeioPonto
+
+Figura da 12.17 Teorema central do limite. Um pedaço de
+$\operatorname{Bin}(n, p)$ (janela `janela`), cada barra como retângulo de
+$k - \frac{1}{2}$ a $k + \frac{1}{2}$ (contorno no tom 1 até `ate`; tracejado
+cinza depois), a curva $\mathcal{N}(np, np(1 - p))$ na cor do texto, a área
+embaixo da curva até `ate` no tom 2 e a faixa de `ate` a `ate` $+ \frac{1}{2}$
+no tom 3. Painel: $P(X \le \text{ate})$ exata, a normal sem correção e com
+correção. Valores conferidos com o scipy para $\operatorname{Bin}(100;\ 0{,}5)$,
+até 55: $0{,}8644$, $0{,}8413$ e $0{,}8643$.
+
+```mdx
+import CorrecaoMeioPonto from '@site/src/components/CorrecaoMeioPonto';
+
+<CorrecaoMeioPonto n={100} p={0.5} ate={55} janela={[44, 60]} caption="..." />
+```
+
+| Prop | O que faz |
+|---|---|
+| `n`, `p` | parâmetros da binomial |
+| `ate` | o $k$ do evento $X \le k$ |
+| `janela` | `[primeiro, último]` valor desenhado |
+| `explorer`, `caption` | nome para a captura e legenda |

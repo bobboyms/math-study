@@ -1050,6 +1050,107 @@ const matematica = [
       },
     ],
   },
+  {
+    type: 'category',
+    label: '12. Probabilidade e estatística',
+    items: [
+      {
+        type: 'category',
+        label: 'Probabilidade',
+        link: {
+          type: 'doc',
+          id: 'matematica/probabilidade-e-estatistica/probabilidade/index',
+        },
+        items: [
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/index',
+            label: '12.1 Roteiro da Probabilidade',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/axiomas-da-probabilidade',
+            label: '12.2 Probabilidade com pesos',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/probabilidade-condicional',
+            label: '12.3 Probabilidade condicional',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/independencia',
+            label: '12.4 Independência',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/probabilidade-total-e-bayes',
+            label: '12.5 Probabilidade total e Bayes',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/variaveis-aleatorias',
+            label: '12.6 Variáveis aleatórias',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/esperanca',
+            label: '12.7 Esperança',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/variancia',
+            label: '12.8 Variância e desvio-padrão',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/distribuicao-binomial',
+            label: '12.9 Distribuição binomial',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/geometrica-e-poisson',
+            label: '12.10 Geométrica e Poisson',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/densidade-de-probabilidade',
+            label: '12.11 Densidade de probabilidade',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/distribuicao-normal',
+            label: '12.12 Distribuição normal',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/distribuicao-conjunta',
+            label: '12.13 Distribuição conjunta',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/covariancia-e-correlacao',
+            label: '12.14 Covariância e correlação',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/normal-multivariada',
+            label: '12.15 Vetores aleatórios e normal multivariada',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/lei-dos-grandes-numeros',
+            label: '12.16 Lei dos grandes números',
+          },
+          {
+            type: 'doc',
+            id: 'matematica/probabilidade-e-estatistica/probabilidade/teorema-central-do-limite',
+            label: '12.17 Teorema central do limite',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 module.exports = matematica;

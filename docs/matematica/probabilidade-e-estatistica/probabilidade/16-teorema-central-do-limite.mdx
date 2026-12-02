@@ -1,0 +1,1426 @@
+---
+title: Teorema central do limite
+---
+
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+import DensidadeArea from '@site/src/components/DensidadeArea';
+import HistogramaDeSomas from '@site/src/components/HistogramaDeSomas';
+import CorrecaoMeioPonto from '@site/src/components/CorrecaoMeioPonto';
+
+export const faceDado = {valores: [1, 2, 3, 4, 5, 6], probs: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6]};
+export const mediaMC = (x) => Math.exp(-((x - 0.746824) ** 2) / (2 * 0.0051019 ** 2)) / (0.0051019 * Math.sqrt(2 * Math.PI));
+
+# Teorema central do limite
+
+## Problema motivador: 100 requisições passam de 5,5 segundos?
+
+Um servidor recebe um lote de **100 requisições** e atende uma de cada vez.
+O tempo de cada requisição varia. O monitoramento informa só dois números
+sobre o tempo $X$ de uma requisição, em milissegundos: a esperança é
+$\mathbb{E}[X] = 50$ ms e o desvio-padrão é $\sigma = 30$ ms. Os tempos de
+requisições diferentes são independentes.
+
+O contrato com o cliente diz que o lote inteiro tem de terminar em
+**5,5 segundos**, ou seja, 5 500 ms. A pergunta da equipe:
+
+> com que chance o tempo total $S = X_1 + X_2 + \cdots + X_{100}$ passa de
+> 5 500 ms?
+
+A figura sorteia 5 000 lotes no computador. Para sortear, ela precisou
+escolher uma forma para o tempo de uma requisição: 20 ms fixos de rede, mais
+uma espera exponencial de média 30 ms (a exponencial da
+[12.11 Densidade de probabilidade](./densidade-de-probabilidade)). Essa
+escolha tem esperança 50 ms e desvio 30 ms, como o monitoramento informou. O
+gráfico grande é o histograma dos 5 000 totais; o pequeno, embaixo dele, é a
+densidade de **um** tempo.
+
+<HistogramaDeSomas
+  fonte="tempo" n={100} escala="soma" limite={5500} parcela curva={false}
+  semente={3}
+  explorer="servidor-motivador"
+  caption="No gráfico pequeno, a densidade do tempo de uma requisição: nada antes de 20 ms, um pico logo depois e uma cauda longa para a direita, nada parecida com um sino. No grande, os totais de 5 000 lotes de 100 requisições, em faixas de 50 ms. As faixas acima de 5 500 ms, à direita da linha tracejada, estão na segunda cor. O total tem forma de sino, embora cada tempo não tenha. O painel conta os lotes que passaram de 5 500 ms."
+/>
+
+Duas coisas chamam a atenção. A primeira: cada tempo é bem assimétrico, e o
+total tem a forma de sino da
+[12.12 Distribuição normal](./distribuicao-normal). A segunda: a fração de
+lotes acima de 5 500 ms, no painel, fica perto de 5%.
+
+Com o que o curso já tem, a resposta garantida é a da desigualdade de
+Chebyshev. O total tem esperança $100 \times 50 = 5\,000$ ms e, como os
+tempos são independentes, variância $100 \times 30^2 = 90\,000$
+([12.14 Covariância e correlação](./covariancia-e-correlacao)): desvio de
+$\sqrt{90\,000} = 300$ ms. Passar de 5 500 ms é ficar a 500 ms ou mais da
+média, e Chebyshev ([12.8 Variância e desvio-padrão](./variancia)) dá
+
+$$
+P(S \ge 5\,500) \le P(\lvert S - 5\,000 \rvert \ge 500) \le \frac{300^2}{500^2} = 0{,}36.
+$$
+
+No máximo 36%. É verdade, mas a figura mostra uma fração sete vezes menor.
+Chebyshev não usa a forma do sino, porque vale para qualquer distribuição.
+E a regra da normal, da 12.12, não pode ser usada sem um motivo para achar
+que o total é normal: nenhuma das 100 parcelas é.
+
+> **Pergunta central:** por que uma soma de muitas parcelas independentes
+> fica com a forma de sino, mesmo quando cada parcela não tem essa forma? E
+> como usar isso para calcular chances da soma conhecendo só a esperança e o
+> desvio de cada parcela?
+
+A resposta do servidor está na seção **Resolvendo o servidor: o total a
+cinco terços de desvio da média**: pela normal, a chance é
+$1 - \Phi\left(\frac{5}{3}\right) \approx 4{,}8\%$.
+
+## Roteiro da lição
+
+1. A soma de dados, calculada exatamente pela soma da 12.13, ganha a forma
+   de sino: com 1 dado é plana, com 2 é um triângulo, com 3 já tem as
+   laterais curvas.
+2. A soma anda para a direita e se espalha: esperança $n\mu$, desvio
+   $\sigma\sqrt{n}$. Para comparar formas, padronize a soma: a variável
+   $Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}$ tem esperança 0 e variância 1
+   para todo $n$.
+3. O **teorema central do limite**: com parcelas independentes, de mesma
+   distribuição e variância finita e positiva, a acumulada de $Z_n$ se
+   aproxima de $\Phi$, qualquer que seja a forma da parcela.
+4. As hipóteses fazem falta: sem independência, sem variância finita ou sem
+   variância positiva, a conclusão falha.
+5. A velocidade depende da parcela: a soma de uniformes fica normal depressa,
+   a de exponenciais demora, e “$n = 30$ basta” é um costume que falha.
+6. A média também: $\overline{X}_n$ fica perto da normal com desvio
+   $\frac{\sigma}{\sqrt{n}}$. A lei dos grandes números diz para onde a média
+   vai; o teorema central diz o tamanho e a forma das flutuações.
+7. A binomial é uma soma de Bernoulli. A normal a aproxima, e a correção de
+   meio ponto acerta a quarta casa.
+8. O servidor resolvido, e o número de sorteios do Monte Carlo da 12.16
+   refeito pela normal: cinco vezes menos que Chebyshev.
+9. Por que esta lição não prova o teorema, e o que a prova precisa.
+
+## Para que isso serve?
+
+- **Seguros.** Uma seguradora tem 10 000 apólices independentes. Cada uma
+  custa, em média, R\$ 300 por ano em sinistros, com desvio de R\$ 2 000 (a
+  maioria não custa nada, poucas custam muito). O total tem esperança de
+  R\$ 3 milhões e desvio de $2\,000 \times \sqrt{10\,000} = $ R\$ 200 000.
+  Pelo teorema central, a chance de o total passar de R\$ 3,4 milhões (dois
+  desvios acima) é perto de $1 - \Phi(2) \approx 2{,}3\%$. É assim que se
+  decide quanto dinheiro guardar.
+- **Pesquisas de opinião.** Numa pesquisa com 1 000 pessoas sorteadas, a
+  fração que responde “sim” é uma média de 1 000 indicadoras. Se a fração
+  verdadeira é $0{,}5$, o desvio da fração medida é
+  $\sqrt{\frac{0{,}5 \times 0{,}5}{1\,000}} \approx 0{,}016$, e 95% das
+  pesquisas caem a até $1{,}96 \times 0{,}016 \approx 0{,}031$ da verdade: a
+  “margem de erro de 3 pontos” dos jornais. A Estatística, o próximo curso,
+  faz essa conta com cuidado.
+- **Medições.** Uma balança erra cada pesagem com média 0 e desvio de
+  $0{,}5$ g (a balança da 12.12). A média de 25 pesagens tem desvio
+  $\frac{0{,}5}{\sqrt{25}} = 0{,}1$ g, e fica a mais de $0{,}2$ g do valor
+  certo com chance perto de $2(1 - \Phi(2)) \approx 4{,}55\%$, mesmo que o
+  erro de uma pesagem não seja normal.
+- **Deep learning.** Na descida do gradiente com lotes, o gradiente usado é a
+  média de $B$ gradientes sorteados. Com $B = 64$, o desvio dessa média é o
+  desvio de um gradiente dividido por $\sqrt{64} = 8$ (12.16), e o teorema
+  central é o motivo de muitas análises tratarem esse ruído como
+  aproximadamente normal. É uma hipótese de modelo: há trabalhos que a
+  contestam quando os gradientes têm cauda pesada. Na inicialização, a soma
+  $z = \sum_{i=1}^{n} w_i x_i$ da 12.14 tem muitas parcelas, e as análises
+  costumam supor que ela é perto de normal pelo mesmo motivo.
+- **Dentro da matemática.** O teorema explica por que a normal aparece em
+  tantos lugares (a pergunta que a 12.12 deixou aberta), aproxima a binomial
+  e a Poisson quando os números ficam grandes, e mede o erro do método de
+  Monte Carlo da [12.16 Lei dos grandes números](./lei-dos-grandes-numeros).
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. A que travar diz qual lição
+reler.
+
+**1. A tabela da normal ([12.12 Distribuição normal](./distribuicao-normal)).**
+Quanto valem $\Phi(1{,}5)$ e $1 - \Phi(2)$? Que $z$ deixa $97{,}5\%$ da área
+à esquerda?
+
+<details>
+<summary>Conferir</summary>
+
+$\Phi(1{,}5) \approx 0{,}9332$ e $1 - \Phi(2) \approx 1 - 0{,}9772 = 0{,}0228$.
+O quantil de $97{,}5\%$ é $z = 1{,}96$: entre $-1{,}96$ e $1{,}96$ fica
+$95\%$ da área, pela simetria $\Phi(-z) = 1 - \Phi(z)$.
+
+</details>
+
+**2. A variância de uma soma ([12.14 Covariância e correlação](./covariancia-e-correlacao)).**
+Quanto vale a variância da soma de 4 dados independentes? E a de $4X$, quatro
+vezes o resultado de **um** dado?
+
+<details>
+<summary>Conferir</summary>
+
+Um dado tem variância $\frac{35}{12}$ (12.8). Com 4 dados independentes, as
+covariâncias são 0 e as variâncias se somam:
+$4 \times \frac{35}{12} = \frac{35}{3} \approx 11{,}67$. Com $4X$, a regra
+$\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$ dá
+$16 \times \frac{35}{12} = \frac{140}{3} \approx 46{,}67$, quatro vezes mais:
+são as covariâncias, todas iguais a $\frac{35}{12}$, que entram na conta. O
+desvio da soma de independentes cresce como $\sqrt{n}$; o de $nX$, como $n$.
+
+</details>
+
+**3. Padronizar ([12.8 Variância e desvio-padrão](./variancia)).**
+Se $X$ tem esperança $\mu$ e desvio $\sigma \gt 0$, que esperança e que
+variância tem $\frac{X - \mu}{\sigma}$? Padronizar muda a forma da
+distribuição?
+
+<details>
+<summary>Conferir</summary>
+
+Esperança 0 e variância 1. Padronizar não muda a forma: subtrair $\mu$
+desloca o desenho, e dividir por $\sigma$ muda a escala do eixo. Um histograma
+torto continua torto, com o centro em 0 e a largura medida em desvios.
+
+</details>
+
+**4. A distribuição de uma soma ([12.13 Distribuição conjunta](./distribuicao-conjunta)).**
+Com dois dados independentes $X$ e $Y$, escreva $P(X + Y = 4)$ como a soma
+$\sum_k p_X(k)\,p_Y(4 - k)$ e calcule.
+
+<details>
+<summary>Conferir</summary>
+
+Só contam os $k$ com $p_X(k) \gt 0$ e $p_Y(4 - k) \gt 0$, ou seja, $k = 1, 2, 3$:
+$P(X + Y = 4) = \frac{1}{6} \times \frac{1}{6} + \frac{1}{6} \times \frac{1}{6} + \frac{1}{6} \times \frac{1}{6} = \frac{3}{36}$.
+Cada termo é um jeito de chegar a 4: o primeiro dado dá $k$ e o segundo dá o
+que falta, $4 - k$.
+
+</details>
+
+**5. A média de muitas repetições ([12.16 Lei dos grandes números](./lei-dos-grandes-numeros)).**
+Se $X_1, \ldots, X_n$ são independentes e identicamente distribuídas
+(i.i.d.), com esperança $\mu$ e variância $\sigma^2$, que esperança e que
+variância tem a média $\overline{X}_n$? O que a lei dos grandes números
+afirma sobre ela?
+
+<details>
+<summary>Conferir</summary>
+
+$\mathbb{E}[\overline{X}_n] = \mu$ e $\operatorname{Var}(\overline{X}_n) = \frac{\sigma^2}{n}$.
+A lei fraca diz que, para todo $\varepsilon \gt 0$,
+$P(\lvert \overline{X}_n - \mu \rvert \ge \varepsilon) \to 0$ quando
+$n \to +\infty$: a chance de a média ficar longe de $\mu$ vai a zero.
+
+</details>
+
+**6. Soma de normais ([12.15 Vetores aleatórios e normal multivariada](./normal-multivariada)).**
+Se $X \sim \mathcal{N}(1, 4)$ e $Y \sim \mathcal{N}(2, 5)$ são independentes,
+qual é a distribuição de $X + Y$?
+
+<details>
+<summary>Conferir</summary>
+
+$X + Y \sim \mathcal{N}(3, 9)$. A 12.15 mostrou que a soma de normais
+independentes é normal; a esperança é $1 + 2$ e a variância, pela
+independência, é $4 + 5$. O desvio é 3, e não $2 + \sqrt{5}$: somam-se as
+variâncias, não os desvios.
+
+</details>
+
+## A soma de dados ganha a forma de sino
+
+Comece pelo caso em que dá para fazer a conta exata: a soma $S_n$ de $n$
+dados independentes.
+
+- Com **um** dado, as seis faces têm a mesma chance, $\frac{1}{6}$: o
+  desenho é plano.
+- Com **dois** dados, a 12.13 calculou a distribuição pela soma
+  $P(S_2 = s) = \sum_k p_X(k)\,p_Y(s - k)$: as chances de 2 a 12 são
+  $\frac{1}{36}, \frac{2}{36}, \ldots, \frac{6}{36}, \ldots, \frac{1}{36}$.
+  O desenho é um triângulo, com o pico no 7.
+- Com **três** dados, use a mesma soma outra vez, agora com $S_2$ no papel do
+  primeiro dado e o terceiro dado $X_3$ no papel do segundo:
+  $S_3 = S_2 + X_3$.
+
+A conta do terceiro dado pede um cuidado: a soma da 12.13 vale para duas
+variáveis **independentes**. $S_2$ é uma função dos dois primeiros dados, e
+$X_3$ é o terceiro. A 12.14 provou que funções de variáveis independentes
+são independentes, então $S_2$ e $X_3$ são independentes, e a soma vale.
+
+Faça a conta de $P(S_3 = 10)$ com as mãos:
+
+1. Liste os valores de $X_3$: de 1 a 6, cada um com chance $\frac{1}{6}$.
+2. Para cada valor $j$ de $X_3$, o resto tem de vir de $S_2 = 10 - j$: os
+   valores 9, 8, 7, 6, 5 e 4.
+3. Leia as chances desses valores de $S_2$: $\frac{4}{36}, \frac{5}{36}, \frac{6}{36}, \frac{5}{36}, \frac{4}{36}, \frac{3}{36}$.
+4. Multiplique cada uma por $\frac{1}{6}$ e some:
+
+$$
+P(S_3 = 10) = \frac{4 + 5 + 6 + 5 + 4 + 3}{36} \times \frac{1}{6} = \frac{27}{216} = \frac{1}{8}.
+$$
+
+Repetindo para cada valor de 3 a 18, as chances de $S_3$, em duzentos e
+dezesseis avos, são
+
+| $s$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $216 \times P(S_3 = s)$ | 1 | 3 | 6 | 10 | 15 | 21 | 25 | 27 | 27 | 25 | 21 | 15 | 10 | 6 | 3 | 1 |
+
+O triângulo virou outra coisa. Os degraus do meio ficaram pequenos (25, 27,
+27, 25) e os das pontas, também (1, 3, 6). O desenho sobe devagar, acelera no
+meio da subida e achata no topo: as laterais ficaram **curvas**. Cada dado novo
+repete a mesma operação, e o componente da figura faz a conta exata para
+qualquer $n$.
+
+<DistribuicaoBarras
+  familia="soma" n={3} parcela={faceDado} nome="S_n" tex={null}
+  sobrepor="normal" deslizantes={['n']} faixas={{n: [1, 12, 1]}}
+  explorer="dados-exatos"
+  caption="A distribuição exata da soma de n dados, calculada pela soma da 12.13 repetida dado a dado, com a curva normal de mesma esperança e mesma variância por cima (terceira cor). Comece em n = 3 e mova n para 1, 2 e 10. Com 1 dado as barras são planas e a curva não as acompanha; com 2, um triângulo; com 3, as laterais já são curvas; com 10, as barras quase tocam a curva. O eixo muda de janela a cada n, para mostrar a forma inteira."
+/>
+
+Com 10 dados, a barra mais alta é a do 35, com chance $\approx 0{,}0727$. A
+curva normal com a mesma esperança, 35, e a mesma variância,
+$10 \times \frac{35}{12} \approx 29{,}17$, tem altura $\approx 0{,}0739$ no
+35. A diferença está na terceira casa.
+
+Nada nesta conta usou a normal. A forma de sino **saiu** da operação de
+somar uma parcela independente de cada vez. A pergunta da lição é se isso é
+coisa do dado, ou de toda soma.
+
+<details>
+<summary>Confira: pela mesma conta, quanto vale P(S₃ = 4)? Que lançamentos dão esse resultado?</summary>
+
+Para $S_3 = 4$, o terceiro dado dá $j = 1$ ou $j = 2$ (com $j = 3$, $S_2$
+teria de ser 1, que é impossível). Então
+$P(S_3 = 4) = P(S_2 = 3) \times \frac{1}{6} + P(S_2 = 2) \times \frac{1}{6} = \frac{2 + 1}{36} \times \frac{1}{6} = \frac{3}{216}$,
+o 3 da tabela. Os lançamentos são (1, 1, 2), (1, 2, 1) e (2, 1, 1): 3 dos
+216 resultados equiprováveis.
+
+</details>
+
+## A soma anda e se espalha; padronizada, ela fica parada
+
+Na figura anterior, o eixo mudava de janela a cada $n$. Com o eixo fixo, a
+soma faz duas coisas ao mesmo tempo, e as duas atrapalham a comparação das
+formas.
+
+- **Ela anda.** Pela linearidade da esperança
+  ([12.7 Esperança](./esperanca)),
+  $\mathbb{E}[S_n] = \mathbb{E}[X_1] + \cdots + \mathbb{E}[X_n] = n\mu$. Com
+  dados, o centro vai para $3{,}5\,n$: 35 com 10 dados, 105 com 30.
+- **Ela se espalha.** Com parcelas independentes, as covariâncias são 0
+  (12.14), e as variâncias se somam:
+  $\operatorname{Var}(S_n) = n\sigma^2$. O desvio é a raiz,
+  $\sigma\sqrt{n}$. Com dados, $1{,}708\sqrt{n}$: cerca de $5{,}4$ com 10
+  dados e $9{,}35$ com 30.
+
+O desvio cresce como $\sqrt{n}$, mais devagar que o centro, que cresce como
+$n$. Mesmo assim ele cresce sem limite, e a soma **não** se acomoda em
+distribuição nenhuma: a cada $n$, o desenho fica mais largo e mais baixo.
+
+Para comparar a forma, o curso já tem a ferramenta: padronizar (item 3 da
+reativação). Subtraia a esperança da soma e divida pelo desvio dela:
+
+> **Soma padronizada.** Sejam $X_1, \ldots, X_n$ independentes, todas com
+> esperança $\mu$ e variância $\sigma^2 \gt 0$, e
+> $S_n = X_1 + \cdots + X_n$. A soma padronizada é
+>
+> $$
+> Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}.
+> $$
+>
+> Para todo $n$, $\mathbb{E}[Z_n] = 0$ e $\operatorname{Var}(Z_n) = 1$.
+
+A conta das duas afirmações é a da 12.8: $S_n - n\mu$ tem esperança
+$n\mu - n\mu = 0$, e dividir por $\sigma\sqrt{n}$ divide a variância
+$n\sigma^2$ por $(\sigma\sqrt{n})^2 = n\sigma^2$, o que dá 1.
+
+O que muda e o que fica igual ao padronizar: muda o **eixo** (o centro vai
+para 0 e a unidade vira “desvios da soma”); a **forma** do desenho fica
+igual. Por isso, se a forma de $S_n$ muda com $n$, a de $Z_n$ muda do mesmo
+jeito, só que sem andar e sem se espalhar.
+
+<HistogramaDeSomas
+  fonte="dado" n={5} deslizante nMax={30} escala="soma" escalas={['soma', 'padronizada']}
+  semente={2}
+  explorer="dados-padronizar"
+  caption="Somas de n dados sorteadas 5 000 vezes, com a curva normal de mesma esperança e mesma variância. No eixo da soma (o eixo fica fixo de 0 a 150), mova n de 1 a 30: o desenho anda para a direita, fica mais largo e mais baixo. Troque para o eixo padronizado e mova n de novo: o centro fica em 0, a largura fica a mesma, e só a forma muda, de seis colunas iguais (n = 1) para o sino."
+/>
+
+**Exemplo:** com 10 dados, $S_{10} = 40$ fica
+$\frac{40 - 35}{\sqrt{29{,}17}} \approx \frac{5}{5{,}40} \approx 0{,}93$ desvio
+acima da média: $Z_{10} \approx 0{,}93$. **Contraexemplo:** dividir pelo
+desvio **de uma parcela**, $\sigma = 1{,}708$, em vez do desvio da soma, dá
+$\frac{5}{1{,}708} \approx 2{,}93$, um número que não padroniza nada: essa
+variável tem variância $n = 10$, e não 1.
+
+<details>
+<summary>Confira: com 25 dados, quanto valem a esperança e o desvio da soma? Qual é o z de uma soma igual a 100?</summary>
+
+$\mathbb{E}[S_{25}] = 25 \times 3{,}5 = 87{,}5$ e
+$\operatorname{Var}(S_{25}) = 25 \times \frac{35}{12} \approx 72{,}92$, com
+desvio $\sqrt{72{,}92} \approx 8{,}54$ (ou $1{,}708 \times \sqrt{25} = 1{,}708 \times 5$).
+O $z$ de 100 é $\frac{100 - 87{,}5}{8{,}54} \approx 1{,}46$.
+
+</details>
+
+## O teorema central do limite: qualquer parcela, o mesmo sino
+
+Os dados podiam ser um caso especial. A figura abaixo troca a parcela: um
+dado (seis valores com a mesma chance), uma uniforme em $[0, 1]$ (densidade
+plana) e uma exponencial de taxa 1 (densidade torta, com cauda longa para a
+direita). O gráfico grande mostra a soma padronizada de $n$
+parcelas, com a curva $\varphi$ da normal padrão; o pequeno, embaixo, mostra
+uma parcela.
+
+<HistogramaDeSomas
+  fonte="exponencial" fontes={['dado', 'uniforme', 'exponencial']} n={1}
+  deslizante nMax={50} escala="padronizada" parcela
+  semente={4}
+  explorer="tcl-tres-parcelas"
+  caption="A soma padronizada Z_n de n parcelas, sorteada 5 000 vezes, com a densidade φ da normal padrão (traço cheio). No gráfico pequeno, embaixo, a parcela escolhida. Comece com a exponencial e n = 1: o histograma é a própria exponencial deslocada, alta à esquerda e com cauda à direita. Mova n para 5, 10 e 50: a cauda encurta e o pico vai para o meio. Troque para o dado e para a uniforme: com n = 5 elas já quase não se distinguem do sino."
+/>
+
+As três parcelas são muito diferentes, e as três somas padronizadas vão para
+o **mesmo** desenho. O desenho final não lembra a parcela: lembra a normal
+padrão. Este é o teorema.
+
+> **Teorema central do limite.** Sejam $X_1, X_2, X_3, \ldots$ variáveis
+> aleatórias independentes e identicamente distribuídas (i.i.d.), com
+> esperança $\mu$ e variância $\sigma^2$ **finita e positiva**,
+> $0 \lt \sigma^2 \lt +\infty$. Seja $S_n = X_1 + \cdots + X_n$. Então, para
+> todo $z$ real,
+>
+> $$
+> \lim_{n \to +\infty} P\left(\frac{S_n - n\mu}{\sigma\sqrt{n}} \le z\right) = \Phi(z).
+> $$
+
+Leia cada parte:
+
+- **“independentes”**, numa sequência infinita, quer dizer que qualquer
+  grupo finito delas é independente, no sentido da 12.13;
+- **“identicamente distribuídas”**: todas têm a mesma distribuição, e por
+  isso a mesma $\mu$ e a mesma $\sigma$;
+- **“para todo $z$”**: a acumulada de $Z_n$ se aproxima de $\Phi$ em cada
+  ponto. Subtraindo duas acumuladas, também
+  $P(a \lt Z_n \le b) \to \Phi(b) - \Phi(a)$ para todo $a \lt b$;
+- a distribuição da parcela **não aparece** na conclusão. Só $\mu$ e
+  $\sigma$ entram, e só para padronizar.
+
+O nome é do matemático George Pólya, em 1920: “central” porque o teorema é
+central na teoria das probabilidades, e não porque fale do centro da
+distribuição.
+
+**Exemplo:** doze uniformes em $[0, 1]$. Cada uma tem $\mu = \frac{1}{2}$ e
+$\sigma^2 = \frac{1}{12}$ (a variância da uniforme, da 12.11). A soma tem
+esperança 6 e variância $12 \times \frac{1}{12} = 1$, e então $S_{12} - 6$
+já é a soma padronizada. Os computadores antigos sorteavam normais padrão
+assim: somavam doze uniformes e subtraíam 6. O Exemplo 1 confere quão boa é
+essa aproximação.
+
+**Contraexemplo:** tire a independência. Lance **um** dado e some o
+resultado dele $n$ vezes: $S_n = X_1 + X_1 + \cdots + X_1 = nX_1$. Cada
+parcela continua com a distribuição de um dado, mas as parcelas são a mesma
+variável. A seção seguinte mostra que essa soma nunca vira sino.
+
+### O que o teorema promete: áreas acumuladas, e não alturas
+
+A conclusão fala de $P(Z_n \le z)$, uma área acumulada. Ela **não** diz que
+a chance de cada valor, ou a altura de cada barra, se aproxima da curva.
+
+Um caso mostra a diferença. Seja $X$ igual a $+1$ ou $-1$ com chance
+$\frac{1}{2}$ cada: um passo para a direita ou para a esquerda. A soma de 10
+passos só pode dar números **pares**, de $-10$ a $10$, porque cada passo muda
+a paridade. Então $P(S_{10} = 1) = 0$, e
+$P(S_{10} = 0) = \binom{10}{5}\frac{1}{2^{10}} \approx 0{,}246$. A curva
+normal com a mesma esperança, 0, e a mesma variância, 10, tem altura
+$\approx 0{,}126$ no 0. A barra do 0 tem perto do **dobro** da altura da
+curva, e a barra do 1 não existe. Mesmo assim, a acumulada converge: as
+barras pares carregam, cada uma, a chance de duas unidades do eixo. Quando
+os valores possíveis andam de 1 em 1, como num dado, existe um resultado
+mais fino, o teorema local, que garante também a altura de cada barra (a
+barra do 35, com 10 dados, está a menos de 2% da curva); o passo de 2 em 2
+dos $\pm 1$ é justamente o que o impede aqui.
+
+<details>
+<summary>Confira: por que o teorema exige σ² positivo e não só finito? Dê o caso que quebra a fórmula.</summary>
+
+Se $\sigma^2 = 0$, a parcela é constante: $X_i = \mu$ sempre (12.8). Então
+$S_n = n\mu$ sempre, e a fórmula pede uma divisão por $\sigma\sqrt{n} = 0$,
+que não existe. A soma também não tem nada de normal: é um número fixo.
+
+</details>
+
+## Sem as hipóteses, o sino não aparece
+
+Cada hipótese do enunciado tem um caso que a quebra.
+
+**Sem independência.** Volte ao contraexemplo: $S_n = nX_1$, um dado somado
+$n$ vezes consigo mesmo. A variância não é $n\sigma^2$, e sim
+$\operatorname{Var}(nX_1) = n^2\sigma^2$, com todas as covariâncias iguais a
+$\sigma^2$ (item 2 da reativação). Padronize pelo desvio verdadeiro, $n\sigma$:
+
+$$
+\frac{nX_1 - n\mu}{n\sigma} = \frac{X_1 - \mu}{\sigma}.
+$$
+
+O $n$ sumiu. A soma padronizada é o próprio dado padronizado, com seis
+valores de chance $\frac{1}{6}$, para todo $n$. Ela nunca fica perto de
+$\Phi$: por exemplo, $P\left(\frac{X_1 - \mu}{\sigma} \le 0\right) = P(X_1 \le 3) = \frac{1}{2}$,
+o que bate com $\Phi(0)$, mas
+$P\left(\frac{X_1 - \mu}{\sigma} \le 0{,}5\right) = P(X_1 \le 4{,}35) = \frac{4}{6} \approx 0{,}667$,
+contra $\Phi(0{,}5) \approx 0{,}692$, e a distância não diminui com $n$.
+
+<HistogramaDeSomas
+  fonte="copias" fontes={['dado', 'copias']} n={10}
+  deslizante nMax={30} escala="padronizada"
+  semente={5}
+  explorer="tcl-sem-independencia"
+  caption="Dois jeitos de somar n parcelas com a distribuição de um dado, no eixo padronizado. Com “o mesmo dado n vezes”, S_n = n·X₁: mova n à vontade, e o histograma continua com seis colunas iguais, longe da curva. Troque para “dado” (n dados independentes): com o mesmo n, o sino aparece. A única diferença entre as duas somas é a independência."
+/>
+
+**Sem variância finita.** A densidade de Cauchy da 12.11,
+$\frac{1}{\pi(1 + x^2)}$, não tem esperança nem variância. A média de $n$
+variáveis de Cauchy independentes tem, para todo $n$, a **mesma**
+distribuição de Cauchy de uma variável só (um resultado que o curso não
+prova): a média não se concentra, nem fica normal.
+
+**Sem distribuições iguais.** Essa hipótese pode ser afrouxada: há versões do
+teorema, devidas a Lyapunov e a Lindeberg, para parcelas independentes com
+distribuições diferentes. Elas pedem, em troca, uma condição que impede uma
+parcela sozinha de dominar a soma. Sem ela, o teorema pode falhar: se a primeira
+parcela tem um desvio enorme e as outras quase não variam, a soma fica com a
+forma da primeira parcela. Esta lição só cita essas versões.
+
+**Um caso de fronteira, em que tudo dá certo.** Se as parcelas já são
+normais, a soma de normais independentes é normal (item 6 da reativação). A
+soma padronizada é **exatamente** $\mathcal{N}(0, 1)$ para todo $n$, e não só
+no limite.
+
+<details>
+<summary>Confira: sem fazer conta, por que S₁₀₀ = 100 X₁ tem desvio 100σ, e não 10σ?</summary>
+
+Porque as 100 parcelas são a mesma variável, e nenhuma compensa a outra: se
+$X_1$ dá 6, as 100 parcelas dão 6. Com parcelas independentes, um resultado
+alto de uma tende a ser equilibrado por resultados baixos de outras, e é isso
+que faz o desvio crescer só como $\sqrt{n}$. Em conta: a variância de
+$100X_1$ é $100^2\sigma^2$, e a raiz é $100\sigma$.
+
+</details>
+
+## A velocidade depende da forma da parcela
+
+O teorema é um teorema de **limite**: ele diz para onde a acumulada vai
+quando $n$ cresce sem fim. Para um $n$ fixo, ele não diz quão perto ela
+está. Na figura das três parcelas, a uniforme fica parecida com o sino com
+$n = 5$, e a exponencial ainda está torta com $n = 10$.
+
+A tabela mede essa diferença com contas exatas, feitas no computador (a soma
+de uniformes e a de exponenciais têm distribuições conhecidas). A normal
+padrão põe $5\%$ da chance acima de $1{,}645$, o quantil da 12.12. Cada linha
+dá a chance de verdade, $P(Z_n \gt 1{,}645)$:
+
+| $n$ | 1 | 2 | 5 | 10 | 30 | 100 | 1 000 |
+|---|---|---|---|---|---|---|---|
+| uniforme | 0,0251 | 0,0539 | 0,0506 | 0,0503 | 0,0501 | | |
+| exponencial | 0,0710 | 0,0704 | 0,0668 | 0,0636 | 0,0589 | 0,0553 | 0,0518 |
+
+A uniforme chega a $0{,}0506$ com cinco parcelas. A exponencial ainda está em
+$0{,}0553$ com cem, e em $0{,}0518$ com mil. A diferença é a **simetria**. A
+uniforme já é simétrica, e falta a ela só a forma curva do sino. A
+exponencial tem uma cauda longa de um lado só, e cada parcela nova dilui essa
+assimetria um pouco, sem apagá-la de uma vez. É o que acontece com o
+servidor: o tempo de uma requisição é torto, e com 100 requisições o total
+ainda é um pouco torto (seção do servidor).
+
+**Quão grande é o erro.** Existe um teorema que limita a distância, o de
+Berry e Esseen (anos 1940): quando $\mathbb{E}\left[\lvert X - \mu \rvert^3\right]$
+é finita, a maior diferença entre $P(Z_n \le z)$ e $\Phi(z)$, entre todos os
+$z$, é no máximo uma constante vezes
+$\frac{\mathbb{E}[\lvert X - \mu \rvert^3]}{\sigma^3\sqrt{n}}$, e por isso cai
+pelo menos como $\frac{1}{\sqrt{n}}$. Esta lição não usa a constante nem
+calcula esse erro.
+
+**O costume de “$n \ge 30$”.** Muitos livros dizem que, com 30 parcelas ou
+mais, a normal “já vale”. Isso não é teorema: é um costume, que funciona
+para parcelas razoavelmente simétricas e falha para parcelas muito tortas. A
+figura mostra um caso: uma peça defeituosa com chance $p = 0{,}01$, em lotes
+de 30 peças. O número de defeituosas é $\operatorname{Bin}(30;\ 0{,}01)$, uma
+soma de 30 indicadoras (12.9).
+
+<DistribuicaoBarras
+  familia="binomial" n={30} p={0.01} sobrepor="normal"
+  deslizantes={['n']} faixas={{n: [30, 600, 30]}} x={[-3, 15]} tex={null}
+  explorer="bernoulli-rara"
+  caption="O número de defeituosas em n peças, com chance 0,01 cada, e a normal de mesma esperança e mesma variância (terceira cor). Com n = 30, quase toda a chance está no 0 e no 1, e a curva, centrada em 0,3, invade os negativos. Mova n para 300 e 600: só com centenas de peças as barras começam a seguir a curva, e ainda ficam um pouco tortas para a direita."
+/>
+
+Com $n = 30$, a esperança é $0{,}3$ e o desvio, $\sqrt{30 \times 0{,}01 \times 0{,}99} \approx 0{,}545$.
+A chance exata de nenhuma defeituosa é $0{,}99^{30} \approx 0{,}740$. A
+normal, mesmo com a correção de meio ponto da seção da binomial, dá
+$\Phi\left(\frac{0{,}5 - 0{,}3}{0{,}545}\right) \approx 0{,}643$, e ainda põe
+$\Phi\left(\frac{-0{,}5 - 0{,}3}{0{,}545}\right) \approx 7{,}1\%$ da chance abaixo de
+$-0{,}5$, em números negativos de peças. Aqui a Poisson da
+[12.10 Geométrica e Poisson](./geometrica-e-poisson) é a aproximação certa,
+com $\lambda = 0{,}3$.
+
+<details>
+<summary>Confira: pela tabela, quantas exponenciais é preciso somar para P(Zₙ > 1,645) ficar abaixo de 0,06? E para a uniforme?</summary>
+
+A exponencial passa a $0{,}0589$ com $n = 30$ (com 10 ainda está em
+$0{,}0636$). A uniforme fica abaixo de $0{,}06$ já com $n = 2$
+($0{,}0539$). Com $n = 1$ ela está em $0{,}0251$, **abaixo** de $0{,}05$: a
+uniforme não tem cauda nenhuma além de $\sqrt{3} \approx 1{,}73$ desvio, e
+por isso o erro aparece do outro lado.
+
+</details>
+
+## A média também fica normal, com desvio σ/√n
+
+A média das $n$ parcelas é a soma dividida por $n$:
+$\overline{X}_n = \frac{S_n}{n}$. Dividir por $n$ muda o eixo, e não a forma.
+Escreva a soma padronizada com a média, dividindo o numerador e o
+denominador por $n$:
+
+$$
+Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\frac{S_n}{n} - \mu}{\frac{\sigma\sqrt{n}}{n}} = \frac{\overline{X}_n - \mu}{\frac{\sigma}{\sqrt{n}}}.
+$$
+
+Dividir os dois por $n$ é multiplicar a fração por $\frac{1/n}{1/n} = 1$, e
+por isso o valor não muda. Na última passagem, $\frac{\sqrt{n}}{n} = \frac{1}{\sqrt{n}}$.
+A conclusão: a média padronizada **é** a soma padronizada. O teorema vale
+para ela com a mesma frase:
+
+$$
+\lim_{n \to +\infty} P\left(\frac{\overline{X}_n - \mu}{\sigma/\sqrt{n}} \le z\right) = \Phi(z) \quad \text{para todo } z.
+$$
+
+O denominador $\frac{\sigma}{\sqrt{n}}$ é o desvio da média, a raiz da
+variância $\frac{\sigma^2}{n}$ da 12.16. Na Estatística ele ganha um nome,
+**erro padrão**, e vira a unidade com que se mede a precisão de uma média
+calculada com dados.
+
+<HistogramaDeSomas
+  fonte="dado" n={4} deslizante nMax={50} escala="media"
+  semente={6}
+  explorer="media-de-dados"
+  caption="A média de n dados, sorteada 5 000 vezes, no eixo da média (fixo, de 0,5 a 6,5), com a normal de esperança 3,5 e desvio 1,708/√n. Mova n de 1 a 50: o centro fica no 3,5, o desenho estreita como 1/√n e sobe. Com n = 50, cerca de 96% das médias caem entre 3 e 4."
+/>
+
+**Duas leis, duas perguntas.** A figura mostra as duas ao mesmo tempo, e
+elas são fáceis de confundir:
+
+- a [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) diz **para
+  onde** a média vai: para $\mu$. O desenho estreita até virar um traço em
+  3,5;
+- o teorema central diz **o tamanho e a forma** das flutuações em volta de
+  $\mu$: elas têm a ordem de $\frac{\sigma}{\sqrt{n}}$ e a forma da normal.
+  Para ver a forma, é preciso ampliar o eixo pelo fator $\sqrt{n}$, e é isso
+  que a padronização faz.
+
+As duas não se contradizem. A diferença $\overline{X}_n - \mu$ vai a zero
+(lei dos grandes números), e a mesma diferença multiplicada por
+$\frac{\sqrt{n}}{\sigma}$ não vai a zero: fica perto de uma normal padrão
+(teorema central). Multiplicar por um número que cresce sem limite é o que
+segura a diferença longe do zero.
+
+Usando o teorema para um $n$ fixo, a frase prática é: **$\overline{X}_n$ tem
+distribuição perto de $\mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)$**, e
+$S_n$, perto de $\mathcal{N}(n\mu, n\sigma^2)$. Essas frases não são limites
+(a distribuição de comparação muda com $n$): são a forma de usar o limite
+para fazer contas.
+
+**Exemplo:** a 12.16 calculou, para a média de 100 dados, a chance exata
+de ela errar $3{,}5$ por $0{,}5$ ou mais: $\approx 0{,}0036$, contra o teto
+$\approx 0{,}1167$ de Chebyshev. O desvio da média é
+$\frac{1{,}708}{\sqrt{100}} \approx 0{,}1708$, e $0{,}5$ são
+$\frac{0{,}5}{0{,}1708} \approx 2{,}93$ desvios. A normal dá
+$2(1 - \Phi(2{,}93)) \approx 0{,}0034$, perto do exato. **Contraexemplo:** a frase “cada pesagem fica perto da
+normal quando $n$ cresce” é falsa: o erro de **uma** pesagem tem a mesma
+distribuição em qualquer $n$. O que fica normal é a média.
+
+<details>
+<summary>Confira: a média de 100 dados tem que desvio? E com que chance, perto, ela fica entre 3,3 e 3,7?</summary>
+
+O desvio é $\frac{1{,}708}{\sqrt{100}} \approx 0{,}171$. O intervalo vai de
+$3{,}5 - 0{,}2$ a $3{,}5 + 0{,}2$, e $\frac{0{,}2}{0{,}171} \approx 1{,}17$
+desvio. A chance é perto de $2\Phi(1{,}17) - 1 \approx 0{,}76$. (A média de
+100 dados é discreta, com passo $0{,}01$; a aproximação ignora isso, e o
+erro fica na segunda casa.)
+
+</details>
+
+## A binomial é uma soma de Bernoulli, e a correção de meio ponto
+
+A [12.9 Distribuição binomial](./distribuicao-binomial) já escreveu o número
+de sucessos como uma soma: $X = X_1 + \cdots + X_n$, com $X_i$ a indicadora
+do sucesso no ensaio $i$, uma Bernoulli de parâmetro $p$, todas
+independentes. Cada uma tem $\mu = p$ e $\sigma^2 = p(1 - p)$, positiva
+quando $0 \lt p \lt 1$. Então o teorema vale: com $p$ fixo e $n$ grande,
+$X \sim \operatorname{Bin}(n, p)$ fica perto de
+$\mathcal{N}(np, np(1 - p))$. Foi o primeiro caso conhecido do teorema: de
+Moivre, em 1733, para moedas honestas.
+
+Teste com $X \sim \operatorname{Bin}(100;\ 0{,}5)$: esperança 50, variância
+25, desvio 5. Quanto vale $P(X \le 55)$?
+
+- **Exato**, somando as barras de 0 a 55 no computador: $0{,}8644$.
+- **Pela normal, sem cuidado:** 55 está um desvio acima de 50, e
+  $\Phi(1) \approx 0{,}8413$. Erra na segunda casa.
+- **Pela normal, até 55,5:** $\Phi\left(\frac{55{,}5 - 50}{5}\right) = \Phi(1{,}1) \approx 0{,}8643$.
+  Erra na quarta casa.
+
+<DistribuicaoBarras
+  familia="binomial" n={100} p={0.5} sobrepor="normal"
+  evento={{ate: 55}} correcao x={[30, 70]} tex={null}
+  explorer="binomial-normal"
+  caption="Bin(100; 0,5) com a normal N(50, 25) por cima (terceira cor). As barras de 0 a 55 estão na segunda cor. O painel dá a soma exata dessas barras, 0,8644, e as duas contas da normal: até 55 (0,8413) e até 55,5 (0,8643)."
+/>
+
+De onde vem o meio ponto? Volte à ideia de densidade da 12.11: a chance é
+área. Desenhe cada barra como um **retângulo de largura 1**, do $k - 0{,}5$ ao
+$k + 0{,}5$. A altura é a chance de $k$, e a largura é 1, então a área do
+retângulo é a chance de $k$. Os retângulos de 0 a 55 cobrem o eixo até
+$55{,}5$, e não até 55. A área embaixo da curva até 55 deixa de fora a metade
+direita do retângulo do 55.
+
+<CorrecaoMeioPonto
+  n={100} p={0.5} ate={55} janela={[44, 60]}
+  explorer="correcao-meio-ponto"
+  caption="Um pedaço de Bin(100; 0,5), de 44 a 60, com cada barra desenhada como um retângulo de largura 1 em volta do seu valor. Os retângulos até 55 (primeira cor) terminam em 55,5. A área embaixo da curva até 55 (segunda cor) corta o retângulo do 55 ao meio; a faixa de 55 a 55,5 (terceira cor) é a metade que a correção devolve. Cada retângulo e a área da curva embaixo dele têm quase o mesmo tamanho: perdem um pouco num canto e ganham no outro."
+/>
+
+> **Correção de meio ponto.** Para aproximar pela normal uma variável que só
+> assume valores inteiros, troque cada valor $k$ pelo intervalo de
+> $k - \frac{1}{2}$ a $k + \frac{1}{2}$:
+> $P(X \le k) \approx \Phi\left(\frac{k + 0{,}5 - \mu}{\sigma}\right)$ e
+> $P(X \ge k) \approx 1 - \Phi\left(\frac{k - 0{,}5 - \mu}{\sigma}\right)$.
+
+A correção **não** é parte do teorema: no limite, meio ponto dividido por
+$\sigma\sqrt{n}$ vai a zero, e as duas contas dão o mesmo $\Phi(z)$. Ela é um
+costume que funciona para $n$ moderado, porque faz a área da curva comparar
+com a área dos retângulos certos. Para uma soma de parcelas contínuas
+(exponenciais, uniformes), não há retângulos, e ela não faz sentido.
+
+**Normal ou Poisson?** As duas aproximam a binomial, em situações
+diferentes. Com $p$ **fixo** e $n$ grande, a binomial fica perto da normal
+(esta seção). Com $np = \lambda$ **fixo**, $p$ cada vez menor, ela fica perto
+da $\operatorname{Poisson}(\lambda)$ (12.10). O lote de peças da seção
+anterior, com $p = 0{,}01$ e $n = 30$, é do segundo tipo.
+
+<details>
+<summary>Confira: para Bin(100; 0,5), qual é a aproximação com correção de P(X ≥ 56)? E de P(X = 55)?</summary>
+
+“$X \ge 56$” é o mesmo evento que “não $X \le 55$”, e o retângulo do 56
+começa em $55{,}5$. Então
+$P(X \ge 56) \approx 1 - \Phi\left(\frac{55{,}5 - 50}{5}\right) = 1 - \Phi(1{,}1) \approx 0{,}1357$,
+contra o exato $\approx 0{,}1356$. E $P(X = 55)$ é a área de um retângulo só,
+de $54{,}5$ a $55{,}5$:
+$\Phi(1{,}1) - \Phi(0{,}9) \approx 0{,}0484$, contra o exato $\approx 0{,}0485$.
+Se você usou 56 no primeiro item, achou $1 - \Phi(1{,}2) \approx 0{,}115$:
+cortou ao meio o retângulo do 56.
+
+</details>
+
+## Resolvendo o servidor: o total a cinco terços de desvio da média
+
+Agora a ferramenta está pronta. O total $S = X_1 + \cdots + X_{100}$ é uma
+soma de 100 tempos independentes, todos com a mesma distribuição, esperança
+$\mu = 50$ ms e desvio $\sigma = 30$ ms (finito e positivo). As hipóteses do
+teorema valem, e com $n = 100$ usamos a frase prática: $S$ tem distribuição
+perto de $\mathcal{N}(5\,000,\ 90\,000)$, desvio 300 ms.
+
+**Previsão.** 5 500 ms está 500 ms acima da média, um pouco menos que dois
+desvios (600 ms). Fora de dois desvios, de um lado só, a normal põe cerca de
+$2{,}3\%$; um desvio e meio deixa $6{,}7\%$. A resposta deve ficar entre os
+dois, perto de 5%.
+
+**A conta.** Padronize:
+
+$$
+P(S \gt 5\,500) = P\left(\frac{S - 5\,000}{300} \gt \frac{500}{300}\right) \approx 1 - \Phi\left(\frac{5}{3}\right) = 1 - \Phi(1{,}667) \approx 0{,}0478.
+$$
+
+O $\Phi(1{,}667)$ não está na tabela curta da 12.12; o valor
+$\approx 0{,}9522$ vem do computador ou de uma tabela com mais linhas. Cerca
+de **4,8%** dos lotes passa de 5,5 s: perto de 1 lote em 20. O teto de
+Chebyshev era 36%.
+
+<HistogramaDeSomas
+  fonte="tempo" n={100} escala="soma" limite={5500}
+  semente={3}
+  explorer="servidor-resolvido"
+  caption="Os mesmos 5 000 lotes da abertura, agora com a curva da normal N(5 000, 90 000) por cima. As barras seguem a curva, com um pouco mais de chance à direita do que ela: é a assimetria de cada tempo, que 100 parcelas ainda não apagaram. O painel compara a fração sorteada acima de 5 500 ms com a da normal, 4,78%."
+/>
+
+**Quanto confiar nos 4,8%.** A conta usou só $\mu$ e $\sigma$, e é por isso
+que ela pôde ser feita sem conhecer a forma de cada tempo. Mas a forma ainda
+mexe na resposta com $n = 100$. No modelo da figura (20 ms mais uma
+exponencial), a chance exata, calculada no computador, é $\approx 0{,}0531$:
+a assimetria de cada tempo deixa o total com a cauda direita um pouco mais
+pesada que a da normal, como na tabela da exponencial. Para decidir se o
+contrato é seguro, “cerca de 5%” é a resposta certa; a terceira casa
+depende do modelo de cada tempo, que a equipe não tem.
+
+<details>
+<summary>Confira: se o contrato fosse de 5,6 s, qual seria a chance de estourar pela normal?</summary>
+
+5 600 ms está 600 ms acima da média, exatamente dois desvios:
+$P(S \gt 5\,600) \approx 1 - \Phi(2) \approx 0{,}0228$, cerca de $2{,}3\%$.
+
+</details>
+
+## Quantos sorteios no Monte Carlo: a normal refaz a conta de Chebyshev
+
+A [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) estimou
+$I = \int_0^1 e^{-x^2}\,dx \approx 0{,}746824$ (o valor da 9.55) por Monte
+Carlo, de dois jeitos, e perguntou quantos sorteios garantem um **erro menor
+que $0{,}01$ com chance de $95\%$**. Pela desigualdade de Chebyshev, ela
+chegou a dois números:
+
+- **pontos no quadrado:** a fração de pontos abaixo da curva é uma média de
+  indicadoras, com variância $p(1 - p) \le \frac{1}{4}$ cada, qualquer que
+  seja a integral. Chebyshev pede $n \ge \frac{1/4}{0{,}05 \times 0{,}01^2} = 50\,000$
+  pontos;
+- **média das alturas:** a média de $g(U_i) = e^{-U_i^2}$, com $U_i$
+  uniformes em $[0, 1]$, tem variância $\sigma^2 \approx 0{,}0404$ por
+  sorteio (desvio $\approx 0{,}201$). Chebyshev pede
+  $n \ge \frac{0{,}0404}{0{,}05 \times 0{,}01^2} \approx 8\,080$ sorteios.
+
+A 12.16 avisou que esses números **bastam**, mas são folgados. Refaça as
+duas contas pela normal.
+
+**A ideia.** Pelo teorema central, a média de $n$ sorteios fica perto de
+$\mathcal{N}\left(I, \frac{\sigma^2}{n}\right)$. Na normal, $95\%$ da chance
+fica a até $1{,}96$ desvio do centro (item 1 da reativação). Então o erro
+fica abaixo de $0{,}01$ com chance de $95\%$ quando $1{,}96$ desvio da média
+cabe em $0{,}01$:
+
+$$
+1{,}96 \times \frac{\sigma}{\sqrt{n}} = 0{,}01 \quad\Longrightarrow\quad n = \left(\frac{1{,}96\,\sigma}{0{,}01}\right)^2.
+$$
+
+**Pontos no quadrado, com a cota $\frac{1}{4}$.** O desvio de uma indicadora
+é no máximo $\sqrt{1/4} = \frac{1}{2}$, e
+
+$$
+n = \left(\frac{1{,}96 \times 0{,}5}{0{,}01}\right)^2 = 98^2 = \frac{(1{,}96/0{,}01)^2}{4} = 9\,604.
+$$
+
+Como a de Chebyshev, essa conta não usa o valor da integral: só a cota
+$p(1 - p) \le \frac{1}{4}$.
+
+**Média das alturas, com $\sigma^2 \approx 0{,}0404$.**
+
+$$
+n = \frac{1{,}96^2 \times 0{,}0404}{0{,}01^2} \approx 1\,552.
+$$
+
+| | Chebyshev (12.16) | normal (esta lição) |
+|---|---|---|
+| pontos no quadrado, cota $\frac{1}{4}$ | 50 000 | 9 604 |
+| média das alturas, $\sigma^2 \approx 0{,}0404$ | 8 080 | 1 552 |
+
+Nos dois métodos, a normal pede cerca de **cinco vezes menos** sorteios. A
+razão é a mesma nas duas linhas: as duas contas têm o mesmo
+$\frac{\sigma^2}{0{,}01^2}$, e diferem no fator da frente,
+$\frac{1}{0{,}05} = 20$ em Chebyshev contra $1{,}96^2 \approx 3{,}84$ na
+normal. É a mesma diferença das garrafas da 12.12: Chebyshev não sabe a
+forma e paga por isso; o teorema central dá a forma.
+
+<DensidadeArea
+  funcao={mediaMC} funcaoTex={'\\mathcal{N}\\left(x;\\ 0{,}746824;\\ \\tfrac{0{,}0404}{1\\,552}\\right)'}
+  a={0.736824} b={0.756824}
+  sobrepor={{familia: 'normal', media: 0.746824, variancia: 0.000005}}
+  sobreporTex={'n = 8\\,080'}
+  x={[0.727, 0.767]} yMax={190} marcasX={[0.73, 0.7468, 0.765]}  nome="\overline{X}_n" rotulo="n = 1\,552" rotuloEm={[0.7535, 70]}
+  explorer="monte-carlo-n"
+  caption="A distribuição aproximada da média das alturas, pela normal, com o centro na integral, 0,746824. Traço cheio: n = 1 552 sorteios; a área entre 0,7368 e 0,7568 (erro menor que 0,01) é 95%, no painel. Tracejado: n = 8 080, o número de Chebyshev; a curva é bem mais estreita, e quase toda a área fica dentro da faixa."
+/>
+
+Separe as duas respostas de frente. A de Chebyshev é uma **garantia**:
+vale para qualquer distribuição com aquela variância, em qualquer $n$. A da
+normal é uma **aproximação**: o teorema diz o que acontece no limite, e para
+$n = 1\,552$ o erro dessa aproximação não foi calculado (o teorema de Berry e
+Esseen, da seção da velocidade, daria um teto). Aqui ela é confiável na
+prática, porque $n$ está na casa dos milhares e cada altura $g(U)$ fica
+entre $e^{-1}$ e 1, sem cauda nenhuma. E, como a 12.16 avisou, a variância
+$0{,}0404$ foi calculada com a própria integral; na prática ela é estimada
+com os mesmos sorteios, o que é trabalho da Estatística.
+
+<details>
+<summary>Confira: com a média das alturas, quantos sorteios a normal pede para um erro menor que 0,001, ainda com 95%?</summary>
+
+$n = \frac{1{,}96^2 \times 0{,}0404}{0{,}001^2} \approx 155\,200$. Dividir o
+erro por 10 multiplica o número de sorteios por $10^2 = 100$:
+$1\,552 \times 100 = 155\,200$. É o $\sqrt{n}$ do denominador: cada casa
+decimal a mais de precisão custa cem vezes mais sorteios, pela normal e por
+Chebyshev.
+
+</details>
+
+## Por que esta lição não prova o teorema
+
+Esta lição mostrou o teorema por figuras e por contas exatas, mas não o
+provou. A lei fraca da 12.16 saiu de Chebyshev em poucas linhas; o teorema
+central não sai assim. Vale entender por quê, e o que a prova usa.
+
+**O obstáculo.** A distribuição de $S_n$ é a soma da 12.13 repetida $n$
+vezes, uma parcela de cada vez. Com dados, o computador faz essa conta; para
+uma parcela qualquer e um $n$ qualquer, não existe fórmula para o resultado.
+Uma prova que tentasse acompanhar a distribuição de $S_n$ diretamente
+precisaria controlar todas essas somas de uma vez.
+
+**A saída.** As provas usuais trocam a distribuição por outra função, que
+transforma a soma de variáveis independentes num **produto**. Um exemplo é
+a **função geradora de momentos**, $M_X(t) = \mathbb{E}\left[e^{tX}\right]$.
+Se $X$ e $Y$ são independentes, $e^{tX}$ e $e^{tY}$ também são (12.14), e a
+regra $\mathbb{E}[UV] = \mathbb{E}[U]\,\mathbb{E}[V]$ da 12.13 dá
+
+$$
+M_{X + Y}(t) = \mathbb{E}\left[e^{tX}e^{tY}\right] = M_X(t)\,M_Y(t).
+$$
+
+É a mesma troca que o logaritmo faz da
+[6.6 Propriedades do logaritmo](../../exponenciais-e-logaritmos/propriedades-do-logaritmo),
+só que no sentido inverso: o logaritmo leva produto em soma; aqui, a operação
+difícil de repetir (a soma da 12.13) vira uma multiplicação. Com $n$
+parcelas iguais, a soma repetida $n$ vezes vira uma potência $n$-ésima. O
+caminho da prova, em quatro passos:
+
+$$
+\begin{array}{ll}
+\text{1. a soma vira produto:} & M_{Z_n}(t) = \left(M_Y\!\left(\tfrac{t}{\sqrt{n}}\right)\right)^{n}, \quad Y = \tfrac{X - \mu}{\sigma} \\[6pt]
+\text{2. Taylor perto de } 0 \text{ (9.55):} & M_Y(s) = 1 + \tfrac{s^2}{2} + (\text{termos menores}) \\[6pt]
+\text{3. o limite da 9.52:} & \left(1 + \tfrac{t^2}{2n} + \ldots\right)^{n} \to e^{t^2/2} \\[6pt]
+\text{4. e } e^{t^2/2} \text{ é:} & M_Z(t) \text{ da normal padrão } Z
+\end{array}
+$$
+
+O passo 2 usa $\mathbb{E}[Y] = 0$ e $\mathbb{E}[Y^2] = 1$: o termo de grau 1
+some e o de grau 2 vale $\frac{s^2}{2}$. O passo 4 é uma conta do curso
+(exercício 13).
+
+**O que falta para isso virar prova.** Três coisas, todas fora do curso:
+
+- os “termos menores” do passo 2 precisam ser controlados com cuidado, para
+  o limite do passo 3 valer;
+- falta um teorema que diga que, se $M_{Z_n}(t) \to M_Z(t)$, então
+  $P(Z_n \le z) \to \Phi(z)$. Essa ponte da função transformada de volta para
+  as chances é um teorema de análise (o teorema da continuidade de Lévy, no
+  caso da função característica);
+- $M_X(t)$ pode não existir: há distribuições com variância finita em que
+  $\mathbb{E}\left[e^{tX}\right] = +\infty$ para todo $t \gt 0$, porque a cauda
+  cai devagar demais. Por isso a prova geral usa a **função característica**,
+  $\mathbb{E}\left[e^{itX}\right]$, com o número complexo $i$: ela existe
+  para toda variável, mas exige números complexos.
+
+Há também provas sem essas funções (a de Lindeberg, por substituição, é uma
+delas), e todas pedem mais análise do que este curso tem. A história mostra
+o tamanho da tarefa: de Moivre tratou as moedas em 1733, e a versão geral só
+teve prova completa no começo do século XX.
+
+<details>
+<summary>Confira: por que a função geradora de momentos é útil para somas de variáveis independentes, e não para somas quaisquer?</summary>
+
+Porque o passo $\mathbb{E}\left[e^{tX}e^{tY}\right] = \mathbb{E}\left[e^{tX}\right]\mathbb{E}\left[e^{tY}\right]$
+usa a independência: a esperança de um produto só se separa assim para
+variáveis independentes (12.13). Com $Y = X$, por exemplo,
+$\mathbb{E}\left[e^{tX}e^{tX}\right] = M_X(2t)$, que em geral não é
+$M_X(t)^2$.
+
+</details>
+
+## Como os artigos e os livros escrevem
+
+**Convergência em distribuição.** O tipo de convergência do teorema central
+tem nome: $Z_n$ **converge em distribuição** para $Z \sim \mathcal{N}(0, 1)$
+quando $P(Z_n \le z) \to P(Z \le z)$ em todo $z$ (em todo $z$ em que a
+acumulada do limite é contínua; a de $Z$ é contínua em toda parte). A
+escrita mais comum:
+
+$$
+\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1).
+$$
+
+O $d$ em cima da seta é de “distribuição”. Há outras escritas para a mesma
+coisa: $\xrightarrow{\mathcal{D}}$, $\xrightarrow{\mathcal{L}}$ (de “lei”),
+$\Rightarrow$ e $\rightsquigarrow$.
+
+Separe de frente as duas convergências deste fim de curso. A lei dos grandes
+números é uma convergência **em probabilidade**, de uma variável para um
+**número**: $\overline{X}_n \xrightarrow{P} \mu$, como a 12.16 escreveu. O teorema central é uma
+convergência **em distribuição**, de uma variável para uma
+**distribuição**: o limite não é um número, é uma forma.
+
+**A forma dos artigos.** Nos artigos de estatística e de aprendizado de
+máquina, o teorema costuma aparecer multiplicando a diferença por $\sqrt{n}$,
+sem dividir por $\sigma$:
+
+$$
+\sqrt{n}\,\left(\overline{X}_n - \mu\right) \xrightarrow{d} \mathcal{N}\left(0, \sigma^2\right).
+$$
+
+É o mesmo teorema: multiplique a versão da média por $\sigma$, e a normal
+padrão vira uma normal de variância $\sigma^2$ (a regra
+$\operatorname{Var}(\sigma Z) = \sigma^2$ da 12.8). A frase dos artigos
+“o estimador é $\sqrt{n}$-consistente e assintoticamente normal” fala disto:
+o erro encolhe como $\frac{1}{\sqrt{n}}$, e a forma dele, ampliada, é normal.
+
+**A escrita “aproximadamente”.** Para um $n$ fixo, escreve-se
+$\overline{X}_n \approx \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)$ ou
+$\overline{X}_n \overset{\text{aprox.}}{\sim} \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)$.
+É a frase prática da seção da média, e não um limite.
+
+<details>
+<summary>Confira: um artigo escreve √n (θ̂ₙ − θ) →d N(0, 4). Perto, qual é o desvio de θ̂ₙ com n = 400?</summary>
+
+A variância do limite é 4, e o desvio, 2. Dividindo por $\sqrt{n}$, o
+desvio de $\hat{\theta}_n - \theta$ fica perto de $\frac{2}{\sqrt{400}} = 0{,}1$.
+(O $\hat{\theta}_n$, “teta chapéu”, é uma estimativa de $\theta$ calculada com
+$n$ dados: assunto da Estatística.)
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: doze uniformes no lugar de uma normal
+
+Os computadores antigos sorteavam uma normal padrão somando doze uniformes em
+$[0, 1]$ e subtraindo 6 (seção do teorema). Quão boa é essa receita para
+$P(S_{12} - 6 \le 1)$?
+
+**Previsão.** A uniforme é simétrica, e a tabela mostrou que ela fica perto
+da normal com cinco parcelas. Com doze, a resposta deve ficar perto de
+$\Phi(1) \approx 0{,}8413$, com erro na terceira casa.
+
+**Solução.** A soma padronizada é $S_{12} - 6$ (esperança 6, variância 1).
+Pelo teorema, $P(S_{12} - 6 \le 1) \approx \Phi(1) \approx 0{,}8413$. A
+distribuição exata da soma de uniformes é conhecida, e a conta exata, no
+computador, dá $\approx 0{,}8393$: erro de $0{,}002$.
+
+Mas a receita falha longe do centro. $S_{12}$ fica sempre entre 0 e 12, então
+$S_{12} - 6$ nunca passa de 6. A normal padrão dá a $\lvert Z \rvert \gt 6$ a
+chance $\approx 2 \times 10^{-9}$, pequena, mas positiva. Para uma simulação
+que precisa de eventos raros (perdas extremas, por exemplo), a receita não
+serve: o teorema aproxima bem as chances **grandes**, e não diz nada sobre a
+razão entre chances muito pequenas.
+
+### Exemplo 2: a capacidade do elevador
+
+*Pause e tente.* Um elevador leva até 1 000 kg. Doze pessoas entram, com
+pesos independentes de esperança 75 kg e desvio 15 kg. Qual é, perto, a
+chance de passar do limite?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** Doze pessoas pesam em média 900 kg, 100 kg abaixo do limite. O
+desvio do total é $15\sqrt{12} \approx 52$ kg, e 100 kg são quase dois
+desvios. A resposta deve ficar perto de $2$ a $3\%$.
+
+**Conta.** O total $S$ tem esperança $12 \times 75 = 900$ e desvio
+$15\sqrt{12} \approx 51{,}96$ kg. Pela normal,
+
+$$
+P(S \gt 1\,000) \approx 1 - \Phi\left(\frac{100}{51{,}96}\right) = 1 - \Phi(1{,}92) \approx 0{,}027.
+$$
+
+Cerca de $2{,}7\%$. Duas ressalvas: com $n = 12$, a resposta é uma
+aproximação (o peso de uma pessoa não é muito torto, e isso ajuda); e a
+independência é hipótese de modelo. Um time de basquete que entra junto não
+são doze pesos independentes.
+
+</details>
+
+### Exemplo 3: o classificador da 12.9, agora pela normal
+
+*Pause e tente.* O Exemplo 4 da 12.9 tinha um classificador com 90% de
+acurácia avaliado em 400 exemplos: $X \sim \operatorname{Bin}(400;\ 0{,}9)$,
+esperança 360, desvio 6. Chebyshev garantia
+$P(349 \le X \le 371) \ge 0{,}75$, e a soma exata das barras, no computador,
+deu $\approx 0{,}9454$. Quanto dá a normal com a correção de meio ponto?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** De 349 a 371 é quase dois desvios de cada lado de 360. A normal
+deve dar perto de $95\%$, como o exato.
+
+**Conta.** Com a correção, o intervalo vai de $348{,}5$ a $371{,}5$, ou seja,
+$11{,}5$ de cada lado de 360. Em desvios, $\frac{11{,}5}{6} \approx 1{,}917$.
+Então
+
+$$
+P(349 \le X \le 371) \approx 2\Phi(1{,}917) - 1 \approx 0{,}9447.
+$$
+
+Erra o exato, $0{,}9454$, na quarta casa. Sem a correção, com
+$\frac{11}{6} \approx 1{,}833$, daria $\approx 0{,}933$. E sem a forma (só
+Chebyshev), $0{,}75$.
+
+</details>
+
+### Exemplo 4: o arredondamento de uma planilha
+
+*Pause e tente.* Uma planilha arredonda 100 valores para o real mais
+próximo antes de somar. Suponha que cada erro de arredondamento seja
+uniforme entre $-$R\$ 0,50 e R\$ 0,50, e que os erros sejam independentes.
+Com que chance o total arredondado erra o total verdadeiro em mais de
+R\$ 5?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** Cada erro tem desvio pequeno, perto de 30 centavos. O total de
+100 erros tem desvio dez vezes maior, perto de R\$ 3. Errar mais de R\$ 5 é
+pouco menos de dois desvios, dos dois lados: deve dar perto de $8$ a $10\%$.
+
+**Conta.** Um erro uniforme num intervalo de largura 1 tem esperança 0 e
+variância $\frac{1^2}{12} = \frac{1}{12}$ (12.11). A soma de 100 tem
+variância $\frac{100}{12} \approx 8{,}33$ e desvio $\approx 2{,}887$. Pela
+normal, e pela simetria,
+
+$$
+P(\lvert E \rvert \gt 5) \approx 2\left(1 - \Phi\left(\frac{5}{2{,}887}\right)\right) = 2(1 - \Phi(1{,}732)) \approx 0{,}083.
+$$
+
+Cerca de $8{,}3\%$. Os erros não se acumulam linearmente: o pior caso, todos
+os 100 erros de 50 centavos para o mesmo lado, dá R\$ 50, mas um erro maior
+que R\$ 5 já é raro. É o $\sqrt{n}$ outra vez.
+
+</details>
+
+## Erros comuns
+
+- **Achar que as parcelas viram normais.** O que se aproxima da normal é a
+  soma (ou a média) padronizada. Cada tempo de requisição continua com a
+  mesma forma torta, em qualquer $n$ (seção da média, contraexemplo).
+- **Padronizar com o desvio errado.** O desvio da soma de $n$ parcelas
+  independentes é $\sigma\sqrt{n}$, e não $\sigma$ nem $n\sigma$. No
+  servidor, dividir por 30 daria $z \approx 16{,}7$ e chance praticamente 0;
+  dividir por $100 \times 30 = 3\,000$ daria $z \approx 0{,}17$ e chance de
+  43%. O certo é 300 (seção da padronização).
+- **Usar sem independência.** Somar a mesma variável $n$ vezes não produz
+  sino nenhum (seção das hipóteses).
+- **Confiar em “$n \ge 30$”.** Com parcelas muito tortas, 30 é pouco: veja a
+  $\operatorname{Bin}(30;\ 0{,}01)$ e a tabela da exponencial (seção da
+  velocidade).
+- **Ler o teorema como uma afirmação sobre alturas.** Ele fala de acumuladas:
+  a soma de passos $\pm 1$ tem barras do dobro da curva e barras que nem
+  existem, e a acumulada converge mesmo assim (seção do teorema).
+- **Tratar a resposta da normal como garantia.** Para $n$ fixo, ela é uma
+  aproximação com erro desconhecido nesta lição; a de Chebyshev é que é
+  garantia (seção do Monte Carlo).
+- **Confundir as duas leis.** A lei dos grandes números diz que
+  $\overline{X}_n \to \mu$; o teorema central, que as flutuações em volta de
+  $\mu$ têm tamanho $\frac{\sigma}{\sqrt{n}}$ e forma normal (seção da
+  média).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Um tempo de resposta tem distribuição torta. Se a soma de 100 deles fica perto da normal, por que o tempo de uma requisição não é normal?</summary>
+
+Porque o teorema fala da soma, e não das parcelas. A distribuição de uma
+requisição é a mesma em qualquer lote: o que muda com $n$ é a soma, que
+mistura muitas parcelas independentes. A forma de sino é da soma. Por isso a
+12.12 pôde dizer que tempos de resposta costumam **não** ser normais, e esta
+lição dizer que o total deles é perto de normal: as duas coisas valem.
+
+</details>
+
+<details>
+<summary>2. O teorema diz que S_n converge para a distribuição N(nμ, nσ²)?</summary>
+
+Não. Essa “distribuição de chegada” muda com $n$, e por isso não é o limite
+de nada; $S_n$ mesmo se espalha sem fim e não converge. O teorema fala de
+$Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}$, que converge em distribuição para
+a normal padrão. Escrever “$S_n$ perto de $\mathcal{N}(n\mu, n\sigma^2)$” é a
+forma de usar o teorema para um $n$ fixo, sabendo que é uma aproximação.
+
+</details>
+
+<details>
+<summary>3. Por que o desvio da soma de independentes cresce como √n, e não como n?</summary>
+
+Porque o que se soma são as variâncias: $\operatorname{Var}(S_n) = n\sigma^2$,
+e o desvio é a raiz, $\sigma\sqrt{n}$. As covariâncias são 0 pela
+independência. Na linguagem de todo dia: resultados altos de umas parcelas são
+em parte compensados por resultados baixos de outras. Sem independência (a
+mesma variável somada $n$ vezes) não há compensação, e o desvio é $n\sigma$.
+
+</details>
+
+<details>
+<summary>4. A correção de meio ponto faria sentido para o total de 100 tempos de requisição?</summary>
+
+Não. A correção existe porque uma variável de valores inteiros tem a chance
+concentrada em barras, e cada barra ocupa um intervalo de largura 1. O total
+de tempos é contínuo: não tem barras, e $P(S \le 5\,500) = P(S \lt 5\,500)$.
+Não há meio ponto a devolver.
+
+</details>
+
+<details>
+<summary>5. Na média das alturas do Monte Carlo, Chebyshev pediu 8 080 sorteios e a normal, 1 552. Qual dos dois números é "o certo"?</summary>
+
+Os dois respondem a perguntas diferentes. 8 080 **garante** a meta para
+qualquer distribuição com aquela variância, mas é folgado. 1 552 é o número
+que a normal **estima** como suficiente; ele usa a forma do sino, que só vale
+no limite, e o erro dessa estimativa para $n$ fixo não foi calculado. Na
+prática, com $n$ na casa dos milhares e $g(U)$ limitada, a estimativa da
+normal é a que se usa.
+
+</details>
+
+<details>
+<summary>6. Por que não basta que as parcelas sejam independentes, sem variância finita?</summary>
+
+Porque a padronização divide por $\sigma\sqrt{n}$, e sem variância finita não
+há $\sigma$. E não é só um problema de fórmula: a média de variáveis de
+Cauchy independentes tem a mesma distribuição de Cauchy de uma variável
+só, para todo $n$. A média não se concentra e não fica normal.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada variável fica perto da normal pelo teorema central, e por
+   quê.
+   (a) O número de caras em 500 lançamentos de uma moeda honesta.
+   (b) O maior de 500 tempos de resposta independentes.
+   (c) 50 vezes o resultado de um único dado.
+   (d) A soma de 1 000 tempos de espera exponenciais independentes, todos
+   com a mesma taxa.
+   (e) A média de 100 variáveis de Cauchy independentes.
+2. $S$ é a soma de 48 dados independentes. Quanto valem $\mathbb{E}[S]$,
+   $\operatorname{Var}(S)$ e o desvio de $S$? Qual é o $z$ de $S = 180$?
+
+### 2. Explicação
+
+3. Um colega diz: “a lei dos grandes números diz que $\overline{X}_n - \mu$
+   vai a zero; o teorema central diz que ele fica perto de uma normal. Um
+   dos dois está errado.” Explique por que os dois estão certos.
+4. Explique, com os retângulos de largura 1, por que
+   $P(X \le 55)$ e $P(X \lt 56)$ pedem o mesmo meio ponto, $55{,}5$, numa
+   variável de valores inteiros.
+
+### 3. Aplicação direta
+
+5. Os tempos de resposta da 12.12 têm esperança 200 ms e desvio 150 ms (e a
+   12.12 mostrou que eles não são normais). A média de 36 tempos
+   independentes passa de 250 ms com que chance, perto?
+6. Para a soma $S$ de 48 dados do exercício 2, calcule $P(S \ge 180)$ pela
+   normal com a correção de meio ponto.
+
+### 4. Variação
+
+7. Quantos dados é preciso lançar para que a média fique a até $0{,}1$ de
+   $3{,}5$ com chance de $95\%$, pela normal? E por Chebyshev?
+8. A 12.13 mostrou que a soma de Poisson independentes é Poisson. Então
+   $X \sim \operatorname{Poisson}(100)$ tem a distribuição da soma de 100
+   variáveis $\operatorname{Poisson}(1)$ independentes. Use isso para
+   aproximar $P(X \ge 120)$ pela normal, com a correção.
+
+### 5. Problema misto
+
+9. Um teste instável falha com chance $0{,}05$ em cada execução, de forma
+   independente (12.4). Em 2 000 execuções, qual é, pela normal com
+   correção, a chance de mais de 120 falhas?
+10. A peça da 9.50 tem vida exponencial de média 1 000 h. Uma máquina usa
+    uma peça de cada vez e troca na hora em que ela queima; o estoque tem
+    30 peças, com vidas independentes. (a) Quanto valem a esperança e o
+    desvio do tempo total até acabar o estoque? (b) Pela normal, com que
+    chance o estoque dura menos de 25 000 h? (c) A conta exata, no
+    computador, dá $\approx 0{,}1821$. Por que a normal erra um pouco, e
+    para que lado você esperaria o erro numa pergunta sobre a cauda
+    **direita** (durar mais de 40 000 h)?
+
+### 6. Justificativa
+
+11. Mostre, com as regras da 12.7, da 12.8 e da 12.14, que
+    $Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}$ tem esperança 0 e variância 1,
+    e diga em que passo a independência entra.
+12. Seja $S_n = nX_1$, com $X_1$ um dado. (a) Calcule
+    $P\left(\frac{S_n - n\mu}{\sigma\sqrt{n}} \le 1\right)$ para $n = 1$ e
+    para $n = 100$. (b) Explique por que esse número não se aproxima de
+    $\Phi(1)$, e qual hipótese do teorema falha.
+13. Seja $Z \sim \mathcal{N}(0, 1)$. (a) Mostre que
+    $\mathbb{E}\left[e^{tZ}\right] = e^{t^2/2}$ para todo $t$ real,
+    completando o quadrado no expoente. (b) Use (a) e a regra do produto da
+    seção da prova para concluir que, se $X$ e $Y$ são normais padrão
+    independentes, $M_{X + Y}(t) = e^{t^2}$, a função geradora de
+    $\mathcal{N}(0, 2)$.
+
+<details>
+<summary>Dica do 10</summary>
+
+Em (a), use $\mathbb{E}$ e $\operatorname{Var}$ de uma exponencial (12.11) e
+some 30. Em (c), lembre a tabela da exponencial: com poucas parcelas, a soma
+ainda tem a cauda da direita mais longa que a da normal.
+
+</details>
+
+<details>
+<summary>Dica do 13</summary>
+
+$\mathbb{E}\left[e^{tZ}\right] = \int_{-\infty}^{+\infty} e^{tz}\,\frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}\,dz$.
+Junte os expoentes: $tz - \frac{z^2}{2} = -\frac{(z - t)^2}{2} + \frac{t^2}{2}$
+(confira desenvolvendo o quadrado). O fator $e^{t^2/2}$ sai da integral, e o
+que sobra é a densidade de uma normal de média $t$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Sim: o número de caras é $\operatorname{Bin}(500;\ 0{,}5)$, soma de 500
+   indicadoras independentes, com variância positiva.
+   (b) Não pelo teorema central: o máximo não é uma soma. (Ele tem os seus
+   próprios teoremas de limite, fora do curso.)
+   (c) Não: $50X_1$ é a mesma variável somada 50 vezes, sem independência.
+   Tem seis valores, 50 a 300, com chance $\frac{1}{6}$ cada.
+   (d) Sim: i.i.d. com variância $\frac{1}{\lambda^2}$, finita e positiva.
+   Com 1 000 parcelas, a assimetria que sobra é pequena (tabela da
+   exponencial).
+   (e) Não: a Cauchy não tem variância, e a média de Cauchy é Cauchy.
+2. $\mathbb{E}[S] = 48 \times 3{,}5 = 168$;
+   $\operatorname{Var}(S) = 48 \times \frac{35}{12} = 140$; desvio
+   $\sqrt{140} \approx 11{,}83$. O $z$ de 180 é
+   $\frac{180 - 168}{11{,}83} \approx 1{,}01$.
+3. Os dois falam de coisas diferentes. A diferença $\overline{X}_n - \mu$ vai
+   a zero, e é isso que a lei dos grandes números diz. O teorema central não
+   fala dessa diferença, e sim dela multiplicada por $\frac{\sqrt{n}}{\sigma}$,
+   um número que cresce sem limite. A diferença encolhe como
+   $\frac{1}{\sqrt{n}}$, e a ampliação por $\sqrt{n}$ compensa isso
+   exatamente: o resultado fica de tamanho fixo, perto de uma normal padrão.
+   Se você respondeu que “as duas valem para $n$ diferentes”, faltou a
+   ampliação.
+4. Numa variável de valores inteiros, $X \lt 56$ e $X \le 55$ são o mesmo
+   evento, porque não existe valor entre 55 e 56. Os retângulos das barras de
+   0 a 55 cobrem o eixo até $55{,}5$, que é onde começa o retângulo do 56.
+   Então as duas perguntas pedem a área da curva até $55{,}5$. Usar 55 corta
+   o último retângulo ao meio; usar 56 conta meio retângulo a mais.
+5. A média tem esperança 200 e desvio $\frac{150}{\sqrt{36}} = 25$ ms, e
+   250 está dois desvios acima:
+   $P(\overline{X}_{36} \gt 250) \approx 1 - \Phi(2) \approx 0{,}0228$. Os
+   tempos não são normais, mas a média de 36 deles é perto de normal (com o
+   cuidado da seção da velocidade: tempos tortos pedem $n$ maior para a
+   mesma precisão). Se você achou $1 - \Phi\left(\frac{50}{150}\right) \approx 0{,}37$,
+   usou o desvio de um tempo, e não o da média.
+6. Com a correção, “$S \ge 180$” começa em $179{,}5$:
+   $P(S \ge 180) \approx 1 - \Phi\left(\frac{179{,}5 - 168}{11{,}83}\right) = 1 - \Phi(0{,}972) \approx 0{,}166$.
+   A conta exata (soma da 12.13 repetida 48 vezes, no computador) dá
+   $\approx 0{,}1660$. Sem a correção, $1 - \Phi(1{,}01) \approx 0{,}155$.
+7. Pela normal, $1{,}96 \times \frac{1{,}708}{\sqrt{n}} = 0{,}1$, então
+   $\sqrt{n} \approx 33{,}47$ e $n \approx 1\,120{,}5$: 1 121 dados. Por
+   Chebyshev, $\frac{35/12}{n \times 0{,}1^2} \le 0{,}05$ pede
+   $n \ge 5\,833{,}3$: 5 834 dados, cerca de cinco vezes mais, como no Monte
+   Carlo.
+8. Cada $\operatorname{Poisson}(1)$ tem esperança 1 e variância 1 (12.10),
+   então $X$ tem esperança 100 e desvio 10. Com a correção,
+   $P(X \ge 120) \approx 1 - \Phi\left(\frac{119{,}5 - 100}{10}\right) = 1 - \Phi(1{,}95) \approx 0{,}0256$.
+   O exato é $\approx 0{,}0282$: a Poisson é torta para a direita, como a
+   exponencial, e a normal subestima a cauda direita.
+9. O número de falhas é $\operatorname{Bin}(2\,000;\ 0{,}05)$, esperança 100,
+   variância $2\,000 \times 0{,}05 \times 0{,}95 = 95$, desvio
+   $\approx 9{,}75$. “Mais de 120” é $X \ge 121$, que começa em $120{,}5$:
+   $1 - \Phi\left(\frac{20{,}5}{9{,}75}\right) = 1 - \Phi(2{,}10) \approx 0{,}018$.
+   (O exato, no computador, é $\approx 0{,}0199$; a binomial com $p$ pequeno
+   ainda é um pouco torta para a direita.) Se você usou 120, achou
+   $1 - \Phi(2{,}05) \approx 0{,}020$ por acaso perto do exato, mas pelo
+   motivo errado: “mais de 120” não inclui o 120.
+10. (a) Cada vida tem esperança 1 000 h e desvio 1 000 h (12.11). O total de
+    30 tem esperança 30 000 h e desvio $1\,000\sqrt{30} \approx 5\,477$ h.
+    (b) $25\,000$ está $\frac{5\,000}{5\,477} \approx 0{,}913$ desvio abaixo:
+    $P \approx \Phi(-0{,}913) \approx 0{,}181$.
+    (c) A soma de 30 exponenciais ainda é um pouco torta para a direita
+    (tabela da exponencial). Aqui o erro é pequeno, $0{,}1807$ contra
+    $0{,}1821$. Na cauda direita, a soma verdadeira tem mais chance que a
+    normal, e por isso a normal **subestimaria** $P(S \gt 40\,000)$:
+    $z \approx 1{,}83$, com $1 - \Phi(1{,}83) \approx 0{,}034$ contra o exato
+    $\approx 0{,}043$.
+11. Pela linearidade (12.7),
+    $\mathbb{E}[S_n] = \mathbb{E}[X_1] + \cdots + \mathbb{E}[X_n] = n\mu$,
+    então $\mathbb{E}[S_n - n\mu] = 0$, e dividir por $\sigma\sqrt{n}$
+    mantém o 0. Pela 12.14, com as parcelas independentes, as covariâncias
+    são 0 e $\operatorname{Var}(S_n) = n\sigma^2$. Pela 12.8, somar a
+    constante $-n\mu$ não muda a variância, e dividir por $\sigma\sqrt{n}$ a
+    divide por $n\sigma^2$: o resultado é 1. A independência entra só na
+    variância; a esperança vale sem ela.
+12. (a) $\frac{nX_1 - 3{,}5n}{1{,}708\sqrt{n}} = \sqrt{n}\,\frac{X_1 - 3{,}5}{1{,}708}$.
+    Com $n = 1$, o evento é $X_1 \le 3{,}5 + 1{,}708 = 5{,}208$, com chance
+    $\frac{5}{6} \approx 0{,}833$. Com $n = 100$, é
+    $X_1 \le 3{,}5 + \frac{1{,}708}{10} \approx 3{,}67$, com chance
+    $\frac{3}{6} = 0{,}5$. (b) Falta a independência. A variância de $nX_1$
+    é $n^2\sigma^2$, e não $n\sigma^2$, então dividir por $\sigma\sqrt{n}$
+    nem padroniza: a variável tem variância $n$, que cresce sem limite, e a
+    chance de ficar abaixo de 1 vai para $\frac{1}{2}$. Padronizando pelo
+    desvio certo, $n\sigma$, sobra o dado padronizado, que nunca muda com $n$.
+    Se você achou $\Phi(1) \approx 0{,}84$, aplicou o teorema sem conferir a
+    hipótese.
+13. (a) $\mathbb{E}\left[e^{tZ}\right] = \int_{-\infty}^{+\infty} \frac{1}{\sqrt{2\pi}}\,e^{tz - z^2/2}\,dz$.
+    Como $-\frac{(z - t)^2}{2} = -\frac{z^2}{2} + tz - \frac{t^2}{2}$, vale
+    $tz - \frac{z^2}{2} = -\frac{(z - t)^2}{2} + \frac{t^2}{2}$. Então
+    $\mathbb{E}\left[e^{tZ}\right] = e^{t^2/2}\int_{-\infty}^{+\infty} \frac{1}{\sqrt{2\pi}}\,e^{-(z - t)^2/2}\,dz = e^{t^2/2} \times 1$,
+    porque o integrando é a densidade $\mathcal{N}(z; t, 1)$ (12.12), de
+    área 1. (b) Pela independência,
+    $M_{X + Y}(t) = M_X(t)\,M_Y(t) = e^{t^2/2}\,e^{t^2/2} = e^{t^2}$. Pela
+    parte (a) aplicada a $\sqrt{2}\,Z$, que é $\mathcal{N}(0, 2)$:
+    $\mathbb{E}\left[e^{t\sqrt{2}Z}\right] = e^{(\sqrt{2}t)^2/2} = e^{t^2}$.
+    É a mesma função, como a 12.15 prometia ($X + Y \sim \mathcal{N}(0, 2)$).
+
+</details>
+
+## Revisão curta
+
+- **A ideia central.** A soma de muitas parcelas independentes, de mesma
+  distribuição e variância finita e positiva, padronizada, tem acumulada
+  perto da $\Phi$ da normal padrão, qualquer que seja a forma da parcela:
+  $P\left(\frac{S_n - n\mu}{\sigma\sqrt{n}} \le z\right) \to \Phi(z)$ para
+  todo $z$.
+- **De onde vem a forma.** Da soma da 12.13 repetida: cada parcela nova
+  arredonda o desenho (1 dado plano, 2 em triângulo, 3 com laterais curvas).
+- **Os tamanhos.** A soma tem esperança $n\mu$ e desvio $\sigma\sqrt{n}$; a
+  média, esperança $\mu$ e desvio $\frac{\sigma}{\sqrt{n}}$, o futuro erro
+  padrão.
+- **As duas leis.** A dos grandes números diz para onde a média vai; o
+  teorema central, o tamanho e a forma das flutuações.
+- **Quando usar.** Somas e médias de muitas parcelas independentes: totais de
+  tempos, de sinistros, contagens binomiais (com a correção de meio ponto),
+  erros de Monte Carlo.
+- **Cuidados.** Sem independência ou sem variância finita, falha. É um
+  teorema de limite: para $n$ fixo, a resposta é aproximada, pior para
+  parcelas tortas, e “$n \ge 30$” é costume, não teorema. Ele fala de
+  acumuladas, não de alturas.
+- **O servidor.** $P(S \gt 5\,500) \approx 1 - \Phi\left(\frac{5}{3}\right) \approx 4{,}8\%$,
+  contra o teto de 36% de Chebyshev.
+
+## O fim deste curso, e o que vem depois
+
+Esta é a última lição do curso de Probabilidade. Ele começou com uma
+pergunta: como raciocinar com números quando o resultado ainda não
+aconteceu? A Parte I deu chances a eventos, com pesos, condições e a regra de
+Bayes. A Parte II trocou eventos por variáveis, com esperança e variância, e
+deu nome às famílias que aparecem em toda parte. A Parte III passou para as
+variáveis contínuas, com a densidade e a normal. A Parte IV juntou várias
+variáveis e terminou com os dois teoremas de limite: a lei dos grandes
+números, que liga a frequência observada à probabilidade, e o teorema
+central, que diz o tamanho e a forma do que sobra.
+
+Até aqui, a distribuição era sempre **conhecida**: o dado honesto, a peça de
+vida média 1 000 h, o servidor com média 50 ms. O próximo curso deste
+capítulo, a **Estatística**, inverte a pergunta. Os dados chegam, e a
+distribuição é que é desconhecida. Ela vai usar esta lição logo no começo:
+
+- a média de uma amostra estima a esperança $\mu$, e o desvio dela,
+  $\frac{\sigma}{\sqrt{n}}$, ganha o nome de **erro padrão**;
+- como $\sigma$ também é desconhecido, ele é estimado com os mesmos dados, e
+  é ali que aparece a variância com $n - 1$;
+- o teorema central permite dizer “a média verdadeira está, com 95% de
+  confiança, a até $1{,}96$ erro padrão da média medida”: é o
+  **intervalo de confiança**, cuja interpretação correta é mais sutil do que
+  a frase parece, e que a Estatística trata com o cuidado que ela pede;
+- depois vêm os testes de hipótese, a máxima verossimilhança (que justifica
+  a perda logarítmica do deep learning) e a inferência bayesiana, que é a
+  regra de Bayes da 12.5 aplicada a distribuições inteiras.

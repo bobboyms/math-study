@@ -1,0 +1,1801 @@
+---
+title: Distribuição conjunta
+---
+
+import ConjuntaTabela from '@site/src/components/ConjuntaTabela';
+import ConjuntaPlano from '@site/src/components/ConjuntaPlano';
+import AreaModel from '@site/src/components/AreaModel';
+import Superficie3D from '@site/src/components/Superficie3D';
+import MapaDeNivel from '@site/src/components/MapaDeNivel';
+
+export const virgula = (v, c = 2) => String(Number(v.toFixed(c))).replace('.', '{,}');
+
+export const seguro = [
+  [0.40, 0.15, 0.05],
+  [0.08, 0.12, 0.10],
+  [0.02, 0.03, 0.05],
+];
+
+export const seguroProduto = [
+  [0.30, 0.18, 0.12],
+  [0.15, 0.09, 0.06],
+  [0.05, 0.03, 0.02],
+];
+
+export const faces = [1, 2, 3, 4, 5, 6];
+
+export const dadosSeparados = faces.map(() => faces.map(() => 1 / 36));
+
+export const cimaEBaixo = faces.map((x) => faces.map((y) => (x + y === 7 ? 1 / 6 : 0)));
+
+export const sinal = (v, c = 2) => (Math.abs(v - Number(v.toFixed(c))) < 1e-9 ? '=' : '\\approx');
+
+export const sino = (x, y) => Math.exp(-(x * x + y * y) / 2) / (2 * Math.PI);
+
+# Distribuição conjunta
+
+## Problema motivador: dois servidores, um depois do outro
+
+Uma requisição passa por dois servidores, um depois do outro: primeiro o de
+autenticação, depois o de dados. Chame de $X$ o tempo de resposta do primeiro
+e de $Y$ o do segundo, em segundos. O painel de monitoramento mostra, para
+cada servidor **separado**, o histograma dos tempos, e os dois histogramas são
+planos: cada tempo é uniforme em $[0, 1]$, com densidade 1 nesse intervalo
+(a uniforme da [12.11 Densidade de probabilidade](./densidade-de-probabilidade)).
+
+A equipe quer saber duas coisas:
+
+- qual a chance de a requisição inteira, que demora $X + Y$, levar no máximo
+  meio segundo?
+- qual a chance de o primeiro servidor demorar mais que o segundo?
+
+Os dois histogramas parecem dizer tudo sobre os servidores. Mas veja a figura.
+Ela sorteia 300 requisições em três situações. Na primeira, os dois servidores
+não têm nada a ver um com o outro. As outras duas são casos extremos,
+inventados para mostrar o ponto: os dois tempos são sempre iguais ($Y = X$),
+ou um compensa o outro exatamente ($Y = 1 - X$).
+
+<ConjuntaPlano
+  cenarios={[
+    {botao: 'Sem ligação', tipo: 'independentes', painel: ['\\text{sem ligação: } P(X + Y \\le 0{,}5) = \\tfrac{1}{8} = 0{,}125 \\text{ (calculado adiante)}']},
+    {botao: 'Y = X', tipo: 'iguais', painel: ['Y = X:\\ X + Y = 2X \\le 0{,}5 \\text{ quando } X \\le 0{,}25, \\text{ e } P = \\tfrac{1}{4}']},
+    {botao: 'Y = 1 − X', tipo: 'opostos', painel: ['Y = 1 - X:\\ X + Y = 1 \\text{ sempre, e } P = 0']},
+  ]}
+  regioes={[{poligono: [[0, 0], [0.5, 0], [0, 0.5]], tex: 'x + y \\le 0{,}5', at: [0.42, 0.36]}]}
+  margX={() => 1}
+  margY={() => 1}
+  margMax={1.6}
+  explorer="servidores-motivador"
+  caption="Cada ponto é uma requisição sorteada: o primeiro tempo X na horizontal, o segundo Y na vertical. Em cima e à direita, os histogramas de X e de Y sozinhos (a linha tracejada é a densidade 1). Troque de situação: os dois histogramas continuam planos nas três, mas os pontos se arrumam de jeitos diferentes, e a fração deles no triângulo x + y ≤ 0,5 muda."
+/>
+
+Nas três situações, o histograma de cada servidor é o mesmo. E a chance de a
+soma ficar abaixo de meio segundo é $\frac{1}{8}$, $\frac{1}{4}$ ou $0$. Então
+a resposta **não** está nos dois histogramas separados. Ela depende de como
+os dois tempos se combinam em cada requisição: de onde caem os **pares**
+$(X, Y)$.
+
+> **Pergunta central:** quando duas quantidades incertas saem do mesmo
+> experimento, o que é preciso saber sobre elas **juntas**, além da
+> distribuição de cada uma? E como recuperar, a partir disso, cada uma
+> sozinha?
+
+A resposta para os servidores está na seção **Resolvendo os servidores:
+$\frac{1}{8}$ e $\frac{1}{2}$**, depois que a ferramenta estiver pronta.
+
+## Roteiro da lição
+
+1. Duas variáveis do mesmo experimento têm uma **distribuição conjunta**: a
+   chance de cada par de valores, numa tabela.
+2. Cada variável sozinha (a **marginal**) sai da tabela somando as linhas ou
+   as colunas.
+3. Condicionar em $Y = y$ é ficar com uma coluna da tabela e dividi-la pela
+   soma dela.
+4. Variáveis **independentes** têm a tabela igual ao produto das margens, em
+   todas as células. Sem independência, as margens não devolvem a tabela.
+5. A esperança de uma função das duas variáveis usa a tabela inteira; com
+   independência, a esperança do produto é o produto das esperanças.
+6. A distribuição da soma $X + Y$ sai somando a tabela pelas diagonais.
+7. No contínuo, a conjunta é uma **densidade** no plano, e a chance de uma
+   região é o volume embaixo dela.
+8. A marginal contínua é a área de uma fatia da densidade.
+9. Condicionar num valor que tem chance zero: a fatia, dividida pela sua
+   área.
+10. No contínuo, independência é a densidade virar um produto no plano
+    inteiro; uma densidade que só vive num triângulo nunca é de variáveis
+    independentes.
+11. Duas normais padrão independentes formam um sino redondo.
+
+## Para que isso serve?
+
+- **Seguros.** O preço de um seguro de carro olha duas contagens do
+  motorista ao mesmo tempo, multas e sinistros. Na tabela desta lição, entre
+  os segurados sem multa, 20% tiveram sinistro no ano; entre os que tiveram
+  duas multas, 75%. Essa diferença só aparece na tabela conjunta: a
+  distribuição dos sinistros sozinha dá 40% para todo mundo.
+- **Sistemas.** Uma página que chama dois servidores **ao mesmo tempo** fica
+  pronta quando o mais lento responde. Com os dois tempos uniformes em
+  $[0, 1]$ e independentes, a espera média é $\frac{2}{3}$ de segundo, e não
+  $\frac{1}{2}$ (Exemplo 2). A conta precisa da densidade conjunta.
+- **Posição e mira.** O erro de um GPS na direção leste e na direção norte
+  costuma ser modelado por duas normais independentes. Com desvio-padrão de
+  5 metros em cada direção, a chance de o ponto marcado cair a até 10 metros
+  da posição real é $1 - e^{-2} \approx 86{,}5\%$ (última seção do corpo).
+  Numa direção só, a chance de errar menos de dois desvios era 95,45%
+  ([12.12](./distribuicao-normal)).
+- **Deep learning.** Um modelo de linguagem dá a chance de uma frase
+  multiplicando condicionais: para duas palavras,
+  $p(w_1, w_2) = p(w_1)\,p(w_2 \mid w_1)$. Se a palavra “bom” começa 2% das
+  frases e, depois dela, “dia” vem com chance 0,3, o par “bom dia” começa
+  $0{,}02 \times 0{,}3 = 0{,}006$ das frases. É a regra do produto desta lição,
+  escrita como nos artigos. Nos mesmos artigos, os dados de treino são pares
+  (entrada, rótulo) sorteados de uma distribuição conjunta $p(x, y)$, e um
+  classificador aprende a condicional $p(y \mid x)$.
+- **Dentro da matemática.** A covariância da
+  [12.14](./covariancia-e-correlacao) é uma esperança calculada com a
+  conjunta; o vetor aleatório da [12.15](./normal-multivariada) junta muitas
+  variáveis numa conjunta só; e as somas de variáveis independentes, da
+  seção da soma, são o assunto da [12.16](./lei-dos-grandes-numeros) e da
+  [12.17](./teorema-central-do-limite).
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Uma tabela de contagens ([12.3 Probabilidade condicional](./probabilidade-condicional)).**
+Dos 1 000 clientes de uma empresa, 600 têm o plano Básico: 150 deles
+cancelaram e 450 ficaram. Os outros 400 têm o Premium: 40 cancelaram e 360
+ficaram. Qual é a chance de um cliente sorteado ter cancelado? E de ter
+cancelado, sabendo que é do Básico?
+
+<details>
+<summary>Conferir</summary>
+
+Cancelaram $150 + 40 = 190$ clientes, então $P(C) = \frac{190}{1\,000} = 0{,}19$.
+Sabendo que é do Básico, a conta fica dentro dos 600 do Básico:
+$P(C \mid B) = \frac{150}{600} = 0{,}25$. Repare nos dois gestos: o primeiro
+somou duas células da coluna “cancelou”; o segundo ficou com uma linha e
+dividiu pelo total dela. Esta lição faz os mesmos gestos com variáveis.
+
+</details>
+
+**2. Eventos independentes ([12.4 Independência](./independencia)).**
+Quando dois eventos $A$ e $B$ são independentes? Com dois dados, “o primeiro
+dado é par” e “a soma dá 7” são independentes?
+
+<details>
+<summary>Conferir</summary>
+
+$A$ e $B$ são independentes quando $P(A \cap B) = P(A)\,P(B)$. Com dois dados,
+“primeiro par e soma 7” tem 3 resultados, $(2, 5)$, $(4, 3)$ e $(6, 1)$, e
+chance $\frac{3}{36} = \frac{1}{12}$. O produto é
+$\frac{1}{2} \times \frac{1}{6} = \frac{1}{12}$. São independentes.
+
+</details>
+
+**3. Integral numa região ([9.45 Integrais em regiões gerais](../../calculo/calculo-2/regioes-gerais)).**
+Calcule $\iint_R 1\,dA$ no triângulo $R$ dado por $x \ge 0$, $y \ge 0$ e
+$x + y \le 0{,}5$, por uma integral iterada. E quanto vale a mesma integral na
+metade do quadrado $[0, 1] \times [0, 1]$ em que $x > y$?
+
+<details>
+<summary>Conferir</summary>
+
+Para cada $x$ entre 0 e $0{,}5$, o $y$ vai de 0 até $0{,}5 - x$:
+
+$$
+\int_0^{0{,}5} \int_0^{0{,}5 - x} 1\,dy\,dx = \int_0^{0{,}5} (0{,}5 - x)\,dx = 0{,}25 - 0{,}125 = 0{,}125 = \tfrac{1}{8}.
+$$
+
+Com altura 1, a integral é a área da região. A metade do quadrado com
+$x > y$ é um triângulo de catetos 1 e 1, de área $\frac{1}{2}$.
+
+</details>
+
+**4. Densidade ([12.11 Densidade de probabilidade](./densidade-de-probabilidade)).**
+$X$ é uniforme em $[0, 1]$. Quanto vale a densidade $p(x)$ dentro do
+intervalo? Quanto vale $P(0{,}2 \le X \le 0{,}5)$? E $P(X = 0{,}3)$?
+
+<details>
+<summary>Conferir</summary>
+
+A densidade é 1 em $[0, 1]$ (e 0 fora), porque a área total embaixo dela
+precisa dar 1. A chance de um intervalo é a área embaixo da densidade:
+$P(0{,}2 \le X \le 0{,}5) = 1 \times 0{,}3 = 0{,}3$. Um ponto isolado é um
+intervalo de largura zero: $P(X = 0{,}3) = 0$, e mesmo assim o valor $0{,}3$
+pode sair.
+
+</details>
+
+**5. Coordenadas polares ([9.46 Coordenadas polares](../../calculo/calculo-2/coordenadas-polares)).**
+Numa integral dupla em polares, o que vira o $dA$? E quanto vale
+$\int_0^{\rho} e^{-r^2/2}\,r\,dr$?
+
+<details>
+<summary>Conferir</summary>
+
+$dA = r\,dr\,d\theta$: a célula polar tem área $r$ vezes os dois lados, e o
+fator $r$ não pode ser esquecido. Com $u = \frac{r^2}{2}$, $du = r\,dr$, e
+
+$$
+\int_0^{\rho} e^{-r^2/2}\,r\,dr = \int_0^{\rho^2/2} e^{-u}\,du = 1 - e^{-\rho^2/2}.
+$$
+
+É a conta do sino da 9.46, com o $\frac{1}{2}$ no expoente.
+
+</details>
+
+## Duas variáveis do mesmo sorteio: a tabela conjunta
+
+Uma seguradora de automóveis olhou o último ano de 100 segurados e anotou,
+para cada um, duas contagens: $X$, o número de **sinistros** (acidentes com
+pedido de indenização), e $Y$, o número de **multas** de trânsito. Os números
+são inventados para as contas ficarem limpas, mas o formato é o das tabelas
+reais:
+
+| | 0 multas | 1 multa | 2 multas | total |
+|---|---:|---:|---:|---:|
+| **0 sinistros** | 40 | 15 | 5 | 60 |
+| **1 sinistro** | 8 | 12 | 10 | 30 |
+| **2 sinistros** | 2 | 3 | 5 | 10 |
+| **total** | 50 | 30 | 20 | 100 |
+
+Cada segurado está em exatamente uma célula do miolo da tabela (as nove
+células sem os totais): a da linha do seu número de sinistros e da coluna do
+seu número de multas.
+
+Agora sorteie um segurado, todos com a mesma chance. O número de sinistros
+dele é uma variável aleatória $X$, e o número de multas é outra, $Y$. As duas
+são funções do **mesmo** sorteio: o segurado sorteado decide os dois números
+ao mesmo tempo. A chance de cair numa célula é a contagem dela dividida por
+100. A célula da linha 1 e da coluna 2, por exemplo, tem 10 segurados, e então
+$P(X = 1, Y = 2) = 0{,}10$.
+
+<ConjuntaTabela
+  modo="tabela"
+  xs={[0, 1, 2]}
+  ys={[0, 1, 2]}
+  p={seguro}
+  tituloColunas="\text{multas } y"
+  tituloLinhas="\text{sinistros } x"
+  explorer="seguro-tabela"
+  caption="A distribuição conjunta dos sinistros X (linhas) e das multas Y (colunas) de um segurado sorteado: cada célula é a chance daquele par de valores. Quanto mais forte a cor, maior a chance. As nove chances somam 1."
+/>
+
+> **Definição (distribuição conjunta, caso discreto).** Sejam $X$ e $Y$
+> variáveis aleatórias discretas no mesmo espaço amostral. A **distribuição
+> conjunta** de $X$ e $Y$ é a função que dá a chance de cada par de valores:
+>
+> $$
+> p(x, y) = P(X = x,\ Y = y).
+> $$
+>
+> Ela cumpre $p(x, y) \ge 0$ para todo par, e a soma sobre todos os pares é 1:
+> $\sum_x \sum_y p(x, y) = 1$.
+
+Como ler cada símbolo:
+
+- a vírgula em $P(X = x,\ Y = y)$ quer dizer “e”: é a chance da interseção
+  $\{X = x\} \cap \{Y = y\}$, na escrita dos artigos que a 12.2 avisou e a
+  [12.3](./probabilidade-condicional) usou;
+- $p(x, y)$ é uma função de **duas** entradas, como as funções de várias
+  variáveis do Cálculo 2. Ela recebe um par e devolve uma chance;
+- a soma dupla $\sum_x \sum_y$ percorre todas as células: para cada $x$, soma
+  sobre todos os $y$, e depois soma os resultados.
+
+**Exemplo.** Na tabela dos segurados, $p(1, 2) = 0{,}10$ e $p(0, 0) = 0{,}40$.
+As nove células somam
+$0{,}40 + 0{,}15 + 0{,}05 + 0{,}08 + 0{,}12 + 0{,}10 + 0{,}02 + 0{,}03 + 0{,}05 = 1$.
+
+**Contraexemplo.** Uma tabela em que **cada linha** soma 1 não é uma
+distribuição conjunta: com três linhas, a soma de todas as células dá 3. Uma tabela assim existe e tem nome: é a das condicionais $p(y \mid x)$, em que cada
+linha é uma distribuição (a seção da condicional calcula uma linha dela). Mas
+ela responde a outra pergunta.
+
+<details>
+<summary>Confira: qual é a chance de um segurado sorteado ter 1 sinistro e nenhuma multa? E de ter o mesmo número de sinistros e de multas?</summary>
+
+$p(1, 0) = 0{,}08$. “Mesmo número” é o evento $X = Y$, formado pelas três
+células da diagonal, $(0, 0)$, $(1, 1)$ e $(2, 2)$. Como as células são
+eventos disjuntos, as chances se somam (o terceiro axioma da
+[12.2](./axiomas-da-probabilidade)): $0{,}40 + 0{,}12 + 0{,}05 = 0{,}57$.
+
+</details>
+
+## Cada variável sozinha: somar as linhas e as colunas
+
+A seguradora quer também a distribuição dos sinistros sozinhos, sem olhar as
+multas. Conte primeiro. Os segurados com 0 sinistros estão espalhados pela
+primeira linha: 40 sem multa, 15 com uma e 5 com duas. São
+$40 + 15 + 5 = 60$ segurados, e $P(X = 0) = 0{,}60$. Com as chances, a mesma
+conta é a soma da linha: $0{,}40 + 0{,}15 + 0{,}05 = 0{,}60$.
+
+Por que somar é certo? O evento $\{X = 0\}$ se parte em três pedaços que não
+se misturam: “0 sinistros e 0 multas”, “0 sinistros e 1 multa”, “0 sinistros
+e 2 multas”. Todo segurado com 0 sinistros está em exatamente um deles. Pelo
+terceiro axioma da 12.2, a chance da união de pedaços disjuntos é a soma das
+chances dos pedaços.
+
+O mesmo vale para cada linha, e também para cada coluna: a distribuição das
+multas sozinhas sai somando as colunas. A figura faz as duas somas.
+
+<ConjuntaTabela
+  modo="margens"
+  xs={[0, 1, 2]}
+  ys={[0, 1, 2]}
+  p={seguro}
+  tituloColunas="\text{multas } y"
+  tituloLinhas="\text{sinistros } x"
+  explorer="seguro-margens"
+  caption="Primeiro, as chances de cada linha deslizam para a direita e se somam: a coluna da direita é a distribuição de X sozinho (0,60, 0,30, 0,10). Depois, as de cada coluna deslizam para baixo: a linha de baixo é a distribuição de Y sozinho (0,50, 0,30, 0,20). No canto, a soma de tudo: 1."
+/>
+
+As somas ficam escritas nas **margens** da tabela, e é daí que vem o nome.
+
+> **Distribuições marginais.** Se $X$ e $Y$ têm distribuição conjunta
+> $p(x, y)$, a distribuição de $X$ sozinho e a de $Y$ sozinho são
+>
+> $$
+> p_X(x) = \sum_y p(x, y), \qquad p_Y(y) = \sum_x p(x, y).
+> $$
+>
+> Elas se chamam **distribuições marginais** de $X$ e de $Y$.
+
+Cada marginal é uma distribuição de verdade: as chances de $X$ somam
+$0{,}60 + 0{,}30 + 0{,}10 = 1$, as de $Y$ somam $0{,}50 + 0{,}30 + 0{,}20 = 1$.
+Não é preciso conferir caso a caso: somar todas as linhas é somar todas as
+células, e elas somam 1.
+
+**Contraexemplo.** Uma linha da tabela não é uma distribuição. A primeira,
+$0{,}40$, $0{,}15$ e $0{,}05$, soma $0{,}60$, e não 1: ela dá as chances de
+“0 sinistros **e** $y$ multas”, que são pedaços da chance de 0 sinistros.
+
+**Como os artigos escrevem.** Nos artigos, as marginais aparecem sem o
+subscrito:
+
+$$
+p(x) = \sum_y p(x, y), \qquad p(y) = \sum_x p(x, y).
+$$
+
+A mesma letra $p$ serve para três funções diferentes: a conjunta, a marginal
+de $X$ e a marginal de $Y$. Quem diz qual é qual é o **nome** da letra dentro
+dos parênteses: $p(x)$ é a de $X$, porque a letra é $x$; $p(y)$ é a de $Y$.
+Isso funciona enquanto as entradas são letras. Com números, a escrita fica
+ambígua: $p(2)$ é $P(X = 2) = 0{,}10$ ou $P(Y = 2) = 0{,}20$? Nesses casos,
+escreva o subscrito, $p_X(2) = 0{,}10$ e $p_Y(2) = 0{,}20$, ou escreva a chance
+por extenso, $P(X = 2)$. Esta lição faz assim: $p(x)$ e $p(y)$ nas fórmulas
+com letras, e o subscrito quando entra um número.
+
+<details>
+<summary>Confira: qual é a chance de um segurado sorteado ter pelo menos uma multa? Responda de dois jeitos: pela margem e pelas células.</summary>
+
+Pela margem: $P(Y \ge 1) = p_Y(1) + p_Y(2) = 0{,}30 + 0{,}20 = 0{,}50$. Pelas
+células, somando as duas últimas colunas inteiras:
+$0{,}15 + 0{,}05 + 0{,}12 + 0{,}10 + 0{,}03 + 0{,}05 = 0{,}50$. O mesmo número,
+porque a margem é a soma das células da coluna.
+
+</details>
+
+## Condicionar em Y = y: ficar com uma coluna e dividir pela soma dela
+
+A pergunta da seguradora agora é outra: **entre os segurados com duas
+multas**, como se distribuem os sinistros? Conte. A coluna “2 multas” tem 20
+segurados: 5 com 0 sinistros, 10 com 1 e 5 com 2. Dentro dessa coluna, as
+frações são $\frac{5}{20} = 0{,}25$, $\frac{10}{20} = 0{,}50$ e
+$\frac{5}{20} = 0{,}25$.
+
+Com as chances, é a mesma conta: ficar com a coluna $y = 2$, que tem
+$0{,}05$, $0{,}10$ e $0{,}05$, e dividir cada célula pela soma da coluna,
+$p_Y(2) = 0{,}20$. É a probabilidade condicional da 12.3, com
+$A = \{X = x\}$ e $B = \{Y = 2\}$:
+
+$$
+P(X = x \mid Y = 2) = \frac{P(X = x,\ Y = 2)}{P(Y = 2)} = \frac{p(x, 2)}{p_Y(2)}.
+$$
+
+Por que dividir pela soma da coluna? Saber que $Y = 2$ elimina todos os
+segurados fora da coluna. A coluna passa a ser o espaço inteiro, e as chances
+dentro dela precisam somar 1. Dividir todas pelo mesmo número, $0{,}20$,
+reescala a coluna sem mudar a proporção entre as células: a célula do meio
+continua com o dobro de cada vizinha.
+
+<ConjuntaTabela
+  modo="condicional"
+  xs={[0, 1, 2]}
+  ys={[0, 1, 2]}
+  p={seguro}
+  colunaInicial={2}
+  tituloColunas="\text{multas } y"
+  tituloLinhas="\text{sinistros } x"
+  explorer="seguro-condicional"
+  caption="A coluna escolhida fica destacada, e as outras se apagam. Embaixo, as barras cheias são as três células da coluna; o contorno cresce até cada célula dividida pela soma da coluna. As barras reescaladas somam 1: são a distribuição dos sinistros entre os segurados com aquele número de multas. Troque de coluna e compare."
+/>
+
+> **Distribuição condicional (caso discreto).** Para um valor $y$ com
+> $p(y) > 0$, a distribuição condicional de $X$ dado $Y = y$ é
+>
+> $$
+> p(x \mid y) = \frac{p(x, y)}{p(y)}.
+> $$
+>
+> Do mesmo jeito, para $x$ com $p(x) > 0$, $p(y \mid x) = \frac{p(x, y)}{p(x)}$.
+
+A condição $p(y) > 0$ vem da 12.3: dividir por zero não tem sentido. Na tabela,
+nenhum segurado tem 3 multas, então $p_Y(3) = 0$, e “a distribuição dos
+sinistros entre os segurados com 3 multas” não existe: não há coluna para
+olhar.
+
+Para cada $y$ fixo, $p(x \mid y)$ é uma distribuição em $x$: as chances somam
+$\frac{1}{p(y)} \sum_x p(x, y) = \frac{p(y)}{p(y)} = 1$. A figura mostra a
+diferença que a informação faz:
+
+- sem saber as multas, a chance de pelo menos um sinistro é
+  $p_X(1) + p_X(2) = 0{,}40$;
+- sabendo que o segurado não tem multa: $\frac{0{,}08 + 0{,}02}{0{,}50} = 0{,}20$;
+- sabendo que tem duas multas: $\frac{0{,}10 + 0{,}05}{0{,}20} = 0{,}75$.
+
+Separe de frente três números que se confundem, todos com $X = 0$ e $Y = 2$:
+
+- $P(X = 0,\ Y = 2) = 0{,}05$: a chance de 0 sinistros **e** 2 multas, entre
+  todos os segurados;
+- $P(X = 0 \mid Y = 2) = \frac{0{,}05}{0{,}20} = 0{,}25$: entre os que têm 2
+  multas, a fração sem sinistro;
+- $P(Y = 2 \mid X = 0) = \frac{0{,}05}{0{,}60} \approx 0{,}083$: entre os que
+  não têm sinistro, a fração com 2 multas.
+
+O numerador é o mesmo nos três. O que muda é o grupo que se usa como total.
+
+Multiplicando os dois lados da definição por $p(y)$, sai a **regra do
+produto**:
+
+$$
+p(x, y) = p(x \mid y)\,p(y) = p(y \mid x)\,p(x).
+$$
+
+É a árvore da 12.3 escrita com variáveis: a chance de um par é a chance do
+primeiro ramo vezes a chance do segundo ramo, dado o primeiro. É assim que se
+**monta** uma tabela conjunta quando o experimento acontece em duas etapas
+(Exemplo 1).
+
+<details>
+<summary>Confira: entre os segurados com 2 sinistros, qual é a distribuição das multas? Ela soma 1?</summary>
+
+Fique com a linha $x = 2$, que tem $0{,}02$, $0{,}03$ e $0{,}05$, e divida pela
+soma dela, $p_X(2) = 0{,}10$: $p(y \mid 2)$ vale $0{,}2$, $0{,}3$ e $0{,}5$ para
+0, 1 e 2 multas. Soma $0{,}2 + 0{,}3 + 0{,}5 = 1$. Agora quem está fixo é $X$,
+e por isso a conta usa uma linha, e não uma coluna.
+
+</details>
+
+## Independência: a tabela é o produto das margens, em todas as células
+
+Suponha que a seguradora tivesse guardado só as margens: 60%, 30% e 10% de
+segurados com 0, 1 e 2 sinistros, e 50%, 30% e 20% com 0, 1 e 2 multas. Dá
+para reconstruir a tabela?
+
+Um palpite natural: se sinistros e multas não tivessem nada a ver um com o
+outro, a chance de “0 sinistros e 0 multas” seria o produto
+$0{,}6 \times 0{,}5 = 0{,}30$, como na independência de eventos da 12.4.
+Fazendo isso em todas as células, sai uma tabela com as **mesmas margens**
+(confira: a primeira linha é $0{,}30 + 0{,}18 + 0{,}12 = 0{,}60$). Mas ela não é
+a tabela dos segurados: na célula $(0, 0)$, a tabela verdadeira tem $0{,}40$, e
+o produto dá $0{,}30$.
+
+<ConjuntaTabela
+  modo="comparar"
+  xs={[0, 1, 2]}
+  ys={[0, 1, 2]}
+  tabelas={[
+    {botao: 'Tabela dos segurados', p: seguro},
+    {botao: 'Produto das margens', p: seguroProduto},
+  ]}
+  tituloColunas="\text{multas } y"
+  tituloLinhas="\text{sinistros } x"
+  explorer="seguro-comparar"
+  caption="As duas tabelas têm as mesmas margens. Na dos segurados, só uma das nove células (2 sinistros e 1 multa) coincide com o produto das margens; nas outras oito, a chance verdadeira é diferente. Na tabela do produto, as nove coincidem, de propósito."
+/>
+
+Duas lições saem da figura. A primeira: **as margens não determinam a
+tabela.** As duas tabelas têm as mesmas margens e são diferentes. É o que o
+motivador mostrou com os servidores, em que três situações diferentes tinham
+os mesmos histogramas. A segunda: existe **uma** tabela especial com aquelas
+margens, a do produto, e ela é o caso em que as variáveis não têm nada a ver
+uma com a outra.
+
+> **Definição (variáveis independentes, caso discreto).** As variáveis
+> discretas $X$ e $Y$ são **independentes** quando
+>
+> $$
+> p(x, y) = p(x)\,p(y) \quad \text{para todos os pares } (x, y).
+> $$
+
+Isso é dizer que **todo** evento $\{X = x\}$ é independente de **todo** evento
+$\{Y = y\}$, no sentido da 12.4. E há uma leitura equivalente, pela
+condicional: quando $p(y) > 0$, dividir os dois lados por $p(y)$ dá
+$p(x \mid y) = p(x)$. Saber o valor de $Y$ não muda a distribuição de $X$: toda
+coluna, reescalada, é igual à margem da direita.
+
+Somando células, a regra passa de pares de valores para pares de eventos
+quaisquer, um sobre $X$ e outro sobre $Y$. Com variáveis independentes, por
+exemplo, $P(X \le 1,\ Y \ge 1) = P(X \le 1)\,P(Y \ge 1)$: a soma das quatro
+células é $\big(p_X(0) + p_X(1)\big)\big(p_Y(1) + p_Y(2)\big)$, pela
+distributiva. É esta forma, com eventos, que vai servir para as variáveis
+contínuas.
+
+**Exemplo.** Dois dados lançados separados: as faces $X$ e $Y$ têm
+$p(x, y) = \frac{1}{36} = \frac{1}{6} \times \frac{1}{6}$ em todas as 36
+células. São independentes.
+
+**Contraexemplo.** Os segurados: $p(0, 0) = 0{,}40$ e
+$p_X(0)\,p_Y(0) = 0{,}30$. Uma célula diferente basta para $X$ e $Y$ **não**
+serem independentes. Quem tem multa tende a ter sinistro, e a tabela registra
+isso.
+
+O cuidado é com o “todos”. Na tabela dos segurados, a célula $(2, 1)$ tem
+$0{,}03$, e $p_X(2)\,p_Y(1) = 0{,}1 \times 0{,}3 = 0{,}03$. Quem conferisse só
+essa célula concluiria, errado, que as variáveis são independentes. A
+definição pede a igualdade em todas as células, e conferir uma não diz nada
+sobre as outras.
+
+<details>
+<summary>Confira: na tabela do produto das margens, calcule P(X = 0 | Y = 2). Compare com P(X = 0). E na tabela dos segurados?</summary>
+
+Na tabela do produto: $\frac{0{,}12}{0{,}20} = 0{,}6$, igual a
+$p_X(0) = 0{,}6$. Saber que o segurado tem duas multas não mudou nada, que é o
+que a independência diz. Na tabela dos segurados:
+$\frac{0{,}05}{0{,}20} = 0{,}25$, bem menos que $0{,}6$. Ali, duas multas
+tornam muito menos provável um ano sem sinistro.
+
+</details>
+
+## A esperança de uma função das duas variáveis usa a tabela inteira
+
+O custo de um segurado para a seguradora depende dos dois números juntos.
+Para calcular a esperança de uma quantidade como essa, olhe o **par**
+$(X, Y)$ como uma coisa só: ele assume o valor $(x, y)$ com chance
+$p(x, y)$. Uma função $g(X, Y)$ vale $g(x, y)$ nesse caso. É a esperança de
+uma função da [12.7 Esperança](./esperanca), com o par no lugar da variável:
+
+> **Esperança de uma função de duas variáveis.** Se o par $(X, Y)$ tem
+> finitos valores possíveis e distribuição conjunta $p(x, y)$, então
+>
+> $$
+> \mathbb{E}[g(X, Y)] = \sum_x \sum_y g(x, y)\,p(x, y).
+> $$
+>
+> Com infinitos valores, a soma dupla é uma série, e a fórmula vale quando
+> ela converge absolutamente, como na 12.7.
+
+A justificativa é a mesma da 12.7: aplique $g$ a cada valor possível, mantenha
+a chance desse valor e some.
+
+**Exemplo: a soma.** Com $g(x, y) = x + y$, o total de ocorrências do
+segurado. A soma dupla tem nove parcelas $(x + y)\,p(x, y)$. Linha por linha:
+
+- linha $x = 0$: $0 \times 0{,}40 + 1 \times 0{,}15 + 2 \times 0{,}05 = 0{,}25$;
+- linha $x = 1$: $1 \times 0{,}08 + 2 \times 0{,}12 + 3 \times 0{,}10 = 0{,}62$;
+- linha $x = 2$: $2 \times 0{,}02 + 3 \times 0{,}03 + 4 \times 0{,}05 = 0{,}33$.
+
+Então $\mathbb{E}[X + Y] = 0{,}25 + 0{,}62 + 0{,}33 = 1{,}2$. Pelas margens, $\mathbb{E}[X] = 1 \times 0{,}3 + 2 \times 0{,}1 = 0{,}5$
+e $\mathbb{E}[Y] = 1 \times 0{,}3 + 2 \times 0{,}2 = 0{,}7$, e
+$0{,}5 + 0{,}7 = 1{,}2$. Bate, como a linearidade da 12.7 garante, sem
+independência nenhuma.
+
+**Exemplo: o produto.** Com $g(x, y) = xy$, só as células com $x \ge 1$ e
+$y \ge 1$ contam, porque nas outras o produto é zero:
+
+$$
+\mathbb{E}[XY] = 1 \times 1 \times 0{,}12 + 1 \times 2 \times 0{,}10 + 2 \times 1 \times 0{,}03 + 2 \times 2 \times 0{,}05 = 0{,}12 + 0{,}20 + 0{,}06 + 0{,}20 = 0{,}58.
+$$
+
+E $\mathbb{E}[X]\,\mathbb{E}[Y] = 0{,}5 \times 0{,}7 = 0{,}35$. Os dois números
+são diferentes, como na banca de praia da 12.7, em que
+$\mathbb{E}[XY] = 17\,000$ e $\mathbb{E}[X]\,\mathbb{E}[Y] = 360 \times 110 = 39\,600$.
+A 12.7 prometeu dizer quando o produto passa para fora da esperança. Faça a
+mesma conta na tabela do produto das margens:
+
+$$
+\mathbb{E}[XY] = 1 \times 1 \times 0{,}09 + 1 \times 2 \times 0{,}06 + 2 \times 1 \times 0{,}03 + 2 \times 2 \times 0{,}02 = 0{,}09 + 0{,}12 + 0{,}06 + 0{,}08 = 0{,}35.
+$$
+
+Agora bate. A figura mostra por que bate, com as mesmas parcelas arrumadas
+num retângulo.
+
+<AreaModel
+  rows={[{size: 3, label: '1 \\times 0{,}3'}, {size: 2, label: '2 \\times 0{,}1'}]}
+  cols={[{size: 3, label: '1 \\times 0{,}3'}, {size: 4, label: '2 \\times 0{,}2'}]}
+  cells={[['0{,}09', '0{,}12'], ['0{,}06', '0{,}08']]}
+  unit={30}
+  labelWidth={86}
+  baseLabel="\mathbb{E}[Y] = 0{,}3 + 0{,}4 = 0{,}7"
+  caption="Na tabela do produto das margens, cada parcela de E[XY] é x · p(x) vezes y · p(y). As alturas das faixas são x · p(x) para x = 1 e x = 2, e somam E[X] = 0,3 + 0,2 = 0,5; as larguras são y · p(y) para y = 1 e y = 2, e somam E[Y] = 0,7. Cada retângulo pequeno é uma parcela, e o retângulo inteiro tem área 0,5 × 0,7 = 0,35."
+/>
+
+> **Esperança do produto de independentes.** Se $X$ e $Y$ são independentes e
+> têm esperança, então
+>
+> $$
+> \mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y].
+> $$
+
+**Prova, com finitos valores.** Pela independência, $p(x, y) = p(x)\,p(y)$
+em todas as células:
+
+$$
+\mathbb{E}[XY] = \sum_x \sum_y x\,y\,p(x)\,p(y) = \sum_x x\,p(x) \Big(\sum_y y\,p(y)\Big) = \sum_x x\,p(x)\,\mathbb{E}[Y] = \mathbb{E}[Y] \sum_x x\,p(x) = \mathbb{E}[Y]\,\mathbb{E}[X].
+$$
+
+Passo a passo:
+
+1. Na soma de dentro, o $x$ está fixo. O fator $x\,p(x)$ é o mesmo em todas
+   as parcelas dessa soma, e sai em evidência.
+2. O que sobra dentro do parêntese é $\sum_y y\,p(y)$, que é $\mathbb{E}[Y]$:
+   um número só, que não depende de $x$.
+3. Esse número aparece em todas as parcelas da soma de fora, e sai em
+   evidência também. O que sobra é $\sum_x x\,p(x) = \mathbb{E}[X]$.
+
+O retângulo da figura é essa conta desenhada: o produto de duas somas é a soma
+de todos os produtos, a distributiva. A independência entrou numa linha só, ao
+trocar $p(x, y)$ por $p(x)\,p(y)$. Sem ela, cada célula tem o seu próprio
+$p(x, y)$, e o fator $x\,p(x)$ não sai da soma de dentro: foi o que aconteceu
+na tabela dos segurados.
+
+**Até onde a prova vai.** Ela usou finitos valores. O resultado continua
+valendo para variáveis com infinitos valores e para as contínuas, desde que
+$\mathbb{E}[X]$ e $\mathbb{E}[Y]$ existam. No contínuo, a conta é a mesma com
+integrais no lugar das somas: a seção “Num retângulo, o produto separa” da
+[9.44 Integrais iteradas](../../calculo/calculo-2/integrais-iteradas). As
+provas desses casos ficam citadas.
+
+**A volta não vale.** $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ não
+garante independência. Seja $X$ igual a $-1$, $0$ ou $1$, cada um com chance
+$\frac{1}{3}$, e $Y = X^2$. Então $XY = X^3$, que vale $-1$, $0$ ou $1$, e
+$\mathbb{E}[XY] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$, porque $\mathbb{E}[X] = 0$.
+Mas $Y$ é uma função de $X$: $P(X = 0,\ Y = 0) = \frac{1}{3}$, e
+$P(X = 0)\,P(Y = 0) = \frac{1}{3} \times \frac{1}{3} = \frac{1}{9}$. A
+[12.14](./covariancia-e-correlacao) volta a esse exemplo.
+
+<details>
+<summary>Confira: dois dados lançados separados, X e Y as faces. Quanto vale E[XY]? E se Y for o mesmo dado que X, isto é, quanto vale E[X · X]?</summary>
+
+Os dados separados são independentes, e cada um tem esperança $3{,}5$:
+$\mathbb{E}[XY] = 3{,}5 \times 3{,}5 = 12{,}25$. Com o mesmo dado,
+$\mathbb{E}[X \cdot X] = \mathbb{E}[X^2] = \frac{91}{6} \approx 15{,}17$
+(12.7). A regra do produto não vale aí, porque $X$ não é independente de si
+mesmo: saber $X$ diz tudo sobre $X$.
+
+</details>
+
+## A soma de duas variáveis: somar a tabela pelas diagonais
+
+A soma $S = X + Y$ é uma função das duas variáveis, e a distribuição dela
+também sai da tabela. Quais células dão $S = s$? As células $(x, y)$ com
+$x + y = s$. Na tabela, elas formam uma **diagonal**, que desce da direita
+para a esquerda. A chance de $S = s$ é a soma das células dessa diagonal.
+
+Para escrever a soma, use $k$ para o valor de $X$. Se $X = k$ e a soma é $s$,
+então $Y = s - k$. A diagonal são as células $(k, s - k)$:
+
+$$
+P(X + Y = s) = \sum_k p(k,\ s - k).
+$$
+
+Com $X$ e $Y$ independentes, cada célula é o produto das margens:
+
+$$
+P(X + Y = s) = \sum_k p_X(k)\,p_Y(s - k).
+$$
+
+Aqui o subscrito é **necessário**. Escrita sem ele, $p(k)\,p(s - k)$ não diz
+que o primeiro fator é a chance de $X$ valer $k$ e o segundo é a chance de $Y$
+valer $s - k$: as duas entradas são números, e a letra não ajuda mais. Essa
+soma de produtos se chama **convolução** das duas distribuições.
+
+**Exemplo: dois dados.** Com $X$ e $Y$ as faces de dois dados separados, toda
+célula vale $\frac{1}{36}$. Para $s = 4$, a diagonal tem as células
+$(1, 3)$, $(2, 2)$ e $(3, 1)$:
+
+$$
+P(X + Y = 4) = p_X(1)\,p_Y(3) + p_X(2)\,p_Y(2) + p_X(3)\,p_Y(1) = 3 \times \tfrac{1}{36} = \tfrac{3}{36} = \tfrac{1}{12}.
+$$
+
+Para $s = 7$, a diagonal tem 6 células, e a chance é $\frac{6}{36} = \frac{1}{6}$,
+a contagem da [10.10](../../analise-combinatoria/da-contagem-a-probabilidade).
+
+A 12.6 deixou uma pergunta para esta lição. Com $X$ a face de cima de um
+dado, a face de baixo $7 - X$ e a face $B$ de um segundo dado têm a mesma
+distribuição de $X$. Mesmo assim, $X + (7 - X) = 7$ em todo lançamento,
+enquanto $X + B$ vai de 2 a 12. A figura mostra a diferença nas tabelas
+conjuntas.
+
+<ConjuntaTabela
+  modo="soma"
+  xs={faces}
+  ys={faces}
+  tabelas={[
+    {botao: 'Dois dados separados', p: dadosSeparados},
+    {botao: 'Face de cima e face de baixo', p: cimaEBaixo},
+  ]}
+  denominador={36}
+  sInicial={7}
+  celula={40}
+  tituloColunas="\text{segunda variável } y"
+  tituloLinhas="\text{face } x"
+  explorer="dados-soma"
+  caption="Linhas: a face X de um dado. Colunas: com dois dados separados, a face B do outro; com face de cima e de baixo, a face de baixo 7 − X do mesmo dado. As margens são as mesmas nas duas tabelas (1/6 em cada linha e em cada coluna). Mova s: a diagonal x + y = s fica pintada, e o painel soma as células dela. Nos dados separados, a soma se espalha de 2 a 12; na face de cima e de baixo, toda a chance está na diagonal s = 7."
+/>
+
+Na tabela de cima e de baixo, só as células $(x, 7 - x)$ têm chance, cada uma
+$\frac{1}{6}$, e todas estão na diagonal $s = 7$. As margens são as mesmas
+dos dados separados, e as somas são completamente diferentes. É a resposta à
+pergunta da 12.6: a distribuição da soma depende da tabela conjunta, e não só
+das margens.
+
+<details>
+<summary>Confira: com dois dados separados, calcule P(X + Y = 10) pela fórmula da convolução. Quais valores de k entram na soma?</summary>
+
+Entram os $k$ com $k$ e $10 - k$ entre 1 e 6: $k = 4$, $5$ e $6$ (com $k = 3$,
+o segundo dado precisaria dar 7). Então
+$P(X + Y = 10) = 3 \times \frac{1}{6} \times \frac{1}{6} = \frac{3}{36} = \frac{1}{12}$.
+
+</details>
+
+## No contínuo, a conjunta é uma densidade no plano
+
+Volte aos servidores. Os tempos $X$ e $Y$ são contínuos, e a chance de um par
+exato, como $X = 0{,}3$ e $Y = 0{,}6$, é zero: não há tabela de chances para
+montar. A 12.11 resolveu o mesmo problema com uma variável: a chance de um
+**ponto** foi trocada pela **densidade**, e a chance de um intervalo virou a
+área embaixo dela. Com duas variáveis, a mesma troca sobe uma dimensão: a
+chance de uma **região** do plano vira o **volume** embaixo de uma superfície,
+a integral dupla da [9.43 Integral dupla](../../calculo/calculo-2/integral-dupla).
+
+> **Definição (densidade conjunta).** As variáveis $X$ e $Y$ têm **densidade
+> conjunta** $p(x, y)$ quando $p(x, y) \ge 0$ em todo o plano, o volume total
+> é 1,
+>
+> $$
+> \iint_{\mathbb{R}^2} p(x, y)\,dA = 1,
+> $$
+>
+> e a chance de o par cair numa região $R$ do plano (das regiões da 9.45) é
+>
+> $$
+> P\big((X, Y) \in R\big) = \iint_R p(x, y)\,dA.
+> $$
+
+A integral no plano inteiro é imprópria, no sentido da
+[9.50 Integrais impróprias](../../calculo/calculo-3/integrais-improprias) e
+do sino da 9.46. Quando a densidade só é positiva num pedaço limitado do
+plano, como nos servidores, ela vira uma integral dupla comum nesse pedaço.
+
+Como na 12.11, **a densidade não é uma chance**. Ela é chance por unidade de
+área, e pode passar de 1: a seção da marginal mostra uma densidade que vale
+2. O que nunca passa de 1 é a integral dela numa região.
+
+Nos servidores sem ligação, o par $(X, Y)$ cai no quadrado
+$[0, 1] \times [0, 1]$. Num retângulo $[a, b] \times [c, d]$ dentro dele, a
+chance é a de dois eventos independentes, “$X$ entre $a$ e $b$” e “$Y$ entre
+$c$ e $d$”:
+
+$$
+P(a \le X \le b,\ c \le Y \le d) = (b - a)(d - c).
+$$
+
+É a área do retângulo. Uma densidade que vale 1 no quadrado (e 0 fora dele)
+dá exatamente isso, porque $\iint 1\,dA$ é a área. Por isso a densidade
+conjunta dos servidores é
+
+$$
+p(x, y) = \begin{cases} 1, & \text{se } 0 \le x \le 1 \text{ e } 0 \le y \le 1, \\ 0, & \text{fora desse quadrado.} \end{cases}
+$$
+
+Uma superfície plana de altura 1 sobre o quadrado, com volume total
+$1 \times 1 = 1$. Com altura 1, **a chance de uma região é a área dela**.
+
+**Exemplo.** $P(X \le 0{,}5,\ Y \le 0{,}5)$ é a área do quadradinho
+$[0;\ 0{,}5] \times [0;\ 0{,}5]$, que é $0{,}25$.
+
+**Contraexemplo.** Na situação $Y = X$ do motivador, cada tempo sozinho tem
+densidade, mas o par **não tem densidade conjunta**: todos os pares caem na
+diagonal $y = x$, um segmento de área zero. A integral de qualquer função
+nesse segmento dá zero, e a chance de cair nele é 1. Ter densidade conjunta é
+uma propriedade do par, e não vem das densidades de cada um.
+
+## Resolvendo os servidores: $\frac{1}{8}$ e $\frac{1}{2}$
+
+Com os servidores sem ligação e a densidade 1 no quadrado, as duas perguntas
+do motivador são áreas.
+
+<ConjuntaPlano
+  regioes={[
+    {botao: 'x + y ≤ 0,5', poligono: [[0, 0], [0.5, 0], [0, 0.5]], tex: 'x + y \\le 0{,}5', at: [0.42, 0.36], painel: ['P(X + Y \\le 0{,}5) = \\iint_R 1\\,dA = \\tfrac{1}{2} \\times 0{,}5 \\times 0{,}5 = \\tfrac{1}{8}']},
+    {botao: 'x > y', poligono: [[0, 0], [1, 0], [1, 1]], tex: 'x > y', at: [0.72, 0.28], painel: ['P(X > Y) = \\iint_R 1\\,dA = \\tfrac{1}{2} \\times 1 \\times 1 = \\tfrac{1}{2}']},
+  ]}
+  margX={() => 1}
+  margY={() => 1}
+  margMax={1.6}
+  explorer="servidores-regioes"
+  caption="A densidade conjunta dos servidores sem ligação vale 1 em todo o quadrado; em cima e à direita, as densidades de X e de Y sozinhos, também 1. A chance de cada evento é a área da região pintada. Troque de evento."
+/>
+
+**Primeira pergunta.** “A requisição leva no máximo meio segundo” é o evento
+$X + Y \le 0{,}5$. A região são os pontos do quadrado abaixo da reta
+$x + y = 0{,}5$: um triângulo de catetos $0{,}5$ e $0{,}5$. Previsão: o
+triângulo é pequeno, bem menos que um quarto do quadrado. A conta é a da
+pergunta 3 da reativação:
+
+$$
+P(X + Y \le 0{,}5) = \int_0^{0{,}5} \int_0^{0{,}5 - x} 1\,dy\,dx = \frac{1}{8} = 12{,}5\%.
+$$
+
+**Segunda pergunta.** “O primeiro demora mais que o segundo” é $X > Y$: a
+metade do quadrado abaixo da diagonal, de área $\frac{1}{2}$. Há também uma
+razão sem conta: os dois servidores entram na conta do mesmo jeito (a
+densidade não muda se trocarmos $x$ por $y$), então $X > Y$ e $Y > X$ têm a
+mesma chance. E $X = Y$ é uma diagonal, de área zero. Sobra $\frac{1}{2}$ para
+cada lado.
+
+As duas respostas usaram o mesmo ingrediente, que os histogramas separados
+não davam: a densidade **conjunta** 1 no quadrado. Ela veio de supor que os
+servidores não têm ligação. Nas situações $Y = X$ e $Y = 1 - X$, com os mesmos
+histogramas, a primeira resposta mudava para $\frac{1}{4}$ e para $0$.
+
+<details>
+<summary>Confira: com os servidores sem ligação, qual é a chance de os dois tempos ficarem abaixo de 0,8 s? E de a requisição inteira levar no máximo 1 s?</summary>
+
+“Os dois abaixo de $0{,}8$” é o quadrado $[0;\ 0{,}8] \times [0;\ 0{,}8]$, de
+área $0{,}64$. “$X + Y \le 1$” é o triângulo abaixo da diagonal que vai de
+$(0, 1)$ a $(1, 0)$, metade do quadrado: $\frac{1}{2}$.
+
+</details>
+
+## A marginal contínua: a área de uma fatia
+
+Agora a página chama os dois servidores **ao mesmo tempo**, e o que importa
+são duas outras variáveis: o tempo do **mais lento** e o do **mais rápido**.
+Sejam $T_1$ e $T_2$ os dois tempos, sem ligação, uniformes em $[0, 1]$. Chame
+de $X = \max(T_1, T_2)$ o maior dos dois e de $Y = \min(T_1, T_2)$ o menor.
+
+O mais rápido nunca demora mais que o mais lento, então o par $(X, Y)$ sempre
+cai no triângulo $0 \le y \le x \le 1$, a metade de baixo do quadrado. Qual é
+a densidade nesse triângulo? Pegue um quadradinho pequeno no triângulo, longe
+da diagonal. O par (mais lento, mais rápido) cai nele de dois jeitos: $(T_1, T_2)$
+cai no próprio quadradinho, ou cai no reflexo dele do outro lado da diagonal
+(o primeiro servidor foi o rápido). Cada jeito tem chance igual à área do
+quadradinho. Então a chance é o dobro da área, e a densidade é 2:
+
+$$
+p(x, y) = \begin{cases} 2, & \text{se } 0 \le y \le x \le 1, \\ 0, & \text{fora do triângulo.} \end{cases}
+$$
+
+Conferência: o volume total é altura 2 vezes a área do triângulo,
+$2 \times \frac{1}{2} = 1$. Essa densidade vale 2, mais que 1, e não há
+problema nisso, porque ela não é uma chance.
+
+Qual é a distribuição do mais lento sozinho? No discreto, a marginal de $X$
+era a soma da linha $x$: todos os valores de $y$, com $x$ fixo. No contínuo,
+a soma em $y$ vira uma integral em $y$, com $x$ fixo. Geometricamente é a
+área de uma **fatia** da densidade, o corte vertical da
+[9.44 Integrais iteradas](../../calculo/calculo-2/integrais-iteradas):
+
+$$
+p_X(x) = \int_{-\infty}^{+\infty} p(x, y)\,dy = \int_0^x 2\,dy = 2x \quad (0 \le x \le 1).
+$$
+
+Na fatia em $x$, a densidade vale 2 de $y = 0$ até $y = x$ (o mais rápido
+fica abaixo do mais lento) e 0 depois. A área é $2 \times x$.
+
+<Superficie3D
+  explorer="maxmin-fatia"
+  f={(x, y) => (y <= x ? 2 : NaN)}
+  x={[0, 1]}
+  y={[0, 1]}
+  z={[0, 2.4]}
+  floor={0}
+  n={24}
+  aspect={[1, 1, 0.7]}
+  view={[30, 25]}
+  domainOutline={{tone: 1, width: 2}}
+  axisLabels={['x', 'y', 'p']}
+  ticks={{x: [0.5, 1], y: [0.5, 1], z: [1, 2]}}
+  segments={[
+    {from: [0, 0, 0], to: [0, 0, 2], tone: 1, dashed: true},
+    {from: [1, 0, 0], to: [1, 0, 2], tone: 1, dashed: true},
+    {from: [1, 1, 0], to: [1, 1, 2], tone: 1, dashed: true},
+  ]}
+  slice={{
+    x: 0.6,
+    range: [0.05, 1],
+    step: 0.05,
+    showSlope: false,
+    dx: 95,
+    dy: 0,
+    label: (a) => `\\text{fatia em } x = ${virgula(a)}`,
+    readout: (a) => `\\text{área da fatia} = 2 \\times ${virgula(a)} = ${virgula(2 * a)} = p_X(${virgula(a)})`,
+  }}
+  caption="A densidade conjunta do mais lento X e do mais rápido Y: altura 2 sobre o triângulo 0 ≤ y ≤ x ≤ 1 (contornado no chão; as arestas tracejadas sobem até a altura 2) e 0 fora dele. O plano corta a densidade em x fixo; a fatia é o segmento laranja, de altura 2 e comprimento x. Mova o corte: a área embaixo da fatia é 2x, a densidade do mais lento."
+/>
+
+Do mesmo jeito, a marginal do mais rápido integra em $x$, com $y$ fixo. Na
+fatia horizontal em $y$, a densidade vale 2 de $x = y$ até $x = 1$:
+
+$$
+p_Y(y) = \int_{-\infty}^{+\infty} p(x, y)\,dx = \int_y^1 2\,dx = 2(1 - y) \quad (0 \le y \le 1).
+$$
+
+> **Marginais de uma densidade conjunta.** Se $X$ e $Y$ têm densidade
+> conjunta $p(x, y)$, cada uma tem densidade, e
+>
+> $$
+> p(x) = \int_{-\infty}^{+\infty} p(x, y)\,dy, \qquad p(y) = \int_{-\infty}^{+\infty} p(x, y)\,dx.
+> $$
+
+É a soma das margens do discreto com integral no lugar da soma. Por que a
+área da fatia é a densidade de $X$? A chance de $X$ cair numa faixa estreita
+$[x, x + \Delta x]$ é o volume embaixo da densidade nessa faixa, uma fatia
+grossa: área da fatia vezes espessura, $\approx p_X(x)\,\Delta x$. É
+exatamente o que uma densidade de $X$ precisa cumprir (12.11).
+
+**Conferência por outro caminho.** O mais lento fica abaixo de $x$ quando os
+**dois** tempos ficam abaixo de $x$, e pela independência dos tempos
+$P(X \le x) = x \times x = x^2$. A 12.11 diz que a densidade é a derivada da
+acumulada: $(x^2)' = 2x$. O mesmo $2x$ da fatia.
+
+Repare no que as marginais dizem: o mais lento tende a ser grande (a
+densidade $2x$ cresce para a direita), e o mais rápido tende a ser pequeno
+($2(1 - y)$ cai). Nenhum dos dois é uniforme, mesmo vindo de tempos
+uniformes.
+
+<details>
+<summary>Confira: qual é a chance de o mais rápido demorar mais de 0,5 s? Calcule pela marginal e confira pelos dois tempos.</summary>
+
+Pela marginal:
+$P(Y > 0{,}5) = \int_{0{,}5}^1 2(1 - y)\,dy = \Big[2y - y^2\Big]_{0{,}5}^{1} = 1 - 0{,}75 = 0{,}25$.
+Pelos dois tempos: o mais rápido passa de $0{,}5$ quando os **dois** passam,
+e $0{,}5 \times 0{,}5 = 0{,}25$.
+
+</details>
+
+## Condicionar num valor de chance zero: a fatia, dividida pela sua área
+
+Uma pergunta que a equipe faz ao ler um registro: **sabendo que o mais
+rápido respondeu em exatamente $0{,}4$ s**, qual é a chance de o mais lento ter
+respondido até $0{,}7$ s?
+
+A 12.3 avisou que a fórmula $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ não serve
+aqui. O evento $Y = 0{,}4$ tem chance zero (é uma reta, de área zero), e a
+conta daria $\frac{0}{0}$. Mas a pergunta faz sentido: o valor $0{,}4$ pode
+sair, e a equipe tem esse registro na mão.
+
+A saída é trocar o valor exato por uma faixa estreita em volta dele, que tem
+chance positiva, e depois estreitar a faixa:
+
+1. Troque “$Y = 0{,}4$” por “$0{,}4 \le Y \le 0{,}4 + h$”, com $h$ pequeno e
+   positivo. Essa faixa tem chance positiva, e a fórmula da 12.3 funciona.
+2. Calcule a condicional na faixa.
+3. Veja para onde ela vai quando $h$ encolhe até zero.
+
+Os passos 1 e 2, com a densidade 2 no triângulo. O numerador é a chance de a
+faixa e “$X \le 0{,}7$” acontecerem juntas: para cada $y$ da faixa, o $x$ vai
+de $y$ (no triângulo, $x \ge y$) até $0{,}7$.
+
+$$
+P(X \le 0{,}7,\ 0{,}4 \le Y \le 0{,}4 + h) = \int_{0{,}4}^{0{,}4 + h} \int_y^{0{,}7} 2\,dx\,dy = \int_{0{,}4}^{0{,}4 + h} 2(0{,}7 - y)\,dy = 0{,}6h - h^2.
+$$
+
+O denominador é a chance da faixa, com $x$ de $y$ até 1:
+
+$$
+P(0{,}4 \le Y \le 0{,}4 + h) = \int_{0{,}4}^{0{,}4 + h} 2(1 - y)\,dy = 1{,}2h - h^2.
+$$
+
+(Para conferir a primeira, abra a integral: $\Big[1{,}4y - y^2\Big]_{0{,}4}^{0{,}4 + h} = 1{,}4h - (0{,}8h + h^2) = 0{,}6h - h^2$.
+A segunda é igual, com 2 no lugar de $1{,}4$.)
+
+O $h$ é fator comum em cima e embaixo, e se cancela, porque $h$ não é zero:
+
+$$
+P(X \le 0{,}7 \mid 0{,}4 \le Y \le 0{,}4 + h) = \frac{h(0{,}6 - h)}{h(1{,}2 - h)} = \frac{0{,}6 - h}{1{,}2 - h}.
+$$
+
+Com $h = 0{,}2$, dá $0{,}4$; com $h = 0{,}1$, $\approx 0{,}455$; com $h = 0{,}01$,
+$\approx 0{,}496$. Quando $h$ vai a zero, o limite é $\frac{0{,}6}{1{,}2} = 0{,}5$.
+A figura encolhe a faixa.
+
+<ConjuntaPlano
+  suporte={[[0, 0], [1, 0], [1, 1]]}
+  faixa={{
+    y0: 0.4,
+    a: 0.7,
+    hMax: 0.3,
+    hMin: 0.005,
+    razao: (h) => (0.6 - h) / (1.2 - h),
+    tex: 'P(X \\le 0{,}7 \\mid 0{,}4 \\le Y \\le 0{,}4 + h)',
+    limiteTex: '\\text{quando } h \\to 0:\\ \\frac{0{,}6 - h}{1{,}2 - h} \\to \\frac{0{,}6}{1{,}2} = 0{,}5',
+  }}
+  margX={(x) => 2 * x}
+  margY={(y) => 2 * (1 - y)}
+  margMax={2.2}
+  explorer="maxmin-faixa"
+  caption="O triângulo azul é onde a densidade do (mais lento, mais rápido) vale 2; em cima e à direita, as marginais 2x e 2(1 − y). A faixa laranja é 0,4 ≤ y ≤ 0,4 + h; dentro do triângulo, a parte com x ≤ 0,7 (à esquerda da reta tracejada) está mais forte. A chance condicional é a parte forte dividida pela faixa inteira dentro do triângulo. A faixa encolhe sozinha; depois, mova h."
+/>
+
+O limite tem uma leitura simples. Quando a faixa é muito fina, ela é quase um
+segmento: o pedaço da reta $y = 0{,}4$ dentro do triângulo, de $x = 0{,}4$ até
+$x = 1$. Ao longo desse segmento, a densidade vale 2 em todo ponto. Sabendo
+que o mais rápido respondeu em $0{,}4$, o mais lento é **uniforme entre $0{,}4$ e
+1**, e a chance de ficar até $0{,}7$ é $\frac{0{,}7 - 0{,}4}{1 - 0{,}4} = 0{,}5$.
+
+**A fórmula geral.** O que aconteceu no exemplo acontece sempre. Numa faixa
+fina de largura $h$ em volta de $y$, a chance de “$a \le X \le b$ e $Y$ na
+faixa” é, aproximadamente, a área da fatia entre $a$ e $b$ vezes a largura,
+$h \int_a^b p(x, y)\,dx$. A chance da faixa é a área da fatia inteira vezes a
+largura, $h\,p(y)$. Dividindo, o $h$ se cancela:
+
+$$
+P(a \le X \le b \mid Y \text{ na faixa}) \approx \frac{h \int_a^b p(x, y)\,dx}{h\,p(y)} = \int_a^b \frac{p(x, y)}{p(y)}\,dx.
+$$
+
+> **Densidade condicional.** Se $X$ e $Y$ têm densidade conjunta $p(x, y)$ e
+> $p(y) > 0$, a densidade condicional de $X$ dado $Y = y$ é
+>
+> $$
+> p(x \mid y) = \frac{p(x, y)}{p(y)}.
+> $$
+>
+> Ela é a fatia da densidade conjunta em $y$, dividida pela área da fatia.
+> Para cada $y$ fixo, é uma densidade em $x$: $\int p(x \mid y)\,dx = 1$.
+
+**Em que sentido isso condiciona num evento de chance zero.** A fórmula da
+12.3 continua exigindo $P(B) > 0$, e ela não muda. O que a densidade
+condicional faz é dar um sentido à pergunta “sabendo que $Y = y$”: é o limite
+das condicionais em faixas cada vez mais finas em volta de $y$. Esse limite
+existe e vale $\int_a^b p(x \mid y)\,dx$ para as densidades do curso, nos
+pontos em que a densidade é contínua e $p(y) > 0$. A fórmula é letra por
+letra a do discreto, e é a que os artigos escrevem.
+
+No exemplo: $p(y)$ em $y = 0{,}4$ é $2(1 - 0{,}4) = 1{,}2$, e
+$p(x \mid 0{,}4) = \frac{2}{1{,}2} = \frac{1}{0{,}6}$ para $x$ entre $0{,}4$ e 1:
+a densidade da uniforme em $[0{,}4;\ 1]$. Integrando de $0{,}4$ a $0{,}7$,
+$\frac{0{,}3}{0{,}6} = 0{,}5$, o mesmo limite.
+
+**Um aviso honesto.** O limite usou faixas horizontais de largura constante.
+Se as regiões que encolhem forem de outro formato, o limite pode mudar. Com os
+servidores sem ligação, condicione em $X = Y$ (os dois tempos iguais). Pelas
+faixas $\lvert X - Y \rvert \le h$, que têm a mesma largura em todo lugar, a
+chance condicional de $X \le 0{,}5$ vai a $\frac{1}{2}$. Pelas cunhas
+$\lvert \frac{Y}{X} - 1 \rvert \le h$, que ficam mais largas onde $x$ é
+grande, ela vai a $\frac{1}{4}$: a cunha dá mais peso aos $x$ grandes. As duas
+regiões encolhem para a mesma diagonal. A diferença se vê sem integral: na
+faixa, a largura é a mesma em todo $x$, então o $x$ condicionado fica uniforme
+em $[0, 1]$ e $P(X \le 0{,}5) = \frac{1}{2}$; na cunha, a largura é
+proporcional a $x$, a densidade de $x$ é proporcional a $x$, e
+$P(X \le 0{,}5) = \frac{\int_0^{0{,}5} x\,dx}{\int_0^1 x\,dx} = \frac{0{,}125}{0{,}5} = \frac{1}{4}$. Por isso “condicionar num evento de
+chance zero” só tem sentido depois de dizer **como** se chega a ele. A
+convenção dos livros e dos artigos é a das faixas da variável em que se
+condiciona, que é a fórmula $p(x \mid y) = \frac{p(x, y)}{p(y)}$.
+
+<details>
+<summary>Confira: sabendo que o mais lento respondeu em X = 0,5, qual é a densidade condicional do mais rápido? Qual é a chance de ele ter respondido até 0,1 s?</summary>
+
+$p_X(0{,}5) = 2 \times 0{,}5 = 1$, e $p(y \mid 0{,}5) = \frac{2}{1} = 2$ para
+$y$ entre 0 e $0{,}5$ (fora disso, a fatia é zero): o mais rápido é uniforme
+em $[0;\ 0{,}5]$. A chance de ficar até $0{,}1$ é $2 \times 0{,}1 = 0{,}2$. Se
+você achou $0{,}19$, calculou $P(Y \le 0{,}1)$ sem a condição, pela marginal
+$2(1 - y)$: $\int_0^{0{,}1} 2(1 - y)\,dy = 0{,}19$. A informação sobre o mais
+lento mudou a chance.
+
+</details>
+
+## Independência no contínuo: a densidade fatora no plano inteiro
+
+Para variáveis contínuas, não há células. A independência usa a forma com
+eventos da seção da independência discreta: $X$ e $Y$ são **independentes**
+quando, para todos os intervalos $A$ e $B$,
+
+$$
+P(X \in A,\ Y \in B) = P(X \in A)\,P(Y \in B).
+$$
+
+Com densidade, isso tem um teste prático.
+
+> **Independência pela densidade.** Se $X$ e $Y$ têm densidade conjunta
+> $p(x, y)$, elas são independentes se e somente se
+>
+> $$
+> p(x, y) = p(x)\,p(y)
+> $$
+>
+> em todos os pontos do plano, a não ser, talvez, num conjunto de área zero
+> (pontos soltos, uma curva), onde mudar a densidade não muda nenhuma chance.
+
+Um sentido sai da 9.44. Se $p(x, y) = p(x)\,p(y)$, a chance do retângulo
+$A \times B$ é a integral de um produto de uma parte em $x$ por uma parte em
+$y$, que se separa:
+
+$$
+\iint_{A \times B} p(x)\,p(y)\,dA = \left(\int_A p(x)\,dx\right)\left(\int_B p(y)\,dy\right) = P(X \in A)\,P(Y \in B).
+$$
+
+O outro sentido também vale; a prova fica citada.
+
+**Exemplo.** Os servidores sem ligação: $p(x, y) = 1 = 1 \times 1$ no
+quadrado, e fora dele os dois lados são 0 (fora do quadrado, $x$ ou $y$ sai de
+$[0, 1]$, e a marginal correspondente é 0). Fatora no plano inteiro: são
+independentes, como tinham de ser.
+
+**Contraexemplo.** O mais lento e o mais rápido. A densidade é “2”, uma
+constante, e parece não depender de $x$ nem de $y$. Mas a fórmula completa é
+“2 no triângulo, 0 fora”, e o “fora” faz parte dela. O produto das marginais
+é $p_X(x)\,p_Y(y) = 2x \times 2(1 - y)$. No ponto $Q = (0{,}2;\ 0{,}8)$, que
+fica fora do triângulo,
+
+$$
+p(0{,}2;\ 0{,}8) = 0, \qquad p_X(0{,}2)\,p_Y(0{,}8) = 0{,}4 \times 0{,}4 = 0{,}16.
+$$
+
+<ConjuntaPlano
+  suporte={[[0, 0], [1, 0], [1, 1]]}
+  margX={(x) => 2 * x}
+  margY={(y) => 2 * (1 - y)}
+  margMax={2.2}
+  pontos={[{at: [0.2, 0.8], tex: 'Q = (0{,}2;\\ 0{,}8)', tone: 3, dx: 9, dy: -13}]}
+  guias={[
+    {from: [0.2, 0.8], ate: 'margX', tex: '0{,}4', tone: 3},
+    {from: [0.2, 0.8], ate: 'margY', tex: '0{,}4', tone: 3},
+  ]}
+  explorer="maxmin-nao-fatora"
+  caption="A densidade do (mais lento, mais rápido) só é positiva no triângulo azul. O ponto Q fica fora dele: lá a densidade conjunta é 0. Mas as guias tracejadas levam Q até as duas marginais, e as duas são positivas ali: 2 × 0,2 = 0,4 em cima e 2 × (1 − 0,8) = 0,4 à direita. O produto das marginais é positivo no quadrado inteiro, e a densidade conjunta não é."
+/>
+
+A fatoração falha. E falha num pedaço inteiro do plano, não num ponto solto:
+em toda a metade de cima do quadrado, a densidade é 0 e o produto é positivo.
+O motivo é concreto: saber que o mais lento demorou $0{,}2$ obriga o mais
+rápido a ficar abaixo de $0{,}2$. A informação sobre um muda o que se espera
+do outro.
+
+O exemplo vale como regra. O produto $p(x)\,p(y)$ é positivo em todo ponto
+cujo $x$ tem $p(x) > 0$ e cujo $y$ tem $p(y) > 0$. Quando cada marginal é
+positiva num intervalo, esses pontos formam um retângulo (talvez infinito). Se a densidade conjunta
+é zero num pedaço de área positiva desse retângulo, como num triângulo, as
+variáveis **não** são independentes. O formato da região onde a densidade
+vive já decide, antes de qualquer conta.
+
+<details>
+<summary>Confira: X e Y têm densidade conjunta 4xy no quadrado [0, 1] × [0, 1] (e 0 fora). São independentes? Quanto vale P(X ≤ 0,5, Y ≤ 0,5)?</summary>
+
+As marginais: $p_X(x) = \int_0^1 4xy\,dy = 4x \times \frac{1}{2} = 2x$, e do
+mesmo jeito $p_Y(y) = 2y$. O produto é $2x \times 2y = 4xy$ no quadrado, e
+fora dele os dois lados são 0. Fatora no plano inteiro: são independentes.
+Então
+$P(X \le 0{,}5,\ Y \le 0{,}5) = \left(\int_0^{0{,}5} 2x\,dx\right)^2 = 0{,}25^2 = 0{,}0625$.
+
+</details>
+
+## Duas normais padrão independentes: um sino redondo
+
+A [12.12 Distribuição normal](./distribuicao-normal) apresentou a normal
+padrão $Z$, com densidade $\varphi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}$.
+Sorteie duas normais padrão **independentes**, $X$ e $Y$. Pela fatoração, a
+densidade conjunta é o produto:
+
+$$
+p(x, y) = \varphi(x)\,\varphi(y) = \frac{1}{\sqrt{2\pi}}\,e^{-x^2/2} \times \frac{1}{\sqrt{2\pi}}\,e^{-y^2/2} = \frac{1}{2\pi}\,e^{-(x^2 + y^2)/2}.
+$$
+
+Na última passagem, duas regras de potência: $\sqrt{2\pi} \times \sqrt{2\pi} = 2\pi$,
+e $e^{u}\,e^{v} = e^{u + v}$ juntou os dois expoentes. O resultado depende de
+$x$ e de $y$ só pela soma $x^2 + y^2$, que é o quadrado da distância $r$ do
+ponto à origem. Por isso a densidade é a mesma em todos os pontos de um
+círculo centrado na origem: as **curvas de nível** são círculos, e a
+superfície é um sino **redondo**, igual em todas as direções. É o sino
+$e^{-x^2 - y^2}$ da 9.46, com o $\frac{1}{2}$ no expoente e a altura
+dividida por $2\pi$.
+
+<Superficie3D
+  explorer="sino-normais"
+  f={sino}
+  x={[-3, 3]}
+  y={[-3, 3]}
+  z={[0, 0.17]}
+  floor={0}
+  n={30}
+  aspect={[1, 1, 0.6]}
+  view={[30, 26]}
+  ticks={{x: [-2, 2], y: [-2, 2], z: [0.1]}}
+  axisLabels={['x', 'y', 'p']}
+  level={{
+    c: 0.06,
+    slider: [0.01, 0.15, 0.01],
+    plane: true,
+    connect: 4,
+    label: 'p = c',
+    readout: (c) => `\\text{círculo de raio } r = \\sqrt{-2\\ln(2\\pi c)} \\approx ${virgula(Math.sqrt(-2 * Math.log(2 * Math.PI * c)), 2)}`,
+  }}
+  caption="A densidade conjunta de duas normais padrão independentes, p(x, y) = e^(−(x² + y²)/2)/(2π). A altura máxima, na origem, é 1/(2π) ≈ 0,159. O plano corta o sino na altura c, e a curva verde, com a sombra no chão, é um círculo. Mova a altura: todo corte horizontal é um círculo centrado na origem."
+/>
+
+**A conta que dá volume 1 é a da 9.46.** O volume embaixo do sino, no plano
+inteiro, precisa ser 1. Em polares, $x^2 + y^2 = r^2$ e $dA = r\,dr\,d\theta$,
+e a integral de dentro é a da pergunta 5 da reativação, com $\rho$ indo ao
+infinito ($1 - e^{-\rho^2/2} \to 1$):
+
+$$
+\iint_{\mathbb{R}^2} \frac{1}{2\pi}\,e^{-(x^2 + y^2)/2}\,dA = \frac{1}{2\pi} \int_0^{2\pi} \int_0^{+\infty} e^{-r^2/2}\,r\,dr\,d\theta = \frac{1}{2\pi} \times 2\pi \times 1 = 1.
+$$
+
+É o caminho da 9.46 ao contrário: lá, o volume do sino em duas variáveis deu
+a integral de Gauss de uma variável. Aqui, a integral de uma variável (cada
+$\varphi$ tem área 1) dá o volume em duas, pela separação do produto; e a
+conta em polares confirma.
+
+**A chance de um disco.** Com o sino redondo, a pergunta natural é: qual a
+chance de o ponto $(X, Y)$ cair a uma distância no máximo $r$ da origem, isto
+é, $X^2 + Y^2 \le r^2$? O disco é um retângulo polar, e a conta é a mesma, com
+$\rho = r$:
+
+$$
+P(X^2 + Y^2 \le r^2) = \frac{1}{2\pi} \int_0^{2\pi} \int_0^{r} e^{-s^2/2}\,s\,ds\,d\theta = 1 - e^{-r^2/2}.
+$$
+
+(A letra da integração virou $s$, porque $r$ agora é o raio fixo do disco.)
+Previsão antes dos números: numa direção só, $P(\lvert Z \rvert \le 1)$ é
+$68{,}27\%$. No plano, o disco de raio 1 cabe dentro do quadrado
+$[-1, 1] \times [-1, 1]$, cuja chance é $0{,}6827^2 \approx 0{,}466$ pela
+independência. Então o disco deve ter menos que isso.
+
+| raio $r$ | 1 | 2 | 3 |
+|---|---:|---:|---:|
+| $P(X^2 + Y^2 \le r^2) = 1 - e^{-r^2/2}$ | $\approx 39{,}3\%$ | $\approx 86{,}5\%$ | $\approx 98{,}9\%$ |
+
+O disco de raio 1 tem só 39,3%, abaixo dos 46,6% do quadrado, como previsto.
+No plano, o ponto fica perto da origem só quando as duas coordenadas são
+pequenas ao mesmo tempo, e isso é mais raro do que uma coordenada ser
+pequena. A figura deixa arrastar o ponto e lê a chance do disco.
+
+<MapaDeNivel
+  explorer="normais-disco"
+  f={sino}
+  x={[-3, 3]}
+  y={[-3, 3]}
+  levels={[0.02, 0.05, 0.1, 0.15]}
+  bands
+  fname="p"
+  step={1}
+  drag={{
+    at: [1.2, 1.6],
+    snap: 0.1,
+    level: true,
+    gradient: false,
+    readout: (x, y) => [
+      `r = \\sqrt{x^2 + y^2} ${sinal(Math.sqrt(x * x + y * y))} ${virgula(Math.sqrt(x * x + y * y), 2)}`,
+      `P(X^2 + Y^2 \\le r^2) = 1 - e^{-r^2/2} \\approx ${virgula(1 - Math.exp(-(x * x + y * y) / 2), 3)}`,
+    ],
+  }}
+  caption="As curvas de nível da mesma densidade, vistas de cima: círculos, com a cor mais forte onde a densidade é maior. Arraste P: a curva tracejada que passa por P é o círculo de raio r, e o painel dá a chance de o ponto sorteado cair dentro dele. Em P = (1,2; 1,6), r = 2 e a chance é 1 − e^(−2) ≈ 0,865."
+/>
+
+A simetria por rotação tem uma consequência que a
+[12.15 Vetores aleatórios e normal multivariada](./normal-multivariada) vai
+usar: girar o par $(X, Y)$ em volta da origem não muda a densidade, então o
+par girado também é formado por duas normais padrão independentes.
+
+<details>
+<summary>Confira: qual é o raio do disco que tem exatamente metade da chance?</summary>
+
+Resolva $1 - e^{-r^2/2} = 0{,}5$: $e^{-r^2/2} = 0{,}5$, então
+$\frac{r^2}{2} = \ln 2$ e $r = \sqrt{2\ln 2} \approx 1{,}177$. Metade dos
+pontos sorteados cai a menos de $1{,}18$ da origem, e metade cai mais longe.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: montar a tabela de um sorteio em duas etapas
+
+Um lote tem 10 peças, 3 delas defeituosas, e duas peças são retiradas **sem
+reposição** (o lote da [12.3](./probabilidade-condicional)). Seja $X = 1$ se
+a primeira peça é defeituosa e $X = 0$ se não é; $Y$ é o mesmo para a
+segunda. Monte a tabela conjunta, ache a marginal de $Y$ e diga se $X$ e $Y$
+são independentes.
+
+Previsão: sem reposição, tirar uma defeituosa primeiro deixa menos
+defeituosas para a segunda. As variáveis devem sair **não** independentes.
+
+O sorteio acontece em duas etapas, e a regra do produto,
+$p(x, y) = p(x)\,p(y \mid x)$, monta cada célula. Primeiro sai $X$:
+$p_X(1) = \frac{3}{10}$ e $p_X(0) = \frac{7}{10}$. Depois, a segunda peça é
+sorteada entre as 9 que sobraram:
+
+- $p(1, 1) = \frac{3}{10} \times \frac{2}{9} = \frac{6}{90} = \frac{1}{15}$ (sobraram 2 defeituosas entre 9);
+- $p(1, 0) = \frac{3}{10} \times \frac{7}{9} = \frac{21}{90} = \frac{7}{30}$;
+- $p(0, 1) = \frac{7}{10} \times \frac{3}{9} = \frac{21}{90} = \frac{7}{30}$;
+- $p(0, 0) = \frac{7}{10} \times \frac{6}{9} = \frac{42}{90} = \frac{7}{15}$.
+
+| | $y = 0$ | $y = 1$ | $p_X(x)$ |
+|---|---:|---:|---:|
+| $x = 0$ | $\frac{42}{90}$ | $\frac{21}{90}$ | $\frac{63}{90} = \frac{7}{10}$ |
+| $x = 1$ | $\frac{21}{90}$ | $\frac{6}{90}$ | $\frac{27}{90} = \frac{3}{10}$ |
+| $p_Y(y)$ | $\frac{63}{90} = \frac{7}{10}$ | $\frac{27}{90} = \frac{3}{10}$ | 1 |
+
+A marginal de $Y$ é a soma das colunas: $p_Y(1) = \frac{21}{90} + \frac{6}{90} = \frac{3}{10}$.
+É o resultado da 12.3: sem saber nada da primeira, a segunda peça é
+defeituosa com chance $\frac{3}{10}$, a mesma da primeira.
+
+Independência: $p(1, 1) = \frac{1}{15} \approx 0{,}067$, e
+$p_X(1)\,p_Y(1) = \frac{3}{10} \times \frac{3}{10} = \frac{9}{100} = 0{,}09$.
+Uma célula diferente basta: **não** são independentes, como previsto. O
+$0{,}09$ é a chance com reposição, da 12.3, em que as retiradas são
+independentes. Repare que as duas variáveis têm a **mesma** distribuição
+marginal, e mesmo assim não são independentes: ter a mesma distribuição e ser
+independente são coisas diferentes.
+
+### Exemplo 2: a espera de uma página que chama dois servidores
+
+Pause e tente: uma página chama os dois servidores ao mesmo tempo e fica
+pronta quando o mais lento responde. Com os tempos $T_1$ e $T_2$ uniformes em
+$[0, 1]$ e sem ligação, qual é a espera média, $\mathbb{E}[\max(T_1, T_2)]$?
+
+<details>
+<summary>Ver a solução</summary>
+
+Previsão: cada tempo tem média $\frac{1}{2}$, e o maior dos dois tem de ser
+maior que isso em média. Algo entre $\frac{1}{2}$ e 1.
+
+**Pela densidade conjunta.** A esperança de uma função das duas variáveis,
+no contínuo, troca a soma dupla pela integral dupla:
+$\mathbb{E}[g(T_1, T_2)] = \iint g(t_1, t_2)\,p(t_1, t_2)\,dA$, com a densidade
+1 no quadrado. A função é $g = \max$. Na metade do quadrado com $t_1 \ge t_2$,
+o máximo é $t_1$; na outra metade, é $t_2$, e por simetria as duas metades dão
+o mesmo número. Então
+
+$$
+\mathbb{E}[\max(T_1, T_2)] = 2 \int_0^1 \int_0^{t_1} t_1\,dt_2\,dt_1 = 2 \int_0^1 t_1^2\,dt_1 = \frac{2}{3}.
+$$
+
+Na integral de dentro, $t_1$ está fixo, e integrar a constante $t_1$ de 0 a
+$t_1$ dá $t_1 \times t_1$.
+
+**Pela marginal do mais lento.** A seção da marginal achou a densidade
+$2x$ para o mais lento $X$. Pela esperança de uma variável contínua da 12.11,
+$\mathbb{E}[X] = \int_0^1 x \times 2x\,dx = \frac{2}{3}$. O mesmo número, por
+um caminho que já tinha feito metade do trabalho.
+
+A espera média é $\frac{2}{3} \approx 0{,}67$ s, e não $0{,}5$ s. Esperar o mais
+lento de dois custa um terço a mais que esperar um servidor só. Pela
+linearidade, a soma $\max + \min$ é $T_1 + T_2$, que tem esperança 1, e então
+o mais rápido tem média $1 - \frac{2}{3} = \frac{1}{3}$.
+
+</details>
+
+### Exemplo 3: chamadas em duas centrais
+
+Pause e tente: uma central recebe chamadas como uma
+$\operatorname{Poisson}(4)$ por hora (a central da
+[12.10](./geometrica-e-poisson)), e outra, sem ligação com a primeira, como
+uma $\operatorname{Poisson}(2)$. Qual é a distribuição do total $S$ de
+chamadas das duas numa hora? Quanto vale $P(S = 0)$?
+
+<details>
+<summary>Dica</summary>
+
+Use a convolução, com $p_X(k) = e^{-4}\frac{4^k}{k!}$ e
+$p_Y(s - k) = e^{-2}\frac{2^{s - k}}{(s - k)!}$, e $k$ de 0 a $s$. Depois
+multiplique e divida por $s!$ e procure o binômio de Newton
+([10.9](../../analise-combinatoria/binomio-de-newton)).
+
+</details>
+
+<details>
+<summary>Ver a solução</summary>
+
+Previsão: as duas centrais juntas recebem, em média, $4 + 2 = 6$ chamadas por
+hora (linearidade). Se a soma for uma Poisson, deve ser a
+$\operatorname{Poisson}(6)$.
+
+Os valores de $k$ que entram são de 0 a $s$, porque nenhuma central recebe
+um número negativo de chamadas. Pela convolução, com a independência:
+
+$$
+P(S = s) = \sum_{k=0}^{s} e^{-4}\frac{4^k}{k!} \times e^{-2}\frac{2^{s - k}}{(s - k)!} = \frac{e^{-6}}{s!} \sum_{k=0}^{s} \frac{s!}{k!\,(s - k)!}\,4^k\,2^{s - k}.
+$$
+
+Na segunda passagem, $e^{-4}e^{-2} = e^{-6}$ saiu da soma (não depende de
+$k$), e cada parcela foi multiplicada e dividida por $s!$, o que não muda o
+valor. A fração $\frac{s!}{k!\,(s - k)!}$ é o $\binom{s}{k}$ da 10.6, e a soma
+é o binômio de Newton: $\sum_k \binom{s}{k} 4^k\,2^{s - k} = (4 + 2)^s = 6^s$. Então
+
+$$
+P(S = s) = e^{-6}\frac{6^s}{s!},
+$$
+
+a $\operatorname{Poisson}(6)$, como previsto. $P(S = 0) = e^{-6} \approx 0{,}0025$:
+uma hora inteira sem chamada nas duas centrais acontece, em média, uma vez a
+cada 400 horas. A conta vale para quaisquer taxas: a soma de Poissons
+independentes é uma Poisson, com as taxas somadas.
+
+**A independência é necessária.** Sem ela, a soma de duas Poissons pode não
+ser Poisson. Se $X$ é $\operatorname{Poisson}(3)$ e $Y = X$, as duas têm a
+mesma distribuição, mas $S = 2X$ só assume valores pares: $P(S = 1) = 0$,
+enquanto uma $\operatorname{Poisson}(6)$ daria $6e^{-6} \approx 0{,}015$. A
+convolução supõe que cada célula seja o produto das margens.
+
+</details>
+
+### Exemplo 4: duas peças em série
+
+Pause e tente: uma máquina tem duas peças **em série** (ela para quando
+qualquer uma falha), sem ligação entre si, cada uma com vida exponencial de
+média 1 000 horas, como a peça da 12.11. Qual é a chance de a máquina
+funcionar mais de 1 000 horas? Qual é a vida média da máquina?
+
+<details>
+<summary>Ver a solução</summary>
+
+Previsão: com duas peças, cada uma pode derrubar a máquina, e a vida dela
+deve ser menor que a de uma peça.
+
+Sejam $T_1$ e $T_2$ as vidas das peças. Pela 12.11,
+$P(T_i > t) = e^{-t/1\,000}$. A máquina funciona mais que $t$ horas quando
+**as duas** peças duram mais que $t$: é o evento $T_1 > t$ e $T_2 > t$, um
+retângulo infinito $]t, +\infty[ \times ]t, +\infty[$. Pela independência,
+
+$$
+P(T_1 > t,\ T_2 > t) = P(T_1 > t)\,P(T_2 > t) = e^{-t/1\,000} \times e^{-t/1\,000} = e^{-2t/1\,000}.
+$$
+
+Com $t = 1\,000$: $e^{-2} \approx 0{,}135$. Uma peça sozinha passa de 1 000
+horas com chance $e^{-1} \approx 0{,}368$, e a máquina, só com $0{,}135$.
+
+A vida da máquina, $\min(T_1, T_2)$, tem $P(\min > t) = e^{-2t/1\,000}$, que é a
+cauda de uma exponencial de taxa $\frac{2}{1\,000}$. A média é o inverso da
+taxa: **500 horas**, metade da vida de uma peça. As taxas de falha se somam.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: conferir a independência numa célula só.** Na tabela dos
+> segurados, a célula $(2, 1)$ tem $0{,}03 = 0{,}1 \times 0{,}3$, e a célula
+> $(0, 0)$ tem $0{,}40$ contra $0{,}30$. A definição pede todas as células
+> (seção da independência).
+
+> **Erro 2: achar que as margens determinam a conjunta.** Os servidores do
+> motivador têm os mesmos histogramas nas três situações, e
+> $P(X + Y \le 0{,}5)$ vale $\frac{1}{8}$, $\frac{1}{4}$ ou $0$. Só com
+> independência a conjunta sai das margens, pelo produto.
+
+> **Erro 3: esquecer de dividir pela margem na condicional.** A coluna
+> $y = 2$ dos segurados soma $0{,}20$, e não 1: ela só é a distribuição dos
+> sinistros dado $Y = 2$ depois de dividida pela soma (seção da condicional).
+
+> **Erro 4: trocar $p(x \mid y)$ por $p(y \mid x)$.** O numerador é o mesmo e
+> o total muda: 25% contra cerca de 8% (os três números da seção da
+> condicional).
+
+> **Erro 5: usar $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ sem
+> independência.** Nos segurados, $0{,}58$ contra $0{,}35$. Na banca de praia
+> da 12.7, $17\,000$ contra $39\,600$.
+
+> **Erro 6: ler a densidade conjunta como chance.** A densidade do mais lento
+> e do mais rápido vale 2. Chance é a integral dupla numa região, e essa nunca
+> passa de 1.
+
+> **Erro 7: testar a fatoração só pela fórmula, esquecendo o domínio.** “2 no
+> triângulo” não é a constante 2 no plano. Fora do triângulo a densidade é 0,
+> e o produto das marginais não é: uma densidade que vive num triângulo nunca
+> é de variáveis independentes.
+
+## Perguntas de verificação
+
+1. Por que as marginais saem **somando** a tabela, e por que a tabela não sai
+   das marginais?
+2. Para $y$ fixo, $p(x \mid y)$ soma 1 em $x$. A soma de $p(x \mid y)$ em
+   $y$, com $x$ fixo, também dá 1?
+3. Nos segurados, $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ deu
+   certo, e $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ deu errado. Por
+   que a soma não precisa de independência, e o produto precisa?
+4. Na prova de $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$, em que passo
+   entrou a independência?
+5. A densidade do (mais lento, mais rápido) é constante no triângulo. Por que
+   ela não é de variáveis independentes, se “uma constante” parece não
+   depender de $x$ nem de $y$?
+6. Em que sentido $p(x \mid y) = \frac{p(x, y)}{p(y)}$ condiciona num evento
+   que tem chance zero, se a 12.3 proíbe dividir por $P(B) = 0$?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Somando, porque o evento $\{X = x\}$ é a união das células da linha $x$,
+   que são disjuntas, e o terceiro axioma soma as chances delas. A volta não
+   existe, porque muitas tabelas têm as mesmas somas de linhas e de colunas:
+   a tabela dos segurados e a do produto das margens são duas delas. Saber as
+   somas não diz como a chance se distribui dentro da tabela.
+2. Não. Com $x$ fixo, as parcelas $p(x \mid y)$ vêm de colunas diferentes,
+   cada uma dividida por um total diferente, e a soma pode dar qualquer
+   número positivo. Nos segurados, com $x = 0$:
+   $0{,}8 + 0{,}5 + 0{,}25 = 1{,}55$. Quem soma 1 em $y$ é $p(y \mid x)$, com
+   $x$ fixo.
+3. A soma $x + y$ se separa em duas somas,
+   uma só com $x$ e outra só com $y$, e cada uma usa uma margem: é a
+   linearidade, que não pede independência. O produto $xy$ não se separa
+   numa soma, e para o $x\,p(x)$ sair da soma de dentro, cada célula precisa
+   ser o produto das margens.
+4. No primeiro sinal de igual, ao trocar $p(x, y)$ por $p(x)\,p(y)$. Todo o
+   resto (pôr fatores em evidência, reconhecer $\mathbb{E}[X]$ e
+   $\mathbb{E}[Y]$) é a distributiva e vale para qualquer tabela.
+5. Porque a densidade não é a constante 2 no plano: é 2 no triângulo e 0
+   fora. O produto das marginais é positivo no quadrado inteiro, e a
+   densidade é 0 na metade de cima. Saber o valor do mais lento limita o
+   valor do mais rápido, e isso é dependência.
+6. A fórmula da 12.3 continua com $P(B) > 0$. A densidade condicional é o
+   limite das condicionais em faixas finas em volta de $y$, cada uma com
+   chance positiva; o $h$ da largura se cancela, e o que sobra é a fatia
+   dividida pela sua área. É um sentido escolhido (as faixas da variável em
+   que se condiciona): com regiões de outro formato, o limite pode mudar.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Quais destas tabelas são distribuições conjuntas de duas variáveis que
+   valem 0 ou 1 (linhas $x$, colunas $y$)? Para as que não são, diga o que
+   falha.
+
+   | (a) | $y = 0$ | $y = 1$ |
+   |---|---:|---:|
+   | $x = 0$ | 0,1 | 0,3 |
+   | $x = 1$ | 0,2 | 0,4 |
+
+   | (b) | $y = 0$ | $y = 1$ |
+   |---|---:|---:|
+   | $x = 0$ | 0,5 | 0,5 |
+   | $x = 1$ | 0,3 | 0,7 |
+
+   | (c) | $y = 0$ | $y = 1$ |
+   |---|---:|---:|
+   | $x = 0$ | 0,6 | $-0{,}1$ |
+   | $x = 1$ | 0,2 | 0,3 |
+
+2. Num artigo aparecem $p(y \mid x) = \frac{p(x, y)}{p(x)}$ e
+   $p(x) = \int p(x, y)\,dy$. Diga, em palavras, o que é cada uma das três
+   funções, $p(x, y)$, $p(x)$ e $p(y \mid x)$, e de que letras cada uma
+   depende.
+
+### 2. Explicação
+
+3. Um colega diz: “$P(X = 1) = 0{,}5$ e $P(Y = 1) = 0{,}5$, então
+   $P(X = 1,\ Y = 1) = 0{,}25$”. Diga quando ele está certo e mostre duas
+   tabelas com essas margens em que ele está errado.
+4. Dois servidores independentes têm tempos uniformes em $[0, 2]$. Explique,
+   sem fórmula, por que a densidade conjunta do (mais lento, mais rápido) vale
+   $\frac{1}{2}$ no triângulo $0 \le y \le x \le 2$, e não $\frac{1}{4}$, a
+   densidade dos dois tempos no quadrado.
+
+### 3. Aplicação direta
+
+5. Numa padaria, $X$ é o número de cafés e $Y$ o número de pães que um
+   cliente sorteado pede:
+
+   | | 0 pães | 1 pão |
+   |---|---:|---:|
+   | 0 cafés | 0,05 | 0,15 |
+   | 1 café | 0,30 | 0,20 |
+   | 2 cafés | 0,10 | 0,20 |
+
+   (a) Ache as marginais. (b) Calcule $P(Y = 1 \mid X = 2)$. (c) $X$ e $Y$
+   são independentes? (d) Calcule $\mathbb{E}[X]$, $\mathbb{E}[Y]$ e
+   $\mathbb{E}[XY]$.
+6. Lance um dado ($X$, de 1 a 6) e uma moeda ($Y = 1$ para cara, $0$ para
+   coroa), separados. Use a convolução para achar a distribuição de
+   $S = X + Y$.
+
+### 4. Variação
+
+7. Volte aos servidores, mas agora o segundo é mais lento: $X$ uniforme em
+   $[0, 1]$ e $Y$ uniforme em $[0, 2]$, sem ligação. (a) Qual é a densidade
+   conjunta? (b) Calcule $P(X + Y \le 1)$. (c) Calcule $P(Y > X)$.
+8. O par $(X, Y)$ é sorteado uniformemente no disco $x^2 + y^2 \le 1$
+   (densidade $\frac{1}{\pi}$ no disco e 0 fora). (a) Mostre que
+   $p_X(x) = \frac{2}{\pi}\sqrt{1 - x^2}$ para $-1 \le x \le 1$. (b) Mostre
+   que $P(X > 0,\ Y > 0) = P(X > 0)\,P(Y > 0)$. (c) Mesmo assim, $X$ e $Y$
+   não são independentes. Por quê?
+
+### 5. Problema misto
+
+9. Duas peças como as do Exemplo 4, sem ligação, de vida média 1 000 horas,
+   agora **em paralelo**: a máquina funciona enquanto pelo menos uma
+   funciona. Qual é a chance de ela passar de 2 000 horas?
+10. Um dardo cai no alvo com erro horizontal $X$ e vertical $Y$, normais
+    independentes de média 0 e desvio-padrão 2 cm. (a) Qual é a chance de cair
+    a até 3 cm do centro? E a até 5 cm? (b) Qual é o raio do círculo que
+    recebe 90% dos dardos?
+11. O teste médico da [12.5](./probabilidade-total-e-bayes): prevalência 1%,
+    sensibilidade 99%, especificidade 95%. Seja $D = 1$ para doente e $T = 1$
+    para teste positivo. Monte a tabela conjunta de $D$ e $T$ e calcule
+    $P(D = 1 \mid T = 1)$ como uma coluna reescalada.
+
+### 6. Justificativa
+
+12. Numa tabela 2 por 2 (as duas variáveis com dois valores), mostre que, se
+    **uma** célula é igual ao produto das margens, as quatro são. Por que o
+    erro 1 só aparece com três valores ou mais?
+13. A partir de $\mathbb{E}[X + Y] = \sum_x \sum_y (x + y)\,p(x, y)$, prove
+    que $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ usando as
+    marginais. Em que passo elas aparecem?
+14. Mostre que, se $p(y) > 0$, a densidade condicional cumpre
+    $\int_{-\infty}^{+\infty} p(x \mid y)\,dx = 1$.
+
+<details>
+<summary>Dica para o exercício 7</summary>
+
+A densidade de cada um é a da uniforme no seu intervalo: 1 em $[0, 1]$ para
+$X$, $\frac{1}{2}$ em $[0, 2]$ para $Y$. O produto vive num retângulo, e as
+chances são áreas vezes a altura da densidade. Para (c), a conta é menor
+pelo complementar.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 8</summary>
+
+Em (a), na fatia em $x$, o $y$ vai de $-\sqrt{1 - x^2}$ a $\sqrt{1 - x^2}$.
+Em (b), use a simetria do disco. Em (c), procure um ponto em que a
+densidade conjunta é 0 e as duas marginais são positivas.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 12</summary>
+
+Chame a célula $(0, 0)$ de $a$ e escreva as outras três a partir de $a$ e das
+margens: a célula $(0, 1)$ é $p_X(0) - a$, por exemplo.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) É: as quatro chances são positivas e somam
+   $0{,}1 + 0{,}3 + 0{,}2 + 0{,}4 = 1$. (b) Não é: cada linha soma 1, e a
+   tabela soma 2. Ela parece uma tabela de condicionais $p(y \mid x)$ (cada
+   linha é uma distribuição de $Y$). (c) Não é: tem uma chance negativa,
+   mesmo somando 1.
+2. $p(x, y)$ é a conjunta: depende das duas letras e dá a chance (ou a
+   densidade) do par. $p(x)$ é a marginal de $X$: depende só de $x$, e sai
+   integrando a conjunta em $y$. $p(y \mid x)$ é a condicional de $Y$ dado
+   $X = x$: é uma distribuição em $y$ para cada $x$ fixo, e depende das duas
+   letras. Se você leu $p(x)$ e $p(y \mid x)$ como a mesma função $p$,
+   repare que a letra $p$ é a mesma, mas as entradas dizem qual função é.
+3. Ele está certo quando $X$ e $Y$ são independentes. Duas tabelas com as
+   mesmas margens em que ele erra: $Y = X$, com $p(0, 0) = p(1, 1) = 0{,}5$ e
+   as outras células 0, dá $P(X = 1,\ Y = 1) = 0{,}5$; $Y = 1 - X$, com
+   $p(0, 1) = p(1, 0) = 0{,}5$, dá $0$. Qualquer valor entre 0 e $0{,}5$ é
+   possível.
+4. No quadrado $[0, 2] \times [0, 2]$ a densidade é $\frac{1}{4}$ (área 4,
+   volume 1). Cada par (mais lento, mais rápido) vem de dois pares de tempos:
+   o próprio, se o primeiro servidor foi o lento, e o refletido na diagonal,
+   se o segundo foi o lento. A chance de um quadradinho do triângulo junta as
+   chances de dois quadradinhos do quadrado, então a densidade dobra:
+   $2 \times \frac{1}{4} = \frac{1}{2}$. Conferência: o triângulo tem área 2,
+   e $\frac{1}{2} \times 2 = 1$.
+5. (a) $p_X$: $0{,}20$, $0{,}50$ e $0{,}30$ (somas das linhas); $p_Y$:
+   $0{,}45$ e $0{,}55$ (somas das colunas). (b)
+   $\frac{0{,}20}{0{,}30} = \frac{2}{3} \approx 0{,}667$. (c) Não:
+   $p(0, 0) = 0{,}05$ e $p_X(0)\,p_Y(0) = 0{,}20 \times 0{,}45 = 0{,}09$. (d)
+   $\mathbb{E}[X] = 0{,}5 + 2 \times 0{,}3 = 1{,}1$;
+   $\mathbb{E}[Y] = 0{,}55$;
+   $\mathbb{E}[XY] = 1 \times 1 \times 0{,}20 + 2 \times 1 \times 0{,}20 = 0{,}60$.
+   Repare que $\mathbb{E}[X]\,\mathbb{E}[Y] = 0{,}605$, muito perto de
+   $0{,}60$, e as variáveis não são independentes: números parecidos não
+   provam nada, a definição é célula por célula. Se em (b) você achou
+   $\frac{0{,}20}{0{,}55}$, dividiu pela margem de $Y$; quem está fixo é $X$,
+   e a conta usa a linha $x = 2$.
+6. $p_S(s) = \sum_k p_X(k)\,p_Y(s - k)$, com $p_Y(0) = p_Y(1) = \frac{1}{2}$.
+   Para $s = 1$, só $k = 1$ (com $Y = 0$): $\frac{1}{6} \times \frac{1}{2} = \frac{1}{12}$.
+   Para $s$ de 2 a 6, entram $k = s$ (com $Y = 0$) e $k = s - 1$ (com
+   $Y = 1$): $2 \times \frac{1}{12} = \frac{1}{6}$. Para $s = 7$, só $k = 6$
+   (com $Y = 1$): $\frac{1}{12}$. Conferência:
+   $\frac{1}{12} + 5 \times \frac{1}{6} + \frac{1}{12} = 1$.
+7. (a) $p(x, y) = 1 \times \frac{1}{2} = \frac{1}{2}$ no retângulo
+   $[0, 1] \times [0, 2]$, e 0 fora. (b) A região $x + y \le 1$ dentro do
+   retângulo é o triângulo de vértices $(0, 0)$, $(1, 0)$ e $(0, 1)$, de área
+   $\frac{1}{2}$; a chance é $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$.
+   (c) O complementar, $Y \le X$, é o triângulo de vértices $(0, 0)$,
+   $(1, 0)$ e $(1, 1)$, de área $\frac{1}{2}$, com chance $\frac{1}{4}$. Então
+   $P(Y > X) = \frac{3}{4}$. Se você achou $\frac{1}{2}$ em (b), usou a área
+   sem multiplicar pela altura $\frac{1}{2}$ da densidade. Com altura 1, o
+   volume total no retângulo daria 2, e não 1.
+8. (a) Na fatia em $x$, a densidade vale $\frac{1}{\pi}$ num segmento de
+   comprimento $2\sqrt{1 - x^2}$: $p_X(x) = \frac{2}{\pi}\sqrt{1 - x^2}$. (b)
+   $X > 0$ e $Y > 0$ é um quarto do disco, com chance $\frac{1}{4}$; pela
+   simetria, $P(X > 0) = P(Y > 0) = \frac{1}{2}$, e
+   $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. (c) No ponto
+   $(0{,}9;\ 0{,}9)$, fora do disco, a densidade conjunta é 0, e as marginais
+   são positivas ($p_X(0{,}9) = p_Y(0{,}9) \approx 0{,}278$). O disco não é um
+   retângulo. Um par de eventos que fatora não basta: a independência pede
+   **todos** os pares de intervalos (é o erro 1, agora no contínuo).
+9. A máquina para quando as **duas** falham. Ela não passa de 2 000 horas
+   quando $T_1 \le 2\,000$ e $T_2 \le 2\,000$, com chance
+   $(1 - e^{-2})^2 \approx 0{,}748$ pela independência. Então a chance de
+   passar é $1 - (1 - e^{-2})^2 \approx 0{,}252$. Uma peça sozinha passa com
+   $e^{-2} \approx 0{,}135$: a peça reserva quase dobra a chance. Se você
+   achou $e^{-4} \approx 0{,}018$, calculou a chance de as duas passarem, que
+   é a pergunta da máquina em série.
+10. Escreva $X = 2Z_1$ e $Y = 2Z_2$, com $Z_1$ e $Z_2$ normais padrão
+    independentes. Cair a até $R$ cm é $Z_1^2 + Z_2^2 \le \left(\frac{R}{2}\right)^2$.
+    (a) Com $R = 3$, o raio em desvios é $1{,}5$: $1 - e^{-1{,}125} \approx 0{,}675$.
+    Com $R = 5$, é $2{,}5$: $1 - e^{-3{,}125} \approx 0{,}956$. (b) Resolva
+    $1 - e^{-u^2/2} = 0{,}9$: $u = \sqrt{2\ln 10} \approx 2{,}146$ desvios, ou
+    seja, $R \approx 4{,}29$ cm. Se você achou $0{,}866$ no primeiro item de (a),
+    usou a regra de uma direção só, $P(\lvert Z \rvert \le 1{,}5)$: no plano,
+    as duas coordenadas precisam ser pequenas ao mesmo tempo.
+11. A tabela, pela regra do produto $p(d, t) = p(d)\,p(t \mid d)$:
+    $p(1, 1) = 0{,}01 \times 0{,}99 = 0{,}0099$;
+    $p(1, 0) = 0{,}01 \times 0{,}01 = 0{,}0001$;
+    $p(0, 1) = 0{,}99 \times 0{,}05 = 0{,}0495$;
+    $p(0, 0) = 0{,}99 \times 0{,}95 = 0{,}9405$. A coluna $T = 1$ soma
+    $0{,}0099 + 0{,}0495 = 0{,}0594$, e
+    $P(D = 1 \mid T = 1) = \frac{0{,}0099}{0{,}0594} = \frac{1}{6} \approx 0{,}167$,
+    o número da 12.5. A probabilidade total foi a soma da coluna, e Bayes
+    foi reescalar a coluna.
+12. Seja $a = p(0, 0)$. As margens fixam as outras células:
+    $p(0, 1) = p_X(0) - a$, $p(1, 0) = p_Y(0) - a$ e
+    $p(1, 1) = 1 - p_X(0) - p_Y(0) + a$. Se $a = p_X(0)\,p_Y(0)$, então
+    $p(0, 1) = p_X(0) - p_X(0)\,p_Y(0) = p_X(0)\,\big(1 - p_Y(0)\big) = p_X(0)\,p_Y(1)$,
+    e do mesmo jeito para as outras duas. Com 2 por 2, uma célula e as
+    margens decidem a tabela toda. Com 3 por 3, uma célula e as margens
+    deixam outras células livres, e a tabela dos segurados mostra uma célula
+    igual ao produto com as outras diferentes.
+13. Separe a soma: $\sum_x \sum_y x\,p(x, y) + \sum_x \sum_y y\,p(x, y)$. Na
+    primeira, $x$ está fixo na soma de dentro e sai em evidência:
+    $\sum_x x \sum_y p(x, y) = \sum_x x\,p(x) = \mathbb{E}[X]$. A marginal
+    aparece aqui, como a soma de dentro. Na segunda, troque a ordem das
+    somas (com finitas parcelas, a ordem não importa) e faça o mesmo:
+    $\sum_y y \sum_x p(x, y) = \sum_y y\,p(y) = \mathbb{E}[Y]$.
+14. $\int p(x \mid y)\,dx = \int \frac{p(x, y)}{p(y)}\,dx = \frac{1}{p(y)}\int p(x, y)\,dx = \frac{p(y)}{p(y)} = 1$.
+    O $p(y)$ sai da integral porque, com $y$ fixo, é um número; e a integral
+    que sobra é a área da fatia, que é a marginal $p(y)$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** duas variáveis do mesmo experimento têm uma
+  distribuição conjunta, $p(x, y) = P(X = x,\ Y = y)$ no discreto, ou uma
+  densidade $p(x, y)$ no plano, com
+  $P\big((X, Y) \in R\big) = \iint_R p(x, y)\,dA$ no contínuo.
+- **Marginais:** cada variável sozinha sai somando ou integrando a outra,
+  $p(x) = \sum_y p(x, y)$ ou $p(x) = \int p(x, y)\,dy$: as somas das margens
+  da tabela, ou a área da fatia. Nos artigos, a mesma letra $p$, e o
+  subscrito $p_X$ quando entra um número.
+- **O caminho de volta não existe:** as marginais não determinam a conjunta
+  (os três cenários dos servidores; a tabela dos segurados e a do produto),
+  a não ser com independência.
+- **Condicional:** $p(x \mid y) = \frac{p(x, y)}{p(y)}$, com $p(y) > 0$: a
+  coluna (ou a fatia) dividida pela sua soma (ou área). No contínuo, é o
+  limite das condicionais em faixas finas, o sentido de condicionar num
+  valor de chance zero. Regra do produto: $p(x, y) = p(x \mid y)\,p(y)$.
+- **Independência:** $p(x, y) = p(x)\,p(y)$ em **todos** os pares (no
+  contínuo, no plano inteiro). Uma célula que bate não basta; uma densidade
+  que vive num triângulo nunca fatora.
+- **Esperança:** $\mathbb{E}[g(X, Y)] = \sum_x \sum_y g(x, y)\,p(x, y)$; com
+  independência, $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ (a volta não
+  vale).
+- **Soma:** $P(X + Y = s) = \sum_k p_X(k)\,p_Y(s - k)$ para independentes, a
+  convolução, somando a tabela pela diagonal.
+- **Duas normais padrão independentes:**
+  $p(x, y) = \frac{1}{2\pi}e^{-(x^2 + y^2)/2}$, um sino redondo, com a conta
+  da 9.46; $P(X^2 + Y^2 \le r^2) = 1 - e^{-r^2/2}$.
+- **Com o que se conecta:** a tabela e a condicional da 12.3, a independência
+  de eventos da 12.4, a esperança da 12.7, a densidade da 12.11 e a normal
+  da 12.12; no cálculo, as integrais duplas, as fatias e as polares da 9.43
+  a 9.46.
+- **O que vem depois:** a [12.14 Covariância e correlação](./covariancia-e-correlacao)
+  mede numa conta só o quanto duas variáveis andam juntas, usando
+  $\mathbb{E}[XY]$; a [12.15](./normal-multivariada) junta muitas variáveis
+  num vetor e estica o sino redondo desta lição em elipses.

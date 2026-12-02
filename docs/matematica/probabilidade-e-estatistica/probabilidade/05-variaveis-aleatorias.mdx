@@ -1,0 +1,1480 @@
+---
+title: Variáveis aleatórias
+---
+
+import SomaDoisDadosSetas from '@site/src/components/SomaDoisDadosSetas';
+import MapaDeValoresVA from '@site/src/components/MapaDeValoresVA';
+import AcumuladaDeslizante from '@site/src/components/AcumuladaDeslizante';
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+
+export const contagemSoma = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+export const rotSoma = contagemSoma.map((c) => `\\tfrac{${c}}{36}`);
+export const valoresSoma = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const probsSoma = contagemSoma.map((c) => c / 36);
+export const dadoUniforme = {valores: [1, 2, 3, 4, 5, 6], probs: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6]};
+export const rotMoeda = Array.from({length: 64}, (_, i) => `\\tfrac{1}{${2 ** (i + 1)}}`);
+
+export const faces = [1, 2, 3, 4, 5, 6].map((k) => ({tex: `${k}`, p: '\\tfrac{1}{6}'}));
+export const pesosFaces = [1, 1, 1, 1, 1, 1].map((v) => v / 6);
+export const cimaBaixo = [
+  {botao: 'X (face de cima)', titulo: 'X\\ (\\text{face de cima})', mapa: [0, 1, 2, 3, 4, 5]},
+  {botao: '7 − X (face de baixo)', titulo: '7 - X\\ (\\text{face de baixo})', mapa: [5, 4, 3, 2, 1, 0]},
+];
+
+export const valoresS = valoresSoma.map((s, i) => ({tex: `${s}`, p: `\\tfrac{${contagemSoma[i]}}{36}`}));
+export const distancia = valoresSoma.map((s) => Math.abs(s - 7));
+export const rotDistancia = ['\\tfrac{6}{36}', '\\tfrac{10}{36}', '\\tfrac{8}{36}', '\\tfrac{6}{36}', '\\tfrac{4}{36}', '\\tfrac{2}{36}'];
+
+# Variáveis aleatórias
+
+## Problema motivador: o que importa é um número, não o par de faces
+
+Num jogo de tabuleiro, você lança dois dados e anda com o peão tantas casas
+quanto a soma das duas faces. A casa do bônus está 7 casas à frente do seu
+peão. Antes de lançar, três perguntas:
+
+1. Qual é a chance de parar exatamente na casa do bônus?
+2. Qual é a chance de não chegar até ela, andando 6 casas ou menos?
+3. Pela regra do jogo, parar a uma casa do bônus (uma antes ou uma depois)
+   dá meio bônus. Qual é a chance de parar no bônus ou a uma casa dele?
+
+A [10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade)
+montou o modelo dos dois dados: os resultados são os 36 pares de faces (a
+face do dado A e a do dado B), todos com a mesma chance. Na figura, cada casa
+da grade é um par: a linha diz a face do dado A, a coluna diz a face do dado
+B, e o número dentro da casa é a soma das duas faces.
+
+<SomaDoisDadosSetas
+  etapa="resultados"
+  explorer="dados-motivador"
+  caption="Os 36 resultados do lançamento de dois dados. A casa da linha 2 e da coluna 5 é o par (2, 5), e dentro dela está a soma, 7. Embaixo, os números de casas que o peão pode andar, de 2 a 12. A pergunta é a chance de cada um."
+/>
+
+As três perguntas não falam de pares. Elas falam de um **número calculado a
+partir do par**: a soma. O par $(2,\ 5)$ e o par $(6,\ 1)$ são resultados
+diferentes, e para o peão eles são a mesma coisa, porque os dois mandam
+andar 7 casas.
+
+Uma segunda situação tem a mesma forma. Uma rifa beneficente vende 50
+bilhetes a R\$ 10 cada um. Um bilhete leva R\$ 500, quatro bilhetes levam
+R\$ 50 cada um, e os outros 45 não levam nada. Você compra um bilhete. Os
+resultados são os 50 bilhetes, todos com a mesma chance. Mas a sua pergunta é
+sobre o prêmio, em reais: qual é a chance de cada valor de prêmio, e qual é a
+chance de ter lucro, descontados os R\$ 10 do bilhete?
+
+> **Pergunta central:** quando o que interessa é um número calculado a partir
+> do resultado (a soma das faces, o prêmio do bilhete), como dar um nome a
+> esse número e descrever, de uma vez, a chance de cada valor que ele pode
+> assumir?
+
+As respostas chegam em três etapas: a primeira pergunta do tabuleiro e a rifa
+na seção **Resolvendo o tabuleiro e a rifa**, a segunda pergunta na seção da
+acumulada, e a terceira (com o lucro da rifa) na última seção do corpo.
+
+## Roteiro da lição
+
+1. Uma variável aleatória é uma regra fixa que dá um número a cada resultado:
+   a soma $S$ dá a cada par o número $a + b$. Ela é uma função de $\Omega$ nos
+   números reais, e o acaso está em qual resultado sai, não na regra.
+2. Voltar de um valor para os resultados que levam até ele dá um evento,
+   $\{S = 7\}$. A chance desse evento é $p(7) = P(S = 7)$, e as chances de
+   todos os valores formam a distribuição: as barras.
+3. A lista $p$ nunca é negativa e soma 1, porque os eventos $\{X = x\}$
+   repartem $\Omega$ em pedaços que não se sobrepõem. Os valores possíveis
+   podem ser infinitos.
+4. Os artigos escrevem $p(x)$, $p_X(x)$ e $x \sim p$, e muitas vezes usam a
+   letra minúscula também para a própria variável.
+5. Duas variáveis diferentes podem ter a mesma distribuição: a face de cima e
+   a face de baixo de um dado.
+6. A acumulada $F(x) = P(X \le x)$ soma as barras até $x$, e ela está
+   definida para todo número real $x$.
+7. O gráfico de $F$ é uma escada que só sobe nos valores possíveis, e o
+   degrau em $b$ tem a altura $p(b)$. Por isso $P(X < b)$ e $P(X \le b)$
+   diferem exatamente por $p(b)$.
+8. A chance de um intervalo sai da escada: $P(a < X \le b) = F(b) - F(a)$.
+9. Uma função de uma variável aleatória é outra variável aleatória. A
+   distribuição dela junta as chances dos valores que vão para o mesmo
+   número.
+
+## Para que isso serve?
+
+- **Seguros.** Numa apólice de celular, a indenização $X$ do ano é R\$ 0 com
+  chance $0{,}97$, R\$ 1 500 (conserto) com chance $0{,}02$ e R\$ 4 000
+  (aparelho novo) com chance $0{,}01$. A seguradora lê nessa lista que
+  $P(X > 0) = 0{,}03$ e que $P(X \le 1\,500) = 0{,}97 + 0{,}02 = 0{,}99$: em
+  99% das apólices, o custo do ano fica em até R\$ 1 500.
+- **Atendimento.** Uma central recebe, em média, 4 chamadas por hora. Com o
+  modelo da [12.10 Geométrica e Poisson](./geometrica-e-poisson), a chance de
+  chegarem no máximo 7 chamadas numa hora é $\approx 0{,}949$, e a de chegarem
+  no máximo 8 é $\approx 0{,}979$. Para dar conta de todas as chamadas em
+  pelo menos 95% das horas, a equipe é planejada para 8 chamadas por hora,
+  porque 7 fica abaixo de 95%.
+- **Controle de qualidade.** Num lote de 20 peças de uma máquina que produz
+  5% de defeituosas, o número $X$ de defeituosas é uma variável aleatória. A
+  [12.9 Distribuição binomial](./distribuicao-binomial) calcula
+  $P(X \ge 2) = 1 - P(X \le 1) \approx 0{,}264$.
+- **Deep learning.** Um classificador de imagens com três classes numeradas
+  (0 para gato, 1 para cachorro, 2 para pássaro) devolve, para cada imagem,
+  uma distribuição sobre esses números, como $p(0) = 0{,}7$, $p(1) = 0{,}2$ e
+  $p(2) = 0{,}1$, que somam 1. Um modelo de linguagem faz o mesmo com um
+  vocabulário de, por exemplo, 50 000 pedaços de palavra numerados de 0 a
+  49 999. Gerar texto é sortear o número do próximo pedaço segundo essa
+  distribuição, um de cada vez; os artigos escrevem esse sorteio como
+  $y \sim p$.
+- **Dentro da matemática.** A [12.7 Esperança](./esperanca) e a
+  [12.8 Variância e desvio-padrão](./variancia) resumem uma distribuição em
+  um número cada. A 12.9 e a 12.10 dão famílias inteiras de distribuições
+  por fórmula. E na [12.11 Densidade de probabilidade](./densidade-de-probabilidade)
+  as barras viram uma curva, mas a acumulada continua com a mesma definição,
+  $P(X \le x)$.
+
+## Ideias anteriores que voltam aqui
+
+**1. Função ([5.2 Funções](../../funcoes/funcoes)).** Uma função associa a
+cada entrada **exatamente uma** saída. A regra que dá a cada funcionário de
+uma empresa o seu salário é uma função? E a regra que dá a cada valor de
+salário o funcionário que o recebe?
+
+<details>
+<summary>Conferir</summary>
+
+A primeira é uma função: cada funcionário tem um salário, e um só. A segunda
+não é. Dois funcionários podem receber o mesmo salário, e aí um valor teria
+duas saídas; e um valor que ninguém recebe não teria saída nenhuma. Guarde a
+diferença: ir do funcionário ao salário dá **um** número, mas voltar do
+salário aos funcionários dá um **grupo** de pessoas, que pode ter várias
+pessoas ou nenhuma. Esta lição vai precisar exatamente dessa volta.
+
+</details>
+
+**2. A soma de dois dados ([10.10](../../analise-combinatoria/da-contagem-a-probabilidade),
+Exemplo 3).** Qual é a chance de a soma de dois dados ser 7? Por que não é
+$\frac{1}{11}$, se há 11 somas possíveis?
+
+<details>
+<summary>Conferir</summary>
+
+Os 36 pares têm a mesma chance, e 6 deles somam 7: $(1,\ 6)$, $(2,\ 5)$,
+$(3,\ 4)$, $(4,\ 3)$, $(5,\ 2)$ e $(6,\ 1)$. A chance é
+$\frac{6}{36} = \frac{1}{6}$. Dividir por 11 trataria as 11 somas como
+igualmente prováveis, e elas não são: a soma 2 tem um par só, $(1,\ 1)$, e a
+soma 7 tem seis.
+
+</details>
+
+**3. Pesos e axiomas ([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)).**
+(a) Num modelo com pesos, como se calcula a chance de um evento? (b) Três
+eventos não se sobrepõem e, juntos, cobrem $\Omega$ inteiro. Dois deles têm
+chances $0{,}5$ e $0{,}3$. Qual é a chance do terceiro? (c) Se $A \subset B$,
+o que se sabe de $P(A)$ e $P(B)$?
+
+<details>
+<summary>Conferir</summary>
+
+(a) Somam-se os pesos dos resultados do evento:
+$P(E) = \sum_{\omega \in E} p(\omega)$. (b) Pelo terceiro axioma, a chance
+da união dos três é a soma das três chances; pelo segundo, essa união é
+$\Omega$, com chance 1. Então o terceiro tem chance $1 - 0{,}5 - 0{,}3 = 0{,}2$.
+(c) $P(A) \le P(B)$: um evento dentro de outro nunca tem chance maior.
+
+</details>
+
+**4. Série geométrica ([9.53 Progressões e série geométrica](../../calculo/calculo-3/progressoes-e-serie-geometrica)).**
+Quanto vale $\frac{1}{2} + \frac{1}{4} + \frac{1}{8}$? E a série infinita
+$\sum_{k=1}^{+\infty} \frac{1}{2^k}$?
+
+<details>
+<summary>Conferir</summary>
+
+$\frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8} = 1 - \frac{1}{8}$. Em
+geral, a soma dos $k$ primeiros termos é $1 - \frac{1}{2^k}$, que nunca
+chega a 1 e se aproxima de 1 quando $k$ cresce. Por isso a série vale
+exatamente 1.
+
+</details>
+
+## Uma variável aleatória dá um número a cada resultado
+
+Lançar os dois dados produz um resultado: um par, como $(2,\ 5)$. Antes de
+mexer no peão, você faz uma conta com o par: soma as faces e obtém 7. A conta
+é sempre a mesma. Para o par $(2,\ 5)$ ela dá 7 hoje, amanhã e em qualquer
+partida. O acaso decidiu só **qual** par saiu; a conta que transforma o par
+em número não tem nada de acaso.
+
+O procedimento tem três passos:
+
+1. Liste os resultados do experimento: o espaço amostral $\Omega$.
+2. Escolha uma regra que leve cada resultado a um número.
+3. Para cada resultado, escreva o número que a regra dá a ele.
+
+A regra do passo 2 é o que se chama **variável aleatória**. Na figura, cada
+casa da grade manda uma seta até o número que a soma dá a ela.
+
+<SomaDoisDadosSetas
+  etapa="setas"
+  explorer="dados-setas"
+  destaque={7}
+  caption="De cada um dos 36 resultados sai uma seta, e uma só, até o valor da soma. Um valor pode receber várias setas: as seis destacadas saem dos pares que somam 7. Nenhum resultado fica sem seta, e nenhum tem duas."
+/>
+
+Olhe as setas com a definição de função da
+[5.2](../../funcoes/funcoes) em mente. Cada casa da grade tem **uma** seta:
+cada resultado recebe exatamente um número. Isso é o que faz da regra uma
+função. Várias setas chegam ao 7, e isso não atrapalha nada: a definição de
+função proíbe uma entrada com duas saídas, e não proíbe duas entradas com a
+mesma saída. É a mesma situação dos salários: dois funcionários podem ganhar
+o mesmo salário.
+
+> **Variável aleatória.** Seja $\Omega$ o espaço amostral de um experimento,
+> finito ou enumerável, como na 12.2. Uma **variável aleatória** é uma
+> função
+>
+> $$
+> X\colon \Omega \to \mathbb{R},
+> $$
+>
+> que dá a cada resultado $\omega$ um número real $X(\omega)$. Os números que
+> $X$ de fato assume, isto é, os $X(\omega)$ com $\omega \in \Omega$, são os
+> **valores possíveis** de $X$.
+
+Como ler a escrita:
+
+- $X\colon \Omega \to \mathbb{R}$ se lê “$X$ vai de $\Omega$ nos reais”: as
+  entradas são resultados, e as saídas são números. É a mesma notação de
+  $f\colon \mathbb{R}^n \to \mathbb{R}^m$ da
+  [9.36 Matriz jacobiana](../../calculo/calculo-2/matriz-jacobiana);
+- a variável aleatória leva letra **maiúscula** ($X$, $S$), e um valor que
+  ela pode assumir leva a **minúscula** correspondente ($x$, $s$). “$S$” é a
+  regra inteira; “$s = 7$” é um número.
+
+Nos dois problemas do começo:
+
+- **dados:** $\Omega$ tem os 36 pares $(a,\ b)$, e a soma é a função
+  $S(a,\ b) = a + b$. Por exemplo, $S(2,\ 5) = 7$ e $S(6,\ 6) = 12$. Os
+  valores possíveis são $2, 3, \ldots, 12$;
+- **rifa:** $\Omega$ tem os 50 bilhetes, e $X(\omega)$ é o prêmio, em reais,
+  do bilhete $\omega$. Os valores possíveis são 0, 50 e 500.
+
+Um exemplo e dois contraexemplos, todos no modelo dos dois dados:
+
+- **é variável aleatória:** a maior das duas faces. Para cada par ela dá um
+  número só: $(2,\ 5)$ dá 5, e $(4,\ 4)$ dá 4;
+- **não é:** “uma das duas faces, escolhida por quem lançou depois de ver os
+  dados”. O mesmo par $(2,\ 5)$ pode dar 2 numa partida e 5 em outra. Não há
+  uma regra fixa, e por isso não há função;
+- **não é:** o próprio par $(a,\ b)$. Ele dá **dois** números a cada
+  resultado, e uma variável aleatória dá um. (Vetores de números sorteados
+  existem, e têm nome, vetor aleatório: são o assunto da
+  [12.15](./normal-multivariada).)
+
+Uma resposta que não é número, como “positivo” ou “negativo” num exame,
+também não é variável aleatória. Ela vira uma quando se combina um código: 1
+para positivo e 0 para negativo. É o que os classificadores de imagens fazem
+com as classes (seção Para que isso serve).
+
+**O nome engana duas vezes.** Uma variável aleatória não é uma variável, no
+sentido da álgebra (uma letra no lugar de um número desconhecido): ela é uma
+função. E ela não é aleatória: $S(2,\ 5) = 7$ sempre. O que é aleatório é o
+resultado $\omega$ que entra nela. Pense na máquina da 5.2: a máquina fica
+fixa, e são os dados que escolhem qual entrada ela recebe. A comparação para
+aí: na 5.2, quem escolhia a entrada era você, e aqui é o experimento, com as
+chances do modelo. O nome é antigo e ficou; os livros e os artigos usam
+todos.
+
+**Discreta.** Uma variável aleatória é **discreta** quando os seus valores
+possíveis podem ser listados, numa lista finita ou numa lista infinita
+$x_1, x_2, x_3, \ldots$ Como $\Omega$ é finito ou enumerável até a 12.10, a
+lista dos valores também é, e toda variável dessas lições é discreta. A
+[12.11](./densidade-de-probabilidade) trata das variáveis que assumem
+qualquer valor de um intervalo, que não cabem numa lista. Em espaços como
+esse, uma teoria fora deste curso, a teoria da medida, pede a uma variável
+aleatória uma condição técnica a mais, que todas as variáveis do curso
+cumprem.
+
+<details>
+<summary>Confira: no modelo dos dois dados, $U(a,\ b) = a - b$ é a face do dado A menos a face do dado B. Quanto vale $U(2,\ 5)$? Quais são os valores possíveis de $U$? Quantas setas chegariam ao valor 0?</summary>
+
+$U(2,\ 5) = 2 - 5 = -3$. Os valores possíveis vão de $1 - 6 = -5$ até
+$6 - 1 = 5$: são os inteiros de $-5$ a 5. Chegam ao 0 as setas dos pares com
+faces iguais, $(1,\ 1)$, $(2,\ 2)$, até $(6,\ 6)$: seis setas, a diagonal da
+grade. Uma variável aleatória pode ter valores negativos: a definição pede
+um número real, de qualquer sinal.
+
+</details>
+
+## De um valor de volta aos resultados: o evento $\{X = x\}$
+
+A pergunta “a soma deu 7?” anda no sentido contrário das setas. Ela parte do
+valor 7 e pergunta: quais resultados levam até ele? Seguindo as setas de
+trás para a frente, chegamos a seis pares. Esse grupo de pares é um
+**evento**, no sentido da 12.2 (um conjunto de resultados), e a chance dele
+se calcula como a de qualquer evento.
+
+O procedimento:
+
+1. Fixe um valor, por exemplo 7.
+2. Marque cada resultado cuja seta chega ao 7.
+3. Some os pesos dos resultados marcados: $6 \times \frac{1}{36} = \frac{6}{36}$.
+
+A figura faz isso para todos os valores ao mesmo tempo. Cada resultado desce
+pela sua seta e se empilha em cima do seu valor. A pilha do 7 tem os seis
+resultados do evento “a soma deu 7”, e cada um vale $\frac{1}{36}$.
+
+<SomaDoisDadosSetas
+  etapa="barras"
+  destaque={7}
+  interativo
+  explorer="dados-barras"
+  caption="Cada resultado desce pela sua seta e se empilha em cima do valor da soma. A pilha de cada valor é o evento “a soma deu esse valor”, e a altura dela, em casinhas de 1/36, é a chance do valor. Mova o deslizante para destacar outro valor e ver a lista dos pares do evento."
+/>
+
+> **O evento $\{X = x\}$ e a função de probabilidade.** Seja $X$ uma
+> variável aleatória. Para cada número real $x$, o evento “$X$ assume o
+> valor $x$” é o conjunto
+>
+> $$
+> \{X = x\} = \{\omega \in \Omega : X(\omega) = x\}.
+> $$
+>
+> A **função de probabilidade** de $X$ dá a cada número real $x$ a chance
+> desse evento:
+>
+> $$
+> p(x) = P(X = x).
+> $$
+
+Como ler a escrita:
+
+- $\{\omega \in \Omega : X(\omega) = x\}$ se lê “o conjunto dos $\omega$ de
+  $\Omega$ tais que $X(\omega) = x$”. Os dois-pontos querem dizer “tais
+  que”;
+- $P(X = x)$ é uma abreviação de $P(\{X = x\})$. Do mesmo jeito,
+  $P(X \le 4)$ é a chance do evento $\{\omega \in \Omega : X(\omega) \le 4\}$;
+- o $P$ maiúsculo recebe um **evento**, e o $p$ minúsculo recebe um
+  **número**. $P(S = 7)$ e $p(7)$ são o mesmo número, $\frac{6}{36}$,
+  escrito de dois jeitos.
+
+Na soma de dois dados, contar as casinhas de cada pilha dá a tabela inteira:
+
+| $s$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| $p(s)$ | $\frac{1}{36}$ | $\frac{2}{36}$ | $\frac{3}{36}$ | $\frac{4}{36}$ | $\frac{5}{36}$ | $\frac{6}{36}$ | $\frac{5}{36}$ | $\frac{4}{36}$ | $\frac{3}{36}$ | $\frac{2}{36}$ | $\frac{1}{36}$ |
+
+**Dois $p$ diferentes, com a mesma letra.** Na 12.2, $p(\omega)$ era o peso
+de um **resultado**. Aqui, $p(x)$ é a chance de um **valor**. Os dois se
+ligam por uma soma: a chance de um valor é a soma dos pesos dos resultados
+que levam a ele,
+
+$$
+p(x) = \sum_{\omega :\ X(\omega) = x} p(\omega).
+$$
+
+Nos dados, cada par pesa $\frac{1}{36}$, e o valor 7 pesa
+$6 \times \frac{1}{36} = \frac{6}{36}$. Os dois só coincidem quando cada
+valor vem de um resultado só. Por isso, quando houver risco de confusão, o
+texto diz de qual dos dois está falando.
+
+**A distribuição.** A descrição das chances dos valores de $X$ se chama
+**distribuição** de $X$. Para uma variável discreta, a lista $p$ já é a
+distribuição inteira: toda pergunta sobre a chance de $X$ cair num conjunto
+$A$ de números se responde somando valores de $p$,
+
+$$
+P(X \in A) = \sum_{x \in A} p(x),
+$$
+
+com a soma correndo pelos valores possíveis de $X$ que estão em $A$. Por
+exemplo, $P(S \ge 10) = p(10) + p(11) + p(12) = \frac{3 + 2 + 1}{36} = \frac{1}{6}$.
+O gráfico dessa lista são as barras do fim da animação: a altura da barra
+de cada valor é a chance dele.
+
+Um exemplo e um contraexemplo:
+
+- **exemplo:** $p(7) = \frac{6}{36}$, porque o evento $\{S = 7\}$ tem seis
+  pares de $\frac{1}{36}$;
+- **contraexemplo:** $p(7)$ **não** é $\frac{1}{11}$. Os valores de uma
+  variável aleatória não precisam ter a mesma chance, mesmo quando os
+  resultados têm. Quem tem chances iguais aqui são os 36 pares, e não as 11
+  somas.
+
+E num número que não é valor possível? O evento $\{S = 2{,}5\}$ não tem
+nenhum par, porque nenhuma soma de faces dá $2{,}5$. Então
+$p(2{,}5) = P(\varnothing) = 0$. Do mesmo jeito, $p(13) = 0$ e
+$p(-1) = 0$. A função $p$ está definida em todo número real, e vale 0 fora
+dos valores possíveis.
+
+<details>
+<summary>Confira: quais pares formam o evento “a soma deu 4”? Quanto valem P(S = 4) e a chance de a soma ser no máximo 4?</summary>
+
+$\{S = 4\} = \{(1,\ 3),\ (2,\ 2),\ (3,\ 1)\}$, então
+$P(S = 4) = \frac{3}{36}$. A soma é no máximo 4 quando ela vale 2, 3 ou 4:
+$P(S \le 4) = \frac{1 + 2 + 3}{36} = \frac{6}{36} = \frac{1}{6}$. Se você
+pôs o deslizante da figura no 4, viu os três pares no painel.
+
+</details>
+
+## A lista $p$ nunca é negativa e soma 1
+
+Conte as casinhas de todas as pilhas da figura anterior:
+$1 + 2 + 3 + 4 + 5 + 6 + 5 + 4 + 3 + 2 + 1 = 36$. Nenhum par ficou de fora, e
+nenhum par foi contado duas vezes. Dividindo por 36, a soma de todos os
+$p(s)$ dá exatamente 1.
+
+Não é coincidência dos dados. As duas exigências de uma função garantem isso
+para qualquer variável aleatória:
+
+- **cada resultado tem um valor.** Então todo resultado está em algum dos
+  eventos $\{X = x\}$, e esses eventos, juntos, cobrem $\Omega$ inteiro;
+- **cada resultado tem um valor só.** Então nenhum resultado está em dois
+  desses eventos ao mesmo tempo: eles são disjuntos dois a dois.
+
+Os eventos $\{X = x_1\}$, $\{X = x_2\}$, $\{X = x_3\}$, … repartem $\Omega$
+em pedaços sem sobreposição, como as pilhas repartem os 36 pares. Agora os
+axiomas da 12.2 fazem a conta. Pelo terceiro axioma, a chance da união de
+eventos disjuntos é a soma das chances. Pelo segundo, essa união, que é
+$\Omega$, tem chance 1.
+
+> **Propriedades da função de probabilidade.** Seja $X$ uma variável
+> aleatória discreta, com valores possíveis $x_1, x_2, x_3, \ldots$ (uma
+> lista finita ou infinita). Então
+>
+> 1. $p(x) \ge 0$ para todo número real $x$, e $p(x) = 0$ quando $x$ não é
+>    um valor possível;
+> 2. $\displaystyle\sum_{i} p(x_i) = 1$.
+
+Quando a lista de valores é infinita, a soma do item 2 é uma série, e o
+terceiro axioma da 12.2, que vale para uma **sequência** de eventos
+disjuntos, garante que ela converge e vale 1.
+
+O caminho também se percorre ao contrário. Dada uma lista de números não
+negativos que somam 1, presos a valores que podem ser listados, existe uma
+variável aleatória com essa distribuição: tome como $\Omega$ os próprios
+valores, use os números da lista como pesos, e faça $X(\omega) = \omega$.
+(Um valor com número 0 na lista simplesmente sai de $\Omega$: um valor sem
+resultado tem chance 0, e não precisa de peso.)
+Por isso as lições seguintes muitas vezes dão a distribuição direto, sem
+descrever $\Omega$.
+
+Duas listas que **não** são funções de probabilidade:
+
+- $p(0) = 0{,}5$, $p(1) = 0{,}3$ e $p(2) = 0{,}3$: a soma dá $1{,}1$;
+- $p(0) = 0{,}6$, $p(1) = 0{,}5$ e $p(2) = -0{,}1$: a soma dá 1, mas há uma
+  chance negativa, e $P(X \le 1)$ sairia $1{,}1$.
+
+**Infinitos valores possíveis.** Lance uma moeda honesta até sair a primeira
+cara, e chame de $N$ o número de lançamentos. Os resultados são as
+sequências “cara”, “coroa, cara”, “coroa, coroa, cara”, e assim por diante.
+O valor $N = k$ vem de uma sequência só: $k - 1$ coroas e depois uma cara.
+Como os lançamentos são independentes
+([12.4 Independência](./independencia)), a chance dessa sequência é
+$\left(\frac{1}{2}\right)^k$. Então
+
+$$
+p(k) = \frac{1}{2^k} \quad \text{para } k = 1, 2, 3, \ldots
+$$
+
+Os valores possíveis formam uma lista infinita, e a soma das chances é a
+série da 9.53: $\sum_{k=1}^{+\infty} \frac{1}{2^k} = 1$. A
+[12.10 Geométrica e Poisson](./geometrica-e-poisson) estuda essa família de
+distribuições. A figura mostra as barras, que encolhem pela metade a cada
+passo, e embaixo a escada da acumulada, que as duas próximas seções
+explicam.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={0.5}
+  nome="N"
+  tex=""
+  rotulos={rotMoeda}
+  acumulada
+  x={[0, 8]}
+  explorer="moeda-primeira-cara"
+  caption="N, o número de lançamentos até a primeira cara. Em cima, as barras p(k) = 1/2^k, cada uma metade da anterior; elas continuam depois do 8, cada vez menores. Embaixo, a escada da acumulada, que sobe de 0 em direção a 1."
+/>
+
+<details>
+<summary>Confira: o número de defeitos numa peça vale 0, 1 ou 2, com p(0) = 0,7 e p(1) = 0,2. Quanto vale p(2)? Qual é a chance de a peça ter pelo menos um defeito?</summary>
+
+Os valores possíveis são só 0, 1 e 2, e as chances somam 1. Então
+$p(2) = 1 - 0{,}7 - 0{,}2 = 0{,}1$. A chance de pelo menos um defeito é
+$p(1) + p(2) = 0{,}3$, que também é $1 - p(0)$.
+
+</details>
+
+## Resolvendo o tabuleiro e a rifa
+
+**Primeira pergunta do tabuleiro.** Parar exatamente no bônus é andar 7
+casas. Antes da conta, a figura das pilhas já responde em parte: a pilha do
+7 é a mais alta, então essa deve ser a chance de maior valor entre todos os
+números de casas. Pela tabela,
+
+$$
+P(S = 7) = p(7) = \frac{6}{36} = \frac{1}{6} \approx 0{,}167.
+$$
+
+**A rifa.** O prêmio $X$ é uma variável aleatória com três valores
+possíveis. Antes da conta: quase todos os bilhetes não levam nada, então
+$p(0)$ deve estar perto de 1. Cada bilhete pesa $\frac{1}{50}$, e a chance
+de cada valor é a soma dos pesos dos bilhetes que levam a ele:
+
+$$
+p(0) = \frac{45}{50} = 0{,}9, \qquad p(50) = \frac{4}{50} = 0{,}08, \qquad p(500) = \frac{1}{50} = 0{,}02.
+$$
+
+Conferência: $0{,}9 + 0{,}08 + 0{,}02 = 1$ ✓. A chance de levar algum
+prêmio é $P(X \ge 50) = p(50) + p(500) = 0{,}1$: um bilhete em cada dez.
+
+<DistribuicaoBarras
+  valores={[0, 50, 500]}
+  probs={[0.9, 0.08, 0.02]}
+  categorias
+  nome="X"
+  tex=""
+  rotulos={['\\tfrac{45}{50}', '\\tfrac{4}{50}', '\\tfrac{1}{50}']}
+  rotulosX={['R\\$\\,0', 'R\\$\\,50', 'R\\$\\,500']}
+  explorer="rifa-premio"
+  caption="O prêmio X de um bilhete da rifa. As barras estão igualmente espaçadas, uma por valor, e não na escala dos reais: a de R$ 0 tem 45 dos 50 bilhetes."
+/>
+
+A segunda e a terceira perguntas do tabuleiro, e o lucro da rifa, pedem
+duas ferramentas que ainda não temos: a acumulada e a função de uma
+variável.
+
+## Como os artigos escrevem: $p(x)$, $p_X(x)$ e $x \sim p$
+
+Esta seção não traz ideia nova. Ela fixa a escrita que o curso vai usar
+daqui em diante, que é a dos artigos de pesquisa, e traduz as outras
+escritas que você vai encontrar.
+
+**O índice quando há mais de uma variável.** No modelo dos dois dados,
+chame de $A$ a face do dado A e de $S$ a soma. As duas são variáveis
+aleatórias no mesmo $\Omega$. Escrever “$p(2)$” ficaria ambíguo:
+$P(A = 2) = \frac{1}{6}$, mas $P(S = 2) = \frac{1}{36}$. Quando há mais de
+uma variável, o nome dela vai no índice: $p_A(2) = \frac{1}{6}$ e
+$p_S(2) = \frac{1}{36}$. Com uma variável só, o índice cai, e escreve-se
+$p(x)$.
+
+**O sorteio, $\sim$.** O sinal $\sim$ liga uma variável à sua distribuição:
+
+- $S \sim p_S$ se lê “$S$ tem distribuição $p_S$” ou “$S$ segue $p_S$”;
+- $x \sim p$ se lê “$x$ sorteado de $p$”: um valor produzido pelo
+  experimento, em que cada valor $x$ sai com chance $p(x)$;
+- quando a distribuição tem nome, o nome vai depois do $\sim$. A
+  [12.9](./distribuicao-binomial) escreve $X \sim \operatorname{Bin}(n, p)$
+  para “$X$ tem distribuição binomial”.
+
+Um resumo da escrita:
+
+| Escrita | Como se lê | O que é |
+|---|---|---|
+| $X$, $S$ | “a variável $X$” | a função, de $\Omega$ nos reais |
+| $x$, $s$ | “um valor $x$” | um número |
+| $\{X = x\}$ | “o evento $X$ igual a $x$” | um conjunto de resultados |
+| $P(X = x)$ | “a chance de $X$ valer $x$” | um número entre 0 e 1 |
+| $p(x)$, $p_X(x)$ | “$p$ de $x$” | o mesmo número, visto como função de $x$ |
+| $X \sim p$ | “$X$ segue $p$” | uma afirmação sobre a distribuição de $X$ |
+| $x \sim p$ | “$x$ sorteado de $p$” | o sorteio de um valor |
+| $F(x)$, $F_X(x)$ | “$F$ de $x$” | a acumulada $P(X \le x)$ (seção seguinte à próxima) |
+
+**A minúscula dos artigos.** Este curso escreve a variável em maiúscula nas
+lições de uma variável, porque separar $X$ (a regra) de $x$ (um número) é o
+que ensina a ideia. Mas nos artigos de aprendizado de máquina a variável
+aleatória quase sempre vem em **minúscula**, com a mesma letra do valor. Uma
+frase como “seja $x \sim p_{\text{data}}$” quer dizer “seja $x$ um exemplo
+sorteado da distribuição dos dados”, e ali $x$ é a variável (o exemplo que
+ainda vai ser sorteado). Algumas linhas depois, $x$ pode ser um valor fixo.
+E o próprio $p(x)$ muda de papel: em “$x \sim p(x)$”, ele é a distribuição
+inteira, e numa conta como “$p(x) = 0{,}2$”, é o número num valor. Quem
+decide é o contexto. Depois de $\sim$, ou depois da palavra “distribuição”,
+$p$ é a lista inteira; dentro de uma conta, é um número.
+
+**Nos livros.** A mesma lista aparece como $P(X = x)$, $p_X(x)$ ou $f_X(x)$,
+e alguns livros de computação escrevem $P(x)$. O nome em português varia
+entre “função de probabilidade” e “função massa de probabilidade”, do inglês
+*probability mass function* (pmf). A acumulada é a *cumulative distribution
+function* (cdf). Cuidado com o nome “função de distribuição” sem
+“acumulada”: na maioria dos livros, ele é a acumulada $F$, mas alguns usam o
+nome para a lista $p$. Na dúvida, confira pela fórmula.
+
+<details>
+<summary>Confira: na moeda até a primeira cara, leia em voz alta $N \sim p_N$ e $p_N(3) = \frac{1}{8}$. Como um artigo de aprendizado de máquina escreveria a primeira dessas frases?</summary>
+
+$N \sim p_N$: “$N$ segue a distribuição $p_N$”, isto é, o número de
+lançamentos até a primeira cara tem as chances $p_N(k) = \frac{1}{2^k}$.
+$p_N(3) = \frac{1}{8}$: “a chance de a primeira cara sair no terceiro
+lançamento é um oitavo”. Um artigo escreveria $n \sim p(n)$, com a mesma
+letra minúscula para a variável e para os valores, e sem o índice, porque
+só há uma variável na conta.
+
+</details>
+
+## Variáveis diferentes podem ter a mesma distribuição
+
+Num dado comum, as faces opostas somam 7: o 1 fica do lado oposto ao 6, o 2
+ao 5 e o 3 ao 4. Lance um dado e anote duas variáveis no mesmo resultado:
+
+- $X$, a face de cima;
+- $7 - X$, a face de baixo.
+
+| face de cima, $X$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| face de baixo, $7 - X$ | 6 | 5 | 4 | 3 | 2 | 1 |
+
+As duas regras são diferentes, e não coincidem em resultado nenhum. Para
+elas darem o mesmo número, seria preciso $X = 7 - X$, isto é, $X = 3{,}5$, e
+nenhuma face é $3{,}5$. Então $P(X = 7 - X) = 0$: a face de cima e a de baixo
+**nunca** são iguais.
+
+E mesmo assim as duas têm a mesma distribuição. Cada face de baixo de 1 a 6
+vem de uma face de cima só, que tem chance $\frac{1}{6}$. Então
+$P(7 - X = k) = \frac{1}{6}$ para $k = 1, \ldots, 6$, exatamente como
+$P(X = k)$. Na figura, troque entre as duas regras: as setas mudam, e as
+barras da direita não mudam.
+
+<MapaDeValoresVA
+  esquerda={faces}
+  pesos={pesosFaces}
+  direita={['1', '2', '3', '4', '5', '6']}
+  rotulosDir={['\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}']}
+  alternativas={cimaBaixo}
+  tituloEsq="\text{face que sai em cima}"
+  explorer="cima-baixo"
+  caption="À esquerda, os seis resultados de um dado, cada um com chance 1/6. Com o botão X, cada resultado vai para a face de cima (setas retas); com o botão 7 − X, para a face de baixo (setas cruzadas). As setas mudam de destino, mas cada valor continua recebendo uma seta de chance 1/6: as barras são as mesmas."
+/>
+
+> **Mesma distribuição.** Duas variáveis aleatórias discretas $X$ e $Y$ têm
+> a **mesma distribuição** quando $p_X(x) = p_Y(x)$ para todo número real
+> $x$.
+
+O sentido da implicação importa:
+
+- **a mesma variável tem a mesma distribuição,** porque as chances vêm da
+  mesma regra aplicada aos mesmos resultados;
+- **a mesma distribuição não implica a mesma variável.** $X$ e $7 - X$ têm a
+  mesma distribuição e nunca são iguais.
+
+A distribuição guarda **quanta chance** cada valor tem. Ela esquece **qual
+resultado** produz qual valor. Por isso, tudo o que se calcula só com a
+distribuição sai igual para $X$ e para $7 - X$: a chance de passar de 4, por
+exemplo, é $\frac{2}{6}$ para as duas. Já uma pergunta que envolve as duas
+variáveis **juntas** precisa de mais que as duas distribuições. Veja: o
+dado B do tabuleiro também tem a distribuição de $X$. Só que
+$X + (7 - X) = 7$ em todo lançamento, enquanto a soma $X + B$ de dois dados
+separados vai de 2 a 12. As três variáveis $X$, $7 - X$ e $B$ têm a mesma
+distribuição, e as duas somas são completamente diferentes. O que separa os
+dois casos é como as variáveis se combinam num mesmo resultado, e isso é a
+distribuição conjunta da [12.13](./distribuicao-conjunta).
+
+<details>
+<summary>Confira: a soma S de dois dados e a variável T = 14 − S têm a mesma distribuição? Qual é a chance de S e T serem iguais?</summary>
+
+Têm. $P(T = t) = P(S = 14 - t)$, e as barras da soma são simétricas em torno
+do 7: $p_S(14 - t) = p_S(t)$ para todo $t$. Por exemplo,
+$P(T = 2) = P(S = 12) = \frac{1}{36} = P(S = 2)$. Mas $S = T$ só quando
+$S = 14 - S$, isto é, $S = 7$, então $P(S = T) = \frac{1}{6}$. Mesma
+distribuição, e as duas variáveis coincidem só em um sexto dos lançamentos.
+
+</details>
+
+## A acumulada soma as barras até $x$, para qualquer número real $x$
+
+A segunda pergunta do tabuleiro é do tipo “no máximo”: qual é a chance de
+andar **6 casas ou menos**? Perguntas desse tipo são comuns. A seguradora
+pergunta pela chance de a indenização ficar em até R\$ 1 500; a central de
+atendimento, pela chance de chegarem no máximo 8 chamadas. Vale ter uma
+função pronta para elas.
+
+Para responder “no máximo 6”:
+
+1. Marque as barras dos valores menores ou iguais a 6: as do 2, 3, 4, 5 e 6.
+2. Some as alturas dessas barras.
+
+$$
+P(S \le 6) = \frac{1 + 2 + 3 + 4 + 5}{36} = \frac{15}{36}.
+$$
+
+Agora troque o 6 por qualquer número $x$ e repita os dois passos. O resultado
+é uma função de $x$.
+
+> **Função de distribuição acumulada.** A **acumulada** de uma variável
+> aleatória $X$ é a função
+>
+> $$
+> F(x) = P(X \le x), \quad \text{definida para todo número real } x.
+> $$
+>
+> Para uma variável discreta, ela soma as barras dos valores possíveis até
+> $x$: $F(x) = \sum_{x_i \le x} p(x_i)$. Quando há mais de uma variável,
+> escreve-se $F_X$.
+
+Na figura, as barras do 2 ao 6 estão destacadas, e o gráfico de baixo é a
+acumulada da soma de dois dados. A altura do gráfico de baixo em $x = 6$ é a
+soma das barras destacadas.
+
+<DistribuicaoBarras
+  familia="soma"
+  n={2}
+  parcela={dadoUniforme}
+  nome="S"
+  tex=""
+  rotulos={rotSoma}
+  evento={{ate: 6}}
+  acumulada
+  x={[0, 12]}
+  explorer="acumulada-soma"
+  caption="Em cima, as barras da soma S de dois dados, com as do 2 ao 6 destacadas; elas somam 15/36 ≈ 0,4167. Embaixo, a acumulada F: em cada x, a soma das barras até x. Ela vale 0 antes do 2, sobe em cada valor possível e vale 1 a partir do 12."
+/>
+
+A acumulada da soma, nos valores possíveis:
+
+| $s$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| $F(s)$ | $\frac{1}{36}$ | $\frac{3}{36}$ | $\frac{6}{36}$ | $\frac{10}{36}$ | $\frac{15}{36}$ | $\frac{21}{36}$ | $\frac{26}{36}$ | $\frac{30}{36}$ | $\frac{33}{36}$ | $\frac{35}{36}$ | $\frac{36}{36}$ |
+
+Cada entrada é a anterior mais a barra nova: $F(7) = F(6) + p(7) = \frac{15}{36} + \frac{6}{36} = \frac{21}{36}$.
+
+**“Todo número real” quer dizer todo mesmo.** A acumulada não está definida
+só nos valores 2 a 12. Três exemplos, com os dois passos de antes:
+
+- $F(6{,}5) = P(S \le 6{,}5)$. Os valores possíveis até $6{,}5$ são 2, 3, 4,
+  5 e 6, os mesmos de “até 6”. Então $F(6{,}5) = F(6) = \frac{15}{36}$;
+- $F(1) = P(S \le 1)$. Nenhuma soma de faces é menor ou igual a 1, o
+  evento é vazio, e $F(1) = 0$. Pelo mesmo motivo, $F(-3) = 0$;
+- $F(100) = P(S \le 100)$. Toda soma é menor ou igual a 100, o evento é
+  $\Omega$, e $F(100) = 1$.
+
+**Resolvendo a segunda pergunta do tabuleiro.** Não chegar ao bônus é andar
+6 casas ou menos:
+
+$$
+P(S \le 6) = F(6) = \frac{15}{36} = \frac{5}{12} \approx 0{,}417.
+$$
+
+Um pouco menos da metade. Faz sentido: as barras são simétricas em torno do
+7, então “menos de 7” e “mais de 7” têm a mesma chance, e as duas juntas
+deixam de fora só o $\frac{1}{6}$ do próprio 7. Conferência:
+$\frac{1}{2}\left(1 - \frac{6}{36}\right) = \frac{1}{2} \times \frac{30}{36} = \frac{15}{36}$ ✓.
+
+<details>
+<summary>Confira: quanto valem F(9,9) e F(10) para a soma de dois dados? Por que são diferentes, se 9,9 e 10 estão tão perto?</summary>
+
+$F(9{,}9) = P(S \le 9{,}9)$ conta as barras de 2 a 9, como $F(9)$:
+$\frac{30}{36}$. $F(10)$ conta também a barra do 10:
+$\frac{30 + 3}{36} = \frac{33}{36}$. A distância entre 9,9 e 10 não importa.
+O que importa é que 10 é um valor possível e 9,9 não é: entre 9,9 e 10 entra
+uma barra inteira.
+
+</details>
+
+## A escada só sobe nos valores possíveis, e o degrau em $b$ é $p(b)$
+
+Deslize o $x$ da esquerda para a direita na figura. Enquanto $x$ não passa
+por nenhum valor possível, o conjunto de barras somadas não muda, e $F$ fica
+parada: o gráfico é um trecho horizontal. Quando $x$ chega a um valor $b$, a
+barra de $b$ entra na soma de uma vez, e $F$ salta para cima. O tamanho do
+salto é a altura da barra que entrou, $p(b)$.
+
+Agora olhe o ponto exato do salto. Em $x = 7$, a desigualdade é
+$S \le 7$, e o 7 cumpre $7 \le 7$. Então a barra do 7 **já conta** em
+$F(7)$, e $F(7)$ é o nível de cima do degrau. Um pouco antes, em
+$x = 6{,}75$, a barra do 7 ainda não conta. No gráfico, a bolinha cheia no
+nível de cima marca o valor de $F$ no ponto, e a bolinha vazada embaixo
+marca o nível de onde a escada vinha.
+
+<AcumuladaDeslizante
+  valores={valoresSoma}
+  probs={probsSoma}
+  denominador={36}
+  nome="S"
+  x={7}
+  janela={[0, 13]}
+  passo={0.25}
+  explorer="degrau-acumulada"
+  caption="A acumulada da soma de dois dados, com o x no deslizante. As barras até x (inclusive) ficam destacadas, e o ponto marca F(x). Ponha x em 6,75, em 7 e em 7,25: F só muda ao passar pelo 7, e no próprio 7 ela já está no nível de cima."
+/>
+
+Na figura, com $x = 7$: $F(7) = \frac{21}{36}$ e
+$P(S < 7) = \frac{15}{36}$. A diferença é
+$\frac{6}{36} = p(7)$, a barra do 7. Essa diferença tem uma razão exata. O
+evento “$S \le 7$” se divide em dois pedaços que não se sobrepõem, “$S < 7$”
+e “$S = 7$”. Pelo terceiro axioma,
+
+$$
+P(S \le 7) = P(S < 7) + P(S = 7).
+$$
+
+O mesmo vale para qualquer variável e qualquer número $b$.
+
+> **Propriedades da acumulada.** Seja $X$ uma variável aleatória, com
+> acumulada $F$. Então:
+>
+> 1. $0 \le F(x) \le 1$ para todo $x$ real;
+> 2. $F$ nunca desce: se $a < b$, então $F(a) \le F(b)$;
+> 3. $F(x)$ tende a 0 quando $x \to -\infty$, e tende a 1 quando
+>    $x \to +\infty$;
+> 4. em todo número real $b$, vale $P(X < b) = F(b) - p(b)$.
+>    $F(b)$ já inclui a barra de $b$; tirando essa barra, sobra a chance
+>    de “menor que $b$”. Por isso o salto de $F$ em $b$ é $p(b)$, e no ponto
+>    $b$ a acumulada fica no nível de cima. Esse é o sentido de dizer que $F$
+>    é **contínua à direita**: $\lim_{x \to b^{+}} F(x) = F(b)$.
+
+Por que cada item vale:
+
+1. $F(x)$ é a chance de um evento, e toda chance fica entre 0 e 1 (12.2).
+2. Se $a < b$, todo resultado com $X \le a$ também tem $X \le b$. Então o
+   evento $\{X \le a\}$ está dentro de $\{X \le b\}$, e um evento dentro de
+   outro nunca tem chance maior (12.2).
+3. Com uma lista finita de valores, $F$ vale exatamente 0 antes do menor
+   valor e exatamente 1 a partir do maior, como na soma de dois dados. Com
+   infinitos valores, $F$ pode nunca chegar a 1. Na moeda até a primeira
+   cara, $F(k) = \frac{1}{2} + \frac{1}{4} + \ldots + \frac{1}{2^k} = 1 - \frac{1}{2^k}$,
+   a soma parcial da série da 9.53: ela fica abaixo de 1 em todo $k$ e se
+   aproxima de 1 quando $k$ cresce. É a escada da figura da moeda, cada
+   degrau metade do anterior. O item 3 fala de limite, e não de alcançar. Em
+   geral, a diferença entre 1 e $F(x)$ é a soma das barras dos valores
+   maiores que $x$, a cauda da série $\sum_i p(x_i) = 1$, e a cauda de uma
+   série convergente tende a 0. O mesmo argumento, nas barras dos valores
+   menores que $x$, mostra que $F(x)$ tende a 0 quando $x \to -\infty$.
+4. É a conta do 7 feita com $b$ no lugar do 7: $\{X \le b\}$ é a união
+   disjunta de $\{X < b\}$ e $\{X = b\}$.
+
+**Quando a escada é uma escada.** Nos exemplos do curso, os valores
+possíveis ficam separados uns dos outros: entre um valor e o próximo há um
+vão sem valor nenhum, como entre os inteiros. Aí o gráfico de $F$ é uma
+escada de verdade, plana entre os valores, e logo à esquerda de $b$ a altura
+é exatamente $P(X < b)$, a bolinha vazada. É também aí que se vê a
+continuidade à direita: de $b$ até o próximo valor possível nenhuma barra
+entra, então $F$ é constante, igual a $F(b)$, e o limite por $x \to b^{+}$ é
+$F(b)$. (A propriedade vale para toda acumulada, de qualquer variável, mas
+provar isso em geral pede a teoria da medida, fora do curso.)
+
+**A escada e as barras contam a mesma coisa.** As barras dão a escada,
+somando. E a escada dá as barras: a barra de $b$ é o tamanho do degrau em
+$b$, $p(b) = F(b) - P(X < b)$. Por isso tanto a lista $p$ quanto a acumulada
+$F$ descrevem a distribuição inteira. O Exemplo 2, mais adiante, usa a
+escada para achar as barras.
+
+**O erro que a escada evita.** $P(X < b)$ e $F(b)$ só são iguais quando
+$p(b) = 0$, isto é, quando $b$ não é um valor possível. Na soma de dois
+dados, $P(S < 7) = \frac{15}{36}$, e não $F(7) = \frac{21}{36}$. Como os
+valores de $S$ são inteiros, “menor que 7” é o mesmo que “no máximo 6”, e
+$P(S < 7) = F(6)$.
+
+<details>
+<summary>Confira: o gráfico da acumulada de uma variável X tem um degrau de altura 0,3 em x = 2 e é plano entre 2 e 5. Quanto valem P(X = 2), P(X = 3) e a chance de X ficar estritamente entre 2 e 5?</summary>
+
+$P(X = 2) = 0{,}3$: o degrau em 2 tem a altura da barra de 2. Entre 2 e 5
+a escada é plana, então nenhuma barra entra ali: $P(X = 3) = 0$, e a chance
+de $X$ ficar estritamente entre 2 e 5 também é 0. Nenhum valor possível de
+$X$ está nesse trecho.
+
+</details>
+
+## A chance de um intervalo é a diferença de duas alturas da escada
+
+Qual é a chance de a soma ficar entre 5 e 9, com os dois extremos incluídos?
+São as barras do 5 ao 9. A acumulada já tem essas barras guardadas, misturadas
+com outras:
+
+1. $F(9)$ soma todas as barras até o 9: do 2 ao 9.
+2. $F(4)$ soma todas as barras até o 4: do 2 ao 4.
+3. Subtraia: as barras do 2 ao 4 aparecem nas duas somas e se cancelam.
+   Sobram as barras do 5 ao 9.
+
+**Antes, estime:** as barras do 5 ao 9 são as cinco do meio, as mais altas,
+então a chance deve passar bem da metade.
+
+$$
+F(9) - F(4) = \frac{30}{36} - \frac{6}{36} = \frac{24}{36} = \frac{2}{3} \approx 0{,}667.
+$$
+
+Conferência contando as barras: $\frac{4 + 5 + 6 + 5 + 4}{36} = \frac{24}{36}$ ✓.
+
+<DistribuicaoBarras
+  familia="soma"
+  n={2}
+  parcela={dadoUniforme}
+  nome="S"
+  tex=""
+  rotulos={rotSoma}
+  evento={{de: 5, ate: 9}}
+  acumulada
+  x={[0, 12]}
+  explorer="intervalo-soma"
+  caption="As barras do 5 ao 9 (destacadas) somam 24/36 ≈ 0,6667. Na escada de baixo, é a diferença entre a altura em 9 (30/36) e a altura em 4 (6/36)."
+/>
+
+Escrevendo “entre 5 e 9” como “maior que 4 e no máximo 9”, o passo 3 vira uma
+regra geral.
+
+> **Chance de um intervalo.** Para quaisquer números reais $a < b$,
+>
+> $$
+> P(a < X \le b) = F(b) - F(a).
+> $$
+
+Por quê: como $a < b$, o evento $\{X \le b\}$ é a união de dois eventos
+disjuntos, $\{X \le a\}$ e $\{a < X \le b\}$. Pelo terceiro axioma,
+$F(b) = F(a) + P(a < X \le b)$, e a fórmula é essa igualdade com $F(a)$
+passado para o outro lado.
+
+Repare nos dois sinais da fórmula: o extremo $a$ fica **fora** ($a < X$) e o
+extremo $b$ fica **dentro** ($X \le b$). Com outros extremos, a conta muda
+pela barra de cada extremo, pela propriedade 4 da seção anterior. Na soma de
+dois dados, com $a = 4$ e $b = 9$:
+
+| Evento | Em termos de $F$ e $p$ | Soma de dois dados |
+|---|---|---|
+| $a < X \le b$ | $F(b) - F(a)$ | $\frac{30 - 6}{36} = \frac{24}{36}$ |
+| $a \le X \le b$ | $F(b) - F(a) + p(a)$ | $\frac{30 - 6 + 3}{36} = \frac{27}{36}$ |
+| $a < X < b$ | $F(b) - p(b) - F(a)$ | $\frac{30 - 4 - 6}{36} = \frac{20}{36}$ |
+| $a \le X < b$ | $F(b) - p(b) - F(a) + p(a)$ | $\frac{30 - 4 - 6 + 3}{36} = \frac{23}{36}$ |
+
+Incluir $a$ devolve a barra de $a$; excluir $b$ tira a barra de $b$. Quando
+$a$ e $b$ não são valores possíveis, as barras deles valem 0, e as quatro
+linhas dão o mesmo número.
+
+Para variáveis com valores inteiros há um atalho: incluir o $a$ é o mesmo que
+começar logo depois de $a - 1$. Então $P(4 \le S \le 9) = F(9) - F(3) = \frac{30 - 3}{36} = \frac{27}{36}$,
+o mesmo da segunda linha.
+
+<details>
+<summary>Confira: use a acumulada para achar a chance de a soma de dois dados ficar entre 3 e 5, com os dois extremos incluídos. Confira contando as barras.</summary>
+
+Com os extremos incluídos, “entre 3 e 5” é o mesmo que “maior que 2 e no
+máximo 5”, porque os valores são inteiros:
+$P(3 \le S \le 5) = F(5) - F(2) = \frac{10 - 1}{36} = \frac{9}{36} = \frac{1}{4}$.
+Contando: $\frac{2 + 3 + 4}{36} = \frac{9}{36}$ ✓. Se você fez
+$F(5) - F(3) = \frac{7}{36}$, perdeu a barra do 3: essa conta é
+$P(3 < S \le 5)$.
+
+</details>
+
+## Uma função de $X$ é outra variável aleatória
+
+**O lucro da rifa.** Você pagou R\$ 10 pelo bilhete. O seu lucro é o prêmio
+menos os R\$ 10: $L = X - 10$. Para cada bilhete $\omega$, primeiro a regra
+$X$ dá o prêmio $X(\omega)$, e depois a conta “menos 10” dá o lucro. É uma
+composição de funções, como na
+[5.10 Composição de funções](../../funcoes/composicao-de-funcoes):
+$L(\omega) = X(\omega) - 10$. Então $L$ também é uma regra que leva cada
+bilhete a um número, isto é, outra variável aleatória.
+
+Cada valor de prêmio vai para um valor de lucro diferente: 0 vai para $-10$,
+50 vai para 40, e 500 vai para 490. Por isso as chances andam junto com os
+valores, sem se misturar:
+
+| prêmio $x$ | 0 | 50 | 500 |
+|---|---|---|---|
+| lucro $x - 10$ | $-10$ | 40 | 490 |
+| chance | $0{,}9$ | $0{,}08$ | $0{,}02$ |
+
+**Resolvendo o lucro da rifa.** Há lucro quando $L > 0$, o que acontece nos
+valores 40 e 490: $P(L > 0) = 0{,}08 + 0{,}02 = 0{,}1$. A chance de lucro é
+a mesma de levar algum prêmio, porque qualquer prêmio paga mais que os
+R\$ 10 do bilhete.
+
+**Quando dois valores vão para o mesmo número.** A terceira pergunta do
+tabuleiro é sobre a **distância** entre a casa onde o peão para e a casa do
+bônus. Se a soma é $s$, essa distância é $\lvert s - 7 \rvert$: andar 6 ou 8
+casas deixa o peão a uma casa do bônus, e andar 7 deixa a zero. Chame essa
+distância de $D = \lvert S - 7 \rvert$. Agora dois valores de $S$ vão para o
+mesmo valor de $D$: o 6 e o 8 vão os dois para o 1. As setas se juntam, e as
+chances também:
+
+$$
+p_D(1) = P(S = 6) + P(S = 8) = \frac{5}{36} + \frac{5}{36} = \frac{10}{36}.
+$$
+
+<MapaDeValoresVA
+  esquerda={valoresS}
+  pesos={probsSoma}
+  direita={['0', '1', '2', '3', '4', '5']}
+  rotulosDir={rotDistancia}
+  mapa={distancia}
+  destaqueDir={1}
+  tituloEsq="\text{valores de } S"
+  tituloDir="D = \lvert S - 7 \rvert"
+  explorer="distancia-bonus"
+  caption="À esquerda, os valores da soma S com as suas chances. Cada valor manda uma seta para a distância até o bônus, D = |S − 7|. Dois valores simétricos em torno do 7 vão para a mesma distância (destacados: 6 e 8 vão para 1), e a barra de cada distância soma as chances que chegaram nela."
+/>
+
+A tabela completa, juntando os pares de valores simétricos em torno do 7:
+
+| $d$ | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| valores de $S$ | 7 | 6 e 8 | 5 e 9 | 4 e 10 | 3 e 11 | 2 e 12 |
+| $p_D(d)$ | $\frac{6}{36}$ | $\frac{10}{36}$ | $\frac{8}{36}$ | $\frac{6}{36}$ | $\frac{4}{36}$ | $\frac{2}{36}$ |
+
+Conferência: $6 + 10 + 8 + 6 + 4 + 2 = 36$ ✓.
+
+Repare no índice: aqui há duas variáveis, $S$ e $D$, e cada $p$ diz de qual
+variável é a chance.
+
+> **Distribuição de uma função de $X$.** Seja $X$ uma variável aleatória
+> discreta e $g$ uma função que leva números reais em números reais. Então
+> $Y = g(X)$, definida por $Y(\omega) = g(X(\omega))$, é uma variável
+> aleatória, e
+>
+> $$
+> p_Y(y) = \sum_{x :\ g(x) = y} p_X(x),
+> $$
+>
+> com a soma correndo pelos valores possíveis $x$ de $X$ que $g$ leva até
+> $y$.
+
+Por quê: um resultado $\omega$ tem $Y(\omega) = y$ exatamente quando o valor
+$X(\omega)$ é um dos $x$ com $g(x) = y$. Então o evento $\{Y = y\}$ é a união
+dos eventos $\{X = x\}$ desses $x$, que são disjuntos (seção da lista $p$).
+O terceiro axioma soma as chances. Quando $g$ nunca leva dois valores de $X$
+ao mesmo número, como no lucro da rifa, cada soma tem uma parcela só, e as
+chances só mudam de endereço: $p_L(x - 10) = p_X(x)$.
+
+Dois cuidados com essa regra:
+
+- **$g$ age nos valores, não nas chances.** No lucro, os valores perdem 10
+  reais; as chances $0{,}9$, $0{,}08$ e $0{,}02$ continuam as mesmas. Ninguém
+  subtrai 10 de uma chance;
+- **ao juntar, nenhum valor pode ficar de fora.** Escrever
+  $p_D(1) = P(S = 6) = \frac{5}{36}$ esquece que a distância 1 também vem do
+  8, depois do bônus.
+
+**Resolvendo a terceira pergunta do tabuleiro.** Parar no bônus ou a uma
+casa dele é ter distância no máximo 1. **Antes, estime:** são as três
+barras mais altas da soma (6, 7 e 8), um pouco menos da metade do total.
+
+$$
+P(D \le 1) = p_D(0) + p_D(1) = \frac{6}{36} + \frac{10}{36} = \frac{16}{36} = \frac{4}{9} \approx 0{,}444.
+$$
+
+As três perguntas do tabuleiro ficaram respondidas: $\frac{1}{6}$ para
+parar no bônus, $\frac{5}{12}$ para não chegar a ele, e $\frac{4}{9}$ para
+parar no bônus ou a uma casa dele.
+
+<details>
+<summary>Confira: lance um dado, com face de cima X, e calcule Y = (X − 3)². Quais são os valores possíveis de Y, e com que chances?</summary>
+
+As faces 1 a 6 vão para $(1 - 3)^2 = 4$, $(2 - 3)^2 = 1$, $(3 - 3)^2 = 0$,
+$(4 - 3)^2 = 1$, $(5 - 3)^2 = 4$ e $(6 - 3)^2 = 9$. O 0 vem só da face 3; o
+1 vem das faces 2 e 4; o 4 vem das faces 1 e 5; o 9 vem só da face 6. Então
+$p_Y(0) = \frac{1}{6}$, $p_Y(1) = \frac{2}{6}$, $p_Y(4) = \frac{2}{6}$ e
+$p_Y(9) = \frac{1}{6}$. Soma: $\frac{1 + 2 + 2 + 1}{6} = 1$ ✓.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: o número de caras em três lançamentos
+
+Uma moeda honesta é lançada três vezes, e $X$ é o número de caras. Ache a
+função de probabilidade de $X$, a acumulada nos valores possíveis, $F(1{,}5)$
+e a chance de sair pelo menos duas caras.
+
+**Previsão.** Cara e coroa têm a mesma chance, então a distribuição deve ser
+simétrica: 0 caras tão provável quanto 3, e 1 cara tão provável quanto 2.
+
+**Resultados e valores.** Escreva C para cara e R para coroa. Os resultados
+são as $2^3 = 8$ sequências de três letras, todas com chance
+$\frac{1}{8}$, pela independência dos lançamentos. A variável $X$ conta os C
+de cada sequência:
+
+| valor de $X$ | sequências do evento | $p(x)$ | $F(x)$ |
+|---|---|---|---|
+| 0 | RRR | $\frac{1}{8}$ | $\frac{1}{8}$ |
+| 1 | CRR, RCR, RRC | $\frac{3}{8}$ | $\frac{4}{8}$ |
+| 2 | CCR, CRC, RCC | $\frac{3}{8}$ | $\frac{7}{8}$ |
+| 3 | CCC | $\frac{1}{8}$ | $\frac{8}{8}$ |
+
+Conferências: os $p$ somam $\frac{1 + 3 + 3 + 1}{8} = 1$ ✓, e a simetria
+prevista aparece ✓.
+
+**$F(1{,}5)$.** Os valores até $1{,}5$ são 0 e 1:
+$F(1{,}5) = F(1) = \frac{4}{8} = \frac{1}{2}$.
+
+**Pelo menos duas caras.** O evento $\{X \ge 2\}$ é o complementar de
+$\{X \le 1\}$, então
+$P(X \ge 2) = 1 - F(1) = 1 - \frac{4}{8} = \frac{1}{2}$. Pela simetria,
+“no máximo 1” e “pelo menos 2” têm a mesma chance, e as duas cobrem tudo: as
+duas valem metade ✓.
+
+### Exemplo 2: a maior face de dois dados, pela escada
+
+**Pause e tente.** Lance dois dados, e seja $M$ a maior das duas faces (se
+forem iguais, a face comum). Ache a função de probabilidade de $M$. Dica de
+caminho: comece pela acumulada, que aqui sai de uma contagem só.
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** O máximo puxa para cima: para $M$ ser pequeno, as **duas**
+faces precisam ser pequenas. Então as barras devem crescer da face 1 para a
+face 6.
+
+**A acumulada primeiro.** A maior face é no máximo $m$ exatamente quando as
+duas faces são no máximo $m$. O dado A tem $m$ faces possíveis, de 1 a $m$,
+e o dado B também: são $m \times m$ pares, entre 36. Então
+
+$$
+F(m) = P(M \le m) = \frac{m^2}{36}, \quad m = 1, 2, \ldots, 6.
+$$
+
+**As barras pelos degraus.** Os valores de $M$ são inteiros, então
+$P(M < m) = F(m - 1)$, e o degrau em $m$ é a barra de $m$:
+
+$$
+p(m) = F(m) - F(m - 1) = \frac{m^2 - (m - 1)^2}{36} = \frac{2m - 1}{36}.
+$$
+
+A passagem do meio usa o produto notável:
+$m^2 - (m - 1)^2 = m^2 - (m^2 - 2m + 1) = 2m - 1$.
+
+| $m$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| $F(m)$ | $\frac{1}{36}$ | $\frac{4}{36}$ | $\frac{9}{36}$ | $\frac{16}{36}$ | $\frac{25}{36}$ | $\frac{36}{36}$ |
+| $p(m)$ | $\frac{1}{36}$ | $\frac{3}{36}$ | $\frac{5}{36}$ | $\frac{7}{36}$ | $\frac{9}{36}$ | $\frac{11}{36}$ |
+
+Conferências: $1 + 3 + 5 + 7 + 9 + 11 = 36$ ✓; as barras crescem, como
+previsto ✓; e contando direto, $M = 2$ vem dos pares $(1,\ 2)$, $(2,\ 1)$ e
+$(2,\ 2)$, três pares ✓.
+
+Contar as barras direto também funciona, mas pede cuidado com o par de faces
+iguais, que entra uma vez só. Pela escada, a conta de $F$ é a área de um
+quadrado de $m$ por $m$ casas da grade. A subtração tira o quadrado menor, de
+$m - 1$ por $m - 1$, e sobra uma faixa em forma de L com $2m - 1$ casas, em
+que o par $(m,\ m)$ aparece uma vez só, no canto.
+
+</details>
+
+### Exemplo 3: o prêmio de um jogo de dados
+
+**Pause e tente.** Um jogo paga R\$ 10 se a soma de dois dados der 7, R\$ 2
+se der 2 ou 12, e nada nos outros casos. Seja $G$ o pagamento. Ache a
+distribuição de $G$, a acumulada $F_G(5)$ e a chance de receber algum
+pagamento.
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** Só três valores da soma pagam, e nenhum deles é muito comum
+fora o 7. A maior chance deve ser a de receber nada.
+
+**Valores e agrupamento.** $G = g(S)$, com $g(7) = 10$, $g(2) = g(12) = 2$
+e $g(s) = 0$ nos outros valores. Juntando as chances dos valores de $S$ que
+vão para o mesmo pagamento:
+
+- $p_G(10) = p_S(7) = \frac{6}{36}$;
+- $p_G(2) = p_S(2) + p_S(12) = \frac{1 + 1}{36} = \frac{2}{36}$;
+- $p_G(0) = $ as outras oito somas, $\frac{36 - 6 - 2}{36} = \frac{28}{36}$.
+
+Conferência: $\frac{6 + 2 + 28}{36} = 1$ ✓.
+
+**Acumulada.** Os valores de $G$ até 5 são 0 e 2:
+$F_G(5) = \frac{28 + 2}{36} = \frac{30}{36} = \frac{5}{6}$.
+
+**Algum pagamento.** $P(G > 0) = 1 - p_G(0) = \frac{8}{36} = \frac{2}{9} \approx 0{,}222$,
+contra $\frac{28}{36} \approx 0{,}778$ de não receber nada ✓ (previsão).
+
+</details>
+
+## Erros comuns
+
+- **Tratar os valores como igualmente prováveis.** $p(7) = \frac{1}{11}$
+  porque há 11 somas. As chances iguais são as dos resultados, não as dos
+  valores (seção do evento $\{X = x\}$).
+- **Confundir o peso de um resultado com a chance de um valor.** Nos dados,
+  cada par pesa $\frac{1}{36}$, mas $p(7) = \frac{6}{36}$. A chance de um
+  valor soma os pesos de todos os resultados que levam a ele.
+- **Escrever $P(S)$ ou $p(S = 7)$.** $P$ recebe um evento, como $\{S = 7\}$
+  ou $\{S \le 6\}$; $S$ sozinho é uma função, não um evento. E $p$ recebe um
+  número: $p(7)$, e não $p(S = 7)$. Os dois jeitos certos de escrever a
+  mesma chance são $P(S = 7)$ e $p(7)$.
+- **Achar que $F$ só existe nos valores possíveis.** $F(6{,}5) = \frac{15}{36}$
+  existe e é igual a $F(6)$ (seção da acumulada).
+- **Usar $P(X < b) = F(b)$ sempre.** Só vale quando $b$ não é valor
+  possível; em geral, $P(X < b) = F(b) - p(b)$ (seção do degrau).
+- **Esquecer a barra do extremo.** $P(a \le X \le b)$ não é $F(b) - F(a)$:
+  falta $p(a)$ (seção do intervalo).
+- **Achar que a mesma distribuição faz a mesma variável.** A face de cima e
+  a de baixo têm a mesma distribuição e nunca são iguais (seção da mesma
+  distribuição).
+- **Esquecer um valor ao juntar.** Em $D = \lvert S - 7 \rvert$, a distância
+  1 vem do 6 e do 8 (seção da função de $X$).
+
+## Perguntas de verificação
+
+1. A acumulada de uma variável $X$ tem $F(5) = F(4)$. O que isso diz sobre
+   os valores possíveis de $X$?
+
+   <details>
+   <summary>Resposta</summary>
+
+   $F(5) - F(4) = P(4 < X \le 5) = 0$. Nenhum valor possível de $X$ está no
+   trecho que vai de 4 (sem incluir) até 5 (incluindo): $X$ não assume o 5,
+   nem nenhum número entre 4 e 5.
+
+   </details>
+
+2. Por que a soma das barras de **qualquer** variável aleatória dá 1? Qual
+   parte da definição de função entra em cada passo?
+
+   <details>
+   <summary>Resposta</summary>
+
+   Porque os eventos $\{X = x\}$ repartem $\Omega$. “Cada resultado tem um
+   valor” faz esses eventos cobrirem $\Omega$; “cada resultado tem um valor
+   só” os faz disjuntos. Então, pelos axiomas, a soma das chances é
+   $P(\Omega) = 1$. Uma regra que desse dois valores a um resultado contaria
+   esse resultado duas vezes, e a soma poderia passar de 1.
+
+   </details>
+
+3. Em todo resultado, $X(\omega) \le Y(\omega)$. Compare $F_X(t)$ e
+   $F_Y(t)$ num número $t$ qualquer.
+
+   <details>
+   <summary>Resposta</summary>
+
+   $F_Y(t) \le F_X(t)$. Se $Y(\omega) \le t$, então
+   $X(\omega) \le Y(\omega) \le t$. Logo o evento $\{Y \le t\}$ está dentro
+   de $\{X \le t\}$, e a chance dele não é maior. A variável maior acumula
+   chance mais devagar: a escada dela nunca fica acima da outra. É o que acontece com a
+   maior face $M$ do Exemplo 2 e a face do dado A, que nunca passa de $M$:
+   $F_M(3) = \frac{9}{36}$, contra $F_A(3) = \frac{3}{6} = \frac{18}{36}$.
+
+   </details>
+
+4. Um artigo escreve “seja $x \sim p(x)$” e, mais adiante, “$p(x) = 0{,}2$”.
+   O que cada $p(x)$ quer dizer?
+
+   <details>
+   <summary>Resposta</summary>
+
+   No primeiro, $p(x)$ é a distribuição inteira, e $x$ é a variável: “$x$ é
+   sorteado da distribuição $p$”. No segundo, $x$ é um valor fixo e $p(x)$
+   é um número, a chance desse valor. É a escrita dos artigos, com a mesma
+   letra minúscula para a variável e para os valores; o contexto separa os
+   dois papéis.
+
+   </details>
+
+5. A acumulada da soma de dois dados salta em 7 e não salta em $7{,}5$. O
+   que distingue os dois números, se eles estão tão perto?
+
+   <details>
+   <summary>Resposta</summary>
+
+   O 7 é um valor possível da soma, com $p(7) = \frac{6}{36}$, e o salto em
+   7 tem exatamente essa altura. O $7{,}5$ não é valor possível:
+   $p(7{,}5) = 0$, e passar por ele não acrescenta barra nenhuma. A escada
+   só sobe onde há chance concentrada, e a distância entre os números não
+   entra na conta.
+
+   </details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. No modelo dos 36 pares de faces $(a,\ b)$, diga quais regras são
+   variáveis aleatórias e, para as que não são, o motivo:
+   (a) o produto $a \times b$; (b) o par $(a,\ b)$; (c) a face do dado A,
+   quando a face de A é par, e a face do dado B, quando a face de A é
+   ímpar; (d) a face que o jogador
+   preferir, escolhida depois de ver os dados; (e) 1 se as faces forem
+   iguais, 0 se forem diferentes.
+2. Quais listas são funções de probabilidade?
+   (a) $p(1) = 0{,}2$, $p(2) = 0{,}5$, $p(3) = 0{,}3$;
+   (b) $p(0) = 0{,}5$, $p(1) = 0{,}5$, $p(2) = 0{,}1$;
+   (c) $p(-1) = 0{,}4$, $p(0) = -0{,}1$, $p(1) = 0{,}7$;
+   (d) $p(k) = \frac{1}{3^k}$ para $k = 1, 2, 3, \ldots$;
+   (e) $p(k) = \frac{2}{3^k}$ para $k = 1, 2, 3, \ldots$
+
+### 2. Explicação
+
+3. Um colega diz: “a variável aleatória $S$ é aleatória porque ela muda a
+   cada lançamento”. O que está certo e o que está errado na frase?
+4. Explique, sem fazer conta, por que nenhuma acumulada pode ter
+   $F(2) = 0{,}7$ e $F(3) = 0{,}6$.
+
+### 3. Aplicação direta
+
+5. Lance dois dados e seja $Z$ o número de faces 6 que aparecem (0, 1 ou 2).
+   (a) Descreva os eventos $\{Z = 0\}$, $\{Z = 1\}$ e $\{Z = 2\}$ e ache a
+   função de probabilidade de $Z$. (b) Calcule $F(0{,}5)$, $F(1)$ e $F(2)$.
+   (c) Qual é a chance de aparecer pelo menos um 6?
+
+### 4. Variação
+
+6. Num programa de fidelidade, o desconto $X$ (em reais) que uma compra
+   recebe tem a acumulada
+
+   $$
+   F(x) = \begin{cases} 0 & \text{se } x < 0, \\ 0{,}3 & \text{se } 0 \le x < 2, \\ 0{,}8 & \text{se } 2 \le x < 5, \\ 1 & \text{se } x \ge 5. \end{cases}
+   $$
+
+   (a) Quais são os valores possíveis de $X$, e qual é a função de
+   probabilidade? (b) Calcule $P(X < 2)$, $P(X \le 2)$, $P(X = 3)$ e
+   $P(X > 2)$. (c) Calcule a chance de $X$ ficar estritamente entre 1 e 5.
+
+<details>
+<summary>Dica para o exercício 6</summary>
+
+Os valores possíveis estão onde $F$ salta, e cada barra é a altura do seu
+degrau. Desenhe a escada antes de fazer as contas, marcando em cada ponto de
+salto qual nível vale no próprio ponto.
+
+</details>
+
+### 5. Problema misto
+
+7. Um lote tem 10 peças, 3 delas defeituosas. Retiram-se 2 peças ao mesmo
+   tempo, com a mesma chance para cada dupla. Seja $X$ o número de
+   defeituosas entre as duas.
+   (a) Ache a função de probabilidade de $X$, contando duplas com
+   combinações ([10.6 Combinações](../../analise-combinatoria/combinacoes)).
+   (b) Calcule $F(1)$.
+   (c) Sabendo que saiu pelo menos uma defeituosa, qual é a chance de as
+   duas serem defeituosas? Use a condicional da
+   [12.3 Probabilidade condicional](./probabilidade-condicional).
+
+<details>
+<summary>Dica para o exercício 7</summary>
+
+Para $X = k$, escolha $k$ peças entre as 3 defeituosas e $2 - k$ entre as 7
+boas, e divida pelo total de duplas. No item (c), o evento “as duas são
+defeituosas” já está dentro de “pelo menos uma”, então a interseção dos dois
+é o próprio $\{X = 2\}$.
+
+</details>
+
+### 6. Justificativa
+
+8. Mostre que, para quaisquer números reais $a < b$,
+   $P(a \le X \le b) = F(b) - F(a) + p(a)$.
+9. (a) Mostre que, se $X$ e $Y$ têm a mesma distribuição e $g$ é uma
+   função qualquer, então $g(X)$ e $g(Y)$ também têm a mesma distribuição.
+   (b) Use (a) para concluir, sem calcular nada, que $X^2$ e $(7 - X)^2$
+   têm a mesma distribuição num dado. Depois confira com as duas tabelas.
+10. Mostre que, se todos os valores possíveis de $X$ são inteiros, então
+    $P(X < b) = F(b - 1)$ para todo inteiro $b$. Dê um exemplo, com a soma
+    de dois dados, de um número $b$ **não** inteiro em que essa fórmula
+    falha.
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+Use a fórmula da distribuição de uma função de $X$:
+$p_{g(X)}(y) = \sum_{x :\ g(x) = y} p_X(x)$. Do que essa soma depende?
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) É: cada par dá um número só. (b) Não é: dá dois números a cada
+   resultado (é um vetor aleatório, assunto da 12.15). (c) É: a regra parece
+   estranha, mas é fixa, e cada par dá um número só; por exemplo,
+   $(4,\ 5)$ dá 4 e $(3,\ 5)$ dá 5. (d) Não é: o mesmo par pode dar números
+   diferentes em partidas diferentes. (e) É, com valores 0 e 1. Se você
+   rejeitou a (c), provavelmente confundiu “regra com casos” com “regra que
+   muda”: uma regra com dois casos continua dando um número só a cada par.
+2. (a) É: não negativos, somam 1. (b) Não: somam $1{,}1$. (c) Não: há uma
+   chance negativa, mesmo com a soma 1. (d) Não: é a série geométrica de
+   primeiro termo $\frac{1}{3}$ e razão $\frac{1}{3}$, que soma
+   $\frac{1/3}{1 - 1/3} = \frac{1}{2}$. (e) É: o dobro da anterior, soma 1.
+   Se você aceitou a (d), conferiu só que os termos são positivos e
+   esqueceu de somar a série.
+3. Certo: o **valor** que $S$ assume muda de um lançamento para o outro.
+   Errado: o que muda é o resultado que entra na regra, não a regra. $S$ é
+   a mesma função, $S(a,\ b) = a + b$, em todo lançamento: o par $(2,\ 5)$
+   dá 7 sempre. O acaso está no resultado.
+4. Se $2 < 3$, todo resultado com $X \le 2$ também tem $X \le 3$: o evento
+   $\{X \le 2\}$ está dentro de $\{X \le 3\}$. Um evento dentro de outro
+   nunca tem chance maior. Então $F(2) \le F(3)$: a acumulada nunca desce.
+5. (a) $\{Z = 2\} = \{(6,\ 6)\}$, um par. $\{Z = 1\}$: os pares com
+   exatamente um 6, $(6,\ b)$ com $b$ de 1 a 5 e $(a,\ 6)$ com $a$ de 1 a 5,
+   dez pares. $\{Z = 0\}$: os pares sem 6, $5 \times 5 = 25$. Então
+   $p(0) = \frac{25}{36}$, $p(1) = \frac{10}{36}$, $p(2) = \frac{1}{36}$,
+   que somam 1. (b) $F(0{,}5) = F(0) = \frac{25}{36}$;
+   $F(1) = \frac{35}{36}$; $F(2) = 1$. (c)
+   $P(Z \ge 1) = 1 - p(0) = \frac{11}{36} \approx 0{,}306$, o mesmo 11 em 36
+   de “pelo menos um 6” da 12.3. Se você achou $p(1) = \frac{12}{36}$,
+   contou o $(6,\ 6)$ duas vezes, como “um 6 no dado A” e “um 6 no dado B”.
+6. (a) $F$ salta em 0, 2 e 5, com degraus $0{,}3$, $0{,}5$ e $0{,}2$. Então
+   os valores são 0, 2 e 5, com $p(0) = 0{,}3$, $p(2) = 0{,}5$ e
+   $p(5) = 0{,}2$. (b) $P(X < 2) = F(2) - p(2) = 0{,}8 - 0{,}5 = 0{,}3$;
+   $P(X \le 2) = F(2) = 0{,}8$; $P(X = 3) = 0$, porque 3 não é valor
+   possível (não há degrau em 3); $P(X > 2) = 1 - F(2) = 0{,}2$. (c) O único
+   valor possível estritamente entre 1 e 5 é o 2:
+   $P(1 < X < 5) = F(5) - p(5) - F(1) = 1 - 0{,}2 - 0{,}3 = 0{,}5$. Se você
+   achou $P(X < 2) = 0{,}8$, usou o nível de cima do degrau em 2, que já
+   inclui a barra do 2. Se achou $0{,}7$ no item (c), fez $F(5) - F(1)$ e
+   esqueceu de tirar a barra do 5, que fica fora de “estritamente menor que
+   5”.
+7. (a) Há $C_{10,2} = 45$ duplas. $p(0) = \frac{C_{7,2}}{45} = \frac{21}{45} = \frac{7}{15}$;
+   $p(1) = \frac{C_{3,1} \times C_{7,1}}{45} = \frac{21}{45} = \frac{7}{15}$;
+   $p(2) = \frac{C_{3,2}}{45} = \frac{3}{45} = \frac{1}{15}$, o mesmo
+   $\frac{1}{15}$ da 12.3. Soma: $\frac{21 + 21 + 3}{45} = 1$ ✓.
+   (b) $F(1) = \frac{7}{15} + \frac{7}{15} = \frac{14}{15}$, que também é
+   $1 - p(2)$. (c)
+   $P(X = 2 \mid X \ge 1) = \frac{P(X = 2)}{P(X \ge 1)} = \frac{1/15}{8/15} = \frac{1}{8}$.
+   Se você achou $\frac{1}{15}$, usou a chance sem a informação: saber que
+   há pelo menos uma defeituosa elimina as 21 duplas sem defeito, e o
+   denominador passa de 45 para 24 duplas, das quais 3 têm duas
+   defeituosas.
+8. Como $a < b$, o evento $\{a \le X \le b\}$ é a união disjunta de
+   $\{X = a\}$ e $\{a < X \le b\}$. Pelo terceiro axioma,
+   $P(a \le X \le b) = p(a) + P(a < X \le b) = p(a) + F(b) - F(a)$, usando
+   a regra do intervalo para a segunda parcela.
+9. (a) Pela fórmula, $p_{g(X)}(y) = \sum_{x :\ g(x) = y} p_X(x)$: a soma só
+   usa a lista $p_X$ e a função $g$, e não quais resultados levam a quais
+   valores. Se $p_X = p_Y$, as duas somas são iguais para todo $y$, e então
+   $p_{g(X)} = p_{g(Y)}$. (b) $X$ e $7 - X$ têm a mesma distribuição (seção
+   da mesma distribuição). Com $g(x) = x^2$, a parte (a) dá que $X^2$ e
+   $(7 - X)^2$ têm a mesma distribuição. Conferindo: $X^2$ assume 1, 4, 9,
+   16, 25 e 36, cada um com $\frac{1}{6}$; $(7 - X)^2$ assume
+   $36, 25, 16, 9, 4, 1$ (das faces 1 a 6), cada um com $\frac{1}{6}$. As
+   mesmas chances nos mesmos valores ✓, mesmo que em cada lançamento as duas
+   variáveis deem números diferentes.
+10. Se os valores de $X$ são inteiros e $b$ é inteiro, “$X < b$” e
+    “$X \le b - 1$” descrevem os mesmos resultados, porque entre $b - 1$ e
+    $b$ não há inteiro. Então $P(X < b) = P(X \le b - 1) = F(b - 1)$. Com
+    $b = 7{,}5$ na soma de dois dados: $P(S < 7{,}5) = F(7) = \frac{21}{36}$,
+    mas $F(b - 1) = F(6{,}5) = \frac{15}{36}$. Num $b$ não inteiro, os
+    números entre $b - 1$ e $b$ incluem um inteiro, o 7, e a fórmula perde a
+    barra dele.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** uma variável aleatória é uma função fixa
+  $X\colon \Omega \to \mathbb{R}$ que dá um número a cada resultado. O acaso
+  está em qual resultado sai, não na regra.
+- **A distribuição:** voltar de um valor $x$ aos resultados dá o evento
+  $\{X = x\}$, e $p(x) = P(X = x)$ é a chance dele. A lista $p$ é não
+  negativa, vale 0 fora dos valores possíveis e soma 1, porque os eventos
+  $\{X = x\}$ repartem $\Omega$. Os valores possíveis podem ser infinitos, e
+  aí a soma é uma série.
+- **A escrita:** $p_X$ quando há mais de uma variável; $X \sim p$ (“$X$ segue
+  $p$”) e $x \sim p$ (“$x$ sorteado de $p$”). Nos artigos de aprendizado de
+  máquina, a variável também vem em minúscula, e o contexto separa a
+  variável do valor.
+- **Mesma distribuição não é mesma variável:** a face de cima e a de baixo
+  de um dado têm as mesmas barras e nunca coincidem.
+- **A acumulada:** $F(x) = P(X \le x)$ para todo $x$ real. É uma escada que
+  nunca desce, vai de 0 a 1 (como limite, quando há infinitos valores), só
+  sobe nos valores possíveis, com degrau $p(b)$ em $b$, e fica no nível de
+  cima no próprio $b$. Por isso $P(X < b) = F(b) - p(b)$ e
+  $P(a < X \le b) = F(b) - F(a)$.
+- **Função de $X$:** $Y = g(X)$ é outra variável aleatória, com
+  $p_Y(y) = \sum_{x :\ g(x) = y} p_X(x)$: $g$ age nos valores, e as chances
+  dos valores que vão para o mesmo número se somam.
+- **Resultados:** no tabuleiro, $\frac{1}{6}$ de parar no bônus,
+  $\frac{5}{12}$ de não chegar a ele, $\frac{4}{9}$ de parar no bônus ou a
+  uma casa dele; na rifa, 10% de chance de lucro.
+- **Com o que se conecta:** usa a função da 5.2, os pesos e os axiomas da
+  12.2 e a série geométrica da 9.53. A [12.7 Esperança](./esperanca) resume
+  a distribuição num número só, a média dos valores pesada pelas chances, e
+  a [12.11](./densidade-de-probabilidade) leva a acumulada, com a mesma
+  definição, para as variáveis que assumem qualquer valor de um intervalo.

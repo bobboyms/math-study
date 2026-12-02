@@ -1,0 +1,1132 @@
+---
+title: Distribuição normal
+---
+
+import DensidadeArea from '@site/src/components/DensidadeArea';
+import GarrafasNormal from '@site/src/components/GarrafasNormal';
+import SinoNormal from '@site/src/components/SinoNormal';
+
+export const cauchy = (x) => 1 / (Math.PI * (1 + x * x));
+
+# Distribuição normal
+
+## Problema motivador: quantas garrafas saem com menos de 492 ml
+
+Uma envasadora enche garrafas de água com o rótulo de **500 ml**. Nenhuma
+máquina acerta o volume exato: cada garrafa sai com um pouco mais ou um pouco
+menos. O fabricante da máquina informa dois números sobre o volume $X$ de uma
+garrafa, em ml: a esperança é $\mathbb{E}[X] = 500$ e o desvio-padrão é
+$\sigma = 4$.
+
+A fiscalização reprova a garrafa que sai com **menos de 492 ml**, 8 ml abaixo
+do rótulo. A figura mostra 2 000 garrafas sorteadas por computador com esse
+comportamento, separadas em faixas de 1 ml. As faixas abaixo de 492 ml estão
+na segunda cor.
+
+<GarrafasNormal
+  semente={6}
+  explorer="garrafas-motivador"
+  caption="Volumes de 2 000 garrafas, em faixas de 1 ml (a barra em cima do 500 conta as garrafas de 500 a 501 ml). As faixas abaixo de 492 ml, à esquerda da linha tracejada, estão na segunda cor. O desenho tem forma de sino: alto no meio, simétrico, e caindo depressa dos dois lados. Sorteie outras garrafas: o desenho muda pouco, e a contagem no painel também."
+/>
+
+O gerente quer saber **que fração das garrafas é reprovada**. Com o que o
+curso já tem, a resposta possível é a da desigualdade de Chebyshev, da
+[12.8 Variância e desvio-padrão](./variancia). O 492 está a $8 = 2 \times 4$
+ml da média, dois desvios. Toda garrafa com menos de 492 ml está a dois
+desvios ou mais de 500, e então
+
+$$
+P(X \le 492) \le P(\lvert X - 500 \rvert \ge 2\sigma) \le \frac{1}{2^2} = 25\%.
+$$
+
+O teto é honesto, mas não ajuda: a figura mostra que a fração real é muito
+menor, perto de 2%. Chebyshev vale para qualquer distribuição com esse
+desvio-padrão, e por isso não usa a forma de sino que o desenho tem. Para
+aproveitar essa forma, precisamos de uma **densidade** em forma de sino, como
+as da [12.11 Densidade de probabilidade](./densidade-de-probabilidade), e de
+um jeito de calcular áreas embaixo dela.
+
+> **Pergunta central:** que densidade tem a forma de sino, com a esperança e
+> o desvio-padrão que quisermos? E como calcular a área embaixo dela, se a
+> curva não tem primitiva que se escreva com as funções do curso?
+
+A resposta das garrafas está na seção **Resolvendo as garrafas: dois desvios
+abaixo da média**: com a distribuição normal, a fração reprovada é
+$\Phi(-2) \approx 2{,}28\%$.
+
+## Roteiro da lição
+
+1. O sino $e^{-z^2/2}$ tem área $\sqrt{2\pi}$ (a integral de Gauss).
+   Dividido por $\sqrt{2\pi}$, ele passa a ter área 1 e vira uma densidade:
+   a **normal padrão** $\varphi$.
+2. A normal padrão tem esperança 0, pela simetria, mas só **depois** de
+   mostrar que a integral converge. A variância é 1, pela conta da 9.51.
+3. A acumulada $\Phi(z)$ é a área à esquerda de $z$. Ela não tem fórmula com
+   as funções do curso, e os valores vêm de uma tabela ou do computador.
+4. A cauda da esquerda é o espelho da cauda da direita:
+   $\Phi(-z) = 1 - \Phi(z)$. Por isso a tabela só precisa de $z \ge 0$.
+5. Toda normal é a padrão esticada e deslocada, $X = \mu + \sigma Z$. Esticar
+   a largura por $\sigma$ obriga a dividir a altura por $\sigma$, e a
+   densidade $\mathcal{N}(x; \mu, \sigma^2)$ sai da regra da cadeia.
+6. Em qualquer normal, a chance de ficar a até 1, 2 e 3 desvios da média é a
+   mesma: $68{,}27\%$, $95{,}45\%$ e $99{,}73\%$.
+7. Padronizar leva a pergunta das garrafas à normal padrão, e a tabela
+   responde.
+8. “Normal” é um nome, não uma garantia: muitos dados não seguem essa
+   distribuição.
+
+## Para que isso serve?
+
+- **Controle de qualidade.** Um processo de fabricação estável costuma ser
+  modelado com uma normal, e os gráficos de controle marcam limites a três
+  desvios da média. Se o modelo vale, só $0{,}27\%$ das medições cai fora
+  deles: cerca de 3 em 1 000. Uma medição fora é sinal de que algo mudou na
+  máquina.
+- **Erros de medição.** Uma balança de laboratório erra, em cada pesagem, um
+  valor com média 0 e desvio-padrão de $0{,}5$ g. No modelo normal, a chance
+  de um erro maior que 1 g, para mais ou para menos, é a de ficar a mais de
+  dois desvios: $4{,}55\%$.
+- **Finanças.** Um modelo simples trata o retorno anual de um fundo como
+  normal, com média de $8\%$ e desvio de $15\%$. Nesse modelo, a chance de um
+  ano com retorno negativo é $\Phi\left(-\frac{8}{15}\right) \approx 29{,}7\%$.
+  A seção sobre o nome “normal” mostra por que esse modelo subestima as
+  quedas grandes.
+- **Deep learning.** Os pesos de uma rede costumam começar sorteados de uma
+  normal de média 0. Com variância $0{,}01$, o desvio é $0{,}1$, e $95{,}45\%$
+  dos pesos começam entre $-0{,}2$ e $0{,}2$. Os modelos de difusão, que geram
+  imagens, partem de ruído normal; a
+  [12.15 Vetores aleatórios e normal multivariada](./normal-multivariada)
+  trata a versão com vários números.
+- **Dentro da matemática.** A normal volta na
+  [12.13 Distribuição conjunta](./distribuicao-conjunta), com duas normais
+  padrão independentes e a conta de área da 9.46; na
+  [12.15](./normal-multivariada), na versão para vetores; e no
+  [12.17 Teorema central do limite](./teorema-central-do-limite), que explica
+  por que ela aparece em tantos lugares.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. A que travar diz qual lição
+reler.
+
+**1. A integral de Gauss ([9.46 Coordenadas polares](../../calculo/calculo-2/coordenadas-polares), [9.51 Comparação e função gama](../../calculo/calculo-3/comparacao-e-funcao-gama)).**
+Quanto valem $\int_{-\infty}^{+\infty} e^{-x^2/2}\,dx$ e
+$\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx$?
+
+<details>
+<summary>Conferir</summary>
+
+As duas valem $\sqrt{2\pi} \approx 2{,}5066$. A 9.46 calculou
+$\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$ pelo volume do sino em
+polares. A 9.51 trocou $x = \sqrt{2}\,u$ e chegou a
+$\int_{-\infty}^{+\infty} e^{-x^2/2}\,dx = \sqrt{2}\,\sqrt{\pi} = \sqrt{2\pi}$.
+A segunda integral também é da 9.51, por partes: o termo $u\,v$ vai a 0 nas
+pontas, e sobra a primeira integral.
+
+</details>
+
+**2. Uma integral imprópria com primitiva ([9.50 Integrais impróprias](../../calculo/calculo-3/integrais-improprias)).**
+Quanto vale $\int_0^{+\infty} x\,e^{-x^2/2}\,dx$?
+
+<details>
+<summary>Conferir</summary>
+
+Pela regra da cadeia, a derivada de $-e^{-x^2/2}$ é $x\,e^{-x^2/2}$. Então
+$\int_0^b x\,e^{-x^2/2}\,dx = \Big[-e^{-x^2/2}\Big]_0^b = 1 - e^{-b^2/2}$.
+Quando $b \to +\infty$, $e^{-b^2/2} \to 0$, e a integral converge para 1.
+
+</details>
+
+**3. Regra da cadeia ([9.11 Regra da cadeia](../../calculo/calculo-1/regra-da-cadeia)).**
+Se $G$ é uma função derivável, qual é a derivada de $G\left(\frac{x - 3}{2}\right)$?
+
+<details>
+<summary>Conferir</summary>
+
+A função de dentro é $\frac{x - 3}{2}$, com derivada $\frac{1}{2}$. Pela
+regra da cadeia, a derivada é $G'\left(\frac{x - 3}{2}\right) \times \frac{1}{2}$:
+a derivada de fora, calculada no valor de dentro, vezes a derivada de dentro.
+
+</details>
+
+**4. Padronização ([12.8 Variância e desvio-padrão](./variancia)).**
+Num grupo de adultos, a altura tem esperança 170 cm e desvio-padrão 10 cm.
+Qual é o $z$ de 185 cm? O que a variável $Z = \frac{X - \mu}{\sigma}$ tem de
+especial?
+
+<details>
+<summary>Conferir</summary>
+
+$z = \frac{185 - 170}{10} = 1{,}5$: um desvio e meio acima da média. A
+variável padronizada tem esperança 0 e variância 1. A 12.8 avisou que
+padronizar **não muda a forma** da distribuição: só tira a posição e a
+escala.
+
+</details>
+
+**5. Densidade ([12.11 Densidade de probabilidade](./densidade-de-probabilidade)).**
+Se $X$ tem densidade $p$, como se calcula $P(a \le X \le b)$? A densidade
+pode passar de 1? O que a esperança $\int x\,p(x)\,dx$ exige?
+
+<details>
+<summary>Conferir</summary>
+
+$P(a \le X \le b) = \int_a^b p(x)\,dx$, a área embaixo da densidade. A
+densidade não é uma probabilidade e pode passar de 1:
+$\mathcal{U}(0;\ 0{,}5)$ tem densidade 2. Cada valor isolado tem chance
+$P(X = a) = 0$, e por isso trocar $\le$ por $\lt$ não muda a chance. A esperança exige que
+$\int \lvert x \rvert\,p(x)\,dx$ convirja; a densidade de Cauchy,
+$\frac{1}{\pi(1 + x^2)}$, é simétrica em torno de 0 e mesmo assim não tem
+esperança. Onde $p$ é contínua, a acumulada $F$ tem derivada $F' = p$.
+
+</details>
+
+## O sino de Gauss dividido pela área vira a densidade normal padrão
+
+O desenho das garrafas lembra uma curva que o curso já conhece: o **sino**
+$e^{-z^2/2}$, a fatia do sino da 9.46 com o expoente dividido por 2. Ele tem
+as três marcas do desenho:
+
+- é **simétrico** em torno de 0, porque $(-z)^2 = z^2$;
+- é **mais alto no meio**: em $z = 0$ vale $e^0 = 1$, e o expoente
+  $-\frac{z^2}{2}$ só diminui quando $z$ se afasta de 0;
+- **cai depressa**: em $z = 2$ vale $e^{-2} \approx 0{,}135$, e em $z = 4$,
+  $e^{-8} \approx 0{,}0003$.
+
+Ele ainda não é uma densidade. Uma densidade precisa de duas coisas
+(12.11): nunca ser negativa, e ter área total 1. A primeira o sino cumpre,
+porque toda exponencial é positiva. A segunda, não: a área embaixo dele é
+$\sqrt{2\pi} \approx 2{,}5066$, pela 9.51 (item 1 da reativação).
+
+O conserto é o mesmo de qualquer total que não dá o que queremos: dividir
+pelo total. Faça com as mãos:
+
+1. Desenhe $e^{-z^2/2}$. A área embaixo dele é $\sqrt{2\pi}$.
+2. Divida cada altura da curva pelo número $\sqrt{2\pi}$.
+3. A área embaixo da curva nova é $\frac{\sqrt{2\pi}}{\sqrt{2\pi}} = 1$,
+   porque dividir todas as alturas pelo mesmo número divide a integral por
+   esse número.
+
+<SinoNormal
+  modo="normalizar"
+  caption="A curva e^(−z²/2) tem altura 1 no centro e área √(2π) ≈ 2,5066 embaixo dela. A animação divide todas as alturas por √(2π): a curva encolhe na vertical, a largura não muda, e a área cai para 1. O tracejado guarda a curva do começo. A curva final, φ(z), é a densidade normal padrão."
+/>
+
+A forma não mudou: a curva continua simétrica, com o pico em 0 e as mesmas
+quedas, só que mais baixa. A altura no centro passou de 1 para
+$\frac{1}{\sqrt{2\pi}} \approx 0{,}3989$.
+
+> **Definição (normal padrão).** A variável $Z$ tem **distribuição normal
+> padrão** quando tem a densidade
+>
+> $$
+> \varphi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}, \qquad \text{para todo } z \text{ real.}
+> $$
+>
+> Escreve-se $Z \sim \mathcal{N}(0, 1)$. A letra $\varphi$ é o “fi” grego
+> minúsculo.
+
+A densidade é positiva em toda a reta. Por isso a normal dá chance positiva a
+**qualquer** intervalo, mesmo muito longe de 0: $P(Z \ge 10)$ não é zero.
+Ela é muito pequena, perto de $7{,}6 \times 10^{-24}$, mas é positiva.
+
+**Exemplo:** $\varphi(1) = \frac{e^{-1/2}}{\sqrt{2\pi}} \approx 0{,}2420$, e
+$\varphi(-1)$ dá o mesmo número, pela simetria. **Contraexemplo:** a própria
+$e^{-z^2/2}$ não é densidade, porque a área dela é $2{,}5066$, e não 1. Uma
+“chance” total de $250\%$ não faz sentido. Outro contraexemplo, mais sutil:
+$\frac{1}{\sqrt{2\pi}}\,e^{-z^2}$ tem a constante certa da normal padrão, mas
+o expoente errado. A área dela é $\frac{\sqrt{\pi}}{\sqrt{2\pi}} = \frac{1}{\sqrt{2}} \approx 0{,}71$,
+e ela também não é densidade.
+
+Atenção a uma confusão comum: **$\varphi(z)$ é uma altura, não uma
+chance.** O número
+$\varphi(0) \approx 0{,}3989$ não é $P(Z = 0)$, que vale 0 (12.11). Chance é
+sempre área: $P(a \le Z \le b) = \int_a^b \varphi(z)\,dz$.
+
+<details>
+<summary>Confira: quanto vale φ(2)? E qual é a área embaixo de 5·e^(−z²/2), de −∞ a +∞?</summary>
+
+$\varphi(2) = \frac{e^{-2}}{\sqrt{2\pi}} \approx \frac{0{,}1353}{2{,}5066} \approx 0{,}0540$.
+A área de $5\,e^{-z^2/2}$ é $5\sqrt{2\pi} \approx 12{,}53$: multiplicar todas
+as alturas por 5 multiplica a área por 5. Para virar densidade, ela teria de
+ser dividida por $5\sqrt{2\pi}$, e voltaria a ser $\varphi$.
+
+</details>
+
+## A normal padrão tem esperança 0 e variância 1
+
+**A esperança.** A curva $\varphi$ é simétrica em torno de 0. A primeira
+ideia é dizer que a média tem de ser 0, porque cada valor $z$ à direita tem
+um espelho $-z$ à esquerda com a mesma densidade, e os dois se cancelam.
+
+A ideia está certa, mas falta um passo. A 12.11 mostrou a densidade de
+Cauchy, $\frac{1}{\pi(1 + x^2)}$, também simétrica em torno de 0, e ela
+**não tem esperança**. Lá, cada metade da integral $\int x\,p(x)\,dx$ cresce
+sem limite: o “cancelamento” seria $(+\infty) + (-\infty)$, que não é número
+nenhum. A simetria só pode cancelar duas metades que são **números**. Então,
+primeiro, a convergência.
+
+A esperança é $\mathbb{E}[Z] = \int_{-\infty}^{+\infty} z\,\varphi(z)\,dz$.
+Pela definição da 9.50, essa integral existe quando as duas metades
+convergem, cada uma sozinha. A metade da direita é a conta do item 2 da
+reativação, dividida por $\sqrt{2\pi}$:
+
+$$
+\int_0^{+\infty} z\,\varphi(z)\,dz = \frac{1}{\sqrt{2\pi}}\int_0^{+\infty} z\,e^{-z^2/2}\,dz = \frac{1}{\sqrt{2\pi}} \times 1 \approx 0{,}3989.
+$$
+
+Ela converge. A metade da esquerda é o espelho com o sinal trocado, porque a
+função $z\,\varphi(z)$ é ímpar: trocar $z$ por $-z$ troca o sinal do fator
+$z$ e não mexe em $\varphi$. Então a metade da esquerda converge para
+$-0{,}3989$. Como o integrando é positivo à direita e negativo à esquerda,
+essas duas contas também valem para $\lvert z \rvert\,\varphi(z)$, com área
+$2 \times 0{,}3989$: a convergência absoluta que a 12.11 exige está
+garantida. Agora sim:
+
+$$
+\mathbb{E}[Z] = -\frac{1}{\sqrt{2\pi}} + \frac{1}{\sqrt{2\pi}} = 0.
+$$
+
+**A variância.** Com $\mathbb{E}[Z] = 0$, a variância é a média dos
+quadrados dos desvios em relação a 0:
+
+$$
+\operatorname{Var}(Z) = \int_{-\infty}^{+\infty} (z - 0)^2\,\varphi(z)\,dz = \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{+\infty} z^2 e^{-z^2/2}\,dz = \frac{1}{\sqrt{2\pi}} \times \sqrt{2\pi} = 1.
+$$
+
+A integral do meio é a segunda do item 1 da reativação, da 9.51. Lá, ela era
+uma conta de cálculo; a 9.51 avisou que o bloco de probabilidade ia lê-la
+como uma variância, e é isto que acontece aqui. O desvio-padrão é
+$\sqrt{1} = 1$.
+
+<SinoNormal
+  modo="momentos"
+  caption="As duas integrais da seção, de −b a b. Com z·φ(z), a metade da direita (primeira cor) é positiva e a da esquerda (segunda cor) é negativa, com o mesmo tamanho; cada uma se aproxima de ±0,3989 quando b cresce, e a soma é sempre 0. Com z²·φ(z), as duas metades são positivas e somam quase 1 já em b = 4. O tracejado é φ(z)."
+/>
+
+Na figura, arraste $b$ desde 0. Cada metade de $z\,\varphi(z)$ cresce e
+para perto de $0{,}3989$: é a convergência, vista. A soma das duas é 0 em
+todo $b$, porque as duas metades são espelhos.
+
+O nome “padrão” vem daqui: $Z$ tem esperança 0 e variância 1, o que a
+padronização da 12.8 produz.
+
+<details>
+<summary>Confira: por que não é suficiente dizer “φ é simétrica, então E[Z] = 0”? Dê um caso em que esse argumento falha.</summary>
+
+Porque a simetria só cancela duas metades que são números finitos. Na
+densidade de Cauchy, $\frac{1}{\pi(1 + x^2)}$, simétrica como $\varphi$, cada
+metade de $\int x\,p(x)\,dx$ cresce sem limite, e a esperança não existe. Na
+normal, a metade da direita converge para $\frac{1}{\sqrt{2\pi}}$, e só por
+isso o cancelamento vale.
+
+</details>
+
+## A acumulada Φ não tem fórmula: os valores vêm de tabela
+
+A pergunta das garrafas, depois de traduzida (seção das garrafas), vai pedir
+uma área embaixo de $\varphi$: a área à esquerda de um ponto. Essa área tem
+nome.
+
+> **Definição (acumulada da normal padrão).** Para todo $z$ real,
+>
+> $$
+> \Phi(z) = P(Z \le z) = \int_{-\infty}^{z} \varphi(t)\,dt.
+> $$
+>
+> A letra $\Phi$ é o “fi” grego maiúsculo. É a função $F$ da 12.6 e da 12.11,
+> para a variável $Z$.
+
+A letra da integral virou $t$ porque o $z$ já está ocupado no limite de
+cima: $t$ percorre a reta até $z$.
+
+Agora o problema. Para calcular $\int_{-\infty}^{z} \varphi(t)\,dt$ pelo
+teorema fundamental (9.25), precisaríamos de uma primitiva de
+$e^{-t^2/2}$ escrita com as funções do curso: potências, raízes,
+exponenciais, logaritmos e funções trigonométricas, somadas, multiplicadas,
+divididas e compostas. Essa primitiva **não existe**: é um teorema (de Liouville, do século XIX),
+que o curso não prova. A 9.46 já avisou isso para $e^{-x^2}$. Não é que
+ninguém a encontrou ainda.
+
+Isso não quer dizer que $\Phi$ não exista. A função $\varphi$ é contínua, e
+por isso $\Phi$ existe, é derivável e tem derivada $\Phi'(z) = \varphi(z)$,
+pelo teorema fundamental. O que falta é uma **fórmula** para ela. Os
+valores saem por conta numérica, como a 9.55 fez com
+$\int_0^1 e^{-x^2}\,dx \approx 0{,}746824$: pela série de Taylor da
+exponencial, integrada termo a termo. Feitas uma vez, as contas viram uma
+tabela.
+
+| $z$ | 0 | 0,5 | 1 | 1,5 | 2 | 2,5 | 3 |
+|---|---|---|---|---|---|---|---|
+| $\Phi(z)$ | 0,5000 | 0,6915 | 0,8413 | 0,9332 | 0,9772 | 0,9938 | 0,9987 |
+
+Leia a primeira coluna: $\Phi(0) = 0{,}5$, porque a curva é simétrica e
+metade da área fica à esquerda de 0. E leia a última: à esquerda de 3 já
+está quase toda a área.
+
+<DensidadeArea
+  familia="normal" media={0} variancia={1} b={1}
+  deslizantes={['b']} faixas={{b: [-3.5, 3.5, 0.05]}}
+  nome="Z" rotulo="\varphi(z)" yMax={0.45}
+  explorer="phi-tabela"
+  caption="A área pintada é Φ(b) = P(Z ≤ b), a área embaixo de φ à esquerda de b. Mova b e confira os valores da tabela no painel: em b = 1, cerca de 0,8413; em b = 0, exatamente a metade. O painel faz a conta numérica que a tabela guarda."
+/>
+
+**A tabela lida ao contrário.** Às vezes a pergunta vem do outro lado: que
+$z$ deixa à esquerda uma área dada? Procure a área no corpo da tabela e leia
+o $z$. Três desses valores aparecem tanto que vale a pena guardá-los:
+
+| área à esquerda, $\Phi(z)$ | 0,95 | 0,975 | 0,995 |
+|---|---|---|---|
+| $z$ | 1,645 | 1,96 | 2,576 |
+
+Esse $z$ se chama **quantil**: o quantil de $97{,}5\%$ da normal padrão é
+$1{,}96$, porque $\Phi(1{,}96) \approx 0{,}975$.
+
+<details>
+<summary>Confira: pela tabela, quanto vale P(0,5 ≤ Z ≤ 2)? E que z deixa 95% da área à esquerda?</summary>
+
+A área entre $0{,}5$ e $2$ é a área à esquerda de 2 menos a área à esquerda
+de $0{,}5$: $\Phi(2) - \Phi(0{,}5) = 0{,}9772 - 0{,}6915 = 0{,}2857$. O $z$
+com $95\%$ à esquerda é $1{,}645$.
+
+</details>
+
+## A cauda da esquerda é o espelho da cauda da direita
+
+A tabela só tem $z \ge 0$. Para $\Phi(-1)$, por exemplo, falta uma linha. A
+simetria resolve.
+
+Pinte duas áreas embaixo de $\varphi$: a da esquerda de $-1$ e a da direita
+de $1$. Como $\varphi(-t) = \varphi(t)$, uma é o espelho da outra no eixo
+vertical, e as duas têm a mesma área. A da esquerda é $\Phi(-1)$. A da
+direita é tudo menos o que está à esquerda de 1: $1 - \Phi(1)$.
+
+<SinoNormal
+  modo="caudas"
+  caption="As duas caudas da normal padrão, à esquerda de −z e à direita de z, pintadas com a mesma cor porque têm a mesma área: cada uma é o espelho da outra. A da esquerda é Φ(−z); a da direita é 1 − Φ(z). Mova z e confira no painel que os dois números são iguais."
+/>
+
+> **Simetria da normal padrão.** Para todo $z$ real,
+>
+> $$
+> \Phi(-z) = 1 - \Phi(z), \qquad P(-z \le Z \le z) = 2\Phi(z) - 1.
+> $$
+
+A segunda fórmula sai da primeira. Para $z \ge 0$, a área entre $-z$ e $z$ é
+o total, 1, menos as duas caudas:
+$1 - 2(1 - \Phi(z)) = 2\Phi(z) - 1$.
+
+**Exemplo:** $\Phi(-1) = 1 - 0{,}8413 = 0{,}1587$, e
+$P(-1 \le Z \le 1) = 2 \times 0{,}8413 - 1 = 0{,}6826$ pela tabela de quatro
+casas (o valor com mais casas é $0{,}68269$, e por isso a regra da seção
+seguinte escreve $68{,}27\%$). **Contraexemplo:** $\Phi(-1)$ **não** é
+$-\Phi(1)$. Uma área nunca é negativa, e $-0{,}8413$ não pode ser chance de
+nada.
+
+<details>
+<summary>Confira: quanto valem Φ(−2) e P(Z ≥ 1,5)?</summary>
+
+$\Phi(-2) = 1 - \Phi(2) = 1 - 0{,}9772 = 0{,}0228$. E
+$P(Z \ge 1{,}5) = 1 - \Phi(1{,}5) = 1 - 0{,}9332 = 0{,}0668$, que pela
+simetria também é $\Phi(-1{,}5)$.
+
+</details>
+
+## Toda normal é a padrão esticada e deslocada
+
+As garrafas têm média 500 e desvio 4, e não 0 e 1. Precisamos de um sino com
+o centro e a largura que quisermos. A padronização da 12.8 sugere o caminho,
+lido de trás para a frente: se $Z = \frac{X - \mu}{\sigma}$, então
+$X = \mu + \sigma Z$. Multiplicar por $\sigma$ estica as distâncias até o
+centro; somar $\mu$ desloca o centro até $\mu$.
+
+Então defina, para números $\mu$ e $\sigma \gt 0$,
+
+$$
+X = \mu + \sigma Z, \qquad Z \sim \mathcal{N}(0, 1).
+$$
+
+Que densidade tem $X$? A densidade sai da acumulada (12.11), então comece por
+ela. Para cada $x$ real,
+
+$$
+F_X(x) = P(\mu + \sigma Z \le x) = P\left(Z \le \frac{x - \mu}{\sigma}\right) = \Phi\left(\frac{x - \mu}{\sigma}\right).
+$$
+
+A passagem do meio isola o $Z$: subtrai $\mu$ dos dois lados e divide os dois
+lados por $\sigma$. O sinal $\le$ continua o mesmo **porque $\sigma \gt 0$**.
+Os dois eventos, “$\mu + \sigma Z \le x$” e
+“$Z \le \frac{x - \mu}{\sigma}$”, são o mesmo evento escrito de dois jeitos,
+e por isso têm a mesma chance.
+
+Agora derive em $x$. A função de fora é $\Phi$, com derivada $\varphi$; a de
+dentro é $\frac{x - \mu}{\sigma}$, com derivada $\frac{1}{\sigma}$. Pela regra
+da cadeia (item 3 da reativação),
+
+$$
+p(x) = F_X'(x) = \varphi\left(\frac{x - \mu}{\sigma}\right) \times \frac{1}{\sigma} = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x - \mu)^2}{2\sigma^2}}.
+$$
+
+Na última passagem, $\varphi(u) = \frac{1}{\sqrt{2\pi}}e^{-u^2/2}$ com
+$u = \frac{x - \mu}{\sigma}$, e $u^2 = \frac{(x - \mu)^2}{\sigma^2}$. A conta
+de volta confere que essa $p$ é mesmo a densidade de $X$. Ela é contínua, e
+pelo teorema fundamental $\int_a^x p(t)\,dt = F_X(x) - F_X(a)$. Quando
+$a \to -\infty$, $F_X(a) \to 0$, e a integral de $-\infty$ até $x$ devolve
+$F_X(x)$.
+
+**Por que a altura cai por $\sigma$.** O fator $\frac{1}{\sigma}$ é o que
+mantém a área total em 1. Esticar a curva na horizontal por $\sigma$ multiplica a
+largura de cada faixa por $\sigma$. Se a altura ficasse igual, a área de
+cada faixa, e a área total, ficariam $\sigma$ vezes maiores. Para a chance de
+cada faixa continuar a mesma, a altura tem de cair na mesma proporção. É a
+regra da 9.47 numa variável só: a mesma chance, espalhada num pedaço
+$\sigma$ vezes mais largo, dá uma densidade $\sigma$ vezes menor.
+
+<SinoNormal
+  modo="esticar"
+  caption="A normal padrão (tracejada) vira N(x; μ, σ²) em três etapas. 1: a largura estica por σ, e a área total passa a σ. 2: a altura se divide por σ, e a área total volta a 1. 3: o centro anda até μ. A faixa pintada começa em z de 0,5 a 1,5; no fim, a largura dela foi multiplicada por σ, a altura dividida por σ, e a área (no painel) voltou ao valor do começo. Com σ = 0,5 a curva fica mais estreita e mais alta: o pico passa de 0,7."
+/>
+
+> **Definição (distribuição normal).** Sejam $\mu$ um número real e
+> $\sigma \gt 0$. A variável $X$ tem **distribuição normal** de média $\mu$
+> e variância $\sigma^2$ quando tem a densidade
+>
+> $$
+> \mathcal{N}(x; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x - \mu)^2}{2\sigma^2}}, \qquad \text{para todo } x \text{ real.}
+> $$
+>
+> Escreve-se $X \sim \mathcal{N}(\mu, \sigma^2)$. O **segundo parâmetro é a
+> variância**, $\sigma^2$, e não o desvio. A escrita
+> $\mathcal{N}(x; \mu, \sigma^2)$ é o **valor da densidade no ponto $x$**: o
+> ponto e vírgula separa o ponto, antes dele, dos parâmetros, depois dele.
+
+Os nomes dos parâmetros não são promessa: é preciso conferir que $\mu$ é a
+esperança e $\sigma^2$ é a variância. A substituição $x = \mu + \sigma z$
+(9.26), com $dx = \sigma\,dz$, leva as duas contas de volta à normal padrão.
+A densidade vira $\frac{1}{\sigma}\varphi(z)$, e o $\sigma$ do $dx$ cancela o
+$\frac{1}{\sigma}$:
+
+$$
+\mathbb{E}[X] = \int_{-\infty}^{+\infty} (\mu + \sigma z)\,\varphi(z)\,dz = \mu \times 1 + \sigma \times 0 = \mu,
+$$
+
+$$
+\operatorname{Var}(X) = \int_{-\infty}^{+\infty} (\mu + \sigma z - \mu)^2\,\varphi(z)\,dz = \sigma^2 \int_{-\infty}^{+\infty} z^2\,\varphi(z)\,dz = \sigma^2 \times 1 = \sigma^2.
+$$
+
+Na primeira conta, $\int \varphi = 1$ (área total) e $\int z\,\varphi = 0$
+(seção da esperança). Na segunda, $\int z^2 \varphi = 1$ (seção da
+variância). Os resultados batem com as regras da 12.8,
+$\mathbb{E}[aZ + b] = a\,\mathbb{E}[Z] + b$ e
+$\operatorname{Var}(aZ + b) = a^2\operatorname{Var}(Z)$.
+
+**O caminho de volta é a padronização.** Se $X \sim \mathcal{N}(\mu, \sigma^2)$,
+então $Z = \frac{X - \mu}{\sigma}$ é normal **padrão**. A 12.8 avisou que
+padronizar não muda a forma: aqui a forma é a da normal, e ela continua
+normal, agora com média 0 e variância 1. É essa ida e volta que permite
+responder qualquer pergunta sobre qualquer normal com a única tabela de
+$\Phi$:
+
+$$
+P(X \le x) = \Phi\left(\frac{x - \mu}{\sigma}\right).
+$$
+
+**Exemplo:** as garrafas, $X \sim \mathcal{N}(500, 16)$, com $\sigma = 4$. A
+densidade no centro é $\frac{1}{4\sqrt{2\pi}} \approx 0{,}0997$ por ml: a
+altura da padrão, $0{,}3989$, dividida por 4. **Contraexemplo:**
+$\sigma = 0$ não entra na definição. Com $\sigma = 0$, $X = \mu$ sempre: uma
+constante, que não tem densidade (toda a chance num ponto só, que tem
+largura 0). Alguns textos ainda escrevem $\mathcal{N}(\mu, 0)$ para essa
+constante, como caso limite.
+
+<details>
+<summary>Confira: X ∼ N(3, 4). Quanto valem o desvio-padrão, a altura da densidade em x = 3 e P(X ≤ 5)?</summary>
+
+O segundo parâmetro é a variância, então $\sigma = \sqrt{4} = 2$. A altura no
+centro é $\frac{1}{2\sqrt{2\pi}} \approx 0{,}1995$, metade da altura da
+padrão. E $P(X \le 5) = \Phi\left(\frac{5 - 3}{2}\right) = \Phi(1) \approx 0{,}8413$.
+Se você usou $\sigma = 4$, achou $\Phi(0{,}5) \approx 0{,}6915$: é o erro de
+ler o segundo parâmetro como desvio.
+
+</details>
+
+## Em toda normal, 68%, 95% e 99,7% ficam a 1, 2 e 3 desvios
+
+Quanto da chance de uma normal fica perto da média? Medido em desvios, a
+resposta é a mesma para **todas** as normais. Padronize os dois extremos de
+$\mu - k\sigma$ a $\mu + k\sigma$: eles viram $-k$ e $k$, quaisquer que sejam
+$\mu$ e $\sigma$. Então
+
+$$
+P(\mu - k\sigma \le X \le \mu + k\sigma) = P(-k \le Z \le k) = 2\Phi(k) - 1.
+$$
+
+Com $k = 1, 2, 3$, a conta com muitas casas dá:
+
+| a até | 1 desvio | 2 desvios | 3 desvios |
+|---|---|---|---|
+| chance | 68,27% | 95,45% | 99,73% |
+| fora | 31,73% | 4,55% | 0,27% |
+
+É a **regra 68, 95 e 99,7**. A figura deixa mover $\mu$ e $\sigma$: as
+chaves embaixo do eixo andam e mudam de largura, e as porcentagens não mudam.
+
+<DensidadeArea
+  familia="normal" media={500} variancia={16} a={496} b={504}
+  faixasDesvio deslizantes={['media', 'desvio', 'a', 'b']}
+  faixas={{media: [490, 510, 0.5], desvio: [2, 8, 0.5], a: [478, 522, 0.5], b: [478, 522, 0.5]}}
+  x={[478, 522]} yMax={0.21}
+  explorer="regra-68-95"
+  caption="A densidade das garrafas, N(500, 16), com as faixas de 1, 2 e 3 desvios embaixo do eixo. Mova μ e σ: as faixas andam junto com a curva e mudam de largura, mas as porcentagens ficam 68,27%, 95,45% e 99,73%. A área pintada, entre a e b, começa a um desvio de cada lado (de 496 a 504)."
+/>
+
+Compare com a desigualdade de Chebyshev da 12.8, que vale para qualquer
+distribuição. A dois desvios ou mais da média, ela garante no máximo
+$\frac{1}{4} = 25\%$; a normal tem $4{,}55\%$, o número que a 12.8 já citou.
+A três desvios, Chebyshev dá no máximo $\frac{1}{9} \approx 11{,}1\%$, e a
+normal tem $0{,}27\%$. A diferença é o preço de não saber a forma.
+
+A regra é da **normal**, não de toda distribuição. A 12.8 mostrou uma
+distribuição com esperança 0 e desvio 1 (valores $-2$, $0$ e $2$, com
+chances $\frac{1}{8}$, $\frac{3}{4}$ e $\frac{1}{8}$) que põe $25\%$ da
+chance a dois desvios, e não $4{,}55\%$.
+
+<details>
+<summary>Confira: com as garrafas, N(500, 16), entre que volumes ficam 95,45% das garrafas? E que fração passa de 512 ml?</summary>
+
+Dois desvios são $2 \times 4 = 8$ ml: de 492 a 508 ml. E 512 ml está a
+$\frac{512 - 500}{4} = 3$ desvios acima da média. Fora de três desvios fica
+$0{,}27\%$, metade de cada lado pela simetria: $0{,}135\%$ passa de 512 ml.
+
+</details>
+
+## Resolvendo as garrafas: dois desvios abaixo da média
+
+Agora a ferramenta está pronta. Vamos supor que o volume segue a normal,
+$X \sim \mathcal{N}(500, 16)$, com a esperança e o desvio que o fabricante
+informou. É uma hipótese de **modelo**: o histograma tem a forma de sino,
+mas a forma de sino não prova que a distribuição é normal (seção seguinte).
+
+**Previsão.** O 492 está dois desvios abaixo da média. A regra diz que
+$4{,}55\%$ fica fora de dois desvios, metade de cada lado. A resposta deve
+ser perto de $2{,}3\%$.
+
+**A conta.** “Menos de 492 ml” é $X \lt 492$, e numa variável contínua
+$P(X \lt 492) = P(X \le 492)$ (12.11). Padronize:
+
+$$
+P(X \le 492) = \Phi\left(\frac{492 - 500}{4}\right) = \Phi(-2) = 1 - \Phi(2) = 1 - 0{,}9772 = 0{,}0228.
+$$
+
+Cerca de $2{,}28\%$ das garrafas é reprovada: perto de 23 em cada 1 000. Num
+lote de 2 000, a esperança é $2\,000 \times 0{,}02275 \approx 45{,}5$
+garrafas. O teto de Chebyshev era $25\%$, mais de dez vezes maior.
+
+<DensidadeArea
+  familia="normal" media={500} variancia={16} b={492}
+  padronizar deslizantes={['b']} faixas={{b: [484, 516, 0.5]}}
+  yMax={0.11}
+  explorer="garrafas-resolvido"
+  caption="A densidade das garrafas, N(500, 16), com a área à esquerda de 492 pintada. O painel faz a padronização: P(X ≤ 492) = P(Z ≤ −2) = Φ(−2) ≈ 0,0228. Mova o limite para ver outras perguntas da fiscalização."
+/>
+
+A figura das garrafas, agora com a densidade por cima, mostra o modelo e as
+garrafas sorteadas juntos. Para comparar com as barras, a densidade foi
+multiplicada por 2 000: cada faixa tem 1 ml de largura, e a área dela vezes
+2 000 é o número esperado de garrafas na faixa.
+
+<GarrafasNormal
+  semente={6} curva
+  explorer="garrafas-com-modelo"
+  caption="As mesmas 2 000 garrafas da abertura, com a curva 2 000 × N(x; 500, 16) por cima. As barras seguem a curva, com as sobras de uma amostra sorteada. A contagem do painel fica perto dos 45,5 que o modelo espera abaixo de 492 ml."
+/>
+
+<details>
+<summary>Confira: no mesmo modelo, que fração das garrafas sai com mais de 506 ml?</summary>
+
+$506$ está a $\frac{506 - 500}{4} = 1{,}5$ desvio acima da média.
+$P(X \gt 506) = 1 - \Phi(1{,}5) = 1 - 0{,}9332 = 0{,}0668$, cerca de
+$6{,}7\%$.
+
+</details>
+
+## “Normal” não quer dizer comum: muitos dados não são normais
+
+O nome “normal” é histórico. Ele não diz que essa é a distribuição de
+costume, nem que dados “bem comportados” a seguem. Antes de usar a regra 68,
+95 e 99,7, é preciso ter motivo para achar que a distribuição é normal. Dois
+tipos de dado falham com frequência.
+
+**Grandezas que nunca são negativas.** A normal dá chance positiva a todo
+intervalo da reta, inclusive aos valores negativos. Às vezes essa chance é
+tão pequena que não atrapalha: com alturas $\mathcal{N}(170, 100)$, a chance
+de altura negativa é $\Phi(-17)$, perto de $4 \times 10^{-65}$. Outras vezes
+ela desmente o modelo. O tempo de resposta de um serviço tem média de
+200 ms e desvio de 150 ms. Uma normal com esses números daria
+$P(T \lt 0) = \Phi\left(-\frac{200}{150}\right) \approx 9{,}1\%$ de tempos
+**negativos**, o que é impossível. Tempos assim costumam ter uma cauda longa
+para a direita, sem espelho à esquerda, e a normal é simétrica.
+
+**Caudas pesadas.** Algumas distribuições têm muito mais chance longe do
+centro do que a normal. A densidade de Cauchy da 12.11 tem o mesmo desenho
+de sino, simétrica em torno de 0, e mesmo assim põe $20{,}5\%$ da chance
+fora do intervalo de $-3$ a $3$. A normal padrão põe ali $0{,}27\%$.
+
+<DensidadeArea
+  funcao={cauchy} funcaoTex={'\\frac{1}{\\pi(1 + x^2)}'}
+  sobrepor={{familia: 'normal', media: 0, variancia: 1}}
+  sobreporTex={'\\varphi(x)'}
+  x={[-6, 6]} yMax={0.45} a={-3} b={3} deslizantes={['a', 'b']}
+  rotulo="\frac{1}{\pi(1 + x^2)}" rotuloEm={[2.2, 0.2]}
+  explorer="cauchy-contra-normal"
+  caption="A densidade de Cauchy (traço cheio) e a normal padrão (tracejada). As duas são sinos simétricos em torno de 0, mas a de Cauchy é mais baixa no meio e desce devagar: longe do centro ela fica bem acima da normal. A área pintada, de −3 a 3, é cerca de 0,7952 para a Cauchy; para a normal seria 0,9973."
+/>
+
+Retornos de ações são um caso real de cauda pesada: quedas de muitos
+desvios acontecem bem mais do que a normal prevê. É por isso que o modelo do
+fundo, no começo da lição, subestima as quedas grandes.
+
+**Então por que a normal aparece tanto?** Porque muitas grandezas são a soma
+de muitos efeitos pequenos e independentes, e o
+[12.17 Teorema central do limite](./teorema-central-do-limite) vai mostrar
+que, sob hipóteses que ele enuncia, somas assim ficam com distribuição perto
+da normal. Esta lição não usa
+esse teorema: aqui, a normal é uma hipótese de modelo, que pode estar certa
+ou errada. Quando os dados chegam, conferir se o modelo combina com eles é
+trabalho da Estatística, o próximo curso deste capítulo. E no deep learning
+a normal é muitas vezes uma **escolha**, e não uma descoberta: quem
+inicializa os pesos com uma normal escolheu essa distribuição porque as contas com
+ela são conhecidas e o computador a sorteia depressa.
+
+<details>
+<summary>Confira: um modelo diz que o peso de um produto é N(2, 1), em kg. Que chance esse modelo dá a um peso negativo, e o que isso diz sobre ele?</summary>
+
+$P(X \lt 0) = \Phi\left(\frac{0 - 2}{1}\right) = \Phi(-2) \approx 0{,}0228$:
+$2{,}28\%$ de pesos negativos, que não existem. O modelo normal não serve
+para esse produto: a média está a só dois desvios de zero, e a cauda da
+esquerda invade os negativos.
+
+</details>
+
+## A notação dos livros, dos artigos e do código
+
+**O segundo parâmetro.** Neste curso, como nos artigos de pesquisa e na
+maior parte dos livros, $\mathcal{N}(\mu, \sigma^2)$ tem a **variância** no
+segundo lugar: $\mathcal{N}(0, 4)$ tem desvio 2. Alguns textos escrevem o
+desvio nesse lugar: Grinstead e Snell, por exemplo, falam em “parâmetros
+$\mu$ e $\sigma$”. Quando o texto não diz, procure a fórmula da densidade:
+ela decide.
+
+**A densidade no ponto.** Os artigos escrevem $\mathcal{N}(x; \mu, \sigma^2)$
+para o número $\frac{1}{\sigma\sqrt{2\pi}}e^{-(x - \mu)^2/(2\sigma^2)}$, e
+$x \sim \mathcal{N}(\mu, \sigma^2)$ para “$x$ é sorteado dessa normal”. Com a
+notação da 12.7, a variância da padrão fica
+$\mathbb{E}_{z \sim \mathcal{N}(0, 1)}[z^2] = 1$. Os livros de estatística
+costumam escrever $f_X(x)$ para a densidade e chamam a normal também de
+**gaussiana**. As letras $\varphi$ e $\Phi$ para a padrão são as mesmas em
+quase todo lugar.
+
+**O código pede o desvio.** As bibliotecas que sorteiam números pedem o
+**desvio-padrão**, e não a variância:
+
+- no NumPy, `rng.normal(loc, scale)`, com `loc` a média e `scale` o
+  desvio-padrão;
+- no PyTorch, `torch.normal(mean, std)` e
+  `torch.distributions.Normal(loc, scale)`, com `std` e `scale` o
+  desvio-padrão.
+
+Então as garrafas, $\mathcal{N}(500, 16)$, viram `rng.normal(500, 4)`. Quem
+escreve `rng.normal(500, 16)` sorteia garrafas com desvio de 16 ml, quatro
+vezes mais espalhadas.
+
+<details>
+<summary>Confira: um artigo inicializa os pesos com w ∼ N(0; 0,01). Que número vai no scale do NumPy?</summary>
+
+$0{,}1$, porque o segundo parâmetro do artigo é a variância, $\sigma^2 = 0{,}01$,
+e $\sigma = \sqrt{0{,}01} = 0{,}1$. A chamada é `rng.normal(0, 0.1)`. Com
+`rng.normal(0, 0.01)`, o desvio sai dez vezes menor e a variância, cem vezes
+menor.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma faixa de alturas
+
+Num grupo de adultos, a altura é $\mathcal{N}(170, 100)$, em cm (os números
+da 12.8). Que fração tem entre 160 e 185 cm?
+
+**Previsão.** O desvio é $\sqrt{100} = 10$. De 160 a 185 vai de um desvio
+abaixo a um desvio e meio acima. Deve dar mais que os $68\%$ de um desvio de
+cada lado, algo perto de $77\%$.
+
+**Solução.** Padronize os dois extremos:
+$\frac{160 - 170}{10} = -1$ e $\frac{185 - 170}{10} = 1{,}5$. Então
+
+$$
+P(160 \le X \le 185) = \Phi(1{,}5) - \Phi(-1) = 0{,}9332 - (1 - 0{,}8413) = 0{,}9332 - 0{,}1587 = 0{,}7745.
+$$
+
+Cerca de $77{,}5\%$ do grupo.
+
+### Exemplo 2: o café da 12.8, agora com a forma
+
+*Pause e tente.* O Exemplo 3 da 12.8 tinha pacotes de café com esperança de
+1 000 g e desvio de 5 g, sem nada sobre a forma da distribuição, e Chebyshev
+garantia: no máximo $\frac{1}{9} \approx 11{,}1\%$ dos pacotes fica a 15 g
+ou mais de 1 000 g. Se o peso for $\mathcal{N}(1\,000, 25)$, qual é essa
+fração?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** 15 g são três desvios. Pela regra, fora de três desvios fica
+$0{,}27\%$.
+
+**Conta.** Pela simetria, as duas caudas são iguais:
+
+$$
+P(\lvert X - 1\,000 \rvert \ge 15) = P(Z \le -3) + P(Z \ge 3) = 2(1 - \Phi(3)) = 2 \times 0{,}0013 = 0{,}0026.
+$$
+
+Com a tabela de quatro casas sai $0{,}26\%$; com mais casas, $0{,}27\%$. É
+cerca de 40 vezes menos que o teto de Chebyshev. Saber a forma da
+distribuição melhora muito a resposta, mas só vale se a forma for mesmo
+normal.
+
+</details>
+
+### Exemplo 3: regular a máquina
+
+*Pause e tente.* A envasadora não consegue diminuir o desvio de 4 ml, mas
+consegue mudar a média $\mu$. Que média faz só $0{,}5\%$ das garrafas sair
+com menos de 492 ml?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** Hoje, com $\mu = 500$, são $2{,}28\%$. Para cair a $0{,}5\%$, o
+492 precisa ficar mais longe da média, a uns dois desvios e meio. A média
+deve subir dois ou três ml.
+
+**Conta.** Queremos $\Phi\left(\frac{492 - \mu}{4}\right) = 0{,}005$. Pela
+simetria, $\Phi(-z) = 0{,}005$ quando $\Phi(z) = 0{,}995$, e a tabela lida
+ao contrário dá $z = 2{,}576$. Então o 492 tem de estar $2{,}576$ desvios
+**abaixo** da média:
+
+$$
+\frac{492 - \mu}{4} = -2{,}576 \quad\Longrightarrow\quad \mu = 492 + 2{,}576 \times 4 \approx 502{,}3 \text{ ml}.
+$$
+
+Com a média em 502,3 ml, cada garrafa leva, em média, 2,3 ml a mais de água,
+e as reprovações caem de $2{,}28\%$ para $0{,}5\%$.
+
+</details>
+
+### Exemplo 4: os pesos de uma rede
+
+*Pause e tente.* Uma camada tem os pesos sorteados de
+$\mathcal{N}(0;\ 0{,}04)$. Que fração dos pesos começa com valor absoluto
+maior que $0{,}5$? E qual seria a fração se alguém lesse $0{,}04$ como o
+desvio?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão.** O desvio é $\sqrt{0{,}04} = 0{,}2$, e $0{,}5$ são dois desvios
+e meio. Deve dar cerca de $1\%$.
+
+**Conta.** Pela simetria,
+
+$$
+P(\lvert W \rvert \gt 0{,}5) = 2\left(1 - \Phi\left(\frac{0{,}5}{0{,}2}\right)\right) = 2(1 - \Phi(2{,}5)) = 2 \times 0{,}0062 = 0{,}0124.
+$$
+
+Cerca de $1{,}24\%$ dos pesos. Lendo $0{,}04$ como desvio, $0{,}5$ estaria a
+$12{,}5$ desvios, e a fração seria praticamente 0. O mesmo artigo, lido de
+dois jeitos, dá redes que começam muito diferentes.
+
+</details>
+
+## Erros comuns
+
+- **Pôr o desvio no lugar da variância.** Em $\mathcal{N}(80, 25)$, o desvio
+  é 5, não 25. Tratar 25 como desvio dá $P(X \gt 90) = 1 - \Phi(0{,}4) \approx 0{,}34$,
+  em vez de $1 - \Phi(2) \approx 0{,}023$. No código, o erro é o contrário:
+  a biblioteca pede o desvio (seção da notação).
+- **Ir à tabela sem padronizar.** A tabela é só da normal **padrão**. Para
+  $X \sim \mathcal{N}(500, 16)$, $P(X \le 492)$ não é $\Phi(492)$, que é
+  praticamente 1: primeiro vem $z = \frac{492 - 500}{4} = -2$.
+- **Dividir pela variância ao padronizar.** $z = \frac{x - \mu}{\sigma}$, com
+  o desvio. Com as garrafas, $\frac{492 - 500}{16} = -0{,}5$ daria
+  $\Phi(-0{,}5) \approx 31\%$ de reprovação, em vez de $2{,}28\%$.
+- **Ler $\varphi(z)$ como chance.** A densidade é altura; a chance é área
+  (seção da normal padrão). Uma normal estreita tem densidade maior que 1:
+  $\mathcal{N}(0;\ 0{,}01)$ tem altura $\approx 3{,}99$ no centro.
+- **Escrever $\Phi(-z) = -\Phi(z)$.** O certo é $\Phi(-z) = 1 - \Phi(z)$:
+  uma área não pode ser negativa (seção das caudas).
+- **Usar a regra 68, 95 e 99,7 em qualquer distribuição.** Ela é da normal.
+  Sem saber a forma, o que vale é Chebyshev (seção da regra).
+- **Concluir que os dados são normais porque o histograma tem forma de
+  sino.** A Cauchy também tem forma de sino (seção do nome “normal”).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. A densidade normal padrão vale cerca de 0,399 em z = 0. Isso quer dizer que Z = 0 acontece com chance de quase 40%?</summary>
+
+Não. $P(Z = 0) = 0$, como para qualquer valor isolado de uma variável
+contínua. O $0{,}399$ é uma altura: perto de 0, a chance de um intervalo
+curto de largura $h$ é perto de $0{,}399 \times h$. Com $h = 0{,}1$, cerca de
+$0{,}04$.
+
+</details>
+
+<details>
+<summary>2. Se a primitiva de e^(−z²/2) não tem fórmula, de onde vem o 0,8413 da tabela?</summary>
+
+De uma conta numérica. $\Phi(1)$ existe, porque $\varphi$ é contínua; o que
+falta é uma fórmula com as funções do curso. O valor sai, por exemplo,
+integrando termo a termo a série de Taylor de $e^{-t^2/2}$, como a 9.55 fez
+com $\int_0^1 e^{-x^2}\,dx$, ou por uma soma de Riemann muito fina. A tabela
+guarda o resultado.
+
+</details>
+
+<details>
+<summary>3. N(0, 1) e N(0, 4): qual curva é mais alta, qual é mais larga, e por que as duas têm área 1?</summary>
+
+$\mathcal{N}(0, 4)$ tem desvio 2: é duas vezes mais larga e, por isso, duas
+vezes mais baixa ($0{,}1995$ no centro, contra $0{,}3989$). Esticar a
+largura por 2 dobraria a área; dividir a altura por 2 a traz de volta a 1. É
+o fator $\frac{1}{\sigma}$ da densidade.
+
+</details>
+
+<details>
+<summary>4. Uma distribuição tem esperança 0, variância 1 e é simétrica. Dá para afirmar que P(|X| ≥ 2) ≈ 4,55%?</summary>
+
+Não. Esse número é da normal. A distribuição da 12.8 com valores $-2$, $0$ e
+$2$ e chances $\frac{1}{8}$, $\frac{3}{4}$ e $\frac{1}{8}$ é simétrica, tem
+esperança 0 e variância 1, e tem $P(\lvert X \rvert \ge 2) = 25\%$. Sem
+saber a forma, o que vale é o teto de Chebyshev, $25\%$.
+
+</details>
+
+<details>
+<summary>5. Na prova de que E[Z] = 0, para que serviu calcular a metade da direita antes de usar a simetria?</summary>
+
+Para garantir que cada metade é um número. A simetria diz que as duas
+metades são iguais com sinais trocados, mas $(+\infty) + (-\infty)$ não é 0:
+é o que acontece com a densidade de Cauchy, que é simétrica e não tem
+esperança. Como a metade da direita converge para $\frac{1}{\sqrt{2\pi}}$,
+o cancelamento dá 0.
+
+</details>
+
+<details>
+<summary>6. Por que a regra 68, 95 e 99,7 não depende de μ nem de σ?</summary>
+
+Porque padronizar leva os extremos $\mu - k\sigma$ e $\mu + k\sigma$ a $-k$ e
+$k$, quaisquer que sejam $\mu$ e $\sigma$. A chance vira $P(-k \le Z \le k)$,
+que só depende de $k$. Toda normal é a mesma curva padrão, esticada e
+deslocada.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Para cada função, diga se é densidade de uma normal. Se for, dê $\mu$ e
+   $\sigma^2$; se não for, diga o que falha.
+   (a) $\frac{1}{2\sqrt{2\pi}}\,e^{-(x - 3)^2/8}$;
+   (b) $\frac{1}{\sqrt{2\pi}}\,e^{-(x + 1)^2/2}$;
+   (c) $e^{-x^2/2}$;
+   (d) $\frac{1}{\sqrt{2\pi}}\,e^{-x^2}$.
+2. Para $X \sim \mathcal{N}(10, 9)$, quanto valem $\mathbb{E}[X]$,
+   $\operatorname{Var}(X)$ e o desvio-padrão? Que números vão em `loc` e em
+   `scale` para sortear $X$ no NumPy?
+
+### 2. Explicação
+
+3. Explique por que as tabelas de $\Phi$ só trazem valores de $z \ge 0$, e
+   como se lê nelas $\Phi(-0{,}5)$.
+4. Duas normais têm a mesma média: $A$ tem $\sigma = 1$ e $B$ tem $\sigma = 3$.
+   (a) Quantas vezes a altura da densidade de $A$ no centro é a de $B$?
+   (b) Qual é a chance de cada uma ficar a até um desvio da média? Explique,
+   sem fórmula, por que as alturas diferem e as chances não.
+
+### 3. Aplicação direta
+
+5. Para $Z \sim \mathcal{N}(0, 1)$, calcule pela tabela $P(Z \le 1{,}5)$,
+   $P(Z \gt 0{,}5)$ e $P(-1 \le Z \le 2)$.
+6. Para $X \sim \mathcal{N}(80, 25)$, calcule $P(X \gt 90)$ e
+   $P(75 \le X \le 85)$.
+
+### 4. Variação
+
+7. Ainda com as garrafas, $\mathcal{N}(500, 16)$: abaixo de que volume $v$
+   ficam só $5\%$ das garrafas?
+8. Uma prova tem nota $\mathcal{N}(60, 225)$. Que fração dos alunos tira
+   mais de 90? Um colega leu $225$ como o desvio-padrão: que número ele
+   achou?
+
+### 5. Problema misto
+
+9. A desigualdade de Chebyshev (12.8) dá um teto para
+   $P(\lvert X - \mu \rvert \ge 1{,}5\sigma)$. Calcule esse teto e a chance
+   exata quando $X$ é normal.
+10. Com as garrafas, $\mathcal{N}(500, 16)$, a fiscalização abre uma caixa de
+    12 garrafas, com volumes independentes. Qual é a chance de a caixa ter
+    pelo menos uma garrafa reprovada? Use $P(X \lt 492) \approx 0{,}0228$ e
+    a [12.9 Distribuição binomial](./distribuicao-binomial).
+11. Uma camada de rede com $n = 50$ entradas tem os pesos sorteados de
+    $\mathcal{N}\left(0, \frac{2}{n}\right)$. (a) Qual é o desvio dos pesos?
+    (b) Que fração dos pesos começa com valor absoluto maior que $0{,}3$?
+    (c) Que chamada do NumPy sorteia esses pesos?
+
+### 6. Justificativa
+
+12. Mostre que a densidade $p(x) = \mathcal{N}(x; \mu, \sigma^2)$ tem o
+    máximo em $x = \mu$ e muda de concavidade exatamente em $x = \mu - \sigma$
+    e $x = \mu + \sigma$. O que isso diz sobre onde enxergar o $\sigma$ no
+    desenho da curva?
+13. Seja $X \sim \mathcal{N}(\mu, \sigma^2)$ e $Y = aX + b$, com $a \neq 0$.
+    (a) Para $a \gt 0$, mostre que $Y \sim \mathcal{N}(a\mu + b, a^2\sigma^2)$,
+    calculando $F_Y(y)$. (b) Para $a \lt 0$, o sinal da desigualdade vira ao
+    isolar $X$. Mostre que a conclusão continua a mesma, usando
+    $\Phi(-z) = 1 - \Phi(z)$.
+
+<details>
+<summary>Dica do 12</summary>
+
+Escreva $p(x) = c\,e^{-u^2/2}$ com $u = \frac{x - \mu}{\sigma}$ e derive duas
+vezes pela regra da cadeia. A segunda derivada fica $c\,e^{-u^2/2}$ vezes um
+fator que só depende de $u$; o sinal da segunda derivada é o sinal desse
+fator.
+
+</details>
+
+<details>
+<summary>Dica do 13</summary>
+
+Em (b), $aX + b \le y$ vira $X \ge \frac{y - b}{a}$, porque dividir por um
+número negativo vira o sinal. Então $F_Y(y) = 1 - \Phi(\ldots)$, e a simetria
+transforma isso num $\Phi$ só. Lembre que $\lvert a \rvert = -a$ quando
+$a \lt 0$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Normal, com $\sigma = 2$ (o $2$ na frente e o $8 = 2 \times 2^2$ no
+   denominador do expoente batem): $\mu = 3$ e $\sigma^2 = 4$.
+   (b) Normal, $\mu = -1$ e $\sigma^2 = 1$: o expoente
+   $-\frac{(x + 1)^2}{2}$ é $-\frac{(x - (-1))^2}{2}$.
+   (c) Não é densidade: a área é $\sqrt{2\pi} \approx 2{,}51$, não 1.
+   (d) Não é densidade: o expoente $-x^2$ corresponde a $2\sigma^2 = 1$,
+   ou seja, $\sigma = \frac{1}{\sqrt{2}}$, e a constante certa seria
+   $\frac{1}{\sigma\sqrt{2\pi}} = \frac{1}{\sqrt{\pi}}$. Com
+   $\frac{1}{\sqrt{2\pi}}$, a área é $\frac{\sqrt{\pi}}{\sqrt{2\pi}} \approx 0{,}71$.
+2. $\mathbb{E}[X] = 10$, $\operatorname{Var}(X) = 9$, desvio 3.
+   `loc = 10` e `scale = 3`. Se você pôs `scale = 9`, leu o segundo
+   parâmetro como desvio.
+3. Porque a curva é simétrica: $\Phi(-z) = 1 - \Phi(z)$, então o lado
+   negativo sai do positivo. $\Phi(-0{,}5) = 1 - 0{,}6915 = 0{,}3085$.
+4. (a) A altura no centro é $\frac{1}{\sigma\sqrt{2\pi}}$, então a de $A$ é
+   3 vezes a de $B$. (b) As duas têm $68{,}27\%$ a até um desvio. $B$ é a
+   mesma curva de $A$ esticada 3 vezes na horizontal; para a área de cada
+   faixa, e a área total 1, não mudarem, a altura tem de ser dividida por 3.
+   A chance é área, e a área não depende do $\sigma$; a altura depende.
+5. $P(Z \le 1{,}5) = 0{,}9332$. $P(Z \gt 0{,}5) = 1 - 0{,}6915 = 0{,}3085$.
+   $P(-1 \le Z \le 2) = \Phi(2) - \Phi(-1) = 0{,}9772 - 0{,}1587 = 0{,}8185$.
+   Se em (c) você achou $0{,}9772 - 0{,}8413$, usou $\Phi(1)$ no lugar de
+   $\Phi(-1)$.
+6. $\sigma = 5$. $P(X \gt 90) = 1 - \Phi(2) = 0{,}0228$.
+   $P(75 \le X \le 85) = P(-1 \le Z \le 1) = 2 \times 0{,}8413 - 1 = 0{,}6826$
+   (com mais casas, $0{,}6827$). Se você achou $1 - \Phi(0{,}4) \approx 0{,}34$
+   no primeiro item, usou 25 como desvio.
+7. Queremos $\Phi\left(\frac{v - 500}{4}\right) = 0{,}05$. Pela simetria,
+   $\frac{v - 500}{4} = -1{,}645$, e $v = 500 - 1{,}645 \times 4 = 493{,}42$
+   ml.
+8. $\sigma = 15$, e 90 está a $\frac{90 - 60}{15} = 2$ desvios:
+   $1 - \Phi(2) = 0{,}0228$, cerca de $2{,}3\%$. O colega usou
+   $\frac{90 - 60}{225} \approx 0{,}133$ e achou $1 - \Phi(0{,}133) \approx 0{,}447$,
+   quase metade da turma.
+9. Chebyshev: $\frac{1}{1{,}5^2} = \frac{1}{2{,}25} \approx 0{,}444$. Na
+   normal: $2(1 - \Phi(1{,}5)) = 2 \times 0{,}0668 = 0{,}1336$. O teto é mais
+   de três vezes a chance exata.
+10. O número de reprovadas na caixa é $\operatorname{Bin}(12;\ 0{,}0228)$,
+    porque as garrafas são independentes e todas têm a mesma chance. A
+    chance de nenhuma é $(1 - 0{,}0228)^{12} = 0{,}9772^{12} \approx 0{,}758$,
+    e a de pelo menos uma é $1 - 0{,}758 \approx 0{,}242$. Uma em cada quatro
+    caixas tem alguma garrafa reprovada, embora só $2{,}28\%$ das garrafas
+    seja.
+11. (a) A variância é $\frac{2}{50} = 0{,}04$, e o desvio é
+    $\sqrt{0{,}04} = 0{,}2$. (b) $0{,}3$ são um desvio e meio:
+    $P(\lvert W \rvert \gt 0{,}3) = 2(1 - \Phi(1{,}5)) = 2 \times 0{,}0668 = 0{,}1336$,
+    cerca de $13{,}4\%$. (c) `rng.normal(0, 0.2, size=...)`: o NumPy pede o desvio,
+    $0{,}2$, e não a variância $0{,}04$.
+12. Com $u = \frac{x - \mu}{\sigma}$ e $c = \frac{1}{\sigma\sqrt{2\pi}}$,
+    $p = c\,e^{-u^2/2}$ e $\frac{du}{dx} = \frac{1}{\sigma}$. A primeira
+    derivada é $p'(x) = -\frac{c}{\sigma}\,u\,e^{-u^2/2}$: positiva para
+    $u \lt 0$, zero em $u = 0$ e negativa para $u \gt 0$. Então $p$ sobe até
+    $x = \mu$ e desce depois: o máximo é em $x = \mu$. A segunda derivada é
+    $p''(x) = \frac{c}{\sigma^2}(u^2 - 1)\,e^{-u^2/2}$, que muda de sinal
+    exatamente onde $u^2 = 1$, ou seja, $x = \mu \pm \sigma$: entre os dois
+    pontos a curva é côncava para baixo, fora deles, para cima. No desenho, o
+    $\sigma$ é a distância do pico até o ponto em que a curva deixa de se
+    curvar para baixo.
+13. (a) Com $a \gt 0$,
+    $F_Y(y) = P(aX + b \le y) = P\left(X \le \frac{y - b}{a}\right) = \Phi\left(\frac{(y - b)/a - \mu}{\sigma}\right) = \Phi\left(\frac{y - (a\mu + b)}{a\sigma}\right)$.
+    É a acumulada de uma normal com média $a\mu + b$ e desvio $a\sigma$, ou
+    seja, variância $a^2\sigma^2$. Como a acumulada decide a distribuição
+    (derivando, sai a densidade, pela conta da lição),
+    $Y \sim \mathcal{N}(a\mu + b, a^2\sigma^2)$.
+    (b) Com $a \lt 0$, $aX + b \le y$ vira $X \ge \frac{y - b}{a}$. Então
+    $F_Y(y) = 1 - \Phi\left(\frac{y - (a\mu + b)}{a\sigma}\right) = \Phi\left(-\frac{y - (a\mu + b)}{a\sigma}\right) = \Phi\left(\frac{y - (a\mu + b)}{\lvert a \rvert\sigma}\right)$,
+    porque $-a = \lvert a \rvert$. É a mesma normal, com desvio
+    $\lvert a \rvert\sigma$ e variância $a^2\sigma^2$. Se você esqueceu de
+    virar o sinal da desigualdade, achou um desvio negativo, $a\sigma$, que
+    não existe: é o sinal de que faltou o passo.
+
+</details>
+
+## Revisão curta
+
+- **Normal padrão.** $\varphi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}$: o sino
+  de Gauss dividido pela área dele, $\sqrt{2\pi}$ (9.46, 9.51). Esperança 0
+  (simetria, depois da convergência) e variância 1 (a integral da 9.51).
+- **A acumulada.** $\Phi(z) = P(Z \le z)$ não tem fórmula com as funções do
+  curso; os valores vêm da tabela ou do computador. Simetria:
+  $\Phi(-z) = 1 - \Phi(z)$.
+- **Toda normal.** $X = \mu + \sigma Z$, com $\sigma \gt 0$, tem densidade
+  $\mathcal{N}(x; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(x - \mu)^2/(2\sigma^2)}$,
+  pela regra da cadeia em $\Phi\left(\frac{x - \mu}{\sigma}\right)$. A
+  largura estica por $\sigma$ e a altura cai por $\sigma$.
+- **Para calcular.** Padronize, $z = \frac{x - \mu}{\sigma}$, e leia
+  $\Phi(z)$. A 1, 2 e 3 desvios: $68{,}27\%$, $95{,}45\%$ e $99{,}73\%$, em
+  qualquer normal.
+- **Notação.** $\mathcal{N}(\mu, \sigma^2)$ tem a variância em segundo
+  lugar; o NumPy e o PyTorch pedem o desvio.
+- **Cuidado.** A normal é um modelo. Grandezas positivas com média perto de
+  zero e dados de cauda pesada costumam não ser normais.
+- **As garrafas.** $P(X \le 492) = \Phi(-2) \approx 2{,}28\%$, contra o teto
+  de $25\%$ de Chebyshev.
+
+## O que vem depois
+
+Esta lição tratou de uma variável de cada vez. A
+[12.13 Distribuição conjunta](./distribuicao-conjunta) olha duas variáveis do
+mesmo experimento, e lá duas normais padrão independentes formam um sino de
+duas variáveis, $\frac{1}{2\pi}e^{-(x^2 + y^2)/2}$, cuja conta de área é a
+do volume do sino da 9.46. A
+[12.15 Vetores aleatórios e normal multivariada](./normal-multivariada)
+estica e gira esse sino com uma matriz, como esta lição esticou o sino de uma
+variável com o número $\sigma$. E o
+[12.17 Teorema central do limite](./teorema-central-do-limite) responde à
+pergunta que ficou aberta aqui: por que somas de muitas parcelas pequenas
+ficam com distribuição perto da normal.

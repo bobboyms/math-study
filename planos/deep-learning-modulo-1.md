@@ -109,7 +109,8 @@ e variância como linguagem para os dois erros.
 um número entre 0 e 1 (6.9). Perda logarítmica (entropia cruzada binária),
 apresentada como regra de penalidade e justificada pelo que ela faz com as
 previsões confiantes e erradas. A justificativa pela máxima verossimilhança
-fica marcada como pendente do bloco de probabilidade. Gradiente em $w$ e $b$
+fica marcada como pendente da Estatística (a probabilidade já existe, em
+12.2 a 12.17). Gradiente em $w$ e $b$
 (depende do Cálculo 2).
 
 **1.6 Softmax e entropia cruzada.** Várias classes: a softmax transforma

@@ -63,7 +63,8 @@ só de acentuação sem o usuário pedir.
 - A matemática fica em `docs/matematica/`, organizada por capítulo
   (`historia/`, `numeros-e-operacoes/`, `algebra/`, `equacoes/`, `funcoes/`,
   `exponenciais-e-logaritmos/`, `geometria/`, `calculo/`,
-  `analise-combinatoria/`, `algebra-linear/`), mais `revisao-geral.md`
+  `analise-combinatoria/`, `algebra-linear/`, `probabilidade-e-estatistica/`),
+  mais `revisao-geral.md`
   entre a geometria e o cálculo. Os vetores no plano e no espaço são o Módulo 8
   de `geometria/` (7.28 a 7.34) e a porta de entrada de `algebra-linear/`
   (capítulo 11); o plano dos dois blocos está em
@@ -77,6 +78,12 @@ só de acentuação sem o usuário pedir.
   volumes e séries de potências em geral ficam para depois. Na barra lateral,
   “9. Cálculo” contém as categorias “Cálculo 1”, “Cálculo 2” e “Cálculo 3”,
   como os módulos da geometria.
+- O capítulo 12, `docs/matematica/probabilidade-e-estatistica/`, também é
+  dividido em cursos: `probabilidade/` (12.1 a 12.17, com o roteiro em
+  `index.md`, plano em `planos/probabilidade.md`) e `estatistica/`, futura
+  (verossimilhança, estimadores, intervalos, testes, inferência bayesiana).
+  Na barra lateral, “12. Probabilidade e estatística” contém a categoria
+  “Probabilidade”.
 - **Endereços antigos redirecionam** (`plugin-client-redirects`, em
   `docusaurus.config.js`): a matemática morava na raiz do site, então
   `/algebra/<lição>` leva a `/matematica/algebra/<lição>`; e o Cálculo 1
@@ -354,6 +361,28 @@ símbolos diferentes significam a mesma coisa:
   binário: `$|-5|$` sai como “∣ − 5∣”, com um vão visível depois da barra.
   `\lvert`/`\rvert` produzem o espaçamento correto. A barra crua também quebra
   a célula quando a fórmula está dentro de uma tabela markdown.
+
+- probabilidade (capítulo 12, plano em `planos/probabilidade.md`): espaço
+  amostral `\Omega`; probabilidade `P(A)`; complementar `A^{c}`; `A \cap B`,
+  `A \cup B`, `\varnothing`; condicional `P(A \mid B)`, **nunca** com a
+  barra crua; variável aleatória em maiúscula ($X$) e valor em minúscula
+  ($x$); a **notação é a dos artigos de pesquisa**: função de probabilidade
+  e densidade com a mesma letra, `p(x)` (`p_X(x)` quando há mais de uma
+  variável), conjunta `p(x, y)`, condicional `p(x \mid y)`, sorteio
+  `x \sim p`, acumulada `F(x)`; indicadora
+  `\mathbf{1}_A`; esperança `\mathbb{E}[X]`, com colchetes, e
+  `\mathbb{E}_{x \sim p}[g(x)]`; variância
+  `\operatorname{Var}(X)`, `\sigma^2`; `\operatorname{Cov}(X, Y)` e
+  `\rho(X, Y)`; distribuições `X \sim \operatorname{Bin}(n, p)`,
+  `\operatorname{Bernoulli}(p)`, `\operatorname{Geom}(p)` (conta
+  **tentativas**, valores $1, 2, \ldots$), `\operatorname{Poisson}(\lambda)`,
+  `\mathcal{U}(a, b)`, `\operatorname{Exp}(\lambda)` (pela taxa) e
+  `\mathcal{N}(\mu, \sigma^2)` (o **segundo parâmetro é a variância**);
+  normal padrão $Z$, `\varphi(z)`, `\Phi(z)`; vetor aleatório em negrito,
+  como nos artigos, `\mathbf{x}`, médias `\boldsymbol{\mu}`, covariância
+  `\Sigma`, `\mathcal{N}(\boldsymbol{\mu}, \Sigma)` e a densidade
+  `\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma)`;
+  “i.i.d.”; média amostral `\overline{X}_n`.
 
 ### Notação da trilha de deep learning
 

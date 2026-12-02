@@ -1,0 +1,1432 @@
+---
+title: Esperança
+---
+
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+import SimulacaoMedia from '@site/src/components/SimulacaoMedia';
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+import EsperancaRegua from '@site/src/components/EsperancaRegua';
+import EsperancaFaixas from '@site/src/components/EsperancaFaixas';
+import CartasDevolvidas from '@site/src/components/CartasDevolvidas';
+
+export const faces = [1, 2, 3, 4, 5, 6];
+
+export const doisDados = faces.flatMap((a) => faces.map((b) => ({x: a + b, p: 1 / 36})));
+
+export const somaDezOuMais = faces.flatMap((a) => faces.map((b) => ({x: a + b >= 10 ? 1 : 0, p: 1 / 36})));
+
+export const banca = [
+  {nome: '\\text{sol}', p: 0.5, x: 500, y: 0},
+  {nome: '\\text{nublado}', p: 0.3, x: 300, y: 100},
+  {nome: '\\text{chuva}', p: 0.2, x: 100, y: 400},
+];
+
+# Esperança
+
+## Problema motivador: vale a pena pagar a garantia estendida?
+
+Você está comprando um aparelho de R\$ 1 200. No caixa, a loja oferece uma
+**garantia estendida** por R\$ 150. Com ela, se o aparelho quebrar dentro do
+período, o conserto sai de graça. Sem ela, quem paga o conserto é você. Para
+simplificar, suponha que o conserto custa o mesmo que um aparelho novo,
+R\$ 1 200. Pelo histórico do fabricante, **8% dos aparelhos** desse modelo
+quebram dentro do período.
+
+Você tem duas opções:
+
+- **comprar a garantia:** o custo é R\$ 150, com certeza;
+- **não comprar:** o custo é R\$ 0 com chance de 92%, ou R\$ 1 200 com chance
+  de 8%.
+
+<ProbabilidadeArea
+  modo="grade"
+  colunas={10}
+  grupos={[
+    {nome: 'não quebrou: custo de R$ 0', n: 92},
+    {nome: 'quebrou: custo de R$ 1 200', n: 8, tone: 1},
+  ]}
+  explorer="garantia-motivador"
+  unidade="um por comprador"
+  caption="Cem compradores que não pagaram a garantia, um quadradinho por pessoa. Pelo histórico, 8 em cada 100 aparelhos quebram: essas 8 pessoas pagam R$ 1 200 cada; as outras 92 não pagam nada."
+/>
+
+A dificuldade é que as duas opções não são do mesmo tipo. A primeira é um
+número só, 150. A segunda são dois números possíveis, 0 e 1 200, cada um com a
+sua chance. Comparar 150 com “0 ou 1 200” não faz sentido: 150 é mais que 0 e
+menos que 1 200. Falta um número que resuma o custo de não comprar a garantia,
+para pôr ao lado dos R\$ 150.
+
+> **Pergunta central:** como resumir num número só uma quantidade que ainda não
+> aconteceu e que pode sair com vários valores, cada um com a sua chance? E
+> como esse número se comporta quando somamos duas quantidades incertas?
+
+A resposta para a garantia está na seção **Resolvendo a garantia: R\$ 96
+contra R\$ 150**.
+
+## Roteiro da lição
+
+1. Em muitas compras, o custo médio por aparelho é a soma de cada valor
+   multiplicado pela sua chance. Essa soma é a **esperança**.
+2. A esperança é o ponto onde as barras da distribuição se equilibram, como
+   blocos sobre uma régua.
+3. A esperança não precisa ser o valor mais provável, nem mesmo um valor que a
+   variável pode assumir.
+4. A mesma esperança sai somando resultado por resultado do espaço amostral,
+   sem agrupar os resultados pelo valor.
+5. A esperança de uma soma é a soma das esperanças, mesmo quando as variáveis
+   dependem uma da outra. Essa propriedade se chama **linearidade**.
+6. A variável **indicadora** de um evento vale 1 quando ele acontece e 0
+   quando não acontece, e a esperança dela é a chance do evento.
+7. Escrever uma contagem como soma de indicadoras torna fácil uma esperança
+   que parecia difícil: as cartas devolvidas ao acaso.
+8. Para a esperança de $g(X)$, aplique $g$ a cada valor e depois tire a
+   média. Aplicar $g$ à esperança dá, em geral, outro número.
+9. Os artigos escrevem $\mathbb{E}_{x \sim p}[g(x)]$: a esperança de $g(x)$,
+   com $x$ sorteado de $p$.
+10. Com infinitos valores possíveis, a esperança é uma série, e ela só existe
+    quando essa série converge absolutamente.
+
+## Para que isso serve?
+
+- **Seguros e garantias.** O preço de um seguro começa pelo custo esperado.
+  Uma loja que vende 10 000 garantias como a da abertura espera pagar
+  $10\,000 \times 96 = 960\,000$ reais em consertos e recebe
+  $10\,000 \times 150 = 1\,500\,000$ reais. A diferença paga a operação e o
+  lucro.
+- **Jogos de azar.** Na roleta europeia há 37 casas: 18 vermelhas, 18 pretas e
+  o zero. Uma aposta de R\$ 1 no vermelho ganha R\$ 1 com chance
+  $\frac{18}{37}$ e perde R\$ 1 com chance $\frac{19}{37}$. O ganho esperado é
+  $1 \times \frac{18}{37} - 1 \times \frac{19}{37} = -\frac{1}{37} \approx -0{,}027$
+  real por real apostado. Quem aposta R\$ 1 000 ao longo de uma noite perde,
+  em média, uns R\$ 27.
+- **Decisões de negócio.** Um projeto dá lucro de R\$ 50 mil com chance 0,6 e
+  prejuízo de R\$ 20 mil com chance 0,4. O lucro esperado é
+  $50 \times 0{,}6 - 20 \times 0{,}4 = 22$ mil reais.
+- **Deep learning.** O risco empírico da
+  [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos)
+  é a média das perdas dos exemplos, $L(w) = \frac{1}{n}\sum_{i=1}^{n} \ell_i$.
+  Sorteie um exemplo ao acaso, cada um com chance $\frac{1}{n}$: a perda do
+  exemplo sorteado é uma variável aleatória, e a esperança dela é $L(w)$. Com
+  três exemplos de perdas 1, 4 e 7, a esperança é
+  $1 \times \frac{1}{3} + 4 \times \frac{1}{3} + 7 \times \frac{1}{3} = 4$, a
+  média das três. A descida do gradiente estocástica, que o deep learning vai
+  estudar, troca a média de todos os exemplos pela perda de um exemplo
+  sorteado. A linearidade desta lição (junto com a da derivada) garante que,
+  em média, o gradiente da perda sorteada é o gradiente de $L(w)$.
+- **Dentro da matemática.** A variância da
+  [12.8](./variancia) é uma esperança, e a média da distribuição binomial, na
+  [12.9](./distribuicao-binomial), sai pela linearidade das indicadoras. Quase
+  toda conta do resto do capítulo passa por uma esperança.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Média ponderada ([11.2 Vetores com muitas coordenadas](../../algebra-linear/vetores-com-muitas-coordenadas), Exemplo 4).**
+Quatro provas têm pesos $0{,}1$, $0{,}2$, $0{,}3$ e $0{,}4$, que somam 1. Uma
+aluna tirou 7, 8, 5 e 9. Qual é a média ponderada? Por que, com pesos que somam 1, não é
+preciso dividir nada no fim?
+
+<details>
+<summary>Conferir</summary>
+
+Multiplique cada nota pelo seu peso e some:
+$7 \times 0{,}1 + 8 \times 0{,}2 + 5 \times 0{,}3 + 9 \times 0{,}4 = 0{,}7 + 1{,}6 + 1{,}5 + 3{,}6 = 7{,}4$.
+A média ponderada em geral é a soma de nota vezes peso, **dividida pela soma
+dos pesos**. Aqui a soma dos pesos é 1, e dividir por 1 não muda nada. Guarde
+isso: nesta lição os pesos serão chances, e as chances sempre somam 1.
+
+</details>
+
+**2. Ponto de equilíbrio ([9.49 Integração por partes](../../calculo/calculo-3/integracao-por-partes), “Para que isso serve?”).**
+Uma barra sem peso tem um bloco de 3 kg na marca de 0 m e um bloco de 1 kg na
+marca de 4 m. Em que marca ela se equilibra sobre um apoio?
+
+<details>
+<summary>Conferir</summary>
+
+O ponto de equilíbrio é a média das posições, cada posição pesando a sua
+massa: $\frac{0 \times 3 + 4 \times 1}{3 + 1} = \frac{4}{4} = 1$ m. Ele fica
+mais perto do bloco mais pesado, mas não em cima dele. A 9.49 fez a mesma
+conta com uma barra de massa espalhada, e a
+[9.51](../../calculo/calculo-3/comparacao-e-funcao-gama) com a placa do
+remédio.
+
+</details>
+
+**3. Variável aleatória ([12.6 Variáveis aleatórias](./variaveis-aleatorias)).**
+Lance dois dados e seja $S$ a soma das faces. O que $S$ faz com o resultado
+$(2, 5)$? Quanto vale $p(7) = P(S = 7)$? E quanto dá a soma de $p(x)$ sobre
+todos os valores possíveis $x$?
+
+<details>
+<summary>Conferir</summary>
+
+$S$ é uma função: ela recebe o resultado $(2, 5)$ e devolve o número
+$2 + 5 = 7$. Seis dos 36 resultados equiprováveis dão soma 7: $(1, 6)$,
+$(2, 5)$, $(3, 4)$, $(4, 3)$, $(5, 2)$ e $(6, 1)$. Então
+$p(7) = \frac{6}{36} = \frac{1}{6}$. A soma de $p(x)$ sobre os valores 2 a 12
+é 1, porque cada um dos 36 resultados entra em exatamente um desses valores.
+
+</details>
+
+**4. Convergência absoluta ([9.54 Convergência de séries](../../calculo/calculo-3/convergencia-de-series)).**
+A série $1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \ldots$ converge? Converge
+absolutamente? O que pode acontecer se você trocar a ordem das parcelas?
+
+<details>
+<summary>Conferir</summary>
+
+Ela converge (a soma é $\ln 2 \approx 0{,}693$), mas não converge
+absolutamente: a série dos tamanhos, $1 + \frac{1}{2} + \frac{1}{3} + \ldots$,
+é a harmônica, que diverge. A 9.54 citou o teorema de Riemann: reordenando as
+parcelas de uma série assim, a soma muda. Numa série que converge
+absolutamente, toda ordem dá a mesma soma. Isso volta na última seção do
+corpo.
+
+</details>
+
+## O custo médio de muitos aparelhos: cada valor vezes a sua chance
+
+Volte aos 100 compradores da figura do motivador, todos sem garantia. Conte o
+custo da turma inteira antes de pensar em fórmula:
+
+1. As 92 pessoas cujo aparelho não quebrou gastam $92 \times 0 = 0$ reais.
+2. As 8 pessoas cujo aparelho quebrou gastam $8 \times 1\,200 = 9\,600$ reais.
+3. A turma gasta $0 + 9\,600 = 9\,600$ reais.
+4. Repartido pelas 100 pessoas, o custo médio é
+   $\frac{9\,600}{100} = 96$ reais por pessoa.
+
+Agora olhe a mesma conta escrita de outro jeito. Dividir uma soma por 100 é
+dividir cada parcela por 100 (a distributiva, com $\frac{1}{100}$ multiplicando
+a soma):
+
+$$
+\frac{92 \times 0 + 8 \times 1\,200}{100}
+= 0 \times \frac{92}{100} + 1\,200 \times \frac{8}{100}
+= 0 \times 0{,}92 + 1\,200 \times 0{,}08 = 96.
+$$
+
+O que mudou foi a escrita: as contagens 92 e 8, divididas pelo total, viraram
+as frações 0,92 e 0,08, que são as chances. O que permaneceu foi o valor, 96.
+E o número de compradores sumiu da conta. Com 1 000 compradores, 920 e 80
+dariam as mesmas frações e o mesmo 96. O custo médio depende só dos valores
+possíveis e das chances deles.
+
+Há um cuidado aqui. “8 de cada 100 quebram” é a proporção que o histórico
+indica, e não uma promessa para cada grupo de 100: num grupo real podem
+quebrar 5, ou 11. O que se observa é que, à medida que mais aparelhos entram na
+conta, o custo médio por aparelho se acomoda perto de 96. A figura sorteia
+compradores um a um e acompanha esse custo médio. O painel chama de
+$\overline{X}_n$ o custo médio dos $n$ primeiros (a barra em cima da letra é o
+símbolo de média, como o $\bar{t}$ da 9.51).
+
+<SimulacaoMedia
+  fonte={{valores: [0, 1200], probs: [0.92, 0.08]}}
+  trajetorias={3}
+  faixa={0}
+  inicial={3000}
+  escala="log"
+  y={[0, 400]}
+  rotuloY="\text{custo médio por aparelho (R\$)}"
+  rotuloMu="\mathbb{E}[X] = 96"
+  explorer="garantia-media-longa"
+  caption="Três sequências de compradores sorteados, cada um com custo de R$ 1 200 (chance 0,08) ou de R$ 0. Cada curva é o custo médio dos n primeiros compradores da sequência; o eixo de n está em escala logarítmica. No começo as curvas saltam muito, porque um aparelho quebrado a mais muda a média; com milhares de compradores, as três se acomodam perto da linha tracejada, 96."
+/>
+
+Que a média se acomoda perto de 96 quando as repetições são muitas, e por quê,
+é um teorema: a lei dos grandes números, da
+[12.16](./lei-dos-grandes-numeros). Aqui ele serve só de motivação. A
+definição da esperança não depende de repetir nada: ela é a conta com os
+valores e as chances.
+
+Daqui em diante, $X$ é uma variável aleatória discreta, e $p(x) = P(X = x)$ é
+a função de probabilidade dela, como na 12.6.
+
+> **Definição (esperança, com finitos valores).** Seja $X$ uma variável
+> aleatória com um número finito de valores possíveis $x_1, x_2, \ldots, x_m$ e
+> função de probabilidade $p$. A **esperança** de $X$ é a soma de cada valor
+> multiplicado pela sua chance:
+>
+> $$
+> \mathbb{E}[X] = \sum_{x} x\,p(x) = x_1\,p(x_1) + x_2\,p(x_2) + \ldots + x_m\,p(x_m).
+> $$
+
+Como ler cada símbolo:
+
+- $\mathbb{E}$ é um E com traço duplo, de **esperança** (em inglês,
+  *expectation*). Os colchetes $[X]$ dizem de que variável é a esperança. É a
+  escrita dos artigos; os livros de probabilidade costumam escrever $E(X)$ ou
+  $E[X]$, e é a mesma coisa.
+- $\sum_x$ manda percorrer os valores possíveis de $X$, um de cada vez, e
+  somar o termo $x\,p(x)$ de cada um.
+- A esperança também se chama **valor esperado** ou **média** de $X$, e é
+  muitas vezes escrita $\mu$ (a letra grega mi). “Média”, aqui, é a média da
+  distribuição, feita com as chances; a média de uma lista de dados medidos é
+  assunto da Estatística.
+- Quando $X$ tem infinitos valores possíveis, a soma vira uma série, e a
+  definição precisa de uma condição a mais (seção **Com infinitos valores, a
+  esperança é uma série**).
+
+**Exemplo.** Um dado honesto, $X$ a face: cada valor de 1 a 6 tem chance
+$\frac{1}{6}$, e
+
+$$
+\mathbb{E}[X] = 1 \times \tfrac{1}{6} + 2 \times \tfrac{1}{6} + \ldots + 6 \times \tfrac{1}{6} = \frac{21}{6} = 3{,}5.
+$$
+
+**Contraexemplo.** A média simples dos valores possíveis **não** é a
+esperança. No custo sem garantia, os valores possíveis são 0 e 1 200, e
+$\frac{0 + 1\,200}{2} = 600$. Essa conta trata os dois valores como se
+tivessem a mesma chance, e o 0 tem chance 0,92. Quando todos os valores são
+equiprováveis, como no dado, a média simples é a esperança:
+$\frac{1 + 2 + \ldots + 6}{6} = 3{,}5$. Fora desse caso, ela em geral erra.
+
+<details>
+<summary>Confira: um jogo paga R\$ 10 com chance 0,3 e R\$ 0 com chance 0,7. Qual é a esperança do prêmio? E a média simples dos dois valores possíveis?</summary>
+
+$\mathbb{E}[X] = 10 \times 0{,}3 + 0 \times 0{,}7 = 3$ reais. A média simples é
+$\frac{10 + 0}{2} = 5$, e ela erra porque dá ao prêmio de R\$ 10 o mesmo peso
+que ao zero, quando o zero é mais que duas vezes mais provável.
+
+</details>
+
+## Resolvendo a garantia: R\$ 96 contra R\$ 150
+
+Chame de $X$ o custo, em reais, de quem **não** compra a garantia. A
+distribuição de $X$ tem dois valores:
+
+<DistribuicaoBarras
+  valores={[0, 1200]}
+  probs={[0.92, 0.08]}
+  categorias
+  rotulos={['0{,}92', '0{,}08']}
+  rotulosX={['\\text{R\\$}\\,0', '\\text{R\\$}\\,1\\,200']}
+  tex=""
+  explorer="garantia-distribuicao"
+  caption="A distribuição do custo sem garantia: R$ 0 com chance 0,92 e R$ 1 200 com chance 0,08. A barra do zero é mais de onze vezes mais alta, mas o valor 1 200 é muito maior."
+/>
+
+Previsão: a barra alta está no zero, e a baixa está num valor grande. A
+esperança deve ficar perto de zero, mas não em zero, puxada pelo 1 200. A
+conta:
+
+$$
+\mathbb{E}[X] = 0 \times 0{,}92 + 1\,200 \times 0{,}08 = 96 \text{ reais}.
+$$
+
+A garantia custa R\$ 150, e o custo esperado de ficar sem ela é R\$ 96. Em
+média, quem não compra a garantia gasta $150 - 96 = 54$ reais a menos por
+aparelho. A loja cobra R\$ 150 justamente porque espera pagar R\$ 96 por
+garantia vendida: a diferença paga a operação e o lucro (o uso dos seguros, na
+seção **Para que isso serve?**).
+
+Isso não quer dizer que ninguém deva comprar a garantia. A esperança resume o
+centro da distribuição, e não o risco. Quem não tem R\$ 1 200 guardados pode
+preferir pagar R\$ 150 certos a correr 8% de chance de uma conta que não
+consegue pagar. O quanto o custo se espalha em torno de 96 é outra medida, a
+variância, assunto da [12.8](./variancia).
+
+<details>
+<summary>Confira: se o conserto custasse R\$ 2 000, e não R\$ 1 200, com a mesma chance de 8%, a garantia de R\$ 150 passaria a valer a pena pela esperança?</summary>
+
+Sim. O custo esperado sem garantia passa a ser
+$2\,000 \times 0{,}08 = 160$ reais, mais que os R\$ 150 da garantia. Pela
+esperança, quem compra a garantia gasta, em média, 10 reais a menos.
+
+</details>
+
+## A esperança é o ponto onde a distribuição se equilibra
+
+Uma loja online registrou, por muitos meses, quantos pedidos são devolvidos
+por dia. Seja $X$ o número de devoluções num dia:
+
+| $x$ | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| $p(x)$ | 0,30 | 0,35 | 0,20 | 0,10 | 0,05 |
+
+As chances somam $0{,}30 + 0{,}35 + 0{,}20 + 0{,}10 + 0{,}05 = 1$. A esperança
+é
+
+$$
+\mathbb{E}[X] = 0 \times 0{,}30 + 1 \times 0{,}35 + 2 \times 0{,}20 + 3 \times 0{,}10 + 4 \times 0{,}05 = 1{,}25.
+$$
+
+A esperança tem uma imagem física, a mesma da pergunta 2 da reativação.
+Construa a distribuição com as mãos:
+
+1. Pegue uma régua sem peso, marcada de 0 a 4.
+2. Na marca de cada valor $x$, cole um bloco de peso $p(x)$: 0,30 na marca 0,
+   0,35 na marca 1, e assim por diante.
+3. Ponha a régua sobre um apoio e mova o apoio até a régua ficar parada na
+   horizontal.
+
+O apoio para em 1,25, a esperança. Para ver por quê, lembre como uma alavanca
+funciona: um peso longe do apoio gira a régua mais que o mesmo peso perto
+dele. Com o apoio na marca $c$, o bloco da marca $x$ está a uma distância
+$x - c$ do apoio, positiva à direita e negativa à esquerda. A força com que
+ele gira a régua para o seu lado é proporcional a **peso vezes distância**,
+$(x - c)\,p(x)$. Somando as forças de todos os blocos:
+
+$$
+\sum_x (x - c)\,p(x) = \sum_x x\,p(x) - c\sum_x p(x) = \mathbb{E}[X] - c \times 1 = \mathbb{E}[X] - c.
+$$
+
+A primeira passagem é a distributiva: cada termo $(x - c)\,p(x)$ se separa em
+$x\,p(x) - c\,p(x)$, e o $c$, que é o mesmo em todos os termos, sai da soma em
+evidência. A segunda usa que as chances somam 1. O resultado diz três coisas:
+
+- se o apoio está à esquerda da esperança ($c$ menor que $\mathbb{E}[X]$), a
+  soma é positiva, e a régua gira para a direita;
+- se o apoio está à direita, a soma é negativa, e a régua gira para a
+  esquerda;
+- a soma é zero **só** quando $c = \mathbb{E}[X]$. A régua fica em equilíbrio
+  exatamente na esperança, e em nenhum outro ponto.
+
+<EsperancaRegua
+  valores={[0, 1, 2, 3, 4]}
+  probs={[0.3, 0.35, 0.2, 0.1, 0.05]}
+  apoio={2}
+  apoioLivre
+  faixaApoio={[0, 4, 0.05]}
+  ajustavel={4}
+  faixaPeso={[0.01, 0.6, 0.01]}
+  pMax={0.6}
+  explorer="regua-devolucoes"
+  caption="Os blocos das devoluções sobre a régua: a altura de cada bloco é a chance do valor. O triângulo cheio é o apoio, que começa em 2; o triângulo tracejado marca a esperança, 1,25. Com o apoio à direita da esperança, a régua pende para a esquerda. Mova o apoio, ou aperte o botão: só em 1,25 a régua fica na horizontal. O segundo deslizante muda a chance de 4 devoluções (as outras chances encolhem ou crescem na mesma proporção, para a soma continuar 1): a esperança anda para o lado do bloco que engorda."
+/>
+
+O que a régua mostra é a mesma conta da barra da 9.49 e da placa do remédio da
+9.51: a média das posições, cada posição pesando a sua massa. Lá era preciso
+dividir pela massa total. Aqui a massa total é a soma das chances, que é 1, e
+a divisão some (pergunta 1 da reativação).
+
+A régua é uma imagem da conta, e não uma afirmação física sobre a
+probabilidade: chance não tem massa, e a régua funciona também com valores
+negativos, que ficam à esquerda do zero. Ela também não diz quanto a
+distribuição se espalha. Duas distribuições muito diferentes podem se
+equilibrar no mesmo ponto.
+
+<details>
+<summary>Confira: com o apoio na marca 1, para que lado a régua das devoluções pende? Quanto vale a soma das forças?</summary>
+
+A soma é $\mathbb{E}[X] - c = 1{,}25 - 1 = 0{,}25$, positiva. A régua pende
+para a direita: o apoio está à esquerda do ponto de equilíbrio, e os blocos de
+2, 3 e 4 devoluções, longe do apoio, ganham do bloco do zero.
+
+</details>
+
+## A esperança não precisa ser o valor mais provável, nem um valor possível
+
+Nas devoluções, o valor mais provável é 1 (chance 0,35), e a esperança é 1,25.
+Os dois são números diferentes. E 1,25 nem é um valor que $X$ pode assumir:
+nenhum dia tem uma devolução e um quarto. No dado, a esperança é 3,5, e
+nenhuma face mostra 3,5.
+
+Na garantia é ainda mais nítido. Desenhe a mesma régua com os dois blocos do
+custo: um bloco de peso 0,92 na marca 0 e um de peso 0,08 na marca 1 200.
+
+<EsperancaRegua
+  valores={[0, 1200]}
+  probs={[0.92, 0.08]}
+  valoresTex={['0', '1\\,200']}
+  probsTex={['0{,}92', '0{,}08']}
+  marcasRegua={[0, 200, 400, 600, 800, 1000, 1200]}
+  explorer="regua-garantia"
+  caption="O custo sem garantia sobre a régua: um bloco alto na marca 0 e um bloco baixo na marca 1 200. A régua se equilibra em 96, perto do bloco alto, mas não em cima dele: o bloco baixo está tão longe que puxa o equilíbrio para a direita. Nenhum comprador gasta exatamente R$ 96."
+/>
+
+O valor mais provável é 0, e a esperança é 96. Nenhum comprador gasta
+exatamente R\$ 96: cada um gasta 0 ou 1 200. A esperança diz quanto se gasta
+**em média**, num grupo grande de compradores, e não quanto uma pessoa vai
+gastar.
+
+Separe de frente os dois números que se confundem:
+
+- o **valor mais provável** é o valor da barra mais alta. Ele olha só para as
+  alturas;
+- a **esperança** é o ponto de equilíbrio. Ela olha para as alturas **e**
+  para as posições, e um bloco baixo muito longe pesa tanto quanto um bloco
+  alto perto.
+
+Uma garantia que vale para toda distribuição com finitos valores: a esperança
+fica sempre entre o menor e o maior valor possível. Na régua, isso é dizer que
+o ponto de equilíbrio nunca fica fora dos blocos. A prova é o exercício 13.
+
+<details>
+<summary>Confira: X vale 1 ou 3, com chance 1/2 cada. Qual é a esperança? Ela é um valor possível? Ela é o valor mais provável?</summary>
+
+$\mathbb{E}[X] = 1 \times \frac{1}{2} + 3 \times \frac{1}{2} = 2$. O 2 não é
+um valor possível, porque $X$ só vale 1 ou 3. Ele também não é o valor mais
+provável: os dois valores possíveis empatam, cada um com chance
+$\frac{1}{2}$, e nenhum deles é 2.
+
+</details>
+
+## A mesma soma, resultado por resultado
+
+A 12.6 mostrou que uma variável aleatória é uma **função**: ela dá um número
+$X(\omega)$ a cada resultado $\omega$ do espaço amostral. Até aqui, a
+esperança foi calculada pelos **valores**: agrupamos os resultados que dão o
+mesmo número e usamos a chance do grupo, $p(x)$. Há um segundo caminho, que
+não agrupa nada.
+
+Na soma $S$ de dois dados, há 36 resultados equiprováveis, de $(1, 1)$ a
+$(6, 6)$. Pelo segundo caminho, cada resultado entra com o seu próprio número
+e a sua própria chance, $\frac{1}{36}$. A soma dos 36 números $S(\omega)$ é
+252, e então
+
+$$
+\sum_{\omega} S(\omega) \times \tfrac{1}{36} = \frac{252}{36} = 7.
+$$
+
+Pelo primeiro caminho, com a distribuição de $S$:
+$2 \times \frac{1}{36} + 3 \times \frac{2}{36} + \ldots + 12 \times \frac{1}{36} = 7$.
+O mesmo 7. A figura mostra por quê. Cada resultado é uma faixa com **largura**
+igual à chance dele e **altura** igual ao valor $S(\omega)$. A área da faixa é
+altura vezes largura, $S(\omega) \times \frac{1}{36}$, e a área de todas as
+faixas juntas é a soma resultado por resultado.
+
+<EsperancaFaixas
+  modo="agrupar"
+  resultados={doisDados}
+  linhas={[
+    {tex: '\\text{por resultados: } \\tfrac{1}{36} \\times (\\text{soma das 36 alturas}) = \\tfrac{252}{36} = 7'},
+    {tom: 1, tex: '\\text{por valores: } 2 \\times \\tfrac{1}{36} + 3 \\times \\tfrac{2}{36} + \\ldots + 12 \\times \\tfrac{1}{36} = 7'},
+  ]}
+  explorer="faixas-dois-dados"
+  caption="Os 36 resultados de dois dados como faixas de largura 1/36. No começo, na ordem (1, 1), (1, 2), …, (6, 6); depois, as faixas deslizam até ficarem em ordem de altura. Faixas de mesma altura encostam e formam um retângulo: o de altura 7 tem 6 faixas, largura 6/36 = p(7). Deslizar faixas não muda a área total, que é a esperança, 7."
+/>
+
+Quando as faixas de mesma altura $x$ encostam, elas formam um retângulo de
+altura $x$ e largura igual à soma das chances dos resultados em que $S$ vale
+$x$. Essa soma é $P(S = x) = p(x)$, pela regra da 12.2 de somar os pesos dos
+resultados de um evento. A área do retângulo é $x\,p(x)$, e a soma das áreas
+dos retângulos é a esperança pelos valores. Mudar as faixas de lugar não mudou
+a área.
+
+Para escrever a forma geral, uma observação de notação. A 12.2 chamou o peso
+do resultado $\omega$ de $p(\omega)$. Aqui, para não confundir com o $p(x)$ da
+variável, escrevemos esse peso como $P(\{\omega\})$, a chance do evento formado
+só por $\omega$. É o mesmo número.
+
+> **Esperança pela soma por resultados.** Se o espaço amostral $\Omega$ é
+> finito e $X$ é uma variável aleatória nele, então
+>
+> $$
+> \mathbb{E}[X] = \sum_{\omega \in \Omega} X(\omega)\,P(\{\omega\}).
+> $$
+
+A prova é a conta da figura. Na soma da direita, junte os termos dos
+resultados em que $X$ vale o mesmo número $x$. Cada termo desse grupo é
+$x\,P(\{\omega\})$, e o $x$ sai em evidência: sobra $x$ vezes a soma das
+chances do grupo, que é $x\,p(x)$. Somando os grupos, fica $\sum_x x\,p(x)$.
+Como a soma tem um número finito de parcelas, juntar e reordenar as parcelas
+não muda o total.
+
+Para que serve uma segunda fórmula que dá o mesmo número? Ela não precisa da
+distribuição de $X$, só do que $X$ faz com cada resultado. E é com ela que a
+próxima seção prova a propriedade mais útil da esperança.
+
+<details>
+<summary>Confira: lance duas moedas e seja X o número de caras. Calcule E[X] resultado por resultado e pelos valores.</summary>
+
+Os resultados são (cara, cara), (cara, coroa), (coroa, cara) e
+(coroa, coroa), cada um com chance $\frac{1}{4}$, e $X$ vale 2, 1, 1 e 0
+neles. Por resultados:
+$(2 + 1 + 1 + 0) \times \frac{1}{4} = 1$. Pelos valores:
+$0 \times \frac{1}{4} + 1 \times \frac{2}{4} + 2 \times \frac{1}{4} = 1$. Os
+dois resultados com uma cara se juntaram no valor 1, com chance
+$\frac{2}{4}$.
+
+</details>
+
+## A esperança de uma soma é a soma das esperanças
+
+Uma banca de praia vende sorvete e guarda-chuva. O faturamento de amanhã
+depende do tempo, com estas chances e estes valores, em reais:
+
+| tempo | chance | sorvete $X$ | guarda-chuva $Y$ | total $X + Y$ |
+|---|---:|---:|---:|---:|
+| sol | 0,5 | 500 | 0 | 500 |
+| nublado | 0,3 | 300 | 100 | 400 |
+| chuva | 0,2 | 100 | 400 | 500 |
+
+As duas vendas dependem muito uma da outra: quando uma sobe, a outra desce,
+porque as duas respondem ao mesmo tempo. Cada esperança, separada:
+
+$$
+\mathbb{E}[X] = 500 \times 0{,}5 + 300 \times 0{,}3 + 100 \times 0{,}2 = 360, \qquad
+\mathbb{E}[Y] = 0 \times 0{,}5 + 100 \times 0{,}3 + 400 \times 0{,}2 = 110.
+$$
+
+Previsão: se a esperança se comportar como uma média comum, o faturamento
+total esperado deve ser $360 + 110 = 470$. A conta direta, com a coluna do
+total:
+
+$$
+\mathbb{E}[X + Y] = 500 \times 0{,}5 + 400 \times 0{,}3 + 500 \times 0{,}2 = 250 + 120 + 100 = 470.
+$$
+
+Deu 470, como previsto. A figura mostra por que não é coincidência. Cada tempo
+é uma faixa de largura igual à sua chance. A faixa tem duas peças empilhadas:
+embaixo, a altura $X(\omega)$; em cima, a altura $Y(\omega)$.
+
+<EsperancaFaixas
+  modo="soma"
+  resultados={banca}
+  rotuloY="\text{reais}"
+  explorer="faixas-banca"
+  caption="Uma faixa por tempo, de largura igual à chance (0,5; 0,3; 0,2). Primeiro crescem as peças do sorvete (embaixo), depois as do guarda-chuva empilham por cima. A área de baixo é E[X] = 360, a de cima é E[Y] = 110, e a área inteira, com a altura total X + Y de cada faixa, é E[X + Y] = 470."
+/>
+
+A área inteira de uma faixa é a área da peça de baixo mais a área da peça de
+cima. Somando sobre as faixas, a área total é a área de baixo mais a área de
+cima. Em símbolos, pela soma por resultados da seção anterior:
+
+$$
+\begin{aligned}
+\mathbb{E}[X + Y] &= \sum_{\omega} \big(X(\omega) + Y(\omega)\big)\,P(\{\omega\}) \\
+&= \sum_{\omega} X(\omega)\,P(\{\omega\}) + \sum_{\omega} Y(\omega)\,P(\{\omega\}) \\
+&= \mathbb{E}[X] + \mathbb{E}[Y].
+\end{aligned}
+$$
+
+A segunda linha usa a distributiva em cada termo, $(X(\omega) + Y(\omega))\,P(\{\omega\}) = X(\omega)\,P(\{\omega\}) + Y(\omega)\,P(\{\omega\})$,
+e depois separa a soma em duas, o que vale porque a soma tem um número finito
+de parcelas.
+
+Duas regras irmãs saem do mesmo jeito. Multiplicar $X$ por um número fixo $a$
+multiplica cada termo da soma por $a$, e o $a$ sai em evidência:
+$\mathbb{E}[aX] = a\,\mathbb{E}[X]$. E uma “variável” que vale o mesmo
+número $c$ em todo resultado tem esperança
+$\sum_\omega c\,P(\{\omega\}) = c \times 1 = c$. Juntando as três regras:
+
+> **Linearidade da esperança.** Sejam $X$ e $Y$ variáveis aleatórias no mesmo
+> espaço amostral finito, e $a$, $b$ e $c$ números reais. Então
+>
+> $$
+> \mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c.
+> $$
+>
+> Aplicando a regra várias vezes, para $n$ variáveis no mesmo espaço,
+> $\mathbb{E}[X_1 + X_2 + \ldots + X_n] = \mathbb{E}[X_1] + \mathbb{E}[X_2] + \ldots + \mathbb{E}[X_n]$.
+
+Repare no que a prova **não** usou: em nenhum passo ela perguntou se $X$ e
+$Y$ são independentes, ou como uma depende da outra. Ela só usou que as duas
+são funções do mesmo resultado $\omega$. Por isso a linearidade vale **sem
+independência**, e a banca, com vendas fortemente ligadas pelo tempo, é
+exemplo disso. Essa é a propriedade que torna a esperança tão útil: para somar
+esperanças, não é preciso saber nada sobre como as variáveis se relacionam.
+
+A palavra “linear” delimita o que vale: somar variáveis e multiplicar por
+números fixos. O **produto** de duas variáveis não segue a regra. Na banca, o
+produto $XY$ vale $500 \times 0 = 0$ no sol, $300 \times 100 = 30\,000$ no
+nublado e $100 \times 400 = 40\,000$ na chuva, e
+
+$$
+\mathbb{E}[XY] = 0 \times 0{,}5 + 30\,000 \times 0{,}3 + 40\,000 \times 0{,}2 = 17\,000,
+\qquad \text{enquanto} \qquad \mathbb{E}[X]\,\mathbb{E}[Y] = 360 \times 110 = 39\,600.
+$$
+
+A [12.13 Distribuição conjunta](./distribuicao-conjunta) mostra que o produto
+passa para fora, $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$, quando $X$ e
+$Y$ são independentes. É para o produto que a independência importa, e não
+para a soma.
+
+**Até onde a prova vai.** Ela usou um espaço amostral finito, em que toda soma
+tem um número finito de parcelas e pode ser reorganizada à vontade. A
+linearidade continua valendo para variáveis com infinitos valores possíveis e
+para as variáveis contínuas da [12.11](./densidade-de-probabilidade), desde
+que $\mathbb{E}[X]$ e $\mathbb{E}[Y]$ existam (a condição está na última seção
+do corpo). A prova desses casos precisa de ferramentas que este curso não
+desenvolve, e o resultado fica **citado** aqui. A 12.11 e a 12.13 vão usá-lo.
+
+<details>
+<summary>Confira: a banca paga ao fornecedor 30% do que vende de sorvete e tem uma despesa fixa de R\$ 50 por dia. O lucro é 0,7X + Y − 50. Qual é o lucro esperado?</summary>
+
+Pela linearidade, com $a = 0{,}7$, $b = 1$ e $c = -50$:
+$\mathbb{E}[0{,}7X + Y - 50] = 0{,}7 \times 360 + 110 - 50 = 252 + 110 - 50 = 312$
+reais. Não foi preciso montar a distribuição do lucro, nem saber como $X$ e $Y$
+se relacionam.
+
+</details>
+
+## A indicadora: uma variável que vale 1 quando o evento acontece
+
+Uma variável muito simples vai transformar chances em esperanças.
+
+> **Definição (indicadora).** Dado um evento $A$, a **variável indicadora** de
+> $A$ é a variável $\mathbf{1}_A$ que vale 1 nos resultados de $A$ e 0 nos
+> outros:
+>
+> $$
+> \mathbf{1}_A(\omega) = \begin{cases} 1, & \text{se } \omega \in A, \\ 0, & \text{se } \omega \notin A. \end{cases}
+> $$
+
+O $\mathbf{1}$ em negrito é o nome da variável, e o $A$ embaixo diz de que
+evento ela é a indicadora. Ela responde à pergunta “$A$ aconteceu?” com 1
+para sim e 0 para não.
+
+A esperança dela sai da definição. A indicadora tem dois valores: 1, com
+chance $P(A)$, e 0, com chance $P(A^c)$. Então
+
+$$
+\mathbb{E}[\mathbf{1}_A] = 1 \times P(A) + 0 \times P(A^c) = P(A).
+$$
+
+**A esperança da indicadora é a chance do evento.** É a mesma ideia do custo
+dos compradores: a média de muitos “1 se aconteceu, 0 se não” é a fração de
+vezes em que o evento aconteceu.
+
+**Exemplo.** Dois dados, $A$ = “a soma dá 10 ou mais”. Seis resultados estão
+em $A$: $(4, 6)$, $(5, 5)$, $(6, 4)$, $(5, 6)$, $(6, 5)$ e $(6, 6)$. A
+indicadora vale 1 nesses seis e 0 nos outros 30, e
+$\mathbb{E}[\mathbf{1}_A] = \frac{6}{36} = \frac{1}{6} = P(A)$.
+
+**Contraexemplo.** A variável $2 \times \mathbf{1}_A$ vale 0 ou 2. Ela não é
+indicadora de evento nenhum, porque uma indicadora só vale 0 ou 1. A esperança
+dela, pela linearidade, é $2\,P(A)$, e não uma chance: com $P(A) = 0{,}6$,
+daria 1,2, que nenhuma chance pode ser.
+
+<EsperancaFaixas
+  modo="agrupar"
+  resultados={somaDezOuMais}
+  linhas={[{tex: '\\text{área} = 6 \\times \\tfrac{1}{36} = \\tfrac{1}{6} = P(\\text{soma} \\ge 10)'}]}
+  explorer="faixas-indicadora"
+  caption="A indicadora de “soma 10 ou mais” nos 36 resultados de dois dados: as 6 faixas desse evento têm altura 1, e as outras 30 têm altura 0 (só o tracinho embaixo marca cada uma). Agrupadas, as 6 faixas viram um retângulo de altura 1 e largura 6/36: a área é a própria chance do evento."
+/>
+
+Na figura, o retângulo do evento tem altura 1. A área de um retângulo de
+altura 1 é a largura dele, e a largura é a soma das chances dos resultados do
+evento, $P(A)$.
+
+<details>
+<summary>Confira: com dois dados, seja A o evento “as duas faces são iguais”. Quanto vale E[1_A]? E quanto vale E[1 − 1_A]?</summary>
+
+Há 6 resultados com faces iguais, de $(1, 1)$ a $(6, 6)$:
+$\mathbb{E}[\mathbf{1}_A] = P(A) = \frac{6}{36} = \frac{1}{6}$. Pela
+linearidade, $\mathbb{E}[1 - \mathbf{1}_A] = 1 - \frac{1}{6} = \frac{5}{6}$.
+Faz sentido: $1 - \mathbf{1}_A$ vale 1 exatamente quando $A$ **não** acontece,
+então é a indicadora de $A^c$, e $\frac{5}{6} = P(A^c)$.
+
+</details>
+
+## Contar com indicadoras: as cartas devolvidas ao acaso
+
+Este é o exemplo que mostra para que serve tudo isso. Uma secretária recebe
+uma carta de cada uma de $n$ pessoas para conferir. Na hora de devolver, ela
+perde a lista e entrega as cartas ao acaso, uma para cada pessoa: todas as
+ordens de entrega têm a mesma chance. Seja $X$ o número de pessoas que recebem
+a **própria** carta. Qual é $\mathbb{E}[X]$?
+
+Previsão: com mais pessoas, há mais chances de alguém acertar, mas cada
+pessoa tem menos chance de receber a sua. Não é claro qual efeito ganha.
+
+**O caminho direto é difícil.** Ele pede a distribuição de $X$. Com 3 pessoas,
+há $3! = 6$ ordens; com 4 pessoas, $4! = 24$, e a contagem de quantas ordens
+dão cada valor de $X$ já é trabalhosa. Com 10 pessoas são 3 628 800 ordens.
+
+**O caminho pelas indicadoras é curto.** Seja $A_i$ o evento “a pessoa $i$
+recebe a própria carta”. Então $X$ conta quantos desses eventos aconteceram,
+e contar é somar um 1 para cada evento que aconteceu:
+
+$$
+X = \mathbf{1}_{A_1} + \mathbf{1}_{A_2} + \ldots + \mathbf{1}_{A_n}.
+$$
+
+Pela linearidade, $\mathbb{E}[X] = P(A_1) + P(A_2) + \ldots + P(A_n)$. Falta a
+chance de cada $A_i$. Fixe a carta da pessoa $i$ nas mãos dela: as outras
+$n - 1$ cartas podem ir para as outras $n - 1$ pessoas em qualquer ordem, e
+isso dá $(n - 1)!$ ordens favoráveis entre as $n!$ possíveis (as permutações
+da [10.4 Fatorial e permutações](../../analise-combinatoria/fatorial-e-permutacoes)). Então
+
+$$
+P(A_i) = \frac{(n - 1)!}{n!} = \frac{1}{n}, \qquad
+\mathbb{E}[X] = \underbrace{\tfrac{1}{n} + \tfrac{1}{n} + \ldots + \tfrac{1}{n}}_{n \text{ parcelas}} = n \times \frac{1}{n} = 1.
+$$
+
+**Para todo $n$, o número esperado de pessoas que recebem a própria carta é
+1.** Os dois efeitos da previsão se cancelam exatamente. A figura confere com
+3 e com 4 pessoas.
+
+<CartasDevolvidas
+  explorer="cartas-devolvidas"
+  caption="Cada linha é uma ordem de entrega, e cada célula mostra o número da carta que a pessoa da coluna recebeu. As células pintadas são as pessoas que receberam a própria carta. A soma de cada linha, à direita, é X naquela ordem. A soma de cada coluna, embaixo, conta em quantas ordens aquela pessoa acerta: (n − 1)! para todas. Somar a grade por linhas ou por colunas dá o mesmo total, e dividido pelo número de ordens dá 1. Troque para 4 pessoas."
+/>
+
+A grade mostra a linearidade como contagem. Somar por linhas é o caminho
+direto: cada linha é um valor de $X$, e a média das linhas é a esperança. Somar
+por colunas é o caminho das indicadoras: cada coluna é uma indicadora
+$\mathbf{1}_{A_i}$, e a média de uma coluna é $P(A_i)$. O total da grade é o
+mesmo pelos dois caminhos, e as colunas são muito mais fáceis de contar.
+
+Os eventos $A_i$ **não** são independentes. Com 3 pessoas, a chance de as
+pessoas 1 e 2 acertarem juntas é $\frac{1}{6}$ (só a ordem $(1, 2, 3)$), e não
+$\frac{1}{3} \times \frac{1}{3} = \frac{1}{9}$: se duas pessoas receberam a
+própria carta, a terceira recebeu a dela com certeza. A linearidade não liga
+para isso.
+
+A esperança 1 também não quer dizer que sempre exatamente uma pessoa acerta.
+Com 3 pessoas, em 2 das 6 ordens ninguém acerta, em 3 ordens uma pessoa
+acerta, e em 1 ordem todas acertam. A média dessas contagens é
+$\frac{0 \times 2 + 1 \times 3 + 3 \times 1}{6} = 1$.
+
+<details>
+<summary>Confira: com 100 pessoas, qual é o número esperado de pessoas que recebem a própria carta? E a chance de uma pessoa específica receber a sua?</summary>
+
+A chance de cada pessoa é $\frac{1}{100}$, e o número esperado é
+$100 \times \frac{1}{100} = 1$, como para qualquer $n$. A distribuição de $X$
+com 100 pessoas seria uma contagem enorme; a esperança não precisou dela.
+
+</details>
+
+## A esperança de uma função: aplique g a cada valor, não à esperança
+
+Um jogo de dado paga $X^2$ reais, em que $X$ é a face. Quanto o jogo paga em
+média? A tentação é calcular a esperança do dado, 3,5, e elevar ao quadrado:
+$3{,}5^2 = 12{,}25$. Vamos conferir pela definição.
+
+O prêmio $Y = X^2$ é uma nova variável aleatória, a função de $X$ que a 12.6
+apresentou. Os valores possíveis dela são 1, 4, 9, 16, 25 e 36, cada um com
+chance $\frac{1}{6}$. Então
+
+$$
+\mathbb{E}[X^2] = 1 \times \tfrac{1}{6} + 4 \times \tfrac{1}{6} + 9 \times \tfrac{1}{6} + 16 \times \tfrac{1}{6} + 25 \times \tfrac{1}{6} + 36 \times \tfrac{1}{6} = \frac{91}{6} \approx 15{,}17.
+$$
+
+O jogo paga em média R\$ 15,17, e não R\$ 12,25.
+
+<EsperancaRegua
+  valores={[1, 4, 9, 16, 25, 36]}
+  probs={[1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6]}
+  probsTex={['\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}']}
+  janela={[0, 36]}
+  marcasRegua={[1, 4, 9, 16, 25, 36]}
+  nome="X^2"
+  marca={{x: 12.25, tex: '(\\mathbb{E}[X])^2 = 12{,}25'}}
+  explorer="regua-quadrado"
+  caption="Os seis prêmios do jogo, 1, 4, 9, 16, 25 e 36 reais, cada um com chance 1/6, sobre a régua. Os blocos são iguais, mas não estão igualmente espaçados: elevar ao quadrado afasta muito mais os valores grandes (5 vai para 25, 6 vai para 36) que os pequenos. A régua se equilibra em 91/6 ≈ 15,17; o losango marca 12,25, o quadrado da esperança do dado, à esquerda do equilíbrio."
+/>
+
+A régua mostra de onde vem a diferença. No dado, as faces 1 a 6 estão
+igualmente espaçadas, e o equilíbrio fica no meio, 3,5. Elevar ao quadrado
+estica a régua de forma desigual: os valores grandes se afastam muito (6 vai
+para 36), e os pequenos quase não saem do lugar (1 fica em 1). Os blocos da
+direita, agora mais longe, puxam o equilíbrio para além de $3{,}5^2$.
+
+A conta do jogo usou a distribuição de $Y = X^2$. Não é preciso montá-la:
+
+> **Esperança de uma função de $X$.** Se $X$ tem um número finito de valores
+> possíveis e $g$ é uma função definida em todos eles, então
+>
+> $$
+> \mathbb{E}[g(X)] = \sum_x g(x)\,p(x).
+> $$
+
+Ou seja: aplique $g$ a cada **valor** de $X$, mantenha a chance desse valor e
+some. A prova é a soma por resultados outra vez (num espaço amostral finito). A
+variável $g(X)$ vale $g(X(\omega))$ no resultado $\omega$, então
+$\mathbb{E}[g(X)] = \sum_\omega g(X(\omega))\,P(\{\omega\})$. Juntando os
+resultados em que $X$ vale $x$, cada grupo contribui $g(x)\,p(x)$. (Sem
+supor $\Omega$ finito, a prova é agrupar os valores $x$ que $g$ leva ao
+mesmo número $y$: a chance de $g(X) = y$ é a soma dos $p(x)$ desses valores.) A fórmula
+dispensa a distribuição de $g(X)$, o que ajuda quando $g$ junta valores: com
+$g(x) = (x - 3{,}5)^2$, as faces 3 e 4 dão o mesmo $0{,}25$, e mesmo assim
+cada uma entra com a sua chance, sem precisar agrupá-las antes.
+
+Separe de frente as duas contas:
+
+- $\mathbb{E}[g(X)]$: aplique $g$ a cada valor, **depois** tire a média;
+- $g(\mathbb{E}[X])$: tire a média, **depois** aplique $g$ ao número que saiu.
+
+Em geral, os dois números são diferentes: $15{,}17$ contra $12{,}25$ no
+jogo. Eles coincidem sempre quando $g$ tem a forma $g(x) = ax + b$, porque aí
+a linearidade dá $\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b$. Para outras
+funções, a regra é não trocar uma conta pela outra.
+
+Para as funções côncavas para cima (convexas) da
+[9.20 Segunda derivada e concavidade](../../calculo/calculo-1/segunda-derivada-e-concavidade),
+como $x^2$, a diferença tem sempre o mesmo sentido: se $g$ é côncava para cima
+num intervalo que contém todos os valores de $X$, e as esperanças
+$\mathbb{E}[X]$ e $\mathbb{E}[g(X)]$ existem, então
+$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$, a **desigualdade de Jensen**, que a
+teoria da informação vai usar. Este curso não a prova.
+
+<details>
+<summary>Confira: com X a face de um dado, calcule E[1/X] e compare com 1/E[X].</summary>
+
+$\mathbb{E}\left[\frac{1}{X}\right] = \frac{1}{6}\left(1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6}\right) = \frac{1}{6} \times \frac{49}{20} = \frac{49}{120} \approx 0{,}408$,
+enquanto $\frac{1}{\mathbb{E}[X]} = \frac{1}{3{,}5} \approx 0{,}286$. São
+diferentes: dividir 1 pela média não é a média de 1 dividido por cada valor.
+
+</details>
+
+## Como os artigos escrevem: $\mathbb{E}_{x \sim p}[g(x)]$
+
+Nos artigos de aprendizado de máquina, a esperança quase sempre aparece com um
+índice embaixo do $\mathbb{E}$:
+
+$$
+\mathbb{E}_{x \sim p}[g(x)] = \sum_x g(x)\,p(x).
+$$
+
+Leia: “a esperança de $g(x)$, com $x$ sorteado de $p$”. Cada pedaço tem uma
+função:
+
+| Pedaço | O que diz |
+|---|---|
+| $x \sim p$, embaixo | o sorteio: $x$ sai da distribuição $p$ (a notação $x \sim p$ da 12.6) |
+| $g(x)$, entre colchetes | o que se mede em cada valor sorteado |
+| $\mathbb{E}$ | a média de $g(x)$, cada valor pesando a sua chance $p(x)$ |
+
+Dentro dos colchetes, o $x$ é minúsculo: é o valor sorteado, como a 12.6
+avisou que os artigos escrevem. A mesma esperança, na escrita desta lição, é
+$\mathbb{E}[g(X)]$ com $X$ de distribuição $p$. E $\mathbb{E}_{x \sim p}[x]$
+é a esperança de $X$, sem função nenhuma.
+
+O índice existe porque, num artigo, costuma haver **mais de uma**
+distribuição na mesma página (a dos dados reais e a do modelo, por exemplo), e
+a mesma $g$ tem esperanças diferentes em cada uma. Com um dado honesto $p$ e um
+dado viciado $q$, que dá 6 com chance $\frac{1}{2}$ e cada outra face com
+chance $\frac{1}{10}$:
+
+$$
+\mathbb{E}_{x \sim p}[x] = 3{,}5, \qquad
+\mathbb{E}_{x \sim q}[x] = (1 + 2 + 3 + 4 + 5) \times \tfrac{1}{10} + 6 \times \tfrac{1}{2} = 1{,}5 + 3 = 4{,}5.
+$$
+
+A função medida é a mesma, $g(x) = x$. O que muda é o sorteio, e o índice é o
+único lugar da escrita que diz qual sorteio é.
+
+Quando o artigo considera a distribuição óbvia pelo contexto, o índice
+encolhe ($\mathbb{E}_x[g(x)]$) ou some ($\mathbb{E}[g(x)]$). E a letra do
+sorteio pode ser outra: no risco do deep learning da seção
+**Para que isso serve?**, o índice sorteado é o número do exemplo,
+$L(w) = \mathbb{E}_{i}[\ell_i]$, com $i$ sorteado entre $1, \ldots, n$, cada
+um com chance $\frac{1}{n}$.
+
+<details>
+<summary>Confira: com o dado viciado q acima, calcule a esperança de x², com x sorteado de q, e escreva-a na notação dos artigos.</summary>
+
+$\mathbb{E}_{x \sim q}[x^2] = (1 + 4 + 9 + 16 + 25) \times \frac{1}{10} + 36 \times \frac{1}{2} = 5{,}5 + 18 = 23{,}5$.
+No dado honesto, $\mathbb{E}_{x \sim p}[x^2] = \frac{91}{6} \approx 15{,}17$
+(seção anterior): mesma função, sorteios diferentes, números diferentes.
+
+</details>
+
+## Com infinitos valores, a esperança é uma série
+
+Na [12.2](./axiomas-da-probabilidade), uma moeda honesta era lançada até sair
+a primeira cara, e o lançamento $k$ da primeira cara tinha chance
+$p(k) = \frac{1}{2^k}$, para $k = 1, 2, 3, \ldots$ Seja $X$ esse número de
+lançamentos. Ele tem infinitos valores possíveis, e a soma da definição vira
+uma série:
+
+$$
+\mathbb{E}[X] = \sum_{k=1}^{+\infty} k\,\frac{1}{2^k} = 1 \times \tfrac{1}{2} + 2 \times \tfrac{1}{4} + 3 \times \tfrac{1}{8} + \ldots = 2.
+$$
+
+É a soma que a [9.53 Progressões e série geométrica](../../calculo/calculo-3/progressoes-e-serie-geometrica)
+calculou e prometeu para este momento: em média, a primeira cara sai no
+segundo lançamento.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={0.5}
+  x={[1, 10]}
+  rotulos={['\\tfrac{1}{2}', '\\tfrac{1}{4}', '\\tfrac{1}{8}', '\\tfrac{1}{16}', '\\tfrac{1}{32}']}
+  tex=""
+  explorer="primeira-cara-barras"
+  caption="A chance de a primeira cara sair no lançamento k, para k de 1 a 10: cada barra tem metade da altura da anterior. Os valores continuam para sempre, com barras cada vez menores; a esperança é a série de k vezes a altura da barra k, que converge para 2."
+/>
+
+**Uma série pode divergir.** Mude o prêmio: o jogo paga $2^k$ reais se a
+primeira cara sai no lançamento $k$. Esse é o **paradoxo de São Petersburgo**.
+Cada termo da série é $2^k \times \frac{1}{2^k} = 1$, e
+
+$$
+\sum_{k=1}^{+\infty} 2^k\,\frac{1}{2^k} = 1 + 1 + 1 + \ldots
+$$
+
+cresce sem limite. Esse prêmio não tem esperança (alguns livros escrevem
+$\mathbb{E}[X] = +\infty$ quando, como aqui, todos os valores são positivos e
+a série diverge). O paradoxo é que quase ninguém pagaria R\$ 1 000
+para jogar uma vez, embora a série passe de qualquer valor.
+
+**Convergir sozinha não é suficiente: a série precisa convergir absolutamente.** A lista
+$x_1, x_2, x_3, \ldots$ dos valores de $X$ pode ser escrita em muitas ordens,
+e a esperança não pode depender da ordem escolhida. A pergunta 4 da reativação lembrou que, numa
+série que não converge absolutamente, reordenar as parcelas pode mudar a soma.
+Por isso a definição exige a convergência absoluta, que garante a mesma soma
+em toda ordem.
+
+> **Definição (esperança, com infinitos valores).** Se $X$ tem infinitos
+> valores possíveis $x_1, x_2, x_3, \ldots$, a esperança de $X$ é
+>
+> $$
+> \mathbb{E}[X] = \sum_{k=1}^{+\infty} x_k\,p(x_k),
+> $$
+>
+> **desde que essa série convirja absolutamente**, isto é, que
+> $\sum_{k=1}^{+\infty} \lvert x_k \rvert\,p(x_k)$ convirja. Se não convergir
+> absolutamente, dizemos que $X$ **não tem esperança**.
+
+Um exemplo em que a série converge, mas não absolutamente: um jogo paga
+$\frac{2^k}{k}$ reais quando a primeira cara sai num lançamento $k$ ímpar e
+**cobra** $\frac{2^k}{k}$ reais quando sai num lançamento par. Os termos da
+série são $\pm\frac{2^k}{k} \times \frac{1}{2^k} = \pm\frac{1}{k}$, e a série é
+$1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \ldots$, a da pergunta 4: ela
+converge para $\ln 2$, mas não absolutamente. Esse jogo não tem esperança.
+
+Para variáveis que têm esperança, o que esta lição provou com finitos valores
+continua valendo: a linearidade, $\mathbb{E}[\mathbf{1}_A] = P(A)$ e
+$\mathbb{E}[g(X)] = \sum_x g(x)\,p(x)$ (esta última quando a série converge
+absolutamente). Como na linearidade, as provas com infinitas parcelas ficam
+citadas.
+
+<details>
+<summary>Confira: um jogo paga (3/2)ᵏ reais se a primeira cara sai no lançamento k. Ele tem esperança? Quanto vale?</summary>
+
+O termo $k$ é $\left(\frac{3}{2}\right)^k \times \frac{1}{2^k} = \left(\frac{3}{4}\right)^k$,
+positivo, então convergir e convergir absolutamente são a mesma coisa. É uma
+série geométrica de razão $\frac{3}{4}$, menor que 1, que converge:
+$\sum_{k=1}^{+\infty} \left(\frac{3}{4}\right)^k = \frac{3/4}{1 - 3/4} = 3$.
+O jogo tem esperança, R\$ 3. O prêmio cresce, mas mais devagar que as chances
+encolhem.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: a raspadinha
+
+Uma raspadinha custa R\$ 2. Os prêmios e as chances:
+
+| prêmio | R\$ 0 | R\$ 5 | R\$ 20 | R\$ 100 |
+|---|---:|---:|---:|---:|
+| chance | 0,875 | 0,10 | 0,02 | 0,005 |
+
+Qual é o prêmio esperado? E o ganho esperado de quem compra, já descontado o
+preço?
+
+Previsão: o prêmio de R\$ 100 impressiona, mas tem chance de 0,5%, e
+contribui só $100 \times 0{,}005 = 0{,}5$ real. O prêmio esperado deve ficar
+abaixo de R\$ 2, porque quem vende a raspadinha não quer perder dinheiro.
+
+Seja $X$ o prêmio. As chances somam
+$0{,}875 + 0{,}10 + 0{,}02 + 0{,}005 = 1$, e
+
+$$
+\mathbb{E}[X] = 0 \times 0{,}875 + 5 \times 0{,}10 + 20 \times 0{,}02 + 100 \times 0{,}005 = 0 + 0{,}5 + 0{,}4 + 0{,}5 = 1{,}40.
+$$
+
+O ganho de quem compra é $X - 2$. Pela linearidade, com $a = 1$ e $c = -2$:
+
+$$
+\mathbb{E}[X - 2] = \mathbb{E}[X] - 2 = 1{,}40 - 2 = -0{,}60.
+$$
+
+Em média, cada raspadinha tira R\$ 0,60 de quem compra. Em 1 000
+raspadinhas, a perda esperada é de R\$ 600. Sanidade: o prêmio esperado ficou
+abaixo do preço, como previsto.
+
+### Exemplo 2: o custo das devoluções
+
+Pause e tente: na loja das devoluções, cada devolução custa R\$ 15 de frete,
+e o setor de trocas tem um custo fixo de R\$ 40 por dia. Qual é o custo
+esperado de um dia?
+
+<details>
+<summary>Ver a solução</summary>
+
+O custo do dia é $C = 15X + 40$, em que $X$ é o número de devoluções. A
+previsão: $\mathbb{E}[X] = 1{,}25$, então o frete esperado fica perto de
+$15 \times 1{,}25 \approx 19$ reais, e o custo perto de 59.
+
+Pela linearidade, com $a = 15$ e $c = 40$:
+
+$$
+\mathbb{E}[C] = 15\,\mathbb{E}[X] + 40 = 15 \times 1{,}25 + 40 = 18{,}75 + 40 = 58{,}75 \text{ reais}.
+$$
+
+Conferência pela definição: o custo vale 40, 55, 70, 85 e 100 nos dias de 0 a
+4 devoluções, com as mesmas chances, e
+$40 \times 0{,}30 + 55 \times 0{,}35 + 70 \times 0{,}20 + 85 \times 0{,}10 + 100 \times 0{,}05 = 12 + 19{,}25 + 14 + 8{,}5 + 5 = 58{,}75$.
+O mesmo número, com muito mais conta.
+
+</details>
+
+### Exemplo 3: quantas faces diferentes aparecem
+
+Pause e tente: um dado é lançado 6 vezes. Seja $D$ o número de faces
+**diferentes** que aparecem (com os resultados 2, 5, 2, 6, 5, 1, por exemplo,
+$D = 4$). Qual é $\mathbb{E}[D]$?
+
+<details>
+<summary>Dica</summary>
+
+Escreva $D$ como soma de 6 indicadoras, uma por face: $B_j$ = “a face $j$
+aparece pelo menos uma vez”. A chance de $B_j$ sai mais fácil pelo
+complementar.
+
+</details>
+
+<details>
+<summary>Ver a solução</summary>
+
+Previsão: $D$ fica entre 1 e 6. Em 6 lançamentos, repetições são comuns, então
+$D$ deve ficar bem abaixo de 6, talvez perto de 4.
+
+Seja $B_j$ o evento “a face $j$ aparece pelo menos uma vez”, para
+$j = 1, \ldots, 6$. Contar as faces diferentes é somar um 1 para cada face que
+apareceu: $D = \mathbf{1}_{B_1} + \ldots + \mathbf{1}_{B_6}$.
+
+A chance de $B_j$ sai pelo complementar. A face $j$ **não** aparece quando os
+6 lançamentos dão outra face, cada um com chance $\frac{5}{6}$, e os
+lançamentos são independentes ([12.4](./independencia)):
+$P(B_j^c) = \left(\frac{5}{6}\right)^6$, e
+$P(B_j) = 1 - \left(\frac{5}{6}\right)^6 \approx 0{,}665$.
+
+Pela linearidade,
+
+$$
+\mathbb{E}[D] = 6\left(1 - \left(\tfrac{5}{6}\right)^6\right) = \frac{31\,031}{7\,776} \approx 3{,}99.
+$$
+
+A independência entrou para calcular cada $P(B_j)$, e não para somar. Os
+eventos $B_j$ dependem uns dos outros (se as faces 1 a 5 não apareceram, os 6
+lançamentos deram 6, e $B_6$ aconteceu com certeza), e a linearidade vale
+assim mesmo.
+
+</details>
+
+### Exemplo 4: lendo uma esperança num artigo
+
+Pause e tente: num artigo de aprendizado por reforço, um agente escolhe uma
+entre três ações, $a_1$, $a_2$ e $a_3$. A **política** $\pi$ é a distribuição
+das escolhas: $\pi(a_1) = 0{,}5$, $\pi(a_2) = 0{,}3$ e $\pi(a_3) = 0{,}2$. Cada
+ação dá uma recompensa: $r(a_1) = 1$, $r(a_2) = 4$ e $r(a_3) = -2$. O artigo
+quer a recompensa esperada $\mathbb{E}_{a \sim \pi}[r(a)]$. Quanto vale? E com
+outra política $\pi'$, de chances $0{,}2$, $0{,}6$ e $0{,}2$?
+
+<details>
+<summary>Ver a solução</summary>
+
+Leia por pedaços: $a \sim \pi$ diz que a ação $a$ é sorteada da política
+$\pi$; $r(a)$ é o que se mede, a recompensa. A letra da distribuição é $\pi$, e
+não $p$, mas a conta é a mesma: cada recompensa vezes a chance da ação.
+
+$$
+\mathbb{E}_{a \sim \pi}[r(a)] = 1 \times 0{,}5 + 4 \times 0{,}3 + (-2) \times 0{,}2 = 0{,}5 + 1{,}2 - 0{,}4 = 1{,}3.
+$$
+
+Com $\pi'$:
+$\mathbb{E}_{a \sim \pi'}[r(a)] = 1 \times 0{,}2 + 4 \times 0{,}6 + (-2) \times 0{,}2 = 0{,}2 + 2{,}4 - 0{,}4 = 2{,}2$.
+A política $\pi'$ escolhe mais vezes a ação de recompensa 4 e tem recompensa
+esperada maior. Aprender uma política, nesses artigos, é mudar as chances
+$\pi$ para aumentar essa esperança.
+
+</details>
+
+## Erros comuns
+
+> **Erro 1: tomar a esperança pelo valor mais provável, ou por um valor que
+> vai sair.** No custo sem garantia, o mais provável é 0 e a esperança é 96, e
+> ninguém gasta 96 (seção “A esperança não precisa ser o valor mais
+> provável”).
+
+> **Erro 2: tirar a média simples dos valores.** $\frac{0 + 1\,200}{2} = 600$
+> não é a esperança do custo, que é 96. Cada valor pesa a sua chance (seção do
+> custo médio).
+
+> **Erro 3: aplicar a função dentro da esperança.** $\mathbb{E}[X^2]$ não é
+> $(\mathbb{E}[X])^2$: no dado, $15{,}17$ contra $12{,}25$. Nem
+> $\mathbb{E}\left[\frac{1}{X}\right]$ é $\frac{1}{\mathbb{E}[X]}$. Só para
+> $g(x) = ax + b$ os dois coincidem sempre (seção da esperança de uma função).
+
+> **Erro 4: achar que a linearidade pede independência.**
+> $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ vale para quaisquer $X$ e
+> $Y$ com esperança, como na banca de praia e nas cartas.
+
+> **Erro 5: estender a linearidade ao produto.** Na banca,
+> $\mathbb{E}[XY] = 17\,000$ e $\mathbb{E}[X]\,\mathbb{E}[Y] = 39\,600$. O
+> produto só passa para fora em casos especiais, como variáveis
+> independentes (12.13).
+
+> **Erro 6: esquecer a constante ou o fator.** $\mathbb{E}[15X + 40]$ é
+> $15\,\mathbb{E}[X] + 40$: a constante entra inteira, e o fator multiplica a
+> esperança (Exemplo 2).
+
+> **Erro 7: somar a série sem conferir a convergência.** Com infinitos valores,
+> a esperança só existe se a série converge absolutamente. O prêmio de São
+> Petersburgo não tem esperança (última seção do corpo).
+
+## Perguntas de verificação
+
+1. Por que a esperança multiplica cada valor pela sua chance, em vez de somar
+   os valores e dividir pela quantidade deles?
+2. Na régua, por que o ponto de equilíbrio é exatamente $\mathbb{E}[X]$? Que
+   passo da conta usou que as chances somam 1?
+3. A prova de $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ não usou
+   independência. O que ela usou sobre $X$ e $Y$?
+4. Se $X$ vale sempre o mesmo número 5, em todo resultado, quanto valem
+   $\mathbb{E}[X^2]$ e $(\mathbb{E}[X])^2$? Isso contradiz o erro 3?
+5. Por que a definição com infinitos valores exige convergência
+   **absoluta**, e não só convergência?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque os valores não aparecem com a mesma frequência. Em 100 compradores,
+   o custo 0 aparece 92 vezes e o 1 200 aparece 8 vezes; a média da turma soma
+   cada valor tantas vezes quantas ele aparece. Dividindo pelo total, as
+   contagens viram as chances. A média simples dos valores dá a esperança
+   quando todos são equiprováveis; fora desse caso, ela em geral erra.
+2. Porque a soma das forças de giro, $\sum (x - c)\,p(x)$, é
+   $\mathbb{E}[X] - c$, que é zero só quando $c = \mathbb{E}[X]$. O passo que
+   usou a soma 1 é $c\sum_x p(x) = c \times 1 = c$. Sem chances que somam 1,
+   seria preciso dividir pela massa total, como na barra da 9.49.
+3. Ela usou que $X$ e $Y$ são funções do mesmo resultado $\omega$, num espaço
+   finito, e a distributiva em cada termo
+   $(X(\omega) + Y(\omega))\,P(\{\omega\})$. Em nenhum momento perguntou como
+   $Y$ depende de $X$.
+4. $\mathbb{E}[X^2] = 25 \times 1 = 25$ e $(\mathbb{E}[X])^2 = 5^2 = 25$.
+   Coincidem, e não há contradição: o erro 3 diz que os dois números são
+   diferentes **em geral**, não que nunca coincidem. Quando $X$ não varia, a
+   média de $g(X)$ é o próprio $g(5)$.
+5. Porque a lista dos valores de $X$ pode ser escrita em muitas ordens, e a
+   esperança não pode depender da ordem em que os termos são somados. Numa série que converge
+   mas não absolutamente, reordenar os termos muda a soma (teorema de Riemann,
+   9.54); com convergência absoluta, toda ordem dá a mesma soma.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada expressão é um **número** ou uma **variável aleatória**:
+   (a) $X + Y$; (b) $\mathbb{E}[X + Y]$; (c) $\mathbf{1}_A$;
+   (d) $\mathbb{E}[\mathbf{1}_A]$; (e) $\mathbb{E}_{x \sim p}[x^2]$;
+   (f) $X - \mathbb{E}[X]$.
+2. Num artigo aparece $\mathbb{E}_{z \sim r}[h(z)]$. O que é sorteado, de que
+   distribuição, e o que é medido? Escreva a esperança como uma soma, supondo
+   que $z$ tem finitos valores.
+
+### 2. Explicação
+
+3. Explique, sem fórmula, em que sentido a esperança de um dado é 3,5, se
+   nenhuma face mostra 3,5.
+4. Um colega diz: “só posso usar $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$
+   se $X$ e $Y$ forem independentes”. Use a banca de praia para mostrar que
+   ele está errado, e diga para qual conta parecida a independência importa.
+
+### 3. Aplicação direta
+
+5. A variável $X$ tem esta distribuição:
+
+   | $x$ | $-2$ | 0 | 1 | 5 |
+   |---|---:|---:|---:|---:|
+   | $p(x)$ | 0,2 | 0,3 | 0,4 | 0,1 |
+
+   Calcule (a) $\mathbb{E}[X]$; (b) $\mathbb{E}[2X + 3]$; (c)
+   $\mathbb{E}[X^2]$, e compare com $(\mathbb{E}[X])^2$.
+6. Uma aplicação rende $+20\%$ com chance 0,5, $+5\%$ com chance 0,3 e
+   $-30\%$ com chance 0,2. Qual é o rendimento esperado, em porcentagem? E o
+   ganho esperado, em reais, de quem aplica R\$ 10 000?
+
+### 4. Variação
+
+7. Volte à garantia da abertura. (a) Com o conserto de R\$ 1 200, a partir de
+   que chance de quebra a garantia de R\$ 150 passa a ter custo esperado
+   menor que ficar sem ela? (b) Se o conserto custasse R\$ 800, com a chance
+   de 8%, qual seria o custo esperado sem garantia?
+8. A previsão do tempo dá, para os 7 dias da semana, chances de chuva de
+   0,1; 0,2; 0,5; 0,5; 0,3; 0,1 e 0,1. Qual é o número esperado de dias com
+   chuva na semana? Foi preciso supor que a chuva de um dia não afeta a do
+   outro?
+
+### 5. Problema misto
+
+9. Um lote tem 10 peças, 3 delas defeituosas, e 4 peças são retiradas **sem
+   reposição** (o lote da [12.3](./probabilidade-condicional)). Qual é o
+   número esperado de peças defeituosas entre as 4?
+10. Você precisa prever, com um único número $c$, o resultado $X$ de um dado,
+    e paga $(X - c)^2$ reais pelo erro. (a) Use a linearidade para mostrar que
+    $\mathbb{E}[(X - c)^2] = \mathbb{E}[X^2] - 2c\,\mathbb{E}[X] + c^2$.
+    (b) Que $c$ torna esse custo esperado o menor possível? (c) Quanto vale o
+    custo esperado mínimo?
+11. A 12.6 observou que, num dado, $X$ e $7 - X$ têm a mesma distribuição.
+    Use isso e a linearidade para concluir que $\mathbb{E}[X] = 3{,}5$, sem
+    somar as seis faces.
+
+### 6. Justificativa
+
+12. A partir da definição $\mathbb{E}[X] = \sum_x x\,p(x)$, prove que
+    $\mathbb{E}[aX + c] = a\,\mathbb{E}[X] + c$ para números reais $a$ e $c$.
+    Em que passo entra a soma das chances ser 1?
+13. Prove que, se $X$ tem finitos valores possíveis, $\mathbb{E}[X]$ fica
+    entre o menor e o maior deles.
+14. Mostre que $\mathbf{1}_A \times \mathbf{1}_B = \mathbf{1}_{A \cap B}$ e
+    conclua que $\mathbb{E}[\mathbf{1}_A\,\mathbf{1}_B] = \mathbb{E}[\mathbf{1}_A]\,\mathbb{E}[\mathbf{1}_B]$
+    vale exatamente quando $A$ e $B$ são independentes
+    ([12.4](./independencia)).
+15. Nas cartas devolvidas, confira $\mathbb{E}[X] = 1$ com 2 pessoas, listando
+    as ordens. Depois explique, sem contar ordens, por que $P(A_i) = \frac{1}{n}$
+    para qualquer pessoa $i$.
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+Numere as retiradas de 1 a 4 e use a indicadora de “a retirada $j$ é
+defeituosa”. A 12.3 calculou a chance de a **segunda** peça ser defeituosa,
+sem saber nada da primeira. O mesmo raciocínio vale para qualquer retirada.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 10</summary>
+
+Abra o quadrado: $(X - c)^2 = X^2 - 2cX + c^2$. O $c$ é um número fixo. O
+resultado do item (a) é uma função quadrática de $c$, e o menor valor dela
+fica no vértice da parábola
+([5.7 Função quadrática](../../funcoes/funcao-quadratica)).
+
+</details>
+
+<details>
+<summary>Dica para o exercício 14</summary>
+
+O produto $\mathbf{1}_A(\omega) \times \mathbf{1}_B(\omega)$ só pode valer 0
+ou 1. Em que resultados ele vale 1? Depois use $\mathbb{E}[\mathbf{1}_E] = P(E)$
+três vezes.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Variável: em cada resultado vale um número diferente. (b) Número: a
+   esperança resume a variável num número só. (c) Variável: vale 0 ou 1
+   conforme o resultado. (d) Número: é $P(A)$. (e) Número: é uma soma de
+   valores fixos vezes chances. (f) Variável: é $X$ menos um número fixo, e
+   ainda depende do resultado. Se você marcou (e) como variável, repare que o
+   $x$ dentro dos colchetes é só o nome do valor sorteado, e a soma percorre
+   todos eles.
+2. O valor $z$ é sorteado da distribuição $r$, e o que se mede é $h(z)$. A
+   soma é $\mathbb{E}_{z \sim r}[h(z)] = \sum_z h(z)\,r(z)$, percorrendo os
+   valores possíveis de $z$.
+3. Se o dado for lançado muitas vezes, a média dos resultados fica perto de
+   3,5, porque cada face aparece em cerca de $\frac{1}{6}$ dos lançamentos. A
+   esperança é a média a longo prazo, e não o resultado de um lançamento.
+   Também é o ponto onde seis blocos iguais nas marcas 1 a 6 se equilibram: no
+   meio, entre 3 e 4.
+4. Na banca, $X$ e $Y$ dependem fortemente do tempo (no sol, $Y = 0$; na
+   chuva, $Y = 400$), e mesmo assim $\mathbb{E}[X + Y] = 470 = 360 + 110$. A
+   prova da linearidade só usa que as duas variáveis são funções do mesmo
+   resultado. Onde a independência importa é no **produto**: na banca,
+   $\mathbb{E}[XY] = 17\,000$ e $\mathbb{E}[X]\,\mathbb{E}[Y] = 39\,600$.
+5. As chances somam 1. (a)
+   $\mathbb{E}[X] = -2 \times 0{,}2 + 0 \times 0{,}3 + 1 \times 0{,}4 + 5 \times 0{,}1 = -0{,}4 + 0 + 0{,}4 + 0{,}5 = 0{,}5$.
+   (b) Pela linearidade, $2 \times 0{,}5 + 3 = 4$. (c)
+   $\mathbb{E}[X^2] = 4 \times 0{,}2 + 0 \times 0{,}3 + 1 \times 0{,}4 + 25 \times 0{,}1 = 0{,}8 + 0 + 0{,}4 + 2{,}5 = 3{,}7$,
+   contra $(\mathbb{E}[X])^2 = 0{,}25$. Se você achou $(-2)^2 = -4$, o sinal
+   do quadrado escapou: o quadrado de um número negativo é positivo.
+6. Rendimento esperado:
+   $20 \times 0{,}5 + 5 \times 0{,}3 + (-30) \times 0{,}2 = 10 + 1{,}5 - 6 = 5{,}5\%$.
+   Com R\$ 10 000, o ganho é $10\,000 \times$ (rendimento), e pela linearidade
+   o ganho esperado é $10\,000 \times 0{,}055 = 550$ reais. Se você achou
+   $-5\%$ ou outro número negativo, provavelmente somou os três rendimentos
+   sem pesar pelas chances.
+7. (a) O custo esperado sem garantia é $1\,200 \times q$, para uma chance de
+   quebra $q$. Ele passa de 150 quando $q$ passa de
+   $\frac{150}{1\,200} = 0{,}125$, isto é, 12,5%. Com chance acima de 12,5%, a
+   garantia sai mais barata em média; com exatamente 12,5%, as duas opções
+   empatam. (b) $800 \times 0{,}08 = 64$ reais.
+8. Seja $C_j$ o evento “chove no dia $j$”. O número de dias com chuva é a soma
+   das sete indicadoras, e a esperança é a soma das chances:
+   $0{,}1 + 0{,}2 + 0{,}5 + 0{,}5 + 0{,}3 + 0{,}1 + 0{,}1 = 1{,}8$ dia. Não foi
+   preciso supor nada sobre a relação entre os dias: a linearidade vale sem
+   independência.
+9. Seja $D_j$ o evento “a retirada $j$ é defeituosa”. Sem saber nada das
+   outras retiradas, a peça da retirada $j$ é uma peça ao acaso do lote, e
+   $P(D_j) = \frac{3}{10}$ (a 12.3 mostrou isso para a segunda retirada). O
+   número de defeituosas é $\mathbf{1}_{D_1} + \ldots + \mathbf{1}_{D_4}$, e
+   a esperança é $4 \times \frac{3}{10} = 1{,}2$. As retiradas sem reposição
+   não são independentes, e isso não importa para a soma. Se você usou
+   $\frac{3}{10}$, $\frac{2}{9}$, $\frac{1}{8}$, ..., misturou a chance
+   **dado** que as anteriores foram defeituosas com a chance sem informação.
+10. (a) $(X - c)^2 = X^2 - 2cX + c^2$, com $c$ fixo. Pela linearidade, com
+    os coeficientes 1, $-2c$ e a constante $c^2$:
+    $\mathbb{E}[(X - c)^2] = \mathbb{E}[X^2] - 2c\,\mathbb{E}[X] + c^2$.
+    (b) É uma função quadrática de $c$, com coeficiente de $c^2$ igual a 1
+    (parábola com a boca para cima). O vértice está em
+    $c = \frac{2\,\mathbb{E}[X]}{2} = \mathbb{E}[X] = 3{,}5$. Prever a
+    esperança é o melhor palpite quando o erro é pago ao quadrado. (c)
+    $\frac{91}{6} - 2 \times 3{,}5 \times 3{,}5 + 3{,}5^2 = \frac{91}{6} - \frac{49}{4} = \frac{35}{12} \approx 2{,}92$.
+    Esse custo mínimo ganha nome na [12.8](./variancia).
+11. Como $X$ e $7 - X$ têm a mesma distribuição, a esperança (que só depende
+    da distribuição) é a mesma: $\mathbb{E}[7 - X] = \mathbb{E}[X]$. Pela
+    linearidade, $\mathbb{E}[7 - X] = 7 - \mathbb{E}[X]$. Então
+    $\mathbb{E}[X] = 7 - \mathbb{E}[X]$, e $2\,\mathbb{E}[X] = 7$, ou seja,
+    $\mathbb{E}[X] = 3{,}5$.
+12. Pela fórmula da esperança de uma função, com $g(x) = ax + c$:
+    $\mathbb{E}[aX + c] = \sum_x (ax + c)\,p(x) = a\sum_x x\,p(x) + c\sum_x p(x) = a\,\mathbb{E}[X] + c \times 1$.
+    A soma 1 entra no último termo: a constante $c$ sai da soma multiplicada
+    por $\sum_x p(x)$, que é 1. Se as chances somassem outro número, a
+    constante sairia multiplicada por ele.
+13. Sejam $m$ o menor e $M$ o maior valor possível. Para todo valor $x$,
+    $m \le x \le M$, e como $p(x) \ge 0$, multiplicar não troca o sentido:
+    $m\,p(x) \le x\,p(x) \le M\,p(x)$. Somando sobre os valores e usando
+    $\sum_x p(x) = 1$: $m \le \mathbb{E}[X] \le M$. Na régua, o ponto de
+    equilíbrio nunca fica fora dos blocos.
+14. O produto $\mathbf{1}_A(\omega)\,\mathbf{1}_B(\omega)$ vale 1 só quando os
+    dois fatores valem 1, isto é, quando $\omega$ está em $A$ **e** em $B$;
+    nos outros resultados vale 0. Então
+    $\mathbf{1}_A\,\mathbf{1}_B = \mathbf{1}_{A \cap B}$, e
+    $\mathbb{E}[\mathbf{1}_A\,\mathbf{1}_B] = P(A \cap B)$. Do outro lado,
+    $\mathbb{E}[\mathbf{1}_A]\,\mathbb{E}[\mathbf{1}_B] = P(A)\,P(B)$. A
+    igualdade dos dois é $P(A \cap B) = P(A)\,P(B)$, que é a definição de
+    independência da 12.4.
+15. Com 2 pessoas há 2 ordens: $(1, 2)$, em que as duas acertam ($X = 2$), e
+    $(2, 1)$, em que nenhuma acerta ($X = 0$). Então
+    $\mathbb{E}[X] = \frac{2 + 0}{2} = 1$. Sem contar: todas as ordens têm a
+    mesma chance, e nenhuma carta é favorecida, então a carta que a pessoa
+    $i$ recebe é qualquer uma das $n$ cartas com a mesma chance. Só uma delas
+    é a dela: $P(A_i) = \frac{1}{n}$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** a esperança é a média dos valores, cada um pesando a
+  sua chance: $\mathbb{E}[X] = \sum_x x\,p(x)$. É o custo médio de muitas
+  repetições e o ponto onde as barras da distribuição se equilibram. Os
+  livros escrevem $E(X)$, e ela também se chama $\mu$.
+- **O que ela não é:** nem o valor mais provável, nem um valor que vai sair.
+  Garantia: o mais provável é R\$ 0, a esperança é R\$ 96, a garantia custa
+  R\$ 150.
+- **Duas fórmulas, o mesmo número:** pelos valores, $\sum_x x\,p(x)$; pelos
+  resultados, $\sum_\omega X(\omega)\,P(\{\omega\})$.
+- **Linearidade:** $\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$,
+  **sem** precisar de independência; provada aqui num $\Omega$ finito e
+  citada para infinitos valores e para o contínuo. O produto não segue a
+  regra.
+- **Indicadoras:** $\mathbb{E}[\mathbf{1}_A] = P(A)$. Uma contagem escrita
+  como soma de indicadoras tem esperança igual à soma das chances: nas cartas
+  devolvidas, 1 para todo $n$.
+- **Funções:** $\mathbb{E}[g(X)] = \sum_x g(x)\,p(x)$, que em geral é
+  diferente de $g(\mathbb{E}[X])$; para $g$ côncava para cima (e as esperanças existindo), Jensen dá
+  $\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$. Nos artigos:
+  $\mathbb{E}_{x \sim p}[g(x)]$, com o índice dizendo de onde $x$ é sorteado.
+- **Infinitos valores:** a esperança é uma série e só existe se ela converge
+  absolutamente (São Petersburgo não tem esperança).
+- **Com o que se conecta:** a média ponderada da 11.2, o ponto de equilíbrio
+  da 9.49 e da 9.51, a variável aleatória da 12.6 e as séries da 9.53 e da
+  9.54.
+- **O que vem depois:** a [12.8 Variância e desvio-padrão](./variancia) mede
+  quanto $X$ se espalha em torno de $\mathbb{E}[X]$, com uma esperança, e a
+  [12.9 Distribuição binomial](./distribuicao-binomial) tira a média $np$ da
+  linearidade das indicadoras.

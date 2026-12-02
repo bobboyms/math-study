@@ -1,0 +1,1559 @@
+---
+title: Densidade de probabilidade
+---
+
+import DensidadeArea from '@site/src/components/DensidadeArea';
+import VidaDaPeca from '@site/src/components/VidaDaPeca';
+import ImpropriaArea from '@site/src/components/ImpropriaArea';
+import ChamadasNaHora from '@site/src/components/ChamadasNaHora';
+
+export const cauchyDens = {
+  name: 'Densidade',
+  f: (x) => 1 / (Math.PI * (1 + x * x)),
+  F: (x) => Math.atan(x) / Math.PI,
+  tex: '\\frac{1}{\\pi(1 + x^2)}',
+  formTex: (lo, hi) => `\\frac{\\arctg(${hi}) - \\arctg(${lo})}{\\pi}`,
+  tone: 1,
+  limit: 1,
+  limitTex: '1',
+  window: {xMin: -20, xMax: 20, yMin: 0, yMax: 0.45, xStep: 20, yTicks: [{at: 0.4, label: '0{,}4'}]},
+  gauge: {min: 0, max: 1.5},
+};
+
+export const cauchyMedia = {
+  name: 'Valor vezes densidade',
+  f: (x) => x / (Math.PI * (1 + x * x)),
+  F: (x) => Math.log(1 + x * x) / (2 * Math.PI),
+  tex: '\\frac{x}{\\pi(1 + x^2)}',
+  formTex: (lo, hi) => `\\frac{\\ln(1 + (${hi})^2) - \\ln(1 + (${lo})^2)}{2\\pi}`,
+  tone: 2,
+  window: {xMin: -20, xMax: 20, yMin: -0.25, yMax: 0.25, xStep: 20, yTicks: [{at: 0.2, label: '0{,}2'}, {at: -0.2, label: '-0{,}2'}]},
+  gauge: {min: -1.5, max: 1.5},
+};
+
+export const tarefa = (x) => (x >= 0 && x <= 2 ? 0.75 * x * (2 - x) : 0);
+
+# Densidade de probabilidade
+
+## Problema motivador: quanto tempo dura uma peça?
+
+Volte à peça da [9.50 Integrais impróprias](../../calculo/calculo-3/integrais-improprias)
+e da [9.51 Comparação e função gama](../../calculo/calculo-3/comparacao-e-funcao-gama).
+É um componente eletrônico que falha ao acaso, sem se desgastar, com vida
+média de 1 000 horas. A 9.50 descreveu a vida dele pela curva
+$\frac{1}{1\,000}\,e^{-t/1\,000}$, com $t$ em horas, e calculou que a área
+embaixo dela de 2 000 horas em diante é $e^{-2} \approx 0{,}135$. A 9.51
+mostrou que $\int_0^{+\infty} t \times \frac{1}{1\,000}\,e^{-t/1\,000}\,dt = 1\,000$,
+e é daí que vem o nome “vida média”.
+
+Você cuida da manutenção de uma fábrica que usa milhares dessas peças, e
+precisa de três respostas:
+
+1. Que fração das peças passa de 2 000 horas de uso?
+2. Qual é a chance de uma peça durar **exatamente** 1 000 horas, a vida
+   média?
+3. Qual é a chance de ela durar entre 900 e 1 100 horas, perto da média?
+
+Para ver a situação, a figura sorteia a vida de 50 000 peças, cada uma pelo
+modelo da 9.50, e agrupa as vidas em faixas de 500 horas. A altura de cada
+barra é a fração das peças cuja vida caiu naquela faixa. Esse desenho se
+chama **histograma**; a Estatística volta a ele com dados medidos de verdade.
+
+<VidaDaPeca
+  modo="histograma"
+  altura="fracao"
+  larguras={[500]}
+  explorer="peca-motivador"
+  caption="A vida de 50 000 peças sorteadas pelo modelo da 9.50, em faixas de 500 horas. A primeira barra diz que cerca de 39% das peças falham antes de 500 horas; a barra do tom 2 é a faixa de 1 000 a 1 500 horas. As peças que passam de 5 000 horas (menos de 1%) ficam fora do desenho."
+/>
+
+A primeira pergunta parece resolvida pela 9.50, mas falta o porquê: por que
+uma **área** embaixo de uma curva seria uma **chance**? E as outras duas
+mostram que as ferramentas das lições anteriores não servem mais. Até a
+[12.10 Geométrica e Poisson](./geometrica-e-poisson), uma variável tinha uma
+lista de valores possíveis, e cada valor tinha o seu peso $p(x)$. A vida de
+uma peça não cabe numa lista. Ela pode ser 1 000 horas, ou 1 000,3, ou
+1 000,0001, ou qualquer número de um intervalo. Se cada um desses valores
+tivesse um peso positivo, a soma dos pesos passaria de 1, como a seção 4
+vai mostrar. Então qual é a chance de “exatamente 1 000”?
+
+> **Pergunta central:** como dar chances a uma variável que pode assumir
+> qualquer valor de um intervalo? E como a esperança e a variância, que eram
+> somas, continuam fazendo sentido?
+
+A seção **Resolvendo o problema da peça** responde às três perguntas.
+
+## Roteiro da lição
+
+1. Num histograma com faixas cada vez mais finas, a fração de peças em cada
+   faixa encolhe até zero.
+2. Dividindo a fração pela largura da faixa, as barras param de encolher e se
+   acomodam numa curva: a **densidade** $p(x)$.
+3. A chance de a variável cair num intervalo é a área embaixo da densidade
+   nesse intervalo.
+4. Cada valor isolado tem chance 0. Mesmo assim, ele pode acontecer: chance 0
+   não é impossibilidade.
+5. A densidade não é uma probabilidade, e pode passar de 1.
+6. A acumulada $F(x)$ é a área até $x$, e a derivada dela é a densidade.
+7. A esperança troca a soma pela integral, $\int x\,p(x)\,dx$, e só existe
+   quando essa integral converge absolutamente.
+8. A variância também vira uma integral.
+9. A espera até a primeira chamada de uma Poisson é exponencial, e a
+   exponencial não tem memória.
+
+## Para que isso serve?
+
+- **Confiabilidade e garantia.** Tempo até a falha é o exemplo clássico de
+  variável contínua. Para a peça desta lição, a chance de durar mais de
+  2 000 horas é $e^{-2} \approx 0{,}135$: numa fábrica com 10 000 peças,
+  cerca de 1 353 passam dessa marca. O Exemplo 3 escolhe o prazo de uma
+  garantia a partir da densidade.
+- **Física: decaimento radioativo.** A vida de um átomo de carbono 14 segue a
+  mesma família de curvas da peça, com meia-vida de 5 730 anos (a meia-vida é
+  o tempo em que metade dos átomos se desintegra, como na
+  [6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)).
+  A chance de um átomo durar mais de 10 000 anos é
+  $2^{-10\,000/5\,730} \approx 0{,}298$, e a vida média é
+  $\frac{5\,730}{\ln 2} \approx 8\,267$ anos.
+- **Medição e arredondamento.** Quem arredonda uma medida para o inteiro mais
+  próximo comete um erro entre $-0{,}5$ e $0{,}5$. Se nenhuma parte desse
+  intervalo é favorecida, o erro tem densidade uniforme, e o desvio-padrão
+  dele é $\sqrt{\frac{1}{12}} \approx 0{,}289$ unidade (a seção 9 faz a
+  conta).
+- **Filas e atendimento.** Numa central que recebe em média 4 chamadas por
+  hora, o tempo até a primeira chamada é uma variável contínua, com média de
+  15 minutos (seção 10).
+- **Deep learning.** Os pesos de uma rede começam sorteados. No PyTorch, uma
+  camada linear com $n$ entradas (`in_features`) sorteia cada peso, e também
+  cada viés, com densidade uniforme entre $-\frac{1}{\sqrt{n}}$ e
+  $\frac{1}{\sqrt{n}}$ (é o que diz a documentação do `torch.nn.Linear`). Com $n = 100$, o
+  intervalo vai de $-0{,}1$ a $0{,}1$, a densidade vale 5 (mais que 1, e não há
+  erro nisso: seção 5) e a variância de cada peso é
+  $\frac{0{,}2^2}{12} = \frac{1}{300} \approx 0{,}0033$. Os modelos
+  generativos de imagens vão mais longe: eles aprendem uma densidade $p(x)$
+  sobre as imagens possíveis.
+- **Dentro da matemática.** A
+  [12.12 Distribuição normal](./distribuicao-normal) é a densidade mais
+  usada de todas, e a [12.13 Distribuição conjunta](./distribuicao-conjunta)
+  leva a densidade para duas variáveis, com a integral dupla da
+  [9.43 Integral dupla](../../calculo/calculo-2/integral-dupla).
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Integral e teorema fundamental
+([9.24 A integral definida](../../calculo/calculo-1/a-integral-definida),
+[9.25 Teorema fundamental](../../calculo/calculo-1/teorema-fundamental-do-calculo)).**
+Calcule $\int_1^3 2x\,dx$. Depois responda: se $A(x) = \int_0^x e^{-t^2}\,dt$,
+quanto vale $A'(1)$?
+
+<details>
+<summary>Conferir</summary>
+
+Uma primitiva de $2x$ é $x^2$, e o teorema fundamental dá
+$\int_1^3 2x\,dx = 3^2 - 1^2 = 8$. Para a segunda pergunta não é preciso
+calcular a integral: como $e^{-t^2}$ é contínua, a primeira parte do teorema
+fundamental diz que a derivada da função área é a própria função,
+$A'(x) = e^{-x^2}$. Então $A'(1) = e^{-1} \approx 0{,}368$. As duas partes do
+teorema vão ser usadas nesta lição: uma para calcular chances, a outra para
+derivar a acumulada.
+
+</details>
+
+**2. Integral imprópria
+([9.50 Integrais impróprias](../../calculo/calculo-3/integrais-improprias)).**
+Quanto vale $\int_{2\,000}^{+\infty} \frac{1}{1\,000}\,e^{-t/1\,000}\,dt$? E
+$\int_0^{+\infty} \lambda e^{-\lambda t}\,dt$, para $\lambda \gt 0$?
+
+<details>
+<summary>Conferir</summary>
+
+Uma primitiva de $\lambda e^{-\lambda t}$ é $-e^{-\lambda t}$ (derive para
+conferir). De $m$ até $b$, a integral é $e^{-\lambda m} - e^{-\lambda b}$, e
+com $\lambda \gt 0$ o último termo vai a 0 quando $b \to +\infty$. Com
+$\lambda = \frac{1}{1\,000}$ e $m = 2\,000$, sobra
+$e^{-2\,000/1\,000} = e^{-2} \approx 0{,}135$. Com $m = 0$, sobra
+$e^0 = 1$: a área total é 1, para todo $\lambda \gt 0$.
+
+</details>
+
+**3. Função gama ([9.51 Comparação e função gama](../../calculo/calculo-3/comparacao-e-funcao-gama)).**
+Quanto valem $\int_0^{+\infty} u\,e^{-u}\,du$ e $\int_0^{+\infty} u^2 e^{-u}\,du$?
+
+<details>
+<summary>Conferir</summary>
+
+São $\Gamma(2)$ e $\Gamma(3)$, e a 9.51 mostrou que
+$\int_0^{+\infty} u^n e^{-u}\,du = n!$. Então valem $1! = 1$ e $2! = 2$. A
+primeira também sai por partes, como na
+[9.49 Integração por partes](../../calculo/calculo-3/integracao-por-partes).
+
+</details>
+
+**4. Acumulada de uma variável discreta
+([12.6 Variáveis aleatórias](./variaveis-aleatorias)).** Seja $X$ a face de
+um dado. Quanto valem $F(3{,}5)$, $P(X \le 3)$ e $P(X \lt 3)$? Por que os
+dois últimos são diferentes?
+
+<details>
+<summary>Conferir</summary>
+
+$F(3{,}5) = P(X \le 3{,}5) = P(X \in \{1, 2, 3\}) = \frac{3}{6} = \frac{1}{2}$.
+$P(X \le 3) = \frac{1}{2}$ e $P(X \lt 3) = \frac{2}{6} = \frac{1}{3}$. A
+diferença é $\frac{1}{6}$, exatamente $P(X = 3)$: o “menor ou igual” conta a
+face 3, e o “menor” não conta. Nesta lição essa diferença vai sumir.
+
+</details>
+
+**5. Esperança e variância ([12.7 Esperança](./esperanca),
+[12.8 Variância e desvio-padrão](./variancia)).** Uma variável vale 0 ou 10,
+cada valor com chance $\frac{1}{2}$. Calcule $\mathbb{E}[X]$, e a variância
+pela fórmula $\mathbb{E}[X^2] - \mu^2$.
+
+<details>
+<summary>Conferir</summary>
+
+$\mathbb{E}[X] = 0 \times \frac{1}{2} + 10 \times \frac{1}{2} = 5$.
+$\mathbb{E}[X^2] = 0 \times \frac{1}{2} + 100 \times \frac{1}{2} = 50$, e a
+variância é $50 - 5^2 = 25$ (desvio-padrão 5). As duas contas são somas de
+valor vezes chance. Nesta lição as somas viram integrais.
+
+</details>
+
+**6. Poisson ([12.10 Geométrica e Poisson](./geometrica-e-poisson)).** Uma
+central recebe em média 4 chamadas por hora, e o número de chamadas segue o
+modelo de Poisson. Qual é a chance de uma hora inteira sem chamada? E de
+meia hora sem chamada?
+
+<details>
+<summary>Conferir</summary>
+
+Numa hora, o número de chamadas é $\operatorname{Poisson}(4)$, e a chance de
+zero chamadas é $e^{-4} \approx 0{,}0183$. Em meia hora, o $\lambda$ é a taxa
+vezes a duração, $4 \times 0{,}5 = 2$, e a chance de zero é
+$e^{-2} \approx 0{,}135$. Repare: o mesmo $e^{-2}$ da peça. A seção 10 mostra
+que não é coincidência.
+
+</details>
+
+## 1. Faixas mais finas: a fração de cada faixa encolhe até zero
+
+O histograma do motivador usou faixas de 500 horas. Para olhar mais de perto
+a vida perto de 1 000 horas, o caminho natural é estreitar as faixas. Faça o
+procedimento com as mãos:
+
+1. Pegue as 50 000 vidas sorteadas.
+2. Corte o eixo do tempo em faixas de 1 000 horas.
+3. Conte quantas peças caíram em cada faixa e divida pelo total, 50 000.
+4. Desenhe, sobre cada faixa, uma barra com essa fração de altura.
+5. Repita com faixas de 500, 250, 100 e 50 horas.
+
+A figura faz os cinco passos em sequência. Olhe a barra no tom 2, a faixa que
+começa em 1 000 horas.
+
+<VidaDaPeca
+  modo="histograma"
+  altura="fracao"
+  explorer="peca-faixas-fracao"
+  caption="As mesmas 50 000 vidas, com faixas de 1 000, 500, 250, 100 e 50 horas, e a altura igual à fração das peças na faixa. A cada faixa mais estreita, as barras afundam: a faixa que começa em 1 000 horas (tom 2) cai de cerca de 23% para menos de 2%. Os botões mostram cada largura."
+/>
+
+Antes de olhar os números, preveja: se a faixa fica com metade da largura,
+o que acontece com a fração de peças dentro dela? Uma faixa estreita é parte
+da faixa larga, então ela guarda só parte das peças. Quando a faixa é curta,
+a curva quase não muda de altura dentro dela, e as peças se repartem quase
+igualmente entre as duas metades. A previsão é que a fração caia mais ou
+menos pela metade.
+
+As frações exatas, pelo modelo da 9.50, confirmam. A chance de a peça falhar
+entre 1 000 e $1\,000 + w$ horas é a área embaixo da curva nessa faixa, que
+a reativação 2 ensinou a calcular: $e^{-1} - e^{-(1\,000 + w)/1\,000}$. (Que
+área é chance, a seção 3 vai justificar; por enquanto, compare com as barras
+da figura.)
+
+| largura $w$ da faixa (horas) | 1 000 | 500 | 250 | 100 | 50 | 10 |
+|---|---:|---:|---:|---:|---:|---:|
+| fração na faixa que começa em 1 000 | 0,2325 | 0,1447 | 0,0814 | 0,0350 | 0,0179 | 0,0037 |
+
+De 100 para 50 horas, a fração cai de 0,0350 para 0,0179, quase pela metade.
+De 1 000 para 500 ela cai menos que isso, porque numa faixa de 1 000 horas a
+curva desce bastante de uma ponta à outra. A tendência é clara: **quanto mais
+fina a faixa, menor a fração de peças dentro dela, e essa fração vai a zero**.
+Uma faixa de largura zero é um valor só, como “exatamente 1 000 horas”. A
+tabela já sugere a resposta da segunda pergunta do motivador; a seção 4 a
+transforma em conta.
+
+O histograma com essa altura tem um defeito: com faixas finas, todas as
+barras afundam, e o desenho perde a forma. A próxima seção conserta isso.
+
+<details>
+<summary>Confira: com faixas de 10 horas, quantas das 50 000 peças você espera encontrar entre 1 000 e 1 010 horas?</summary>
+
+A tabela dá a fração 0,0037 (mais precisamente, 0,00366). Então
+$50\,000 \times 0{,}00366 \approx 183$ peças. Com faixas de 1 hora, seriam
+umas 18; com faixas de 1 minuto, menos de uma peça por faixa.
+
+</details>
+
+## 2. Dividir pela largura: a altura vira fração por hora, e as barras viram uma curva
+
+A fração de uma faixa depende de duas coisas misturadas: **onde** a faixa está
+e **quão larga** ela é. Para separar as duas, divida a fração pela largura.
+O resultado é uma fração **por hora** de faixa. Faça a conta na tabela da
+seção anterior, linha por linha:
+
+| largura $w$ da faixa (horas) | 1 000 | 500 | 250 | 100 | 50 | 10 |
+|---|---:|---:|---:|---:|---:|---:|
+| fração na faixa | 0,2325 | 0,1447 | 0,0814 | 0,0350 | 0,0179 | 0,0037 |
+| fração $\div$ largura (por hora) | 0,000233 | 0,000289 | 0,000325 | 0,000350 | 0,000359 | 0,000366 |
+
+Agora a linha de baixo não vai a zero. Ela se acomoda perto de um número, e
+esse número é a altura da curva da 9.50 em $t = 1\,000$:
+$\frac{1}{1\,000}\,e^{-1} \approx 0{,}000368$. A figura faz a mesma troca de
+altura em todas as barras.
+
+<VidaDaPeca
+  modo="histograma"
+  altura="densidade"
+  explorer="peca-faixas-densidade"
+  caption="As mesmas 50 000 vidas, agora com a altura de cada barra igual à fração da faixa dividida pela largura dela. Quando a faixa estreita, as barras não afundam mais: elas se acomodam na curva p(t) = e^(−t/1000)/1000, que aparece no último quadro. Com faixas de 50 horas, cada barra guarda poucas centenas de peças, e o sorteio faz as barras tremerem um pouco em volta da curva."
+/>
+
+A troca de altura tem uma consequência que vale guardar. A **área** de cada
+barra é altura vezes largura, e a altura é a fração dividida pela largura.
+As duas larguras se cancelam:
+
+$$
+\text{área da barra} = \frac{\text{fração}}{\text{largura}} \times \text{largura} = \text{fração da faixa}.
+$$
+
+O que mudou foi a escrita da altura. O que permaneceu foi a fração de peças,
+que agora está guardada na área. Somando todas as barras, a área total é a
+fração de todas as peças, que é 1. E a chance de a vida cair entre duas
+marcas é a soma das áreas das barras entre elas. Quando as faixas ficam
+finas, essa soma de retângulos é uma soma de Riemann, e ela se aproxima da
+área embaixo da curva, como na
+[9.23 A integral como área](../../calculo/calculo-1/a-integral-como-area).
+
+**Uma analogia que você já usou.** Na
+[9.43 Integral dupla](../../calculo/calculo-2/integral-dupla), uma chapa
+tinha **densidade de massa** em quilos por metro quadrado. Um ponto da chapa
+não tem massa nenhuma, e mesmo assim a densidade naquele ponto é um número
+definido: é a massa de um pedacinho em volta dele, dividida pela área do
+pedacinho. Aqui é igual: um instante isolado não guarda peça nenhuma, mas a
+densidade naquele instante é a fração das peças num intervalo curto em volta
+dele, dividida pela duração do intervalo. Onde a analogia para: a massa total
+de uma chapa pode ser qualquer número, e a área total embaixo de uma
+densidade de probabilidade é sempre 1.
+
+> **Densidade de probabilidade.** Uma função $p$ definida em toda a reta é
+> uma **densidade** quando cumpre as duas condições:
+>
+> 1. $p(x) \ge 0$ para todo número real $x$;
+> 2. a área total embaixo dela é 1: $\int_{-\infty}^{+\infty} p(x)\,dx = 1$
+>    (uma integral imprópria, que precisa convergir).
+>
+> Uma variável aleatória $X$ é **contínua** quando existe uma densidade $p$
+> que dá a chance de todo intervalo pela área:
+>
+> $$
+> P(a \le X \le b) = \int_a^b p(x)\,dx \qquad \text{para todos os números } a \le b.
+> $$
+>
+> Nesse caso, dizemos que $p$ é a densidade de $X$.
+
+Como ler cada parte:
+
+- $p(x)$ é a altura da curva em $x$. A letra é a mesma da função de
+  probabilidade das variáveis discretas, como fazem os artigos de pesquisa e
+  como já fez a 9.43. Os livros de estatística costumam escrever $f(x)$, ou
+  $f_X(x)$; é a mesma coisa. Com mais de uma variável na mesma conta, o
+  índice diz de quem é a densidade: $p_X$, $p_Y$.
+- A densidade pode ter saltos, como a curva da peça em $t = 0$ (de 0 para
+  0,001). A integral continua valendo: corte o intervalo no salto e some as
+  duas partes.
+- Alguns livros chamam essas variáveis de “absolutamente contínuas”. Neste
+  curso, **contínua** quer dizer que tem densidade.
+- O sorteio continua escrito $x \sim p$: “$x$ sorteado com densidade $p$”.
+
+**Exemplo.** A vida $T$ da peça tem densidade
+
+$$
+p(t) =
+\begin{cases}
+\frac{1}{1\,000}\,e^{-t/1\,000}, & t \ge 0,\\
+0, & t \lt 0.
+\end{cases}
+$$
+
+Ela nunca é negativa, e a área total é 1 (reativação 2). O zero para $t$
+negativo diz que nenhuma peça tem vida negativa.
+
+**Contraexemplo.** A função $e^{-t/1\,000}$, para $t \ge 0$ (e 0 antes), não é
+densidade: a área embaixo dela é 1 000, e não 1. Dividir pela área conserta:
+$\frac{1}{1\,000}\,e^{-t/1\,000}$ volta a ser a densidade da peça. Esse
+passo de dividir uma função positiva pela área total, para a área virar 1,
+se chama **normalizar**, e a 12.12 vai usá-lo na curva do sino. Outro
+contraexemplo: $x - 0{,}5$ entre 0 e 2 (e 0 fora) tem área
+$\int_0^2 (x - 0{,}5)\,dx = 2 - 1 = 1$, mas fica negativa entre 0 e 0,5. Não
+existe chance negativa, e por isso a condição 1 existe.
+
+<details>
+<summary>Confira: a densidade da peça vale 0,001 em t = 0. Que unidade tem esse número?</summary>
+
+“Por hora”. A densidade é fração de peças dividida pela largura de uma faixa
+em horas. A chance de a peça falhar na primeira hora é, aproximadamente,
+$0{,}001 \times 1 = 0{,}001$ (a conta exata dá
+$1 - e^{-0{,}001} \approx 0{,}0009995$). Se o tempo fosse medido em minutos, a
+mesma densidade valeria $0{,}001 \div 60$ por minuto, e as chances seriam as
+mesmas.
+
+</details>
+
+## 3. A chance de um intervalo é a área embaixo da densidade
+
+A definição transforma toda pergunta sobre um intervalo numa integral. Para a
+peça, com $\lambda = \frac{1}{1\,000}$, a primitiva de $\lambda e^{-\lambda t}$
+é $-e^{-\lambda t}$, e o teorema fundamental dá, para $0 \le a \le b$:
+
+$$
+P(a \le T \le b) = \int_a^b \lambda e^{-\lambda t}\,dt = \Big[-e^{-\lambda t}\Big]_a^b = e^{-\lambda a} - e^{-\lambda b}.
+$$
+
+Com $b = +\infty$, o último termo vai a 0 (reativação 2), e
+$P(T \ge a) = e^{-\lambda a}$.
+
+Arraste as duas pontas e acompanhe a área no painel.
+
+<DensidadeArea
+  familia="exponencial"
+  taxa={0.001}
+  a={500}
+  b={1500}
+  nome="T"
+  rotulo="p(t)"
+  deslizantes={['a', 'b']}
+  faixas={{a: [0, 5000, 50], b: [0, 5000, 50]}}
+  explorer="peca-area"
+  caption="A densidade da peça, com a área entre a e b pintada. O painel mostra a chance de a vida cair nesse intervalo. Comece com a = 500 e b = 1 500: a área é cerca de 0,383. Leve b até o fim da janela para ver a chance de passar de a."
+/>
+
+**Um caso conferido.** Entre 500 e 1 500 horas: antes da conta, a faixa tem
+1 000 horas, e a densidade nela vai de 0,0006 a 0,0002, uns 0,0004 em média.
+A área deve dar perto de $1\,000 \times 0{,}0004 = 0{,}4$. A conta:
+$e^{-0{,}5} - e^{-1{,}5} \approx 0{,}6065 - 0{,}2231 = 0{,}3834$. O painel
+mostra o mesmo número.
+
+A área embaixo da densidade é chance para qualquer intervalo, não só para os
+da peça, porque a definição da seção 2 diz isso. O que muda de uma variável
+para outra é a curva.
+
+<details>
+<summary>Confira: qual é a chance de uma peça falhar antes de 1 000 horas, a vida média? É metade?</summary>
+
+$P(T \le 1\,000) = e^0 - e^{-1} = 1 - e^{-1} \approx 0{,}632$. Não é metade:
+63% das peças falham antes da vida média. A curva é alta no começo e tem uma
+cauda longa à direita. As poucas peças que duram muito puxam a média para
+cima, e a maioria fica abaixo dela.
+
+</details>
+
+## 4. Um valor isolado tem chance 0, e chance 0 não quer dizer impossível
+
+A tabela da seção 1 sugeriu que a faixa de largura zero tem fração zero.
+Agora a conta. Qualquer que seja a largura $h \gt 0$, o valor 1 000 está
+dentro da faixa de 1 000 a $1\,000 + h$. Então o evento “$T = 1\,000$” está
+dentro do evento “$1\,000 \le T \le 1\,000 + h$”, e a chance dele não pode ser
+maior (é a monotonia da 12.2):
+
+$$
+0 \le P(T = 1\,000) \le P(1\,000 \le T \le 1\,000 + h) = e^{-1} - e^{-(1\,000 + h)/1\,000}.
+$$
+
+O lado direito vai a $e^{-1} - e^{-1} = 0$ quando $h \to 0$. O número
+$P(T = 1\,000)$ não depende de $h$ e fica preso entre 0 e uma quantidade que
+encolhe até 0. Então ele só pode ser 0. A figura mostra a faixa encolhendo.
+
+<DensidadeArea
+  familia="exponencial"
+  taxa={0.001}
+  a={1000}
+  b={1200}
+  nome="T"
+  rotulo="p(t)"
+  x={[600, 1700]}
+  yMax={0.0007}
+  marcasX={[600, 800, 1000, 1200, 1400, 1600]}
+  deslizantes={['b']}
+  faixas={{b: [1000, 1600, 5]}}
+  casas={6}
+  rotuloEm={[1350, 0.0005]}
+  explorer="peca-um-valor"
+  caption="Um trecho da densidade da peça, ampliado perto de 1 000 horas. A faixa pintada vai de 1 000 até b. Arraste b para a esquerda: a área da faixa diminui junto com a largura, e com b = 1 000 ela some. O que sobra é a chance de um valor só, que é 0."
+/>
+
+(Com $a = b$ na definição da seção 2, o resultado também sai direto:
+$P(X = a) = \int_a^a p(x)\,dx = 0$. A conta acima mostra o porquê, com as
+faixas da seção 1.)
+
+O mesmo argumento vale para qualquer densidade e qualquer valor $a$. Se a
+densidade não passa de um número $M$ perto de $a$, a área da faixa de $a$ a
+$a + h$ fica abaixo da área do retângulo $M \times h$, que vai a 0. (Para
+densidades que disparam perto de $a$, a conclusão continua valendo, com uma
+prova que fica fora deste curso.)
+
+> **Para toda variável contínua $X$ e todo número $a$, $P(X = a) = 0$.**
+> Por isso, numa variável contínua, incluir ou não as pontas do intervalo não
+> muda a chance:
+>
+> $$
+> P(a \le X \le b) = P(a \lt X \le b) = P(a \le X \lt b) = P(a \lt X \lt b).
+> $$
+
+Compare com a reativação 4: num dado, $P(X \le 3)$ e $P(X \lt 3)$ diferem por
+$P(X = 3) = \frac{1}{6}$. Numa variável contínua, essa diferença é $P(X = b)$,
+que é 0. **Exemplo:** $P(T \lt 2\,000) = P(T \le 2\,000) = 1 - e^{-2}$.
+**Contraexemplo:** a regra não vale para variáveis discretas, e nem para as
+mistas do fim da seção 6.
+
+**Chance 0 não é impossibilidade.** Este é o ponto que mais confunde nesta
+lição. A vida de cada peça é **algum** número. A peça que falhou com 1 437,2
+horas tinha, antes de começar a funcionar, chance 0 de durar exatamente
+isso, e mesmo assim durou. Já “a peça dura $-5$ horas” também tem chance 0, e
+é impossível de verdade, porque nenhuma vida é negativa. Os dois eventos têm a
+mesma chance e são de naturezas diferentes. Numa variável contínua:
+
+- **impossível** é o valor que tem uma faixa inteira em volta dele onde a
+  densidade é zero (como $-5$ para a peça). Olhar a densidade num ponto só
+  não decide: a seção 5 mostra que o valor dela num ponto isolado pode ser
+  trocado sem mudar nenhuma chance;
+- **chance 0** é o que acontece com **todo** valor isolado, inclusive os que
+  podem sair.
+
+A [12.2 Probabilidade com pesos](./axiomas-da-probabilidade) combinou que,
+até esta lição, todo resultado listado teria peso positivo. É aqui que esse
+combinado deixa de valer.
+
+**Por que isso não contradiz os axiomas.** Um colega pode protestar: “se
+cada valor tem chance 0, somando as chances de todos os valores dá 0, e não
+1”. O terceiro axioma da 12.2 soma chances de eventos disjuntos numa
+**sequência**: $A_1, A_2, A_3, \ldots$, uma lista. E os números de um
+intervalo **não cabem numa lista**: qualquer lista $x_1, x_2, x_3, \ldots$
+deixa de fora algum número do intervalo. Esse fato é um teorema de Cantor,
+citado aqui sem prova. Dizemos que o intervalo é **não enumerável**. Como o
+axioma não fala de uniões que não cabem numa lista, ele não manda somar as
+chances dos pontos, e não há contradição. A 12.2 também avisou que, nesses
+espaços, uma teoria fora do curso (a teoria da medida) escolhe quais
+conjuntos podem ser eventos. Neste curso, os eventos de uma variável contínua
+são intervalos e uniões de intervalos, que sempre podem.
+
+**E por que não dar um peso positivo a cada valor?** Porque não cabe. No
+máximo 10 valores podem ter chance maior que 0,1, pois 11 deles já somariam
+mais de 1. Do mesmo jeito, no máximo 100 valores podem ter chance maior que
+0,01, e em geral no máximo $n$ valores podem ter chance maior que
+$\frac{1}{n}$. Juntando essas listas finitas, para $n = 1, 2, 3, \ldots$, os
+valores com chance positiva cabem numa lista só. Como um intervalo não cabe
+numa lista, não dá para todos os valores dele terem chance positiva: só uma
+lista deles pode ter, e todos os outros ficam com chance 0.
+
+Duas consequências para as lições anteriores:
+
+- a fórmula $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ da
+  [12.3 Probabilidade condicional](./probabilidade-condicional) não serve
+  quando $P(B) = 0$, e agora existem eventos assim que podem acontecer, como
+  “a peça durou exatamente 1 000 horas”. A
+  [12.13 Distribuição conjunta](./distribuicao-conjunta) mostra como
+  condicionar nesse caso;
+- a [12.4 Independência](./independencia) mostrou que um evento de chance 0
+  é independente de qualquer evento. Até aqui, só o evento impossível tinha
+  chance 0. Agora “$T = 1\,000$” também tem, e é independente de qualquer
+  evento, mesmo sendo possível.
+
+<details>
+<summary>Confira: um relógio que registra a vida da peça em horas inteiras anota “1 000”. Qual é a chance disso?</summary>
+
+O relógio anota 1 000 quando a vida fica entre 999,5 e 1 000,5 horas (a
+convenção do arredondamento). É uma faixa de largura 1, e a chance é a área
+dela: $e^{-0{,}9995} - e^{-1{,}0005} \approx 0{,}000368$, quase exatamente a
+densidade em 1 000 vezes a largura, $0{,}000368 \times 1$. Toda medida real
+tem uma precisão, e por isso pergunta por uma faixa, que tem chance positiva.
+A chance 0 é a de um valor com precisão infinita.
+
+</details>
+
+## Resolvendo o problema da peça
+
+As ferramentas estão prontas. Com $\lambda = \frac{1}{1\,000}$:
+
+1. **Mais de 2 000 horas.** $P(T \gt 2\,000) = e^{-2\,000/1\,000} = e^{-2} \approx 0{,}135$.
+   Agora o número tem nome: é uma probabilidade, porque é a área embaixo da
+   densidade de $T$ (seção 3). Numa frota de 10 000 peças, espere umas
+   1 353 passando de 2 000 horas.
+2. **Exatamente 1 000 horas.** $P(T = 1\,000) = 0$ (seção 4). Não porque seja
+   impossível, mas porque um valor com precisão infinita é uma faixa de
+   largura zero. Com o relógio de horas inteiras do último Confira, a chance
+   de anotar “1 000” é cerca de 0,000368.
+3. **Entre 900 e 1 100 horas.** Antes da conta: a faixa tem 200 horas, e a
+   densidade perto de 1 000 vale uns 0,00037. A chance deve ficar perto de
+   $200 \times 0{,}00037 = 0{,}074$. A conta:
+   $P(900 \le T \le 1\,100) = e^{-0{,}9} - e^{-1{,}1} \approx 0{,}4066 - 0{,}3329 = 0{,}0737$.
+   Só uns 7% das peças duram “perto da vida média”, nesse sentido de 100
+   horas para cada lado.
+
+## 5. A densidade não é uma probabilidade, e pode passar de 1
+
+Um servidor responde a cada pedido num tempo $X$, em segundos, e todos os
+tempos entre 0 e 0,5 segundo são igualmente prováveis, no sentido de que
+faixas de mesma largura dentro desse intervalo têm a mesma chance. A
+densidade é uma constante entre 0 e 0,5, e zero fora. Que constante? A área
+total precisa ser 1, e a área de um retângulo de base 0,5 é a altura vezes
+0,5. Então a altura é $\frac{1}{0{,}5} = 2$.
+
+A densidade vale **2**, mais que 1. Não há erro: $p(x)$ não é uma chance. É uma
+chance **por segundo**, e o intervalo inteiro dura só meio segundo. Uma faixa
+de largura 0,2 segundo, como de 0,1 a 0,3, tem chance $2 \times 0{,}2 = 0{,}4$,
+que é menor que 1, como toda chance.
+
+<DensidadeArea
+  familia="uniforme"
+  inicio={0}
+  fim={0.5}
+  a={0.1}
+  b={0.3}
+  x={[-0.2, 2.2]}
+  yMax={4.4}
+  marcasX={[0, 0.5, 1, 1.5, 2]}
+  deslizantes={['fim']}
+  faixas={{fim: [0.25, 2, 0.05]}}
+  rotuloEm={[1.2, 3.6]}
+  explorer="uniforme-altura"
+  caption="O tempo de resposta uniforme de 0 até o fim do intervalo, com a faixa de 0,1 a 0,3 segundo pintada. Com o fim em 0,5, a altura é 2 e a faixa tem chance 0,4. Arraste o fim: com 0,25 a altura sobe para 4; com 2 ela desce para 0,5. A área total fica sempre 1."
+/>
+
+Dois fatos sobre a densidade saem dessa figura:
+
+- **ela depende da unidade.** Em milissegundos, o mesmo tempo de resposta vai
+  de 0 a 500, e a densidade vale $\frac{1}{500} = 0{,}002$ por milissegundo. A
+  chance de a resposta sair entre 100 e 300 milissegundos continua
+  $0{,}002 \times 200 = 0{,}4$. A chance não muda com a unidade; a densidade
+  muda, porque é chance dividida por um comprimento;
+- **o que ela diz.** O número $p(x)$ só vira chance multiplicado por uma
+  largura: para uma faixa curta de largura $h$ perto de $x$, a chance é
+  aproximadamente $p(x) \times h$.
+
+Há mais um motivo para não ler $p(x)$ como chance de alguma coisa. Mude o
+valor da densidade num ponto só, por exemplo, troque $p(0{,}2) = 2$ por
+$p(0{,}2) = 7$. Nenhuma área muda, porque a área embaixo de um ponto é zero.
+Então nenhuma chance muda, e a nova função é uma densidade da mesma variável.
+O valor da densidade num ponto isolado não carrega informação sozinho;
+quando a densidade é contínua num ponto, escolhemos o valor que a mantém
+contínua.
+
+Esse tempo de resposta é um caso de uma família.
+
+> **Distribuição uniforme.** Sejam $a \lt b$ dois números. A variável $X$ tem
+> distribuição **uniforme** em $[a, b]$, e escrevemos $X \sim \mathcal{U}(a, b)$,
+> quando a densidade dela é
+>
+> $$
+> p(x) =
+> \begin{cases}
+> \frac{1}{b - a}, & a \le x \le b,\\
+> 0, & \text{fora de } [a, b].
+> \end{cases}
+> $$
+>
+> Para uma faixa $[c, d]$ dentro de $[a, b]$, a chance é
+> $P(c \le X \le d) = \frac{d - c}{b - a}$: o comprimento da faixa dividido
+> pelo comprimento do intervalo.
+
+O $\mathcal{U}$ é um U caligráfico, de uniforme. Com vírgula decimal, os
+parâmetros vão separados por ponto e vírgula: $\mathcal{U}(0;\ 0{,}5)$.
+**Exemplo:** o tempo de resposta é $\mathcal{U}(0;\ 0{,}5)$. **Contraexemplo:**
+a vida da peça não é uniforme em intervalo nenhum, porque a densidade dela
+cai com o tempo: faixas de mesma largura não têm a mesma chance.
+
+<details>
+<summary>Confira: um sensor tem erro uniforme entre −0,05 e 0,05 milímetro. Quanto vale a densidade? É um problema ela passar de 1?</summary>
+
+O intervalo tem comprimento $0{,}05 - (-0{,}05) = 0{,}1$, e a densidade é
+$\frac{1}{0{,}1} = 10$ por milímetro. Não é problema: a densidade é chance por
+milímetro, e o intervalo tem só um décimo de milímetro. A área total é
+$10 \times 0{,}1 = 1$, como deve ser. O que nunca pode passar de 1 é a chance
+de um evento, que é uma área.
+
+</details>
+
+## 6. A acumulada é a área até x, e a derivada dela é a densidade
+
+A função de distribuição acumulada da 12.6 tem a mesma definição para
+variáveis contínuas: $F(x) = P(X \le x)$, para todo número real $x$. A
+diferença está em como ela é calculada. Numa variável discreta, $F(x)$ somava
+as barras até $x$. Numa contínua, ela é a área embaixo da densidade até $x$:
+
+$$
+F(x) = P(X \le x) = \int_{-\infty}^{x} p(t)\,dt.
+$$
+
+A letra da integração mudou para $t$, porque o $x$ já está ocupado como ponta
+do intervalo. Para a peça, a área antes de 0 é zero, e para $x \ge 0$ a
+seção 3 dá
+
+$$
+F(x) = 1 - e^{-x/1\,000} \quad (x \ge 0), \qquad F(x) = 0 \quad (x \lt 0).
+$$
+
+Na figura, a área de cima (até $x$) é a altura do ponto de baixo.
+
+<VidaDaPeca
+  modo="acumulada"
+  x={1000}
+  explorer="peca-acumulada"
+  caption="Em cima, a densidade da peça com a área até x pintada; embaixo, a acumulada F. O ponto de baixo tem altura igual à área de cima. O trecho de reta no tom 2 é a tangente à acumulada em x, e a inclinação dela é a altura da densidade em x. Arraste x até 0 para ver o bico."
+/>
+
+Três coisas para olhar enquanto arrasta:
+
+- **$F$ não tem degraus.** Na 12.6, a acumulada era uma escada, com um degrau
+  em cada valor possível, de altura $P(X = x)$. Aqui todo $P(X = x)$ é 0, e
+  $F$ sobe sem saltar. A regra $P(a \lt X \le b) = F(b) - F(a)$ da 12.6
+  continua valendo, e agora ela também dá $P(a \le X \le b)$ (seção 4).
+- **A inclinação de $F$ é a densidade.** $F$ é a função área da densidade, e
+  a primeira parte do teorema fundamental (reativação 1) diz que a derivada
+  da função área é a função, nos pontos onde ela é contínua:
+
+  $$
+  F'(x) = p(x) \qquad \text{em todo } x \text{ onde } p \text{ é contínua}.
+  $$
+
+  Para a peça: $\frac{d}{dx}\left(1 - e^{-x/1\,000}\right) = \frac{1}{1\,000}\,e^{-x/1\,000}$.
+  Onde a densidade é alta (perto de 0), $F$ sobe depressa; onde ela é baixa
+  (na cauda), $F$ quase não sobe.
+- **No salto da densidade, $F$ tem um bico.** Em $x = 0$, a densidade salta de
+  0 para 0,001. À esquerda, $F$ é constante (inclinação 0); à direita, a
+  inclinação é 0,001. Não há derivada em 0, e a frase acima diz “onde $p$ é
+  contínua” por isso.
+
+O caminho de volta também serve: quem conhece $F$ deriva e acha a densidade,
+quando $F$ é contínua e tem derivada contínua, exceto em alguns pontos
+isolados, como nesta lição. (Só ser contínua não basta: existem acumuladas
+contínuas, como a função de Cantor, que sobem sem ter densidade nenhuma. Os
+livros avisam: nem toda acumulada vem de uma densidade.)
+Na uniforme $\mathcal{U}(a, b)$, a área até $x$ é um retângulo de base
+$x - a$ e altura $\frac{1}{b - a}$, e então $F(x) = \frac{x - a}{b - a}$ para
+$a \le x \le b$ (0 antes, 1 depois): uma rampa, cuja inclinação
+$\frac{1}{b - a}$ é a densidade.
+
+**Nem discreta, nem contínua.** Existem variáveis que não são de nenhum dos
+dois tipos. Numa fila de banco, com chance 0,3 não há ninguém na sua frente e
+a espera $W$ é exatamente 0; com chance 0,7 há fila, e a espera tem uma
+densidade. Então $P(W = 0) = 0{,}3$, e $W$ não tem densidade (toda variável
+com densidade dá chance 0 a cada valor). Mas $W$ também não é discreta, porque
+as esperas positivas enchem um intervalo. A acumulada dela tem um degrau de
+0,3 em 0 e depois sobe sem saltar. Variáveis assim se chamam **mistas**; elas
+existem, e este curso não as desenvolve.
+
+<details>
+<summary>Confira: até que vida metade das peças já falhou?</summary>
+
+Procure o $m$ com $F(m) = \frac{1}{2}$: $1 - e^{-m/1\,000} = \frac{1}{2}$ dá
+$e^{-m/1\,000} = \frac{1}{2}$, e aplicando o logaritmo natural,
+$-\frac{m}{1\,000} = \ln \frac{1}{2} = -\ln 2$. Então
+$m = 1\,000 \ln 2 \approx 693$ horas (a mesma conta do exercício 15 da 9.50).
+Esse número se chama **mediana**. Ele é menor que a vida média, 1 000 horas,
+como o Confira da seção 3 antecipou.
+
+</details>
+
+## 7. A esperança troca a soma pela integral
+
+Na 12.7, a esperança de uma variável discreta era a soma de cada valor vezes
+a sua chance, $\sum_x x\,p(x)$, o ponto onde as barras se equilibram. Para a
+peça não há lista de valores. Mas há faixas, e cada faixa tem uma chance.
+Faça a aproximação com as mãos:
+
+1. Corte o tempo em faixas de largura $w$.
+2. Em cada faixa, use o meio dela como “o valor” das peças que caíram ali.
+3. Multiplique esse valor pela chance da faixa.
+4. Some sobre todas as faixas.
+
+É a esperança de uma variável discreta que arredonda cada vida para o meio da
+sua faixa. Antes de olhar a figura, preveja: com faixas largas, o
+arredondamento erra bastante; com faixas finas, a soma deve se aproximar da
+vida média da 9.51, 1 000 horas.
+
+<VidaDaPeca
+  modo="esperanca"
+  larguras={[1000, 500, 250, 100]}
+  explorer="peca-esperanca"
+  caption="As barras agora usam a chance exata de cada faixa (sem sorteio), com a altura igual à chance dividida pela largura. O triângulo no tom 2 é o ponto onde as barras se equilibram: a soma de (meio da faixa) × (chance da faixa). Com faixas de 1 000 horas, ele fica em cerca de 1 082; com faixas de 100 horas, em cerca de 1 000,8, já quase sobre a linha tracejada da vida média."
+/>
+
+O painel mostra a soma para cada largura: cerca de 1 081,98 com faixas de
+1 000 horas, 1 020,75 com 500, 1 005,20 com 250 e 1 000,83 com 100. A soma
+se aproxima de 1 000. Ela é uma soma de Riemann: o valor $t$ do meio de cada
+faixa, vezes a densidade $p(t)$, vezes a largura da faixa (porque a chance de
+uma faixa curta é aproximadamente $p(t) \times w$). Quando $w$ vai a 0, essa
+soma vira a integral de $t\,p(t)$.
+
+> **Esperança de uma variável contínua.** Seja $X$ uma variável contínua com
+> densidade $p$. Se a integral $\int_{-\infty}^{+\infty} \lvert x \rvert\,p(x)\,dx$
+> converge, a **esperança** de $X$ existe e vale
+>
+> $$
+> \mathbb{E}[X] = \int_{-\infty}^{+\infty} x\,p(x)\,dx.
+> $$
+>
+> Se essa integral do valor absoluto diverge, $X$ não tem esperança.
+
+A condição é a mesma das séries da 12.7: lá, com infinitos valores, a soma
+precisava convergir **absolutamente**. Aqui é a integral que precisa. A
+próxima seção mostra uma densidade em que ela falha.
+
+**Como os artigos escrevem.** Nos artigos de aprendizado de máquina, a
+esperança aparece quase sempre com o sorteio embaixo do $\mathbb{E}$:
+
+$$
+\mathbb{E}_{x \sim p}[x] = \int x\,p(x)\,dx, \qquad \mathbb{E}_{x \sim p}[g(x)] = \int g(x)\,p(x)\,dx.
+$$
+
+Lê-se: “a média de $g(x)$, com $x$ sorteado com densidade $p$”. Quando os
+limites da integral não aparecem, ela é sobre todos os valores de $x$. A
+segunda fórmula é a versão contínua de $\sum_x g(x)\,p(x)$ da 12.7, e vale com
+a mesma condição de convergência absoluta (agora de
+$\int \lvert g(x) \rvert\,p(x)\,dx$); fica citada aqui, como a
+linearidade da 12.7, que também vale para variáveis contínuas
+($\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b$). O mesmo símbolo
+$\mathbb{E}_{x \sim p}$ serve para variáveis discretas e contínuas: o artigo
+deixa ao leitor trocar a soma pela integral.
+
+**A conta da peça.** Com densidade $\lambda e^{-\lambda t}$ para $t \ge 0$ (e
+0 antes, que não contribui para a integral):
+
+$$
+\mathbb{E}[T] = \int_0^{+\infty} t\,\lambda e^{-\lambda t}\,dt.
+$$
+
+Para cair na função gama, troque $u = \lambda t$. Então $t = \frac{u}{\lambda}$
+e $dt = \frac{du}{\lambda}$, e as pontas 0 e $+\infty$ continuam 0 e
+$+\infty$ (porque $\lambda \gt 0$):
+
+$$
+\mathbb{E}[T] = \int_0^{+\infty} \frac{u}{\lambda}\,\lambda e^{-u}\,\frac{du}{\lambda} = \frac{1}{\lambda}\int_0^{+\infty} u\,e^{-u}\,du = \frac{1}{\lambda} \times \Gamma(2) = \frac{1}{\lambda}.
+$$
+
+Com $\lambda = \frac{1}{1\,000}$, $\mathbb{E}[T] = 1\,000$ horas, a conta da
+9.51 com outro nome. Como $t\,p(t)$ nunca é negativo para $t \ge 0$, a
+integral do valor absoluto é essa mesma, e converge: a esperança existe.
+
+**A uniforme.** Para $X \sim \mathcal{U}(a, b)$:
+
+$$
+\mathbb{E}[X] = \int_a^b x \times \frac{1}{b - a}\,dx = \frac{1}{b - a} \times \frac{b^2 - a^2}{2} = \frac{(b - a)(b + a)}{2(b - a)} = \frac{a + b}{2},
+$$
+
+o meio do intervalo, onde um retângulo se equilibra. O tempo de resposta
+$\mathcal{U}(0;\ 0{,}5)$ tem esperança 0,25 segundo.
+
+<details>
+<summary>Confira: por que a esperança da peça, 1 000 horas, fica à direita da mediana, 693 horas?</summary>
+
+A mediana divide a **área** ao meio. A esperança é o ponto de **equilíbrio**,
+e nele cada peça pesa pela distância. As peças da cauda da direita, que duram
+3 000 ou 5 000 horas, estão longe e puxam o equilíbrio para a direita, mesmo
+sendo poucas. Do lado esquerdo, nenhuma vida fica a mais de 693 horas da
+mediana, porque nenhuma é negativa.
+
+</details>
+
+## 8. Sem convergência absoluta, não há esperança: a densidade de Cauchy
+
+A 9.50 calculou $\int_{-\infty}^{+\infty} \frac{1}{1 + x^2}\,dx = \pi$.
+Dividindo por $\pi$ (normalizando), a função
+
+$$
+p(x) = \frac{1}{\pi(1 + x^2)}
+$$
+
+é positiva e tem área 1: é uma densidade, a **densidade de Cauchy**. Ela é
+simétrica em volta de 0, como um sino, e a tentação é dizer que a esperança é
+0, o centro de simetria. Antes de aceitar, olhe a metade da direita da
+integral da esperança. Com a substituição $u = 1 + x^2$ da
+[9.26 Primitivas e substituição](../../calculo/calculo-1/primitivas-e-substituicao),
+$du = 2x\,dx$, e
+
+$$
+\int_0^b \frac{x}{\pi(1 + x^2)}\,dx = \frac{1}{2\pi}\int_1^{1 + b^2} \frac{du}{u} = \frac{\ln(1 + b^2)}{2\pi},
+$$
+
+que cresce sem limite quando $b \to +\infty$ (devagar, como um logaritmo). A
+metade da direita diverge. Pela regra das duas pontas da 9.50, a integral
+$\int_{-\infty}^{+\infty} x\,p(x)\,dx$ diverge, e a do valor absoluto também.
+**A variável de Cauchy não tem esperança.**
+
+A figura repete a figura das duas pontas da 9.50, com a densidade de Cauchy à
+esquerda e $x\,p(x)$ à direita.
+
+<ImpropriaArea
+  explorer="cauchy-duas-pontas"
+  layout="side"
+  curves={[cauchyDens, cauchyMedia]}
+  moving="both"
+  rangeLeft={[-100, 0]}
+  rangeRight={[0, 100]}
+  step={1}
+  initial={[-10, 10]}
+  presets={[[-10, 10], [-10, 100], [-100, 10], [-100, 100]]}
+  caption="De a até b, com as duas pontas soltas. À esquerda, a densidade de Cauchy: de qualquer jeito que as pontas se afastem, a área encosta em 1. À direita, x vezes a densidade: com a = −b o valor dá 0, mas com a = −10 e b = 100 dá cerca de 0,73, e com a = −100 e b = 10, cerca de −0,73. O número depende do jeito de cortar."
+/>
+
+O que a figura mostra é o mesmo fenômeno de $f(x) = x$ na 9.50. O corte
+simétrico, de $-b$ a $b$, dá 0 para todo $b$, porque as duas metades se
+cancelam. Mas soltando uma ponta mais que a outra, o valor vai para onde se
+quiser. Um número que muda com o jeito de cortar não é a esperança de nada.
+Na prática, isso aparece assim: a média de muitos sorteios de Cauchy não se
+acomoda em valor nenhum, por mais sorteios que se façam.
+
+A densidade de Cauchy não é uma curiosidade inventada para quebrar a regra.
+Uma lanterna presa a 1 metro de uma parede, apontada num ângulo sorteado ao
+acaso, ilumina um ponto da parede com essa densidade (exercício 9). Por isso
+a definição pede convergência absoluta, e por isso a
+[12.12 Distribuição normal](./distribuicao-normal) vai conferir que a
+integral converge antes de usar a simetria para dizer que a esperança é o
+centro.
+
+<details>
+<summary>Confira: a densidade de Cauchy dá chance 1/2 a cada lado do zero. Isso não basta para dizer que a esperança é 0?</summary>
+
+Não. Chance $\frac{1}{2}$ de cada lado diz que 0 é a **mediana**. A esperança
+depende também de quão longe os valores vão, e na Cauchy a cauda é tão
+pesada que $\int_0^{+\infty} x\,p(x)\,dx$ já diverge sozinha. Uma densidade
+simétrica em volta de $c$ tem esperança $c$ **quando a esperança existe**, e
+essa condição precisa ser conferida antes.
+
+</details>
+
+## 9. A variância também vira uma integral
+
+A variância da 12.8 é uma esperança: a média do quadrado da distância até
+$\mu = \mathbb{E}[X]$. Para variáveis contínuas, ela é a integral
+
+$$
+\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \int_{-\infty}^{+\infty} (x - \mu)^2\,p(x)\,dx,
+$$
+
+quando essa integral converge, e o desvio-padrão é
+$\sigma = \sqrt{\operatorname{Var}(X)}$. A fórmula de atalho da 12.8 continua
+valendo, $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$, com
+$\mathbb{E}[X^2] = \int x^2\,p(x)\,dx$ (o exercício 13 faz a dedução com
+integrais).
+
+**A peça.** Pela mesma troca $u = \lambda t$ da seção 7, agora com $t^2$:
+
+$$
+\mathbb{E}[T^2] = \int_0^{+\infty} t^2\,\lambda e^{-\lambda t}\,dt = \frac{1}{\lambda^2}\int_0^{+\infty} u^2 e^{-u}\,du = \frac{\Gamma(3)}{\lambda^2} = \frac{2}{\lambda^2}.
+$$
+
+Então $\operatorname{Var}(T) = \frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}$,
+e o desvio-padrão é $\frac{1}{\lambda}$, igual à esperança. Para a peça:
+$\sigma = 1\,000$ horas. Um desvio-padrão do tamanho da média diz que as vidas
+se espalham muito: de poucas horas a vários milhares.
+
+**A uniforme.** Para $X \sim \mathcal{U}(a, b)$:
+
+$$
+\mathbb{E}[X^2] = \int_a^b \frac{x^2}{b - a}\,dx = \frac{b^3 - a^3}{3(b - a)} = \frac{a^2 + ab + b^2}{3}
+$$
+
+(a fatoração $b^3 - a^3 = (b - a)(a^2 + ab + b^2)$ cancela o $b - a$). Tirando
+o quadrado da esperança, $\frac{(a + b)^2}{4}$, e pondo tudo sobre 12:
+
+$$
+\operatorname{Var}(X) = \frac{4a^2 + 4ab + 4b^2 - 3a^2 - 6ab - 3b^2}{12} = \frac{a^2 - 2ab + b^2}{12} = \frac{(b - a)^2}{12}.
+$$
+
+O tempo de resposta $\mathcal{U}(0;\ 0{,}5)$ tem variância
+$\frac{0{,}25}{12} \approx 0{,}0208$ e desvio-padrão $\approx 0{,}144$
+segundo. O erro de arredondamento do “Para que isso serve?”, uniforme num
+intervalo de comprimento 1, tem variância $\frac{1}{12}$ e desvio
+$\approx 0{,}289$.
+
+**Chebyshev continua valendo.** A desigualdade de Chebyshev da 12.8 vale para
+toda variável com variância finita, contínua também. Para a peça, ela garante
+que a chance de a vida ficar a 2 desvios ou mais da média é no máximo
+$\frac{1}{4}$: $P(\lvert T - 1\,000 \rvert \ge 2\,000) \le 0{,}25$. A conta exata é
+muito menor. Como nenhuma vida é negativa, só a ponta de cima conta:
+$P(T \ge 3\,000) = e^{-3} \approx 0{,}0498$. A figura mostra as faixas de 1, 2 e
+3 desvios em volta da média.
+
+<DensidadeArea
+  familia="exponencial"
+  taxa={0.001}
+  b={2000}
+  nome="T"
+  rotulo="p(t)"
+  x={[-2200, 5000]}
+  faixasDesvio
+  rotuloEm={[1500, 0.0008]}
+  explorer="peca-desvios"
+  caption="A densidade da peça, com as faixas de 1, 2 e 3 desvios-padrão em volta da média 1 000 (σ = 1 000 horas). As porcentagens embaixo são a chance de cada faixa: cerca de 86,5%, 95,0% e 98,2%. Chebyshev garantia só 75% para a faixa de 2 desvios e 88,9% para a de 3. A área pintada é a chance de durar até 2 000 horas."
+/>
+
+<details>
+<summary>Confira: o desvio-padrão do tempo de resposta U(0; 0,5) é 0,144 segundo. Que fração dos tempos fica a até 1 desvio da média?</summary>
+
+A média é 0,25, e a faixa de 1 desvio vai de $0{,}25 - 0{,}144 = 0{,}106$ a
+$0{,}25 + 0{,}144 = 0{,}394$. Na uniforme, a chance é o comprimento da faixa
+dividido pelo do intervalo: $\frac{2 \times 0{,}144}{0{,}5} \approx 0{,}577$,
+cerca de 58%. Repare que não depende do intervalo: em toda uniforme, a faixa
+de 1 desvio tem comprimento $\frac{2(b - a)}{\sqrt{12}}$, e a chance é
+$\frac{2}{\sqrt{12}} \approx 0{,}577$.
+
+</details>
+
+## 10. A espera até a primeira chamada de uma Poisson é exponencial
+
+A peça e a central de atendimento da 12.10 têm o mesmo $e^{-2}$ (reativações 2
+e 6). O motivo aparece quando se pergunta pelo **tempo** até a primeira
+chamada, e não pelo número de chamadas.
+
+Seja $\lambda = 4$ chamadas por hora, e seja $T$ o tempo, em horas, até a
+primeira chamada. Pense na frase “a primeira chamada chega depois de $t$
+horas”. Ela diz a mesma coisa que “nenhuma chamada chega nas primeiras $t$
+horas”. Os dois eventos são o mesmo evento, escrito de dois jeitos. Pela
+12.10, o número de chamadas num intervalo de $t$ horas é
+$\operatorname{Poisson}(\lambda t)$, e a chance de zero chamadas é
+$e^{-\lambda t}$. Então, para todo $t \ge 0$:
+
+$$
+P(T \gt t) = P(\text{nenhuma chamada em } t \text{ horas}) = e^{-\lambda t}.
+$$
+
+Daí sai a acumulada, $F(t) = 1 - e^{-\lambda t}$ para $t \ge 0$ (0 antes), e,
+derivando (seção 6), a densidade $\lambda e^{-\lambda t}$. É a mesma família da
+peça. A esperança é $\frac{1}{\lambda} = \frac{1}{4}$ de hora, ou 15 minutos,
+e $P(T \gt 0{,}5) = e^{-4 \times 0{,}5} = e^{-2} \approx 0{,}135$: a chance de
+esperar mais de meia hora é a chance de meia hora sem chamada.
+
+<ChamadasNaHora
+  modo="horas"
+  taxa={4}
+  horas={10}
+  explorer="central-espera"
+  caption="Dez horas sorteadas de uma central com 4 chamadas por hora em média, uma hora por linha. O primeiro ponto de cada linha é o tempo T até a primeira chamada daquela hora. As linhas cujo primeiro ponto passa dos 30 minutos são exatamente as horas com uma primeira meia hora vazia. Pela teoria, isso acontece com chance e^(−2), cerca de 13,5% das horas."
+/>
+
+> **Distribuição exponencial.** Seja $\lambda \gt 0$. A variável $T$ tem
+> distribuição **exponencial** com taxa $\lambda$, e escrevemos
+> $T \sim \operatorname{Exp}(\lambda)$, quando a densidade dela é
+>
+> $$
+> p(t) =
+> \begin{cases}
+> \lambda e^{-\lambda t}, & t \ge 0,\\
+> 0, & t \lt 0.
+> \end{cases}
+> $$
+>
+> Então $F(t) = 1 - e^{-\lambda t}$ e $P(T \gt t) = e^{-\lambda t}$ para
+> $t \ge 0$, $\mathbb{E}[T] = \frac{1}{\lambda}$ e
+> $\operatorname{Var}(T) = \frac{1}{\lambda^2}$.
+
+O parâmetro é a **taxa**: quantos eventos por unidade de tempo. A média é o
+inverso dela. A peça é $\operatorname{Exp}\left(\frac{1}{1\,000}\right)$: uma
+falha a cada 1 000 horas, em média. A espera da central é
+$\operatorname{Exp}(4)$, com o tempo em horas. **Exemplo:** o tempo até a
+primeira chamada. **Contraexemplo:** o tempo de resposta uniforme da seção 5
+não é exponencial (a densidade dele não cai).
+
+**Cuidado no computador.** No NumPy, o sorteio da exponencial pede a
+**média**, e não a taxa. Com `rng = np.random.default_rng()`, o gerador de
+números aleatórios do NumPy, a vida de uma peça sai de
+`rng.exponential(scale=1000)`: o parâmetro `scale` é $\frac{1}{\lambda}$.
+Escrever `rng.exponential(scale=0.001)`, passando a taxa, sortearia peças com
+vida média de 0,001 hora, um milhão de vezes menos. Os livros também se
+dividem: alguns escrevem a exponencial pela média. Antes de usar uma fórmula
+ou uma função, confira qual dos dois números ela pede.
+
+<details>
+<summary>Confira: na central, qual é a chance de a primeira chamada chegar nos primeiros 10 minutos?</summary>
+
+Dez minutos são $\frac{1}{6}$ de hora. $P(T \le \frac{1}{6}) = 1 - e^{-4/6} = 1 - e^{-2/3} \approx 1 - 0{,}5134 = 0{,}4866$,
+quase metade. Se você usou $t = 10$, misturou as unidades: a taxa está em
+chamadas por **hora**, e o tempo precisa estar em horas.
+
+</details>
+
+## 11. A exponencial não tem memória
+
+Uma peça já funcionou 1 000 horas e continua boa. Qual é a chance de ela
+passar das 3 000? É uma chance condicional (12.3), e o evento dado,
+$T \gt 1\,000$, tem chance $e^{-1} \gt 0$. Como $T \gt 3\,000$ está dentro de
+$T \gt 1\,000$, a interseção dos dois é $T \gt 3\,000$:
+
+$$
+P(T \gt 3\,000 \mid T \gt 1\,000) = \frac{P(T \gt 3\,000)}{P(T \gt 1\,000)} = \frac{e^{-3}}{e^{-1}} = e^{-2} \approx 0{,}135.
+$$
+
+É a mesma chance de uma peça **nova** passar de 2 000 horas. A peça usada se
+comporta como nova: as 1 000 horas já vividas não mudam nada no que falta. A
+conta vale para quaisquer $m \ge 0$ e $s \ge 0$:
+
+$$
+P(T \gt m + s \mid T \gt m) = \frac{e^{-\lambda(m + s)}}{e^{-\lambda m}} = e^{-\lambda s} = P(T \gt s).
+$$
+
+A figura mostra a conta como um movimento. A cauda da densidade a partir de
+$m$ (tom 1) é o que resta das peças que passaram de $m$. Saber que a peça
+passou de $m$ é ficar só com essa cauda. Para ela virar uma densidade de novo,
+com área 1, dividimos pela área dela, $P(T \gt m) = e^{-\lambda m}$, o que
+estica a cauda para cima por $e^{\lambda m}$. Deslocada $m$ horas para a
+esquerda (contando o tempo a partir de agora), a cauda esticada cai em cima
+da curva original.
+
+<VidaDaPeca
+  modo="memoria"
+  m={1000}
+  explorer="peca-memoria"
+  caption="A cauda da densidade a partir de m = 1 000 horas (tom 1) tem área e^(−1), cerca de 0,368. A cópia no tom 2 anda 1 000 horas para a esquerda e é esticada para cima por e ≈ 2,72: ela cai exatamente em cima da curva inteira. Mude m e veja de novo: qualquer que seja m, a cauda esticada é a densidade de uma peça nova."
+/>
+
+> **Falta de memória.** Se $T \sim \operatorname{Exp}(\lambda)$, então, para
+> todos $m \ge 0$ e $s \ge 0$,
+>
+> $$
+> P(T \gt m + s \mid T \gt m) = P(T \gt s).
+> $$
+
+É a versão contínua da falta de memória da geométrica, na 12.10. E vale um
+fato mais forte, citado sem prova: entre as variáveis contínuas com valores
+positivos, a exponencial é a **única** sem memória.
+
+**Onde o modelo para.** Falta de memória é exatamente o que a 9.50 chamou de
+“falhar ao acaso, sem se desgastar”. Uma peça que se desgasta (um rolamento,
+um pneu, uma lâmpada incandescente) falha mais quando é velha: para ela,
+$P(T \gt m + s \mid T \gt m)$ diminui quando $m$ cresce, e o modelo
+exponencial erra. Antes de usar a exponencial, pergunte se a idade importa.
+
+<details>
+<summary>Confira: uma peça com 2 000 horas de uso. Qual é a chance de ela durar mais 1 000? E qual é a vida média que ainda resta?</summary>
+
+Pela falta de memória, $P(T \gt 3\,000 \mid T \gt 2\,000) = P(T \gt 1\,000) = e^{-1} \approx 0{,}368$,
+a mesma de uma peça nova durar 1 000 horas. O tempo que resta tem a mesma
+distribuição de uma peça nova, $\operatorname{Exp}\left(\frac{1}{1\,000}\right)$,
+e a vida média restante é 1 000 horas, e não $1\,000 - 2\,000$.
+
+</details>
+
+## Exemplos resolvidos
+
+**Exemplo 1: o ônibus.** Um ônibus passa no ponto a cada 12 minutos, pontual,
+e você chega num instante ao acaso, sem olhar o horário. A espera $W$, em
+minutos, é $\mathcal{U}(0, 12)$. Qual é a chance de esperar mais de 8
+minutos? Qual é a espera média, e o desvio-padrão?
+
+Previsão: 8 minutos são dois terços do intervalo, e sobra um terço dele.
+Espere uma chance perto de $\frac{1}{3}$ e uma média no meio, 6 minutos.
+
+A densidade é $\frac{1}{12}$ entre 0 e 12. A faixa de 8 a 12 tem comprimento
+4, e $P(W \gt 8) = \frac{4}{12} = \frac{1}{3}$. A média é
+$\frac{0 + 12}{2} = 6$ minutos, e a variância é $\frac{12^2}{12} = 12$, com
+desvio $\sqrt{12} \approx 3{,}46$ minutos.
+
+<DensidadeArea
+  familia="uniforme"
+  inicio={0}
+  fim={12}
+  a={8}
+  nome="W"
+  rotulo="p(w)"
+  x={[-3, 15]}
+  marcasX={[0, 4, 8, 12]}
+  rotuloEm={[1, 0.1]}
+  explorer="onibus"
+  caption="A espera pelo ônibus, uniforme de 0 a 12 minutos, com altura 1/12. A área pintada, de 8 a 12, é a chance de esperar mais de 8 minutos: um terço."
+/>
+
+**Exemplo 2: normalizar uma densidade.** O tempo $X$, em horas, que uma
+equipe leva para fechar uma tarefa tem densidade $p(x) = c\,x(2 - x)$ entre 0
+e 2 horas (e 0 fora). Ache $c$, a chance de fechar em até meia hora, a
+esperança e a variância. Pause e tente antes de ler.
+
+Previsão: a curva $x(2 - x)$ é uma parábola com a boca para baixo, simétrica
+em volta de $x = 1$. A esperança deve ser 1, e meia hora deve ter chance
+pequena, porque a curva começa em 0.
+
+A área de $x(2 - x) = 2x - x^2$ entre 0 e 2 é
+$\Big[x^2 - \frac{x^3}{3}\Big]_0^2 = 4 - \frac{8}{3} = \frac{4}{3}$. Para a área
+virar 1, $c = \frac{3}{4}$. Então:
+
+$$
+P(X \le 0{,}5) = \frac{3}{4}\Big[x^2 - \frac{x^3}{3}\Big]_0^{0{,}5} = \frac{3}{4}\left(0{,}25 - \frac{0{,}125}{3}\right) = \frac{3}{4} \times \frac{5}{24} = \frac{5}{32} \approx 0{,}156.
+$$
+
+A esperança: a densidade é zero fora de $[0, 2]$, então a integral do valor
+absoluto é finita, e a simetria em volta de 1 pode ser usada: $\mathbb{E}[X] = 1$. Conferindo pela
+integral: $\frac{3}{4}\int_0^2 (2x^2 - x^3)\,dx = \frac{3}{4}\left(\frac{16}{3} - 4\right) = \frac{3}{4} \times \frac{4}{3} = 1$.
+Para a variância,
+$\mathbb{E}[X^2] = \frac{3}{4}\int_0^2 (2x^3 - x^4)\,dx = \frac{3}{4}\left(8 - \frac{32}{5}\right) = \frac{3}{4} \times \frac{8}{5} = \frac{6}{5}$,
+e $\operatorname{Var}(X) = \frac{6}{5} - 1^2 = \frac{1}{5}$, com desvio
+$\approx 0{,}447$ hora.
+
+<DensidadeArea
+  funcao={tarefa}
+  funcaoTex={'\\tfrac{3}{4}\\,x(2 - x)'}
+  b={0.5}
+  x={[-0.5, 2.5]}
+  yMax={0.9}
+  marcasX={[0, 0.5, 1, 1.5, 2]}
+  rotuloEm={[1.35, 0.82]}
+  explorer="tarefa"
+  caption="A densidade do tempo da tarefa, 3x(2 − x)/4 entre 0 e 2 horas. A área pintada, até meia hora, é 5/32, cerca de 0,156."
+/>
+
+**Exemplo 3: o prazo da garantia.** O fabricante da peça quer oferecer uma
+garantia de $g$ horas e aceita trocar no máximo 5% das peças. Qual é o maior
+$g$ possível? E se ele oferecer 100 horas, que fração vai trocar? Pause e
+tente.
+
+Previsão: a densidade no começo vale 0,001 por hora, e 5% é 0,05. Pela
+aproximação “chance $\approx$ densidade $\times$ largura”, algo perto de
+$\frac{0{,}05}{0{,}001} = 50$ horas, um pouco mais, porque a densidade cai.
+
+A fração trocada é $P(T \le g) = 1 - e^{-g/1\,000}$, e queremos que ela valha
+0,05: $e^{-g/1\,000} = 0{,}95$, $-\frac{g}{1\,000} = \ln 0{,}95$, e
+$g = -1\,000 \ln 0{,}95 \approx 51{,}3$ horas. Com garantia de 100 horas, a
+fração trocada é $1 - e^{-0{,}1} \approx 0{,}0952$, cerca de 9,5%.
+
+**Exemplo 4: a primeira de duas peças.** Uma máquina usa duas dessas peças,
+que falham de forma independente, e para quando a **primeira** falha. Que
+distribuição tem o tempo $M$ até a máquina parar? Qual é a média? Pause e
+tente.
+
+Previsão: duas peças falham “duas vezes mais depressa” que uma, então a
+média deve cair para uns 500 horas.
+
+Chame de $T_1$ e $T_2$ as vidas. A máquina passa de $t$ horas se e somente
+se as **duas** peças passam de $t$. Pela independência
+([12.4](./independencia)), a chance dos dois eventos juntos é o produto:
+
+$$
+P(M \gt t) = P(T_1 \gt t)\,P(T_2 \gt t) = e^{-t/1\,000} \times e^{-t/1\,000} = e^{-2t/1\,000}.
+$$
+
+É a cauda de uma exponencial com taxa $\frac{2}{1\,000}$. Então
+$M \sim \operatorname{Exp}\left(\frac{2}{1\,000}\right)$, com média
+$\frac{1\,000}{2} = 500$ horas. A chance de a máquina passar de 500 horas é
+$e^{-1} \approx 0{,}368$. O caminho foi o da seção 6: achar a acumulada
+(aqui, a cauda) e reconhecer a densidade.
+
+## Erros comuns
+
+> **Erro 1: ler $p(x)$ como uma chance.** A densidade da peça em $t = 0$ vale
+> 0,001, e isso não é a chance de a peça durar 0 hora (que é 0). Densidade é
+> chance por unidade de comprimento; ela só vira chance multiplicada por uma
+> largura, ou integrada (seção 5).
+
+> **Erro 2: achar que a densidade não passa de 1.** $\mathcal{U}(0;\ 0{,}5)$ tem
+> densidade 2, e a inicialização do PyTorch com $n = 100$ tem densidade 5. Quem
+> não passa de 1 é a área, a chance (seção 5).
+
+> **Erro 3: somar os valores da densidade.** $p(1\,000) + p(1\,001) + \ldots$
+> não é chance de nada. A chance de um intervalo é a integral (seção 3).
+
+> **Erro 4: concluir de $P(X = a) = 0$ que o valor $a$ não pode sair.** Todo
+> valor isolado tem chance 0, e algum valor sai (seção 4).
+
+> **Erro 5: integrar fora de onde a densidade vale a fórmula.** A densidade da
+> peça é 0 para $t \lt 0$, e não $\frac{1}{1\,000}\,e^{-t/1\,000}$: quem
+> integra a fórmula de $-\infty$ a $+\infty$ encontra uma integral que
+> diverge. Na uniforme, a densidade é 0 fora de $[a, b]$.
+
+> **Erro 6: usar a simetria sem conferir a convergência.** A densidade de
+> Cauchy é simétrica em volta de 0 e não tem esperança (seção 8).
+
+> **Erro 7: trocar a taxa pela média.** $\operatorname{Exp}(\lambda)$ tem
+> média $\frac{1}{\lambda}$. No NumPy, `scale` é a média (seção 10).
+
+> **Erro 8: levar a regra do “menor ou igual” para as discretas.** Numa
+> variável contínua, $P(X \lt b) = P(X \le b)$. Num dado, não: a diferença é
+> $P(X = b)$ (seção 4).
+
+## Perguntas de verificação
+
+1. Por que a altura das barras do histograma precisa ser dividida pela
+   largura da faixa, para o desenho se aproximar de uma curva?
+2. Se cada valor de $[0, 1]$ tem chance 0, como a chance de $X$ cair em
+   $[0, 1]$ pode ser 1?
+3. A densidade de uma variável pode valer 5 num ponto. A acumulada pode
+   valer 5 em algum ponto? Por quê?
+4. A densidade de Cauchy é simétrica em volta de 0. Por que isso não basta
+   para a esperança ser 0, se para a uniforme $\mathcal{U}(-1, 1)$ basta?
+5. Um técnico diz: “essa peça já durou muito, deve estar perto do fim”. Para
+   que tipo de peça ele tem razão, e para qual não tem?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque a fração de uma faixa depende da largura dela: com metade da
+   largura, cerca de metade da fração, e todas as barras afundam até zero.
+   Dividindo pela largura, fica só a parte que depende do lugar, a fração por
+   hora. E a área de cada barra passa a ser a fração da faixa, o que liga o
+   histograma às integrais.
+2. Porque a chance de um intervalo não é a soma das chances dos pontos. O
+   terceiro axioma só soma chances de uma **sequência** de eventos, e os
+   pontos de $[0, 1]$ não cabem numa sequência. A chance do intervalo é a
+   área embaixo da densidade, que pode ser 1.
+3. Não. $F(x) = P(X \le x)$ é uma chance, e chance fica entre 0 e 1. A
+   densidade é chance por unidade de comprimento, e pode ser grande num
+   intervalo curto, com a área continuando 1.
+4. Porque a esperança só existe quando $\int \lvert x \rvert\,p(x)\,dx$
+   converge. Na $\mathcal{U}(-1, 1)$ ela converge (a densidade é zero fora de
+   um intervalo limitado), e então a simetria dá esperança 0. Na Cauchy, a
+   cauda é pesada e a integral diverge: não existe esperança para a simetria
+   apontar.
+5. Ele tem razão para peças que se desgastam, cuja chance de falhar aumenta
+   com a idade. Para peças que falham ao acaso, modeladas pela exponencial, a
+   idade não importa: pela falta de memória, a vida que resta tem a mesma
+   distribuição da vida de uma peça nova.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada função é uma densidade (em cada caso, a função vale 0 fora
+   do intervalo dado). Se não for, diga qual condição falha.
+   (a) $2x$ em $[0, 1]$; (b) $x$ em $[0, 2]$; (c) a constante 3 em
+   $\left[0, \frac{1}{3}\right]$; (d) $\frac{3}{4} - \frac{x}{2}$ em $[0, 2]$.
+2. $X$ é uma variável contínua com densidade $p$ e acumulada $F$. Diga se
+   cada afirmação é verdadeira ou falsa: (a) $P(X \lt 3) = P(X \le 3)$;
+   (b) $p(3) = P(X = 3)$; (c) $P(2 \lt X \le 5) = F(5) - F(2)$;
+   (d) $\mathbb{E}_{x \sim p}[x^2] = \int x^2\,p(x)\,dx$, quando essa integral
+   converge.
+
+### 2. Explicação
+
+3. A densidade da vida de uma peça, em horas, é $p(t)$. Um colega mede a
+   mesma vida em **dias** (de 24 horas) e propõe a densidade $q(d) = p(24d)$.
+   Outro propõe $q(d) = 24\,p(24d)$. Qual está certo? Explique, sem fazer
+   integral, usando a chance de a vida cair num intervalo de 1 dia.
+4. Seja $Y = -T$ a vida da peça com o sinal trocado, que tem a densidade
+   espelhada de $T$ (cauda longa à esquerda). (a) Dê a esperança e a mediana
+   de $Y$, a partir das de $T$ (1 000 e cerca de 693 horas). (b) Com as palavras
+   “área” e “equilíbrio”, explique por que agora a esperança fica à esquerda
+   da mediana.
+
+### 3. Aplicação direta
+
+5. O tempo de download de um arquivo é $\mathcal{U}(2, 10)$, em segundos.
+   (a) Qual é a densidade? (b) Qual é a chance de passar de 7 segundos?
+   (c) Calcule a esperança e o desvio-padrão.
+6. Na central da seção 10, com 4 chamadas por hora: (a) qual é a chance de
+   a primeira chamada chegar entre 6 e 12 minutos depois do início? (b) qual
+   é o desvio-padrão da espera, em minutos?
+
+### 4. Variação
+
+7. Um modelo novo da peça tem vida média de 2 000 horas, e também falha ao
+   acaso. (a) Qual é a taxa? (b) Qual é a chance de passar de 2 000 horas?
+   (c) E de falhar antes de 1 000? (d) Qual é a mediana?
+8. O tamanho $X$ de um arquivo num servidor, em megabytes, tem densidade
+   $p(x) = \frac{c}{x^3}$ para $x \ge 1$ (e 0 antes). (a) Ache $c$.
+   (b) Calcule $P(X \gt 10)$. (c) Calcule $\mathbb{E}[X]$. (d) Mostre que
+   $\mathbb{E}[X^2]$ não existe. (e) O que acontece com a esperança se a
+   densidade for $\frac{1}{x^2}$ para $x \ge 1$?
+
+### 5. Problema misto
+
+9. Uma lanterna fica a 1 metro de uma parede longa, e é apontada num ângulo
+   $\Theta$ sorteado com distribuição $\mathcal{U}\left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$,
+   medido a partir da perpendicular à parede. O ponto iluminado fica na
+   posição $X = \tg \Theta$ da parede, em metros. (a) Mostre que
+   $F(x) = P(X \le x) = \frac{1}{2} + \frac{\arctg x}{\pi}$. (b) Derive e
+   conclua que $X$ tem a densidade de Cauchy. (c) Qual é a chance de o ponto
+   ficar a mais de 1 metro à direita?
+10. Três servidores respondem em tempos $X_1$, $X_2$, $X_3$, independentes e
+    todos $\mathcal{U}(0, 1)$, em segundos (como os dois servidores da
+    [9.45 Integrais em regiões gerais](../../calculo/calculo-2/regioes-gerais)).
+    Uma página só abre quando os três responderam, no tempo
+    $M = \max(X_1, X_2, X_3)$. (a) Ache $F(m)$ para $0 \le m \le 1$.
+    (b) Ache a densidade de $M$. (c) Qual é o tempo médio? (d) Qual é a
+    chance de a página demorar mais de 0,9 segundo?
+11. O fabricante da peça troca de graça toda peça que falha antes de 500
+    horas, e cada troca custa R\$ 80. Qual é o custo esperado de troca por
+    peça vendida? (Use a indicadora da [12.7](./esperanca).)
+
+### 6. Justificativa
+
+12. Seja $p$ uma densidade com esperança $\mu$, e seja $s \gt 0$.
+    (a) Mostre que $q(x) = \frac{1}{s}\,p\!\left(\frac{x}{s}\right)$ também é
+    uma densidade. (b) Mostre que a esperança de $q$ é $s\mu$. (A 12.12 usa
+    esse esticamento para passar da normal padrão às outras.)
+13. Para uma variável contínua com esperança $\mu$ e $\mathbb{E}[X^2]$
+    finita, deduza $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$
+    abrindo o quadrado dentro de $\int (x - \mu)^2\,p(x)\,dx$. Em que passo
+    entra a área total 1?
+14. Calcule $\mathbb{E}[T] = \int_0^{+\infty} t\,\lambda e^{-\lambda t}\,dt$
+    **por partes**, sem a função gama, e confira que dá $\frac{1}{\lambda}$.
+
+<details>
+<summary>Dica para o exercício 8</summary>
+
+Use as integrais de $\frac{1}{x^p}$ de 1 a $+\infty$ da 9.50: elas convergem
+quando $p \gt 1$ e divergem quando $p \le 1$. Em (c), $x \times \frac{c}{x^3}$
+é $\frac{c}{x^2}$.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 9</summary>
+
+$X \le x$ acontece exatamente quando $\Theta \le \arctg x$, porque a tangente
+é crescente entre $-\frac{\pi}{2}$ e $\frac{\pi}{2}$. Para a uniforme, a
+chance de $\Theta$ ficar entre $-\frac{\pi}{2}$ e um ângulo $\alpha$ é o
+comprimento desse trecho dividido por $\pi$. A derivada do arco tangente
+está na [9.14 Derivação implícita](../../calculo/calculo-1/derivacao-implicita).
+
+</details>
+
+<details>
+<summary>Dica para o exercício 10</summary>
+
+$M \le m$ acontece exatamente quando os **três** tempos são $\le m$. Use a
+independência, como no Exemplo 4.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 12</summary>
+
+Nas duas integrais, troque $u = \frac{x}{s}$, como na seção 7 (lá, a troca
+foi $u = \lambda t$).
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Densidade: é positiva em $[0, 1]$ e $\int_0^1 2x\,dx = 1$.
+   (b) Não: $\int_0^2 x\,dx = 2$, e a área precisa ser 1 (dividindo por 2,
+   $\frac{x}{2}$ vira densidade). (c) Densidade: área
+   $3 \times \frac{1}{3} = 1$; o valor 3 passar de 1 não é problema.
+   (d) Não: a área é $\frac{3}{2} - 1 = \frac{1}{2}$, e a função fica
+   negativa entre 1,5 e 2. Falham as duas condições. Se você aceitou (d)
+   porque a área “parecia” 1, faça a integral:
+   $\Big[\frac{3x}{4} - \frac{x^2}{4}\Big]_0^2 = \frac{3}{2} - 1$.
+2. (a) Verdadeira: $P(X = 3) = 0$. (b) Falsa: $P(X = 3) = 0$, e $p(3)$ é uma
+   altura, que pode ser qualquer número não negativo. (c) Verdadeira, como na
+   12.6. (d) Verdadeira: é a esperança de $g(x) = x^2$ com $x$ sorteado de
+   $p$.
+3. O segundo: $q(d) = 24\,p(24d)$. Tome o intervalo de 1 dia, de $d$ a
+   $d + 1$. Em dias, ele tem largura 1, e a chance é aproximadamente
+   $q(d) \times 1$. Em horas, o mesmo intervalo vai de $24d$ a $24d + 24$,
+   tem largura 24, e a chance é aproximadamente $p(24d) \times 24$. A chance
+   não depende da unidade, então $q(d) = 24\,p(24d)$: o dia é um intervalo
+   maior, e a densidade (chance por unidade) sobe. A proposta sem o 24 daria
+   área total $\frac{1}{24}$ em vez de 1. Para a peça, a fórmula fica
+   $\frac{24}{1\,000}\,e^{-24d/1\,000}$.
+4. (a) Pela linearidade (citada na seção 7), $\mathbb{E}[Y] = -1\,000$ horas.
+   Para a mediana, $P(Y \le m) = P(T \ge -m) = \frac{1}{2}$ exige $-m = 693$,
+   então a mediana é cerca de $-693$ horas. (b) A mediana divide a **área** ao
+   meio e só conta quantas vidas ficam de cada lado. A esperança é o ponto de
+   **equilíbrio**: cada vida pesa pela distância. As poucas vidas muito
+   negativas da cauda, longe à esquerda, pesam muito no equilíbrio e quase
+   nada na contagem da área. Por isso a esperança $-1\,000$ fica à esquerda
+   da mediana $-693$: o mesmo raciocínio da peça, no espelho.
+5. (a) $p(x) = \frac{1}{8}$ entre 2 e 10 (e 0 fora). (b)
+   $\frac{10 - 7}{8} = \frac{3}{8} = 0{,}375$. (c) $\mathbb{E} = \frac{2 + 10}{2} = 6$
+   segundos; $\operatorname{Var} = \frac{8^2}{12} = \frac{16}{3} \approx 5{,}33$,
+   e o desvio é $\approx 2{,}31$ segundos. Se você respondeu 5,33 como
+   desvio-padrão, esqueceu a raiz: 5,33 é a variância.
+6. (a) Seis e doze minutos são $0{,}1$ e $0{,}2$ hora, e
+   $P(0{,}1 \le T \le 0{,}2) = e^{-0{,}4} - e^{-0{,}8} \approx 0{,}6703 - 0{,}4493 = 0{,}221$.
+   Se você usou 6 e 12 direto, calculou $e^{-24} - e^{-48}$, perto de zero:
+   a taxa está por **hora**, e o tempo precisa estar em horas. (b) O
+   desvio-padrão da exponencial é igual à média, $\frac{1}{4}$ de hora: 15
+   minutos.
+7. (a) $\lambda = \frac{1}{2\,000}$. (b) $e^{-1} \approx 0{,}368$.
+   (c) $1 - e^{-0{,}5} \approx 0{,}393$. (d) $2\,000 \ln 2 \approx 1\,386$
+   horas. Dobrar a vida média dobra a mediana, porque todo tempo fica
+   multiplicado por 2.
+8. (a) $\int_1^{+\infty} \frac{c}{x^3}\,dx = c \times \frac{1}{2}$, então
+   $c = 2$. (b) $\int_{10}^{+\infty} \frac{2}{x^3}\,dx = \frac{2}{2 \times 100} = \frac{1}{100}$.
+   (c) $\int_1^{+\infty} \frac{2}{x^2}\,dx = 2$ megabytes (a integral converge,
+   e o integrando é positivo, então converge absolutamente). (d)
+   $\int_1^{+\infty} x^2 \times \frac{2}{x^3}\,dx = \int_1^{+\infty} \frac{2}{x}\,dx$
+   diverge (fronteira $p = 1$ da 9.50): a esperança existe, a variância não.
+   Chebyshev não se aplica a essa variável. (e) Com $\frac{1}{x^2}$ (que tem
+   área 1), $\int_1^{+\infty} x \times \frac{1}{x^2}\,dx = \int_1^{+\infty} \frac{1}{x}\,dx$
+   diverge: não há esperança. Se você achou um número em (d) ou (e),
+   provavelmente esqueceu que $\int_1^{+\infty} \frac{1}{x}\,dx$ diverge.
+9. (a) Como a tangente é crescente em $\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$,
+   $X \le x$ equivale a $\Theta \le \arctg x$. A uniforme dá
+   $P\left(\Theta \le \arctg x\right) = \frac{\arctg x - \left(-\frac{\pi}{2}\right)}{\pi} = \frac{1}{2} + \frac{\arctg x}{\pi}$.
+   (b) $F'(x) = \frac{1}{\pi} \times \frac{1}{1 + x^2}$, a densidade de Cauchy.
+   (c) $P(X \gt 1) = 1 - F(1) = 1 - \left(\frac{1}{2} + \frac{1}{4}\right) = \frac{1}{4}$:
+   é a chance de o ângulo passar de $45^\circ$, um quarto da meia volta.
+10. (a) $F(m) = P(X_1 \le m)\,P(X_2 \le m)\,P(X_3 \le m) = m^3$, pela
+    independência. (b) $p(m) = 3m^2$ entre 0 e 1 (0 fora). (c)
+    $\int_0^1 m \times 3m^2\,dm = \frac{3}{4}$ segundo. (d)
+    $1 - 0{,}9^3 = 1 - 0{,}729 = 0{,}271$. Se você achou $3 \times 0{,}1 = 0{,}3$,
+    somou chances de eventos que não são disjuntos (dois servidores podem
+    demorar ao mesmo tempo).
+11. O custo é $80 \times \mathbf{1}_{\{T \lt 500\}}$, e a esperança da
+    indicadora é a chance do evento: $80 \times (1 - e^{-0{,}5}) \approx 80 \times 0{,}3935 \approx 31{,}48$.
+    Cerca de R\$ 31,48 por peça vendida.
+12. (a) $q$ não é negativa, porque $p$ não é e $s \gt 0$. Com $u = \frac{x}{s}$,
+    $dx = s\,du$, e as pontas $\pm\infty$ continuam $\pm\infty$ (porque
+    $s \gt 0$): $\int q(x)\,dx = \int \frac{1}{s}\,p(u)\,s\,du = \int p(u)\,du = 1$.
+    (b) $\int x\,q(x)\,dx = \int s u \times \frac{1}{s}\,p(u)\,s\,du = s\int u\,p(u)\,du = s\mu$.
+    A mesma troca com $\lvert x \rvert$ mostra que a integral do valor
+    absoluto converge, e a esperança de $q$ existe.
+13. $(x - \mu)^2 = x^2 - 2\mu x + \mu^2$. A integral de uma soma é a soma das
+    integrais, e o número fixo sai da integral:
+    $\int (x - \mu)^2 p(x)\,dx = \int x^2 p(x)\,dx - 2\mu\int x\,p(x)\,dx + \mu^2\int p(x)\,dx = \mathbb{E}[X^2] - 2\mu \times \mu + \mu^2 \times 1 = \mathbb{E}[X^2] - \mu^2$.
+    A área total 1 entra no último termo, $\int p(x)\,dx = 1$.
+14. Com $u = t$ e $dv = \lambda e^{-\lambda t}\,dt$, $du = dt$ e
+    $v = -e^{-\lambda t}$. De 0 a $b$:
+    $\int_0^b t\,\lambda e^{-\lambda t}\,dt = \Big[-t\,e^{-\lambda t}\Big]_0^b + \int_0^b e^{-\lambda t}\,dt = -b\,e^{-\lambda b} + \frac{1 - e^{-\lambda b}}{\lambda}$.
+    Quando $b \to +\infty$, $b\,e^{-\lambda b} \to 0$ (a exponencial vence o
+    polinômio, 9.50) e $e^{-\lambda b} \to 0$. Sobra $\frac{1}{\lambda}$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** quando a variável pode assumir qualquer valor de um
+  intervalo, a chance passa a ser **área** embaixo de uma curva, a
+  densidade: $P(a \le X \le b) = \int_a^b p(x)\,dx$, com $p(x) \ge 0$ e área
+  total 1. A densidade nasce do histograma com a altura “fração dividida pela
+  largura”.
+- **Um valor só tem chance 0**, e chance 0 não é impossível. Por isso $\le$ e
+  $\lt$ dão o mesmo numa variável contínua. Não há contradição com os
+  axiomas: os pontos de um intervalo não cabem numa lista.
+- **A densidade não é chance**: é chance por unidade de comprimento, depende
+  da unidade e pode passar de 1 ($\mathcal{U}(0;\ 0{,}5)$ vale 2).
+- **Acumulada:** $F(x) = \int_{-\infty}^x p(t)\,dt$, sem degraus, e
+  $F'(x) = p(x)$ onde $p$ é contínua. Existem variáveis mistas, nem discretas
+  nem contínuas.
+- **Esperança e variância:** $\mathbb{E}[X] = \int x\,p(x)\,dx$, nos artigos
+  $\mathbb{E}_{x \sim p}[x]$, só quando $\int \lvert x \rvert\,p(x)\,dx$
+  converge (a Cauchy não tem esperança); $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$.
+- **Duas famílias:** $\mathcal{U}(a, b)$, com esperança $\frac{a + b}{2}$ e
+  variância $\frac{(b - a)^2}{12}$; $\operatorname{Exp}(\lambda)$, com
+  $P(T \gt t) = e^{-\lambda t}$, esperança $\frac{1}{\lambda}$ e variância
+  $\frac{1}{\lambda^2}$, a espera até o primeiro evento de uma Poisson, sem
+  memória. No NumPy, a exponencial pede a média (`scale`).
+- **A peça:** $P(T \gt 2\,000) = e^{-2} \approx 0{,}135$,
+  $P(T = 1\,000) = 0$, $P(900 \le T \le 1\,100) \approx 0{,}0737$, média e
+  desvio de 1 000 horas, mediana de 693.
+- **Com o que se conecta:** as integrais impróprias da 9.50, a função gama da
+  9.51, o teorema fundamental da 9.25, a acumulada da 12.6, a esperança da
+  12.7, a variância da 12.8 e a Poisson da 12.10.
+- **O que vem depois:** a [12.12 Distribuição normal](./distribuicao-normal)
+  normaliza a curva do sino da 9.46 e a transforma na densidade mais usada da
+  probabilidade.

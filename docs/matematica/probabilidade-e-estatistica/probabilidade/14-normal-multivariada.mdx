@@ -1,0 +1,1932 @@
+---
+title: Vetores aleatórios e normal multivariada
+---
+
+import NuvemDePontos from '@site/src/components/NuvemDePontos';
+import CovarianciaProdutoExterno from '@site/src/components/CovarianciaProdutoExterno';
+import VarianciaNaDirecao from '@site/src/components/VarianciaNaDirecao';
+import NormaisSemNormalConjunta from '@site/src/components/NormaisSemNormalConjunta';
+
+export const cenarios = [[-1, -1], [3, 5], [3, 1], [-1, 3]];
+export const A7 = [[Math.sqrt(1.5), -Math.sqrt(0.5)], [Math.sqrt(1.5), Math.sqrt(0.5)]];
+
+# Vetores aleatórios e normal multivariada
+
+## Problema motivador: altura e peso que andam juntos
+
+Uma fábrica de assentos de ônibus testa os modelos num simulador. O
+simulador precisa de 10 000 passageiros virtuais, cada um com uma altura e um
+peso. Uma pesquisa com adultos deu os números que os passageiros virtuais
+devem respeitar:
+
+| | média | desvio-padrão |
+|---|---|---|
+| altura | 170 cm | 7 cm |
+| peso | 70 kg | 10 kg |
+
+e uma **correlação de 0,5** entre altura e peso: quem é mais alto costuma
+pesar mais, sem que uma medida decida a outra.
+
+O computador sabe sortear números com a distribuição normal padrão, a $Z$ da
+[12.12 Distribuição normal](./distribuicao-normal), e sorteios diferentes
+saem independentes. A 12.12 ensinou a esticar e deslocar uma normal padrão:
+$X = \mu + \sigma Z$ tem distribuição $\mathcal{N}(\mu, \sigma^2)$. A
+primeira tentativa usa isso em cada medida, com dois sorteios $Z_1$ e $Z_2$:
+
+$$
+\text{altura} = 170 + 7Z_1, \qquad \text{peso} = 70 + 10Z_2.
+$$
+
+As médias e os desvios saem certos. Mas a figura mostra o defeito.
+
+<NuvemDePontos
+  rho={0}
+  desvios={[7, 10]}
+  medias={[170, 70]}
+  janela={[130, 210, 30, 110]}
+  nomes={['\\text{altura}', '\\text{peso}']}
+  explorer="motivador-independentes"
+  caption="Primeira tentativa: 400 passageiros com altura (cm, horizontal) e peso (kg, vertical) sorteados separadamente. A nuvem não pende para lado nenhum: um passageiro de 160 cm e 85 kg aparece com a mesma frequência que um de 180 cm e 85 kg. Os eixos usam a mesma escala para centímetros e quilos."
+/>
+
+<NuvemDePontos
+  rho={0.5}
+  desvios={[7, 10]}
+  medias={[170, 70]}
+  janela={[130, 210, 30, 110]}
+  nomes={['\\text{altura}', '\\text{peso}']}
+  explorer="motivador-correlacao"
+  caption="O que a pesquisa pede: as mesmas médias e os mesmos desvios, com correlação 0,5. A nuvem sobe da esquerda para a direita: os mais altos tendem a ser os mais pesados."
+/>
+
+Os dois sorteios independentes produzem uma nuvem sem inclinação: a
+correlação dela é 0, e não 0,5. Nenhum ajuste na média ou no desvio de cada
+medida, separadamente, inclina a nuvem.
+
+> **Pergunta central:** que conta, feita com dois sorteios independentes
+> $Z_1$ e $Z_2$, produz uma altura e um peso com essas médias, esses desvios
+> **e** correlação 0,5? E, depois de feita a conta, qual é a densidade do par
+> que ela produz?
+
+A seção **Resolvendo o problema da altura e do peso** responde: a altura é
+$170 + 7Z_1$, e o peso é $70 + 5Z_1 + 8{,}66\,Z_2$. O mesmo $Z_1$ entra nas
+duas medidas, e é isso que as faz andar juntas.
+
+## Roteiro da lição
+
+1. Um **vetor aleatório** é uma lista de variáveis aleatórias do mesmo
+   experimento, escrita em negrito, $\mathbf{x}$. Ele tem um vetor de médias,
+   $\boldsymbol{\mu}$.
+2. A **matriz de covariância** $\Sigma$ guarda as variâncias na diagonal e as
+   covariâncias fora dela. Ela é a média dos produtos externos dos desvios.
+3. A variância de uma combinação $\mathbf{w}^{\mathsf{T}}\mathbf{x}$ é
+   $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$. Como variância nunca é
+   negativa, $\Sigma$ também nunca dá número negativo nessa conta.
+4. Levar o vetor por uma matriz, $\mathbf{y} = A\mathbf{x} + \mathbf{b}$,
+   leva a média para $A\boldsymbol{\mu} + \mathbf{b}$ e a covariância para
+   $A\Sigma A^{\mathsf{T}}$.
+5. A **normal multivariada** é a nuvem redonda de normais padrão
+   independentes levada por uma matriz: $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$,
+   com covariância $AA^{\mathsf{T}}$.
+6. A densidade dela sai da mudança de variáveis da 9.47: o
+   $\sqrt{\det \Sigma}$ é o fator de área, e o $\Sigma^{-1}$ mede a
+   distância em desvios.
+7. As curvas de nível são elipses, com os eixos nos autovetores de $\Sigma$
+   e semieixos proporcionais a $\sqrt{\lambda}$.
+8. Esticar e girar a nuvem redonda produz toda matriz de covariância.
+9. Com $\Sigma$ não invertível, a nuvem cai numa reta, e não existe
+   densidade.
+10. Toda combinação das coordenadas de uma normal multivariada é normal. Por
+    isso, a soma de normais **independentes** é normal.
+11. Duas variáveis normais podem não formar uma normal multivariada. E, em
+    geral, covariância zero não implica independência; para um par com
+    distribuição normal multivariada, implica.
+12. Os artigos escrevem a receita com o produto coordenada a coordenada,
+    $\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$.
+
+## Para que isso serve?
+
+- **Simular riscos que andam juntos.** Um banco simula 10 000 cenários para
+  duas ações, cada uma com desvio de 20% ao ano e correlação 0,5 entre elas.
+  A matriz de covariância, em pontos percentuais ao quadrado, tem 400 na
+  diagonal e $0{,}5 \times 20 \times 20 = 200$ fora dela. A receita desta
+  lição sorteia cada cenário como $\boldsymbol{\mu} + A\mathbf{z}$, com
+  $A = \begin{bmatrix} 20 & 0 \\ 10 & 17{,}32 \end{bmatrix}$: a primeira
+  ação recebe $20Z_1$, e a segunda, $10Z_1 + 17{,}32\,Z_2$.
+- **Medidas com erro em duas direções.** Um GPS erra a posição para leste e
+  para norte ao mesmo tempo, e os dois erros podem andar juntos. Se o erro
+  tem distribuição normal multivariada, a elipse de nível 2 (seção das
+  curvas de nível) contém a posição verdadeira com chance
+  $1 - e^{-2} \approx 86{,}5\%$, qualquer que seja a inclinação da elipse.
+- **Deep learning: o truque de reparametrização.** Modelos generativos
+  sorteiam um vetor $\mathbf{z}$ de média $\boldsymbol{\mu}$ e desvios
+  $\boldsymbol{\sigma}$ calculados pela rede, escrevendo
+  $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$.
+  Com $\boldsymbol{\mu} = (1,\ -2)$, $\boldsymbol{\sigma} = (0{,}5;\ 2)$ e o
+  sorteio $\boldsymbol{\varepsilon} = (0{,}4;\ -1)$, sai
+  $\mathbf{z} = (1{,}2;\ -4)$. A última seção do corpo explica o $\odot$.
+- **Deep learning: o ruído dos modelos de difusão.** Esses modelos sujam uma
+  imagem $\mathbf{x}_0$ com ruído normal pela conta
+  $\mathbf{x}_t = \sqrt{\bar{\alpha}}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}}\,\boldsymbol{\varepsilon}$.
+  Com $\bar{\alpha} = 0{,}64$, um pixel de valor $0{,}5$ vira um sorteio
+  normal de média $0{,}8 \times 0{,}5 = 0{,}4$ e desvio $\sqrt{0{,}36} = 0{,}6$.
+- **Dentro da matemática.** A
+  [11.13 Valores singulares](../../algebra-linear/decomposicao-em-valores-singulares)
+  achou a direção principal de seis clientes de uma academia, a cerca de
+  $32{,}4^\circ$. Tratando os seis clientes como seis resultados com a mesma
+  chance, essa direção é o autovetor do maior autovalor da matriz de
+  covariância deles, a direção de maior variância (seção das curvas de
+  nível). E a [12.17 Teorema central do limite](./teorema-central-do-limite)
+  usa a soma de normais independentes desta lição.
+
+## Ideias anteriores que voltam aqui
+
+**1. Covariância e a variância da soma
+([12.14 Covariância e correlação](./covariancia-e-correlacao)).** Se
+$\operatorname{Var}(X) = 4$, $\operatorname{Var}(Y) = 9$ e
+$\operatorname{Cov}(X, Y) = 3$, quanto valem $\operatorname{Var}(X + Y)$,
+$\operatorname{Var}(X - Y)$ e a correlação $\rho(X, Y)$? E quanto vale
+$\operatorname{Cov}(X, X)$?
+
+<details>
+<summary>Conferir</summary>
+
+Pela fórmula da 12.14,
+$\operatorname{Var}(X + Y) = 4 + 9 + 2 \times 3 = 19$. Para a diferença, o
+$Y$ entra com coeficiente $-1$, e a covariância troca de sinal:
+$\operatorname{Var}(X - Y) = 4 + 9 - 2 \times 3 = 7$. A correlação divide a
+covariância pelos dois desvios: $\rho = \frac{3}{2 \times 3} = 0{,}5$. E
+$\operatorname{Cov}(X, X) = \operatorname{Var}(X) = 4$: a covariância de uma
+variável com ela mesma é a variância.
+
+</details>
+
+**2. A normal esticada e duas normais padrão independentes
+([12.12 Distribuição normal](./distribuicao-normal) e
+[12.13 Distribuição conjunta](./distribuicao-conjunta)).** Se $Z$ é normal
+padrão, que distribuição tem $X = 3 + 2Z$? E se $Z_1$ e $Z_2$ são normais
+padrão independentes, quanto vale a densidade conjunta delas na origem e no
+ponto $(1,\ 1)$? Que forma têm as curvas de nível dessa densidade?
+
+<details>
+<summary>Conferir</summary>
+
+$X = 3 + 2Z$ é $\mathcal{N}(3, 4)$: média 3, desvio 2, e o segundo parâmetro
+é a variância, $2^2 = 4$. A densidade conjunta das duas independentes é o
+produto das duas densidades:
+$p(z_1, z_2) = \frac{1}{2\pi}e^{-(z_1^2 + z_2^2)/2}$. Na origem, ela vale
+$\frac{1}{2\pi} \approx 0{,}159$. Em $(1,\ 1)$, vale
+$\frac{1}{2\pi}e^{-1} \approx 0{,}0585$. Ela só depende de $z_1^2 + z_2^2$,
+o quadrado da distância à origem. Por isso as curvas de nível são círculos
+com centro na origem.
+
+</details>
+
+**3. Produto externo e forma quadrática
+([9.38 Gradiente em relação a uma matriz](../../calculo/calculo-2/gradiente-em-relacao-a-uma-matriz)
+e [9.37 Gradiente em relação a um vetor](../../calculo/calculo-2/gradiente-em-relacao-a-um-vetor)).**
+Com $\vec{u} = (2,\ -1)$ em coluna, calcule a matriz $\vec{u}\,\vec{u}^{\mathsf{T}}$.
+Com $S = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ e $\vec{x} = (1,\ -1)$,
+calcule o número $\vec{x}^{\mathsf{T}}S\vec{x}$.
+
+<details>
+<summary>Conferir</summary>
+
+Uma coluna vezes uma linha dá uma tabela, em que a entrada $(i,\ j)$ é
+$u_i u_j$:
+$\vec{u}\,\vec{u}^{\mathsf{T}} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}\begin{bmatrix} 2 & -1 \end{bmatrix} = \begin{bmatrix} 4 & -2 \\ -2 & 1 \end{bmatrix}$.
+Para a forma quadrática, primeiro $S\vec{x} = (2 - 1,\ 1 - 2) = (1,\ -1)$, e
+depois $\vec{x}^{\mathsf{T}}(S\vec{x}) = 1 \times 1 + (-1) \times (-1) = 2$.
+Uma linha vezes uma coluna dá um número.
+
+</details>
+
+**4. Inversa, determinante e as regras do produto
+([11.7 Produto de matrizes](../../algebra-linear/produto-de-matrizes),
+[11.8 Matriz inversa](../../algebra-linear/matriz-inversa) e
+[11.9 Determinante](../../algebra-linear/determinante)).** Para
+$A = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$, calcule $\det A$ e
+$A^{-1}$. E complete: $(AB)^{\mathsf{T}} = \ ?$,
+$(AB)^{-1} = \ ?$, $\det(AB) = \ ?$
+
+<details>
+<summary>Conferir</summary>
+
+$\det A = 2 \times 1 - 0 \times 1 = 2$. Pela fórmula da 11.8 (troque a
+diagonal, troque o sinal dos outros dois e divida pelo determinante):
+$A^{-1} = \frac{1}{2}\begin{bmatrix} 1 & 0 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 0{,}5 & 0 \\ -0{,}5 & 1 \end{bmatrix}$.
+As três regras: $(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$ (11.7) e
+$(AB)^{-1} = B^{-1}A^{-1}$ (11.8), as duas com a ordem trocada, como a meia
+e o sapato; e $\det(AB) = \det A \times \det B$ (11.9).
+
+</details>
+
+**5. A densidade muda de variável dividindo pelo fator de área
+([9.47 Mudança de variáveis](../../calculo/calculo-2/mudanca-de-variaveis)).**
+Um ponto $(U, V)$ é sorteado no quadrado $[0, 1] \times [0, 1]$ com densidade
+1, e levado por $T(u, v) = (2u,\ u + v)$. Qual é a densidade do ponto novo, e
+por quê?
+
+<details>
+<summary>Conferir</summary>
+
+A jacobiana de $T$ é $\begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$, de
+determinante 2: toda área dobra. O ponto novo cai em $T(R)$ exatamente
+quando o velho caiu em $R$, então a chance é a mesma, espalhada numa área
+duas vezes maior. A 9.47 escreveu isso como
+$p_X\big(T(\vec{u})\big) = \frac{p_U(\vec{u})}{\lvert \det J \rvert}$. A
+densidade nova é $\frac{1}{2}$ no paralelogramo imagem, que tem área 2.
+
+</details>
+
+**6. Autovetores de uma matriz simétrica
+([11.11 Autovalores e autovetores](../../algebra-linear/autovalores-e-autovetores)
+e [11.13 Valores singulares](../../algebra-linear/decomposicao-em-valores-singulares)).**
+Ache os autovalores e os autovetores de
+$S = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Por que os autovetores
+saem perpendiculares?
+
+<details>
+<summary>Conferir</summary>
+
+A equação da 11.11 é $\lambda^2 - 4\lambda + 3 = 0$ (traço 4, determinante
+3), com raízes $\lambda_1 = 3$ e $\lambda_2 = 1$. Para $\lambda = 3$:
+$S(1,\ 1) = (3,\ 3)$, autovetor $(1,\ 1)$. Para $\lambda = 1$:
+$S(-1,\ 1) = (-1,\ 1)$, autovetor $(-1,\ 1)$. O produto escalar deles é
+$-1 + 1 = 0$. A 11.13 provou que isso sempre acontece numa matriz simétrica
+($S^{\mathsf{T}} = S$): autovetores de autovalores diferentes são
+perpendiculares.
+
+</details>
+
+## Um vetor aleatório é uma lista de variáveis sorteadas juntas
+
+No simulador, cada passageiro sorteado traz **dois** números, a altura e o
+peso. Até a 12.14, cada variável aleatória dava um número por resultado. Aqui
+o resultado do sorteio é um passageiro, e o que se anota dele é um ponto do
+plano. A tabela mostra cinco sorteios.
+
+| sorteio | altura $X_1$ (cm) | peso $X_2$ (kg) | o ponto $\mathbf{x}$ |
+|---|---|---|---|
+| passageiro 1 | 177 | 75 | $(177,\ 75)$ |
+| passageiro 2 | 170 | 78,7 | $(170;\ 78{,}7)$ |
+| passageiro 3 | 163 | 69,3 | $(163;\ 69{,}3)$ |
+| passageiro 4 | 181 | 88 | $(181,\ 88)$ |
+| passageiro 5 | 166 | 61 | $(166,\ 61)$ |
+
+Cada linha é um resultado. A **regra** que leva cada passageiro ao seu
+ponto é o vetor aleatório.
+
+> **Definição.** Um **vetor aleatório** com $n$ coordenadas é uma lista
+> $\mathbf{x} = (X_1, \ldots, X_n)$ de variáveis aleatórias definidas no
+> **mesmo** experimento. Como cada $X_i$ é uma função de $\Omega$ em
+> $\mathbb{R}$ (12.6), o vetor é uma função de $\Omega$ em $\mathbb{R}^n$: a
+> cada resultado $\omega$, ele associa o ponto
+> $\mathbf{x}(\omega) = \big(X_1(\omega), \ldots, X_n(\omega)\big)$.
+
+**A escrita em negrito.** O $\mathbf{x}$ em negrito é o que a trilha de
+matemática escreve $\vec{x}$: um vetor do $\mathbb{R}^n$, em coluna quando
+entra numa conta de matrizes. Os artigos de pesquisa usam o negrito, e esta
+lição também, para você se acostumar. Nesta lição, as coordenadas continuam
+em maiúscula, $X_1$ e $X_2$, como nas lições de uma variável. Nos artigos,
+tudo vai em minúscula, $\mathbf{x} = (x_1, \ldots, x_n)$, e a mesma letra
+$\mathbf{x}$ serve para o vetor aleatório e para um valor dele, como a
+[12.6 Variáveis aleatórias](./variaveis-aleatorias) avisou para uma
+variável. Quem decide qual dos dois é o contexto.
+
+**O vetor das médias.** A média de um vetor aleatório é a lista das médias
+das coordenadas:
+
+$$
+\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}] = \big(\mathbb{E}[X_1], \ldots, \mathbb{E}[X_n]\big).
+$$
+
+O $\boldsymbol{\mu}$ em negrito é o $\mu$ da 12.7, agora uma lista. No
+simulador, $\boldsymbol{\mu} = (170,\ 70)$.
+
+**Exemplo.** O par (altura, peso) do **mesmo** passageiro é um vetor
+aleatório de duas coordenadas. **Contraexemplo.** O vetor das médias
+$\boldsymbol{\mu} = (170,\ 70)$ não é aleatório: é um vetor fixo de números,
+o mesmo em todo sorteio. Separe os dois de frente: $\mathbf{x}$ muda de
+sorteio para sorteio; $\boldsymbol{\mu}$ é o centro fixo em volta do qual
+ele muda.
+
+> **Confira.** Lance um dado e anote o vetor $\mathbf{x} = (X,\ 7 - X)$, em
+> que $X$ é a face de cima. Liste os valores possíveis de $\mathbf{x}$ e
+> calcule $\boldsymbol{\mu}$. O que os pontos têm em comum?
+
+<details>
+<summary>Resposta</summary>
+
+Os valores são $(1,\ 6)$, $(2,\ 5)$, $(3,\ 4)$, $(4,\ 3)$, $(5,\ 2)$ e
+$(6,\ 1)$, cada um com chance $\frac{1}{6}$. A média de cada coordenada é
+$3{,}5$, então $\boldsymbol{\mu} = (3{,}5;\ 3{,}5)$. Todos os pontos têm
+soma das coordenadas 7: eles estão sobre a reta $x_1 + x_2 = 7$. Esse vetor
+volta na seção sobre $\Sigma$ não invertível.
+
+</details>
+
+## A matriz de covariância junta as variâncias e as covariâncias
+
+Um número só não descreve o espalhamento de um vetor. Com duas coordenadas,
+são três números: a variância de $X_1$, a variância de $X_2$ e a covariância
+entre elas, que diz se andam juntas (12.14). Com $n$ coordenadas, são $n$
+variâncias e uma covariância para cada par. A forma organizada de guardar
+tudo isso é uma tabela $n \times n$, em que a casa $(i,\ j)$ guarda
+$\operatorname{Cov}(X_i, X_j)$.
+
+> **Definição.** A **matriz de covariância** de $\mathbf{x}$ é a matriz
+> $n \times n$
+>
+> $$
+> \Sigma = \begin{bmatrix} \operatorname{Var}(X_1) & \operatorname{Cov}(X_1, X_2) & \cdots & \operatorname{Cov}(X_1, X_n) \\ \operatorname{Cov}(X_2, X_1) & \operatorname{Var}(X_2) & \cdots & \operatorname{Cov}(X_2, X_n) \\ \vdots & \vdots & \ddots & \vdots \\ \operatorname{Cov}(X_n, X_1) & \operatorname{Cov}(X_n, X_2) & \cdots & \operatorname{Var}(X_n) \end{bmatrix},
+> $$
+>
+> com entradas $\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$, definida quando
+> toda coordenada tem variância finita.
+
+Duas coisas saem da definição sem conta nova. A diagonal tem as variâncias,
+porque $\operatorname{Cov}(X_i, X_i) = \operatorname{Var}(X_i)$ (12.14). E a
+matriz é **simétrica**, $\Sigma^{\mathsf{T}} = \Sigma$, porque
+$\operatorname{Cov}(X_i, X_j) = \operatorname{Cov}(X_j, X_i)$: a fórmula
+$\mathbb{E}[(X_i - \mu_i)(X_j - \mu_j)]$ não muda quando os dois fatores
+trocam de lugar.
+
+**A escrita compacta.** A 12.8 escreveu a variância como a média do
+quadrado do desvio, $\mathbb{E}[(X - \mu)^2]$. Com um vetor, o desvio
+$\mathbf{x} - \boldsymbol{\mu}$ é uma coluna, e o “quadrado” que guarda
+todos os produtos é o **produto externo** da 9.38: a coluna vezes ela mesma
+deitada. A casa $(i,\ j)$ de
+$(\mathbf{x} - \boldsymbol{\mu})(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}$
+é $(X_i - \mu_i)(X_j - \mu_j)$. Tirando a média de cada casa, sai a
+covariância daquela casa. Por isso
+
+$$
+\Sigma = \mathbb{E}\big[(\mathbf{x} - \boldsymbol{\mu})(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\big],
+$$
+
+em que a esperança de uma matriz de variáveis aleatórias é a matriz das
+esperanças de cada casa.
+
+**Um caso para contar.** Duas ações têm retornos mensais $X_1$ e $X_2$, em
+porcentagem, que dependem de quatro cenários com a mesma chance,
+$\frac{1}{4}$ cada: $(-1,\ -1)$, $(3,\ 5)$, $(3,\ 1)$ e $(-1,\ 3)$. A média é
+$\boldsymbol{\mu} = (1,\ 2)$. Os desvios de cada cenário são $(-2,\ -3)$,
+$(2,\ 3)$, $(2,\ -1)$ e $(-2,\ 1)$. A figura desenha cada produto externo
+como uma tabela de retângulos: a casa $(i,\ j)$ tem um retângulo de lados
+$\lvert d_i \rvert$ e $\lvert d_j \rvert$, e por isso a área dele é o
+tamanho do produto $d_i d_j$.
+
+<CovarianciaProdutoExterno
+  pontos={cenarios}
+  nomes={['X_1', 'X_2']}
+  explorer="produto-externo-cenarios"
+  caption="No plano, os quatro cenários (retorno da ação 1 na horizontal, da ação 2 na vertical, em %) e a média μ = (1, 2). A seta vai de μ até o cenário escolhido: é o desvio. Na tabela ao lado (embaixo, no celular), o produto externo do desvio: na diagonal, os quadrados dos desvios (as variâncias de cada cenário); fora dela, os retângulos dos produtos cruzados, no tom 1 quando o produto é positivo e no tom 2 quando é negativo. O botão Média mostra a média pesada das quatro tabelas, que é Σ."
+/>
+
+Os cenários 1 e 2 dão o mesmo produto externo, e os cenários 3 e 4 também:
+
+$$
+\begin{bmatrix} -2 \\ -3 \end{bmatrix}\begin{bmatrix} -2 & -3 \end{bmatrix} = \begin{bmatrix} 4 & 6 \\ 6 & 9 \end{bmatrix},
+\qquad
+\begin{bmatrix} 2 \\ -1 \end{bmatrix}\begin{bmatrix} 2 & -1 \end{bmatrix} = \begin{bmatrix} 4 & -2 \\ -2 & 1 \end{bmatrix}.
+$$
+
+A média das quatro tabelas, cada uma com peso $\frac{1}{4}$, é a média das
+duas tabelas acima:
+
+$$
+\Sigma = \frac{1}{2}\begin{bmatrix} 4 & 6 \\ 6 & 9 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 4 & -2 \\ -2 & 1 \end{bmatrix} = \begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}.
+$$
+
+Leia a matriz: a ação 1 tem variância 4 (desvio 2), a ação 2 tem variância
+5, e a covariância é 2, positiva, porque os cenários de produto positivo
+pesam mais que os de produto negativo. A correlação é
+$\frac{2}{2 \times \sqrt{5}} \approx 0{,}447$.
+
+**Exemplo e contraexemplo.** $\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}$
+é a matriz de covariância dos cenários. Já
+$\begin{bmatrix} 4 & 2 \\ 3 & 5 \end{bmatrix}$ não é matriz de covariância
+de vetor nenhum: ela diria que $\operatorname{Cov}(X_1, X_2) = 2$ e
+$\operatorname{Cov}(X_2, X_1) = 3$, e as duas são o mesmo número.
+
+**Cuidado: o $\Sigma$ não é somatório.** A letra é a mesma, o sigma
+maiúsculo, mas são dois objetos diferentes. O somatório $\sum$ é um sinal
+de operação, maior, com índices embaixo e em cima. O $\Sigma$ da covariância
+é o nome de uma matriz, escolhido porque o $\sigma^2$ minúsculo já era a
+variância. As duas aparecem juntas o tempo todo: a soma das variâncias de
+todas as coordenadas se escreve $\sum_{i=1}^{n} \Sigma_{ii}$, em que o
+primeiro símbolo soma e o segundo é uma casa da matriz. E mais um aviso: na
+11.13, $\Sigma$ era a matriz diagonal dos valores singulares, em
+$A = U\Sigma V^{\mathsf{T}}$. É outra matriz, e o contexto diz qual é. Alguns
+livros escrevem a matriz de covariância como $\operatorname{Cov}(\mathbf{x})$
+ou $\operatorname{Var}(\mathbf{x})$.
+
+> **Confira.** No dado da seção anterior, com $\mathbf{x} = (X,\ 7 - X)$,
+> calcule $\Sigma$. Use $\operatorname{Var}(X) = \frac{35}{12}$ (12.8).
+
+<details>
+<summary>Resposta</summary>
+
+$\operatorname{Var}(7 - X) = (-1)^2\operatorname{Var}(X) = \frac{35}{12}$.
+Pela bilinearidade da 12.14,
+$\operatorname{Cov}(X, 7 - X) = -\operatorname{Cov}(X, X) = -\frac{35}{12}$
+(a constante 7 não varia e não entra na covariância). Então
+$\Sigma = \frac{35}{12}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$. A
+covariância é negativa: quando a face de cima sobe, a outra coordenada desce.
+
+</details>
+
+## A variância de qualquer combinação é $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$
+
+Volte às duas ações. Quem aplica uma fração $w_1$ do dinheiro na primeira e
+$w_2$ na segunda tem o retorno $w_1X_1 + w_2X_2$. Com o vetor de pesos
+$\mathbf{w} = (w_1,\ w_2)$, essa soma é a linha $\mathbf{w}^{\mathsf{T}}$
+vezes a coluna $\mathbf{x}$: $\mathbf{w}^{\mathsf{T}}\mathbf{x}$. Qual é a
+variância dela?
+
+A conta usa só a linearidade da esperança (12.7). A média de
+$\mathbf{w}^{\mathsf{T}}\mathbf{x}$ é $\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu}$,
+e o desvio é
+
+$$
+\mathbf{w}^{\mathsf{T}}\mathbf{x} - \mathbf{w}^{\mathsf{T}}\boldsymbol{\mu} = \mathbf{w}^{\mathsf{T}}(\mathbf{x} - \boldsymbol{\mu}) = \sum_{i=1}^{n} w_i\,(X_i - \mu_i).
+$$
+
+Para elevar uma soma ao quadrado, multiplique cada parcela de uma cópia por
+cada parcela da outra:
+
+$$
+\big(\mathbf{w}^{\mathsf{T}}(\mathbf{x} - \boldsymbol{\mu})\big)^2 = \sum_{i=1}^{n}\sum_{j=1}^{n} w_i w_j\,(X_i - \mu_i)(X_j - \mu_j).
+$$
+
+Os pesos $w_i w_j$ são números fixos. Pela linearidade, a esperança entra
+na soma e para em cada produto de desvios, que vira a covariância
+$\Sigma_{ij}$:
+
+$$
+\operatorname{Var}(\mathbf{w}^{\mathsf{T}}\mathbf{x}) = \sum_{i=1}^{n}\sum_{j=1}^{n} w_i w_j\,\Sigma_{ij} = \mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}.
+$$
+
+A última igualdade é a forma quadrática da 9.37: a soma dupla de
+$w_i\,\Sigma_{ij}\,w_j$ é a linha vezes a matriz vezes a coluna. Repare na
+soma dupla: os dois $\sum$ somam, e o $\Sigma_{ij}$ é uma casa da matriz.
+Com duas coordenadas, a soma tem quatro parcelas, e as duas do meio são
+iguais:
+
+$$
+\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} = w_1^2\,\Sigma_{11} + 2w_1w_2\,\Sigma_{12} + w_2^2\,\Sigma_{22}.
+$$
+
+É a fórmula de $\operatorname{Var}(aX + bY)$ da 12.14, agora escrita com a
+matriz.
+
+**A carteira da 12.14.** Duas ações com desvio de 20% ao ano (variância
+$0{,}2^2 = 0{,}04$) e correlação 0,5 têm covariância
+$0{,}5 \times 0{,}2 \times 0{,}2 = 0{,}02$. Com metade do dinheiro em cada,
+$\mathbf{w} = (0{,}5;\ 0{,}5)$:
+
+$$
+\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} = 0{,}25 \times 0{,}04 + 2 \times 0{,}25 \times 0{,}02 + 0{,}25 \times 0{,}04 = 0{,}03,
+$$
+
+e o desvio da carteira é $\sqrt{0{,}03} \approx 0{,}173$, os 17,3% da 12.14.
+
+**O desenho: a variância numa direção.** Quando $\mathbf{u}$ tem
+comprimento 1, $\mathbf{u}^{\mathsf{T}}(\mathbf{x} - \boldsymbol{\mu})$ é a
+coordenada da sombra do desvio sobre a reta de $\mathbf{u}$, como na
+projeção da [7.31 Produto escalar](../../geometria/produto-escalar). Então
+$\mathbf{u}^{\mathsf{T}}\Sigma\mathbf{u}$ é a variância das sombras da nuvem
+sobre essa reta. Gire a direção na figura.
+
+<VarianciaNaDirecao
+  sigma={[[2, 1], [1, 2]]}
+  angulo={0}
+  explorer="variancia-na-direcao"
+  caption="Pontos sorteados com Σ = [[2, 1], [1, 2]] e a reta que passa pela média na direção u. Cada ponto deixa a sua sombra na reta (tom 1), e o segmento grosso (tom 3) vai de um desvio-padrão das sombras para cada lado. Com θ = 0°, a variância é Σ₁₁ = 2. Gire: a 45° ela chega a 3, e a 135° cai para 1."
+/>
+
+Com $\mathbf{u} = (\cos\theta,\ \sen\theta)$ e
+$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, a conta dá
+$2\cos^2\theta + 2\cos\theta\sen\theta + 2\sen^2\theta = 2 + \sen(2\theta)$,
+que vai de 1 (em $135^\circ$) a 3 (em $45^\circ$). Esses dois números
+voltam na seção das curvas de nível.
+
+**Variância nunca é negativa, então $\Sigma$ também não deixa.** Como
+$\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$ é a variância de alguma coisa, ele
+é $\ge 0$ para **todo** vetor $\mathbf{w}$. Essa propriedade tem nome.
+
+> **Definição.** Uma matriz simétrica $M$ é **semidefinida positiva** quando
+> $\mathbf{w}^{\mathsf{T}}M\mathbf{w} \ge 0$ para todo vetor $\mathbf{w}$, e
+> **definida positiva** quando, além disso,
+> $\mathbf{w}^{\mathsf{T}}M\mathbf{w} > 0$ para todo $\mathbf{w}$ diferente
+> do vetor nulo.
+>
+> **Toda matriz de covariância é simétrica e semidefinida positiva.**
+
+**Exemplo.** Nos cenários das ações,
+$\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} = 4w_1^2 + 4w_1w_2 + 5w_2^2 = (2w_1 + w_2)^2 + 4w_2^2$,
+uma soma de quadrados, nunca negativa. **Contraexemplo.**
+$M = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ é simétrica e tem a
+diagonal positiva, e mesmo assim não é matriz de covariância de vetor
+nenhum. Com $\mathbf{w} = (1,\ -1)$,
+$\mathbf{w}^{\mathsf{T}}M\mathbf{w} = 1 - 2 \times 2 + 1 = -2$: seria uma
+variância negativa. A causa: a covariância 2 com dois desvios 1 daria
+correlação 2, fora do intervalo de $-1$ a $1$ da 12.14.
+
+> **Confira.** Nos cenários das ações, calcule
+> $\operatorname{Var}(X_1 - X_2)$ pela fórmula, e confira com os quatro
+> valores de $X_1 - X_2$.
+
+<details>
+<summary>Resposta</summary>
+
+Com $\mathbf{w} = (1,\ -1)$: $4 - 2 \times 2 + 5 = 5$. Os valores de
+$X_1 - X_2$ nos quatro cenários são $0$, $-2$, $2$ e $-4$, de média $-1$.
+Os desvios são $1$, $-1$, $3$ e $-3$, e a média dos quadrados é
+$\frac{1 + 1 + 9 + 9}{4} = 5$ ✓.
+
+</details>
+
+## Levar o vetor por uma matriz leva a covariância a $A\Sigma A^{\mathsf{T}}$
+
+A carteira foi uma combinação só. Muitas vezes se calculam várias de uma
+vez: a carteira meio a meio, $Y_1 = 0{,}5X_1 + 0{,}5X_2$, e a diferença
+entre as ações, $Y_2 = X_2 - X_1$. Escrito com matriz, é
+$\mathbf{y} = A\mathbf{x}$, com
+$A = \begin{bmatrix} 0{,}5 & 0{,}5 \\ -1 & 1 \end{bmatrix}$. Que média e que
+covariância tem $\mathbf{y}$?
+
+Considere o caso geral $\mathbf{y} = A\mathbf{x} + \mathbf{b}$, com $A$ uma
+matriz $m \times n$ fixa e $\mathbf{b}$ um vetor fixo.
+
+**A média.** A coordenada $i$ de $\mathbf{y}$ é a linha $i$ de $A$ vezes
+$\mathbf{x}$, mais $b_i$: uma combinação das coordenadas de $\mathbf{x}$ com
+pesos fixos. Pela linearidade da esperança, a média dela é a mesma
+combinação das médias, mais $b_i$. Juntando as coordenadas:
+
+$$
+\mathbb{E}[A\mathbf{x} + \mathbf{b}] = A\boldsymbol{\mu} + \mathbf{b}.
+$$
+
+**A covariância.** O desvio de $\mathbf{y}$ é
+$\mathbf{y} - (A\boldsymbol{\mu} + \mathbf{b}) = A(\mathbf{x} - \boldsymbol{\mu})$:
+o $\mathbf{b}$ se cancela. Pela transposta do produto da 11.7,
+$\big(A(\mathbf{x} - \boldsymbol{\mu})\big)^{\mathsf{T}} = (\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}A^{\mathsf{T}}$,
+e o produto externo do desvio fica
+
+$$
+A(\mathbf{x} - \boldsymbol{\mu})(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}A^{\mathsf{T}}.
+$$
+
+Cada casa dessa matriz é uma soma de casas da matriz do meio,
+multiplicadas por números fixos tirados de $A$. Pela linearidade, a
+esperança passa pelos números fixos e para na matriz do meio, que vira
+$\Sigma$. O resultado:
+
+> **Regra.** Se $\mathbf{x}$ tem média $\boldsymbol{\mu}$ e matriz de
+> covariância $\Sigma$, então $\mathbf{y} = A\mathbf{x} + \mathbf{b}$ tem
+>
+> $$
+> \mathbb{E}[\mathbf{y}] = A\boldsymbol{\mu} + \mathbf{b}, \qquad \Sigma_{\mathbf{y}} = A\Sigma A^{\mathsf{T}}.
+> $$
+>
+> Vale para qualquer distribuição com variâncias finitas, normal ou não.
+
+Duas conferências com casos já conhecidos. Com uma coordenada só, $A$ é um
+número $a$, e a regra dá $a\,\sigma^2\,a = a^2\sigma^2$: a
+$\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$ da 12.8, com o $b$
+sumindo do mesmo jeito. Com $A$ uma linha só, $\mathbf{w}^{\mathsf{T}}$, a
+regra dá $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$, a seção anterior.
+
+**As duas ações.** Antes da conta, uma previsão: a carteira meio a meio
+deve ter variância menor que a da ação 2 (que é 5), porque mistura uma ação
+de variância 4. Primeiro $A\Sigma$, depois vezes $A^{\mathsf{T}}$:
+
+$$
+A\Sigma = \begin{bmatrix} 0{,}5 & 0{,}5 \\ -1 & 1 \end{bmatrix}\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix} = \begin{bmatrix} 3 & 3{,}5 \\ -2 & 3 \end{bmatrix},
+\qquad
+A\Sigma A^{\mathsf{T}} = \begin{bmatrix} 3 & 3{,}5 \\ -2 & 3 \end{bmatrix}\begin{bmatrix} 0{,}5 & -1 \\ 0{,}5 & 1 \end{bmatrix} = \begin{bmatrix} 3{,}25 & 0{,}5 \\ 0{,}5 & 5 \end{bmatrix}.
+$$
+
+A carteira tem variância $3{,}25$, menor que 4 e que 5, como previsto. A
+média é $A\boldsymbol{\mu} = (0{,}5 + 1;\ -1 + 2) = (1{,}5;\ 1)$. A figura
+confere pelos quatro cenários: aperte o botão e veja cada ponto ir para o
+seu $\mathbf{y}$.
+
+<CovarianciaProdutoExterno
+  pontos={cenarios}
+  nomes={['X_1', 'X_2']}
+  nomesY={['Y_1', 'Y_2']}
+  matriz={[[0.5, 0.5], [-1, 1]]}
+  inicial="media"
+  transformado
+  explorer="produto-externo-transformado"
+  caption="Os quatro cenários levados por y = Ax, com Y₁ a carteira meio a meio e Y₂ a diferença X₂ − X₁. Os pontos novos são (−1, 0), (4, 2), (2, −2) e (1, 4). A média pesada dos produtos externos dos desvios novos dá a mesma matriz que a conta AΣAᵀ no painel. O botão Voltar para x desfaz o movimento."
+/>
+
+> **Confira.** Com o mesmo $\Sigma = \begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}$,
+> calcule a covariância de $(X_1 + X_2,\ X_1 - X_2)$.
+
+<details>
+<summary>Resposta</summary>
+
+$A = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$,
+$A\Sigma = \begin{bmatrix} 6 & 7 \\ 2 & -3 \end{bmatrix}$ e
+$A\Sigma A^{\mathsf{T}} = \begin{bmatrix} 13 & -1 \\ -1 & 5 \end{bmatrix}$. A
+variância da soma é $4 + 5 + 2 \times 2 = 13$, a da diferença é 5 (o
+Confira anterior), e a covariância entre as duas é
+$\operatorname{Var}(X_1) - \operatorname{Var}(X_2) = 4 - 5 = -1$.
+
+</details>
+
+## A normal padrão do plano e a receita $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$
+
+Agora a pergunta do simulador, com a ferramenta pronta. O ponto de partida
+é o que o computador sorteia.
+
+**A normal padrão em $\mathbb{R}^n$.** Sorteie $n$ normais padrão
+independentes e junte-as num vetor, $\mathbf{z} = (Z_1, \ldots, Z_n)$. Pela
+12.13, a densidade conjunta de variáveis independentes é o produto das
+densidades, e os expoentes se somam:
+
+$$
+p(\mathbf{z}) = \frac{1}{\sqrt{2\pi}}e^{-z_1^2/2} \times \cdots \times \frac{1}{\sqrt{2\pi}}e^{-z_n^2/2} = \frac{1}{(2\pi)^{n/2}}\,e^{-\mathbf{z}^{\mathsf{T}}\mathbf{z}/2}.
+$$
+
+O $\mathbf{z}^{\mathsf{T}}\mathbf{z} = z_1^2 + \cdots + z_n^2$ é o quadrado
+do comprimento de $\mathbf{z}$. A média é o vetor nulo $\mathbf{0}$. A
+covariância é a identidade $I$: cada variância é 1, e cada covariância é 0,
+porque variáveis independentes têm covariância 0 (12.14). Com $n = 2$, a
+densidade é a $\frac{1}{2\pi}e^{-(z_1^2 + z_2^2)/2}$ da 12.13, e a nuvem é
+redonda.
+
+**A receita.** Leve a nuvem redonda por uma matriz $A$ e desloque por
+$\boldsymbol{\mu}$: $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$. Pela
+regra da seção anterior, com $\Sigma_{\mathbf{z}} = I$:
+
+$$
+\mathbb{E}[\mathbf{x}] = \boldsymbol{\mu}, \qquad \Sigma_{\mathbf{x}} = AIA^{\mathsf{T}} = AA^{\mathsf{T}}.
+$$
+
+> **Definição.** Um vetor aleatório $\mathbf{x}$ tem **distribuição normal
+> multivariada** com média $\boldsymbol{\mu}$ e covariância $\Sigma$,
+> escrito $\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}, \Sigma)$, quando ele
+> pode ser escrito como $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$, com
+> $\mathbf{z}$ normal padrão e $A$ uma matriz fixa tal que
+> $AA^{\mathsf{T}} = \Sigma$. A normal padrão é
+> $\mathcal{N}(\mathbf{0}, I)$.
+
+Nesta lição, $A$ é quadrada. A definição geral aceita uma $A$ com outro
+número de colunas, e nada do que segue muda. O nome **gaussiana** também é
+usado, e o segundo parâmetro de $\mathcal{N}(\boldsymbol{\mu}, \Sigma)$ é a
+matriz de covariância, como o segundo de $\mathcal{N}(\mu, \sigma^2)$ é a
+variância.
+
+Com $n = 1$, a receita é $X = \mu + aZ$ com $a^2 = \sigma^2$: é a
+$\mathcal{N}(\mu, \sigma^2)$ da 12.12. A figura mostra o caso
+$A = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$ e
+$\boldsymbol{\mu} = (1,\ 1)$, ou seja, $X_1 = 1 + 2Z_1$ e
+$X_2 = 1 + Z_1 + Z_2$.
+
+<NuvemDePontos
+  matriz={[[2, 0], [1, 1]]}
+  medias={[1, 1]}
+  elipse
+  animar
+  deslizante
+  explorer="receita-normal-multivariada"
+  caption="A nuvem redonda de z (400 pontos, a matriz no começo é I) vai para a nuvem de x = μ + Az. Os círculos de raio 1 e 2 viram as duas elipses (tom 3). O painel dá A e Σ = AAᵀ. Mexa nas entradas de A e veja Σ mudar."
+/>
+
+A conta: $\Sigma = AA^{\mathsf{T}} = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$.
+O $Z_1$ entra nas duas coordenadas, e é ele que dá a covariância 2. A
+correlação é $\frac{2}{2 \times \sqrt{2}} \approx 0{,}707$.
+
+**Exemplo e contraexemplo.** O par $(1 + 2Z_1,\ 1 + Z_1 + Z_2)$ é
+$\mathcal{N}\left((1,\ 1), \begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}\right)$.
+Agora troque os sorteios normais por sorteios **uniformes** no intervalo de
+$-\sqrt{3}$ a $\sqrt{3}$, independentes. Cada um tem média 0 e variância
+$\frac{(2\sqrt{3})^2}{12} = 1$ (a fórmula da uniforme na 12.11). A regra
+$A\Sigma A^{\mathsf{T}}$ vale para qualquer distribuição, então o vetor
+novo tem a mesma média e a mesma $\Sigma$. Mas ele não é normal: a nuvem
+uniforme é um quadrado, e $A$ leva o quadrado num paralelogramo, com bordas
+retas que nenhum ponto atravessa. Ter $\boldsymbol{\mu}$ e $\Sigma$ não faz
+de um vetor uma normal multivariada: é preciso que o ponto de partida seja a
+nuvem normal padrão.
+
+> **Confira.** Com $A = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ e
+> $\boldsymbol{\mu} = \mathbf{0}$, qual é $\Sigma$? Que forma tem a nuvem?
+
+<details>
+<summary>Resposta</summary>
+
+$\Sigma = AA^{\mathsf{T}} = \begin{bmatrix} 9 & 0 \\ 0 & 4 \end{bmatrix}$.
+$X_1 = 3Z_1$ e $X_2 = 2Z_2$: a nuvem redonda é esticada 3 vezes na
+horizontal e 2 vezes na vertical. Ela fica deitada, uma vez e meia mais
+larga que alta, sem inclinação, porque a covariância é 0.
+
+</details>
+
+## Resolvendo o problema da altura e do peso
+
+O simulador quer
+$\boldsymbol{\mu} = (170,\ 70)$ e a matriz de covariância com as variâncias
+$7^2 = 49$ e $10^2 = 100$ na diagonal e
+$\operatorname{Cov} = \rho\,\sigma_1\sigma_2 = 0{,}5 \times 7 \times 10 = 35$
+fora dela:
+
+$$
+\Sigma = \begin{bmatrix} 49 & 35 \\ 35 & 100 \end{bmatrix}.
+$$
+
+Pela receita, falta achar uma matriz $A$ com $AA^{\mathsf{T}} = \Sigma$. A
+primeira tentativa do motivador usava
+$A = \begin{bmatrix} 7 & 0 \\ 0 & 10 \end{bmatrix}$, que dá covariância 0.
+Para a altura continuar sendo $170 + 7Z_1$, a primeira linha de $A$ fica
+$(7,\ 0)$, e o peso ganha um pedaço de $Z_1$. Escreva
+$A = \begin{bmatrix} a & 0 \\ b & c \end{bmatrix}$ e multiplique:
+
+$$
+AA^{\mathsf{T}} = \begin{bmatrix} a & 0 \\ b & c \end{bmatrix}\begin{bmatrix} a & b \\ 0 & c \end{bmatrix} = \begin{bmatrix} a^2 & ab \\ ab & b^2 + c^2 \end{bmatrix}.
+$$
+
+Igualando casa a casa com $\Sigma$, uma equação de cada vez:
+
+1. $a^2 = 49$, então $a = 7$;
+2. $ab = 35$, então $b = \frac{35}{7} = 5$;
+3. $b^2 + c^2 = 100$, então $c^2 = 100 - 25 = 75$ e
+   $c = \sqrt{75} \approx 8{,}66$.
+
+A resposta da pergunta central:
+
+$$
+\text{altura} = 170 + 7Z_1, \qquad \text{peso} = 70 + 5Z_1 + 8{,}66\,Z_2.
+$$
+
+**A leitura.** O peso tem duas partes. A parte $5Z_1$ usa o mesmo sorteio
+da altura: um passageiro 1 desvio acima na altura ($Z_1 = 1$, 177 cm) ganha
+5 kg nessa parte. A parte $8{,}66\,Z_2$ é a variação do peso que não tem
+nada a ver com a altura.
+
+**Sanidade.** $\operatorname{Var}(\text{peso}) = 5^2 + 8{,}66^2 = 25 + 75 = 100$ ✓,
+porque $Z_1$ e $Z_2$ são independentes e de variância 1.
+$\operatorname{Cov}(\text{altura}, \text{peso}) = 7 \times 5 = 35$ ✓, porque
+só o $Z_1$ aparece nas duas. A correlação é $\frac{35}{7 \times 10} = 0{,}5$ ✓.
+Os três primeiros passageiros da tabela da seção do vetor aleatório saíram
+dessa conta:
+$\mathbf{z} = (1,\ 0)$ dá $(177,\ 75)$, $\mathbf{z} = (0,\ 1)$ dá
+$(170;\ 78{,}7)$ e $\mathbf{z} = (-1;\ 0{,}5)$ dá $(163;\ 69{,}3)$.
+
+<NuvemDePontos
+  matriz={[[7, 0], [5, 8.660254]]}
+  medias={[170, 70]}
+  janela={[130, 210, 30, 110]}
+  elipse
+  marginais
+  nomes={['\\text{altura}', '\\text{peso}']}
+  explorer="motivador-resolvido"
+  caption="Os 400 passageiros da receita altura = 170 + 7Z₁ e peso = 70 + 5Z₁ + 8,66Z₂, com as elipses de nível 1 e 2. Em cima, o histograma das alturas; à direita, o dos pesos, cada um com a sua densidade normal. O painel confere Σ = AAᵀ e mostra a correlação dos pontos sorteados."
+/>
+
+Essa escolha de $A$ com zeros acima da diagonal, achada uma equação de cada
+vez, se chama **fatoração de Cholesky**, e é a que os programas usam para
+sortear normais multivariadas. Ela funciona sempre que $\Sigma$ é definida
+positiva: em duas coordenadas, $c^2 = \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} = \frac{\det \Sigma}{\Sigma_{11}}$
+precisa ser positivo, e é, quando $\det \Sigma > 0$ e $\Sigma_{11} > 0$.
+
+> **Confira.** Se a pesquisa desse correlação 0 entre altura e peso, que
+> $A$ a conta encontraria?
+
+<details>
+<summary>Resposta</summary>
+
+Covariância 0: $ab = 0$ com $a = 7$ dá $b = 0$, e $c^2 = 100$ dá $c = 10$.
+$A = \begin{bmatrix} 7 & 0 \\ 0 & 10 \end{bmatrix}$: a primeira tentativa do
+motivador, que era a certa para correlação 0.
+
+</details>
+
+## A densidade sai da mudança de variáveis
+
+A receita diz como sortear. Para calcular chances, falta a densidade de
+$\mathbf{x}$. A ideia é a da 9.47: $\mathbf{x}$ é a nuvem $\mathbf{z}$
+levada por uma transformação, e a densidade nova é a velha dividida pelo
+fator de área. Nesta seção, $\Sigma$ é **invertível** (a seção sobre
+$\Sigma$ não invertível mostra o que acontece sem isso).
+
+**Passo 1: $A$ também é invertível.** Pela regra do produto da 11.9,
+$\det \Sigma = \det(AA^{\mathsf{T}}) = \det A \times \det A^{\mathsf{T}}$. E
+a transposta tem o mesmo determinante que a matriz: em $2 \times 2$,
+$\det \begin{bmatrix} a & c \\ b & d \end{bmatrix} = ad - cb$, o mesmo
+$ad - bc$ de $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$. A 11.9 não
+trouxe essa regra para outros tamanhos; ela vale em qualquer tamanho, e fica
+citada. Então $\det \Sigma = (\det A)^2$. Com $\Sigma$
+invertível, $\det \Sigma \neq 0$, logo $\det A \neq 0$, e $A$ tem inversa
+(11.9). E o fator de área de $A$ é
+
+$$
+\lvert \det A \rvert = \sqrt{\det \Sigma}.
+$$
+
+**Passo 2: a mudança de variáveis.** A transformação
+$T(\mathbf{z}) = \boldsymbol{\mu} + A\mathbf{z}$ tem jacobiana $A$: a
+coordenada $i$ é $\mu_i + a_{i1}z_1 + \cdots + a_{in}z_n$, e a derivada dela
+em relação a $z_j$ é $a_{ij}$. Pela 9.47,
+$p(\mathbf{x}) = \frac{p(\mathbf{z})}{\lvert \det A \rvert}$, com
+$\mathbf{z}$ o ponto que vai para $\mathbf{x}$. Isolando:
+$\mathbf{z} = A^{-1}(\mathbf{x} - \boldsymbol{\mu})$.
+
+**Passo 3: o expoente.** O expoente de $p(\mathbf{z})$ tem
+$\mathbf{z}^{\mathsf{T}}\mathbf{z}$. Com a transposta do produto (11.7):
+
+$$
+\mathbf{z}^{\mathsf{T}}\mathbf{z} = (\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}(A^{-1})^{\mathsf{T}}A^{-1}(\mathbf{x} - \boldsymbol{\mu}).
+$$
+
+A matriz do meio é $\Sigma^{-1}$. Pela regra da meia e do sapato (11.8),
+$\Sigma^{-1} = (AA^{\mathsf{T}})^{-1} = (A^{\mathsf{T}})^{-1}A^{-1}$. E a
+inversa da transposta é a transposta da inversa, porque
+$A^{\mathsf{T}}(A^{-1})^{\mathsf{T}} = (A^{-1}A)^{\mathsf{T}} = I^{\mathsf{T}} = I$.
+Então $(A^{-1})^{\mathsf{T}}A^{-1} = \Sigma^{-1}$, e
+
+$$
+\mathbf{z}^{\mathsf{T}}\mathbf{z} = (\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu}).
+$$
+
+**Passo 4: juntar.** Escrevendo $\exp(t)$ para $e^{t}$, como os artigos
+fazem quando o expoente é longo:
+
+> **Densidade da normal multivariada.** Se
+> $\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}, \Sigma)$ em $\mathbb{R}^n$,
+> com $\Sigma$ invertível, a densidade de $\mathbf{x}$ no ponto $\mathbf{x}$
+> é
+>
+> $$
+> \mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma) = \frac{1}{(2\pi)^{n/2}\sqrt{\det \Sigma}}\,\exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})\right).
+> $$
+
+Separe as duas escritas: $\mathcal{N}(\boldsymbol{\mu}, \Sigma)$ é o nome da
+distribuição; $\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma)$, com o
+ponto antes do ponto e vírgula, é um **número**, a densidade no ponto
+$\mathbf{x}$. Alguns livros, como o *Mathematics for Machine Learning*,
+escrevem a barra no lugar do ponto e vírgula:
+$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \Sigma)$.
+
+**Cada pedaço da fórmula.**
+
+| pedaço | de onde veio | o que diz |
+|---|---|---|
+| $(2\pi)^{n/2}$ | as $n$ normais padrão de $\mathbf{z}$ | o mesmo número da normal padrão de $\mathbb{R}^n$ |
+| $\sqrt{\det \Sigma}$ | o fator de área $\lvert \det A \rvert$ | a nuvem cobre uma área $\sqrt{\det \Sigma}$ vezes maior, e a densidade fica esse tanto menor |
+| $(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})$ | o $\mathbf{z}^{\mathsf{T}}\mathbf{z}$ | o quadrado da distância de $\mathbf{x}$ a $\boldsymbol{\mu}$ medida em desvios |
+
+A raiz quadrada do último pedaço tem nome nos artigos: **distância de
+Mahalanobis**. Com $n = 1$, $\Sigma$ é o número $\sigma^2$, a inversa é
+$\frac{1}{\sigma^2}$ e $\sqrt{\det \Sigma} = \sigma$. A fórmula vira
+
+$$
+\frac{1}{\sqrt{2\pi}\,\sigma}\exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right),
+$$
+
+a densidade da $\mathcal{N}(\mu, \sigma^2)$ da 12.12 ✓. O
+$\Sigma^{-1}$ faz o papel do $\frac{1}{\sigma^2}$: ele **divide** pela
+variância. Por isso a densidade cai devagar nas direções de variância
+grande.
+
+**A distribuição só depende de $\boldsymbol{\mu}$ e $\Sigma$.** A matriz $A$
+da receita sumiu da fórmula. Duas matrizes diferentes com o mesmo
+$AA^{\mathsf{T}}$ (por exemplo, $A$ e $AQ$, com $Q$ uma rotação da 11.13,
+que cumpre $QQ^{\mathsf{T}} = I$) produzem a mesma densidade, e por isso a
+mesma distribuição. O $\mathcal{N}(\boldsymbol{\mu}, \Sigma)$ não precisa
+dizer qual $A$ foi usada. A razão está na dedução: os passos 1 a 4 só usaram
+$AA^{\mathsf{T}} = \Sigma$ e a inversa de $A$, nunca uma escolha particular
+de $A$. (E toda outra escolha tem essa forma: se $BB^{\mathsf{T}} = \Sigma$,
+a matriz $Q = A^{-1}B$ cumpre $QQ^{\mathsf{T}} = I$, e $B = AQ$.)
+
+**Uma convenção.** Livros de aprendizado de máquina, como o *Mathematics for
+Machine Learning*, definem a normal multivariada direto pela densidade, e
+supõem $\Sigma$ invertível. A definição desta lição, pela receita, dá a mesma
+distribuição quando $\Sigma$ é invertível, e ainda inclui o caso sem inversa
+da seção adiante.
+
+**Um número.** Com $A = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$ e
+$\boldsymbol{\mu} = (1,\ 1)$, da seção anterior,
+$\Sigma = \begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$, $\det \Sigma = 4$ e
+$\Sigma^{-1} = \frac{1}{4}\begin{bmatrix} 2 & -2 \\ -2 & 4 \end{bmatrix} = \begin{bmatrix} 0{,}5 & -0{,}5 \\ -0{,}5 & 1 \end{bmatrix}$.
+No centro, o expoente é 0, e a densidade é
+$\frac{1}{2\pi \times 2} \approx 0{,}0796$. No ponto $(3,\ 2)$, o desvio é
+$(2,\ 1)$, e
+
+$$
+(2,\ 1)\,\Sigma^{-1}\begin{bmatrix} 2 \\ 1 \end{bmatrix} = (2,\ 1)\begin{bmatrix} 0{,}5 \\ 0 \end{bmatrix} = 1,
+\qquad
+\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma) = \frac{e^{-1/2}}{4\pi} \approx 0{,}0483.
+$$
+
+Conferindo pelo caminho de volta: $(2,\ 1) = A(1,\ 0)$, então o ponto veio
+de $\mathbf{z} = (1,\ 0)$, que está a distância 1 da origem, e
+$\mathbf{z}^{\mathsf{T}}\mathbf{z} = 1$ ✓.
+
+<NuvemDePontos
+  matriz={[[2, 0], [1, 1]]}
+  medias={[1, 1]}
+  elipse={[1]}
+  animar
+  explorer="densidade-fator-de-area"
+  caption="O círculo de raio 1 (área π) é levado por A na elipse de nível 1 (área 2π, porque |det A| = 2). Os pontos que estavam dentro do círculo são os mesmos que ficam dentro da elipse: a chance não muda (cerca de 39,3%), e a mesma chance, numa área duas vezes maior, dá densidade duas vezes menor. O painel mostra det Σ = 4 = (det A)²."
+/>
+
+A chance de cair dentro do círculo de raio $k$ é a da 12.13, pelas polares
+da 9.46:
+$P(Z_1^2 + Z_2^2 \le k^2) = \int_0^{2\pi}\int_0^{k} \frac{1}{2\pi}e^{-r^2/2}\,r\,dr\,d\theta = 1 - e^{-k^2/2}$.
+Com $k = 1$, $1 - e^{-1/2} \approx 0{,}393$. Como $\mathbf{x}$ cai dentro da
+elipse exatamente quando $\mathbf{z}$ cai dentro do círculo, a chance da
+elipse é a mesma.
+
+> **Confira.** Com $\Sigma = \begin{bmatrix} 9 & 0 \\ 0 & 4 \end{bmatrix}$,
+> quanto vale a densidade no centro $\boldsymbol{\mu}$? E se $\Sigma$ fosse
+> $4$ vezes maior?
+
+<details>
+<summary>Resposta</summary>
+
+$\det \Sigma = 36$ e $\sqrt{\det \Sigma} = 6$. No centro, o expoente é 0, e
+a densidade é $\frac{1}{2\pi \times 6} \approx 0{,}0265$. Com $4\Sigma$, o
+determinante fica $4^2 \times 36$ (em $2 \times 2$, multiplicar a matriz por
+4 multiplica o determinante por $4^2$), a raiz fica $4 \times 6 = 24$, e a
+densidade no centro cai para um quarto: cada desvio dobrou, e a área da
+nuvem ficou 4 vezes maior.
+
+</details>
+
+## As curvas de nível são elipses com eixos nos autovetores de $\Sigma$
+
+A densidade só depende de $\mathbf{x}$ pelo expoente
+$q(\mathbf{x}) = (\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})$.
+Então ela é constante onde $q$ é constante. A **curva de nível** $k$ é a
+curva $q(\mathbf{x}) = k^2$. Pelo passo 3, $q(\mathbf{x}) = \mathbf{z}^{\mathsf{T}}\mathbf{z}$,
+e essa curva é a imagem por $\boldsymbol{\mu} + A\mathbf{z}$ do círculo de
+raio $k$. A 11.13 mostrou que uma matriz leva o círculo numa **elipse**. As
+elipses das figuras anteriores são essas curvas.
+
+Falta saber para onde a elipse aponta e quanto mede. A resposta está nos
+autovetores de $\Sigma$, e a conta usa três fatos já vistos.
+
+1. $\Sigma$ é simétrica. Pela 11.13, ela tem dois autovetores
+   perpendiculares, $\mathbf{v}_1$ e $\mathbf{v}_2$, que podem ser
+   escolhidos com comprimento 1, com autovalores $\lambda_1 \ge \lambda_2$.
+2. Os autovalores são a variância nas direções dos autovetores:
+   $\mathbf{v}_i^{\mathsf{T}}\Sigma\mathbf{v}_i = \mathbf{v}_i^{\mathsf{T}}(\lambda_i\mathbf{v}_i) = \lambda_i\,\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_i = \lambda_i$.
+   Como variância nunca é negativa, $\lambda_i \ge 0$. Com $\Sigma$
+   invertível, os dois são positivos ($\det \Sigma = \lambda_1\lambda_2$,
+   pela 11.11).
+3. A inversa tem os mesmos autovetores, com os autovalores invertidos: de
+   $\Sigma\mathbf{v}_i = \lambda_i\mathbf{v}_i$, aplique $\Sigma^{-1}$ dos
+   dois lados e divida por $\lambda_i$:
+   $\Sigma^{-1}\mathbf{v}_i = \frac{1}{\lambda_i}\mathbf{v}_i$.
+
+Agora escreva o desvio na base dos autovetores,
+$\mathbf{x} - \boldsymbol{\mu} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2$. Pelo
+fato 3,
+$\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu}) = \frac{c_1}{\lambda_1}\mathbf{v}_1 + \frac{c_2}{\lambda_2}\mathbf{v}_2$.
+Faça o produto com $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$. Os produtos
+cruzados somem, porque $\mathbf{v}_1^{\mathsf{T}}\mathbf{v}_2 = 0$, e
+$\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_i = 1$:
+
+$$
+q(\mathbf{x}) = \frac{c_1^2}{\lambda_1} + \frac{c_2^2}{\lambda_2}.
+$$
+
+A curva $q = k^2$ é formada pelos pontos com
+$c_1 = k\sqrt{\lambda_1}\cos t$ e $c_2 = k\sqrt{\lambda_2}\sen t$, para $t$
+de 0 a $2\pi$ (substitua e confira: sai $k^2\cos^2 t + k^2\sen^2 t = k^2$).
+É o círculo de raio $k$ esticado $\sqrt{\lambda_1}$ vezes na direção de
+$\mathbf{v}_1$ e $\sqrt{\lambda_2}$ vezes na direção de $\mathbf{v}_2$.
+
+> **Curvas de nível.** Se $\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}, \Sigma)$
+> com $\Sigma$ invertível, a curva de nível
+> $(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu}) = k^2$
+> é uma elipse de centro $\boldsymbol{\mu}$, com os eixos nas direções dos
+> autovetores $\mathbf{v}_1$ e $\mathbf{v}_2$ de $\Sigma$ e semieixos
+> $k\sqrt{\lambda_1}$ e $k\sqrt{\lambda_2}$. A chance de $\mathbf{x}$ cair
+> dentro dela é $1 - e^{-k^2/2}$.
+
+O semieixo maior está na direção de maior variância. É a direção de $45^\circ$
+da figura da variância numa direção, com
+$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$: lá, a variância
+chegava a 3 em $45^\circ$ e caía a 1 em $135^\circ$. São os autovalores
+$\lambda_1 = 3$ e $\lambda_2 = 1$, com autovetores
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1,\ 1)$ e
+$\mathbf{v}_2 = \frac{1}{\sqrt{2}}(-1,\ 1)$, da reativação 6. As elipses de
+nível 1 e 2 têm semieixos $\sqrt{3} \approx 1{,}73$ e 1, e
+$2\sqrt{3} \approx 3{,}46$ e 2. Mexa na matriz da figura e veja os eixos
+acompanharem.
+
+<NuvemDePontos
+  matriz={A7}
+  elipse
+  autovetores
+  deslizante
+  explorer="elipses-autovetores"
+  caption="Uma nuvem com Σ = AAᵀ = [[2, 1], [1, 2]], as elipses de nível 1 e 2 (tom 3) e os eixos tracejados nas direções dos autovetores v₁ e v₂, cada um com meio comprimento 2√λ. Mexa nas entradas de A: os eixos continuam perpendiculares, e nenhum autovalor fica negativo."
+/>
+
+**Exemplo e contraexemplo.** Com $\Sigma = \begin{bmatrix} 9 & 0 \\ 0 & 4 \end{bmatrix}$,
+os autovetores são $\mathbf{e}_1$ e $\mathbf{e}_2$, e a elipse de nível 1 é
+deitada, com semieixos 3 e 2. Com $\Sigma = 4I$, todo vetor é autovetor, e a
+“elipse” de nível $k$ é o círculo de raio $2k$. O contraexemplo vem de uma
+matriz que não é de covariância: se $\Sigma$ não fosse simétrica, os
+autovetores poderiam não ser perpendiculares (11.13), e eles não poderiam
+ser os eixos de uma elipse, que são sempre perpendiculares. Isso nunca
+acontece com uma matriz de covariância.
+
+> **Confira.** Uma normal multivariada tem
+> $\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Que fração dos
+> pontos fica fora da elipse de nível 2? Qual é a variância de
+> $X_1 + X_2$, e por que ela é o dobro de $\lambda_1$?
+
+<details>
+<summary>Resposta</summary>
+
+Dentro: $1 - e^{-2} \approx 0{,}865$. Fora: $e^{-2} \approx 0{,}135$, cerca
+de 13,5%. A variância de $X_1 + X_2$ é, com $\mathbf{w} = (1,\ 1)$,
+$2 + 2 \times 1 + 2 = 6$. O vetor $(1,\ 1)$ é $\sqrt{2}\,\mathbf{v}_1$, e
+multiplicar o vetor de pesos por $\sqrt{2}$ multiplica
+$\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$ por $(\sqrt{2})^2 = 2$:
+$2 \times \lambda_1 = 6$ ✓.
+
+</details>
+
+## Esticar e girar a nuvem redonda produz toda matriz de covariância
+
+A lição mostrou que toda matriz de covariância é simétrica e semidefinida
+positiva. Vale a volta (a construção abaixo é feita com duas coordenadas; com
+$n$ coordenadas, os autovetores perpendiculares de uma matriz simétrica
+continuam existindo, e a conta é a mesma, mas esse fato fica citado): **toda** matriz simétrica e semidefinida positiva é
+a matriz de covariância de alguma normal multivariada. A prova constrói
+uma $A$ com $AA^{\mathsf{T}} = \Sigma$, e são os autovetores que dão a
+construção. Ela é feita em dois movimentos, como diz o título.
+
+1. **Esticar.** Multiplique $\mathbf{z}$ pela matriz diagonal
+   $\Lambda^{1/2} = \begin{bmatrix} \sqrt{\lambda_1} & 0 \\ 0 & \sqrt{\lambda_2} \end{bmatrix}$.
+   A nuvem redonda vira uma elipse deitada, com semieixos
+   $\sqrt{\lambda_1}$ e $\sqrt{\lambda_2}$ nos eixos $\mathbf{e}_1$ e
+   $\mathbf{e}_2$. Os autovalores nunca são negativos (fato 2 da seção
+   anterior), então as raízes existem.
+2. **Girar.** Multiplique pela matriz $V$ cujas colunas são $\mathbf{v}_1$ e
+   $\mathbf{v}_2$. Ela leva $\mathbf{e}_1$ em $\mathbf{v}_1$ e $\mathbf{e}_2$
+   em $\mathbf{v}_2$. Como as colunas têm comprimento 1 e são
+   perpendiculares, $V$ é ortogonal (11.13): ela gira ou espelha, sem mudar
+   comprimentos.
+
+A matriz que faz os dois é $A = V\Lambda^{1/2}$. Confira que ela serve.
+Pela transposta do produto, $A^{\mathsf{T}} = \Lambda^{1/2}V^{\mathsf{T}}$,
+porque uma diagonal é a sua própria transposta. Então
+$AA^{\mathsf{T}} = V\Lambda^{1/2}\Lambda^{1/2}V^{\mathsf{T}} = V\Lambda V^{\mathsf{T}}$,
+com $\Lambda$ a diagonal dos autovalores. A diagonalização da 11.11 escreve
+$\Sigma = V\Lambda V^{-1}$, e a 11.13 diz que, numa matriz ortogonal,
+$V^{-1} = V^{\mathsf{T}}$. Então $AA^{\mathsf{T}} = \Sigma$ ✓.
+
+**O exemplo de sempre.** Com $\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$:
+esticar por $\sqrt{3}$ na horizontal e por 1 na vertical, depois girar
+$45^\circ$. As colunas de $A$ são $\sqrt{3}\,\mathbf{v}_1 \approx (1{,}22;\ 1{,}22)$
+e $1 \times \mathbf{v}_2 \approx (-0{,}71;\ 0{,}71)$. Conferindo:
+$AA^{\mathsf{T}}$ tem na diagonal $1{,}5 + 0{,}5 = 2$ e fora dela
+$1{,}5 - 0{,}5 = 1$ ✓. As duas figuras mostram os dois movimentos, um de
+cada vez.
+
+<NuvemDePontos
+  matriz={[[Math.sqrt(3), 0], [0, 1]]}
+  elipse
+  animar
+  explorer="so-esticar"
+  caption="Primeiro movimento: esticar a nuvem redonda √3 ≈ 1,73 vezes na horizontal. A elipse fica deitada, com Σ = [[3, 0], [0, 1]]."
+/>
+
+<NuvemDePontos
+  matriz={A7}
+  elipse
+  autovetores
+  animar
+  explorer="esticar-e-girar"
+  caption="Os dois movimentos juntos, A = VΛ^(1/2): a nuvem esticada √3 vezes e girada 45°. A animação faz os dois ao mesmo tempo; o quadro final é a elipse do primeiro desenho, girada até os eixos caírem sobre v₁ e v₂. Σ = [[2, 1], [1, 2]]."
+/>
+
+Essa construção é a ideia central da lição dita de outro jeito: **toda
+normal multivariada é uma nuvem de normais padrão independentes, esticada
+em direções perpendiculares e girada**. A fatoração de Cholesky da seção do
+simulador dá outra $A$ para a mesma $\Sigma$. As duas produzem a mesma
+distribuição, como a seção da densidade mostrou.
+
+> **Confira.** Qual $A = V\Lambda^{1/2}$ serve para
+> $\Sigma = \begin{bmatrix} 9 & 0 \\ 0 & 4 \end{bmatrix}$? Precisa girar?
+
+<details>
+<summary>Resposta</summary>
+
+Os autovetores são $\mathbf{e}_1$ e $\mathbf{e}_2$, então $V = I$ e não há
+giro. $A = \Lambda^{1/2} = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$:
+só esticar. É a matriz do Confira da receita.
+
+</details>
+
+## Sem inversa, a nuvem cai numa reta e não há densidade
+
+A fórmula da densidade divide por $\sqrt{\det \Sigma}$ e usa $\Sigma^{-1}$.
+Quando $\det \Sigma = 0$, nenhum dos dois existe. O que é essa nuvem?
+
+Um caso concreto: a temperatura de uma sala, em graus Celsius, é
+$C \sim \mathcal{N}(25, 4)$, e um segundo sensor mede a mesma temperatura
+em Fahrenheit, $F = 32 + 1{,}8\,C$. O vetor $\mathbf{x} = (C, F)$ cumpre a
+receita, com $C = 25 + 2Z_1$ e $F = 77 + 3{,}6\,Z_1$:
+
+$$
+\mathbf{x} = \begin{bmatrix} 25 \\ 77 \end{bmatrix} + \begin{bmatrix} 2 & 0 \\ 3{,}6 & 0 \end{bmatrix}\mathbf{z},
+\qquad
+\Sigma = \begin{bmatrix} 4 & 7{,}2 \\ 7{,}2 & 12{,}96 \end{bmatrix},
+\qquad
+\det \Sigma = 4 \times 12{,}96 - 7{,}2^2 = 0.
+$$
+
+Pela definição, $\mathbf{x}$ é uma normal multivariada. Mas todo ponto dele
+está na reta $F = 32 + 1{,}8\,C$. A variância de
+$\mathbf{w}^{\mathsf{T}}\mathbf{x}$ com $\mathbf{w} = (1{,}8;\ -1)$ mostra
+isso pela conta:
+$1{,}8^2 \times 4 - 2 \times 1{,}8 \times 7{,}2 + 12{,}96 = 12{,}96 - 25{,}92 + 12{,}96 = 0$.
+Variância 0 quer dizer que $1{,}8\,C - F$ não varia: vale $-32$ em todo
+sorteio.
+
+<NuvemDePontos
+  matriz={[[2, 0], [3.6, 0]]}
+  medias={[25, 77]}
+  elipse
+  nomes={['C', 'F']}
+  explorer="sigma-nao-invertivel"
+  caption="A mesma temperatura medida em Celsius (horizontal) e em Fahrenheit (vertical). Os 400 pontos caem todos na reta F = 32 + 1,8C, e as elipses de nível se achatam em segmentos. O painel mostra det Σ = 0 e λ₂ = 0."
+/>
+
+**Por que não há densidade.** Uma densidade dá a chance de uma região pela
+integral dupla sobre ela (12.13). Uma reta tem área 0, e a integral dupla
+de qualquer função sobre uma região de área 0 é 0. Mas a chance de cair na
+reta é 1. Nenhuma função $p(x, y)$ dá conta disso. O vetor existe, tem
+média e covariância, e não tem densidade no plano.
+
+A ligação com os autovalores: $\det \Sigma = \lambda_1\lambda_2$ (11.11),
+então $\Sigma$ é não invertível exatamente quando $\lambda_2 = 0$, ou seja,
+quando existe uma direção $\mathbf{v}_2$ com variância 0. Para uma matriz de
+covariância, as três frases dizem a mesma coisa: $\Sigma$ é invertível;
+$\Sigma$ é definida positiva; nenhuma combinação
+$\mathbf{w}^{\mathsf{T}}\mathbf{x}$ com $\mathbf{w}$ diferente do vetor nulo
+é constante.
+
+> **Confira.** O vetor do dado, $\mathbf{x} = (X,\ 7 - X)$, tem
+> $\Sigma = \frac{35}{12}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$.
+> Calcule $\det \Sigma$ e ache um $\mathbf{w}$ com variância 0. Esse
+> $\mathbf{x}$ é uma normal multivariada?
+
+<details>
+<summary>Resposta</summary>
+
+$\det \Sigma = \left(\frac{35}{12}\right)^2(1 \times 1 - (-1) \times (-1)) = 0$.
+Com $\mathbf{w} = (1,\ 1)$: $\frac{35}{12}(1 - 2 + 1) = 0$, porque
+$X + (7 - X) = 7$ sempre. Não é normal multivariada: a coordenada $X$ só
+assume seis valores, e uma normal assume qualquer valor. A falta de inversa
+não tem nada a ver com ser normal; ela aparece sempre que uma combinação das
+coordenadas é constante.
+
+</details>
+
+## Toda combinação das coordenadas de uma normal multivariada é normal
+
+A seção da variância numa direção deu a variância de
+$\mathbf{w}^{\mathsf{T}}\mathbf{x}$ para qualquer vetor. Para uma normal
+multivariada, dá para dizer mais: a **distribuição** inteira.
+
+> **Teorema.** Se $\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}, \Sigma)$ e
+> $\mathbf{w}$ é um vetor fixo com $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} > 0$,
+> então
+> $\mathbf{w}^{\mathsf{T}}\mathbf{x} \sim \mathcal{N}(\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu},\ \mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w})$.
+> Se $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} = 0$,
+> $\mathbf{w}^{\mathsf{T}}\mathbf{x}$ é a constante
+> $\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu}$.
+
+A média e a variância já são conhecidas. O que é novo é a forma: a
+combinação é **normal**. A figura mostra as sombras da nuvem numa direção e
+o histograma delas, com a densidade normal por cima.
+
+<VarianciaNaDirecao
+  sigma={[[2, 1], [1, 2]]}
+  angulo={30}
+  histograma
+  explorer="combinacao-normal"
+  caption="As sombras da nuvem na direção u e, embaixo, o histograma delas com a densidade N(0, uᵀΣu) por cima (tom 3). Gire a direção: a largura do sino muda, entre os desvios 1 e √3, e o histograma continua com a forma do sino."
+/>
+
+**A prova, em duas coordenadas.** Escreva $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$.
+Então $\mathbf{w}^{\mathsf{T}}\mathbf{x} = \mathbf{w}^{\mathsf{T}}\boldsymbol{\mu} + \mathbf{w}^{\mathsf{T}}A\mathbf{z}$.
+Chame de $\mathbf{a}$ a coluna $A^{\mathsf{T}}\mathbf{w}$, de modo que
+$\mathbf{w}^{\mathsf{T}}A\mathbf{z} = \mathbf{a}^{\mathsf{T}}\mathbf{z} = a_1Z_1 + a_2Z_2$.
+O comprimento de $\mathbf{a}$ cumpre
+$\lVert \mathbf{a} \rVert^2 = \mathbf{a}^{\mathsf{T}}\mathbf{a} = \mathbf{w}^{\mathsf{T}}AA^{\mathsf{T}}\mathbf{w} = \mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$.
+Se ele é 0, $\mathbf{a}$ é o vetor nulo e a combinação é a constante
+$\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu}$. Se não, faltam quatro passos
+para mostrar que $a_1Z_1 + a_2Z_2$ é normal.
+
+1. **Uma rotação que leva $\mathbf{a}$ para o eixo.** Seja
+   $\mathbf{u} = \frac{\mathbf{a}}{\lVert \mathbf{a} \rVert}$, de comprimento
+   1, e $Q = \begin{bmatrix} u_1 & u_2 \\ -u_2 & u_1 \end{bmatrix}$. As
+   colunas de $Q$ têm comprimento 1 e são perpendiculares: $Q$ é
+   ortogonal, com $\det Q = u_1^2 + u_2^2 = 1$ (uma rotação, 11.13).
+2. **A nuvem girada continua sendo a normal padrão.** Seja
+   $\mathbf{z}' = Q\mathbf{z}$. Pela 9.47, com $\lvert \det Q \rvert = 1$ e
+   $Q^{-1} = Q^{\mathsf{T}}$, a densidade de $\mathbf{z}'$ no ponto
+   $\mathbf{s}$ é a de $\mathbf{z}$ no ponto $Q^{\mathsf{T}}\mathbf{s}$:
+   $\frac{1}{2\pi}e^{-\lVert Q^{\mathsf{T}}\mathbf{s} \rVert^2/2}$. Uma matriz
+   ortogonal não muda comprimentos (11.13), e $Q^{\mathsf{T}}$ também é
+   ortogonal. Então a densidade é $\frac{1}{2\pi}e^{-\lVert \mathbf{s} \rVert^2/2}$,
+   a mesma de antes: a nuvem redonda girada é a mesma nuvem redonda.
+3. **A primeira coordenada é normal padrão.** A densidade de $\mathbf{z}'$
+   é um produto de duas densidades normais padrão, uma em cada coordenada.
+   Pela 12.13, $Z_1'$ e $Z_2'$ são independentes e normais padrão.
+4. **Voltar.** A primeira linha de $Q$ é $\mathbf{u}^{\mathsf{T}}$, então
+   $Z_1' = \mathbf{u}^{\mathsf{T}}\mathbf{z}$, e
+   $\mathbf{a}^{\mathsf{T}}\mathbf{z} = \lVert \mathbf{a} \rVert\,Z_1'$.
+   Pela 12.12, um múltiplo $\sigma Z$ de uma normal padrão é
+   $\mathcal{N}(0, \sigma^2)$. Aqui $\sigma = \lVert \mathbf{a} \rVert$, e a
+   variância é $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w}$.
+
+Somando $\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu}$, que só desloca, sai o
+teorema. Em $\mathbb{R}^n$, a prova é a mesma, com uma matriz ortogonal
+$n \times n$ cuja primeira linha é $\mathbf{u}^{\mathsf{T}}$ (ela existe, e
+fica citado).
+
+**Três consequências.**
+
+- **Cada coordenada é normal.** Com $\mathbf{w} = \mathbf{e}_i$,
+  $X_i \sim \mathcal{N}(\mu_i, \Sigma_{ii})$. Nos histogramas das bordas do
+  simulador, a altura é $\mathcal{N}(170, 49)$ e o peso é
+  $\mathcal{N}(70, 100)$.
+- **Uma matriz leva normal multivariada em normal multivariada.**
+  $B\mathbf{x} + \mathbf{c} = (B\boldsymbol{\mu} + \mathbf{c}) + (BA)\mathbf{z}$
+  ainda cumpre a receita, agora com a matriz $BA$. Pela regra da
+  covariância, $B\mathbf{x} + \mathbf{c} \sim \mathcal{N}(B\boldsymbol{\mu} + \mathbf{c},\ B\Sigma B^{\mathsf{T}})$.
+- **A soma de normais independentes é normal.** Se
+  $X \sim \mathcal{N}(\mu_1, \sigma_1^2)$ e $Y \sim \mathcal{N}(\mu_2, \sigma_2^2)$
+  são **independentes**, as padronizadas $Z_1 = \frac{X - \mu_1}{\sigma_1}$ e
+  $Z_2 = \frac{Y - \mu_2}{\sigma_2}$ são normais padrão independentes (a
+  densidade conjunta continua sendo um produto). Então
+  $(X, Y) = (\mu_1, \mu_2) + \begin{bmatrix} \sigma_1 & 0 \\ 0 & \sigma_2 \end{bmatrix}\mathbf{z}$
+  é normal multivariada, e com $\mathbf{w} = (1,\ 1)$:
+  $X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$.
+
+**Um prazo.** Um pedido passa por duas etapas independentes: a separação,
+$X \sim \mathcal{N}(30, 16)$ minutos, e a entrega,
+$Y \sim \mathcal{N}(20, 9)$ minutos. A previsão: as médias somam 50, e o
+desvio do total deve ficar entre o maior dos dois (4) e a soma deles (7). A
+conta: $X + Y \sim \mathcal{N}(50, 25)$, com desvio 5. A chance de o pedido
+passar de 60 minutos é
+$P(X + Y > 60) = 1 - \Phi\left(\frac{60 - 50}{5}\right) = 1 - \Phi(2) \approx 2{,}28\%$.
+Somam-se as **variâncias**, e não os desvios: $16 + 9 = 25$.
+
+> **Confira.** $X \sim \mathcal{N}(10, 9)$ e $Y \sim \mathcal{N}(4, 16)$ são
+> independentes. Que distribuição tem $X - Y$?
+
+<details>
+<summary>Resposta</summary>
+
+Com $\mathbf{w} = (1,\ -1)$: média $10 - 4 = 6$, variância
+$9 + (-1)^2 \times 16 = 25$. $X - Y \sim \mathcal{N}(6, 25)$. A variância da
+diferença também é a **soma** das variâncias: subtrair $Y$ também espalha.
+Quem calculou $9 - 16 = -7$ chegou a uma variância negativa, que denuncia o
+erro.
+
+</details>
+
+## Duas normais nem sempre formam uma normal multivariada
+
+A soma de normais independentes é normal. E se as duas forem normais, mas
+não independentes? O teorema da seção anterior exige que o **vetor** seja
+normal multivariado, e isso é mais do que cada coordenada ser normal.
+
+**O contraexemplo.** Sorteie $X \sim \mathcal{N}(0, 1)$ e, separadamente,
+um sinal $S$ que vale $1$ ou $-1$ com chance $\frac{1}{2}$ cada. Faça
+$Y = SX$: metade das vezes $Y$ é o próprio $X$, metade das vezes é $-X$.
+
+- **$Y$ é normal padrão.** A normal padrão é simétrica: $-X$ tem a mesma
+  distribuição que $X$. Então, valendo $X$ ou $-X$, $Y$ tem a distribuição
+  de $X$. Pela probabilidade total (12.5),
+  $P(Y \le t) = \frac{1}{2}P(X \le t) + \frac{1}{2}P(-X \le t) = \frac{1}{2}\Phi(t) + \frac{1}{2}\Phi(t) = \Phi(t)$.
+- **$X + Y$ não é normal.** $X + Y = (1 + S)X$. Quando $S = -1$, a soma é
+  exatamente 0. Isso tem chance $\frac{1}{2}$. Uma variável normal dá
+  chance 0 a cada valor isolado (12.11), então $X + Y$ não é normal. E também
+  não é constante, porque quando $S = 1$ ela vale $2X$.
+
+Se $(X, Y)$ fosse normal multivariado, o teorema obrigaria $X + Y$ a ser
+normal ou constante. Então $(X, Y)$ **não** é normal multivariado, embora
+$X$ e $Y$ sejam normais.
+
+<NormaisSemNormalConjunta
+  explorer="normais-sem-normal-conjunta"
+  caption="Os pares (X, Y) com Y = SX. Os pontos caem só nas duas diagonais: na y = x quando S = 1 (tom 1) e na y = −x quando S = −1 (tom 2). Os histogramas das bordas têm a forma do sino: cada uma, sozinha, é normal padrão. Embaixo, X + Y: os pontos da diagonal y = −x dão soma exatamente 0 (a seta), metade de todos, e o resto se espalha como 2X."
+/>
+
+**A covariância é 0, e mesmo assim são dependentes.** Como $S$ é
+independente de $X$, e $\mathbb{E}[S] = 0$ e $\mathbb{E}[X^2] = 1$:
+$\operatorname{Cov}(X, Y) = \mathbb{E}[XY] = \mathbb{E}[S X^2] = \mathbb{E}[S]\,\mathbb{E}[X^2] = 0$
+(a esperança do produto de variáveis independentes é o produto das
+esperanças: a 12.13 provou a regra no caso discreto, e ela vale em geral).
+Mas
+$\lvert Y \rvert = \lvert X \rvert$ sempre. Saber $X$ diz o tamanho de $Y$.
+Pela conta: $P(\lvert X \rvert \le 1 \text{ e } \lvert Y \rvert > 1) = 0$,
+enquanto o produto das duas chances seria
+$0{,}6827 \times 0{,}3173 \approx 0{,}217$. A fatoração da 12.13 falha.
+
+> **Confira.** Olhando só os dois histogramas das bordas da figura, dá para
+> saber que a nuvem tem a forma de um X? O que isso diz sobre as marginais?
+
+<details>
+<summary>Resposta</summary>
+
+Não. Os dois histogramas são sinos, iguais aos de duas normais padrão
+independentes, que dariam uma nuvem redonda. As marginais não determinam a
+conjunta, como a 12.13 mostrou com tabelas. Aqui, duas conjuntas muito
+diferentes (o X e a nuvem redonda) têm as mesmas marginais normais.
+
+</details>
+
+## Na normal multivariada, covariância zero dá independência
+
+A 12.14 avisou que, em geral, covariância 0 não implica independência. A seção
+anterior deu mais um caso, com duas normais. Mas existe uma situação em que
+a implicação vale.
+
+> **Teorema.** Se $\mathbf{x} = (X_1, \ldots, X_n)$ tem distribuição normal
+> multivariada **e** $\operatorname{Cov}(X_i, X_j) = 0$ para todo par
+> $i \neq j$, então $X_1, \ldots, X_n$ são independentes.
+
+**A prova, com $\Sigma$ invertível e duas coordenadas.** Covariâncias 0
+deixam $\Sigma = \begin{bmatrix} \sigma_1^2 & 0 \\ 0 & \sigma_2^2 \end{bmatrix}$,
+com $\sigma_1, \sigma_2 > 0$. Então $\det \Sigma = \sigma_1^2\sigma_2^2$, a
+inversa é a diagonal com $\frac{1}{\sigma_1^2}$ e $\frac{1}{\sigma_2^2}$, e
+o expoente vira uma soma de dois pedaços, um com cada variável:
+
+$$
+(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu}) = \frac{(x_1 - \mu_1)^2}{\sigma_1^2} + \frac{(x_2 - \mu_2)^2}{\sigma_2^2}.
+$$
+
+A exponencial de uma soma é o produto das exponenciais, e a densidade se
+separa:
+
+$$
+\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma) = \frac{1}{\sqrt{2\pi}\,\sigma_1}e^{-(x_1 - \mu_1)^2/(2\sigma_1^2)} \times \frac{1}{\sqrt{2\pi}\,\sigma_2}e^{-(x_2 - \mu_2)^2/(2\sigma_2^2)} = \mathcal{N}(x_1; \mu_1, \sigma_1^2)\,\mathcal{N}(x_2; \mu_2, \sigma_2^2).
+$$
+
+A densidade conjunta é o produto das marginais em **todo** ponto do plano:
+é a independência da 12.13. Com $n$ coordenadas, o expoente vira uma soma de $n$ pedaços, e a conta é a
+mesma. (Se alguma variância for 0, aquela coordenada é constante, e uma
+constante é independente de qualquer variável.)
+
+<NuvemDePontos
+  rho={0}
+  desvios={[1, 2]}
+  elipse
+  marginais
+  explorer="covariancia-zero-independencia"
+  caption="Uma normal multivariada com Σ = [[1, 0], [0, 4]]: as elipses de nível ficam de pé, com os eixos nas direções horizontal e vertical. Em qualquer faixa vertical, a distribuição dos pontos na vertical é a mesma: saber X₁ não muda nada sobre X₂."
+/>
+
+Compare com a nuvem em forma de X da seção anterior: as duas têm
+covariância 0 e marginais normais. A diferença é que esta é uma normal
+multivariada e aquela não. A hipótese do teorema é sobre o **vetor**, não
+sobre cada coordenada.
+
+> **Confira.** $\mathbf{x} \sim \mathcal{N}\left(\mathbf{0}, \begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix}\right)$.
+> Quanto vale $P(X_1 > 0 \text{ e } X_2 > 0)$?
+
+<details>
+<summary>Resposta</summary>
+
+Pelo teorema, $X_1$ e $X_2$ são independentes, e a chance de cada uma
+passar de 0 é $\frac{1}{2}$ (normal centrada em 0). A chance das duas é
+$\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$.
+
+</details>
+
+## Nos artigos: a receita com $\odot$, a reparametrização e o ruído
+
+Quando $A$ é diagonal, os artigos não escrevem a matriz. Eles usam o
+**produto coordenada a coordenada**, o símbolo $\odot$: multiplique a
+primeira coordenada pela primeira, a segunda pela segunda, e assim por
+diante.
+
+$$
+(a_1,\ a_2) \odot (b_1,\ b_2) = (a_1b_1,\ a_2b_2).
+$$
+
+Ele não é o produto escalar, que soma os produtos e dá um número: o
+$\odot$ dá um vetor do mesmo tamanho. Ele dá o mesmo que a matriz diagonal
+com os $a_i$ vezes o vetor $\mathbf{b}$. Por isso a receita com
+$A = \begin{bmatrix} \sigma_1 & 0 \\ 0 & \sigma_2 \end{bmatrix}$ se escreve
+
+$$
+\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}, \qquad \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, I),
+$$
+
+em que $\boldsymbol{\sigma}$ é o vetor dos **desvios** (não das
+variâncias), e $\boldsymbol{\varepsilon}$ faz o papel do $\mathbf{z}$ desta
+lição. O resultado é uma normal multivariada com média $\boldsymbol{\mu}$ e
+covariância diagonal, com $\sigma_1^2$ e $\sigma_2^2$ na diagonal. Pelo
+teorema anterior, as coordenadas saem independentes.
+
+<NuvemDePontos
+  matriz={[[0.5, 0], [0, 2]]}
+  medias={[1, -2]}
+  elipse
+  animar
+  explorer="reparametrizacao"
+  caption="A receita dos artigos com μ = (1, −2) e σ = (0,5; 2): a nuvem redonda de ε é encolhida à metade na horizontal, esticada 2 vezes na vertical e deslocada até μ. As elipses ficam de pé: covariância diagonal."
+/>
+
+**A reparametrização.** Com $\boldsymbol{\mu} = (1,\ -2)$,
+$\boldsymbol{\sigma} = (0{,}5;\ 2)$ e o sorteio
+$\boldsymbol{\varepsilon} = (0{,}4;\ -1)$:
+$\mathbf{z} = (1 + 0{,}5 \times 0{,}4;\ -2 + 2 \times (-1)) = (1{,}2;\ -4)$.
+Os artigos de modelos generativos chamam essa escrita de **truque de
+reparametrização**. A razão de escrever assim é uma conta de derivada:
+com o sorteio $\boldsymbol{\varepsilon}$ separado, cada $z_i$ é uma função
+de $\mu_i$ e $\sigma_i$ com derivadas
+$\frac{\partial z_i}{\partial \mu_i} = 1$ e
+$\frac{\partial z_i}{\partial \sigma_i} = \varepsilon_i$. Por que esses
+modelos precisam dessas derivadas é assunto da trilha de deep learning.
+
+**O ruído da difusão.** Os modelos de difusão escrevem
+$\mathbf{x}_t = \sqrt{\bar{\alpha}}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}}\,\boldsymbol{\varepsilon}$,
+com $\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, I)$ e
+$\bar{\alpha}$ um número entre 0 e 1. Para uma imagem $\mathbf{x}_0$ fixa,
+é a receita com $\boldsymbol{\mu} = \sqrt{\bar{\alpha}}\,\mathbf{x}_0$ e
+$A = \sqrt{1 - \bar{\alpha}}\,I$: $\mathbf{x}_t \sim \mathcal{N}\big(\sqrt{\bar{\alpha}}\,\mathbf{x}_0,\ (1 - \bar{\alpha})I\big)$.
+Com $\bar{\alpha} = 0{,}64$ e $\mathbf{x}_0 = (0{,}5;\ -1)$, a média é
+$(0{,}4;\ -0{,}8)$, e cada pixel ganha desvio $\sqrt{0{,}36} = 0{,}6$.
+
+> **Confira.** Com $\boldsymbol{\mu} = (0,\ 0,\ 1)$,
+> $\boldsymbol{\sigma} = (1,\ 2;\ 0{,}1)$ e
+> $\boldsymbol{\varepsilon} = (-1;\ 0{,}5;\ 3)$, calcule
+> $\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$. Que
+> covariância tem esse vetor aleatório?
+
+<details>
+<summary>Resposta</summary>
+
+$\boldsymbol{\sigma} \odot \boldsymbol{\varepsilon} = (1 \times (-1);\ 2 \times 0{,}5;\ 0{,}1 \times 3) = (-1;\ 1;\ 0{,}3)$,
+e o vetor é $(-1;\ 1;\ 1{,}3)$. A covariância é a diagonal dos quadrados dos
+desvios: $1$, $4$ e $0{,}01$ na diagonal, 0 fora dela.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: uma carteira com três ações
+
+Três ações têm desvios de 10%, 20% e 30% ao ano. As correlações são 0,5
+entre a primeira e a segunda, 0,2 entre a primeira e a terceira e $-0{,}3$
+entre a segunda e a terceira. Uma carteira põe 50% na primeira, 30% na
+segunda e 20% na terceira. Qual é o desvio da carteira?
+
+**Previsão.** A média dos desvios pesada pela carteira é
+$0{,}5 \times 10 + 0{,}3 \times 20 + 0{,}2 \times 30 = 17$. As correlações
+são menores que 1, e uma é negativa. Então o desvio deve sair bem abaixo de
+17%.
+
+**Solução.** Cada covariância é $\rho_{ij}\sigma_i\sigma_j$: $0{,}5 \times 10 \times 20 = 100$,
+$0{,}2 \times 10 \times 30 = 60$ e $-0{,}3 \times 20 \times 30 = -180$. Em
+pontos percentuais ao quadrado:
+
+$$
+\Sigma = \begin{bmatrix} 100 & 100 & 60 \\ 100 & 400 & -180 \\ 60 & -180 & 900 \end{bmatrix}.
+$$
+
+Na soma dupla $\sum_i\sum_j w_iw_j\Sigma_{ij}$, a diagonal dá
+$0{,}25 \times 100 + 0{,}09 \times 400 + 0{,}04 \times 900 = 97$. Os pares
+fora da diagonal aparecem duas vezes:
+$2(0{,}15 \times 100 + 0{,}1 \times 60 + 0{,}06 \times (-180)) = 2 \times 10{,}2 = 20{,}4$.
+A variância é $117{,}4$, e o desvio é $\sqrt{117{,}4} \approx 10{,}8\%$.
+
+**Sanidade.** Bem abaixo dos 17% da previsão: a diversificação funciona
+porque as covariâncias são menores que $\sigma_i\sigma_j$.
+
+### Exemplo 2: a receita para uma matriz dada
+
+Pause e tente antes de ler: ache uma matriz $A$ com zeros acima da diagonal
+tal que $AA^{\mathsf{T}} = \begin{bmatrix} 4 & 6 \\ 6 & 25 \end{bmatrix}$, e
+escreva a receita para sortear $\mathbf{x}$ com média $\mathbf{0}$ e essa
+covariância.
+
+**Previsão.** O primeiro número da diagonal é 4, então $a = 2$. Os outros
+devem sair inteiros, porque $\det \Sigma = 100 - 36 = 64$ é um quadrado.
+
+**Solução.** As mesmas três equações do simulador: $a^2 = 4$ dá $a = 2$;
+$ab = 6$ dá $b = 3$; $b^2 + c^2 = 25$ dá $c^2 = 16$ e $c = 4$. A receita é
+$X_1 = 2Z_1$ e $X_2 = 3Z_1 + 4Z_2$.
+
+**Sanidade.** $\operatorname{Var}(X_2) = 9 + 16 = 25$ ✓ e
+$\operatorname{Cov} = 2 \times 3 = 6$ ✓. A correlação é
+$\frac{6}{2 \times 5} = 0{,}6$.
+
+### Exemplo 3: a densidade num ponto
+
+Pause e tente: com a mesma $\Sigma = \begin{bmatrix} 4 & 6 \\ 6 & 25 \end{bmatrix}$
+e $\boldsymbol{\mu} = \mathbf{0}$, calcule
+$\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma)$ no ponto
+$\mathbf{x} = (2,\ 3)$.
+
+**Previsão.** Pela receita do exemplo 2, $\mathbf{z} = (1,\ 0)$ dá
+$\mathbf{x} = (2,\ 3)$. Então o expoente deve sair $-\frac{1}{2}$.
+
+**Solução.** $\det \Sigma = 64$, $\sqrt{\det \Sigma} = 8$, e
+$\Sigma^{-1} = \frac{1}{64}\begin{bmatrix} 25 & -6 \\ -6 & 4 \end{bmatrix}$.
+A forma quadrática:
+
+$$
+\frac{1}{64}\big(25 \times 2^2 - 2 \times 6 \times 2 \times 3 + 4 \times 3^2\big) = \frac{100 - 72 + 36}{64} = 1.
+$$
+
+A densidade é $\frac{1}{2\pi \times 8}e^{-1/2} \approx 0{,}0121$.
+
+**Sanidade.** O expoente saiu $-\frac{1}{2}$, como previsto.
+
+### Exemplo 4: os eixos de uma elipse
+
+Pause e tente: para
+$\Sigma = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$, ache as direções e
+os comprimentos dos semieixos da elipse de nível 2, e a fração dos pontos
+dentro dela.
+
+**Previsão.** A primeira coordenada varia mais (5 contra 2), e a
+covariância é positiva. O eixo maior deve apontar para a direita e um pouco
+para cima.
+
+**Solução.** Traço 7 e determinante $10 - 4 = 6$: $\lambda^2 - 7\lambda + 6 = 0$,
+com $\lambda_1 = 6$ e $\lambda_2 = 1$. Para $\lambda = 6$:
+$(5 - 6)v_1 + 2v_2 = 0$ dá o autovetor $(2,\ 1)$, e
+$\mathbf{v}_1 = \frac{1}{\sqrt{5}}(2,\ 1)$. Perpendicular a ele,
+$\mathbf{v}_2 = \frac{1}{\sqrt{5}}(-1,\ 2)$. Os semieixos de nível 2 são
+$2\sqrt{6} \approx 4{,}90$ na direção de $\mathbf{v}_1$ e $2\sqrt{1} = 2$ na
+de $\mathbf{v}_2$. Dentro dela ficam $1 - e^{-2} \approx 86{,}5\%$ dos
+pontos.
+
+**Sanidade.** $\Sigma(2,\ 1) = (12,\ 6) = 6(2,\ 1)$ ✓, e o eixo maior sobe
+uma unidade a cada duas para a direita, como previsto.
+
+### Exemplo 5: a peça que não encaixa
+
+Um eixo é fabricado com diâmetro $E \sim \mathcal{N}(20;\ 0{,}0009)$ mm, e o
+furo onde ele entra, com diâmetro $H \sim \mathcal{N}(20{,}1;\ 0{,}0016)$
+mm, em máquinas diferentes (independentes). A peça não encaixa quando
+$H \lt E$. Qual é a chance?
+
+**Previsão.** A folga média é $0{,}1$ mm, e os desvios são $0{,}03$ e
+$0{,}04$ mm. O desvio da folga deve ficar perto de $0{,}05$ (o triângulo
+3, 4, 5), e a folga média fica a 2 desvios do zero: a chance deve ser pequena,
+de uns 2%.
+
+**Solução.** A folga $F = H - E$ é a combinação com $\mathbf{w} = (1,\ -1)$
+de duas normais independentes, então é normal, com média $0{,}1$ e variância
+$0{,}0016 + 0{,}0009 = 0{,}0025$ (desvio $0{,}05$). Padronizando:
+$P(F \lt 0) = \Phi\left(\frac{0 - 0{,}1}{0{,}05}\right) = \Phi(-2) \approx 2{,}28\%$.
+
+**Sanidade.** Somaram-se as variâncias, mesmo numa diferença. Somar os
+desvios daria $0{,}07$ e uma chance de $\Phi(-1{,}43) \approx 7{,}6\%$,
+mais de três vezes maior.
+
+## Erros comuns
+
+**1. Trocar $\Sigma$ por $\Sigma^{-1}$ no expoente.** O expoente divide pela
+covariância, como o $\frac{(x - \mu)^2}{\sigma^2}$ da 12.12. No ponto
+$(3,\ 2)$ da seção da densidade, com $\Sigma^{-1}$ a forma quadrática dá 1;
+com $\Sigma$ no lugar dela, daria 26, e a densidade sairia
+$\frac{e^{-13}}{4\pi}$, umas 270 000 vezes menor que a certa.
+
+**2. Ler o $\Sigma$ como somatório.** Em $\sum_i \sum_j w_iw_j\Sigma_{ij}$,
+os dois primeiros símbolos somam, e o $\Sigma_{ij}$ é um número da tabela
+(seção da matriz de covariância). E o $\Sigma$ da 11.13, dos valores
+singulares, é outra matriz.
+
+**3. Esquecer a raiz em $\sqrt{\det \Sigma}$.** O fator de área é
+$\lvert \det A \rvert = \sqrt{\det \Sigma}$. Com uma coordenada, a raiz dá
+$\sigma$, e sem ela sairia $\sigma^2$. No exemplo 3, usar $\det \Sigma = 64$
+no lugar de 8 dá uma densidade 8 vezes menor.
+
+**4. Tirar a raiz de cada casa de $\Sigma$ para achar $A$.** Para
+$\Sigma = \begin{bmatrix} 49 & 35 \\ 35 & 100 \end{bmatrix}$, a matriz
+$\begin{bmatrix} 7 & \sqrt{35} \\ \sqrt{35} & 10 \end{bmatrix}$ dá
+$AA^{\mathsf{T}}$ com 84 e 135 na diagonal, e não 49 e 100. A raiz de uma
+matriz não se tira casa a casa: $A$ sai das equações de $AA^{\mathsf{T}}$
+(seção do simulador) ou dos autovetores (seção de esticar e girar).
+
+**5. Escrever $A^{\mathsf{T}}\Sigma A$ no lugar de $A\Sigma A^{\mathsf{T}}$.**
+O $A$ que leva $\mathbf{x}$ em $\mathbf{y}$ vem primeiro. Nas duas ações,
+$A^{\mathsf{T}}\Sigma A = \begin{bmatrix} 4 & -4 \\ -4 & 8 \end{bmatrix}$,
+que daria variância 4 à carteira; a certa é $3{,}25$. Quando $A$ não é
+quadrada, a ordem errada nem tem o tamanho certo.
+
+**6. Achar que covariância 0 entre normais dá independência.** Em geral,
+covariância 0 não implica independência; para um par com distribuição normal
+multivariada (a conjunta, e não só as duas marginais), implica. O par $(X,\ SX)$ tem covariância 0, duas marginais
+normais, e é dependente (seção das duas normais).
+
+**7. Somar desvios, ou subtrair variâncias.** Para normais independentes,
+somam-se as variâncias, na soma e na diferença: o prazo do pedido tem
+desvio 5, e não $4 + 3 = 7$; $X - Y$ do Confira tem variância $9 + 16$, e
+não $9 - 16$.
+
+**8. Achar que média e covariância fazem a normal.** A nuvem uniforme levada
+por $A$ tem a mesma $\boldsymbol{\mu}$ e a mesma $\Sigma$ que a normal, e
+é um paralelogramo (seção da receita).
+
+## Perguntas de verificação
+
+1. Por que toda matriz de covariância é simétrica? E por que a diagonal
+   dela nunca tem número negativo?
+2. Na densidade, por que aparece $\Sigma^{-1}$, e não $\Sigma$? Use o caso
+   de uma coordenada.
+3. O que o $\sqrt{\det \Sigma}$ mede, e por que a densidade fica menor
+   quando ele cresce?
+4. Se $X_1$ e $X_2$ são, cada uma, normais, o par $(X_1, X_2)$ é sempre uma
+   normal multivariada?
+5. Por que os eixos das elipses de nível são sempre perpendiculares?
+6. A temperatura em Celsius e em Fahrenheit forma uma normal multivariada
+   sem densidade. Como isso é possível?
+7. As matrizes $A$ e $AQ$, com $Q$ uma rotação, produzem a mesma
+   distribuição. Por quê?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque $\operatorname{Cov}(X_i, X_j) = \operatorname{Cov}(X_j, X_i)$: a
+   média de $(X_i - \mu_i)(X_j - \mu_j)$ não depende da ordem dos fatores. A
+   diagonal tem as variâncias, médias de quadrados, que nunca são
+   negativas.
+2. Com uma coordenada, o expoente é $-\frac{(x - \mu)^2}{2\sigma^2}$: a
+   distância ao centro é medida em desvios, o que exige **dividir** pela
+   variância. O $\Sigma^{-1}$ é essa divisão com matrizes. Na conta, ele
+   aparece porque $\mathbf{z} = A^{-1}(\mathbf{x} - \boldsymbol{\mu})$ e
+   $(A^{-1})^{\mathsf{T}}A^{-1} = \Sigma^{-1}$.
+3. É o fator de área $\lvert \det A \rvert$: quanto a matriz da receita
+   estica as áreas. A chance total é sempre 1; espalhada numa área maior,
+   ela fica mais rala, e a densidade cai na mesma proporção.
+4. Não. O par $(X,\ SX)$ tem as duas coordenadas normais padrão, e a soma
+   delas vale 0 com chance $\frac{1}{2}$, o que é impossível para uma normal
+   multivariada (toda combinação dela é normal ou constante).
+5. Os eixos estão nas direções dos autovetores de $\Sigma$, e $\Sigma$ é
+   simétrica. Numa matriz simétrica, autovetores de autovalores diferentes
+   são perpendiculares (11.13); com autovalores iguais, a elipse é um
+   círculo, e quaisquer dois eixos perpendiculares servem.
+6. A definição pede $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$, e
+   $A = \begin{bmatrix} 2 & 0 \\ 3{,}6 & 0 \end{bmatrix}$ serve, mesmo sem
+   inversa. Mas toda a chance fica numa reta, que tem área 0, e nenhuma
+   densidade dá chance 1 a uma região de área 0. A fórmula da densidade
+   pede $\Sigma$ invertível.
+7. $(AQ)(AQ)^{\mathsf{T}} = AQQ^{\mathsf{T}}A^{\mathsf{T}} = AA^{\mathsf{T}}$,
+   porque $QQ^{\mathsf{T}} = I$. As duas dão a mesma $\Sigma$, e a
+   densidade só depende de $\boldsymbol{\mu}$ e $\Sigma$. Visto de outro
+   jeito: $Q\mathbf{z}$ é a nuvem redonda girada, que é a mesma nuvem
+   redonda (passo 2 da prova da combinação).
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Quais destas matrizes podem ser a matriz de covariância de um vetor
+   aleatório? Para as que não podem, diga o motivo.
+   (a) $\begin{bmatrix} 4 & 1 \\ 1 & 9 \end{bmatrix}$;
+   (b) $\begin{bmatrix} 4 & 1 \\ 2 & 9 \end{bmatrix}$;
+   (c) $\begin{bmatrix} 1 & 3 \\ 3 & 4 \end{bmatrix}$;
+   (d) $\begin{bmatrix} -1 & 0 \\ 0 & 2 \end{bmatrix}$;
+   (e) $\begin{bmatrix} 4 & 6 \\ 6 & 9 \end{bmatrix}$.
+2. Um artigo escreve: “seja
+   $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$,
+   com $\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, I)$ em
+   $\mathbb{R}^{16}$”. Quais desses símbolos são aleatórios e quais são
+   fixos? Quantas coordenadas tem cada vetor? O que é o $\odot$, e que
+   matriz de covariância tem $\mathbf{z}$?
+
+### 2. Explicação
+
+3. Explique por que a covariância de $A\mathbf{x}$ é $A\Sigma A^{\mathsf{T}}$,
+   e não $A^{\mathsf{T}}\Sigma A$, usando os tamanhos: $A$ é $2 \times 3$ e
+   $\mathbf{x}$ tem 3 coordenadas.
+4. Explique com palavras por que, com a mesma média, uma normal
+   multivariada com $\det \Sigma$ maior tem densidade menor no centro.
+
+### 3. Aplicação direta
+
+5. $\mathbf{x}$ tem média $(2,\ -1)$ e
+   $\Sigma = \begin{bmatrix} 9 & 3 \\ 3 & 4 \end{bmatrix}$. Calcule a média e
+   a variância de $Y = 2X_1 - X_2 + 5$, e a correlação entre $X_1$ e $X_2$.
+6. Ache $A$ com zeros acima da diagonal e $AA^{\mathsf{T}} = \begin{bmatrix} 9 & 3 \\ 3 & 4 \end{bmatrix}$,
+   e escreva a receita de $X_1$ e $X_2$ a partir de $Z_1$ e $Z_2$, com a
+   média do exercício 5.
+7. Com $\boldsymbol{\mu} = \mathbf{0}$ e a mesma $\Sigma$, calcule
+   $\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma)$ em $\mathbf{x} = \mathbf{0}$
+   e em $\mathbf{x} = (3,\ 1)$.
+
+### 4. Variação
+
+8. Com a mesma $\Sigma$ e $B = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}$,
+   calcule a matriz de covariância de $\mathbf{y} = B\mathbf{x}$. Confira a
+   casa $(2,\ 2)$ pela variância de $X_1 + X_2$.
+9. Para $\Sigma = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$, ache os
+   autovalores, os autovetores e os semieixos da elipse de nível 1. Em que
+   direção a variância é a maior possível, e quanto ela vale? Calcule
+   $\operatorname{Var}(X_1 + X_2)$ e explique por que dá o dobro do maior
+   autovalor.
+10. Um vetor tem $\Sigma = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ e
+    média $\mathbf{0}$. Ache um $\mathbf{w}$ diferente do vetor nulo com
+    $\mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} = 0$ e diga sobre que reta a
+    nuvem cai.
+
+### 5. Problema misto
+
+11. Um pedido passa por três etapas independentes, com durações
+    $\mathcal{N}(2;\ 0{,}25)$, $\mathcal{N}(3;\ 0{,}36)$ e
+    $\mathcal{N}(1;\ 0{,}09)$ dias. Qual é a distribuição do prazo total? Qual
+    é a chance de ele passar de 7,5 dias? Use $\Phi(1{,}79) \approx 0{,}9633$.
+12. Duas ações têm variâncias $0{,}04$ e $0{,}09$ e covariância $0{,}02$. Uma
+    carteira põe a fração $w$ na primeira e $1 - w$ na segunda. Use a
+    derivada (9.7) para achar o $w$ que deixa a variância da carteira a menor
+    possível, e calcule o desvio dessa carteira.
+13. Um modelo generativo calcula $\boldsymbol{\mu} = (0{,}5;\ -1;\ 2)$ e
+    $\boldsymbol{\sigma} = (1;\ 0{,}1;\ 3)$, e o computador sorteia
+    $\boldsymbol{\varepsilon} = (2;\ -3;\ 0)$. Calcule $\mathbf{z}$, a
+    derivada $\frac{\partial z_2}{\partial \sigma_2}$ e a distribuição de
+    $\mathbf{z}$.
+
+### 6. Justificativa
+
+14. Mostre que, numa matriz de covariância $2 \times 2$,
+    $\lambda_1 + \lambda_2 = \operatorname{Var}(X_1) + \operatorname{Var}(X_2)$,
+    e confira com a $\Sigma$ do exemplo 4. O que isso diz sobre a variação
+    total da nuvem?
+15. Mostre que, se $\mathbf{x}$ tem covariância $\sigma^2 I$ e $Q$ é
+    ortogonal, $Q\mathbf{x}$ tem a mesma covariância. O que isso diz sobre
+    a forma da nuvem?
+16. $(X, Y)$ é normal multivariado, com $\operatorname{Var}(X) > 0$. Seja
+    $b = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$. Prove que
+    $X$ e $R = Y - bX$ são independentes.
+17. Num modelo de difusão com uma coordenada, $x_0 \sim \mathcal{N}(0, 1)$
+    e $\varepsilon \sim \mathcal{N}(0, 1)$ são independentes, e
+    $x_t = \sqrt{\bar{\alpha}}\,x_0 + \sqrt{1 - \bar{\alpha}}\,\varepsilon$.
+    Prove que $x_t \sim \mathcal{N}(0, 1)$ para todo $\bar{\alpha}$ entre 0 e
+    1.
+
+<details>
+<summary>Dica do exercício 12</summary>
+
+A variância da carteira é
+$0{,}04w^2 + 2 \times 0{,}02\,w(1 - w) + 0{,}09(1 - w)^2$, um polinômio do
+segundo grau em $w$. Derive, iguale a zero e resolva.
+
+</details>
+
+<details>
+<summary>Dica do exercício 16</summary>
+
+Escreva $(X, R)$ como $B(X, Y)$ com uma matriz $B$. Pela consequência da
+seção da combinação, o par é normal multivariado. Calcule a covariância
+entre $X$ e $R$ pela bilinearidade e use o teorema da covariância zero.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Pode: simétrica, diagonal positiva, e
+   $\det = 36 - 1 = 35 > 0$ (os dois autovalores, de produto 35 e soma 13,
+   são positivos). (b) Não: não é simétrica. (c) Não: com
+   $\mathbf{w} = (3,\ -1)$, $\mathbf{w}^{\mathsf{T}}M\mathbf{w} = 9 - 18 + 4 = -5$,
+   uma variância negativa (a correlação seria $\frac{3}{1 \times 2} = 1{,}5$).
+   (d) Não: variância $-1$ na diagonal. (e) Pode: é simétrica,
+   $\det = 36 - 36 = 0$, e
+   $\mathbf{w}^{\mathsf{T}}M\mathbf{w} = (2w_1 + 3w_2)^2 \ge 0$. Ela não é
+   invertível: a nuvem cai numa reta. Se você recusou a (e), lembre que
+   semidefinida aceita o zero.
+2. Fixos: $\boldsymbol{\mu}$ e $\boldsymbol{\sigma}$ (calculados pelo
+   modelo). Aleatórios: $\boldsymbol{\varepsilon}$, e por isso $\mathbf{z}$.
+   Os quatro vetores têm 16 coordenadas. O $\odot$ multiplica coordenada
+   por coordenada. A covariância de $\mathbf{z}$ é a matriz diagonal
+   $16 \times 16$ com $\sigma_1^2, \ldots, \sigma_{16}^2$ na diagonal.
+3. $A\mathbf{x}$ tem 2 coordenadas, então a covariância dele é $2 \times 2$.
+   $A\Sigma A^{\mathsf{T}}$ é $(2 \times 3)(3 \times 3)(3 \times 2) = 2 \times 2$ ✓.
+   $A^{\mathsf{T}}\Sigma A$ seria $(3 \times 2)(3 \times 3)\ldots$, um
+   produto que nem existe. Na conta, o $A$ da esquerda vem de
+   $A(\mathbf{x} - \boldsymbol{\mu})$, e o $A^{\mathsf{T}}$ da direita vem
+   da transposta desse mesmo desvio.
+4. A densidade no centro é $\frac{1}{(2\pi)^{n/2}\sqrt{\det \Sigma}}$. O
+   $\sqrt{\det \Sigma}$ é quanto a receita estica as áreas da nuvem
+   redonda. A chance total é 1 em qualquer caso; uma nuvem que ocupa mais
+   área tem menos chance por unidade de área, também no centro.
+5. Média: $2 \times 2 - (-1) + 5 = 10$. Variância, com $\mathbf{w} = (2,\ -1)$:
+   $4 \times 9 + 2 \times 2 \times (-1) \times 3 + 1 \times 4 = 36 - 12 + 4 = 28$
+   (o $+5$ não entra). Correlação: $\frac{3}{3 \times 2} = 0{,}5$. Se você
+   achou 52, somou o termo cruzado em vez de subtrair: o peso de $X_2$ é
+   $-1$.
+6. $a^2 = 9$, $a = 3$; $3b = 3$, $b = 1$; $1 + c^2 = 4$, $c = \sqrt{3} \approx 1{,}73$.
+   $X_1 = 2 + 3Z_1$ e $X_2 = -1 + Z_1 + \sqrt{3}\,Z_2$.
+7. $\det \Sigma = 36 - 9 = 27$, $\sqrt{27} \approx 5{,}196$. Na origem:
+   $\frac{1}{2\pi \times 5{,}196} \approx 0{,}0306$. Em $(3,\ 1)$, que é
+   $A(1,\ 0)$ pela receita do exercício 6, a forma quadrática vale 1 (pela
+   conta: $\Sigma^{-1} = \frac{1}{27}\begin{bmatrix} 4 & -3 \\ -3 & 9 \end{bmatrix}$
+   e $\frac{4 \times 9 - 2 \times 3 \times 3 + 9}{27} = \frac{27}{27} = 1$), e a
+   densidade é $0{,}0306 \times e^{-1/2} \approx 0{,}0186$.
+8. $B\Sigma = \begin{bmatrix} 9 & 3 \\ 12 & 7 \end{bmatrix}$ e
+   $B\Sigma B^{\mathsf{T}} = \begin{bmatrix} 9 & 12 \\ 12 & 19 \end{bmatrix}$.
+   A casa $(2,\ 2)$ é $\operatorname{Var}(X_1 + X_2) = 9 + 4 + 2 \times 3 = 19$ ✓.
+9. Traço 6, determinante 8: $\lambda_1 = 4$ e $\lambda_2 = 2$, com
+   $\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1,\ 1)$ e
+   $\mathbf{v}_2 = \frac{1}{\sqrt{2}}(-1,\ 1)$. Semieixos de nível 1: 2 e
+   $\sqrt{2} \approx 1{,}41$. A variância máxima, entre as direções de
+   comprimento 1, é $\lambda_1 = 4$, na direção de $\mathbf{v}_1$ ($45^\circ$).
+   $\operatorname{Var}(X_1 + X_2) = 3 + 3 + 2 = 8$: o vetor $(1,\ 1)$ é
+   $\sqrt{2}\,\mathbf{v}_1$, e o fator $(\sqrt{2})^2 = 2$ multiplica
+   $\lambda_1$.
+10. $\mathbf{w} = (2,\ -1)$: $4 - 2 \times 2 \times 2 + 4 = 0$. Então
+    $2X_1 - X_2$ é constante e igual à média dele, 0: a nuvem cai na reta
+    $x_2 = 2x_1$.
+11. A soma de normais independentes é normal, com as médias e as variâncias
+    somadas: $\mathcal{N}(6;\ 0{,}7)$, desvio $\sqrt{0{,}7} \approx 0{,}837$.
+    $P(T > 7{,}5) = 1 - \Phi\left(\frac{1{,}5}{0{,}837}\right) \approx 1 - \Phi(1{,}79) \approx 0{,}037$,
+    cerca de 3,7%. Se você somou os desvios ($0{,}5 + 0{,}6 + 0{,}3 = 1{,}4$),
+    achou cerca de 14%: são as variâncias que se somam.
+12. $v(w) = 0{,}04w^2 + 0{,}04w(1 - w) + 0{,}09(1 - w)^2$. Derivando:
+    $v'(w) = 0{,}08w + 0{,}04 - 0{,}08w - 0{,}18(1 - w) = 0{,}18w - 0{,}14$.
+    Zero em $w = \frac{0{,}14}{0{,}18} = \frac{7}{9} \approx 0{,}778$. A
+    variância é $v\left(\frac{7}{9}\right) = \frac{8}{225} \approx 0{,}0356$,
+    e o desvio é $\approx 0{,}189$, cerca de 18,9%: menor que os 20% da
+    ação mais estável. A segunda derivada, $0{,}18$, é positiva, então é um
+    mínimo.
+13. $\mathbf{z} = (0{,}5 + 1 \times 2;\ -1 + 0{,}1 \times (-3);\ 2 + 3 \times 0) = (2{,}5;\ -1{,}3;\ 2)$.
+    $\frac{\partial z_2}{\partial \sigma_2} = \varepsilon_2 = -3$. A
+    distribuição é
+    $\mathcal{N}(\boldsymbol{\mu}, \Sigma)$ com $\Sigma$ diagonal de
+    entradas $1$, $0{,}01$ e $9$: três normais independentes.
+14. A soma dos autovalores é o traço (11.11), e o traço de $\Sigma$ é a soma
+    da diagonal: $\lambda_1 + \lambda_2 = \Sigma_{11} + \Sigma_{22} = \operatorname{Var}(X_1) + \operatorname{Var}(X_2)$.
+    No exemplo 4, $6 + 1 = 7 = 5 + 2$ ✓. A variação total da nuvem (soma
+    das variâncias das coordenadas) é a mesma quando contada nos eixos da
+    elipse: só muda como ela se reparte, $\lambda_1$ na direção mais
+    espalhada e $\lambda_2$ na outra.
+15. Pela regra, $Q(\sigma^2I)Q^{\mathsf{T}} = \sigma^2QQ^{\mathsf{T}}$. Como
+    $Q^{\mathsf{T}}Q = I$, $Q^{\mathsf{T}}$ é a inversa de $Q$, e a inversa
+    também funciona do outro lado: $QQ^{\mathsf{T}} = I$. A covariância
+    continua $\sigma^2I$. Uma nuvem com covariância $\sigma^2I$ tem a
+    mesma variância em toda direção; girá-la não muda isso.
+16. $(X, R) = B(X, Y)$ com $B = \begin{bmatrix} 1 & 0 \\ -b & 1 \end{bmatrix}$,
+    então o par é normal multivariado. Pela bilinearidade,
+    $\operatorname{Cov}(X, R) = \operatorname{Cov}(X, Y) - b\operatorname{Var}(X) = 0$
+    pela escolha de $b$. Pelo teorema da covariância zero, $X$ e $R$ são
+    independentes. Leitura: $Y = bX + R$ separa $Y$ numa parte que vem de
+    $X$ e num resto independente de $X$, como o peso do simulador.
+17. O par $(x_0, \varepsilon)$ é formado por normais padrão independentes:
+    é a normal padrão de $\mathbb{R}^2$. Então
+    $x_t = \mathbf{w}^{\mathsf{T}}(x_0, \varepsilon)$ com
+    $\mathbf{w} = (\sqrt{\bar{\alpha}},\ \sqrt{1 - \bar{\alpha}})$ é normal,
+    com média 0 e variância $\mathbf{w}^{\mathsf{T}}I\mathbf{w} = \bar{\alpha} + (1 - \bar{\alpha}) = 1$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** um vetor aleatório $\mathbf{x}$ (o $\vec{x}$ da trilha, em
+  negrito como nos artigos) tem um vetor de médias $\boldsymbol{\mu}$ e uma
+  matriz de covariância
+  $\Sigma = \mathbb{E}[(\mathbf{x} - \boldsymbol{\mu})(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}]$,
+  com as variâncias na diagonal. $\Sigma$ não é somatório.
+- **As contas que valem para qualquer distribuição:**
+  $\operatorname{Var}(\mathbf{w}^{\mathsf{T}}\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\Sigma\mathbf{w} \ge 0$,
+  e por isso $\Sigma$ é simétrica e semidefinida positiva;
+  $A\mathbf{x} + \mathbf{b}$ tem média $A\boldsymbol{\mu} + \mathbf{b}$ e
+  covariância $A\Sigma A^{\mathsf{T}}$.
+- **A normal multivariada:**
+  $\mathbf{x} = \boldsymbol{\mu} + A\mathbf{z}$, com $\mathbf{z}$ normal
+  padrão e $AA^{\mathsf{T}} = \Sigma$; a nuvem redonda esticada em direções
+  perpendiculares e girada. $A$ sai das equações de Cholesky ou de
+  $V\Lambda^{1/2}$.
+- **A densidade,** com $\Sigma$ invertível:
+  $\mathcal{N}(\mathbf{x}; \boldsymbol{\mu}, \Sigma) = \frac{1}{(2\pi)^{n/2}\sqrt{\det \Sigma}}\exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^{\mathsf{T}}\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})\right)$,
+  pela mudança de variáveis da 9.47. As curvas de nível são elipses com
+  eixos nos autovetores de $\Sigma$ e semieixos $k\sqrt{\lambda}$.
+- **Cuidados:** sem inversa, a nuvem cai numa reta e não há densidade;
+  duas normais podem não formar uma normal multivariada; covariância 0
+  não implica independência em geral, mas implica num par com distribuição
+  normal multivariada; somam-se variâncias,
+  e não desvios.
+- **Com o que se conecta:** a soma de normais independentes é normal, e a
+  [12.17 Teorema central do limite](./teorema-central-do-limite) mostra por
+  que somas de muitas variáveis quaisquer ficam perto da normal; a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) usa a
+  variância de uma soma; e, na trilha de deep learning, a receita
+  $\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$
+  aparece na reparametrização e no ruído da difusão.

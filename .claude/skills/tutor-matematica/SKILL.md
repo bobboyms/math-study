@@ -227,6 +227,13 @@ invertível. Se o caso quebra a frase, falta uma hipótese. O conserto é o meno
 que torna a frase verdadeira (acrescentar a hipótese, o domínio ou o aviso),
 sem trocar a intuição por formalismo.
 
+Na revisão de uma lição, os enunciados (definições, teoremas, hipóteses,
+valores de referência) também são conferidos contra livros gratuitos de
+universidades, listados em [agentes/referencias.md](agentes/referencias.md).
+O livro confere se a matemática está certa; ele não é modelo de lição. A
+ordem, os exemplos, a linguagem e a estrutura continuam os desta skill, e a
+correção entra com diff mínimo, na voz da lição.
+
 ## Estilo
 
 Cinco regras de redação valem em todo texto para o aluno — na conversa e nas

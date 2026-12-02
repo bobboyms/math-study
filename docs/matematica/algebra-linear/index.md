@@ -160,8 +160,8 @@ gradiente e a regra da cadeia com várias variáveis, que é o que as redes usam
 para aprender. Ainda faltam outras partes, que este curso não cobre por
 enquanto:
 
-- **probabilidade e estatística**: distribuições, média, variância e
-  verossimilhança. A [análise combinatória](../analise-combinatoria/) dá só a
-  introdução;
+- **estatística**: estimadores, verossimilhança, intervalos e testes. A
+  [probabilidade](../probabilidade-e-estatistica/probabilidade/), com
+  distribuições, média e variância, já existe;
 - **otimização**: como achar o menor erro quando não existe uma fórmula
   pronta.

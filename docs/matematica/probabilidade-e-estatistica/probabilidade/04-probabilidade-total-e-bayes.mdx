@@ -1,0 +1,1279 @@
+---
+title: Probabilidade total e Bayes
+---
+
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+import ArvoreProbabilidades from '@site/src/components/ArvoreProbabilidades';
+import ProbabilidadeTotalBayes from '@site/src/components/ProbabilidadeTotalBayes';
+import BayesTaxaDeBase from '@site/src/components/BayesTaxaDeBase';
+
+export const grupos = [
+  {nome: 'doentes com teste positivo', n: 99, tone: 1},
+  {nome: 'doentes com teste negativo', n: 1, tone: 1, claro: true},
+  {nome: 'saudáveis com teste positivo', n: 495, tone: 2},
+  {nome: 'saudáveis com teste negativo', n: 9405},
+];
+
+export const clima = [
+  {nome: 'S', p: 0.6, pA: 0.1},
+  {nome: 'N', p: 0.25, pA: 0.2},
+  {nome: 'C', p: 0.15, pA: 0.5},
+];
+
+# Probabilidade total e Bayes
+
+## Problema motivador: um exame positivo, e a pergunta que o paciente faz
+
+Uma doença atinge **1%** das pessoas de uma cidade. Essa porcentagem tem
+nome: é a **prevalência** da doença. Existe um exame de sangue para ela, e a
+bula do exame traz dois números:
+
+- **sensibilidade de 99%**: de cada 100 pessoas doentes, o exame dá positivo
+  em 99;
+- **especificidade de 95%**: de cada 100 pessoas saudáveis, o exame dá
+  negativo em 95. Nas outras 5, ele dá positivo por engano. Esses enganos se
+  chamam **falsos positivos**.
+
+Uma pessoa sem nenhum sintoma faz o exame num check-up, e o resultado vem
+positivo. Ela pergunta ao médico: **qual a chance de eu estar doente?**
+
+Antes de continuar, escreva o seu palpite. A maioria das pessoas responde
+99%, ou 95%. Médicos também erram essa conta: num estudo clássico
+(Casscells, Schoenberger e Graboys, *New England Journal of Medicine*,
+1978), feito na Faculdade de Medicina de Harvard com um exame parecido, a
+resposta mais comum entre 60 médicos e estudantes foi 95%, e só 11 deles
+acertaram.
+
+Para ver o que acontece, imagine **10 000 pessoas** da cidade fazendo o
+exame:
+
+1. 1% de 10 000 são **100 doentes**. O exame dá positivo em 99% deles: **99
+   positivos** e 1 negativo.
+2. Os outros **9 900 são saudáveis**. O exame dá positivo em 5% deles:
+   $0{,}05 \times 9\,900 = 495$ **positivos**, e $9\,405$ negativos.
+
+<ProbabilidadeArea
+  modo="grade"
+  explorer="bayes-motivador"
+  grupos={grupos}
+  caption="As 10 000 pessoas, uma por quadradinho. A primeira linha são os 100 doentes: 99 com teste positivo e 1 com teste negativo (o quadradinho claro no fim da linha). Logo abaixo, quase cinco linhas inteiras são os 495 saudáveis com teste positivo. O resto, em cinza, são os saudáveis com teste negativo."
+/>
+
+Olhe só para os quadradinhos coloridos fortes: são todas as pessoas com teste
+positivo. A faixa dos doentes positivos é uma linha. A faixa dos saudáveis
+positivos são quase cinco linhas. A pessoa do check-up está em algum lugar
+entre esses quadradinhos coloridos, e a maioria deles é de gente saudável.
+
+> **Pergunta central:** quando um resultado pode vir de várias causas, como
+> calcular a chance do resultado? E, vendo o resultado, como calcular a
+> chance de cada causa?
+
+A seção **Resolvendo o problema do exame** dá a resposta exata:
+$P(\text{doente} \mid \text{positivo}) = \frac{1}{6} \approx 16{,}7\%$. O
+exame não é ruim: ele levou a chance de 1% para quase 17%. Mas está longe dos
+99% do palpite, e a lição mostra de onde vem a diferença.
+
+## Roteiro da lição
+
+1. Quando o resultado pode vir de várias causas que **não se sobrepõem** e
+   **cobrem todos os casos**, essas causas formam uma **partição**. Cada
+   resultado fica cortado em pedaços, um por causa.
+2. **Probabilidade total:** a chance do resultado é a soma dos pedaços. Cada
+   pedaço é a chance da causa vezes a chance do resultado dada a causa.
+3. **Teorema de Bayes:** para inverter a pergunta (dado o resultado, qual a
+   causa?), divida o pedaço daquela causa pela soma de todos os pedaços.
+4. Sensibilidade, especificidade e a chance que o paciente quer são três
+   condicionais diferentes. Trocar uma pela outra é o erro dos 99%.
+5. A chance antes do exame (a **taxa de base**, ou **a priori**) decide o
+   resultado: quando a doença é rara, os falsos positivos são mais numerosos
+   que os verdadeiros.
+6. A chance depois de um exame (**a posteriori**) vira a priori do exame
+   seguinte, desde que os dois exames sejam independentes **dada a condição
+   da pessoa**.
+
+## Para que isso serve?
+
+- **Medicina.** A chance de estar doente dado o positivo depende de quem faz
+  o exame. O mesmo exame da abertura, feito só em quem chega ao hospital com
+  sintomas, onde 30% têm a doença, dá
+  $\frac{0{,}3 \times 0{,}99}{0{,}3 \times 0{,}99 + 0{,}7 \times 0{,}05} = \frac{0{,}297}{0{,}332} \approx 89{,}5\%$.
+  Mesmo exame, mesmo resultado positivo, e outra resposta.
+- **Controle de qualidade.** Uma fábrica compra a mesma peça de três
+  fornecedores, e uma peça chega defeituosa. De qual fornecedor ela veio? O
+  Exemplo 1 faz a conta: o fornecedor que entrega só 20% das peças responde
+  por quase metade dos defeitos, $47{,}6\%$.
+- **Filtro de spam.** Suponha que 40% dos e-mails que chegam numa caixa são
+  spam. A palavra “grátis” aparece em 20% dos spams e em 1% dos e-mails
+  normais. Um e-mail com “grátis” é spam com chance
+  $\frac{0{,}4 \times 0{,}2}{0{,}4 \times 0{,}2 + 0{,}6 \times 0{,}01} = \frac{0{,}08}{0{,}086} \approx 93\%$.
+  O Exemplo 4 junta uma segunda palavra.
+- **Aprendizado de máquina.** Um detector de fraude em cartão acerta 99% das
+  fraudes e 99% das compras normais, e só 0,1% das compras são fraude. Das
+  compras que ele marca como suspeitas, só
+  $\frac{0{,}001 \times 0{,}99}{0{,}001 \times 0{,}99 + 0{,}999 \times 0{,}01} \approx 9\%$
+  são fraude de verdade. Na área, a fração dos alertas que estão certos se
+  chama **precisão** (em inglês, *precision*), e ela é exatamente
+  $P(\text{fraude} \mid \text{alerta})$. A sensibilidade se chama
+  **revocação** (*recall*). Um modelo com 99% de revocação pode ter 9% de
+  precisão, e esta lição explica por quê.
+- **Estatística.** A mesma conta desta lição, com distribuições inteiras no
+  lugar de eventos, é a **inferência bayesiana**, que o curso de Estatística
+  vai estudar.
+
+## Ideias anteriores que voltam aqui
+
+**1. Probabilidade condicional e regra do produto
+([12.3 Probabilidade condicional](./probabilidade-condicional)).** Numa
+empresa de 200 funcionários, 50 trabalham remoto, e 20 desses 50 usam o
+plano odontológico. Sorteando um funcionário, quanto vale
+$P(\text{odonto} \mid \text{remoto})$? E $P(\text{remoto} \cap \text{odonto})$?
+
+<details>
+<summary>Conferir</summary>
+
+Saber que o funcionário é remoto encolhe o grupo para os 50 remotos, e dentro
+dele 20 usam o plano: $P(\text{odonto} \mid \text{remoto}) = \frac{20}{50} = 0{,}4$.
+Já a interseção é contada no grupo todo: $\frac{20}{200} = 0{,}1$. A regra do
+produto liga as duas:
+$P(\text{remoto} \cap \text{odonto}) = P(\text{remoto})\,P(\text{odonto} \mid \text{remoto}) = 0{,}25 \times 0{,}4 = 0{,}1$.
+Lembre a condição da definição: $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ só
+vale quando $P(B) > 0$, porque não se divide por zero.
+
+</details>
+
+**2. A árvore (12.3).** Um lote tem 8 peças, e 2 delas são defeituosas.
+Tiram-se duas peças, uma depois da outra, sem devolver a primeira. Qual a
+chance de as duas serem defeituosas? Por que o segundo ramo não tem a mesma
+chance do primeiro?
+
+<details>
+<summary>Conferir</summary>
+
+No primeiro ramo, a chance de defeituosa é $\frac{2}{8}$. Depois de tirar uma
+defeituosa, sobram 7 peças com 1 defeituosa, então o segundo ramo vale
+$\frac{1}{7}$. O produto ao longo do caminho é
+$\frac{2}{8} \times \frac{1}{7} = \frac{2}{56} = \frac{1}{28}$. O segundo
+ramo é diferente porque ele é uma **condicional**: é a chance de defeituosa
+**dado** o que aconteceu no primeiro ramo. Em toda árvore, os ramos depois
+do primeiro nível são condicionais.
+
+</details>
+
+**3. Somar chances de eventos disjuntos
+([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)).** Num dado
+honesto, quanto vale a chance de sair 1 ou 2? E a de não sair 6? Por que
+foi permitido somar?
+
+<details>
+<summary>Conferir</summary>
+
+“Sair 1” e “sair 2” não acontecem juntos (são **disjuntos**), então o
+terceiro axioma da 12.2 deixa somar:
+$P(\{1, 2\}) = \frac{1}{6} + \frac{1}{6} = \frac{2}{6} = \frac{1}{3}$. “Não
+sair 6” é o complementar de “sair 6”, e
+$P(A^c) = 1 - P(A) = 1 - \frac{1}{6} = \frac{5}{6}$. A soma só vale para
+eventos disjuntos: com eventos que se sobrepõem, a parte comum seria contada
+duas vezes.
+
+</details>
+
+**4. Independência ([12.4 Independência](./independencia)).** Duas lâmpadas
+falham, cada uma, com chance de 5%, e uma não interfere na outra
+(independentes). Qual a chance de as duas falharem?
+
+<details>
+<summary>Conferir</summary>
+
+Para eventos independentes, a chance dos dois é o produto:
+$0{,}05 \times 0{,}05 = 0{,}0025$, ou $0{,}25\%$. Guarde a palavra
+“independentes”: no fim desta lição ela volta com uma condição a mais.
+
+</details>
+
+## Causas que não se sobrepõem e cobrem tudo: a partição
+
+Uma transportadora quer entender os atrasos nas entregas. Ela anotou o clima
+de cada dia de entrega durante anos, e o atraso depende muito dele:
+
+| Clima do dia | Fração dos dias | Fração das entregas que atrasam nesse clima |
+|---|---|---|
+| sol ($S$) | 60% | 10% |
+| nublado ($N$) | 25% | 20% |
+| chuva ($C$) | 15% | 50% |
+
+Cada dia tem exatamente um desses três climas. Nenhum dia é “de sol e de
+chuva” na tabela, e nenhum dia fica sem clima. Os três climas repartem os
+dias em três grupos, sem sobra e sem sobreposição.
+
+No quadrado de área 1 das lições anteriores, isso vira três faixas
+verticais. A largura de cada faixa é a chance do clima: $0{,}6$, $0{,}25$ e
+$0{,}15$, que somam 1. O evento $A$, “a entrega atrasa”, fica cortado em três
+pedaços, um dentro de cada faixa. A altura de cada pedaço é a fração das
+entregas que atrasam naquele clima.
+
+<ProbabilidadeArea
+  explorer="particao-clima"
+  eventos={[
+    {nome: 'S', ret: [0, 0.6, 0, 1], tone: 0, rotulo: [0.27, 0.93]},
+    {nome: 'N', ret: [0.6, 0.85, 0, 1], tone: 0, rotulo: [0.69, 0.93]},
+    {nome: 'C', ret: [0.85, 1, 0, 1], tone: 0, rotulo: [0.9, 0.93]},
+    {nome: 'A', retangulos: [[0, 0.6, 0, 0.1], [0.6, 0.85, 0, 0.2], [0.85, 1, 0, 0.5]], tone: 1, rotulo: [0.88, 0.42]},
+  ]}
+  caption="O quadrado de área 1 cortado em três faixas tracejadas, uma por clima: sol, nublado e chuva. O evento A (a entrega atrasa) é a região de contorno colorido embaixo, em três pedaços de alturas diferentes, um dentro de cada faixa."
+/>
+
+O painel já mostra a área total de $A$, $0{,}185$. A próxima seção mostra de
+onde ela sai. Antes, o nome do que as três faixas formam.
+
+> **Partição.** Os eventos $B_1, B_2, \ldots, B_n$ formam uma **partição** do
+> espaço amostral $\Omega$ quando:
+>
+> 1. **não se sobrepõem:** $B_i \cap B_j = \varnothing$ para todo par
+>    $i \neq j$ (disjuntos dois a dois);
+> 2. **cobrem tudo:** $B_1 \cup B_2 \cup \ldots \cup B_n = \Omega$;
+> 3. **cada um tem chance positiva:** $P(B_i) > 0$ para todo $i$.
+
+A terceira condição existe porque vamos condicionar em cada $B_i$, e
+$P(A \mid B_i)$ só está definida quando $P(B_i) > 0$ (12.3).
+(Um pedaço de chance zero não mudaria a soma da probabilidade total, porque
+a parcela dele valeria 0, mas a condicional dele nem existiria. A lição exige
+chance positiva e evita o assunto.)
+
+**Exemplo.** Os três climas $S$, $N$ e $C$ formam uma partição. A partição
+mais simples de todas tem dois pedaços: um evento $B$ e o seu complementar
+$B^c$, desde que $0 < P(B) < 1$. Doente e saudável, spam e normal, defeito e
+sem defeito: cada par desses é uma partição.
+
+**Contraexemplos**, num dado de seis faces:
+
+- $B_1 = \{1, 2, 3, 4\}$ e $B_2 = \{3, 4, 5, 6\}$ cobrem tudo, mas se
+  sobrepõem: o 3 e o 4 estão nos dois. Não é partição.
+- $B_1 = \{1, 2\}$ e $B_2 = \{3, 4\}$ não se sobrepõem, mas não cobrem tudo:
+  o 5 e o 6 ficaram de fora. Não é partição.
+
+**O que a partição faz com qualquer evento.** Pegue um resultado qualquer de
+$A$. Ele está em exatamente uma das faixas, porque as faixas cobrem tudo e
+não se sobrepõem. Por isso $A$ fica cortado em pedaços que não se sobrepõem:
+
+$$
+A = (A \cap B_1) \cup (A \cap B_2) \cup \ldots \cup (A \cap B_n).
+$$
+
+Na transportadora: um atraso aconteceu num dia de sol, ou num dia nublado,
+ou num dia de chuva, e só num deles.
+
+Uma palavra sobre o nome. Os pedaços da partição costumam ser chamados de
+**causas** (ou **hipóteses**), e muitas vezes são mesmo causas: a chuva
+atrasa a entrega. Mas a conta desta lição não exige que sejam. Ela só exige
+que os pedaços repartam $\Omega$ sem sobra e sem sobreposição.
+
+<details>
+<summary>Confira: num dado, “par”, “ímpar menor que 5” e “sair 5” formam uma partição? E “par”, “múltiplo de 3” e “sair 1 ou 5”?</summary>
+
+O primeiro trio é $\{2, 4, 6\}$, $\{1, 3\}$ e $\{5\}$. Nenhum número está em
+dois deles, e juntos dão $\{1, 2, 3, 4, 5, 6\}$. Cada um tem chance positiva.
+É uma partição.
+
+O segundo trio é $\{2, 4, 6\}$, $\{3, 6\}$ e $\{1, 5\}$. O 6 está em dois
+deles. Os três cobrem tudo, mas se sobrepõem, então não é partição.
+
+</details>
+
+## A chance do resultado é a soma, causa por causa
+
+Qual a chance de uma entrega atrasar, sem saber o clima do dia? Antes da
+conta, uma estimativa. Os atrasos vão de 10% a 50% conforme o clima, e o
+clima mais comum é o sol, com só 10%. A resposta deve ficar entre 10% e
+50%, mais perto de 10%.
+
+**Contando.** Imagine 1 000 dias de entrega:
+
+1. 60% de 1 000 são 600 dias de sol. Atrasam 10% deles: 60 atrasos.
+2. 25% de 1 000 são 250 dias nublados. Atrasam 20% deles: 50 atrasos.
+3. 15% de 1 000 são 150 dias de chuva. Atrasam 50% deles: 75 atrasos.
+4. Some: $60 + 50 + 75 = 185$ atrasos em 1 000 dias, ou $18{,}5\%$.
+
+A animação faz a mesma conta com áreas. Cada pedaço de $A$ vira uma faixa de
+altura 1, **com a mesma área**: o pedaço do sol tem área
+$0{,}6 \times 0{,}1 = 0{,}06$, então vira uma faixa de altura 1 e largura
+$0{,}06$. As três faixas novas se encostam a partir da esquerda. Juntas, elas
+têm largura igual à soma das áreas.
+
+<ProbabilidadeTotalBayes
+  explorer="probabilidade-total-clima"
+  causas={clima}
+  ate="total"
+  caption="No começo, as três faixas dos climas (largura: chance do clima) e, embaixo de cada uma, o pedaço de A (altura: chance de atraso naquele clima). Cada pedaço vira uma faixa de altura 1 com a mesma área, e as três se encostam: a largura total, marcada pela chave embaixo, é P(A) = 0,185."
+/>
+
+**A ponte para a fórmula.** Duas propriedades já estudadas fazem a conta,
+uma de cada vez:
+
+1. **Os pedaços não se sobrepõem** (seção anterior). Então o terceiro axioma
+   da 12.2 deixa somar as chances deles:
+   $P(A) = P(A \cap S) + P(A \cap N) + P(A \cap C)$.
+2. **Cada pedaço é um produto**, pela regra do produto da 12.3:
+   $P(A \cap S) = P(S)\,P(A \mid S) = 0{,}6 \times 0{,}1 = 0{,}06$. No
+   quadrado, é a área de um retângulo: largura $P(S)$ vezes altura
+   $P(A \mid S)$.
+
+Juntando os dois passos:
+
+$$
+\begin{aligned}
+P(A) &= P(S)\,P(A \mid S) + P(N)\,P(A \mid N) + P(C)\,P(A \mid C) \\
+&= 0{,}6 \times 0{,}1 + 0{,}25 \times 0{,}2 + 0{,}15 \times 0{,}5 \\
+&= 0{,}06 + 0{,}05 + 0{,}075 = 0{,}185.
+\end{aligned}
+$$
+
+O mesmo número da contagem: as 185 entregas atrasadas em 1 000 dias. A
+estimativa também se confirma: $18{,}5\%$ está entre 10% e 50%, perto de
+10%.
+
+> **Probabilidade total.** Se $B_1, \ldots, B_n$ formam uma partição de
+> $\Omega$ (não se sobrepõem, cobrem tudo e têm $P(B_i) > 0$), então, para
+> todo evento $A$,
+>
+> $$
+> P(A) = \sum_{i=1}^{n} P(B_i)\,P(A \mid B_i).
+> $$
+
+Lendo cada símbolo: o $\sum_{i=1}^{n}$ manda somar uma parcela para cada
+causa, de $i = 1$ até $i = n$. Cada parcela é a chance da causa, $P(B_i)$,
+vezes a chance do resultado dada a causa, $P(A \mid B_i)$. Com duas causas,
+$B$ e $B^c$, a fórmula fica
+
+$$
+P(A) = P(B)\,P(A \mid B) + P(B^c)\,P(A \mid B^c).
+$$
+
+A fórmula também vale com infinitas causas $B_1, B_2, B_3, \ldots$ que
+formam uma partição. Aí a soma vira uma série, e quem garante a conta é o
+terceiro axioma na versão para sequências de eventos disjuntos, da 12.2.
+
+**A mesma conta na árvore.** A árvore da 12.3 organiza a probabilidade total
+sozinha. O primeiro nível tem as causas, o segundo tem o resultado, e cada
+folha guarda o produto do caminho, que é um pedaço $P(B_i \cap A)$. A
+probabilidade total é a soma das folhas onde $A$ aconteceu.
+
+<ArvoreProbabilidades
+  explorer="arvore-clima"
+  arvore={{filhos: [
+    {rotulo: 'S', p: 0.6, filhos: [{rotulo: 'A', p: 0.1}, {rotulo: 'A^c', p: 0.9}]},
+    {rotulo: 'N', p: 0.25, filhos: [{rotulo: 'A', p: 0.2}, {rotulo: 'A^c', p: 0.8}]},
+    {rotulo: 'C', p: 0.15, filhos: [{rotulo: 'A', p: 0.5}, {rotulo: 'A^c', p: 0.5}]},
+  ]}}
+  destaque={[['S', 'A'], ['N', 'A'], ['C', 'A']]}
+  somaDestaque
+  somaTex="P(A)"
+  caption="Primeiro nível: o clima. Segundo nível: atrasa (A) ou não atrasa. Os ramos do segundo nível são condicionais: a chance de atraso dado o clima. Os três caminhos que terminam em A estão destacados, e a soma das folhas deles é a probabilidade total."
+/>
+
+**Some as conjuntas, nunca as condicionais.** As três chances de atraso,
+$0{,}1$, $0{,}2$ e $0{,}5$, somam $0{,}8$. Esse número não é chance de
+nada. Cada uma foi medida dentro de um grupo diferente de dias, e grupos de
+tamanhos diferentes. Se a chuva atrasasse 100% das entregas, o sol 100% e o
+nublado 100%, a soma das condicionais daria 3, uma “chance” maior que 1. O
+que se soma são os pedaços $P(B_i)\,P(A \mid B_i)$, cada um já pesado pelo
+tamanho do seu grupo.
+
+<details>
+<summary>Confira: se a transportadora mudasse para uma região com 30% de dias de chuva, 25% nublados e 45% de sol, com as mesmas chances de atraso em cada clima, qual seria a chance de atraso?</summary>
+
+As novas larguras são $0{,}45$, $0{,}25$ e $0{,}3$ (somam 1). Os pedaços
+ficam:
+
+$$
+P(A) = 0{,}45 \times 0{,}1 + 0{,}25 \times 0{,}2 + 0{,}3 \times 0{,}5 = 0{,}045 + 0{,}05 + 0{,}15 = 0{,}245.
+$$
+
+A chance de atraso sobe de $18{,}5\%$ para $24{,}5\%$. As chances de atraso
+dentro de cada clima não mudaram. Mudou o peso de cada clima.
+
+</details>
+
+## Bayes inverte a pergunta: dado o resultado, qual foi a causa?
+
+Agora a pergunta vai no sentido contrário. Uma entrega **atrasou**. Qual a
+chance de aquele dia ter sido de chuva?
+
+Antes da conta, uma estimativa. Só 15% dos dias são de chuva. Mas a chuva
+atrasa metade das entregas, muito mais que os outros climas. Então, entre os
+dias com atraso, a chuva deve aparecer bem mais que 15%.
+
+**Contando.** Nos 1 000 dias da seção anterior, houve 185 atrasos, e 75
+deles foram em dias de chuva. Saber que houve atraso encolhe o grupo para
+esses 185 dias, como na 12.3. Dentro dele, a fração de dias de chuva é
+
+$$
+\frac{75}{185} = \frac{15}{37} \approx 0{,}405.
+$$
+
+A chuva, que era 15% dos dias, é $40{,}5\%$ dos dias com atraso. A
+estimativa se confirma.
+
+Na figura, o retângulo de largura $P(A) = 0{,}185$ da seção anterior se
+estica até ocupar o quadrado todo. É o mesmo movimento do condicional na
+12.3: $A$ passa a ser o novo todo, e cada faixa ocupa, dentro dele, a fração
+que lhe cabe.
+
+<ProbabilidadeTotalBayes
+  explorer="bayes-clima"
+  causas={clima}
+  ate="bayes"
+  pergunta={2}
+  caption="Os pedaços de A viram faixas de altura 1, se encostam (largura total 0,185) e depois se esticam até ocupar o quadrado inteiro. No fim, a largura de cada faixa é a chance do clima dado que houve atraso. A chuva, que era a faixa mais estreita no começo, termina como a mais larga."
+/>
+
+**A ponte para a fórmula.** O pedaço $A \cap C$ pode ser calculado pela
+regra do produto de **dois jeitos**, condicionando em cada um dos eventos:
+
+$$
+P(A \cap C) = P(C)\,P(A \mid C) \qquad \text{e} \qquad P(A \cap C) = P(A)\,P(C \mid A).
+$$
+
+O primeiro jeito usa o que a tabela dá. O segundo tem dentro dele o que
+queremos, $P(C \mid A)$. Os dois lados direitos são iguais, porque os dois
+são o mesmo número $P(A \cap C)$. Igualando, e dividindo os dois lados por
+$P(A)$, que é positivo:
+
+$$
+P(C \mid A) = \frac{P(C)\,P(A \mid C)}{P(A)} = \frac{0{,}15 \times 0{,}5}{0{,}185} = \frac{0{,}075}{0{,}185} \approx 0{,}405.
+$$
+
+Repare de onde veio cada número: o numerador é o pedaço da chuva,
+$0{,}075$ (os 75 atrasos em dias de chuva), e o denominador é a
+probabilidade total, $0{,}185$ (os 185 atrasos). Escrevendo o denominador
+pela probabilidade total, sai a forma geral.
+
+> **Teorema de Bayes.** Se $B_1, \ldots, B_n$ formam uma partição de
+> $\Omega$ e $P(A) > 0$, então, para cada $j$,
+>
+> $$
+> P(B_j \mid A) = \frac{P(B_j)\,P(A \mid B_j)}{\sum_{i=1}^{n} P(B_i)\,P(A \mid B_i)}.
+> $$
+
+Em palavras: **o pedaço da causa $j$, dividido pela soma de todos os
+pedaços.** A condição $P(A) > 0$ é a da 12.3: não faz sentido perguntar
+“dado que $A$ aconteceu” sobre um evento de chance zero, e a fórmula
+dividiria por zero.
+
+**Os nomes que os artigos usam.** Cada parte da fórmula tem nome, e eles
+aparecem em todo texto de estatística e de aprendizado de máquina:
+
+| Símbolo | Nome | Na transportadora |
+|---|---|---|
+| $P(B_j)$ | probabilidade **a priori** de $B_j$: antes de ver $A$ | chuva: $0{,}15$ |
+| $P(A \mid B_j)$ | **verossimilhança** (em inglês, *likelihood*): a chance do que foi visto, se a causa for $B_j$ | atraso dado chuva: $0{,}5$ |
+| $P(A)$ | probabilidade total de $A$ | atraso: $0{,}185$ |
+| $P(B_j \mid A)$ | probabilidade **a posteriori** de $B_j$: depois de ver $A$ | chuva dado atraso: $0{,}405$ |
+
+O curso de Estatística volta à verossimilhança com distribuições no lugar
+de eventos. Alguns livros chamam o denominador $P(A)$ de **evidência**
+(*evidence*), e outros escrevem $H_j$ (hipótese) no lugar de $B_j$ e $E$ no
+lugar de $A$: é a mesma fórmula.
+
+**As posterioris somam 1.** A animação termina com o quadrado inteiro
+repartido entre os três climas, e não é por acaso. A 12.3 mostrou que, fixado
+o evento dado, a condicional é uma probabilidade. Então
+$P(S \mid A) + P(N \mid A) + P(C \mid A) = 1$. Nos números:
+
+$$
+\frac{0{,}06}{0{,}185} + \frac{0{,}05}{0{,}185} + \frac{0{,}075}{0{,}185} = \frac{12}{37} + \frac{10}{37} + \frac{15}{37} = 1.
+$$
+
+**Quem sobe e quem desce.** A chuva subiu de $0{,}15$ para $0{,}405$. O sol
+desceu de $0{,}6$ para $\frac{12}{37} \approx 0{,}324$. Compare cada
+verossimilhança com a chance média de atraso, $0{,}185$: a chuva atrasa
+$0{,}5$, mais que a média, e o sol atrasa $0{,}1$, menos que a média. Ver um
+atraso favorece as causas que produzem atraso mais que a média. O exercício
+6.3 mostra que é sempre assim.
+
+<details>
+<summary>Confira: uma entrega atrasou. Qual a chance de o dia ter sido nublado? Ela sobe ou desce em relação aos 25% de antes?</summary>
+
+O pedaço do nublado é $0{,}25 \times 0{,}2 = 0{,}05$. Dividindo pela soma
+dos pedaços:
+
+$$
+P(N \mid A) = \frac{0{,}05}{0{,}185} = \frac{10}{37} \approx 0{,}270.
+$$
+
+Sobe um pouco, de $0{,}25$ para $0{,}270$, porque o nublado atrasa $0{,}2$,
+um pouco mais que a média $0{,}185$. Confira também a soma:
+$\frac{12}{37} + \frac{10}{37} + \frac{15}{37} = 1$.
+
+</details>
+
+## Sensibilidade, especificidade e a chance que o paciente quer
+
+De volta ao exame. Os eventos agora são:
+
+- $D$: a pessoa está doente; $D^c$: a pessoa está saudável. Os dois formam
+  uma partição, com $P(D) = 0{,}01$ e $P(D^c) = 0{,}99$.
+- $+$: o exame deu positivo; $-$: o exame deu negativo. Aqui o $-$ é o nome
+  do evento “negativo”, e não um sinal de menos.
+
+Os três números da história são condicionais, mas **cada um é contado dentro
+de um grupo diferente**. Quem decide o grupo é o que vem depois da barra:
+
+| Número | Como se escreve | Contado dentro de | Valor |
+|---|---|---|---|
+| sensibilidade | $P(+ \mid D)$ | doentes | $0{,}99$ |
+| especificidade | $P(- \mid D^c)$ | saudáveis | $0{,}95$ |
+| chance que o paciente quer | $P(D \mid +)$ | positivos | ? |
+
+A sensibilidade e a especificidade são propriedades do exame: o laboratório
+mede cada uma num grupo de doentes e num grupo de saudáveis. A terceira é a
+pergunta do paciente, e na medicina ela tem nome: **valor preditivo
+positivo**. Do complementar da especificidade sai a taxa de falsos
+positivos: $P(+ \mid D^c) = 1 - 0{,}95 = 0{,}05$.
+
+**O erro dos 99%** é ler $P(+ \mid D)$ como se fosse $P(D \mid +)$. São
+perguntas diferentes. Um exemplo do dia a dia mostra a diferença: quase todo
+cachorro tem quatro patas, então
+$P(\text{quatro patas} \mid \text{cachorro})$ é quase 1. Mas a maioria dos
+animais de quatro patas não é cachorro (há gatos, cavalos, bois), então
+$P(\text{cachorro} \mid \text{quatro patas})$ é pequena. Trocar as duas é
+trocar o grupo onde se conta.
+
+A árvore do exame mostra as duas leituras de uma vez:
+
+<ArvoreProbabilidades
+  explorer="arvore-exame"
+  arvore={{filhos: [
+    {rotulo: 'D', p: 0.01, filhos: [{rotulo: '+', p: 0.99}, {rotulo: '-', p: 0.01}]},
+    {rotulo: 'D^c', p: 0.99, filhos: [{rotulo: '+', p: 0.05}, {rotulo: '-', p: 0.95}]},
+  ]}}
+  destaque={[['D', '+'], ['D^c', '+']]}
+  somaDestaque
+  somaTex="P(+)"
+  caption="Primeiro nível: doente ou saudável. Segundo nível: o resultado do exame, com a sensibilidade e a taxa de falsos positivos nos ramos. Os dois caminhos que terminam em positivo estão destacados, e o painel soma as folhas deles."
+/>
+
+- **Ao longo dos ramos** se lê o sentido causa → resultado. O ramo de $D$
+  para $+$ diz $P(+ \mid D) = 0{,}99$.
+- **Através das folhas destacadas** se lê o sentido resultado → causa. Das
+  folhas onde o exame deu positivo, que fração é de doente? É
+  $\frac{0{,}0099}{0{,}0594}$, a folha de $D \cap +$ dividida pela soma das
+  duas folhas destacadas. Isso é Bayes.
+
+As duas condicionais se ligam pela fórmula de Bayes, com duas causas:
+$P(D \mid +) = \frac{P(D)\,P(+ \mid D)}{P(+)}$. Elas só coincidem quando
+$P(D) = P(+)$, e aqui $P(D) = 0{,}01$ é bem menor que $P(+) = 0{,}0594$.
+
+<details>
+<summary>Confira: o que é P(− | D) no exame, e quanto ele vale? Que nome você daria a ele?</summary>
+
+É a chance de o exame dar negativo numa pessoa doente, contada dentro dos
+doentes: $P(- \mid D) = 1 - P(+ \mid D) = 1 - 0{,}99 = 0{,}01$. São os
+doentes que o exame deixa passar, os **falsos negativos**. Nas 10 000
+pessoas do motivador, é o 1 quadradinho claro da primeira linha.
+
+</details>
+
+## Resolvendo o problema do exame
+
+Agora a pergunta da abertura tem as ferramentas. São dois passos.
+
+**Passo 1: a probabilidade total de dar positivo.** As causas são $D$ e
+$D^c$:
+
+$$
+P(+) = P(D)\,P(+ \mid D) + P(D^c)\,P(+ \mid D^c) = 0{,}01 \times 0{,}99 + 0{,}99 \times 0{,}05 = 0{,}0099 + 0{,}0495 = 0{,}0594.
+$$
+
+**Passo 2: Bayes.** O pedaço dos doentes, dividido pela soma dos pedaços:
+
+$$
+P(D \mid +) = \frac{0{,}0099}{0{,}0594} = \frac{1}{6} \approx 0{,}167.
+$$
+
+A chance de a pessoa do check-up estar doente é **1 em 6**, cerca de
+$16{,}7\%$. Nas 10 000 pessoas, são os 99 doentes positivos entre os
+$99 + 495 = 594$ positivos.
+
+<ProbabilidadeArea
+  modo="grade"
+  explorer="bayes-resolvido"
+  grupos={grupos}
+  destaqueGrupos={[0, 2]}
+  razao={{tex: 'P(D \\mid +)', num: [0], den: [0, 2]}}
+  caption="As mesmas 10 000 pessoas, agora com só os positivos em destaque. A pergunta do paciente é contada dentro deles: os 99 doentes positivos (a linha de cima) entre todos os 594 positivos."
+/>
+
+**Por que 1 em 6.** Os falsos positivos são exatamente cinco vezes os
+verdadeiros: $495 = 5 \times 99$. Então, de cada 6 positivos, 1 é doente e 5
+são saudáveis. Os falsos positivos ganham porque saem de um grupo enorme: 5%
+de 9 900 pessoas é mais que 99% de 100 pessoas.
+
+**O que o exame fez, então?** Ele não errou. A chance da pessoa era 1% antes
+do exame e passou a $16{,}7\%$ depois, quase 17 vezes maior. Isso é o
+suficiente para pedir um segundo exame, e a última seção da lição mostra o
+que ele faz.
+
+<details>
+<summary>Confira: se o exame nunca desse falso positivo (especificidade de 100%), quanto valeria P(D | +)?</summary>
+
+Com especificidade de 100%, $P(+ \mid D^c) = 0$, e o pedaço dos saudáveis
+some: $P(+) = 0{,}0099 + 0{,}99 \times 0 = 0{,}0099$. Então
+$P(D \mid +) = \frac{0{,}0099}{0{,}0099} = 1$. Todo positivo seria doente,
+porque nenhum saudável dá positivo. É o caso de fronteira que mostra quem
+derruba a chance no problema real: os falsos positivos.
+
+</details>
+
+## A taxa de base decide
+
+A chance de a pessoa estar doente **antes** do exame, $P(D)$, se chama
+**taxa de base** da doença. No vocabulário de Bayes, é a **a priori**. A
+chance depois do exame, $P(D \mid +)$, é a **a posteriori**.
+
+O exame tem a mesma sensibilidade e a mesma especificidade em qualquer
+população. Mas a posteriori depende da priori, e muito. Mova o primeiro
+deslizante e veja a curva: de 0,1% a 20% de prevalência, com o mesmo exame.
+
+<BayesTaxaDeBase
+  caption="A curva mostra a chance de estar doente dado o teste positivo, para cada prevalência de 0 a 20%, com a sensibilidade e a especificidade dos deslizantes. O ponto marca a prevalência escolhida. A barra embaixo divide os positivos de 1 000 000 de pessoas em doentes (à esquerda) e saudáveis (à direita): a fração da barra que é dos doentes é o valor do ponto."
+/>
+
+Três coisas para olhar no gráfico:
+
+1. **A curva sobe muito depressa perto de zero.** Com prevalência de 1%, a
+   posteriori é $0{,}167$. Na população com sintomas da seção Para que isso
+   serve, com 30% de prevalência, ela passa de $89\%$. Mesmo exame.
+2. **Quando a doença é rara, os falsos positivos dominam.** Na fórmula, o
+   denominador tem duas parcelas: $P(D) \times 0{,}99$ e
+   $P(D^c) \times 0{,}05$. Com $P(D)$ pequeno, a primeira parcela é pequena,
+   e a segunda fica perto de $0{,}05$, porque $P(D^c)$ fica perto de 1. Na
+   barra, a parte dos saudáveis toma quase tudo.
+3. **Melhorar a sensibilidade quase não muda nada.** Leve a sensibilidade de
+   99% para 100% com prevalência de 1%: a posteriori vai de $0{,}167$ para
+   $\frac{0{,}01}{0{,}01 + 0{,}0495} \approx 0{,}168$. Os doentes já eram
+   quase todos achados. O que pesa é o número de saudáveis que dão positivo,
+   e esse número depende da especificidade (experimente o terceiro
+   deslizante).
+
+Ignorar a taxa de base tem nome: **falácia da taxa de base**. É olhar só
+para a qualidade do exame (99%, 95%) e esquecer de quantas pessoas cada
+número está falando.
+
+<details>
+<summary>Confira: com sensibilidade de 99% e especificidade de 95%, a partir de que prevalência um positivo passa a significar “mais provável doente que saudável”? Confira no gráfico.</summary>
+
+“Mais provável doente” é $P(D \mid +) > \frac{1}{2}$, o que acontece quando o
+pedaço dos doentes passa o dos saudáveis:
+$p \times 0{,}99 > (1 - p) \times 0{,}05$, com $p = P(D)$. A fronteira é a
+igualdade: $0{,}99\,p = 0{,}05 - 0{,}05\,p$, então $1{,}04\,p = 0{,}05$ e
+$p = \frac{0{,}05}{1{,}04} \approx 0{,}048$. A partir de uns $4{,}8\%$ de
+prevalência, o positivo indica mais provável doente. No gráfico, é onde a
+curva cruza a linha do $0{,}5$.
+
+</details>
+
+## A posteriori de um exame vira a priori do seguinte
+
+A pessoa do check-up refaz o exame, e ele dá positivo de novo. Qual a chance
+agora?
+
+**A ideia.** Depois do primeiro exame, a melhor chance que temos para a
+pessoa é $\frac{1}{6}$. Para o segundo exame, ela é o ponto de partida. A
+posteriori do primeiro vira a priori do segundo, e Bayes é aplicado de novo
+com os mesmos números do exame:
+
+$$
+P(D \mid +_1 \cap +_2) = \frac{\frac{1}{6} \times 0{,}99}{\frac{1}{6} \times 0{,}99 + \frac{5}{6} \times 0{,}05} = \frac{0{,}99}{0{,}99 + 0{,}25} = \frac{99}{124} \approx 0{,}798.
+$$
+
+Aqui $+_1$ e $+_2$ querem dizer “positivo no primeiro exame” e “positivo no
+segundo exame”. Na passagem do meio, o numerador e o denominador foram
+multiplicados por 6, o que não muda a fração. A chance foi de $1\%$ para
+$16{,}7\%$ e agora para $79{,}8\%$.
+
+**Contando.** Com 10 000 pessoas, os números do segundo exame não saem
+inteiros ($0{,}99 \times 99 = 98{,}01$), então troque para
+**1 000 000 de pessoas**:
+
+| Grupo | Pessoas | Positivo no 1º exame | Positivo nos dois |
+|---|---|---|---|
+| doentes | $10\,000$ | $0{,}99 \times 10\,000 = 9\,900$ | $0{,}99 \times 9\,900 = 9\,801$ |
+| saudáveis | $990\,000$ | $0{,}05 \times 990\,000 = 49\,500$ | $0{,}05 \times 49\,500 = 2\,475$ |
+
+Dos $9\,801 + 2\,475 = 12\,276$ positivos nos dois exames, $9\,801$ são
+doentes: $\frac{9\,801}{12\,276} = \frac{99}{124} \approx 0{,}798$. Bate com
+a conta de cima.
+
+A árvore com os dois exames mostra os mesmos números como chances:
+
+<ArvoreProbabilidades
+  explorer="arvore-dois-exames"
+  arvore={{filhos: [
+    {rotulo: 'D', p: 0.01, filhos: [
+      {rotulo: '+_1', p: 0.99, filhos: [{rotulo: '+_2', p: 0.99}, {rotulo: '-_2', p: 0.01}]},
+      {rotulo: '-_1', p: 0.01, filhos: [{rotulo: '+_2', p: 0.99}, {rotulo: '-_2', p: 0.01}]},
+    ]},
+    {rotulo: 'D^c', p: 0.99, filhos: [
+      {rotulo: '+_1', p: 0.05, filhos: [{rotulo: '+_2', p: 0.05}, {rotulo: '-_2', p: 0.95}]},
+      {rotulo: '-_1', p: 0.95, filhos: [{rotulo: '+_2', p: 0.05}, {rotulo: '-_2', p: 0.95}]},
+    ]},
+  ]}}
+  destaque={[['D', '+_1', '+_2'], ['D^c', '+_1', '+_2']]}
+  somaDestaque
+  somaTex="P(+_1 \cap +_2)"
+  casas={6}
+  nomes={false}
+  caption="Três níveis: a condição da pessoa, o primeiro exame e o segundo. No terceiro nível, os ramos repetem a sensibilidade (0,99) e a taxa de falsos positivos (0,05), seja qual for o resultado do primeiro exame. Os dois caminhos com dois positivos estão destacados."
+/>
+
+Cada folha guarda o produto do seu caminho. As folhas destacadas valem $0{,}009801$ e $0{,}002475$, os mesmos
+$9\,801$ e $2\,475$ por milhão da tabela.
+
+**A hipótese escondida no terceiro nível.** Nos ramos do segundo exame, a
+árvore escreveu $0{,}99$ para doentes e $0{,}05$ para saudáveis, **seja qual
+for o resultado do primeiro exame**. Isso é uma suposição: a de que, sabendo
+se a pessoa está doente ou não, o primeiro resultado não muda a chance do
+segundo. Ela tem nome.
+
+> **Independência condicional.** Dado um evento $C$ com $P(C) > 0$, os
+> eventos $A$ e $B$ são **independentes dado $C$** quando
+> $P(A \cap B \mid C) = P(A \mid C)\,P(B \mid C)$.
+
+É a definição da 12.4, com todas as chances contadas dentro de $C$. A
+atualização desta seção supõe que $+_1$ e $+_2$ são independentes dado $D$
+**e** independentes dado $D^c$.
+
+Duas coisas precisam ficar claras sobre essa hipótese.
+
+**1. Ela é uma hipótese, não uma garantia.** Imagine que os falsos positivos
+deste exame venham de uma substância que algumas pessoas saudáveis têm no
+sangue, e que o exame confunde com a doença. Quem tem a substância dá
+positivo **sempre**. Então, para um saudável que deu positivo uma vez, o
+segundo positivo é certo: $P(+_2 \mid D^c \cap +_1) = 1$, e não $0{,}05$.
+Refazendo a atualização com esse número no lugar do $0{,}05$:
+
+$$
+P(D \mid +_1 \cap +_2) = \frac{\frac{1}{6} \times 0{,}99}{\frac{1}{6} \times 0{,}99 + \frac{5}{6} \times 1} = \frac{0{,}99}{0{,}99 + 5} = \frac{99}{599} \approx 0{,}165.
+$$
+
+O segundo positivo não ensinou nada: a chance ficou em torno de $16{,}5\%$,
+até um pouco abaixo de $\frac{1}{6}$. Repetir o mesmo exame repetiu o mesmo
+engano. É por isso que, na prática, a confirmação costuma ser feita com um
+exame **de outro tipo**, que erra por outros motivos (Exemplo 3).
+
+**2. Independência condicional não é independência.** Os dois resultados
+**não** são independentes no sentido da 12.4. Sem saber a condição da
+pessoa, $P(+_2) = 0{,}0594$, a mesma conta do $P(+)$. Mas, sabendo que o
+primeiro deu positivo,
+
+$$
+P(+_2 \mid +_1) = \frac{P(+_1 \cap +_2)}{P(+_1)} = \frac{0{,}012276}{0{,}0594} \approx 0{,}207.
+$$
+
+O primeiro positivo mais que triplica a chance do segundo, porque ele aumenta a
+chance de a pessoa ser doente, e doentes dão positivo quase sempre. Os
+resultados se ligam através da condição da pessoa. Fixada a condição, a
+ligação some; sem fixar, ela está lá.
+
+<details>
+<summary>Confira: e se o exame der positivo uma terceira vez, ainda com a hipótese de independência dada a condição?</summary>
+
+A priori agora é a posteriori do segundo exame, $\frac{99}{124} \approx 0{,}798$,
+e a chance de ser saudável é $1 - \frac{99}{124} = \frac{25}{124}$:
+
+$$
+P(D \mid +_1 \cap +_2 \cap +_3) = \frac{\frac{99}{124} \times 0{,}99}{\frac{99}{124} \times 0{,}99 + \frac{25}{124} \times 0{,}05} = \frac{98{,}01}{98{,}01 + 1{,}25} \approx 0{,}987.
+$$
+
+A sequência das chances fica $1\% \to 16{,}7\% \to 79{,}8\% \to 98{,}7\%$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: de qual fornecedor veio a peça defeituosa?
+
+Uma fábrica compra a mesma peça de três fornecedores. O fornecedor $F_1$
+entrega 50% das peças, e 1% delas são defeituosas. O $F_2$ entrega 30%, com
+2% de defeito. O $F_3$ entrega 20%, com 5% de defeito. Uma peça defeituosa
+($E$) aparece na linha de montagem. Qual a chance de ela ter vindo do $F_3$?
+
+**Previsão.** O $F_3$ entrega pouco, mas tem a pior taxa de defeito, cinco
+vezes a do $F_1$. A chance deve ficar bem acima dos 20% dele.
+
+**Passo 1: os pedaços.** Os três fornecedores formam uma partição (cada peça
+vem de exatamente um). Cada pedaço é a chance do fornecedor vezes a chance de
+defeito dado o fornecedor:
+
+$$
+0{,}5 \times 0{,}01 = 0{,}005, \qquad 0{,}3 \times 0{,}02 = 0{,}006, \qquad 0{,}2 \times 0{,}05 = 0{,}010.
+$$
+
+**Passo 2: a probabilidade total.**
+$P(E) = 0{,}005 + 0{,}006 + 0{,}010 = 0{,}021$, ou $2{,}1\%$ das peças.
+
+**Passo 3: Bayes.** O pedaço do $F_3$ dividido pela soma:
+
+$$
+P(F_3 \mid E) = \frac{0{,}010}{0{,}021} = \frac{10}{21} \approx 0{,}476.
+$$
+
+Do mesmo jeito, $P(F_1 \mid E) = \frac{5}{21} \approx 0{,}238$ e
+$P(F_2 \mid E) = \frac{6}{21} \approx 0{,}286$.
+
+**Conferência.** As três posterioris somam
+$\frac{5 + 6 + 10}{21} = 1$. A previsão se confirma: o $F_3$ entrega 20% das
+peças e responde por $47{,}6\%$ dos defeitos.
+
+### Exemplo 2: e se o exame der negativo?
+
+Pause e tente antes de ler: no exame da abertura, qual a chance de uma
+pessoa com resultado **negativo** estar doente?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** O exame acha 99% dos doentes, e os doentes já são raros.
+Então quase nenhum doente deve dar negativo, e a chance deve ser muito
+pequena.
+
+**Probabilidade total de dar negativo:**
+
+$$
+P(-) = P(D)\,P(- \mid D) + P(D^c)\,P(- \mid D^c) = 0{,}01 \times 0{,}01 + 0{,}99 \times 0{,}95 = 0{,}0001 + 0{,}9405 = 0{,}9406.
+$$
+
+**Bayes:**
+
+$$
+P(D \mid -) = \frac{0{,}0001}{0{,}9406} = \frac{1}{9\,406} \approx 0{,}000106.
+$$
+
+Nas 10 000 pessoas: o único doente com teste negativo, entre os
+$1 + 9\,405 = 9\,406$ negativos. Um negativo deixa a pessoa com cerca de 1
+chance em 9 400 de estar doente, contra 1 em 100 antes do exame.
+
+**A assimetria.** No mesmo exame, o negativo é muito confiável e o positivo
+não. A causa é a mesma da seção A taxa de base decide: com a doença rara,
+quase todo mundo é saudável. Isso ajuda o negativo (os saudáveis negativos
+são a imensa maioria) e atrapalha o positivo (os 5% de falsos positivos
+saem de uma multidão).
+
+</details>
+
+### Exemplo 3: confirmar com um exame de outro tipo
+
+Pause e tente: a pessoa do check-up, com chance $\frac{1}{6}$ depois do
+primeiro positivo, faz um exame de confirmação de outro tipo, com
+sensibilidade de 95% e especificidade de 99,9%. Ele dá positivo. Suponha
+que os dois exames sejam independentes dada a condição da pessoa, o que é
+razoável porque eles funcionam de jeitos diferentes. Qual a chance agora?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** O exame novo quase nunca dá falso positivo (só 0,1% dos
+saudáveis). Então um positivo nele deve levar a chance para perto de 100%.
+
+A priori é $\frac{1}{6}$ para doente e $\frac{5}{6}$ para saudável. A taxa de
+falsos positivos do exame novo é $1 - 0{,}999 = 0{,}001$:
+
+$$
+P(D \mid \text{os dois positivos}) = \frac{\frac{1}{6} \times 0{,}95}{\frac{1}{6} \times 0{,}95 + \frac{5}{6} \times 0{,}001} = \frac{0{,}95}{0{,}95 + 0{,}005} = \frac{190}{191} \approx 0{,}995.
+$$
+
+Na passagem do meio, numerador e denominador foram multiplicados por 6. A
+chance chega a $99{,}5\%$. Compare com repetir o primeiro exame, que levava
+a $79{,}8\%$: o exame de confirmação vale mais porque o que derrubava a
+chance eram os falsos positivos, e ele quase não os tem.
+
+</details>
+
+### Exemplo 4: o filtro de spam com duas palavras
+
+Pause e tente. Na caixa de e-mails da seção Para que isso serve, 40% são
+spam. A palavra “grátis” aparece em 20% dos spams e em 1% dos e-mails
+normais. A palavra “reunião” aparece em 2% dos spams e em 10% dos normais.
+Chega um e-mail com as duas palavras. Supondo que as duas palavras aparecem
+de forma independente **dado o tipo do e-mail**, qual a chance de ele ser
+spam?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** Só com “grátis”, a chance era de $93\%$ (seção Para que isso
+serve). Mas “reunião” aparece cinco vezes mais nos e-mails normais. Ela
+deve puxar a chance para baixo.
+
+**Os pedaços.** Pela independência dado o tipo, a chance de as duas palavras
+aparecerem num spam é o produto $0{,}2 \times 0{,}02$, e num normal é
+$0{,}01 \times 0{,}1$. Então:
+
+$$
+\begin{aligned}
+\text{pedaço do spam:} &\quad 0{,}4 \times 0{,}2 \times 0{,}02 = 0{,}0016, \\
+\text{pedaço do normal:} &\quad 0{,}6 \times 0{,}01 \times 0{,}1 = 0{,}0006.
+\end{aligned}
+$$
+
+**Bayes:**
+
+$$
+P(\text{spam} \mid \text{as duas palavras}) = \frac{0{,}0016}{0{,}0016 + 0{,}0006} = \frac{16}{22} = \frac{8}{11} \approx 0{,}727.
+$$
+
+A chance caiu de $93\%$ para $72{,}7\%$, como previsto. Cada palavra é uma
+evidência, e elas podem puxar para lados opostos.
+
+**O nome do método.** Um filtro que faz esta conta com centenas de palavras
+se chama **Bayes ingênuo** (em inglês, *naive Bayes*). O “ingênuo” é a
+hipótese de independência dado o tipo, que num texto real é falsa: quem
+escreve “frete” tende a escrever “grátis” logo depois. Mesmo assim, filtros
+desse tipo foram muito usados contra spam no começo dos anos 2000, e o
+modelo é o exemplo clássico de independência condicional nos livros de
+aprendizado de máquina.
+
+</details>
+
+## Erros comuns
+
+**1. Ignorar a taxa de base.** Responder 99% para o paciente é olhar só para
+o exame e esquecer de quantas pessoas cada número fala. Ver a seção A taxa
+de base decide.
+
+**2. Trocar $P(+ \mid D)$ por $P(D \mid +)$.** A sensibilidade é contada
+dentro dos doentes; a chance do paciente, dentro dos positivos. Ver a seção
+Sensibilidade, especificidade e a chance que o paciente quer.
+
+**3. Somar as condicionais em vez das conjuntas.** Somar as chances de
+atraso, $0{,}1 + 0{,}2 + 0{,}5 = 0{,}8$, não dá a chance de atraso, que é
+$0{,}185$. Cada condicional precisa ser pesada pela chance da sua causa
+antes da soma. Ver a seção A chance do resultado é a soma, causa por causa.
+
+**4. Esquecer a priori no numerador.** Escrever
+$P(C \mid A) = \frac{P(A \mid C)}{P(A)} = \frac{0{,}5}{0{,}185} \approx 2{,}7$
+dá uma “chance” maior que 1, o que denuncia o erro. O numerador é o
+**pedaço** da causa, $P(C)\,P(A \mid C) = 0{,}075$, e não só a
+verossimilhança. Uma posteriori maior que 1, ou posterioris que não somam 1,
+são o sinal de que alguma peça da fórmula ficou de fora.
+
+**5. Usar causas que se sobrepõem.** Com $B_1 = \{1, 2, 3, 4\}$ e
+$B_2 = \{3, 4, 5, 6\}$ num dado, e $A = \{4\}$, a “probabilidade total”
+daria $\frac{4}{6} \times \frac{1}{4} + \frac{4}{6} \times \frac{1}{4} = \frac{1}{3}$,
+mas $P(A) = \frac{1}{6}$: o 4 foi contado duas vezes. A fórmula exige uma
+partição. Ver a seção da partição.
+
+**6. Atualizar com um segundo resultado sem pensar na independência.** A
+regra “a posteriori vira a priori” com os mesmos números do exame supõe
+independência dada a condição. Com um exame que repete o próprio engano, o
+segundo positivo não ensina nada. Ver a seção A posteriori de um exame vira
+a priori do seguinte.
+
+## Perguntas de verificação
+
+**1.** Um laboratório anuncia: “nosso exame tem 99% de sensibilidade e 99%
+de especificidade, então é 99% confiável”. O que falta nessa frase para
+dizer o que um positivo significa?
+
+<details>
+<summary>Resposta</summary>
+
+Falta a taxa de base: a prevalência na população que faz o exame. A
+sensibilidade e a especificidade dizem como o exame se comporta dentro dos
+doentes e dentro dos saudáveis. A chance que o paciente quer,
+$P(D \mid +)$, depende também de quantos doentes e quantos saudáveis
+existem. O mesmo exame pode dar um positivo de valor alto numa população
+e baixo em outra (o exercício 4.1 faz a conta com prevalência de 1%).
+
+</details>
+
+**2.** Se a chance de $A$ é a mesma dentro de todas as causas,
+$P(A \mid B_i) = c$ para todo $i$, o que ver $A$ ensina sobre as causas?
+
+<details>
+<summary>Resposta</summary>
+
+Nada. Pela probabilidade total,
+$P(A) = \sum P(B_i) \times c = c \times \sum P(B_i) = c \times 1 = c$. Então
+Bayes dá $P(B_j \mid A) = \frac{P(B_j) \times c}{c} = P(B_j)$: cada
+posteriori é igual à sua priori. Um exame que dá positivo com a mesma chance
+em doentes e saudáveis não muda a opinião sobre ninguém. Em termos da 12.4,
+$A$ é independente de cada causa.
+
+</details>
+
+**3.** Na transportadora, as posterioris $P(S \mid A)$, $P(N \mid A)$ e
+$P(C \mid A)$ somam 1, mas as verossimilhanças $0{,}1$, $0{,}2$ e $0{,}5$
+somam $0{,}8$. Por que uma soma tem de dar 1 e a outra não?
+
+<details>
+<summary>Resposta</summary>
+
+As posterioris são todas contadas no mesmo grupo, os dias com atraso, e
+repartem esse grupo entre os climas sem sobra e sem sobreposição: somam 1. As
+verossimilhanças são contadas em grupos diferentes (os dias de sol, os
+nublados, os de chuva). Elas não repartem nada, e a soma delas não tem
+significado.
+
+</details>
+
+**4.** Os dois resultados positivos do mesmo exame são independentes dado
+$D$ e dado $D^c$. Isso quer dizer que eles são independentes?
+
+<details>
+<summary>Resposta</summary>
+
+Não. Independência condicional não implica independência. Na lição,
+$P(+_2) = 0{,}0594$, mas $P(+_2 \mid +_1) \approx 0{,}207$. O primeiro
+resultado informa sobre a condição da pessoa, e a condição da pessoa informa
+sobre o segundo resultado.
+
+</details>
+
+**5.** Por que a fórmula de Bayes exige $P(A) > 0$, e a partição exige
+$P(B_i) > 0$?
+
+<details>
+<summary>Resposta</summary>
+
+As duas condições vêm da definição de condicional da 12.3, que divide pela
+chance do evento dado. $P(B_j \mid A)$ divide por $P(A)$, e cada
+$P(A \mid B_i)$ divide por $P(B_i)$. Com chance zero, a divisão não existe, e
+a pergunta “dado que aconteceu” não faz sentido.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+**1.1** No lançamento de um dado, diga quais listas formam uma partição de
+$\Omega = \{1, 2, 3, 4, 5, 6\}$, e por quê.
+
+
+a) $\{1, 2\}$, $\{3, 4\}$, $\{5, 6\}$
+
+b) $\{1, 2, 3\}$, $\{3, 4, 5, 6\}$
+
+c) “par”, “ímpar”
+
+d) $\{1\}$, $\{2, 3\}$, $\{4, 5\}$
+
+**1.2** Escreva cada frase como uma condicional $P(\cdot \mid \cdot)$, com
+$D$ (doente), $+$ e $-$, e diga o nome de cada uma.
+
+
+a) “Dos que têm a doença, 80% dão positivo.”
+
+b) “Dos que deram positivo, 30% têm a doença.”
+
+c) “Dos que não têm a doença, 90% dão negativo.”
+
+### 2. Explicação
+
+**2.1** Um colega diz: “o exame acerta 90% dos doentes, então quem deu
+positivo tem 90% de chance de estar doente”. A doença atinge 2% da
+população, e o exame dá negativo em 90% dos saudáveis. Explique ao colega o
+erro dele usando 1 000 pessoas, sem fórmula, e diga qual é a chance certa.
+
+**2.2** Na transportadora, $P(C \mid A) \approx 0{,}405$. Um gerente lê isso
+como “a chuva causa 40,5% dos atrasos”. Explique por que essa leitura não é o
+que o número diz. (Lembre que, mesmo em dia de sol, 10% das entregas
+atrasam.)
+
+### 3. Aplicação direta
+
+**3.1** Uma fábrica tem duas máquinas. A $M_1$ faz 70% das peças, com 3% de
+defeito; a $M_2$ faz 30%, com 8% de defeito. Calcule a chance de uma peça
+qualquer ser defeituosa e a chance de uma peça defeituosa ter vindo da
+$M_2$.
+
+**3.2** Numa gaveta há duas moedas: uma honesta e uma com cara dos dois
+lados. Você pega uma ao acaso, sem olhar, lança, e sai cara. Qual a chance
+de ser a moeda de duas caras?
+
+### 4. Variação
+
+**4.1** O exame da abertura (prevalência de 1%, sensibilidade de 99%) com a
+especificidade melhorada de 95% para **99%**. Quanto vale $P(D \mid +)$?
+Confira no gráfico da seção A taxa de base decide.
+
+**4.2** O exame da abertura, com os números originais, numa triagem em massa
+de uma doença com prevalência de **0,1%**. Quanto vale $P(D \mid +)$?
+
+**4.3** Na transportadora, uma entrega **não** atrasou. Qual a chance de o
+dia ter sido de chuva?
+
+### 5. Problema misto
+
+**5.1** Um lote de peças vem do fornecedor $A$ (com chance de 60%) ou do
+fornecedor $B$ (40%). No fornecedor $A$, cada peça é defeituosa com chance
+de 2%; no $B$, de 10%. Dado o fornecedor, as peças são defeituosas ou não
+independentemente umas das outras. Você testa 3 peças do lote, e nenhuma é
+defeituosa. Qual a chance de o lote ser do fornecedor $B$?
+
+<details>
+<summary>Dica</summary>
+
+A “causa” é o fornecedor, e o “resultado” é “nenhuma defeituosa em 3”. Dado
+o fornecedor, a chance desse resultado sai da 12.4: com chance $q$ de
+defeito em cada peça, nenhuma defeituosa em 3 tem chance $(1 - q)^3$.
+
+</details>
+
+**5.2** A caixa 1 tem 3 peças boas e 2 defeituosas. A caixa 2 tem 1 boa e 4
+defeituosas. Você escolhe uma caixa no cara ou coroa e tira 2 peças dela ao
+mesmo tempo. As duas são defeituosas. Qual a chance de ter sido a caixa 2?
+Use as combinações da
+[10.6 Combinações](../../analise-combinatoria/combinacoes).
+
+### 6. Justificativa
+
+**6.1** Prove que, para uma partição $B_1, \ldots, B_n$ e $P(A) > 0$, as
+posterioris somam 1: $\sum_{j=1}^{n} P(B_j \mid A) = 1$. Use a fórmula de
+Bayes e a probabilidade total.
+
+**6.2** Um exame tem sensibilidade $s$ e taxa de falsos positivos $f$, e a
+priori é $p = P(D)$, com $0 < p < 1$. Os dois resultados são independentes
+dado $D$ e dado $D^c$. Mostre que atualizar duas vezes (o primeiro positivo,
+depois o segundo) dá o mesmo que atualizar uma vez só com os dois positivos
+juntos, $P(D \mid +_1 \cap +_2) = \frac{p\,s^2}{p\,s^2 + (1 - p)\,f^2}$.
+
+<details>
+<summary>Dica</summary>
+
+Depois do primeiro positivo, a priori nova é $p_1 = \frac{p\,s}{p\,s + (1 - p)\,f}$
+e $1 - p_1 = \frac{(1 - p)\,f}{p\,s + (1 - p)\,f}$. Os dois têm o mesmo
+denominador. Ponha os dois na fórmula de Bayes e veja o que acontece com
+esse denominador.
+
+</details>
+
+**6.3** Para eventos $A$ e $B$ com $P(A) > 0$ e $P(B) > 0$, prove que
+$P(B \mid A) > P(B)$ se e somente se $P(A \mid B) > P(A)$. Interprete na
+transportadora: por que a chuva subiu e o sol desceu?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+**1.1** a) Partição: não se sobrepõem, cobrem tudo, cada um tem chance
+$\frac{2}{6}$. b) Não: o 3 está nas duas. c) Partição:
+$\{2, 4, 6\}$ e $\{1, 3, 5\}$. d) Não: o 6 ficou de fora. Se você marcou
+(d) como partição, confira se a união dá $\Omega$ inteiro.
+
+**1.2** a) $P(+ \mid D) = 0{,}8$, a sensibilidade. b) $P(D \mid +) = 0{,}3$,
+a chance que o paciente quer (valor preditivo positivo). c)
+$P(- \mid D^c) = 0{,}9$, a especificidade. O que decide é o grupo onde se
+conta: o que vem depois da barra.
+
+**2.1** Em 1 000 pessoas, 2% são 20 doentes, e 90% deles dão positivo: 18.
+Os outros 980 são saudáveis, e 10% deles dão positivo: 98. São
+$18 + 98 = 116$ positivos, e só 18 são doentes:
+$\frac{18}{116} \approx 0{,}155$, uns $15{,}5\%$. O colega usou a chance de
+positivo **entre os doentes** (90%) como se fosse a chance de doente **entre
+os positivos**. Se você chegou a 90% ou a 18%, reveja qual grupo vai no
+denominador: são os 116 positivos.
+
+**2.2** $P(C \mid A)$ diz que $40{,}5\%$ dos atrasos aconteceram em dias de
+chuva. Não diz que a chuva os causou. Dos 75 atrasos em dias de chuva (em 1
+000 dias), parte teria acontecido mesmo sem chuva: com a taxa de 10% dos
+dias de sol, seriam uns $0{,}1 \times 150 = 15$. A condicional conta dias,
+não causas (a 12.3 já avisava: condicional não quer dizer causa).
+
+**3.1** $P(E) = 0{,}7 \times 0{,}03 + 0{,}3 \times 0{,}08 = 0{,}021 + 0{,}024 = 0{,}045$.
+$P(M_2 \mid E) = \frac{0{,}024}{0{,}045} = \frac{8}{15} \approx 0{,}533$. A
+$M_2$ faz 30% das peças e responde por mais da metade dos defeitos. Se você
+encontrou $0{,}3$ ou $0{,}08$, esqueceu de dividir pela probabilidade total.
+
+**3.2** Pedaços: moeda de duas caras, $\frac{1}{2} \times 1 = \frac{1}{2}$;
+honesta, $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. Bayes:
+$\frac{1/2}{1/2 + 1/4} = \frac{2}{3}$. Se você respondeu $\frac{1}{2}$,
+ignorou a evidência: a moeda de duas caras produz cara com o dobro da chance
+da honesta.
+
+**4.1** $P(+) = 0{,}01 \times 0{,}99 + 0{,}99 \times 0{,}01 = 0{,}0099 + 0{,}0099 = 0{,}0198$,
+e $P(D \mid +) = \frac{0{,}0099}{0{,}0198} = \frac{1}{2}$. Os falsos
+positivos caíram de 495 para 99 em 10 000 pessoas, e agora empatam com os
+verdadeiros.
+
+**4.2** $P(+) = 0{,}001 \times 0{,}99 + 0{,}999 \times 0{,}05 = 0{,}00099 + 0{,}04995 = 0{,}05094$,
+e $P(D \mid +) = \frac{0{,}00099}{0{,}05094} \approx 0{,}0194$, menos de 2%.
+Numa triagem em massa de doença rara, quase todo positivo é falso, e o
+positivo serve para indicar quem deve fazer um exame de confirmação.
+
+**4.3** Os pedaços de “não atrasou” são $0{,}6 \times 0{,}9 = 0{,}54$,
+$0{,}25 \times 0{,}8 = 0{,}2$ e $0{,}15 \times 0{,}5 = 0{,}075$, que somam
+$0{,}815 = 1 - 0{,}185$. Então
+$P(C \mid A^c) = \frac{0{,}075}{0{,}815} \approx 0{,}092$. A chuva desce de
+15% para uns 9%, porque ela atrasa mais que a média. Se você usou $0{,}5$ como
+chance de não atrasar na chuva e $0{,}185$ no denominador, misturou o evento
+$A$ com o $A^c$.
+
+**5.1** Dado $A$: $(1 - 0{,}02)^3 = 0{,}98^3 = 0{,}941192$. Dado $B$:
+$0{,}9^3 = 0{,}729$. Pedaços: $0{,}6 \times 0{,}941192 = 0{,}5647152$ e
+$0{,}4 \times 0{,}729 = 0{,}2916$. Bayes:
+$P(B \mid \text{nenhuma defeituosa}) = \frac{0{,}2916}{0{,}2916 + 0{,}5647152} \approx 0{,}341$.
+A chance do fornecedor pior caiu de 40% para uns 34%: três peças boas são
+uma evidência a favor do $A$, mas fraca, porque o $B$ também produz peças
+boas 90% das vezes.
+
+**5.2** Na caixa 1, a chance de tirar 2 defeituosas é
+$\frac{C_{2,2}}{C_{5,2}} = \frac{1}{10}$; na caixa 2,
+$\frac{C_{4,2}}{C_{5,2}} = \frac{6}{10}$. Pedaços:
+$\frac{1}{2} \times \frac{1}{10} = \frac{1}{20}$ e
+$\frac{1}{2} \times \frac{6}{10} = \frac{6}{20}$. Bayes:
+$\frac{6/20}{1/20 + 6/20} = \frac{6}{7} \approx 0{,}857$.
+
+**6.1** Pela fórmula de Bayes, todas as posterioris têm o mesmo
+denominador, $P(A) = \sum_i P(B_i)\,P(A \mid B_i)$. Somando:
+$\sum_j P(B_j \mid A) = \frac{\sum_j P(B_j)\,P(A \mid B_j)}{P(A)} = \frac{P(A)}{P(A)} = 1$.
+O numerador somado é exatamente a probabilidade total, e por isso a conta
+fecha.
+
+**6.2** Chame $Z = p\,s + (1 - p)\,f$. Depois do primeiro positivo,
+$p_1 = \frac{p\,s}{Z}$ e $1 - p_1 = \frac{(1 - p)\,f}{Z}$. A independência
+dada a condição deixa usar $s$ e $f$ de novo no segundo exame:
+
+$$
+\frac{p_1\,s}{p_1\,s + (1 - p_1)\,f} = \frac{\frac{p\,s^2}{Z}}{\frac{p\,s^2}{Z} + \frac{(1 - p)\,f^2}{Z}} = \frac{p\,s^2}{p\,s^2 + (1 - p)\,f^2}.
+$$
+
+Multiplicar numerador e denominador por $Z$ não muda a fração, e o $Z$ some.
+A fórmula da direita é Bayes direto com os dois positivos: pela
+independência dada a condição, $P(+_1 \cap +_2 \mid D) = s^2$ e
+$P(+_1 \cap +_2 \mid D^c) = f^2$. Com $p = 0{,}01$, $s = 0{,}99$ e
+$f = 0{,}05$, dá $\frac{99}{124}$, como na lição.
+
+**6.3** Pela regra do produto dos dois lados,
+$P(A)\,P(B \mid A) = P(A \cap B) = P(B)\,P(A \mid B)$. Dividindo por
+$P(A)\,P(B)$, que é positivo:
+$\frac{P(B \mid A)}{P(B)} = \frac{P(A \mid B)}{P(A)}$. Uma razão passa de 1
+se e somente se a outra passa, então $P(B \mid A) > P(B)$ se e somente se
+$P(A \mid B) > P(A)$. Na transportadora, $P(A) = 0{,}185$: a chuva tem
+$P(A \mid C) = 0{,}5 > 0{,}185$ e sobe; o sol tem $P(A \mid S) = 0{,}1$,
+menor que $0{,}185$, e desce.
+
+</details>
+
+## Revisão curta
+
+- **A ideia central:** quando um resultado pode vir de várias causas que
+  formam uma **partição** (não se sobrepõem, cobrem tudo, chance positiva),
+  ele se corta em pedaços $P(B_i)\,P(A \mid B_i)$, um por causa.
+- **Probabilidade total:** $P(A) = \sum_i P(B_i)\,P(A \mid B_i)$, a soma dos
+  pedaços. Somam-se as conjuntas, nunca as condicionais.
+- **Bayes:** $P(B_j \mid A) = \frac{P(B_j)\,P(A \mid B_j)}{P(A)}$, o pedaço
+  da causa dividido pela soma dos pedaços, com $P(A) > 0$. É a regra do
+  produto escrita dos dois lados.
+- **A priori, verossimilhança, a posteriori:** a chance da causa antes, a
+  chance do que foi visto dada a causa, a chance da causa depois. A
+  posteriori de um passo vira a priori do seguinte, se os resultados forem
+  independentes dada a causa (hipótese, não garantia).
+- **Quando usar:** sempre que a pergunta for “vendo este resultado, qual a
+  chance desta causa?”: diagnóstico, controle de qualidade, filtros, alertas
+  de um modelo.
+- **Com o que se conecta:** usa a condicional e a regra do produto da 12.3,
+  o terceiro axioma da 12.2 e a independência da 12.4. A partir da
+  [12.6 Variáveis aleatórias](./variaveis-aleatorias), as chances passam a
+  ser de valores numéricos, e o curso de Estatística refaz esta conta com
+  distribuições inteiras: é a inferência bayesiana.

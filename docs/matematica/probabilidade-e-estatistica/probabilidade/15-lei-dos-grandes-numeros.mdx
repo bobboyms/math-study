@@ -1,0 +1,1398 @@
+---
+title: Lei dos grandes números
+---
+
+import SimulacaoMedia from '@site/src/components/SimulacaoMedia';
+import MonteCarloQuadrado from '@site/src/components/MonteCarloQuadrado';
+import ChanceDeErrarMedia from '@site/src/components/ChanceDeErrarMedia';
+import ExcessoDeCaras from '@site/src/components/ExcessoDeCaras';
+
+export const gradientes = {valores: [-49, -32.8, -18.6, -7.2, -2.4], probs: [0.2, 0.2, 0.2, 0.2, 0.2]};
+
+# Lei dos grandes números
+
+## Problema motivador: uma integral sem primitiva, calculada com pontos sorteados
+
+Na [9.55 Polinômio e série de Taylor](../../calculo/calculo-3/serie-de-taylor)
+(Exemplo 3), a integral
+
+$$
+\int_0^1 e^{-x^2}\,dx \approx 0{,}746824
+$$
+
+precisou de um polinômio de Taylor, porque $e^{-x^2}$ não tem primitiva
+escrita com as funções do curso. Existe outro caminho, que não usa primitiva
+nenhuma, nem polinômio. Ele só usa sorteios.
+
+1. Desenhe o quadrado de lado 1, com os cantos em $(0, 0)$ e $(1, 1)$.
+2. Desenhe dentro dele a curva $y = e^{-x^2}$. Ela começa em altura 1 e
+   termina em altura $e^{-1} \approx 0{,}37$, sempre dentro do quadrado.
+3. Sorteie um ponto do quadrado, com as duas coordenadas uniformes em
+   $[0, 1]$ e sorteadas independentemente.
+4. Anote se o ponto caiu abaixo da curva.
+5. Repita muitas vezes e calcule a fração de pontos que caíram abaixo da
+   curva.
+
+<MonteCarloQuadrado
+  curva="gauss"
+  inicial={500}
+  explorer="motivador-pontos"
+  caption="500 pontos sorteados no quadrado de lado 1. Os que caíram abaixo da curva y = e^(−x²) estão no tom 1; os de cima, em cinza. A área sob a curva, levemente pintada, é a integral, perto de 0,7468. O painel mostra a fração de pontos abaixo da curva. Use os botões para sortear mais pontos, ou sortear outra sequência."
+/>
+
+O quadrado tem área 1. Um ponto sorteado uniforme no quadrado cai numa região
+com chance igual à área dela, como os dois servidores da
+[9.45 Integrais em regiões gerais](../../calculo/calculo-2/regioes-gerais).
+A região abaixo da curva tem área $\int_0^1 e^{-x^2}\,dx$. Por isso cada
+ponto cai abaixo da curva com chance igual à integral que queremos, e a
+fração de pontos abaixo da curva é uma **estimativa** dessa integral.
+
+O painel mostra que a fração fica perto de $0{,}75$, mas não igual a
+$0{,}746824$. Aperte “Sortear de novo”: outra sequência de 500 pontos dá
+outra fração. Duas perguntas aparecem.
+
+> **Pergunta central:** a fração de pontos abaixo da curva se aproxima mesmo
+> da integral quando o número de pontos cresce? E quantos pontos garantem,
+> com chance de pelo menos $95\%$, um erro menor que $0{,}01$, sem saber de
+> antemão o valor da integral?
+
+A seção **Resolvendo o motivador: quantos pontos bastam** responde: 50 000
+pontos garantem isso, e a conta não usa o valor da integral.
+
+## Roteiro da lição
+
+1. Repetições **independentes e identicamente distribuídas** (i.i.d.) de um
+   mesmo experimento têm uma média, $\overline{X}_n$, que se acomoda perto da
+   esperança $\mu$.
+2. A média de $n$ repetições tem a mesma esperança $\mu$, e a variância dela
+   é $\frac{\sigma^2}{n}$: o desvio-padrão encolhe como
+   $\frac{\sigma}{\sqrt{n}}$.
+3. **Lei fraca dos grandes números:** pela desigualdade de Chebyshev, a
+   chance de a média errar por $\varepsilon$ ou mais vai a zero, para todo
+   $\varepsilon > 0$.
+4. A lei fala de **chance** a cada $n$, e não promete que toda sequência de
+   sorteios se acomode; e cada hipótese dela tem um motivo.
+5. A frequência de um evento é a média das indicadoras dele. Por isso a lei
+   liga a frequência à probabilidade, como a 12.2 prometeu.
+6. A frequência se acomoda por **diluição**, e não por compensação: o
+   excesso da soma, $S_n - n\mu$, cresce como $\sqrt{n}$.
+7. **Monte Carlo:** uma integral é uma esperança, e a média de sorteios a
+   estima, $\mathbb{E}_{x \sim p}[g(x)] \approx \frac{1}{n}\sum_{i=1}^{n} g(x_i)$.
+8. Com Chebyshev, o número de sorteios que garante uma precisão sai de uma
+   conta: $n \ge \frac{\sigma^2}{\delta\,\varepsilon^2}$.
+9. Na descida do gradiente com lotes, a média de $B$ gradientes sorteados
+   estima o gradiente completo, com variância dividida por $B$.
+
+## Para que isso serve?
+
+- **Integrais em muitas dimensões.** Para integrar uma função em
+  $[0, 1]^{10}$ (dez variáveis) por uma grade com 10 pontos em cada eixo, são
+  precisas $10^{10}$ contas da função. Com sorteios, o desvio-padrão do erro
+  é $\frac{\sigma}{\sqrt{n}}$ em qualquer dimensão: com $n = 10\,000$
+  sorteios, ele é $\frac{\sigma}{100}$. É por isso que física, finanças e
+  computação gráfica calculam integrais sorteando pontos (o **método de Monte
+  Carlo**).
+- **Pesquisas de opinião.** A fração de “sim” numa amostra de 2 500
+  pessoas sorteadas tem desvio-padrão de no máximo
+  $\frac{0{,}5}{\sqrt{2\,500}} = 0{,}01$, um ponto percentual, qualquer que
+  seja a fração verdadeira (a seção da frequência mostra por quê).
+- **Cassinos e seguradoras.** Numa aposta de R\$ 1 no vermelho de uma
+  roleta europeia (18 casas vermelhas em 37), o cassino ganha em média
+  $\frac{1}{37} \approx 0{,}027$ real. Uma aposta só é quase uma moeda, com
+  desvio-padrão perto de R\$ 1. Em um milhão de apostas independentes, o
+  ganho médio por aposta tem desvio-padrão perto de $\frac{1}{1\,000}$ de
+  real: o cassino sabe quanto vai ganhar por aposta, e a roleta continua
+  imprevisível para cada jogador. A seguradora vive da mesma conta (Exemplo
+  4).
+- **Deep learning: lotes.** A descida do gradiente estocástica calcula o
+  gradiente de um lote de $B$ exemplos sorteados, e não do conjunto inteiro.
+  Com $B = 64$, o desvio-padrão do gradiente estimado é o de um exemplo só
+  dividido por $\sqrt{64} = 8$ (seção do uso).
+- **Dentro da matemática.** A
+  [12.17 Teorema central do limite](./teorema-central-do-limite) diz o
+  tamanho e a forma das flutuações da média em volta de $\mu$, e refaz com
+  um número menor a conta de quantos sorteios bastam. O curso de Estatística
+  usa a lei para justificar que a média de dados estima a esperança.
+
+## Ideias anteriores que voltam aqui
+
+**1. A desigualdade de Chebyshev ([12.8 Variância e desvio-padrão](./variancia)).**
+$X$ tem esperança 50 e desvio-padrão 5. Que teto Chebyshev dá para
+$P(\lvert X - 50 \rvert \ge 10)$? E o que acontece com o número
+$\frac{2{,}92}{0{,}25\,n}$ quando $n$ cresce sem parar
+([9.52 Sequências](../../calculo/calculo-3/sequencias))?
+
+<details>
+<summary>Conferir</summary>
+
+Chebyshev, na forma com $c > 0$, diz que
+$P(\lvert X - \mu \rvert \ge c) \le \frac{\sigma^2}{c^2}$, para qualquer
+distribuição com variância finita. Aqui $\sigma^2 = 25$ e $c = 10$:
+$P(\lvert X - 50 \rvert \ge 10) \le \frac{25}{100} = 0{,}25$.
+
+O número $\frac{2{,}92}{0{,}25\,n}$ é um número fixo dividido por $n$. Quando
+$n$ cresce sem parar, ele vai a zero:
+$\lim_{n \to +\infty} \frac{2{,}92}{0{,}25\,n} = 0$. Com $n = 100$, ele vale
+$0{,}1168$; com $n = 10\,000$, $0{,}001168$.
+
+</details>
+
+**2. A variância de $aX$ e a de uma soma de independentes
+([12.8](./variancia) e [12.14 Covariância e correlação](./covariancia-e-correlacao)).**
+$X$ e $Y$ são as faces de dois dados independentes, cada uma com variância
+$\frac{35}{12}$. Quanto valem $\operatorname{Var}(X + Y)$ e
+$\operatorname{Var}\big(\frac{X + Y}{2}\big)$?
+
+<details>
+<summary>Conferir</summary>
+
+A 12.14 mostrou que duas variáveis independentes têm covariância 0, e por
+isso a variância da soma delas é a soma das variâncias:
+$\operatorname{Var}(X + Y) = \frac{35}{12} + \frac{35}{12} = \frac{35}{6}$.
+Para a média, a 12.8 diz que multiplicar uma variável por $a$ multiplica a
+variância por $a^2$. Com $a = \frac{1}{2}$:
+$\operatorname{Var}\big(\frac{X + Y}{2}\big) = \frac{1}{4} \times \frac{35}{6} = \frac{35}{24} \approx 1{,}46$.
+A média de dois dados se espalha **metade** do que um dado só, e não um
+quarto: o $\frac{1}{4}$ do quadrado age sobre uma variância que dobrou.
+
+</details>
+
+**3. A linearidade da esperança ([12.7 Esperança](./esperanca)).** Três
+variáveis têm esperança 4 cada uma. Quanto vale
+$\mathbb{E}\big[\frac{X_1 + X_2 + X_3}{3}\big]$? A conta precisa de
+independência?
+
+<details>
+<summary>Conferir</summary>
+
+Pela linearidade,
+$\mathbb{E}\big[\frac{X_1 + X_2 + X_3}{3}\big] = \frac{1}{3}(4 + 4 + 4) = 4$.
+Não precisa de independência: a 12.7 provou a linearidade sem perguntar
+como as variáveis se relacionam.
+
+</details>
+
+**4. Frequência e probabilidade ([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)
+e [12.4 Independência](./independencia)).** A 12.2 disse que a frequência
+observada estima a probabilidade, sem defini-la. A 12.4 mostrou que, depois
+de 5 caras seguidas de uma moeda honesta, 95 lançamentos a mais dão em
+média 52,5 caras em 100. E com 995 lançamentos a mais, quantas caras em
+1 000, em média? Quantas caras **a mais** que a metade?
+
+<details>
+<summary>Conferir</summary>
+
+Os 995 lançamentos dão em média $\frac{995}{2} = 497{,}5$ caras. Somando as
+5 do começo, são $502{,}5$ caras em 1 000, em média: frequência $0{,}5025$.
+A metade de 1 000 é 500, então o excesso sobre a metade é
+$502{,}5 - 500 = 2{,}5$ caras. Em 100 lançamentos ele era o mesmo:
+$52{,}5 - 50 = 2{,}5$. De onde vem esse $2{,}5$: os 5 primeiros lançamentos
+deram 5 caras, e a metade de 5 lançamentos é $2{,}5$. Os lançamentos
+seguintes não desfazem esse excesso, nem aumentam, em média. Ele não some:
+ele pesa menos na frequência, porque é dividido por um número maior. A 12.4
+chamou isso de **diluição**.
+
+</details>
+
+Se alguma dessas perguntas não saiu, releia a lição correspondente antes de
+seguir.
+
+## A média de muitas repetições se acomoda perto da esperança
+
+Lance um dado honesto, anote a face, lance de novo, e a cada lançamento
+calcule a média de todas as faces anotadas até ali. Antes de ver a figura,
+preveja: a esperança de uma face é $3{,}5$ (12.7). Onde a média deve ficar
+depois de milhares de lançamentos? E depois de 3 lançamentos?
+
+<SimulacaoMedia
+  fonte="dado"
+  trajetorias={3}
+  escala="log"
+  inicial={5000}
+  faixa={0}
+  y={[1, 6]}
+  rotuloMu="\mu = 3{,}5"
+  explorer="media-dado-log"
+  caption="Três sequências de lançamentos de um dado, sorteadas com sementes diferentes. Cada curva é a média das faces depois de n lançamentos, com n em escala logarítmica. No começo, as médias pulam entre valores muito diferentes; depois de milhares de lançamentos, as três estão perto de 3,5 (linha tracejada), cada uma num valor um pouco diferente. O painel mostra o valor de cada média."
+/>
+
+Leia da esquerda para a direita. Depois de 1 lançamento, a média é a própria
+face, qualquer número de 1 a 6. Depois de 10, as três curvas ainda discordam
+bastante. Depois de alguns milhares, as três estão perto de $3{,}5$, sem
+coincidir com ele nem entre si. Esta lição explica por que a média se
+acomoda, com que velocidade, e o que exatamente está garantido.
+
+Para escrever isso em símbolos, chame de $X_i$ a face do lançamento número
+$i$. Duas propriedades dos lançamentos fazem a lição funcionar.
+
+- **Mesma distribuição.** Cada $X_i$ vale 1 a 6 com chance $\frac{1}{6}$
+  cada. O dado é o mesmo em todo lançamento.
+- **Independência.** Saber as faces de alguns lançamentos não muda as
+  chances dos outros: a chance de qualquer combinação de faces é o produto
+  das chances de cada face, como na fatoração da
+  [12.13 Distribuição conjunta](./distribuicao-conjunta), agora com $n$
+  variáveis.
+
+> **Variáveis i.i.d.** As variáveis $X_1, X_2, X_3, \ldots$ são
+> **independentes e identicamente distribuídas** (abreviado **i.i.d.**)
+> quando todas têm a mesma distribuição e são independentes: para qualquer
+> $n$ e quaisquer valores $x_1, \ldots, x_n$,
+>
+> $$
+> P(X_1 = x_1, \ldots, X_n = x_n) = p(x_1)\,p(x_2) \cdots p(x_n),
+> $$
+>
+> com a mesma $p$ em todos os fatores (com densidades, a mesma fatoração
+> vale para a densidade conjunta).
+
+**Exemplo.** Os lançamentos de um dado, os pontos sorteados no quadrado do
+motivador e as visitas sorteadas do modelo do site da 12.2 são i.i.d.
+
+**Contraexemplo.** Tire 3 cartas de um baralho, **sem reposição**, e chame
+de $X_i$ o naipe da carta $i$. Cada carta, sozinha, tem a mesma chance
+$\frac{1}{4}$ de ser de copas: as três têm a mesma distribuição. Mas elas não
+são independentes. Se a primeira é de copas, a segunda é de copas com chance
+$\frac{12}{51}$, e não $\frac{13}{52} = \frac{1}{4}$. A
+[12.3 Probabilidade condicional](./probabilidade-condicional) fez uma conta
+desse tipo com o lote de peças.
+
+Com as variáveis, vêm dois nomes.
+
+$$
+S_n = X_1 + X_2 + \cdots + X_n = \sum_{i=1}^{n} X_i, \qquad \overline{X}_n = \frac{S_n}{n} = \frac{1}{n}\sum_{i=1}^{n} X_i .
+$$
+
+$S_n$ é a **soma** das $n$ primeiras observações, e $\overline{X}_n$ (lê-se
+“xis barra ene”) é a **média** delas. A barra em cima é a notação dos
+livros e dos artigos para média de observações.
+
+Estes dois objetos se confundem com facilidade, e a lição inteira depende de
+separá-los. **A média $\overline{X}_n$ é uma variável aleatória**: ela
+depende de quais faces saíram, e cada sequência sorteada dá um valor
+diferente (são as três curvas da figura). **A esperança $\mu$ é um número
+fixo**, uma propriedade da distribuição de cada $X_i$, que não depende de
+sorteio nenhum (é a linha tracejada). Muitos livros chamam os dois de
+“média”. Aqui, “média” é sempre $\overline{X}_n$, e $\mu$ é sempre
+“esperança”.
+
+<details>
+<summary>Confira: na figura, as três curvas terminam em valores diferentes depois de 5 000 lançamentos. Isso quer dizer que a esperança de um dado mudou de uma sequência para a outra?</summary>
+
+Não. A esperança é $\mu = 3{,}5$ nas três sequências, porque o dado é o
+mesmo. O que muda é a média $\overline{X}_{5000}$, que é uma variável
+aleatória: cada sequência de 5 000 lançamentos dá um valor dela. As três
+curvas são três sorteios da mesma variável $\overline{X}_{5000}$, e por isso
+terminam em lugares diferentes, todos perto de $3{,}5$.
+
+</details>
+
+## A média de n repetições tem esperança μ e variância σ²/n
+
+A figura anterior mostrou a média se acomodando. Para saber **quanto** ela
+se acomoda depois de $n$ repetições, calcule a esperança e a variância de
+$\overline{X}_n$. Ao longo da seção, $X_1, X_2, \ldots$ são i.i.d., cada uma
+com esperança $\mu$ e variância $\sigma^2$ finita.
+
+**A esperança.** Pela linearidade da 12.7,
+
+$$
+\mathbb{E}[\overline{X}_n] = \frac{1}{n}\big(\mathbb{E}[X_1] + \cdots + \mathbb{E}[X_n]\big) = \frac{1}{n} \times n\mu = \mu .
+$$
+
+A média aponta, em média, para o lugar certo. Esta conta não usou
+independência.
+
+**A variância da soma.** Aqui a independência entra. Chame de
+$D_i = X_i - \mu$ o desvio do lançamento $i$. A soma tem esperança $n\mu$, e
+o desvio dela é a soma dos desvios: $S_n - n\mu = D_1 + \cdots + D_n$. A
+variância da soma é a esperança do quadrado desse desvio. Com $n = 3$, abra
+o quadrado de $D_1 + D_2 + D_3$: cada parcela multiplica cada parcela, e
+saem $3 \times 3 = 9$ produtos.
+
+| $\times$ | $D_1$ | $D_2$ | $D_3$ |
+|---|---|---|---|
+| $D_1$ | $D_1^2$ | $D_1D_2$ | $D_1D_3$ |
+| $D_2$ | $D_2D_1$ | $D_2^2$ | $D_2D_3$ |
+| $D_3$ | $D_3D_1$ | $D_3D_2$ | $D_3^2$ |
+
+Tire a esperança de cada casa (a linearidade deixa fazer isso casa por
+casa).
+
+- Na **diagonal**, $\mathbb{E}[D_i^2] = \mathbb{E}[(X_i - \mu)^2] = \sigma^2$,
+  pela definição de variância. São 3 casas.
+- **Fora da diagonal**, $\mathbb{E}[D_iD_j] = \operatorname{Cov}(X_i, X_j)$,
+  e a 12.14 mostrou que a covariância de duas variáveis independentes é 0.
+  São as outras 6 casas.
+
+Sobra $\operatorname{Var}(S_3) = 3\sigma^2$. Com $n$ variáveis, a tabela tem
+$n \times n$ casas, $n$ delas na diagonal, e o mesmo raciocínio dá
+
+$$
+\operatorname{Var}(S_n) = \sum_{i=1}^{n}\sum_{j=1}^{n} \mathbb{E}[D_iD_j] = n\sigma^2 + 0 = n\sigma^2 .
+$$
+
+É a regra da 12.14, “a variância da soma de independentes é a soma das
+variâncias”, para $n$ parcelas.
+
+**A variância da média.** $\overline{X}_n = \frac{1}{n}S_n$, e a 12.8 diz
+que multiplicar por $a = \frac{1}{n}$ multiplica a variância por
+$a^2 = \frac{1}{n^2}$:
+
+$$
+\operatorname{Var}(\overline{X}_n) = \frac{1}{n^2} \times n\sigma^2 = \frac{\sigma^2}{n}, \qquad \sigma_{\overline{X}_n} = \frac{\sigma}{\sqrt{n}} .
+$$
+
+> **A média de $n$ observações i.i.d.** Se $X_1, \ldots, X_n$ são i.i.d., com
+> esperança $\mu$ e variância $\sigma^2$ finita, então
+>
+> $$
+> \mathbb{E}[\overline{X}_n] = \mu, \qquad \operatorname{Var}(\overline{X}_n) = \frac{\sigma^2}{n}, \qquad \sigma_{\overline{X}_n} = \frac{\sigma}{\sqrt{n}} .
+> $$
+
+Repare no que muda e no que fica. A soma se espalha **mais** a cada
+parcela: a variância dela cresce como $n$. A média divide a soma por $n$, e
+a variância é dividida por $n^2$. Das duas contas sobra uma divisão por
+$n$. A esperança fica no mesmo lugar, $\mu$, e o espalhamento em volta dela
+encolhe.
+
+No dado, $\sigma^2 = \frac{35}{12} \approx 2{,}92$ e
+$\sigma \approx 1{,}71$ (12.8). A média de 100 lançamentos tem desvio
+$\frac{1{,}71}{\sqrt{100}} \approx 0{,}171$; a de 10 000, desvio
+$\approx 0{,}0171$. Cem vezes mais lançamentos dividiram o desvio por
+$\sqrt{100} = 10$, e não por 100. **Para dividir o desvio por 10, é preciso
+multiplicar o número de repetições por 100.** Esse é o preço da precisão
+nos sorteios.
+
+A figura mostra 20 sequências de lançamentos e a faixa
+$\mu \pm \frac{2\sigma}{\sqrt{n}}$, dois desvios da média para cada lado.
+Chebyshev (12.8), aplicada a $\overline{X}_n$ com $k = 2$, garante que, em
+cada $n$, a chance de a média cair fora dessa faixa é no máximo
+$\frac{1}{4}$.
+
+<SimulacaoMedia
+  fonte="dado"
+  trajetorias={20}
+  escala="log"
+  inicial={2000}
+  faixa={2}
+  y={[1, 6]}
+  rotuloMu="\mu = 3{,}5"
+  explorer="media-dado-faixa"
+  caption="Vinte sequências de lançamentos de um dado (três coloridas, dezessete em cinza) e a faixa cinza 3,5 ± 2σ/√n, com σ ≈ 1,71. A faixa se estreita como 1/√n: em cada n, quase todas as médias estão dentro dela. A faixa não prende a curva inteira: uma sequência pode sair dela num n e voltar depois."
+/>
+
+<details>
+<summary>Confira: qual o desvio-padrão da média de 400 lançamentos de um dado? E qual a faixa de dois desvios em volta de 3,5?</summary>
+
+$\sigma_{\overline{X}_{400}} = \frac{\sigma}{\sqrt{400}} = \frac{1{,}71}{20} \approx 0{,}085$.
+Dois desvios são $\approx 0{,}171$, e a faixa vai de $\approx 3{,}33$ a
+$\approx 3{,}67$. Se você encontrou $\frac{1{,}71}{400}$, dividiu pelo $n$ e
+não pela raiz dele: quem se divide por $n$ é a **variância**,
+$\frac{2{,}92}{400}$, e o desvio é a raiz dela.
+
+</details>
+
+## A chance de a média errar por ε ou mais vai a zero
+
+A seção anterior deu o tamanho típico do erro da média,
+$\frac{\sigma}{\sqrt{n}}$. Falta uma garantia: escolhido um erro tolerado,
+qual a chance de a média passar dele?
+
+Fixe um número $\varepsilon > 0$ (a letra grega épsilon), o erro que você
+aceita. A média “erra por $\varepsilon$ ou mais” quando
+$\lvert \overline{X}_n - \mu \rvert \ge \varepsilon$. Chebyshev, aplicada à
+variável $\overline{X}_n$, que tem esperança $\mu$ e variância
+$\frac{\sigma^2}{n}$, com $c = \varepsilon$:
+
+$$
+P\big(\lvert \overline{X}_n - \mu \rvert \ge \varepsilon\big) \le \frac{\operatorname{Var}(\overline{X}_n)}{\varepsilon^2} = \frac{\sigma^2}{n\,\varepsilon^2} .
+$$
+
+Com $\varepsilon$ fixo, o lado direito é um número fixo,
+$\frac{\sigma^2}{\varepsilon^2}$, dividido por $n$. Quando $n$ cresce, ele
+vai a zero (a pergunta 1 da reativação). A chance do lado esquerdo nunca é
+negativa. Ela fica presa entre 0 e um teto que vai a zero, e por isso vai a
+zero também (é o [teorema do confronto](../../calculo/calculo-1/teorema-do-confronto),
+agora com $n$ no lugar de $x$).
+
+> **Lei fraca dos grandes números.** Sejam $X_1, X_2, X_3, \ldots$ variáveis
+> i.i.d. com esperança $\mu$ e variância $\sigma^2$ finita. Então, para todo
+> $\varepsilon > 0$,
+>
+> $$
+> \lim_{n \to +\infty} P\big(\lvert \overline{X}_n - \mu \rvert \ge \varepsilon\big) = 0 .
+> $$
+>
+> E, para cada $n$, vale o teto
+> $P\big(\lvert \overline{X}_n - \mu \rvert \ge \varepsilon\big) \le \frac{\sigma^2}{n\,\varepsilon^2}$.
+
+A ordem das escolhas importa. **Primeiro** se escolhe o $\varepsilon$;
+**depois** $n$ cresce. Quanto menor o erro tolerado, maior o $n$ necessário
+para a chance de errar ficar pequena. Para um $n$ fixo, a lei não garante
+nada para todo $\varepsilon$ ao mesmo tempo.
+
+Os livros e os artigos escrevem a conclusão da lei numa linha só,
+$\overline{X}_n \xrightarrow{P} \mu$, que se lê “$\overline{X}_n$
+**converge em probabilidade** para $\mu$”. A flecha com o $P$ em cima é
+exatamente a frase do quadro: para todo $\varepsilon > 0$, a chance de errar
+por $\varepsilon$ ou mais vai a zero.
+
+A figura calcula as duas chances para a média de $n$ dados, sem sorteio
+nenhum: a chance **exata**, pela distribuição da soma de $n$ dados (a soma
+de dois dados da 12.13, repetida $n$ vezes), e o **teto** de Chebyshev,
+$\frac{35/12}{n\,\varepsilon^2}$. Mexa no $\varepsilon$ e no $n$.
+
+<ChanceDeErrarMedia
+  epsilon={0.5}
+  nMarcado={100}
+  explorer="chance-de-errar"
+  caption="Para cada n de 1 a 300, a chance exata de a média de n dados ficar a ε ou mais de 3,5 (tom 1) e o teto de Chebyshev (tom 2, tracejado), que vale 1 enquanto a conta passa de 1. As duas curvas vão a zero quando n cresce; o teto fica sempre acima da chance exata. Com ε menor, as duas descem mais devagar."
+/>
+
+Com $\varepsilon = 0{,}5$ e $n = 100$, o painel mostra a chance exata perto
+de $0{,}0036$ e o teto $\frac{35/12}{100 \times 0{,}25} \approx 0{,}1167$. O
+teto é verdadeiro, e é folgado: a chance real é cerca de trinta vezes menor.
+A vantagem de Chebyshev, como na 12.8, é não precisar da distribuição exata:
+para a lei, o que importa é que o teto vai a zero. Arraste o $\varepsilon$ até
+$0{,}1$ e o $n$ até 200. A chance exata ainda está perto de $0{,}42$, e o
+teto de Chebyshev passa de 1, ou seja, não diz nada. Com um erro tolerado
+pequeno, “grande” quer dizer milhares de lançamentos.
+
+A curva exata não desce lisa: com $\varepsilon = 0{,}1$, ela desce em
+zigue-zague, subindo e descendo de um $n$ para o seguinte. O motivo é que a soma de $n$ dados só assume valores inteiros, e
+a fronteira $\lvert S_n - 3{,}5n \rvert \ge n\varepsilon$ ora cai em cima
+de um valor possível da soma, ora entre dois. A lei não promete que a chance
+desça a cada passo, só que ela vai a zero.
+
+<details>
+<summary>Confira: com ε = 0,5, a partir de que n o teto de Chebyshev para a média de n dados fica em 0,05 ou menos?</summary>
+
+O teto é $\frac{35/12}{n \times 0{,}25}$. Ele fica em $0{,}05$ ou menos
+quando $n \ge \frac{35/12}{0{,}25 \times 0{,}05} = \frac{2{,}9167}{0{,}0125} \approx 233{,}3$.
+Como $n$ é inteiro, a partir de $n = 234$. Na figura, com $n = 234$, o
+painel mostra o teto logo abaixo de $0{,}05$; a chance exata já está muito
+abaixo disso.
+
+</details>
+
+### O que a lei não diz
+
+**Ela não diz que toda sequência de sorteios se acomoda.** A sequência em
+que todo lançamento dá 6 é possível: os $n$ primeiros lançamentos dão 6 com
+chance $\big(\frac{1}{6}\big)^n$, positiva para todo $n$. Nela, a média é 6
+para sempre e nunca se aproxima de $3{,}5$. A lei fraca fala da **chance**
+de errar em cada $n$, e essa chance vai a zero; ela não olha uma sequência
+inteira. Existe um teorema mais forte, a **lei forte dos grandes números**,
+que olha a sequência inteira: com variáveis i.i.d. de esperança finita, o
+conjunto das sequências em que $\overline{X}_n$ não converge para $\mu$ tem
+probabilidade 0. Em símbolos, $P\big(\lim_{n \to +\infty} \overline{X}_n = \mu\big) = 1$.
+A prova dela fica fora do curso. E “probabilidade 0” não é “impossível”
+([12.11 Densidade de probabilidade](./densidade-de-probabilidade)): a
+sequência de seis é uma das que ficam de fora, e ela pode acontecer.
+
+**A independência não é decoração.** Faça um lançamento só e anote a mesma
+face $n$ vezes: $X_1 = X_2 = \cdots = X_n$. Cada $X_i$, sozinha, é a face de
+um dado honesto, com esperança $3{,}5$: as variáveis têm a mesma
+distribuição. Mas $\overline{X}_n = X_1$ para todo $n$, e a chance de a
+média errar por 1 ou mais é a chance de a face ser 1, 2, 5 ou 6, que é
+$\frac{4}{6} = \frac{2}{3}$, em todo $n$. Ela não vai a zero. A prova
+quebra na tabela dos produtos: aqui $\mathbb{E}[D_iD_j] = \sigma^2$ em todas
+as $n^2$ casas, então $\operatorname{Var}(S_n) = n^2\sigma^2$ e
+$\operatorname{Var}(\overline{X}_n) = \sigma^2$, que não encolhe.
+
+**A prova usou menos do que i.i.d.** Ela só precisou de três coisas: todas
+as $X_i$ com a mesma esperança $\mu$, todas com a mesma variância finita
+$\sigma^2$, e covariância 0 entre cada par. A conclusão vale nesse caso
+também, com a mesma conta. Existem versões da lei para variáveis de
+distribuições diferentes, citadas aqui sem prova.
+
+**A variância finita é hipótese da prova, e não da lei.** A lei fraca vale
+com variáveis i.i.d. que têm só a esperança finita, mesmo com variância
+infinita. A prova desse caso é outra, fora do curso. Sem esperança finita,
+a lei falha: a média de $n$ variáveis de Cauchy independentes
+(12.11, a distribuição sem esperança) tem de novo a mesma distribuição de
+Cauchy, para todo $n$ (resultado citado), e por isso não se acomoda perto de
+número nenhum.
+
+## A frequência de um evento é uma média, e por isso se aproxima da probabilidade
+
+A 12.2 prometeu um teorema: repetindo um experimento muitas vezes, nas
+mesmas condições e sem que uma repetição influencie as outras, a frequência
+de um evento fica perto da probabilidade dele com chance cada vez maior. A
+lei fraca é esse teorema, assim que a frequência for escrita como uma média.
+
+O passo é a **indicadora** da 12.7 (a $\mathbf{1}_A$ de lá). Repita o
+experimento $n$ vezes e, para um evento $A$, chame de $I_i$ a indicadora de
+“$A$ aconteceu na repetição $i$”: $I_i = 1$ se aconteceu, $I_i = 0$ se não. Somar as indicadoras é
+contar quantas vezes $A$ aconteceu. Dividir por $n$ dá a frequência:
+
+$$
+f_n(A) = \frac{I_1 + I_2 + \cdots + I_n}{n} = \overline{I}_n .
+$$
+
+A frequência é a média das indicadoras. Com repetições independentes e nas
+mesmas condições, as $I_i$ são i.i.d., e cada uma é uma Bernoulli com
+$p = P(A)$. A 12.8 (Exemplo 1) calculou a esperança e a variância dela:
+$\mathbb{E}[I_i] = p$ e $\operatorname{Var}(I_i) = p(1 - p)$. A lei fraca,
+com $\mu = p$ e $\sigma^2 = p(1 - p)$, dá
+
+$$
+P\big(\lvert f_n(A) - P(A) \rvert \ge \varepsilon\big) \le \frac{p(1 - p)}{n\,\varepsilon^2} \longrightarrow 0 .
+$$
+
+> **A frequência converge em probabilidade para a probabilidade.** Se um
+> experimento é repetido $n$ vezes, de forma independente e com a mesma
+> probabilidade $P(A)$ em cada repetição, então para todo $\varepsilon > 0$,
+> $\lim_{n \to +\infty} P\big(\lvert f_n(A) - P(A) \rvert \ge \varepsilon\big) = 0$.
+
+Repare na ordem lógica. A lei não define a probabilidade a partir da
+frequência: ela **parte** dos pesos da 12.2 e **prova** que a frequência se
+aproxima deles. É isso que autoriza estimar um peso pela frequência
+observada, desde que as repetições sejam independentes e nas mesmas
+condições.
+
+**Um teto que não depende de $p$.** Para usar o teto, parece que é preciso
+saber $p$, que é justamente o que se quer estimar. Não é. O produto
+$p(1 - p)$ nunca passa de $\frac{1}{4}$. Para ver por quê, desenvolva
+$\frac{1}{4} - \big(p - \frac{1}{2}\big)^2 = \frac{1}{4} - p^2 + p - \frac{1}{4} = p - p^2 = p(1 - p)$.
+Então $p(1 - p)$ é $\frac{1}{4}$ menos um quadrado, e um quadrado nunca é
+negativo. O máximo é $\frac{1}{4}$, em $p = \frac{1}{2}$: é o vértice da
+parábola da [5.7 Função quadrática](../../funcoes/funcao-quadratica). Por
+isso, para qualquer evento,
+
+$$
+P\big(\lvert f_n(A) - P(A) \rvert \ge \varepsilon\big) \le \frac{1}{4n\,\varepsilon^2}, \qquad \sigma_{f_n} = \sqrt{\frac{p(1 - p)}{n}} \le \frac{1}{2\sqrt{n}} .
+$$
+
+É a conta da pesquisa de opinião do “Para que isso serve?”: com
+$n = 2\,500$, o desvio da frequência é no máximo
+$\frac{1}{2 \times 50} = 0{,}01$.
+
+A figura mostra a frequência do 6 em três sequências de lançamentos de um
+dado, com a faixa $\frac{1}{6} \pm 2\sigma_{f_n}$, em que
+$\sigma = \sqrt{\frac{1}{6} \times \frac{5}{6}} \approx 0{,}373$.
+
+<SimulacaoMedia
+  fonte="dado"
+  evento={[6]}
+  trajetorias={3}
+  escala="log"
+  inicial={5000}
+  faixa={2}
+  rotuloY="\text{frequência do } 6"
+  rotuloMu="P(6) = \tfrac{1}{6}"
+  explorer="frequencia-do-seis"
+  caption="A frequência do 6 em três sequências de lançamentos, com n em escala logarítmica. Cada curva é a média das indicadoras “saiu 6”. A faixa cinza é 1/6 ± 2σ/√n, com σ ≈ 0,373, e se estreita como a da média das faces: a frequência é uma média como outra qualquer."
+/>
+
+<details>
+<summary>Confira: no modelo do site da 12.2, uma visita é de celular com chance 0,62. Em 10 000 visitas independentes, qual o desvio-padrão da frequência de celular? Que teto Chebyshev dá para a frequência errar por 0,02 ou mais?</summary>
+
+$\sigma_{f_n} = \sqrt{\frac{0{,}62 \times 0{,}38}{10\,000}} = \frac{\sqrt{0{,}2356}}{100} \approx 0{,}0049$.
+O teto é $\frac{0{,}2356}{10\,000 \times 0{,}02^2} = \frac{0{,}2356}{4} = 0{,}0589$.
+Com o teto que não depende de $p$, $\frac{1}{4 \times 10\,000 \times 0{,}0004} = 0{,}0625$,
+quase o mesmo número, porque $0{,}62$ está perto de $\frac{1}{2}$.
+
+</details>
+
+## A frequência se acomoda por diluição, e não por compensação
+
+Uma moeda honesta deu cara em 5 lançamentos seguidos. A frequência de caras
+vai a $\frac{1}{2}$ a longo prazo (seção anterior). Então a moeda precisa,
+nos próximos lançamentos, dar mais coroas que caras, para compensar as 5
+caras a mais?
+
+Não. A 12.4 mostrou que os lançamentos seguintes não sabem das 5 caras: cada
+um dá cara com chance $\frac{1}{2}$. E a pergunta 4 da reativação mostrou o
+que acontece com o excesso: em média, ele continua o mesmo, $2{,}5$ caras
+acima da metade, em 100 ou em 1 000 lançamentos. O que muda é o número pelo
+qual o excesso é dividido. A frequência chega perto de $\frac{1}{2}$ porque
+o excesso fica pequeno **comparado com $n$**, e não porque ele é desfeito.
+
+A lei fala da média, e não da soma. Para uma moeda honesta, com $S_n$ o
+número de caras em $n$ lançamentos, compare as duas variáveis:
+
+| | excesso de caras $S_n - \frac{n}{2}$ | frequência $\frac{S_n}{n}$ |
+|---|---|---|
+| esperança | $0$ | $\frac{1}{2}$ |
+| variância | $\frac{n}{4}$ (cresce) | $\frac{1}{4n}$ (encolhe) |
+| desvio-padrão | $\frac{\sqrt{n}}{2}$ | $\frac{1}{2\sqrt{n}}$ |
+| com $n = 100$ | $5$ | $0{,}05$ |
+| com $n = 10\,000$ | $50$ | $0{,}005$ |
+| com $n = 1\,000\,000$ | $500$ | $0{,}0005$ |
+
+As contas são as da seção da variância, com $\sigma^2 = \frac{1}{4}$ (uma
+Bernoulli com $p = \frac{1}{2}$). O excesso tem variância
+$\operatorname{Var}(S_n) = n\sigma^2 = \frac{n}{4}$, que cresce sem parar.
+A frequência divide o excesso por $n$ e fica com $\frac{1}{4n}$.
+
+A figura mostra as duas coisas para as mesmas três sequências de
+lançamentos. Em cima, o excesso de caras, com a faixa $\pm\sqrt{n}$ (dois
+desvios). Embaixo, a frequência, com a faixa
+$\frac{1}{2} \pm \frac{1}{\sqrt{n}}$ (dois desvios). Antes de olhar,
+preveja: a curva de cima se aperta em volta do 0, como a de baixo se aperta em volta de $\frac{1}{2}$?
+
+<ExcessoDeCaras
+  inicial={2000}
+  explorer="excesso-de-caras"
+  caption="As mesmas três sequências de lançamentos de uma moeda honesta. Em cima, o excesso de caras sobre a metade, S_n − n/2, com a faixa ±√n, que se alarga: o excesso não é puxado de volta para o zero, e o tamanho típico dele cresce. Embaixo, a frequência de caras, com a faixa 1/2 ± 1/√n, que se estreita. A mesma soma, dividida por n, se acomoda."
+/>
+
+Na curva de cima, o excesso não é puxado de volta para o 0: ele vagueia, e a
+faixa de dois desvios, que diz o tamanho típico dele, se alarga como
+$\sqrt{n}$. (Ele ainda passa por 0 de vez em quando, mas nada o puxa para lá, e o
+tamanho típico dele continua crescendo.) Na de baixo, as mesmas
+somas, divididas por $n$, ficam cada vez mais perto de $\frac{1}{2}$. Aperte
+“+10 000” e compare: a faixa de cima dobra de largura quando $n$ fica
+quatro vezes maior, e a de baixo cai pela metade.
+
+Há uma consequência que parece paradoxo. O empate exato, “caras e coroas em
+igual número”, fica **cada vez menos provável** quando $n$ cresce. Em 100
+lançamentos, a chance de exatamente 50 caras é $\binom{100}{50}\frac{1}{2^{100}} \approx 0{,}080$;
+em 10 000 lançamentos, a de exatamente 5 000 caras é $\approx 0{,}008$. A
+frequência fica perto de $\frac{1}{2}$, e o número de caras fica longe da
+metade exata.
+
+<details>
+<summary>Confira: depois de um milhão de lançamentos de uma moeda honesta, a diferença “caras menos coroas” costuma ficar perto de 0?</summary>
+
+Não. Caras menos coroas é $S_n - (n - S_n) = 2\big(S_n - \frac{n}{2}\big)$,
+o dobro do excesso. Com $n = 1\,000\,000$, o excesso tem desvio
+$\frac{\sqrt{1\,000\,000}}{2} = 500$, e a diferença tem desvio 1 000. Uma
+diferença de algumas centenas de caras é o comum. O que fica perto de
+$\frac{1}{2}$ é a frequência: um excesso de 500 caras em um milhão muda a
+frequência em $0{,}0005$.
+
+</details>
+
+## Monte Carlo: uma integral é uma esperança, e a média dos sorteios a estima
+
+Volte à integral do motivador. Os pontos no quadrado são uma frequência:
+cada ponto tem a indicadora “caiu abaixo da curva”, e a fração de pontos
+abaixo da curva é a média dessas indicadoras. Pela seção anterior, ela
+converge em probabilidade para a chance de um ponto cair abaixo da curva,
+que é a área $\int_0^1 e^{-x^2}\,dx$.
+
+Essa conta tem uma hipótese escondida no desenho: a curva precisa ficar
+dentro do quadrado, com $0 \le g(x) \le 1$ em $[0, 1]$. Para uma função que
+passa de 1 ou fica negativa, o quadrado não serve como está.
+
+Existe um caminho mais direto, que não precisa dessa hipótese, e é o que os
+artigos usam. Sorteie só o $x$, uniforme em $[0, 1]$, e use a altura da
+curva nele. Chame de $U$ um número uniforme em $[0, 1]$, com densidade
+$p(x) = 1$ no intervalo (12.11). A esperança de uma função de $U$ é a
+integral da função vezes a densidade:
+
+$$
+\mathbb{E}[g(U)] = \int_0^1 g(x) \times 1\,dx = \int_0^1 g(x)\,dx .
+$$
+
+A integral **é** uma esperança. Sorteie $U_1, \ldots, U_n$ i.i.d. uniformes
+em $[0, 1]$. As alturas $g(U_1), \ldots, g(U_n)$ também são i.i.d., e a
+esperança de cada uma é a integral. Pela lei fraca, a média das alturas
+converge em probabilidade para a integral, desde que $g(U)$ tenha variância
+finita (que é o caso de toda $g$ limitada, como $e^{-x^2}$).
+
+Os artigos escrevem a mesma ideia com qualquer distribuição $p$ no lugar da
+uniforme:
+
+$$
+\mathbb{E}_{x \sim p}[g(x)] \approx \frac{1}{n}\sum_{i=1}^{n} g(x_i), \qquad x_1, \ldots, x_n \sim p \ \text{ independentes}.
+$$
+
+Símbolo por símbolo:
+
+- $\mathbb{E}_{x \sim p}[g(x)]$ é a esperança de $g(x)$ com $x$ sorteado de
+  $p$ (12.7 e 12.11). É um número fixo, como $\mu$;
+- $x_1, \ldots, x_n \sim p$ são os $n$ sorteios, independentes, todos de
+  $p$: uma amostra i.i.d.;
+- $\frac{1}{n}\sum_{i=1}^{n} g(x_i)$ é a média das alturas, que é uma
+  variável aleatória, como $\overline{X}_n$;
+- o $\approx$ é a lei dos grandes números: a média fica perto da esperança
+  com chance tão perto de 1 quanto se queira, se $n$ for grande. Os artigos
+  muitas vezes não escrevem a hipótese, que é a variância finita de $g(x)$
+  para a conta de Chebyshev, ou ao menos a esperança finita para a lei.
+
+Com a figura, compare os dois métodos para a mesma integral.
+
+<SimulacaoMedia
+  fonte="uniforme"
+  g={(u) => Math.exp(-u * u)}
+  trajetorias={3}
+  escala="log"
+  inicial={5000}
+  faixa={2}
+  y={[0.55, 0.95]}
+  rotuloY="\tfrac{1}{n}\textstyle\sum g(U_i)"
+  rotuloMu="\int_0^1 e^{-x^2}\,dx"
+  explorer="monte-carlo-media"
+  caption="Monte Carlo pela média das alturas: cada curva é a média de e^(−U²) para n números U sorteados uniformes em [0, 1], com n em escala logarítmica. A linha tracejada é a integral, perto de 0,7468, e a faixa é dois desvios da média para cada lado, com o desvio de uma altura perto de 0,201."
+/>
+
+Os dois métodos têm a mesma esperança, a integral. Eles diferem na
+variância de cada sorteio.
+
+- **Pontos no quadrado.** Cada indicadora é uma Bernoulli com
+  $p = 0{,}746824$, de variância $p(1 - p) \approx 0{,}1891$ e desvio
+  $\approx 0{,}435$.
+- **Média das alturas.** A variância de $g(U) = e^{-U^2}$ é, pelo atalho da
+  12.8, $\mathbb{E}[e^{-2U^2}] - \big(\mathbb{E}[e^{-U^2}]\big)^2 = \int_0^1 e^{-2x^2}\,dx - 0{,}746824^2 \approx 0{,}5981 - 0{,}5577 = 0{,}0404$,
+  com desvio $\approx 0{,}201$. (A integral $\int_0^1 e^{-2x^2}\,dx \approx 0{,}5981$
+  também sai por Taylor, como na 9.55.)
+
+A variância das alturas é cerca de $\frac{0{,}1891}{0{,}0404} \approx 4{,}7$
+vezes menor. A explicação é que o ponto no quadrado só registra “abaixo” ou
+“acima”, e a altura $g(U)$ registra quanto a curva sobe naquele $x$: cada
+sorteio carrega mais informação. Como a variância da média é
+$\frac{\sigma^2}{n}$, a mesma precisão sai com cerca de 4,7 vezes menos
+sorteios.
+
+**Por que o método aguenta muitas dimensões.** Em
+$[0, 1]^d$, sorteie pontos uniformes no cubo e tire a média de $g$. A conta
+desta seção não mudou em nada: o desvio do erro é $\frac{\sigma}{\sqrt{n}}$,
+com o $\sigma$ da variável $g(\text{ponto})$, e a dimensão $d$ não aparece
+na fórmula. Ela só entra pelo tamanho de $\sigma$, que depende da função.
+
+**Um aviso sobre o computador.** Os “sorteios” de um computador são uma
+sequência calculada por uma regra, a partir de uma semente (as figuras desta
+lição usam sementes fixas, para serem as mesmas em toda tela). Essas
+sequências são feitas para se comportar como sorteios i.i.d. nos testes que
+importam para Monte Carlo, e o curso as trata assim.
+
+<details>
+<summary>Confira: para estimar a integral com o mesmo desvio-padrão, um método precisa de 10 000 pontos no quadrado. Quantas alturas sorteadas o outro método precisa?</summary>
+
+O desvio da média é $\frac{\sigma}{\sqrt{n}}$. Para o mesmo desvio, $n$
+precisa ser proporcional a $\sigma^2$. Com pontos no quadrado,
+$\sigma^2 \approx 0{,}1891$; com alturas, $\approx 0{,}0404$. Então as
+alturas precisam de $10\,000 \times \frac{0{,}0404}{0{,}1891} \approx 2\,137$
+sorteios. Quem compara pelos desvios ($0{,}201$ e $0{,}435$) sem elevar ao
+quadrado encontra cerca de 4 600, e erra: o número de sorteios segue a
+variância, e não o desvio.
+
+</details>
+
+## Resolvendo o motivador: quantos pontos bastam
+
+O motivador pediu: quantos pontos no quadrado garantem, com chance de pelo
+menos $95\%$, um erro menor que $0{,}01$?
+
+**O que queremos.** Com $f_n$ a fração de $n$ pontos abaixo da curva e
+$I = \int_0^1 e^{-x^2}\,dx$, queremos
+$P(\lvert f_n - I \rvert \ge 0{,}01) \le 0{,}05$.
+
+**A ferramenta.** A seção da frequência dá o teto que não depende de $p$:
+$P(\lvert f_n - I \rvert \ge \varepsilon) \le \frac{1}{4n\,\varepsilon^2}$.
+Ele não usa o valor da integral, só que $p(1 - p) \le \frac{1}{4}$.
+
+**A conta.** Com $\varepsilon = 0{,}01$,
+$\frac{1}{4n \times 0{,}0001} = \frac{2\,500}{n}$. Esse teto fica em
+$0{,}05$ ou menos quando $\frac{2\,500}{n} \le 0{,}05$, ou seja,
+$n \ge \frac{2\,500}{0{,}05} = 50\,000$.
+
+> **Resposta.** Com 50 000 pontos, a chance de a fração errar a integral por
+> $0{,}01$ ou mais é no máximo $5\%$, e a conta não usou o valor
+> $0{,}746824$.
+
+A receita geral, para qualquer média de variáveis i.i.d. com variância
+$\sigma^2$: para errar por $\varepsilon$ ou mais com chance no máximo
+$\delta$, bastam
+
+$$
+n \ge \frac{\sigma^2}{\delta\,\varepsilon^2} .
+$$
+
+Três leituras dessa fórmula.
+
+- O $\varepsilon$ entra ao quadrado. Pedir um erro 10 vezes menor,
+  $0{,}001$, multiplica o número de pontos por 100: seriam 5 milhões.
+- O $\sigma^2$ entra direto. Com a média das alturas, que tem
+  $\sigma^2 \approx 0{,}0404$, a mesma garantia sai com
+  $n \ge \frac{0{,}0404}{0{,}05 \times 0{,}0001} \approx 8\,080$ sorteios.
+  (Essa conta usou a variância $0{,}0404$, que foi calculada com a própria
+  integral. O exercício 16 tira um teto para essa variância sem conhecer a
+  integral.)
+- O número é **suficiente**, e não necessário. Chebyshev é folgada (seção
+  da lei fraca), e menos pontos já dão a garantia. A
+  [12.17 Teorema central do limite](./teorema-central-do-limite) refaz a
+  conta com a normal e chega a um número bem menor.
+
+A figura sorteia 5 000 pontos, um décimo dos 50 000. Com $n = 5\,000$, o teto
+de Chebyshev para errar por $0{,}01$ ou mais é
+$\frac{2\,500}{5\,000} = 0{,}5$: a garantia ainda é fraca, mesmo que a
+fração do painel já esteja perto da integral.
+
+<MonteCarloQuadrado
+  curva="gauss"
+  inicial={5000}
+  seed={2}
+  explorer="resolvendo-pontos"
+  caption="5 000 pontos sorteados no quadrado. O painel dá a fração abaixo da curva e a área exata, para comparar. Com 5 000 pontos, Chebyshev garante só que a chance de errar por 0,01 ou mais é no máximo 0,5; com 50 000, no máximo 0,05."
+/>
+
+<details>
+<summary>Confira: e para um erro menor que 0,005 com a mesma chance de 95%? E para um erro menor que 0,01 com chance de 99%?</summary>
+
+Com $\varepsilon = 0{,}005$:
+$n \ge \frac{0{,}25}{0{,}05 \times 0{,}005^2} = \frac{0{,}25}{0{,}00000125} = 200\,000$.
+Metade do erro custa quatro vezes mais pontos. Com $\delta = 0{,}01$ e
+$\varepsilon = 0{,}01$: $n \ge \frac{0{,}25}{0{,}01 \times 0{,}0001} = 250\,000$.
+Uma garantia cinco vezes mais forte custa cinco vezes mais pontos, porque o
+$\delta$ entra sem quadrado.
+
+</details>
+
+## Uso: a descida do gradiente com lotes
+
+Na [1.3 Descida do gradiente](../../../deep-learning/do-classico-a-rede-neural/descida-do-gradiente)
+da trilha de deep learning, a perda do aquecedor é a média das perdas dos
+5 usos medidos, $L(w) = \frac{1}{5}\sum_{i=1}^{5}(wx_i - y_i)^2$, e a
+derivada também é uma média, uma parcela por uso:
+
+$$
+L'(w) = \frac{1}{5}\sum_{i=1}^{5} g_i(w), \qquad g_i(w) = 2(wx_i - y_i)\,x_i .
+$$
+
+Cada $g_i(w)$ é a derivada da perda de um exemplo só. Com os dados da 1.2
+($x = 1, 2, 3, 4, 5$ e $y = 1{,}7;\ 2{,}8;\ 4{,}6;\ 6{,}1;\ 7{,}4$), em
+$w = 0{,}5$:
+
+| exemplo $i$ | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| $g_i(0{,}5)$ | $-2{,}4$ | $-7{,}2$ | $-18{,}6$ | $-32{,}8$ | $-49$ |
+
+A média é $\frac{-110}{5} = -22 = L'(0{,}5)$, o número da 1.3.
+
+Numa rede de verdade, o conjunto tem milhões de exemplos, e calcular todas
+as parcelas a cada passo custa caro. A **descida do gradiente estocástica**
+calcula só algumas.
+
+1. Sorteie um índice $I_1$ entre os $N$ exemplos, com chance $\frac{1}{N}$
+   cada.
+2. Sorteie outro índice $I_2$ da mesma forma, **independente** do primeiro
+   e **com reposição**: o mesmo exemplo pode sair duas vezes.
+3. Repita até ter $B$ índices, o **tamanho do lote**.
+4. Use a média $\hat{g} = \frac{1}{B}\sum_{b=1}^{B} g_{I_b}(w)$ no lugar de
+   $L'(w)$ no passo da descida.
+
+Cada $g_{I_b}(w)$ é uma variável aleatória: o valor depende de qual exemplo
+saiu. A esperança dela é a média das $N$ parcelas, cada uma com chance
+$\frac{1}{N}$, que é o gradiente completo:
+$\mathbb{E}[g_{I_b}(w)] = \sum_{i=1}^{N} \frac{1}{N}\,g_i(w) = L'(w)$.
+Chame de $\sigma_g^2$ a variância dela, a média dos quadrados dos desvios
+das parcelas em relação a $L'(w)$. Com sorteios independentes e com
+reposição, as $g_{I_b}(w)$ são i.i.d., e a seção da variância dá
+
+$$
+\mathbb{E}[\hat{g}] = L'(w), \qquad \operatorname{Var}(\hat{g}) = \frac{\sigma_g^2}{B} .
+$$
+
+O gradiente do lote aponta, em média, para o gradiente completo, e o
+espalhamento dele em volta do gradiente completo cai com o tamanho do lote.
+No aquecedor, em $w = 0{,}5$, a variância de uma parcela é
+$\sigma_g^2 = 292{,}08$, com desvio $\approx 17{,}1$. Com um lote de
+$B = 16$, a variância cai para $\frac{292{,}08}{16} \approx 18{,}26$, e o
+desvio para $\approx 4{,}27$. Chebyshev garante que o gradiente do lote fica
+entre $-33$ e $-11$ (a menos de 11 do valor $-22$) com chance de pelo menos
+$1 - \frac{18{,}26}{121} \approx 0{,}85$.
+
+A figura sorteia as parcelas do aquecedor em $w = 0{,}5$, uma por vez, e
+mostra a média das $n$ primeiras: aqui o $n$ do eixo é o tamanho do lote.
+
+<SimulacaoMedia
+  fonte={gradientes}
+  trajetorias={3}
+  inicial={200}
+  faixa={2}
+  y={[-50, 0]}
+  rotuloY="\hat{g} \ \text{(média do lote)}"
+  rotuloMu="L'(0{,}5) = -22"
+  explorer="gradiente-lote"
+  caption="Três sequências de exemplos sorteados com reposição entre os 5 usos do aquecedor, em w = 0,5. Cada curva é a média das derivadas dos exemplos sorteados até ali: o gradiente de um lote de tamanho n. A linha tracejada é o gradiente completo, −22, e a faixa é −22 ± 2 × 17,1/√n."
+/>
+
+Três cuidados para ler essa conta.
+
+- **A hipótese do sorteio com reposição.** As bibliotecas costumam embaralhar
+  o conjunto e cortá-lo em lotes de exemplos **diferentes** (sem reposição).
+  Aí as parcelas do lote não são independentes, e a conta acima não vale
+  como está. Pode-se mostrar que a esperança continua $L'(w)$ e que a
+  variância fica menor, $\frac{\sigma_g^2}{B} \times \frac{N - B}{N - 1}$.
+  Quando o lote é uma parte pequena do conjunto (64 exemplos em um milhão),
+  o fator $\frac{N - B}{N - 1}$ é quase 1, e as duas contas quase coincidem.
+- **A lei fala de um $w$ fixo.** Ela garante que o gradiente do lote estima
+  o gradiente completo no $w$ em que foi calculado. Ela não diz, sozinha,
+  que a descida chega ao fundo: isso depende da taxa de aprendizado e da
+  perda, como a 1.3 mostrou.
+- **Perto do fundo, o lote ainda mexe.** Em $w = 1{,}5$, o fundo da perda
+  do aquecedor, as parcelas são $-0{,}4$, $0{,}8$, $-0{,}6$, $-0{,}8$ e
+  $1{,}0$. A média é $0 = L'(1{,}5)$, mas um lote quase nunca dá
+  exatamente 0: com $B = 16$, a chance é perto de $2\%$, e um lote só com
+  o exemplo 5 dá $1{,}0$. Com o gradiente do lote diferente de 0, o
+  passo da descida tira o $w$ do fundo. Com a taxa de aprendizado fixa, o
+  $w$ fica tremendo em volta do fundo, em vez de parar nele.
+
+<details>
+<summary>Confira: no aquecedor, em w = 0,5, que tamanho de lote deixa o desvio-padrão do gradiente estimado em 2 ou menos?</summary>
+
+O desvio do lote é $\sqrt{\frac{292{,}08}{B}}$. Ele fica em 2 ou menos
+quando $\frac{292{,}08}{B} \le 4$, ou seja, $B \ge 73{,}02$. Como $B$ é
+inteiro, $B = 74$. (Com 5 exemplos só, um lote de 74 com reposição repete
+cada exemplo muitas vezes; num conjunto de milhões, os 74 seriam quase
+sempre diferentes.)
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: estimar π com pontos no quadrado
+
+Troque a curva do motivador pelo quarto de círculo de raio 1,
+$x^2 + y^2 \le 1$ com $x$ e $y$ entre 0 e 1. A área dele é
+$\frac{\pi \times 1^2}{4} = \frac{\pi}{4}$. Quantos pontos garantem, com
+chance de pelo menos $95\%$, uma estimativa de $\pi$ com erro menor que
+$0{,}01$?
+
+**Previsão.** A fração deve ficar perto de $\frac{\pi}{4} \approx 0{,}785$.
+A estimativa de $\pi$ é **quatro vezes** a fração, e multiplicar por 4
+multiplica o erro por 4. Então o número de pontos deve ser maior que os
+50 000 do motivador, cerca de $4^2 = 16$ vezes maior.
+
+<MonteCarloQuadrado
+  curva="circulo"
+  inicial={1000}
+  explorer="exemplo-pi"
+  caption="1 000 pontos sorteados no quadrado de lado 1; os do tom 1 caíram dentro do quarto de círculo de raio 1, de área π/4. O painel dá a fração e quatro vezes a fração, a estimativa de π."
+/>
+
+**Conta.** A estimativa é $4f_n$, com $f_n$ a frequência de pontos no
+quarto de círculo. Pela regra $a^2$ da 12.8,
+$\operatorname{Var}(4f_n) = 16\operatorname{Var}(f_n) = \frac{16\,p(1 - p)}{n} \le \frac{16}{4n} = \frac{4}{n}$.
+Chebyshev com $\varepsilon = 0{,}01$:
+$P(\lvert 4f_n - \pi \rvert \ge 0{,}01) \le \frac{4}{n \times 0{,}0001} = \frac{40\,000}{n}$,
+que fica em $0{,}05$ ou menos com $n \ge 800\,000$.
+
+**Conferência.** $800\,000 = 16 \times 50\,000$, como previsto. Com o valor
+verdadeiro $p(1 - p) = \frac{\pi}{4}\big(1 - \frac{\pi}{4}\big) \approx 0{,}1685$
+no lugar de $\frac{1}{4}$, bastariam cerca de 539 000 pontos.
+
+### Exemplo 2: o tamanho de uma pesquisa de opinião
+
+Pause e tente: uma pesquisa quer estimar a fração de eleitores que aprovam
+um projeto, com erro menor que 3 pontos percentuais e chance de pelo menos
+$95\%$. Quantas pessoas sorteadas bastam, por Chebyshev?
+
+**Previsão.** O erro é $\varepsilon = 0{,}03$, três vezes o do motivador
+(que deu 50 000 pontos com $0{,}01$). Três vezes o erro, nove vezes menos
+sorteios: algo perto de $\frac{50\,000}{9} \approx 5\,600$.
+
+**Conta.** Com o teto que não depende de $p$,
+$n \ge \frac{1/4}{0{,}05 \times 0{,}03^2} = \frac{0{,}25}{0{,}000045} \approx 5\,555{,}6$.
+Bastam **5 556** pessoas.
+
+**As hipóteses.** A conta supõe as entrevistas independentes, com a mesma
+chance de “sim” em cada uma: pessoas sorteadas ao acaso da população, com
+reposição. Numa cidade de um milhão de eleitores, sortear sem reposição
+quase não muda nada (o fator do uso, $\frac{N - n}{N - 1}$, fica perto de
+1). O que estraga a conta é a amostra que não é sorteada, como entrevistar
+só quem atende o telefone numa hora do dia: aí a esperança de cada
+indicadora já não é a fração verdadeira. Na prática, os institutos usam a
+conta da 12.17, que dá um número menor.
+
+### Exemplo 3: quantos lançamentos para a média de um dado
+
+Pause e tente: quantos lançamentos de um dado honesto garantem, com chance
+de pelo menos $99\%$, que a média fique a menos de $0{,}1$ de $3{,}5$?
+
+**Previsão.** Agora a variância é conhecida, $\frac{35}{12} \approx 2{,}92$,
+mais de dez vezes o $\frac{1}{4}$ das frequências. O erro é $0{,}1$ e a
+chance de falhar é $0{,}01$. Deve dar dezenas de milhares.
+
+**Conta.**
+$n \ge \frac{35/12}{0{,}01 \times 0{,}1^2} = \frac{2{,}9167}{0{,}0001} \approx 29\,166{,}7$.
+Bastam **29 167** lançamentos.
+
+**Conferência.** Com $n = 29\,167$, o teto é
+$\frac{35/12}{29\,167 \times 0{,}01} \approx 0{,}0099999$, logo abaixo de
+$0{,}01$. Com um lançamento a menos, $29\,166$, ele passa um pouco de
+$0{,}01$. ✓
+
+### Exemplo 4: a seguradora
+
+Pause e tente: numa carteira de seguros de carro, o valor pago por apólice
+no ano tem média de R\$ 300 e desvio-padrão de R\$ 2 000 (a maioria das
+apólices não paga nada, e algumas pagam muito). As apólices são
+independentes. Quantas apólices garantem, com chance de pelo menos $90\%$,
+que o valor médio pago por apólice fique a menos de R\$ 20 dos R\$ 300?
+
+**Previsão.** O desvio de uma apólice, R\$ 2 000, é cem vezes a tolerância
+de R\$ 20. Só a parte do desvio pede $100^2 = 10\,000$ apólices; a chance de
+falhar, $0{,}1$, multiplica por 10.
+
+**Conta.**
+$n \ge \frac{2\,000^2}{0{,}1 \times 20^2} = \frac{4\,000\,000}{40} = 100\,000$
+apólices.
+
+**A hipótese que importa.** Com 100 000 apólices, a seguradora sabe quanto
+vai pagar por apólice, e por isso consegue cobrar um prêmio um pouco acima de
+R\$ 300. Mas a conta depende da independência. Uma enchente que atinge
+milhares de carros da mesma cidade faz os valores pagos andarem juntos: as
+covariâncias ficam positivas, as casas fora da diagonal da tabela dos
+produtos deixam de ser 0, e a variância da média não encolhe como
+$\frac{\sigma^2}{n}$. É por isso que as seguradoras compram seguro de
+outras seguradoras (o resseguro) contra eventos que atingem muitas apólices
+de uma vez.
+
+## Erros comuns
+
+**1. A falácia da compensação.** “Saíram muitas caras, então agora vão sair
+mais coroas.” Os lançamentos são independentes, e a frequência se acomoda
+por diluição: o excesso de caras não é desfeito, ele pesa cada vez menos
+(seção da diluição).
+
+**2. Achar que a soma se aproxima de $n\mu$.** A lei fala da média. O
+excesso $S_n - n\mu$ tem desvio $\sigma\sqrt{n}$, que **cresce** (tabela da
+seção da diluição). Na moeda, com um milhão de lançamentos, o excesso de
+caras tem desvio 500.
+
+**3. Achar que, com $n$ grande, a média é igual a $\mu$, ou que fica a
+menos de $\varepsilon$ com certeza.** A lei dá uma chance, e não uma
+certeza: a sequência só de seis é possível (seção “O que a lei não diz”).
+Com 100 lançamentos, Chebyshev garante só que a média fica a menos de
+$0{,}5$ de $3{,}5$ com chance de pelo menos
+$1 - 0{,}1167 \approx 0{,}88$.
+
+**4. Dividir o desvio por $n$.** Quem se divide por $n$ é a variância. O
+desvio da média é $\frac{\sigma}{\sqrt{n}}$. Dobrar o número de sorteios
+divide o desvio por $\sqrt{2} \approx 1{,}41$, e não por 2; para dividir o
+desvio por 2, são precisos quatro vezes mais sorteios.
+
+**5. Usar a lei com observações que não são independentes.** Medidas
+copiadas, dias seguidos de temperatura e apólices atingidas pela mesma
+enchente andam juntas. Com covariâncias positivas, a variância da média
+encolhe mais devagar que $\frac{\sigma^2}{n}$, ou nem encolhe: o caso das
+cópias, $X_i = X_1$, tem $\operatorname{Var}(\overline{X}_n) = \sigma^2$ em
+todo $n$.
+
+**6. Ler o $n$ de Chebyshev como o número necessário.** A conta dá um
+número que **basta**. Na figura da lei fraca, com $n = 100$ e
+$\varepsilon = 0{,}5$, a chance real de errar é cerca de trinta vezes menor
+que o teto. A 12.17 dá números menores.
+
+**7. Confundir a média $\overline{X}_n$ com a esperança $\mu$.** A primeira
+muda a cada sequência de sorteios; a segunda é um número fixo da
+distribuição. A lei diz que a primeira fica perto da segunda, com chance
+alta, quando $n$ é grande.
+
+## Perguntas de verificação
+
+1. Na prova da lei fraca, em que passo entra a independência? E em que
+   passo entra a variância finita?
+2. A média de 100 lançamentos de um dado ficou em $3{,}9$. Isso contradiz a
+   lei dos grandes números?
+3. Por que a estimativa de uma integral por Monte Carlo não piora tanto
+   quando o número de variáveis cresce, e a de uma grade piora?
+4. Um analista diz: “com a lei dos grandes números, a frequência de um
+   evento é, por definição, a probabilidade dele”. O que está errado na
+   frase?
+5. Um lote de 16 exemplos e um lote de 64: quanto menor é o desvio do
+   gradiente estimado no segundo? Que hipótese a conta usa?
+6. A lei fraca diz que, para todo $\varepsilon > 0$, a chance de errar por
+   $\varepsilon$ ou mais vai a zero. Por que não dá para trocar a ordem e
+   dizer “existe um $n$ que serve para todo $\varepsilon$”?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. A independência entra na variância da soma: ela zera as casas fora da
+   diagonal da tabela dos produtos, e sobra $n\sigma^2$. A variância finita
+   entra em Chebyshev: com $\sigma^2$ infinita, o teto
+   $\frac{\sigma^2}{n\,\varepsilon^2}$ não é um número, e a prova não
+   começa. (A lei ainda vale com esperança finita, por outra prova.)
+2. Não. A lei diz que a chance de errar por $\varepsilon$ ou mais vai a
+   zero quando $n$ cresce, e não que ela é zero num $n$ fixo. Um erro de
+   $0{,}4$ com $n = 100$ é raro (o desvio da média é $0{,}171$, e $0{,}4$
+   são mais de dois desvios), mas é possível. Se acontecer com muita
+   frequência, a suspeita é sobre o dado, e não sobre a lei.
+3. O desvio do erro de Monte Carlo é $\frac{\sigma}{\sqrt{n}}$, e a
+   dimensão não aparece na fórmula, só no tamanho de $\sigma$. Uma grade
+   com $k$ pontos por eixo precisa de $k^d$ pontos em $d$ dimensões, um
+   número que cresce exponencialmente com $d$.
+4. A lei não define a probabilidade: ela parte dos pesos dos axiomas e
+   prova que a frequência se aproxima deles, com chance cada vez maior,
+   quando as repetições são independentes e nas mesmas condições. A
+   frequência continua sendo uma estimativa, que muda de uma sequência
+   para outra (12.2).
+5. O desvio é $\frac{\sigma_g}{\sqrt{B}}$. De 16 para 64, $B$ fica quatro
+   vezes maior, e o desvio fica $\sqrt{4} = 2$ vezes menor. A conta usa
+   índices sorteados independentes, com reposição; sem reposição, a
+   variância fica um pouco menor ainda.
+6. Porque, para um $n$ fixo, um $\varepsilon$ pequeno demais deixa a chance
+   de errar grande. Na figura da lei fraca, com $n = 200$ e
+   $\varepsilon = 0{,}1$, a chance exata ainda está perto de $0{,}42$. Com
+   $n = 5$ e $\varepsilon = 0{,}1$, ela é 1: a soma de 5 dados é inteira, a
+   média fica a 0,1 ou mais de 3,5 sempre que a soma fica a 0,5 ou mais de
+   17,5, e isso acontece em todo resultado. Cada $\varepsilon$ tem o seu
+   $n$, e o $n$ cresce quando o $\varepsilon$ diminui, como em
+   $n \ge \frac{\sigma^2}{\delta\,\varepsilon^2}$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Em quais casos as variáveis são i.i.d.? Para os que não são, diga qual
+   das duas propriedades falha. (a) As faces de 10 lançamentos de um mesmo
+   dado. (b) As temperaturas máximas de 30 dias seguidos de março numa
+   cidade. (c) Os naipes de 5 cartas tiradas de um baralho sem reposição.
+   (d) Os tempos de 200 chamadas de uma central, supondo cada tempo
+   $\operatorname{Exp}(4)$ e sem influência de uma chamada nas outras.
+2. Na fórmula $\mathbb{E}_{x \sim p}[g(x)] \approx \frac{1}{n}\sum_{i=1}^{n} g(x_i)$,
+   qual lado é um número fixo e qual lado muda a cada nova amostra? O que
+   o $\approx$ quer dizer, com as hipóteses?
+
+### 2. Explicação
+
+3. Explique, sem fórmulas, por que a variância da média de $n$ observações
+   independentes é $\frac{\sigma^2}{n}$, e não $\frac{\sigma^2}{n^2}$,
+   mesmo que a média divida a soma por $n$.
+4. Um jogador perdeu 20 rodadas seguidas no vermelho da roleta e diz: “pela
+   lei dos grandes números, o vermelho tem de sair mais daqui para a
+   frente”. Explique o erro, e diga o que a lei realmente garante sobre a
+   frequência de vermelho.
+
+### 3. Aplicação direta
+
+5. $X_1, \ldots, X_{25}$ são i.i.d., com esperança 10 e variância 4. Calcule
+   a esperança, a variância e o desvio-padrão de $\overline{X}_{25}$, e um
+   teto para $P(\lvert \overline{X}_{25} - 10 \rvert \ge 1)$.
+6. Uma moeda honesta é lançada 400 vezes. Calcule a esperança e o
+   desvio-padrão da frequência de caras, e um teto de Chebyshev para a
+   chance de a frequência ficar a $0{,}1$ ou mais de $\frac{1}{2}$.
+
+### 4. Variação
+
+7. No exercício 5, troque a média pela soma $S_{25}$. Calcule a esperança, a
+   variância e o desvio-padrão dela. A soma se espalha mais ou menos que
+   uma observação só?
+8. Para estimar $\int_0^1 x^2\,dx = \frac{1}{3}$, compare os dois métodos de
+   Monte Carlo: calcule a variância de um sorteio nos pontos no quadrado e
+   na média das alturas $U^2$, e o número de sorteios que cada um precisa,
+   por Chebyshev, para errar por $0{,}01$ ou mais com chance no máximo
+   $0{,}05$ (use as variâncias verdadeiras).
+9. Na receita $n \ge \frac{\sigma^2}{\delta\,\varepsilon^2}$, o que acontece
+   com o número de sorteios quando: (a) o erro tolerado cai pela metade;
+   (b) a chance de falhar cai pela metade; (c) a variância de cada sorteio
+   cai pela metade?
+
+### 5. Problema misto
+
+10. A peça da [12.11](./densidade-de-probabilidade) tem vida
+    $\operatorname{Exp}\big(\frac{1}{1\,000}\big)$: média 1 000 h e
+    desvio-padrão 1 000 h. Um laboratório testa 400 peças independentes e
+    calcula a vida média delas. Qual o desvio-padrão dessa média? Que teto
+    Chebyshev dá para a média errar os 1 000 h por 100 h ou mais?
+11. O classificador da [12.9](./distribuicao-binomial) acerta cada um de 400
+    exemplos com chance $0{,}9$, independentemente: o número de acertos é
+    $\operatorname{Bin}(400;\ 0{,}9)$. A **acurácia** medida é a frequência
+    de acertos, $\frac{X}{400}$. Calcule a variância dela de dois jeitos:
+    pela variância da binomial ($np(1 - p)$, da 12.9) e pela fórmula da
+    frequência desta lição. Depois, dê um teto para a acurácia medida errar
+    a verdadeira por 3 pontos percentuais ou mais.
+12. No aquecedor, em $w = 2$, as derivadas dos cinco exemplos são $0{,}6$,
+    $4{,}8$, $8{,}4$, $15{,}2$ e $26$. Calcule $L'(2)$ e a variância
+    $\sigma_g^2$ de uma parcela sorteada. Qual o desvio do gradiente de um
+    lote de $B = 4$, sorteado com reposição? Que tamanho de lote deixa esse
+    desvio em 1 ou menos?
+13. Na roleta europeia, numa aposta de R\$ 1 no vermelho, o cassino ganha
+    R\$ 1 com chance $\frac{19}{37}$ (o jogador perde) e perde R\$ 1 com
+    chance $\frac{18}{37}$ (o jogador ganha). Calcule a esperança e a
+    variância do ganho do cassino numa aposta. Com um milhão de apostas
+    independentes, qual o desvio-padrão do ganho médio por aposta?
+
+### 6. Justificativa
+
+14. Mostre que a lei falha quando as observações são cópias:
+    $X_i = X_1$ para todo $i$, com $X_1$ a face de um dado. Calcule
+    $P(\lvert \overline{X}_n - 3{,}5 \rvert \ge 0{,}5)$ para todo $n$ e diga
+    qual casa da tabela dos produtos deixou de ser 0.
+15. Prove que a variância da média de $n$ variáveis com a mesma esperança
+    $\mu$, a mesma variância $\sigma^2$ e covariância 0 entre cada par é
+    $\frac{\sigma^2}{n}$, sem supor que elas sejam independentes nem que
+    tenham a mesma distribuição. Por que a lei fraca vale nesse caso?
+16. Sem conhecer o valor de $\int_0^1 e^{-x^2}\,dx$, mostre que a variância
+    de $e^{-U^2}$, com $U$ uniforme em $[0, 1]$, é no máximo
+    $\big(\frac{1 - e^{-1}}{2}\big)^2 \approx 0{,}0999$. Use o exercício 16
+    da [12.8](./variancia): para todo número $c$,
+    $\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mu - c)^2$. Depois,
+    diga quantos sorteios de alturas garantem, por Chebyshev, erro menor
+    que $0{,}01$ com chance de pelo menos $95\%$.
+17. Mostre que a variância do excesso $S_n - n\mu$ vai a $+\infty$ quando
+    $n$ cresce (com $\sigma > 0$). Explique por que isso não contradiz a lei
+    dos grandes números.
+
+<details>
+<summary>Dica do exercício 15</summary>
+
+Refaça a tabela dos produtos $D_iD_j$. A conta da seção da variância só usou,
+na diagonal, $\mathbb{E}[D_i^2] = \sigma^2$, e, fora dela,
+$\mathbb{E}[D_iD_j] = \operatorname{Cov}(X_i, X_j)$.
+
+</details>
+
+<details>
+<summary>Dica do exercício 16</summary>
+
+Como $\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mu - c)^2$ e o
+último termo nunca é negativo, $\operatorname{Var}(X) \le \mathbb{E}[(X - c)^2]$
+para todo $c$. Escolha $c$ no meio do intervalo em que $e^{-x^2}$ vive
+quando $x$ vai de 0 a 1.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) i.i.d. (b) Não: dias seguidos não são independentes (um dia quente
+   costuma vir depois de outro dia quente), e as distribuições mudam ao
+   longo do mês. (c) Mesma distribuição (cada carta, sozinha, é de copas
+   com chance $\frac{1}{4}$), mas não independentes: sem reposição, a
+   primeira carta muda as chances da segunda. (d) i.i.d., pelas hipóteses
+   do enunciado. Se você marcou (c) como i.i.d., olhou só a distribuição
+   de cada carta, e não a relação entre elas.
+2. O lado esquerdo é um número fixo, a esperança. O lado direito é uma
+   variável aleatória: cada nova amostra $x_1, \ldots, x_n$ dá outro valor.
+   O $\approx$ é a lei dos grandes números: com sorteios i.i.d. de $p$ e
+   $g(x)$ com esperança finita (variância finita, para ter o teto de
+   Chebyshev), a chance de os dois lados diferirem por $\varepsilon$ ou
+   mais vai a zero quando $n$ cresce, para todo $\varepsilon > 0$.
+3. A soma de $n$ observações independentes se espalha mais que cada uma: a
+   variância dela é $n$ vezes a de uma, porque as variâncias se somam e as
+   covariâncias são 0. A média divide a soma por $n$, e dividir por $n$
+   divide a variância por $n^2$. De $n$ vezes maior e $n^2$ vezes menor,
+   sobra $n$ vezes menor. Quem pensa em $\frac{\sigma^2}{n^2}$ esqueceu que a
+   soma se espalhou antes de ser dividida.
+4. As rodadas são independentes: a roleta não sabe das 20 perdas, e o
+   vermelho sai na próxima com a mesma chance $\frac{18}{37}$. A lei não
+   compensa o passado. Ela garante que, em muitas rodadas futuras, a
+   frequência de vermelho fica perto de $\frac{18}{37}$ com chance alta, e
+   as 20 rodadas passadas pesam cada vez menos nessa frequência
+   (diluição).
+5. $\mathbb{E}[\overline{X}_{25}] = 10$;
+   $\operatorname{Var}(\overline{X}_{25}) = \frac{4}{25} = 0{,}16$; desvio
+   $0{,}4$. Teto:
+   $P(\lvert \overline{X}_{25} - 10 \rvert \ge 1) \le \frac{0{,}16}{1^2} = 0{,}16$.
+   Se você encontrou desvio $\frac{2}{25} = 0{,}08$, dividiu o desvio por
+   $n$, e não por $\sqrt{n}$.
+6. Esperança $\frac{1}{2}$; desvio
+   $\sqrt{\frac{0{,}5 \times 0{,}5}{400}} = \frac{0{,}5}{20} = 0{,}025$.
+   Teto: $\frac{0{,}25}{400 \times 0{,}1^2} = \frac{0{,}25}{4} = 0{,}0625$.
+7. $\mathbb{E}[S_{25}] = 25 \times 10 = 250$;
+   $\operatorname{Var}(S_{25}) = 25 \times 4 = 100$; desvio 10. A soma se
+   espalha mais que uma observação (desvio 2): cinco vezes mais, que é
+   $\sqrt{25}$. É o excesso da seção da diluição: ele cresce como
+   $\sqrt{n}$.
+8. Pontos no quadrado: indicadora com $p = \frac{1}{3}$, variância
+   $\frac{1}{3} \times \frac{2}{3} = \frac{2}{9} \approx 0{,}222$. Alturas:
+   $\operatorname{Var}(U^2) = \mathbb{E}[U^4] - \big(\mathbb{E}[U^2]\big)^2 = \int_0^1 x^4\,dx - \frac{1}{9} = \frac{1}{5} - \frac{1}{9} = \frac{4}{45} \approx 0{,}0889$.
+   Números de sorteios: $\frac{2/9}{0{,}05 \times 0{,}0001} \approx 44\,445$
+   pontos no quadrado e $\frac{4/45}{0{,}05 \times 0{,}0001} \approx 17\,778$
+   alturas. Se você usou $\mathbb{E}[U^2]$ no lugar de
+   $\mathbb{E}[U^4]$ dentro do atalho, esqueceu que a variância de $U^2$
+   pede a esperança do quadrado de $U^2$.
+9. (a) Multiplica por 4, porque $\varepsilon$ entra ao quadrado.
+   (b) Dobra, porque $\delta$ entra sem quadrado. (c) Cai pela metade.
+10. Desvio da média: $\frac{1\,000}{\sqrt{400}} = 50$ h. Teto:
+    $\frac{1\,000^2/400}{100^2} = \frac{2\,500}{10\,000} = 0{,}25$. Em
+    palavras: no máximo um quarto de chance de a média das 400 peças errar
+    por 100 h ou mais.
+11. Pela binomial: $\operatorname{Var}(X) = 400 \times 0{,}9 \times 0{,}1 = 36$,
+    e $\operatorname{Var}\big(\frac{X}{400}\big) = \frac{36}{400^2} = 0{,}000225$.
+    Pela frequência: $\frac{p(1 - p)}{n} = \frac{0{,}09}{400} = 0{,}000225$. Os
+    dois jeitos dão o mesmo número, porque a binomial é a soma das 400
+    indicadoras de acerto. Teto:
+    $\frac{0{,}000225}{0{,}03^2} = \frac{0{,}000225}{0{,}0009} = 0{,}25$.
+12. $L'(2) = \frac{0{,}6 + 4{,}8 + 8{,}4 + 15{,}2 + 26}{5} = \frac{55}{5} = 11$,
+    o número da 1.3. Desvios em relação a 11: $-10{,}4$, $-6{,}2$, $-2{,}6$,
+    $4{,}2$ e $15$; quadrados $108{,}16$, $38{,}44$, $6{,}76$, $17{,}64$ e
+    $225$, de média $\sigma_g^2 = \frac{396}{5} = 79{,}2$. Com $B = 4$, a
+    variância é $\frac{79{,}2}{4} = 19{,}8$, e o desvio $\approx 4{,}45$.
+    Desvio 1 ou menos pede $\frac{79{,}2}{B} \le 1$, ou seja, $B \ge 79{,}2$:
+    $B = 80$.
+13. Esperança:
+    $\frac{19}{37} \times 1 + \frac{18}{37} \times (-1) = \frac{1}{37} \approx 0{,}027$
+    real. O ganho ao quadrado é sempre 1, então
+    $\operatorname{Var} = 1 - \big(\frac{1}{37}\big)^2 \approx 0{,}99927$, e o
+    desvio é $\approx 0{,}9996$. Em um milhão de apostas, o desvio do ganho
+    médio é $\frac{0{,}9996}{\sqrt{1\,000\,000}} \approx 0{,}0010$ real.
+    O ganho médio por aposta fica, com chance alta, perto de $0{,}027$, com
+    flutuações de cerca de um milésimo de real.
+14. $\overline{X}_n = \frac{n X_1}{n} = X_1$ para todo $n$. Então
+    $P(\lvert \overline{X}_n - 3{,}5 \rvert \ge 0{,}5) = P(\lvert X_1 - 3{,}5 \rvert \ge 0{,}5)$,
+    e $\lvert X_1 - 3{,}5 \rvert$ vale $2{,}5$, $1{,}5$, $0{,}5$, $0{,}5$,
+    $1{,}5$, $2{,}5$ para as faces 1 a 6: é sempre $0{,}5$ ou mais. A chance
+    é **1** em todo $n$. As casas fora da diagonal valem
+    $\mathbb{E}[D_iD_j] = \mathbb{E}[D_1^2] = \sigma^2$, e não 0: a
+    covariância entre duas cópias é a variância. Se você encontrou
+    $\frac{2}{3}$, usou $\ge 0{,}5$ como “maior que $0{,}5$”: com
+    desigualdade estrita, as faces 3 e 4 ficam de fora, e a chance é
+    $\frac{4}{6}$, também constante. Em qualquer leitura, ela não vai a
+    zero.
+15. Com $D_i = X_i - \mu$, a soma tem esperança $n\mu$ pela linearidade, e
+    $\operatorname{Var}(S_n) = \mathbb{E}\big[(D_1 + \cdots + D_n)^2\big] = \sum_{i}\sum_{j}\mathbb{E}[D_iD_j]$.
+    Na diagonal, $\mathbb{E}[D_i^2] = \sigma^2$, $n$ vezes; fora dela,
+    $\mathbb{E}[D_iD_j] = \operatorname{Cov}(X_i, X_j) = 0$. Então
+    $\operatorname{Var}(S_n) = n\sigma^2$ e
+    $\operatorname{Var}(\overline{X}_n) = \frac{\sigma^2}{n}$. Nenhum passo
+    usou independência nem distribuição igual: só as três hipóteses. A lei
+    fraca vale porque a prova dela só usa $\mathbb{E}[\overline{X}_n] = \mu$,
+    $\operatorname{Var}(\overline{X}_n) = \frac{\sigma^2}{n}$ e Chebyshev.
+16. Quando $x$ vai de 0 a 1, $e^{-x^2}$ fica entre $e^{-1}$ e 1. Com $c$ no
+    meio, $c = \frac{1 + e^{-1}}{2} \approx 0{,}684$, a distância
+    $\lvert e^{-U^2} - c \rvert$ é no máximo
+    $\frac{1 - e^{-1}}{2} \approx 0{,}316$. Então
+    $\operatorname{Var}(e^{-U^2}) \le \mathbb{E}\big[(e^{-U^2} - c)^2\big] \le \big(\frac{1 - e^{-1}}{2}\big)^2 \approx 0{,}0999$.
+    Sorteios:
+    $n \ge \frac{0{,}0999}{0{,}05 \times 0{,}0001} \approx 19\,979$, menos
+    da metade dos 50 000 pontos no quadrado, e sem usar o valor da
+    integral. (O valor verdadeiro, $0{,}0404$, daria 8 080.)
+17. $\operatorname{Var}(S_n - n\mu) = \operatorname{Var}(S_n) = n\sigma^2$
+    (somar a constante $-n\mu$ não muda a variância, 12.8), e
+    $n\sigma^2 \to +\infty$ quando $n \to +\infty$, porque $\sigma^2 > 0$. Não
+    há contradição: a lei fala da média,
+    $\overline{X}_n - \mu = \frac{S_n - n\mu}{n}$, cuja variância é
+    $\frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} \to 0$. O excesso cresce como
+    $\sqrt{n}$, e dividido por $n$ ele encolhe como $\frac{1}{\sqrt{n}}$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** a média $\overline{X}_n$ de $n$ observações i.i.d. tem a
+  mesma esperança $\mu$ de cada uma e variância $\frac{\sigma^2}{n}$. Com
+  Chebyshev, isso dá a **lei fraca dos grandes números**: para todo
+  $\varepsilon > 0$,
+  $P(\lvert \overline{X}_n - \mu \rvert \ge \varepsilon) \le \frac{\sigma^2}{n\,\varepsilon^2} \to 0$,
+  ou $\overline{X}_n \xrightarrow{P} \mu$.
+- **As hipóteses:** independência (sem ela, as cópias quebram a lei) e
+  variância finita para esta prova (a lei vale só com esperança finita; sem
+  esperança, como na Cauchy, ela falha). A lei forte, citada, diz que a
+  sequência inteira converge com probabilidade 1.
+- **A frequência** é a média das indicadoras, e por isso converge em
+  probabilidade para a probabilidade, com teto
+  $\frac{1}{4n\,\varepsilon^2}$ que não depende de $p$: é a ligação
+  prometida na 12.2.
+- **A média, não a soma:** o excesso $S_n - n\mu$ cresce como $\sqrt{n}$;
+  a frequência se acomoda por diluição, e não por compensação.
+- **Monte Carlo:** $\int_0^1 g(x)\,dx = \mathbb{E}[g(U)]$, e
+  $\mathbb{E}_{x \sim p}[g(x)] \approx \frac{1}{n}\sum_{i=1}^{n} g(x_i)$;
+  o número de sorteios que basta é
+  $n \ge \frac{\sigma^2}{\delta\,\varepsilon^2}$ (50 000 pontos para a
+  integral de $e^{-x^2}$ com erro $0{,}01$ e $95\%$).
+- **Com o que se conecta:** a descida do gradiente com lotes
+  ($\operatorname{Var}(\hat{g}) = \frac{\sigma_g^2}{B}$, sorteio com
+  reposição); a
+  [12.17 Teorema central do limite](./teorema-central-do-limite), que diz o
+  tamanho e a forma das flutuações da média e melhora o número de sorteios;
+  e o curso de Estatística, em que a média de dados estima a esperança.

@@ -1,0 +1,1372 @@
+---
+title: Distribuição binomial
+---
+
+import BinomialLote from '@site/src/components/BinomialLote';
+import BinomialCaminhos from '@site/src/components/BinomialCaminhos';
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+
+# Distribuição binomial
+
+## Problema motivador: um lote de 20 peças com 2 ou mais defeituosas
+
+Uma máquina produz peças, e 5% delas saem defeituosas. Cada peça sai boa ou
+defeituosa sem depender das outras: um defeito numa peça não torna a peça
+seguinte nem mais nem menos propensa a defeito. As peças são embaladas em
+lotes de 20. O cliente abre cada lote, examina as 20 peças e **recusa o lote
+se encontrar 2 ou mais defeituosas**.
+
+A fábrica quer saber **que fração dos lotes o cliente vai recusar**. Cada
+lote recusado custa frete de volta e retrabalho.
+
+A figura fabrica lotes sorteando peça por peça, cada uma com chance $0{,}05$
+de defeito. Em cima está o último lote fabricado. Embaixo, cada barra mostra
+a fração dos lotes que saíram com 0, 1, 2, … defeituosas; as barras em tom 2
+são as dos lotes recusados. Fabrique mais lotes e acompanhe a fração de
+recusados no painel.
+
+<BinomialLote
+  caption="Lotes de 20 peças, cada peça defeituosa com chance 0,05, sem depender das outras. Em cima, o último lote: as peças defeituosas estão cheias, no tom 2. Embaixo, a fração dos lotes com cada número de defeituosas; as barras de 2 ou mais (tom 2) são os lotes recusados. A fração de recusados muda um pouco a cada sorteio."
+/>
+
+A fração do painel muda a cada sorteio. O que interessa à fábrica é o número
+em volta do qual ela oscila, e a figura só deixa adivinhar esse número. Vamos
+calculá-lo.
+
+Parte da conta usa o que a [12.4 Independência](./independencia) ensinou. O lote
+é recusado quando ele **não** tem 0 defeituosas e **não** tem 1 defeituosa.
+Esses dois casos são disjuntos, e por isso
+
+$$
+P(\text{recusado}) = 1 - P(\text{0 defeituosas}) - P(\text{1 defeituosa}).
+$$
+
+As 20 peças são ensaios independentes. Nenhuma defeituosa é o produto de 20
+chances $0{,}95$: $0{,}95^{20} \approx 0{,}3585$. Falta a chance de
+**exatamente uma** defeituosa. A primeira ideia é multiplicar a chance de
+uma peça defeituosa pela de 19 peças boas:
+
+$$
+0{,}05 \times 0{,}95^{19} \approx 0{,}0189.
+$$
+
+Esse número não combina com a figura. Com ele, menos de 2% dos lotes teriam
+exatamente uma defeituosa. Na figura, a barra do 1 tem altura parecida com a
+barra do 0, bem acima de 2%. Alguma coisa ficou de fora da conta.
+
+> **Pergunta central:** qual é a chance de exatamente $k$ sucessos em $n$
+> ensaios independentes, todos com a mesma chance $p$? E quanto vale a
+> contagem em média, e quanto ela varia em torno dessa média?
+
+A seção **Contar os caminhos é escolher as posições dos sucessos** acha o que
+faltou (a conta acima é a chance de **um** jeito de ter uma defeituosa, e há
+20 jeitos) e responde: o cliente recusa cerca de $26\%$ dos lotes.
+
+## Roteiro da lição
+
+1. Um ensaio com dois resultados vira uma variável que vale 1 ou 0: a
+   **Bernoulli**, com esperança $p$ e variância $p(1 - p)$.
+2. A **binomial** conta os sucessos de $n$ ensaios, e ela exige quatro
+   hipóteses: $n$ fixo, dois resultados por ensaio, ensaios independentes e
+   a mesma chance $p$ em todos.
+3. Na árvore dos ensaios, todos os caminhos com o mesmo número de sucessos
+   têm a mesma chance, porque a ordem dos fatores não muda o produto.
+4. Contar esses caminhos é escolher as posições dos sucessos, o que dá
+   $\binom{n}{k}$ caminhos. Daí sai
+   $P(X = k) = \binom{n}{k}p^k(1 - p)^{n - k}$.
+5. As $n + 1$ chances somam 1, porque a soma delas é o binômio de Newton de
+   $\big((1 - p) + p\big)^n$.
+6. A média é $np$: a contagem é uma soma de $n$ indicadoras, e a linearidade
+   soma as médias delas, sem precisar de independência.
+7. A variância é $np(1 - p)$, calculada por $\mathbb{E}[X(X - 1)]$, que
+   simplifica com o fatorial.
+8. A barra mais alta fica a menos de 1 de $np$, mas não é sempre $np$
+   arredondado.
+9. Retirando sem reposição de um lote pequeno, as retiradas dependem umas das
+   outras, e a contagem não é binomial.
+
+## Para que isso serve?
+
+- **Ensaios clínicos.** Um tratamento cura 60% dos pacientes. Num estudo com
+  10 pacientes, que reagem cada um por si, a chance de 9 ou mais curados é
+  $\approx 0{,}0464$, menos de 5%. Se o estudo de um tratamento novo encontra
+  9 curados em 10, ou o tratamento novo é melhor que 60%, ou aconteceu algo
+  raro. O curso de Estatística transforma esse raciocínio em teste de
+  hipótese.
+- **Servidores que votam por maioria.** Um banco de dados copiado em 5
+  servidores aceita uma gravação quando pelo menos 3 deles respondem. Se cada
+  servidor está no ar com chance $0{,}9$, independentemente dos outros, o
+  número de servidores no ar tem distribuição binomial, e a gravação é
+  aceita com chance $0{,}99144$, contra $0{,}9$ com um servidor só.
+- **Deep learning: o dropout.** Numa camada de 100 neurônios, o dropout
+  mantém cada neurônio ligado com chance $0{,}8$ (no PyTorch, o parâmetro
+  do `nn.Dropout` é a chance de desligar, aqui $0{,}2$), sorteando cada um
+  independentemente dos outros. O número de neurônios ligados é binomial: em
+  média 80, com desvio-padrão 4. Exatamente 80 ligados acontece só em
+  $\approx 9{,}9\%$ dos passos do treino. Em cada passo, a rede treina uma
+  sub-rede de tamanho diferente.
+- **Deep learning: medir a acurácia de um modelo.** O número de acertos num
+  conjunto de teste é binomial, e o desvio-padrão dele diz quanto a acurácia
+  medida oscila por acaso. Com 400 exemplos e acurácia verdadeira de 90%, o
+  desvio-padrão é de 6 acertos, 1,5 ponto percentual (exemplo 4).
+- **Dentro da matemática.** A
+  [12.10 Geométrica e Poisson](./geometrica-e-poisson) obtém a distribuição
+  de Poisson como limite da binomial: com $n = 1\,000$ e $p = 0{,}004$, a
+  chance de nenhum sucesso é $\approx 0{,}0182$, contra
+  $e^{-4} \approx 0{,}0183$. A
+  [12.17 Teorema central do limite](./teorema-central-do-limite) aproxima a
+  binomial pela curva normal: com $n = 100$ e $p = 0{,}5$, a chance de no
+  máximo 55 sucessos é $\approx 0{,}8644$. E a
+  [12.14 Covariância e correlação](./covariancia-e-correlacao) refaz a
+  variância desta lição por outro caminho.
+
+## Ideias anteriores que voltam aqui
+
+**1. Combinações e coeficiente binomial
+([10.6 Combinações](../../analise-combinatoria/combinacoes) e
+[10.9 Binômio de Newton](../../analise-combinatoria/binomio-de-newton)).**
+De quantas maneiras se escolhem 2 posições entre 5? Escreva a resposta nas
+duas notações do curso.
+
+<details>
+<summary>Conferir</summary>
+
+$$
+C_{5,2} = \binom{5}{2} = \frac{5 \times 4}{2 \times 1} = 10.
+$$
+
+A 10.6 escreveu $C_{n,k}$, e a 10.9 apresentou a mesma contagem como
+$\binom{n}{k}$, que se lê “$n$ escolhe $k$”. São o mesmo número. Os livros de
+probabilidade e os artigos usam quase sempre $\binom{n}{k}$, e é essa a
+notação desta lição. A fórmula continua a da 10.6:
+$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$.
+
+</details>
+
+**2. Binômio de Newton ([10.9](../../analise-combinatoria/binomio-de-newton)).**
+Quanto vale $\binom{4}{0} + \binom{4}{1} + \binom{4}{2} + \binom{4}{3} + \binom{4}{4}$?
+Responda de dois jeitos: somando os números e usando o binômio
+$(a + b)^4 = \sum_{k=0}^{4}\binom{4}{k}a^{4-k}b^k$ com valores escolhidos
+para $a$ e $b$.
+
+<details>
+<summary>Conferir</summary>
+
+Somando: $1 + 4 + 6 + 4 + 1 = 16$. Pelo binômio, com $a = 1$ e $b = 1$, cada
+termo $\binom{4}{k}1^{4-k}1^k$ vira $\binom{4}{k}$, e a soma inteira vale
+$(1 + 1)^4 = 2^4 = 16$. Escolher valores para $a$ e $b$ de modo que o lado
+$(a + b)^n$ vire uma conta de uma linha é o truque que esta lição usa duas
+vezes.
+
+</details>
+
+**3. Ensaios independentes ([12.4 Independência](./independencia)).** O
+teste instável da 12.4 falha à toa com chance $0{,}05$ em cada execução, e
+as execuções são independentes. Em 3 execuções, qual é a chance de nenhuma
+falha? E de pelo menos uma?
+
+<details>
+<summary>Conferir</summary>
+
+Nenhuma falha: $0{,}95^3 = 0{,}857375$, o produto das três chances de
+passar, permitido pela independência. Pelo menos uma falha é o complemento:
+$1 - 0{,}857375 = 0{,}142625$. A 12.4 calculou as duas pontas (nenhuma e pelo
+menos uma). Esta lição calcula cada número de falhas no meio: exatamente 1,
+exatamente 2.
+
+</details>
+
+**4. Esperança e linearidade ([12.7 Esperança](./esperanca)).** Um mercado
+tem 3 caixas. O primeiro está aberto com chance $0{,}7$, o segundo com
+$0{,}5$ e o terceiro com $0{,}9$. As aberturas podem depender umas das
+outras (se falta gente, fecham dois de uma vez). Qual é o número esperado de
+caixas abertos?
+
+<details>
+<summary>Conferir</summary>
+
+Escreva o número de caixas abertos como soma de indicadoras: $\mathbf{1}_{A_1}$
+vale 1 se o caixa 1 está aberto e 0 se não, e assim por diante. Pela
+linearidade e por $\mathbb{E}[\mathbf{1}_A] = P(A)$,
+
+$$
+\mathbb{E}[\mathbf{1}_{A_1} + \mathbf{1}_{A_2} + \mathbf{1}_{A_3}] = 0{,}7 + 0{,}5 + 0{,}9 = 2{,}1.
+$$
+
+A dependência entre as aberturas não entra na conta: a linearidade vale sem
+independência (12.7).
+
+</details>
+
+**5. Variância ([12.8 Variância e desvio-padrão](./variancia)).** Uma
+variável $X$ vale 0 ou 2, cada valor com chance $\frac{1}{2}$. Calcule
+$\operatorname{Var}(X)$ pela fórmula $\mathbb{E}[X^2] - \mu^2$.
+
+<details>
+<summary>Conferir</summary>
+
+$\mu = \mathbb{E}[X] = 0 \times \frac{1}{2} + 2 \times \frac{1}{2} = 1$ e
+$\mathbb{E}[X^2] = 0^2 \times \frac{1}{2} + 2^2 \times \frac{1}{2} = 2$. Então
+$\operatorname{Var}(X) = 2 - 1^2 = 1$. O $\mathbb{E}[X^2]$ sai da regra da
+12.7 para uma função de $X$: some $g(x)\,p(x)$ em todos os valores, aqui com
+$g(x) = x^2$.
+
+</details>
+
+## Um ensaio com dois resultados: a variável de Bernoulli
+
+Comece por uma peça só. Ela sai defeituosa ou boa. Para contar, marque 1
+quando ela sai defeituosa e 0 quando sai boa. Esse 0 ou 1 é uma variável
+aleatória (12.6): um número que depende do resultado do experimento.
+
+O resultado marcado com 1 se chama **sucesso**, e o outro, **fracasso**. Os
+nomes são rótulos de contagem, sem julgamento: aqui o “sucesso” é a peça
+defeituosa, porque é ela que queremos contar. Num ensaio clínico, o sucesso
+seria a cura; no teste instável da 12.4, a falha à toa.
+
+> **Definição.** Uma variável $X$ tem **distribuição de Bernoulli** com
+> parâmetro $p$, para um número $p$ com $0 \le p \le 1$, quando ela assume
+> só os valores 1 e 0, com
+>
+> $$
+> P(X = 1) = p, \qquad P(X = 0) = 1 - p.
+> $$
+>
+> Escreve-se $X \sim \operatorname{Bernoulli}(p)$.
+
+**Exemplo:** a peça do motivador, com 1 para defeituosa, é
+$\operatorname{Bernoulli}(0{,}05)$. **Contraexemplo:** o número que sai num
+dado não é Bernoulli, porque assume seis valores. Mas a variável que vale 1
+quando sai 6 e 0 quando não sai é $\operatorname{Bernoulli}\big(\frac{1}{6}\big)$.
+
+Uma Bernoulli é a indicadora de um evento, a $\mathbf{1}_A$ da 12.7, com $A$
+= “o ensaio deu sucesso”. Por isso a esperança dela é a chance do sucesso:
+
+$$
+\mathbb{E}[X] = 1 \times p + 0 \times (1 - p) = p.
+$$
+
+Para a variância, observe que $X^2 = X$, porque $0^2 = 0$ e $1^2 = 1$. Então
+$\mathbb{E}[X^2] = \mathbb{E}[X] = p$, e pela fórmula da 12.8,
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2 = p - p^2 = p(1 - p).
+$$
+
+A figura começa em $p = 0{,}3$. Mova $p$: a linha tracejada da esperança
+fica sempre em $p$, e o painel mostra a variância $p(1 - p)$.
+
+<DistribuicaoBarras
+  explorer="bernoulli"
+  familia="bernoulli"
+  p={0.3}
+  esperanca
+  rotulos
+  deslizantes={['p']}
+  faixas={{p: [0.05, 0.95, 0.05]}}
+  x={[0, 1]}
+  yMax={1.2}
+  caption="Uma Bernoulli: barra de altura 1 − p no 0 e de altura p no 1. A linha tracejada é a esperança, que vale p. No painel, a variância p(1 − p) é pequena perto de p = 0,05 e de p = 0,95, e a maior delas aparece em p = 0,5."
+/>
+
+Os casos extremos $p = 0$ e $p = 1$ cabem na definição, mas não têm acaso
+nenhum: a variável vale sempre 0 (ou sempre 1), e a variância é 0.
+
+**Como os artigos escrevem.** As duas linhas da definição cabem numa só:
+
+$$
+P(X = x) = p^x (1 - p)^{1 - x}, \qquad x \in \{0, 1\}.
+$$
+
+Confira os dois casos: com $x = 1$, sobra $p^1 (1 - p)^0 = p$; com $x = 0$,
+sobra $p^0 (1 - p)^1 = 1 - p$. Essa forma compacta aparece nos artigos de
+classificação com duas classes, e o curso de Estatística vai usá-la para
+chegar à perda logarítmica da trilha de deep learning.
+
+<details>
+<summary>Confira: o teste instável da 12.4 falha à toa com chance 0,05. Seja X = 1 quando ele falha e X = 0 quando passa. Quanto valem a esperança e a variância de X?</summary>
+
+$X \sim \operatorname{Bernoulli}(0{,}05)$. A esperança é $p = 0{,}05$, e a
+variância é $p(1 - p) = 0{,}05 \times 0{,}95 = 0{,}0475$. O desvio-padrão é
+$\sqrt{0{,}0475} \approx 0{,}218$.
+
+</details>
+
+## A binomial conta os sucessos de n ensaios independentes com a mesma chance
+
+Agora repita o ensaio e conte. No motivador, cada uma das 20 peças é um
+ensaio de Bernoulli, e $X$ é o número de defeituosas no lote: um número de 0
+a 20. Essa contagem tem uma distribuição com fórmula própria quando quatro
+hipóteses valem juntas:
+
+1. o número de ensaios, $n$, é fixo antes de começar;
+2. cada ensaio tem só dois resultados, sucesso ou fracasso;
+3. os ensaios são independentes, na versão completa da 12.4 (qualquer grupo
+   de eventos que falam de ensaios diferentes);
+4. a chance de sucesso, $p$, é a mesma em todos os ensaios.
+
+> **Definição.** Sob essas quatro hipóteses, o número $X$ de sucessos nos
+> $n$ ensaios tem **distribuição binomial** com parâmetros $n$ e $p$.
+> Escreve-se $X \sim \operatorname{Bin}(n, p)$, que se lê “$X$ tem
+> distribuição binomial com parâmetros $n$ e $p$”. Os valores possíveis de
+> $X$ são $0, 1, 2, \ldots, n$.
+
+No motivador, $X \sim \operatorname{Bin}(20;\ 0{,}05)$. O ponto e vírgula
+entre os parâmetros segue a regra da casa para coordenadas: com a vírgula
+decimal, a vírgula entre os números confundiria. Os artigos, que usam o
+ponto decimal, escrevem $\operatorname{Bin}(20, 0.05)$. A Bernoulli é o caso
+de um ensaio só: $\operatorname{Bernoulli}(p)$ é a mesma distribuição que
+$\operatorname{Bin}(1, p)$.
+
+A tabela mostra exemplos e contraexemplos. Cada contraexemplo quebra uma
+hipótese diferente.
+
+| Situação | É binomial? | Por quê |
+|---|---|---|
+| defeituosas num lote de 20 da máquina do motivador | sim, $\operatorname{Bin}(20;\ 0{,}05)$ | as quatro hipóteses valem |
+| número de 6 em 4 lançamentos de um dado | sim, $\operatorname{Bin}\big(4, \frac{1}{6}\big)$ | sucesso é “sair 6” |
+| número de lançamentos de uma moeda até a primeira cara | não | $n$ não é fixo (hipótese 1); é a geométrica da [12.10](./geometrica-e-poisson) |
+| soma dos pontos de 4 dados | não | cada ensaio tem seis resultados, e $X$ não conta sucessos (hipótese 2) |
+| dias de chuva numa semana, quando chover hoje aumenta a chance de chover amanhã | não | os ensaios dependem uns dos outros (hipótese 3) |
+| defeituosas em 20 peças de uma máquina que esquenta e passa de 2% a 8% de defeito ao longo do dia | não | $p$ muda de um ensaio para outro (hipótese 4) |
+
+<details>
+<summary>Confira: um vendedor liga para clientes até conseguir 5 vendas, e cada ligação vende com chance 0,1, sem depender das outras. O número de ligações que ele faz é binomial?</summary>
+
+Não. O número de ensaios não é fixo antes de começar: ele é justamente o que
+a variável mede. A hipótese 1 falha. Já o número de vendas em **30 ligações
+fixas** seria $\operatorname{Bin}(30;\ 0{,}1)$.
+
+</details>
+
+## Na árvore, caminhos com o mesmo número de sucessos têm a mesma chance
+
+Para ver de onde vem a fórmula, encolha o lote para 3 peças. Cada peça sai
+defeituosa ($D$, chance $0{,}05$) ou não defeituosa ($N$, chance $0{,}95$).
+A árvore tem um nível por peça. Como as peças são independentes, a chance
+escrita em cada ramo é a mesma em todo nível, como no teste instável da 12.4.
+Cada folha é um caminho, e a chance dele é o produto dos ramos.
+
+Escolha nos botões quantas defeituosas você quer. A árvore destaca os
+caminhos com esse número de $D$ e soma as folhas deles.
+
+<BinomialCaminhos
+  caption="Três peças independentes, cada uma defeituosa (D) com chance 0,05 ou não defeituosa (N) com chance 0,95. Os botões destacam os caminhos com 0, 1, 2 ou 3 defeituosas. Os caminhos de um mesmo grupo têm folhas iguais, e o painel soma o grupo."
+/>
+
+Com 1 defeituosa há três caminhos: $DNN$, $NDN$ e $NND$. As folhas deles são
+
+$$
+0{,}05 \times 0{,}95 \times 0{,}95, \qquad 0{,}95 \times 0{,}05 \times 0{,}95, \qquad 0{,}95 \times 0{,}95 \times 0{,}05.
+$$
+
+Os três produtos têm os mesmos fatores, um $0{,}05$ e dois $0{,}95$, só em
+ordem diferente. A multiplicação é comutativa, então os três valem o mesmo:
+$0{,}05 \times 0{,}95^2 = 0{,}045125$. Por isso a soma do grupo é uma
+multiplicação: 3 caminhos vezes a chance de um,
+
+$$
+P(X = 1) = 3 \times 0{,}045125 = 0{,}135375.
+$$
+
+O mesmo vale com $n$ ensaios. Um caminho com $k$ sucessos passa por $k$
+ramos de sucesso e $n - k$ ramos de fracasso, em alguma ordem. O produto
+dele tem $k$ fatores $p$ e $n - k$ fatores $1 - p$:
+
+$$
+\text{chance de um caminho com } k \text{ sucessos} = p^k (1 - p)^{n - k},
+$$
+
+qualquer que seja a ordem. Duas hipóteses da binomial entraram aqui. A
+independência fez cada ramo valer a chance sem condição, e não uma chance
+condicional que muda com o caminho. A mesma $p$ em todos os ensaios fez cada
+ramo de sucesso valer o mesmo número. Sem elas, os caminhos de um grupo
+teriam chances diferentes, e a soma não viraria multiplicação.
+
+<details>
+<summary>Confira: na árvore das 3 peças, qual é a chance do caminho DND? E a de exatamente 2 defeituosas?</summary>
+
+$DND$ tem dois fatores $0{,}05$ e um $0{,}95$:
+$0{,}05^2 \times 0{,}95 = 0{,}002375$. Os caminhos com 2 defeituosas são
+$DDN$, $DND$ e $NDD$, todos com essa chance. Então
+$P(X = 2) = 3 \times 0{,}002375 = 0{,}007125$, o valor que a árvore mostra no
+botão “2 defeituosas”.
+
+</details>
+
+## Contar os caminhos é escolher as posições dos sucessos
+
+Falta contar quantos caminhos têm $k$ sucessos. Um caminho é uma fila de $n$
+letras, uma por ensaio. Com 3 peças e 1 defeituosa, as filas são $DNN$,
+$NDN$ e $NND$. Para montar uma fila com $k$ letras $D$:
+
+1. desenhe $n$ casas, uma para cada ensaio;
+2. escolha $k$ casas para receber $D$;
+3. ponha $N$ nas $n - k$ casas que sobraram.
+
+Cada escolha do passo 2 dá uma fila diferente, e toda fila com $k$ letras
+$D$ sai de uma escolha. Então há tantos caminhos quanto maneiras de escolher
+$k$ casas entre $n$: $\binom{n}{k}$. É a mesma contagem das sequências de
+testes aprovados e reprovados do motivador da 10.9. Com 3 peças e 1
+defeituosa, $\binom{3}{1} = 3$, os três caminhos da árvore.
+
+Juntando a contagem com a chance de um caminho:
+
+> **Distribuição binomial.** Se $X \sim \operatorname{Bin}(n, p)$, então,
+> para cada inteiro $k$ com $0 \le k \le n$,
+>
+> $$
+> P(X = k) = \binom{n}{k}\, p^k\, (1 - p)^{n - k},
+> $$
+>
+> e $P(X = k) = 0$ para qualquer outro $k$.
+
+Cada parte da fórmula tem um papel:
+
+| Parte | O que conta | No motivador, com $k = 1$ |
+|---|---|---|
+| $\binom{n}{k}$ | quantos caminhos têm $k$ sucessos | $\binom{20}{1} = 20$ posições para a defeituosa |
+| $p^k$ | os $k$ ramos de sucesso de um caminho | $0{,}05^1$ |
+| $(1 - p)^{n - k}$ | os $n - k$ ramos de fracasso do mesmo caminho | $0{,}95^{19}$ |
+
+Nos casos extremos $p = 0$ e $p = 1$, a fórmula pode mostrar $0^0$. Leia como
+1, como nas pontas do binômio de Newton da 10.9: nenhum fator daquele tipo foi
+escolhido. Com $p = 0$, por exemplo, ela dá $P(X = 0) = 1$, porque nenhum
+ensaio pode dar sucesso.
+
+**A letra $p$ em dois papéis.** Na
+[12.6 Variáveis aleatórias](./variaveis-aleatorias), $p(x)$ é a função de
+probabilidade, $p(x) = P(X = x)$. Aqui $p$ é também o parâmetro da binomial,
+a chance de sucesso de um ensaio. São coisas diferentes: $p(1)$, a função no
+ponto 1, vale $\approx 0{,}3774$ no motivador, e o parâmetro $p$ vale
+$0{,}05$. Para não misturar, esta lição escreve $P(X = k)$ e guarda a letra
+$p$ para o parâmetro. A legenda das figuras usa $p(x)$ para as barras: é a
+função da 12.6. Nos livros de aprendizado de máquina aparece ainda
+$\operatorname{Bin}(k \mid n, p)$, a chance de $k$ sucessos, com a barra
+lida como “dados $n$ e $p$”.
+
+### Volta ao problema motivador
+
+A primeira tentativa, $0{,}05 \times 0{,}95^{19}$, era a chance de **um**
+caminho: a defeituosa na primeira posição e as outras 19 boas. Mas a
+defeituosa pode estar em qualquer uma das 20 posições, e cada posição é um
+caminho com a mesma chance. A conta certa multiplica pelos
+$\binom{20}{1} = 20$ caminhos:
+
+$$
+P(X = 1) = \binom{20}{1} \times 0{,}05 \times 0{,}95^{19} = 20 \times 0{,}05 \times 0{,}95^{19} = 0{,}95^{19} \approx 0{,}3774,
+$$
+
+porque $20 \times 0{,}05 = 1$. Nenhuma defeituosa tem um caminho só,
+$\binom{20}{0} = 1$: $P(X = 0) = 0{,}95^{20} \approx 0{,}3585$. Então
+
+$$
+P(\text{recusado}) = P(X \ge 2) = 1 - 0{,}3585 - 0{,}3774 \approx 0{,}2642.
+$$
+
+(Com os valores sem arredondar, o resultado é o mesmo $0{,}2642$.) O cliente
+recusa cerca de **26% dos lotes**, mais de um em cada quatro. É o número em
+volta do qual a fração do painel da primeira figura oscila. Para a fábrica,
+é um número alto, e ele mostra que o critério “2 ou mais” é rígido para uma
+máquina com 5% de defeito.
+
+A figura mostra as barras de $\operatorname{Bin}(20;\ 0{,}05)$ com o evento
+$X \ge 2$ destacado. A barra do 1 é um pouco mais alta que a do 0, como nos
+lotes sorteados.
+
+<DistribuicaoBarras
+  explorer="binomial-lote-recusado"
+  familia="binomial"
+  n={20}
+  p={0.05}
+  evento={{de: 2}}
+  rotulos
+  casas={4}
+  x={[0, 6]}
+  caption="As chances de Bin(20; 0,05) de 0 a 6 defeituosas (de 7 a 20, as barras são menores que 0,0001). As barras em tom 2 são os lotes recusados, com 2 ou mais defeituosas; o painel soma essas barras."
+/>
+
+<details>
+<summary>Confira: calcule a chance de exatamente 2 defeituosas no lote de 20. Antes, preveja se ela é maior ou menor que P(X = 1).</summary>
+
+**Previsão:** menor. Cada defeituosa a mais troca um fator $0{,}95$ por um
+$0{,}05$, uma redução de 19 vezes, e o número de caminhos sobe de 20 para
+190, menos de 19 vezes.
+
+$$
+P(X = 2) = \binom{20}{2} \times 0{,}05^2 \times 0{,}95^{18} = 190 \times 0{,}0025 \times 0{,}95^{18} \approx 0{,}1887.
+$$
+
+É a barra do 2 na figura.
+
+</details>
+
+## As chances somam 1: a soma é o binômio de Newton
+
+As $n + 1$ chances $P(X = 0), \ldots, P(X = n)$ cobrem todos os resultados:
+cada sequência de ensaios tem exatamente um número de sucessos. Os eventos
+$X = 0$, $X = 1$, …, $X = n$ são disjuntos, e a união deles é o espaço
+amostral inteiro. Pelos axiomas da
+[12.2 Probabilidade com pesos](./axiomas-da-probabilidade), a soma tem de
+dar 1. A fórmula da seção anterior cumpre isso? Somar $n + 1$ termos cheios
+de potências parece trabalhoso. Mas essa soma já apareceu no curso.
+
+Compare com o binômio de Newton da 10.9:
+
+$$
+(a + b)^n = \sum_{k=0}^{n} \binom{n}{k}\, a^{n-k}\, b^k.
+$$
+
+Troque $b$ por $p$ e $a$ por $1 - p$. O termo $k$ do binômio vira
+$\binom{n}{k}(1 - p)^{n-k}p^k$, que é exatamente $P(X = k)$: os mesmos três
+fatores, em outra ordem. Então a soma de todas as chances é o binômio inteiro,
+e o lado $(a + b)^n$ se calcula numa linha, porque $a + b = (1 - p) + p = 1$:
+
+$$
+\sum_{k=0}^{n} \binom{n}{k}\, p^k\, (1 - p)^{n - k} = \big((1 - p) + p\big)^n = 1^n = 1.
+$$
+
+Esse é o motivo do nome **binomial**: as chances da distribuição são os
+termos do desenvolvimento de um binômio.
+
+Com as 3 peças da árvore, o desenvolvimento de $(0{,}95 + 0{,}05)^3$ separa
+os quatro grupos de caminhos:
+
+$$
+\begin{array}{ccccccccc}
+(0{,}95 + 0{,}05)^3 & = & 0{,}95^3 & + & 3 \times 0{,}95^2 \times 0{,}05 & + & 3 \times 0{,}95 \times 0{,}05^2 & + & 0{,}05^3 \\
+ & = & 0{,}857375 & + & 0{,}135375 & + & 0{,}007125 & + & 0{,}000125 \\
+ & & X = 0 & & X = 1 & & X = 2 & & X = 3
+\end{array}
+$$
+
+e a soma é $1$. A figura empilha as mesmas chances na escada da acumulada
+$F(x)$: o último degrau chega a 1, qualquer que seja $p$.
+
+<DistribuicaoBarras
+  explorer="binomial-soma-1"
+  familia="binomial"
+  n={3}
+  p={0.05}
+  acumulada
+  rotulos
+  casas={6}
+  deslizantes={['p']}
+  faixas={{p: [0.05, 0.95, 0.05]}}
+  x={[0, 3]}
+  yMax={1}
+  caption="Bin(3; p), as três peças da árvore. Em cima, as quatro chances; embaixo, a acumulada F(x), que soma as barras da esquerda para a direita. Mova p: as barras mudam, e o último degrau continua chegando a 1."
+/>
+
+<details>
+<summary>Confira: escreva as cinco chances de Bin(4, 1/2) e confira que somam 1. De onde vêm os numeradores?</summary>
+
+Com $p = \frac{1}{2}$, cada caminho tem chance
+$\left(\frac{1}{2}\right)^k\left(\frac{1}{2}\right)^{4-k} = \frac{1}{16}$, e
+$P(X = k) = \binom{4}{k} \times \frac{1}{16}$:
+
+$$
+\frac{1}{16},\quad \frac{4}{16},\quad \frac{6}{16},\quad \frac{4}{16},\quad \frac{1}{16},
+$$
+
+que somam $\frac{16}{16} = 1$. Os numeradores são a linha 4 do triângulo de
+Pascal (10.9). Com $p = \frac{1}{2}$, todos os caminhos têm a mesma chance, e
+a binomial vira contagem de casos equiprováveis, como na 10.10.
+
+</details>
+
+## A média é np: a contagem é uma soma de indicadoras
+
+**Previsão:** num lote de 20 peças com 5% de defeito, espera-se em média 1
+defeituosa, porque 5% de 20 é 1. A conta pela definição da esperança seria
+$\sum_{k=0}^{20} k\,P(X = k)$, uma soma de 21 termos. A linearidade da 12.7
+dá um caminho curto.
+
+Numere os ensaios de 1 a $n$ e chame de $A_i$ o evento “o ensaio $i$ deu
+sucesso”. A indicadora $\mathbf{1}_{A_i}$ vale 1 quando o ensaio $i$ dá
+sucesso e 0 quando não dá. Somando as $n$ indicadoras, cada sucesso
+contribui com 1, e cada fracasso com 0. A soma conta os sucessos:
+
+$$
+X = \mathbf{1}_{A_1} + \mathbf{1}_{A_2} + \cdots + \mathbf{1}_{A_n} = \sum_{i=1}^{n} \mathbf{1}_{A_i}.
+$$
+
+Por exemplo, nas 3 peças com o resultado $DND$, a soma é $1 + 0 + 1 = 2$,
+o número de defeituosas. Agora a linearidade da esperança passa a média para
+dentro da soma, e cada indicadora tem média $P(A_i) = p$:
+
+$$
+\mathbb{E}[X] = \sum_{i=1}^{n} \mathbb{E}[\mathbf{1}_{A_i}] = \sum_{i=1}^{n} P(A_i) = \underbrace{p + p + \cdots + p}_{n \text{ parcelas}} = np.
+$$
+
+> Se $X \sim \operatorname{Bin}(n, p)$, então $\mathbb{E}[X] = np$.
+
+No lote, $\mathbb{E}[X] = 20 \times 0{,}05 = 1$, como previsto. Conferindo
+com as 3 peças pela definição da esperança, com as chances da árvore:
+
+$$
+0 \times 0{,}857375 + 1 \times 0{,}135375 + 2 \times 0{,}007125 + 3 \times 0{,}000125 = 0{,}15 = 3 \times 0{,}05.
+$$
+
+**A conta não usou a independência.** A linearidade vale para quaisquer
+variáveis (12.7), e a única informação usada foi que cada ensaio dá sucesso
+com chance $p$. Por isso $\mathbb{E}[X] = np$ continua valendo mesmo quando
+os ensaios dependem uns dos outros. Só que, nesse caso, $X$ deixa de ser
+binomial, e a fórmula de $P(X = k)$ deixa de valer. A última seção mostra um
+caso assim.
+
+Média 1 também não quer dizer que todo lote tem 1 defeituosa. Só
+$37{,}7\%$ dos lotes têm exatamente uma. A esperança é o ponto de equilíbrio
+das barras (12.7), não o resultado de cada lote.
+
+Na figura, mova $n$ e $p$. A linha tracejada da esperança fica sempre em
+$np$.
+
+<DistribuicaoBarras
+  explorer="binomial-esperanca"
+  familia="binomial"
+  n={20}
+  p={0.05}
+  esperanca
+  deslizantes={['n', 'p']}
+  faixas={{n: [10, 40, 1], p: [0.05, 0.95, 0.05]}}
+  x={[0, 40]}
+  yMax={0.6}
+  caption="Bin(n, p) com deslizantes, começando no lote do motivador, Bin(20; 0,05). A linha tracejada marca a esperança np. Aumente p: as barras andam para a direita junto com a linha; aumente n: a linha anda também."
+/>
+
+<details>
+<summary>Confira: dos e-mails que chegam numa caixa, 20% são spam. Quantos spams se espera entre os próximos 50? A resposta precisa supor que os e-mails são independentes?</summary>
+
+$\mathbb{E}[X] = 50 \times 0{,}2 = 10$ spams. Não precisa de
+independência: a soma das 50 indicadoras tem média $50 \times 0{,}2$ pela
+linearidade, mesmo que os spams cheguem em rajadas. A independência só seria
+necessária para dizer que $X$ é binomial e calcular, por exemplo,
+$P(X = 10)$.
+
+</details>
+
+## A variância é np(1 − p)
+
+A variância diz quanto a contagem se espalha em volta de $np$. A fórmula da
+12.8 pede $\mathbb{E}[X^2]$:
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - (np)^2, \qquad \mathbb{E}[X^2] = \sum_{k=0}^{n} k^2 \binom{n}{k} p^k (1 - p)^{n - k}.
+$$
+
+**Por que a soma de $k^2$ trava.** O $\binom{n}{k}$ tem $k!$ no denominador,
+e $k! = k \times (k - 1)!$. Um fator $k$ cancela com esse $k$, mas o
+segundo $k$ do $k^2$ não tem com quem cancelar, e a soma não vira nada
+conhecido. Já o produto $k(k - 1)$ cancela inteiro, porque
+$k! = k \times (k - 1) \times (k - 2)!$. Então o plano é este: calcular
+$\mathbb{E}[X(X - 1)]$, que simplifica, e depois voltar a $\mathbb{E}[X^2]$.
+
+**Passo 1: a identidade que cancela.** Para $2 \le k \le n$,
+
+$$
+k(k - 1)\binom{n}{k} = n(n - 1)\binom{n - 2}{k - 2}.
+$$
+
+Pelos fatoriais: cancele $k(k - 1)$ com o começo de
+$k! = k(k - 1)(k - 2)!$, e separe $n! = n(n - 1)(n - 2)!$:
+
+$$
+k(k - 1)\frac{n!}{k!\,(n - k)!} = \frac{n!}{(k - 2)!\,(n - k)!} = n(n - 1)\,\frac{(n - 2)!}{(k - 2)!\,(n - k)!} = n(n - 1)\binom{n - 2}{k - 2}.
+$$
+
+O último passo usa $(n - 2) - (k - 2) = n - k$: o denominador é o de
+$\binom{n - 2}{k - 2}$. A identidade também tem uma leitura de contagem.
+Conte de dois jeitos as equipes de $k$ pessoas, escolhidas entre $n$, com um
+coordenador e um vice dentro da equipe:
+
+- escolha a equipe ($\binom{n}{k}$ maneiras), depois o coordenador entre os
+  $k$ e o vice entre os $k - 1$ que sobraram: $\binom{n}{k} \times k(k - 1)$;
+- escolha primeiro o coordenador entre as $n$ pessoas e o vice entre as
+  $n - 1$ restantes (um arranjo, como na
+  [10.5](../../analise-combinatoria/arranjos-e-sequencias)), depois os outros
+  $k - 2$ membros entre as $n - 2$ pessoas que sobraram:
+  $n(n - 1) \times \binom{n - 2}{k - 2}$.
+
+As duas contagens contam as mesmas equipes, então são iguais. Com $n = 5$ e
+$k = 3$: $3 \times 2 \times 10 = 60$ e $5 \times 4 \times 3 = 60$.
+
+**Passo 2: a esperança de $X(X - 1)$.** Pela regra da 12.7 para uma função
+de $X$, $\mathbb{E}[X(X - 1)] = \sum_k k(k - 1)\,P(X = k)$. Os termos com
+$k = 0$ e $k = 1$ são zero, porque $k(k - 1) = 0$ neles. Nos outros, troque
+$k(k - 1)\binom{n}{k}$ pela identidade e separe $p^k = p^2 \times p^{k - 2}$:
+
+$$
+\mathbb{E}[X(X - 1)] = \sum_{k=2}^{n} n(n - 1)\binom{n - 2}{k - 2}\, p^2\, p^{k - 2} (1 - p)^{n - k} = n(n - 1)p^2 \sum_{k=2}^{n} \binom{n - 2}{k - 2}\, p^{k - 2} (1 - p)^{n - k}.
+$$
+
+O $n(n - 1)p^2$ saiu da soma porque não depende de $k$.
+
+**Passo 3: a soma que sobrou vale 1.** Chame $j = k - 2$. Quando $k$ vai de
+2 a $n$, $j$ vai de 0 a $n - 2$, e o expoente $n - k$ vira $(n - 2) - j$. A
+soma fica
+
+$$
+\sum_{j=0}^{n-2} \binom{n - 2}{j}\, p^{j} (1 - p)^{(n - 2) - j},
+$$
+
+que é a soma de todas as chances de $\operatorname{Bin}(n - 2, p)$. Pela
+seção anterior, ela vale 1. Então, para $n \ge 2$,
+
+$$
+\mathbb{E}[X(X - 1)] = n(n - 1)p^2.
+$$
+
+(Com $n = 1$, $X$ vale 0 ou 1, então $X(X - 1)$ é sempre 0, e a fórmula
+também dá $1 \times 0 \times p^2 = 0$.)
+
+**Passo 4: de volta a $\mathbb{E}[X^2]$.** Distribuindo,
+$X(X - 1) + X = X^2 - X + X = X^2$. Pela linearidade,
+
+$$
+\mathbb{E}[X^2] = \mathbb{E}[X(X - 1)] + \mathbb{E}[X] = n(n - 1)p^2 + np.
+$$
+
+**Passo 5: a variância.**
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - (np)^2 = n^2p^2 - np^2 + np - n^2p^2 = np - np^2 = np(1 - p).
+$$
+
+> Se $X \sim \operatorname{Bin}(n, p)$, então
+> $\operatorname{Var}(X) = np(1 - p)$, e o desvio-padrão é
+> $\sigma = \sqrt{np(1 - p)}$.
+
+Conferindo com as 3 peças, pelas chances da árvore:
+$\mathbb{E}[X(X - 1)] = 2 \times 0{,}007125 + 6 \times 0{,}000125 = 0{,}015$,
+igual a $3 \times 2 \times 0{,}05^2$. E
+$\mathbb{E}[X^2] = 0{,}135375 + 4 \times 0{,}007125 + 9 \times 0{,}000125 = 0{,}165$,
+então $\operatorname{Var}(X) = 0{,}165 - 0{,}15^2 = 0{,}1425$, igual a
+$3 \times 0{,}05 \times 0{,}95$. No lote do motivador,
+$\operatorname{Var}(X) = 20 \times 0{,}05 \times 0{,}95 = 0{,}95$ e
+$\sigma \approx 0{,}975$.
+
+**Onde a independência entrou.** No passo 2, a conta usou a fórmula de
+$P(X = k)$, e essa fórmula depende da independência. Diferente da média, a
+variância muda quando os ensaios dependem uns dos outros (última seção).
+
+**A variância de $n$ Bernoullis.** A variância da binomial é $n$ vezes a de
+um ensaio: $np(1 - p) = n \times p(1 - p)$. Parece que as variâncias das $n$
+indicadoras se somaram. A 12.8 avisou que variâncias **não** se somam em
+geral. Aqui elas se somam porque os ensaios são independentes. A
+[12.14 Covariância e correlação](./covariancia-e-correlacao) mostra a
+condição exata e refaz esta variância somando as indicadoras, com o mesmo
+resultado $np(1 - p)$.
+
+Na figura, a faixa cinza vai de $\mu - \sigma$ a $\mu + \sigma$. Mova $p$
+com $n$ fixo e depois $n$ com $p$ fixo.
+
+<DistribuicaoBarras
+  explorer="binomial-variancia"
+  familia="binomial"
+  n={40}
+  p={0.5}
+  esperanca
+  faixaSigma
+  deslizantes={['n', 'p']}
+  faixas={{n: [10, 40, 1], p: [0.1, 0.9, 0.05]}}
+  x={[0, 40]}
+  yMax={0.4}
+  caption="Bin(n, p) com a faixa de um desvio-padrão em volta da esperança. Com n fixo, a faixa é mais larga em p = 0,5 e encolhe quando p se aproxima de 0 ou de 1. Com p fixo, a faixa alarga quando n cresce, mais devagar que a esperança anda."
+/>
+
+Duas leituras da fórmula:
+
+- **Com $n$ fixo, o espalhamento é maior em $p = \frac{1}{2}$.** Completando
+  o quadrado, $p(1 - p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2$, que
+  é no máximo $\frac{1}{4}$, atingido só em $p = \frac{1}{2}$. Um ensaio
+  meio a meio é o mais incerto. Perto de $p = 0$ ou $p = 1$, quase todo
+  ensaio dá o mesmo resultado, e a contagem quase não varia.
+- **Com $p$ fixo, o espalhamento cresce mais devagar que a média.** A média
+  $np$ cresce na proporção de $n$, e o desvio $\sqrt{np(1 - p)}$, na de
+  $\sqrt{n}$. O desvio relativo à média é
+  $\frac{\sigma}{\mu} = \sqrt{\frac{1 - p}{np}}$. Com $p = \frac{1}{2}$, ele
+  vale $\approx 0{,}316$ com $n = 10$, $0{,}1$ com $n = 100$ e
+  $\approx 0{,}032$ com $n = 1\,000$. A fração de sucessos $\frac{X}{n}$ fica
+  cada vez mais perto de $p$. A
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) transforma essa
+  observação em teorema.
+
+<details>
+<summary>Confira: em 100 lançamentos de uma moeda honesta, quanto valem a esperança e o desvio-padrão do número de caras? E se você usasse np em vez de np(1 − p) para a variância?</summary>
+
+$\mathbb{E}[X] = 100 \times 0{,}5 = 50$,
+$\operatorname{Var}(X) = 100 \times 0{,}5 \times 0{,}5 = 25$ e $\sigma = 5$.
+Com $np = 50$ no lugar da variância, o desvio sairia $\sqrt{50} \approx 7{,}07$,
+uns 41% maior: esquecer o fator $1 - p$ superestima o espalhamento.
+
+</details>
+
+## A barra mais alta fica a menos de 1 de np
+
+O valor de maior chance se chama **moda**. No lote do motivador, a barra mais
+alta é a do 1 ($0{,}3774$, contra $0{,}3585$ do 0), e $np = 1$. A tentação é
+concluir que a moda é sempre $np$ arredondado. A figura mostra um caso em que
+isso falha: $\operatorname{Bin}(13;\ 0{,}2)$, com $np = 2{,}6$. Arredondando,
+daria 3, mas a barra mais alta é a do 2.
+
+<DistribuicaoBarras
+  explorer="binomial-moda"
+  familia="binomial"
+  n={13}
+  p={0.2}
+  esperanca
+  rotulos
+  casas={4}
+  x={[0, 8]}
+  caption="Bin(13; 0,2), de 0 a 8 sucessos (de 9 a 13, as barras são menores que 0,0004). A esperança é 2,6, e o arredondamento daria 3. Mas a barra mais alta é a do 2: 0,268, contra 0,2457 da barra do 3."
+/>
+
+Para achar a barra mais alta sem calcular todas, compare cada barra com a
+vizinha da direita. O quociente entre as duas é
+
+$$
+\frac{P(X = k + 1)}{P(X = k)} = \frac{\binom{n}{k+1}}{\binom{n}{k}} \times \frac{p^{k+1}}{p^k} \times \frac{(1 - p)^{n-k-1}}{(1 - p)^{n-k}} = \frac{n - k}{k + 1} \times \frac{p}{1 - p}.
+$$
+
+As potências perdem um fator cada: sobra $p$ em cima e $1 - p$ embaixo. O
+quociente dos coeficientes sai dos fatoriais:
+$\frac{\binom{n}{k+1}}{\binom{n}{k}} = \frac{k!\,(n - k)!}{(k + 1)!\,(n - k - 1)!} = \frac{n - k}{k + 1}$,
+porque $(k + 1)! = (k + 1) \times k!$ e $(n - k)! = (n - k) \times (n - k - 1)!$.
+
+A barra $k + 1$ é mais alta que a barra $k$ quando o quociente passa de 1.
+Com $0 < p < 1$, os denominadores $k + 1$ e $1 - p$ são positivos, e
+multiplicar os dois lados por eles não vira a desigualdade:
+
+$$
+(n - k)\,p > (k + 1)(1 - p) \iff np - kp > k + 1 - kp - p \iff k + 1 < (n + 1)p.
+$$
+
+Em palavras: as barras sobem enquanto o valor da direita, $k + 1$, fica
+abaixo de $(n + 1)p$, e descem depois disso. Quando $k + 1 = (n + 1)p$, o
+quociente é exatamente 1, e as duas barras empatam.
+
+> **Moda da binomial.** Com $0 < p < 1$, a barra mais alta de
+> $\operatorname{Bin}(n, p)$ é a do maior inteiro $m$ com $m \le (n + 1)p$.
+> Se $(n + 1)p$ é um número inteiro, há empate: as barras $m$ e $m - 1$ têm
+> a mesma altura, e são as duas mais altas.
+
+A condição $0 < p < 1$ é necessária. Com $p = 0$ só o valor 0 tem chance
+(igual a 1), e com $p = 1$ só o valor $n$: a fórmula daria $m = n + 1$, que
+nem é um valor possível. Nesses dois casos a moda é 0 e $n$, sem conta
+nenhuma.
+
+Como $(n + 1)p = np + p$, a moda $m$ fica entre $np + p - 1$ e $np + p$, e
+por isso a menos de 1 de $np$. Os três casos:
+
+| Distribuição | $np$ | $(n + 1)p$ | Barra mais alta |
+|---|---|---|---|
+| $\operatorname{Bin}(20;\ 0{,}05)$, o lote | 1 | $1{,}05$ | 1 |
+| $\operatorname{Bin}(13;\ 0{,}2)$, a figura | $2{,}6$ | $2{,}8$ | 2 (não 3) |
+| $\operatorname{Bin}(3;\ 0{,}5)$ | $1{,}5$ | 2 | 1 e 2 empatadas, $\frac{3}{8}$ cada |
+
+No último caso, a esperança $1{,}5$ nem é um valor possível de $X$. A moda e
+a esperança são números diferentes, que ficam perto um do outro na binomial.
+
+<details>
+<summary>Confira: qual é a barra mais alta de Bin(9; 0,3)? Confira calculando as duas candidatas.</summary>
+
+$(n + 1)p = 10 \times 0{,}3 = 3$, um inteiro: há empate entre as barras 2 e 3.
+De fato, $P(X = 2) = 36 \times 0{,}3^2 \times 0{,}7^7$ e
+$P(X = 3) = 84 \times 0{,}3^3 \times 0{,}7^6$, e as duas valem
+$\approx 0{,}2668$. O quociente confirma:
+$\frac{9 - 2}{3} \times \frac{0{,}3}{0{,}7} = \frac{7}{3} \times \frac{3}{7} = 1$.
+
+</details>
+
+## Sem reposição, num lote pequeno, a contagem não é binomial
+
+Volte ao lote da [12.3 Probabilidade condicional](./probabilidade-condicional):
+10 peças, das quais 3 são defeituosas. Um inspetor tira 3 peças, **sem
+devolver** nenhuma, e conta as defeituosas. Cada peça tirada é um ensaio com
+dois resultados, e a chance de uma peça defeituosa é $\frac{3}{10}$. É
+tentador dizer que a contagem é $\operatorname{Bin}(3;\ 0{,}3)$.
+
+Não é, porque a hipótese 3 falha. Depois de uma defeituosa, sobram 2
+defeituosas em 9 peças, e a chance na retirada seguinte cai para
+$\frac{2}{9}$. Cada retirada depende das anteriores. A chance de nenhuma
+defeituosa, calculada na 12.3 ramo a ramo, é
+
+$$
+P(X = 0) = \frac{7}{10} \times \frac{6}{9} \times \frac{5}{8} = \frac{7}{24} \approx 0{,}2917,
+$$
+
+contra $0{,}7^3 = 0{,}343$ da binomial. As outras chances se contam como na
+10.10, escolhendo $k$ das 3 defeituosas e $3 - k$ das 7 boas, entre os
+$\binom{10}{3} = 120$ grupos de 3 peças:
+$P(X = k) = \frac{\binom{3}{k}\binom{7}{3 - k}}{120}$. Essa distribuição se
+chama **hipergeométrica**.
+
+<DistribuicaoBarras
+  explorer="binomial-sem-reposicao"
+  valores={[0, 1, 2, 3]}
+  probs={[7 / 24, 21 / 40, 7 / 40, 1 / 120]}
+  tex="\text{hipergeométrica}"
+  sobrepor={{familia: 'binomial', n: 3, p: 0.3, tex: '\\operatorname{Bin}(3;\\ 0{,}3)'}}
+  evento={{de: 0, ate: 0}}
+  esperanca
+  yMax={0.6}
+  caption="Barras: as chances sem reposição, 7/24, 21/40, 7/40 e 1/120. A barra do 0, em destaque, é o evento “nenhuma defeituosa”, de chance 7/24 (contra 0,343 com reposição). Marcas no tom 3: Bin(3; 0,3), que seria a resposta com reposição. As esperanças coincidem em 0,9, mas as chances não: sem reposição, o valor 1, o mais perto da média, fica mais provável, e os outros três ficam menos."
+/>
+
+Um detalhe mostra a diferença entre a média e o resto da distribuição. Sem
+saber o que saiu antes, cada retirada é defeituosa com chance $\frac{3}{10}$
+(a 12.3 calculou isso para a segunda retirada, somando os dois ramos). Pela
+linearidade, que não precisa de independência, a esperança sem reposição é
+$3 \times 0{,}3 = 0{,}9$, a mesma da binomial. Mas a variância é diferente:
+$0{,}49$ sem reposição, contra $3 \times 0{,}3 \times 0{,}7 = 0{,}63$ da
+binomial. Sem reposição, tirar uma defeituosa torna a próxima menos
+provável, e a contagem se espalha menos.
+
+**Quando a binomial serve de aproximação.** Num lote grande, uma retirada
+quase não muda o que sobra. Com 1 000 peças, 300 defeituosas, e as mesmas 3
+retiradas,
+
+$$
+P(X = 0) = \frac{700}{1\,000} \times \frac{699}{999} \times \frac{698}{998} \approx 0{,}3426,
+$$
+
+muito perto de $0{,}343$. Quanto menor a fração do lote que a amostra
+retira, melhor a binomial aproxima a contagem sem reposição. No motivador
+não há essa questão: as 20 peças são 20 produções da máquina, e não 20
+retiradas de um lote já pronto.
+
+<details>
+<summary>Confira: uma pesquisa sorteia 10 pessoas, sem reposição, numa cidade de 200 000 habitantes, dos quais 40% aprovam o prefeito. A binomial serve para o número de pessoas que aprovam?</summary>
+
+Serve como aproximação muito boa. A amostra retira 10 de 200 000 pessoas.
+Mesmo que as 9 primeiras aprovem, a chance da décima continua
+$\frac{80\,000 - 9}{200\,000 - 9} \approx 0{,}39997$, praticamente $0{,}4$.
+As retiradas são dependentes, mas tão pouco que $\operatorname{Bin}(10;\ 0{,}4)$
+quase não erra.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: dois 6 em cinco lançamentos
+
+Um dado honesto é lançado 5 vezes. Qual é a chance de sair 6 exatamente
+duas vezes?
+
+**Identificação:** 5 lançamentos fixos, cada um com dois resultados (sair 6
+ou não), independentes, todos com chance $\frac{1}{6}$. Então
+$X \sim \operatorname{Bin}\big(5, \frac{1}{6}\big)$, e queremos $P(X = 2)$.
+
+**Previsão:** a esperança é $5 \times \frac{1}{6} \approx 0{,}83$, menos de 1.
+Dois 6 fica acima da média, então a chance deve ser bem menor que metade,
+algo como 15%.
+
+**Conta:**
+
+$$
+P(X = 2) = \binom{5}{2}\left(\frac{1}{6}\right)^2\left(\frac{5}{6}\right)^3 = 10 \times \frac{1}{36} \times \frac{125}{216} = \frac{1\,250}{7\,776} = \frac{625}{3\,888} \approx 0{,}1608.
+$$
+
+Cerca de 16%, como previsto. Os 10 caminhos são as 10 maneiras de escolher
+quais 2 dos 5 lançamentos dão 6.
+
+### Exemplo 2: venda de passagens acima da lotação
+
+**Pause e tente.** Uma companhia aérea vende 52 passagens para um voo de 50
+lugares, porque alguns passageiros não aparecem. Cada passageiro aparece com
+chance $0{,}9$, sem depender dos outros. Qual é a chance de aparecerem mais
+passageiros que lugares?
+
+<details>
+<summary>Solução</summary>
+
+**Identificação:** o número de passageiros que aparecem é
+$X \sim \operatorname{Bin}(52;\ 0{,}9)$. Falta lugar quando $X = 51$ ou
+$X = 52$.
+
+**Previsão:** $\mathbb{E}[X] = 52 \times 0{,}9 = 46{,}8$, e
+$\sigma = \sqrt{52 \times 0{,}9 \times 0{,}1} = \sqrt{4{,}68} \approx 2{,}16$.
+O valor 51 está uns 2 desvios acima da média. A chance deve ser pequena,
+de poucos por cento.
+
+**Conta:** com $\binom{52}{51} = 52$ e $\binom{52}{52} = 1$,
+
+$$
+P(X = 51) = 52 \times 0{,}9^{51} \times 0{,}1 \approx 0{,}0241, \qquad P(X = 52) = 0{,}9^{52} \approx 0{,}0042,
+$$
+
+e $P(X \ge 51) \approx 0{,}0283$. Em uns 2,8% dos voos, alguém fica sem
+lugar.
+
+**A hipótese:** famílias e grupos viajam juntos e faltam juntos. Nesse caso
+os passageiros não são independentes, e a binomial erra. Uma companhia que
+usa esse modelo precisa conferir a hipótese nos dados dela.
+
+</details>
+
+### Exemplo 3: passar na prova chutando
+
+**Pause e tente.** Uma prova tem 10 questões de múltipla escolha, cada uma
+com 4 alternativas, e aprova quem acerta 6 ou mais. Um aluno chuta todas,
+escolhendo cada alternativa ao acaso. Qual é a chance de ele ser aprovado?
+
+<details>
+<summary>Solução</summary>
+
+**Identificação:** $X \sim \operatorname{Bin}(10;\ 0{,}25)$, o número de
+acertos; queremos $P(X \ge 6)$.
+
+**Previsão:** $\mathbb{E}[X] = 2{,}5$ e
+$\sigma = \sqrt{10 \times 0{,}25 \times 0{,}75} \approx 1{,}37$. O valor 6
+está uns 2,6 desvios acima da média. A chance deve ser de uns 2% ou menos.
+
+**Conta:** são 5 termos ($k$ de 6 a 10). O complemento teria 6 ($k$ de 0 a
+5), então a conta direta é mais curta:
+
+| $k$ | $\binom{10}{k}$ | $\binom{10}{k}\, 0{,}25^k\, 0{,}75^{10-k}$ |
+|---|---|---|
+| 6 | 210 | $\approx 0{,}01622$ |
+| 7 | 120 | $\approx 0{,}00309$ |
+| 8 | 45 | $\approx 0{,}00039$ |
+| 9 | 10 | $\approx 0{,}00003$ |
+| 10 | 1 | $\approx 0{,}000001$ |
+
+A soma é $P(X \ge 6) \approx 0{,}0197$: uns 2%, como previsto. Quase toda a
+chance está no 6, porque cada acerto a mais multiplica a chance do caminho
+por $\frac{0{,}25}{0{,}75} = \frac{1}{3}$.
+
+</details>
+
+### Exemplo 4: quanto a acurácia de um modelo oscila por acaso
+
+**Pause e tente.** Um classificador acerta 90% dos exemplos da população
+para a qual foi feito. Ele é avaliado num conjunto de teste de 400 exemplos
+sorteados dessa população, de forma independente. (a) Quanto valem a
+esperança e o desvio-padrão do número de acertos? (b) Pela desigualdade de
+Chebyshev da 12.8, entre que acurácias medidas o resultado fica, com chance
+de pelo menos 75%? (c) Outro modelo mediu 89% nesse teste. Dá para dizer que
+ele é pior?
+
+<details>
+<summary>Solução</summary>
+
+**(a)** Cada exemplo é um ensaio: acerto com chance $0{,}9$. O número de
+acertos é $X \sim \operatorname{Bin}(400;\ 0{,}9)$, com
+$\mathbb{E}[X] = 400 \times 0{,}9 = 360$ e
+$\sigma = \sqrt{400 \times 0{,}9 \times 0{,}1} = \sqrt{36} = 6$ acertos.
+
+**(b)** Chebyshev com $k = 2$ diz que
+$P(\lvert X - 360 \rvert \ge 12) \le \frac{1}{2^2} = 0{,}25$. Então, com
+chance de pelo menos $0{,}75$, vale $\lvert X - 360 \rvert$ menor que 12, ou
+seja, $X$ fica entre 349 e 371. Em acurácia, $\frac{349}{400} = 87{,}25\%$ e
+$\frac{371}{400} = 92{,}75\%$. Chebyshev vale para qualquer distribuição, e
+por isso é folgada. Somando as chances binomiais de 349 a 371 (com
+computador), a chance verdadeira é $\approx 0{,}9454$.
+
+**(c)** Não com esses dados. 89% de 400 são 356 acertos, 4 a menos que 360:
+menos de um desvio-padrão. Um modelo com os mesmos 90% verdadeiros mede 89%
+com frequência. Para separar diferenças de 1 ponto, o conjunto de teste
+precisa ser bem maior. Comparar dois modelos no **mesmo** conjunto pede ainda
+outra conta, porque os erros dos dois nos mesmos exemplos se relacionam.
+
+**A hipótese:** exemplos de teste independentes, e um modelo que não foi
+ajustado olhando o teste. Exemplos quase repetidos no conjunto (a mesma foto
+cortada de dois jeitos) valem menos que 400 ensaios independentes, e a
+oscilação real é maior que 6.
+
+</details>
+
+## Erros comuns
+
+**1. Esquecer o $\binom{n}{k}$.** A conta $p^k(1 - p)^{n - k}$ sozinha é a
+chance de **um** caminho. No motivador, ela deu $0{,}0189$ no lugar de
+$0{,}3774$ (seção Volta ao problema motivador).
+
+**2. Trocar os expoentes.** O expoente de $p$ é o número de sucessos, e o de
+$1 - p$, o de fracassos. Trocados, no lote de 20 a chance de nenhuma
+defeituosa sairia $0{,}05^{20} \approx 10^{-26}$, como se um lote perfeito
+fosse impossível, quando na verdade ele é $0{,}95^{20} \approx 0{,}36$. Um
+teste rápido: com $k = 0$, a fórmula tem de dar $(1 - p)^n$, a chance de
+todos os ensaios falharem, como na 12.4.
+
+**3. Errar o complemento.** “Pelo menos 2” é o complemento de “0 ou 1”, e
+não de “exatamente 2” nem de “0”. No lote, $1 - P(X = 0) \approx 0{,}6415$ é
+a chance de **pelo menos 1** defeituosa, bem diferente dos $0{,}2642$ de
+pelo menos 2. Antes de usar o complemento, liste os valores que ficam de
+fora.
+
+**4. Usar a binomial quando uma hipótese falha.** Número de ensaios que não é
+fixo, chance que muda, ensaios que dependem uns dos outros, retiradas sem
+reposição de um lote pequeno: a tabela da seção das hipóteses e a última
+seção mostram cada caso.
+
+**5. Errar a variância.** Esquecer o fator $1 - p$ ou a raiz. No exemplo 4,
+usar $np = 360$ como variância daria um desvio de $\sqrt{360} \approx 19$
+acertos, mais de três vezes o verdadeiro, que é 6. E $np(1 - p) = 36$ é a
+variância, não o desvio: o desvio é $\sqrt{36} = 6$.
+
+**6. Achar que $np$ precisa acontecer.** A média do lote é 1, e mesmo assim
+$62{,}3\%$ dos lotes não têm exatamente 1 defeituosa. A esperança pode nem
+ser um valor possível ($1{,}5$ em $\operatorname{Bin}(3;\ 0{,}5)$), e a
+barra mais alta pode não ser $np$ arredondado (seção da moda).
+
+## Perguntas de verificação
+
+1. Por que todos os caminhos com $k$ sucessos têm a mesma chance? Quais
+   hipóteses da binomial essa afirmação usa?
+2. A conta de $\mathbb{E}[X] = np$ usou a independência dos ensaios? E a
+   conta de $\operatorname{Var}(X) = np(1 - p)$?
+3. De onde vem o nome “binomial”?
+4. Na conta da variância, por que calcular $\mathbb{E}[X(X - 1)]$ em vez de
+   $\mathbb{E}[X^2]$ direto?
+5. Com $p$ fixo e $n$ crescendo, o número de sucessos se espalha cada vez
+   mais. Mesmo assim, a fração de sucessos $\frac{X}{n}$ fica cada vez mais
+   perto de $p$. Como as duas coisas podem ser verdade ao mesmo tempo?
+6. Uma caixa tem 6 peças, 3 delas defeituosas. Um inspetor tira 5, sem
+   reposição. Por que a binomial erra muito aqui? Dê um valor de $X$ que a
+   binomial acha possível e que é impossível na caixa.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque o produto de um caminho com $k$ sucessos tem sempre $k$ fatores
+   $p$ e $n - k$ fatores $1 - p$, só em ordem diferente, e a multiplicação é
+   comutativa. Isso usa a independência (cada ramo leva a chance sem
+   condição) e a mesma $p$ em todos os ensaios (cada ramo de sucesso vale o
+   mesmo número).
+2. A média não: a linearidade vale sem independência, e só foi preciso que
+   cada ensaio desse sucesso com chance $p$. A variância sim: o passo 2 usou
+   a fórmula de $P(X = k)$, que depende da independência. No lote sem
+   reposição, a média continua $0{,}9$, mas a variância cai de $0{,}63$ para
+   $0{,}49$.
+3. As chances $P(X = k)$ são os termos do desenvolvimento do binômio
+   $\big((1 - p) + p\big)^n$ pelo binômio de Newton. E é por isso que elas
+   somam 1: o binômio vale $1^n$.
+4. Porque o coeficiente $\binom{n}{k}$ tem $k!$ no denominador, e o produto
+   $k(k - 1)$ cancela os dois primeiros fatores de
+   $k! = k(k - 1)(k - 2)!$. Isso deixa uma soma de chances de
+   $\operatorname{Bin}(n - 2, p)$, que vale 1. Com $k^2$, um dos fatores $k$
+   não cancela. Depois, $\mathbb{E}[X^2]$ sai de
+   $\mathbb{E}[X(X - 1)] + \mathbb{E}[X]$.
+5. O desvio de $X$ cresce como $\sqrt{n}$, mas a fração divide $X$ por $n$.
+   O desvio de $\frac{X}{n}$ é $\frac{\sqrt{np(1 - p)}}{n} = \sqrt{\frac{p(1 - p)}{n}}$,
+   que vai a zero. O espalhamento absoluto cresce, e o relativo encolhe.
+6. A amostra leva 5 das 6 peças, quase a caixa inteira, e cada retirada muda
+   muito o que sobra. Como só há 3 peças boas, tirando 5 vêm pelo menos 2
+   defeituosas: $X = 0$ e $X = 1$ são impossíveis. A binomial
+   $\operatorname{Bin}(5;\ 0{,}5)$ daria $P(X = 0) = 0{,}5^5 \approx 0{,}031$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada contagem é binomial. Se for, dê $n$ e $p$; se não for, diga
+   qual hipótese falha.
+   - (a) O número de caras em 8 lançamentos de uma moeda honesta.
+   - (b) O número de lances livres convertidos por um jogador em 10
+     tentativas, se cada uma entra com chance $0{,}7$, sem depender das
+     outras.
+   - (c) O número de cartas de copas entre 5 cartas tiradas de um baralho,
+     sem devolver.
+   - (d) O número de dias até o primeiro dia de chuva.
+   - (e) O número de clientes que compram, entre os 30 que entram numa loja,
+     se cada um compra com chance $0{,}2$, sem influência dos outros.
+   - (f) O número de acertos numa prova de 10 questões, para um aluno cuja
+     chance de acertar sobe depois de cada acerto, porque ele ganha
+     confiança.
+2. A expressão $\binom{8}{3} \times 0{,}2^3 \times 0{,}8^5$ é uma chance
+   binomial. Diga quanto valem $n$, $k$ e $p$, o que cada um dos três
+   fatores conta, e calcule o valor.
+
+### 2. Explicação
+
+3. Um inspetor tira peças sem reposição de um lote pequeno. Explique por que
+   a fórmula $\mathbb{E}[X] = np$ continua valendo para o número de
+   defeituosas, mas a fórmula de $P(X = k)$ não.
+4. Sem fazer contas, explique por que a variância $np(1 - p)$ é zero quando
+   $p = 0$ ou $p = 1$, e por que é a maior possível em $p = \frac{1}{2}$,
+   pensando no que acontece com os ensaios em cada caso.
+
+### 3. Aplicação direta
+
+5. Seja $X \sim \operatorname{Bin}\big(6, \frac{1}{2}\big)$. Calcule
+   $P(X = 3)$ e $P(X \ge 1)$.
+6. Seja $X \sim \operatorname{Bin}(8;\ 0{,}1)$. Calcule a esperança, a
+   variância, o desvio-padrão e a moda de $X$.
+
+### 4. Variação
+
+7. Um remédio funciona em 80% dos pacientes, cada um por si. Num grupo de 5
+   pacientes, qual é a chance de funcionar em exatamente 4? Resolva de dois
+   jeitos: contando os sucessos e contando os fracassos.
+8. O cliente do motivador passa a receber lotes de 50 peças, mantendo o
+   critério de recusar com 2 ou mais defeituosas. A máquina continua com 5%
+   de defeito. Que fração dos lotes ele recusa agora? O que isso diz sobre o
+   critério?
+
+### 5. Problema misto
+
+9. Um serviço roda em 10 servidores. Cada um fica fora do ar com chance
+   $0{,}01$, independentemente dos outros (como na 12.4), e o serviço
+   funciona enquanto no máximo 2 estão fora. Qual é a chance de o serviço
+   funcionar?
+10. Uma fábrica tem duas máquinas: a $A$ produz 5% de peças defeituosas, e a
+    $B$, 20%. Cada lote vem de uma das duas, com chance $\frac{1}{2}$ para
+    cada. Um lote de 10 peças tem exatamente 2 defeituosas. Qual é a chance
+    de ele ter vindo da máquina $B$? (Use a
+    [12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes).)
+
+<details>
+<summary>Dica do exercício 10</summary>
+
+Dentro de cada máquina, o número de defeituosas é binomial:
+$\operatorname{Bin}(10;\ 0{,}05)$ para $A$ e $\operatorname{Bin}(10;\ 0{,}2)$
+para $B$. Essas são as chances de “2 defeituosas” dado cada máquina, que o
+Bayes da 12.5 combina com as chances $\frac{1}{2}$ de cada máquina.
+
+</details>
+
+### 6. Justificativa
+
+11. Prove que $k\binom{n}{k} = n\binom{n - 1}{k - 1}$ para $1 \le k \le n$,
+    e use essa identidade para calcular
+    $\mathbb{E}[X] = \sum_{k=0}^{n} k\,P(X = k)$ de uma binomial pela soma,
+    sem a linearidade. Você deve chegar a $np$.
+12. Prove que, se $X \sim \operatorname{Bin}(n, p)$, então
+    $n - X \sim \operatorname{Bin}(n, 1 - p)$.
+
+<details>
+<summary>Dica do exercício 11</summary>
+
+Para a identidade, imite o passo 1 da variância com um cargo só: uma equipe
+de $k$ pessoas com um coordenador. Para a soma, separe $p^k = p \times p^{k-1}$
+e troque o índice por $j = k - 1$, como no passo 3.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Sim, $\operatorname{Bin}(8;\ 0{,}5)$. (b) Sim,
+   $\operatorname{Bin}(10;\ 0{,}7)$. (c) Não: sem devolver, a chance de
+   copas muda a cada carta, porque as retiradas dependem umas das outras
+   (hipótese 3); é uma hipergeométrica. (d) Não: o número de dias não é
+   fixo, é o que se mede (hipótese 1). (e) Sim,
+   $\operatorname{Bin}(30;\ 0{,}2)$. (f) Não: a chance de acerto muda com o
+   que aconteceu antes, e os ensaios dependem uns dos outros (hipóteses 3 e
+   4). Se você marcou (c) como binomial, releia a última seção da lição.
+2. $n = 8$, $k = 3$, $p = 0{,}2$. O $\binom{8}{3} = 56$ conta os caminhos
+   com 3 sucessos em 8 ensaios; $0{,}2^3$ são os 3 ramos de sucesso de um
+   caminho; $0{,}8^5$ são os 5 ramos de fracasso do mesmo caminho. O valor é
+   $56 \times 0{,}008 \times 0{,}32768 \approx 0{,}1468$.
+3. A média sai da linearidade aplicada à soma de indicadoras, e a
+   linearidade não precisa de independência. A única informação usada é que
+   cada retirada, sem saber das outras, é defeituosa com a mesma chance $p$,
+   e isso vale sem reposição (é a fração de defeituosas do lote). A fórmula de $P(X = k)$
+   multiplica as chances dos ramos como se não dependessem do caminho, e sem
+   reposição elas dependem.
+4. Com $p = 0$ ou $p = 1$, todo ensaio dá o mesmo resultado, e a contagem é
+   sempre a mesma (0 ou $n$): não há o que variar. Com $p = \frac{1}{2}$,
+   cada ensaio é o mais incerto possível, meio a meio, e cada um contribui
+   com o máximo de variação. Perto das pontas, quase todo ensaio dá o
+   resultado comum, e a contagem quase não muda.
+5. $P(X = 3) = \binom{6}{3}\left(\frac{1}{2}\right)^6 = \frac{20}{64} = \frac{5}{16} = 0{,}3125$.
+   $P(X \ge 1) = 1 - P(X = 0) = 1 - \frac{1}{64} = \frac{63}{64} \approx 0{,}984$.
+   Se você encontrou $\frac{1}{64}$ para $P(X = 3)$, esqueceu o
+   $\binom{6}{3} = 20$.
+6. $\mathbb{E}[X] = 8 \times 0{,}1 = 0{,}8$;
+   $\operatorname{Var}(X) = 8 \times 0{,}1 \times 0{,}9 = 0{,}72$;
+   $\sigma = \sqrt{0{,}72} \approx 0{,}849$. Moda:
+   $(n + 1)p = 9 \times 0{,}1 = 0{,}9$, e o maior inteiro até $0{,}9$ é 0.
+   De fato, $P(X = 0) = 0{,}9^8 \approx 0{,}4305$ é maior que
+   $P(X = 1) = 8 \times 0{,}1 \times 0{,}9^7 \approx 0{,}3826$. Se você
+   respondeu 1 arredondando $0{,}8$, reveja a seção da moda.
+7. Contando sucessos: $X \sim \operatorname{Bin}(5;\ 0{,}8)$ e
+   $P(X = 4) = \binom{5}{4} \times 0{,}8^4 \times 0{,}2 = 5 \times 0{,}4096 \times 0{,}2 = 0{,}4096$.
+   Contando fracassos: o número de pacientes em que o remédio **não**
+   funciona é $Y = 5 - X \sim \operatorname{Bin}(5;\ 0{,}2)$, e “funcionar em
+   4” é “falhar em 1”:
+   $P(Y = 1) = 5 \times 0{,}2 \times 0{,}8^4 = 0{,}4096$. Os mesmos fatores,
+   em outra ordem.
+8. $X \sim \operatorname{Bin}(50;\ 0{,}05)$, com $P(X = 0) = 0{,}95^{50} \approx 0{,}0769$
+   e $P(X = 1) = 50 \times 0{,}05 \times 0{,}95^{49} \approx 0{,}2025$.
+   Então $P(X \ge 2) \approx 1 - 0{,}0769 - 0{,}2025 \approx 0{,}7206$: o
+   cliente recusa uns 72% dos lotes. A média passou de 1 para
+   $50 \times 0{,}05 = 2{,}5$ defeituosas, acima do limite de 2. Um critério
+   com número fixo de defeituosas precisa mudar com o tamanho do lote. Se
+   você encontrou $0{,}2642$, usou $n = 20$.
+9. O número de servidores fora é $X \sim \operatorname{Bin}(10;\ 0{,}01)$, e
+   o serviço funciona quando $X \le 2$:
+   $P(X = 0) = 0{,}99^{10} \approx 0{,}904382$,
+   $P(X = 1) = 10 \times 0{,}01 \times 0{,}99^9 \approx 0{,}091352$,
+   $P(X = 2) = 45 \times 0{,}01^2 \times 0{,}99^8 \approx 0{,}004152$. A soma
+   é $\approx 0{,}999886$: o serviço fica fora uns $0{,}011\%$ do tempo. A
+   conta vale com a hipótese de independência; uma causa comum (a mesma
+   energia da 12.4) a derruba.
+10. Pela binomial dentro de cada máquina,
+    $P(2 \mid A) = 45 \times 0{,}05^2 \times 0{,}95^8 \approx 0{,}0746$ e
+    $P(2 \mid B) = 45 \times 0{,}2^2 \times 0{,}8^8 \approx 0{,}3020$. Por
+    Bayes,
+
+    $$
+    P(B \mid 2) = \frac{\frac{1}{2} \times 0{,}3020}{\frac{1}{2} \times 0{,}0746 + \frac{1}{2} \times 0{,}3020} \approx 0{,}8018.
+    $$
+
+    Uns 80%. O $\binom{10}{2} = 45$ e o $\frac{1}{2}$ aparecem em cima e
+    embaixo e se cancelam: o que decide é a chance de um caminho em cada
+    máquina. Se você encontrou $0{,}5$, esqueceu de atualizar a chance
+    inicial com a informação das 2 defeituosas.
+11. Pelos fatoriais, com $k! = k \times (k - 1)!$ e $n! = n \times (n - 1)!$:
+    $k\binom{n}{k} = \frac{n!}{(k - 1)!\,(n - k)!} = n\,\frac{(n - 1)!}{(k - 1)!\,(n - k)!} = n\binom{n - 1}{k - 1}$,
+    porque $(n - 1) - (k - 1) = n - k$. (Por contagem: escolher a equipe e
+    depois o coordenador dentro dela é o mesmo que escolher primeiro o
+    coordenador entre os $n$ e depois os outros $k - 1$ membros entre os
+    $n - 1$ restantes.) Na soma, o termo $k = 0$ é zero, e
+
+    $$
+    \sum_{k=1}^{n} n\binom{n - 1}{k - 1}\, p \times p^{k - 1}(1 - p)^{n - k} = np\sum_{j=0}^{n-1}\binom{n - 1}{j}p^{j}(1 - p)^{(n - 1) - j} = np \times 1,
+    $$
+
+    porque a última soma reúne todas as chances de
+    $\operatorname{Bin}(n - 1, p)$.
+12. $n - X$ é o número de fracassos. Trocando os nomes, “fracasso” passa a
+    ser o resultado contado, com chance $1 - p$ em cada ensaio. As quatro
+    hipóteses continuam valendo ($n$ fixo, dois resultados, independência,
+    a mesma chance $1 - p$ em todos), então $n - X$ é binomial com
+    parâmetros $n$ e $1 - p$. Pela fórmula: $n - X = j$ quando $X = n - j$, e
+    $P(X = n - j) = \binom{n}{n - j}p^{n - j}(1 - p)^{j} = \binom{n}{j}(1 - p)^{j}p^{n - j}$,
+    que é a chance de $j$ sucessos em $\operatorname{Bin}(n, 1 - p)$, pela
+    simetria $\binom{n}{n - j} = \binom{n}{j}$ da 10.6.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** em $n$ ensaios independentes, cada um com a mesma chance $p$
+  de sucesso, o número de sucessos tem distribuição binomial,
+  $X \sim \operatorname{Bin}(n, p)$, e
+  $P(X = k) = \binom{n}{k}p^k(1 - p)^{n - k}$ para $k = 0, 1, \ldots, n$.
+- **De onde vem a fórmula:** $p^k(1 - p)^{n - k}$ é a chance de um caminho
+  com $k$ sucessos, igual para todos os caminhos com $k$ sucessos; e
+  $\binom{n}{k}$, a $C_{n,k}$ da 10.6, conta esses caminhos. As chances somam
+  1 pelo binômio de Newton.
+- **Média e espalhamento:** $\mathbb{E}[X] = np$, pela soma de indicadoras,
+  sem precisar de independência; $\operatorname{Var}(X) = np(1 - p)$, por
+  $\mathbb{E}[X(X - 1)] = n(n - 1)p^2$, que precisa dela. A barra mais alta
+  fica a menos de 1 de $np$.
+- **Cuidados:** conferir as quatro hipóteses ($n$ fixo, dois resultados,
+  independência, mesma $p$); não esquecer o $\binom{n}{k}$; montar o
+  complemento listando os valores de fora; retirada sem reposição de um lote
+  pequeno é hipergeométrica, com a mesma média e variância menor.
+- **Com o que se conecta:** a
+  [12.10 Geométrica e Poisson](./geometrica-e-poisson) conta a espera até o
+  primeiro sucesso e obtém a Poisson como limite da binomial; a
+  [12.14 Covariância e correlação](./covariancia-e-correlacao) refaz a
+  variância pelas indicadoras; a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) mostra que a
+  fração $\frac{X}{n}$ se aproxima de $p$; a
+  [12.17 Teorema central do limite](./teorema-central-do-limite) aproxima a
+  binomial pela curva normal.

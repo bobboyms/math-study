@@ -1,0 +1,1270 @@
+---
+title: Independência
+---
+
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+import ArvoreProbabilidades from '@site/src/components/ArvoreProbabilidades';
+import IndependenciaServidores from '@site/src/components/IndependenciaServidores';
+import IndependenciaGrade from '@site/src/components/IndependenciaGrade';
+
+export const faces = ['1', '2', '3', '4', '5', '6'];
+export const dadoA = {nome: 'A', descricao: 'o primeiro dado é par', pertence: (c, l) => (c + 1) % 2 === 0};
+export const dadoB = {nome: 'B', descricao: 'a soma é 7', pertence: (c, l) => c + l + 2 === 7};
+export const dadoC = {nome: 'C', descricao: 'a soma é 10 ou mais', pertence: (c, l) => c + l + 2 >= 10};
+export const ladosMoeda = ['\\text{cara}', '\\text{coroa}'];
+export const linhasMoeda = ['\\text{coroa}', '\\text{cara}'];
+export const moedaA = {nome: 'A', descricao: 'a primeira moeda dá cara', pertence: (c, l) => c === 0};
+export const moedaB = {nome: 'B', descricao: 'a segunda moeda dá cara', pertence: (c, l) => l === 1};
+export const moedaC = {nome: 'C', descricao: 'as duas moedas dão o mesmo lado', pertence: (c, l) => (c === 0) === (l === 1)};
+
+export const servidoresIndependentes = {filhos: [
+  {rotulo: 'S_1', p: 0.01, filhos: [{rotulo: 'S_2', p: 0.01}, {rotulo: 'S_2^c', p: 0.99}]},
+  {rotulo: 'S_1^c', p: 0.99, filhos: [{rotulo: 'S_2', p: 0.01}, {rotulo: 'S_2^c', p: 0.99}]},
+]};
+export const servidoresMesmaEnergia = {filhos: [
+  {rotulo: 'S_1', p: 0.01, filhos: [{rotulo: 'S_2', p: 0.8}, {rotulo: 'S_2^c', p: 0.2}]},
+  {rotulo: 'S_1^c', p: 0.99, filhos: [{rotulo: 'S_2', p: 0.002 / 0.99}, {rotulo: 'S_2^c', p: 1 - 0.002 / 0.99}]},
+]};
+
+# Independência
+
+## Problema motivador: dois servidores para a loja não sair do ar
+
+Uma loja virtual roda em dois servidores. Cada um, sozinho, dá conta do site
+inteiro. Por isso o site só sai do ar quando os **dois** estão fora ao mesmo
+tempo. O histórico mostra que cada servidor fica fora do ar 1% do tempo: em
+1 000 horas, umas 10 horas. Num ano, que tem 8 760 horas, são 87,6 horas
+para cada um.
+
+A pergunta da equipe é esta: **com que chance os dois servidores estão fora
+no mesmo momento?** Dela sai quantas horas por ano o site fica fora do ar.
+
+A primeira resposta que aparece é multiplicar: 1% de 1% é
+$0{,}01 \times 0{,}01 = 0{,}0001$, ou seja, $0{,}01\%$ do tempo, menos de uma
+hora por ano. A figura mostra que essa conta depende de uma condição. Os dois
+cenários têm os mesmos números para cada servidor: 10 horas fora em 1 000.
+Troque o cenário nos botões e compare as horas em tom 2.
+
+<IndependenciaServidores
+  caption="Mil horas de funcionamento, em 10 linhas de 100 horas. Em cada linha, a faixa de cima é o servidor 1 e a de baixo, o servidor 2. Nos dois cenários, cada servidor fica fora 10 horas (1%). Com energias separadas, as quedas caem em horas diferentes. Com a mesma energia, três quedas de energia derrubam os dois juntos, e eles ficam fora ao mesmo tempo em 8 horas."
+/>
+
+Com **energias separadas**, as quedas de um servidor vêm de causas que não
+atingem o outro. Os dois só ficam fora juntos por coincidência, e neste trecho
+de 1 000 horas isso não aconteceu nenhuma vez. Se a conta de $0{,}01\%$
+estiver certa, a coincidência acontece, em média, 0,1 hora (6 minutos) a cada
+1 000 horas. Por isso um trecho sem nenhuma hora conjunta é o que se espera.
+
+Com a **mesma energia**, cada queda de energia derruba os dois servidores de
+uma vez. Eles ficam fora juntos em 8 das 10 horas em que o servidor 1 está
+fora. As chances de cada servidor sozinho são as mesmas nos dois cenários, e
+mesmo assim a chance dos dois juntos é muito diferente. Então a chance de
+cada um, sozinha, não decide a resposta. O que decide é **como as quedas de um
+se relacionam com as do outro**.
+
+> **Pergunta central:** quando a chance de dois eventos acontecerem juntos é
+> o produto das chances de cada um? E quando não é, o que muda na conta?
+
+A seção **Nos servidores, a independência é uma hipótese do modelo** responde:
+$0{,}01\%$ do tempo (uns 53 minutos por ano) se as quedas forem
+independentes, e $0{,}8\%$ (70 horas por ano) no cenário da mesma energia,
+80 vezes mais.
+
+## Roteiro da lição
+
+1. Dois eventos são **independentes** quando saber que um aconteceu não muda
+   a chance do outro: a fração que $B$ ocupa dentro de $A$ é a mesma que ele
+   ocupa no espaço todo.
+2. Pela regra do produto, a chance dos dois juntos vira o produto das
+   chances, $P(A \cap B) = P(A)\,P(B)$, e essa igualdade é a definição.
+3. Independência se confere com as chances, não com a intuição de “ter ou
+   não ter a ver”: num par de dados, “a soma é 7” é independente de “o
+   primeiro dado é par”, mesmo usando o primeiro dado.
+4. Quando não há resultados para contar, como nos servidores, a independência
+   é uma **hipótese do modelo**, que pode falhar. Sem ela, a conta usa a
+   regra do produto com a chance condicional.
+5. Eventos disjuntos, com chances positivas, nunca são independentes: saber
+   de um diz tudo sobre o outro.
+6. Se $A$ e $B$ são independentes, os complementos também são: $A^{c}$ e
+   $B$, $A$ e $B^{c}$, $A^{c}$ e $B^{c}$.
+7. Com três eventos, ser independente par a par não é suficiente: a
+   definição pede os pares **e** o produto dos três.
+8. Em ensaios repetidos independentes, as chances se multiplicam: nenhuma
+   falha em $n$ tentativas tem chance $(1 - p)^n$, e pelo menos uma falha,
+   $1 - (1 - p)^n$.
+9. A moeda não tem memória: depois de cinco caras, a sexta continua com
+   chance $\frac{1}{2}$.
+
+## Para que isso serve?
+
+- **Confiabilidade de sistemas em série.** Uma página de compra depende de 5
+  serviços (estoque, preço, pagamento, frete, login), e cada um está no ar
+  $99{,}9\%$ do tempo. Se as falhas forem independentes, a página inteira
+  está no ar $0{,}999^5 \approx 0{,}9950$ do tempo: as pequenas chances de
+  falha se acumulam, e os 5 serviços juntos ficam fora uns $0{,}5\%$ do tempo,
+  cinco vezes mais que cada um.
+- **Controle de qualidade.** Uma peça defeituosa passa por três inspeções, e
+  cada uma deixa escapar um defeito em 10% dos casos. Se as inspeções forem
+  independentes (equipes e instrumentos diferentes), o defeito escapa das três
+  com chance $0{,}1^3 = 0{,}001$, uma peça em mil.
+- **Deep learning: o dropout.** Durante o treino de uma rede neural, o
+  dropout desliga cada neurônio de uma camada com chance $0{,}5$, sorteando
+  cada um independentemente dos outros. Dois neurônios escolhidos ficam ligados
+  juntos com chance $0{,}5 \times 0{,}5 = 0{,}25$, e uma camada de 10 neurônios
+  fica inteira ligada com chance $0{,}5^{10} = \frac{1}{1\,024} \approx 0{,}000977$.
+- **Dentro da matemática.** A
+  [12.9 Distribuição binomial](./distribuicao-binomial) conta sucessos em
+  ensaios independentes, e a fórmula dela é o produto desta lição repetido. A
+  [12.13 Distribuição conjunta](./distribuicao-conjunta) estende a ideia para
+  variáveis, e a [12.16 Lei dos grandes números](./lei-dos-grandes-numeros)
+  depende de repetições independentes. A
+  [12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) usa uma
+  variação desta ideia para combinar dois exames médicos.
+
+## Ideias anteriores que voltam aqui
+
+**1. A probabilidade condicional
+([12.3 Probabilidade condicional](./probabilidade-condicional)).** Uma caixa de
+entrada tem 200 e-mails. Deles, 50 são spam, e 40 desses 50 têm um link. No
+total, 70 e-mails têm link. Qual é a chance de um e-mail ter link, sabendo que
+ele é spam? E a chance de ser spam, sabendo que tem link?
+
+<details>
+<summary>Conferir</summary>
+
+Chame de $L$ o evento “tem link” e de $S$ o evento “é spam”. Saber que o
+e-mail é spam encolhe o espaço amostral para os 50 spams, e dentro deles 40
+têm link. Pela definição,
+
+$$
+P(L \mid S) = \frac{P(L \cap S)}{P(S)} = \frac{40/200}{50/200} = \frac{40}{50} = 0{,}8.
+$$
+
+A definição exige $P(S) > 0$, porque não se divide por zero. Na outra ordem,
+o espaço encolhe para os 70 e-mails com link: $P(S \mid L) = \frac{40}{70} \approx 0{,}571$.
+As duas chances são diferentes: a ordem do $\mid$ importa.
+
+</details>
+
+**2. A regra do produto e a árvore
+([12.3 Probabilidade condicional](./probabilidade-condicional)).** Um lote tem
+12 peças, e 4 delas são defeituosas. Tiramos duas peças, uma depois da outra,
+sem devolver a primeira. Qual é a chance de as duas serem defeituosas? Por que
+o ramo da segunda retirada não tem a mesma chance do primeiro?
+
+<details>
+<summary>Conferir</summary>
+
+Pela regra do produto, $P(D_1 \cap D_2) = P(D_1)\,P(D_2 \mid D_1)$. A
+primeira é defeituosa com chance $\frac{4}{12}$. Depois que ela saiu, sobram
+11 peças, e só 3 são defeituosas: $P(D_2 \mid D_1) = \frac{3}{11}$. Então
+
+$$
+P(D_1 \cap D_2) = \frac{4}{12} \times \frac{3}{11} = \frac{12}{132} = \frac{1}{11} \approx 0{,}0909.
+$$
+
+O ramo da segunda retirada leva uma chance **condicional**: ela foi calculada
+sabendo o que aconteceu no primeiro ramo. É por isso que muda.
+
+</details>
+
+**3. Complemento, união e a soma de pedaços disjuntos
+([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)).** Com
+$P(A) = 0{,}3$, $P(B) = 0{,}5$ e $P(A \cap B) = 0{,}1$, quanto valem
+$P(A^{c})$, $P(A \cup B)$ e $P(A \cap B^{c})$?
+
+<details>
+<summary>Conferir</summary>
+
+- $P(A^{c}) = 1 - P(A) = 0{,}7$.
+- Pela inclusão e exclusão, $P(A \cup B) = P(A) + P(B) - P(A \cap B) = 0{,}3 + 0{,}5 - 0{,}1 = 0{,}7$.
+- O evento $A$ se divide em dois pedaços sem resultado em comum: a parte de
+  $A$ dentro de $B$ ($A \cap B$) e a parte fora de $B$ ($A \cap B^{c}$). Pelo
+  axioma da soma para eventos disjuntos,
+  $P(A) = P(A \cap B) + P(A \cap B^{c})$. Então
+  $P(A \cap B^{c}) = 0{,}3 - 0{,}1 = 0{,}2$.
+
+Esse último passo, “um evento é a soma da parte dentro e da parte fora de
+outro”, volta na seção dos complementos.
+
+</details>
+
+## Saber que um evento aconteceu não muda a chance do outro
+
+Uma loja olhou os 1 000 clientes de um mês. Deles, 400 compraram pelo celular
+(evento $A$), e 500 usaram cupom de desconto (evento $B$). A pergunta é se
+comprar pelo celular tem a ver com usar cupom. Duas situações possíveis, com
+os mesmos totais:
+
+| Situação 1 | celular ($A$) | sem celular ($A^{c}$) | total |
+|---|---|---|---|
+| com cupom ($B$) | 200 | 300 | 500 |
+| sem cupom ($B^{c}$) | 200 | 300 | 500 |
+| total | 400 | 600 | 1 000 |
+
+| Situação 2 | celular ($A$) | sem celular ($A^{c}$) | total |
+|---|---|---|---|
+| com cupom ($B$) | 320 | 180 | 500 |
+| sem cupom ($B^{c}$) | 80 | 420 | 500 |
+| total | 400 | 600 | 1 000 |
+
+Nas duas situações, metade dos clientes usou cupom: $P(B) = \frac{500}{1\,000} = 0{,}5$.
+Agora sorteie um cliente e descubra que ele comprou pelo celular. Como na
+[12.3](./probabilidade-condicional), o espaço amostral encolhe para os 400
+clientes do celular:
+
+- na situação 1, 200 dos 400 usaram cupom: $P(B \mid A) = \frac{200}{400} = 0{,}5$.
+  A chance de cupom continua $0{,}5$. Saber que $A$ aconteceu **não mudou**
+  nada sobre $B$;
+- na situação 2, 320 dos 400 usaram cupom: $P(B \mid A) = \frac{320}{400} = 0{,}8$.
+  A chance subiu de $0{,}5$ para $0{,}8$. Saber que $A$ aconteceu **mudou**
+  a chance de $B$.
+
+No quadrado de área 1 da 12.2, o evento $A$ é a faixa vertical de largura
+$0{,}4$, e $B$ ocupa metade da área. Na situação 1, $B$ é uma faixa
+horizontal de altura $0{,}5$: ele ocupa metade da faixa de $A$ e metade do
+resto. Na situação 2, $B$ fica torto: mais alto dentro de $A$ do que fora,
+com a mesma área total. Comece pela faixa reta e depois mova a torção até
+$0{,}6$, que é a situação 2.
+
+<ProbabilidadeArea
+  modo="independencia"
+  pA={0.4}
+  pB={0.5}
+  torcao={0}
+  deslizantes
+  caption="A é a faixa vertical (tom 1) e B a região de baixo (tom 3); a interseção sai no tom 2. Com a torção em 0, B é uma faixa reta e ocupa a mesma fração dentro e fora de A. Com a torção em 0,6, B sobe dentro de A (fração 0,8) e desce fora (fração 0,3), sem mudar a área total 0,5."
+/>
+
+Olhe a linha de $P(B \mid A)$ e $P(B \mid A^{c})$ no painel. Com a faixa reta,
+as duas valem o mesmo que $P(B)$. Com $B$ torto, uma sobe e a outra desce, e
+a média delas, pesada pelas larguras $0{,}4$ e $0{,}6$, continua $0{,}5$.
+
+Essa é a ideia de independência, numa primeira versão:
+
+> **Primeira versão.** Com $P(A) > 0$, o evento $B$ é **independente** de
+> $A$ quando $P(B \mid A) = P(B)$: saber que $A$ aconteceu não muda a chance
+> de $B$.
+
+Ela é uma primeira versão porque precisa de $P(A) > 0$ (sem isso, a
+condicional não existe) e porque trata $A$ e $B$ de jeitos diferentes. A
+próxima seção troca essa escrita por uma que não tem nenhum dos dois
+problemas.
+
+<details>
+<summary>Confira: na situação 1, qual é a chance de cupom entre os clientes que não compraram pelo celular? E na situação 2?</summary>
+
+Agora o espaço encolhe para os 600 clientes sem celular. Na situação 1, 300
+deles usaram cupom: $P(B \mid A^{c}) = \frac{300}{600} = 0{,}5$, de novo o
+mesmo que $P(B)$. Saber que $A$ **não** aconteceu também não muda nada. Na
+situação 2, são 180 de 600: $P(B \mid A^{c}) = 0{,}3$. A chance caiu, e é o
+outro lado da subida para $0{,}8$ dentro de $A$.
+
+</details>
+
+## A chance dos dois juntos é o produto, e o produto é a definição
+
+A regra do produto da 12.3 vale sempre que $P(A) > 0$:
+
+$$
+P(A \cap B) = P(A)\,P(B \mid A).
+$$
+
+Quando $B$ é independente de $A$ no sentido da primeira versão, o fator
+$P(B \mid A)$ pode ser trocado por $P(B)$, porque os dois são o mesmo número.
+A conta fica
+
+$$
+P(A \cap B) = P(A)\,P(B).
+$$
+
+Confira com a situação 1: $P(A)\,P(B) = 0{,}4 \times 0{,}5 = 0{,}2$, e de
+fato $\frac{200}{1\,000} = 0{,}2$ dos clientes estão em $A \cap B$. Na
+situação 2, a regra do produto dá $0{,}4 \times 0{,}8 = 0{,}32$, que são os
+$\frac{320}{1\,000}$ da tabela, e não $0{,}2$.
+
+No quadrado, a igualdade é a área de um retângulo. Quando $A$ é uma faixa
+vertical de largura $P(A)$ e $B$ uma faixa horizontal de altura $P(B)$, a
+interseção é o retângulo de largura $P(A)$ e altura $P(B)$, e a área dele é
+largura vezes altura.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.4, 0, 1], rotulo: [0.03, 0.94]},
+    {nome: 'B', ret: [0, 1, 0, 0.5], rotulo: [0.75, 0.44]},
+  ]}
+  destaque={'A \\cap B'}
+  rotuloDestaque={[0.2, 0.25, '0{,}4 \\times 0{,}5']}
+  caption="Na situação 1, A é a faixa vertical de largura 0,4 e B a faixa horizontal de altura 0,5. A interseção (tom 2) é o retângulo de largura 0,4 e altura 0,5, com área 0,4 × 0,5 = 0,2."
+/>
+
+A igualdade $P(A \cap B) = P(A)\,P(B)$ é melhor que a primeira versão como
+definição, por três motivos:
+
+1. ela trata $A$ e $B$ do mesmo jeito: trocar os nomes não muda a fórmula;
+2. ela não divide por nada, então não precisa de $P(A) > 0$ nem de $P(B) > 0$;
+3. ela se estende para três ou mais eventos (seção dos três eventos).
+
+> **Definição (eventos independentes).** Dois eventos $A$ e $B$ do mesmo
+> espaço amostral são **independentes** quando
+>
+> $$
+> P(A \cap B) = P(A)\,P(B).
+> $$
+>
+> Quando a igualdade falha, eles são **dependentes**.
+
+A primeira versão não se perde. Ela vira uma equivalência, que vale sempre
+que a condicional existe:
+
+> **Equivalência.** Se $P(B) > 0$, então $A$ e $B$ são independentes **se e
+> somente se** $P(A \mid B) = P(A)$. Do mesmo modo, se $P(A) > 0$, eles são
+> independentes se e somente se $P(B \mid A) = P(B)$.
+
+A prova tem duas direções, porque “se e somente se” afirma duas coisas.
+
+- **Independentes implica condicional igual.** Parta da definição da
+  condicional, $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, que existe porque
+  $P(B) > 0$. Troque o numerador por $P(A)\,P(B)$, que é o mesmo número por
+  hipótese. Sobra $\frac{P(A)\,P(B)}{P(B)}$, e o $P(B)$ de cima cancela com o
+  de baixo, porque é um fator diferente de zero. Resultado: $P(A \mid B) = P(A)$.
+- **Condicional igual implica independentes.** Parta de
+  $\frac{P(A \cap B)}{P(B)} = P(A)$ e multiplique os dois lados por $P(B)$.
+  Resultado: $P(A \cap B) = P(A)\,P(B)$.
+
+Uma consequência: se saber de $A$ não muda a chance de $B$, saber de $B$
+também não muda a chance de $A$. Na situação 1,
+$P(A \mid B) = \frac{200}{500} = 0{,}4 = P(A)$.
+
+E quando uma das chances é zero? No modelo da 12.2, todo resultado tem peso
+positivo, então $P(B) = 0$ só acontece com $B = \varnothing$, o evento
+impossível. A definição pelo produto dá uma resposta: como
+$P(A \cap \varnothing) = P(\varnothing) = 0$ e $P(A) \times 0 = 0$, o evento
+impossível é independente de qualquer evento. A primeira versão não diria
+nada, porque $P(A \mid \varnothing)$ não existe. Vale além do vazio: para
+qualquer evento $B$ com $P(B) = 0$, como $A \cap B$ está dentro de $B$,
+$P(A \cap B) = 0 = P(A)\,P(B)$. Todo evento de chance 0 é independente de
+qualquer evento (neste capítulo, até a 12.11, isso só acontece com o
+$\varnothing$).
+
+**Exemplo:** na situação 1, $A$ e $B$ são independentes, porque
+$0{,}2 = 0{,}4 \times 0{,}5$. **Contraexemplo:** na situação 2, eles são
+dependentes, porque $P(A \cap B) = 0{,}32$ e $P(A)\,P(B) = 0{,}2$.
+
+Nos artigos de pesquisa, “$A$ e $B$ são independentes” aparece escrito
+$A \perp\!\!\!\perp B$, e às vezes $A \perp B$. Os dois símbolos querem dizer
+a igualdade do produto.
+
+<details>
+<summary>Confira: se P(A) = 0,3 e P(B) = 0,6, com A e B independentes, quanto valem P(A ∩ B) e P(A ∪ B)?</summary>
+
+Pela definição, $P(A \cap B) = 0{,}3 \times 0{,}6 = 0{,}18$. Pela inclusão e
+exclusão da 12.2, $P(A \cup B) = 0{,}3 + 0{,}6 - 0{,}18 = 0{,}72$. Repare que
+a independência é o que permite calcular a interseção: sem ela, $0{,}3$ e
+$0{,}6$ não decidem quanto vale $P(A \cap B)$.
+
+</details>
+
+## Independência se confere com as chances, não com a intuição
+
+Muita gente lê “independentes” como “sem nenhuma ligação entre si”. Um par de
+dados mostra que a definição não é essa. Lance dois dados, um depois do
+outro. Como na
+[10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade),
+são 36 pares de faces, todos com a mesma chance $\frac{1}{36}$. Olhe dois
+eventos:
+
+- $A$: o primeiro dado é par;
+- $B$: a soma dos dois dados é 7.
+
+A soma usa o primeiro dado. Então parece que $B$ depende de $A$. **Antes de
+contar, preveja:** saber que o primeiro dado é par muda a chance de a soma
+ser 7?
+
+<IndependenciaGrade
+  explorer="independencia-dados"
+  colunas={faces}
+  linhas={faces}
+  tituloColunas="\text{primeiro dado}"
+  tituloLinhas="\text{segundo dado}"
+  cenarios={[
+    {botao: 'A e B (soma 7)', eventos: [dadoA, dadoB], destaque: ['A', 'B']},
+    {botao: 'A e C (soma 10 ou mais)', eventos: [dadoA, dadoC], destaque: ['A', 'C']},
+  ]}
+  caption="Os 36 resultados de dois dados: a coluna é o primeiro dado, a linha é o segundo. A (colunas 2, 4 e 6) está preenchida no tom 1, o segundo evento está contornado no tom 3, e a interseção sai no tom 2. O painel conta as casas e compara a chance da interseção com o produto das chances."
+/>
+
+Conte na figura. $A$ tem 18 casas (três colunas de 6), $B$ tem 6 casas (a
+diagonal), e $A \cap B$ tem 3 casas: $(2, 5)$, $(4, 3)$ e $(6, 1)$. Então
+
+$$
+P(A \cap B) = \frac{3}{36} = \frac{1}{12}, \qquad P(A)\,P(B) = \frac{18}{36} \times \frac{6}{36} = \frac{1}{2} \times \frac{1}{6} = \frac{1}{12}.
+$$
+
+As duas contas dão o mesmo número: $A$ e $B$ são **independentes**. A figura
+mostra por quê. Em **cada** coluna, a soma 7 ocupa exatamente uma casa: o
+segundo dado precisa ser 7 menos o primeiro, e esse número está sempre entre
+1 e 6. Então, seja qual for o primeiro dado, a chance de soma 7 é
+$\frac{1}{6}$. Saber que o primeiro dado é par (ou até saber o valor exato
+dele) não muda essa chance.
+
+Agora troque para $C$, “a soma é 10 ou mais”, no segundo botão. $C$ também tem
+6 casas, mas elas se concentram nas colunas da direita: 1 na coluna 4, 2 na
+coluna 5 e 3 na coluna 6. Dentro de $A$ ficam 4 delas: $(4, 6)$, $(6, 4)$,
+$(6, 5)$ e $(6, 6)$. Então
+$P(A \cap C) = \frac{4}{36} = \frac{1}{9}$, contra
+$P(A)\,P(C) = \frac{1}{2} \times \frac{1}{6} = \frac{1}{12}$. Os eventos são
+dependentes. Dentro de $A$, a fração de $C$ é $\frac{4}{18} = \frac{2}{9}$,
+maior que $\frac{1}{6}$: saber que o primeiro dado é par aumenta a chance de
+uma soma alta, porque o 6 é par.
+
+Separe as duas ideias de frente: **“ter a ver”** fala de como o experimento
+funciona (a soma usa o primeiro dado); **“ser independente”** fala das
+chances (a fração de $B$ dentro de $A$ é a mesma que no espaço todo). A
+primeira não decide a segunda, e quem decide é a conta.
+
+Há também uma observação sobre o próprio modelo dos dois dados. Dar a mesma
+chance $\frac{1}{36}$ a cada par já diz que os dois dados são independentes:
+$P(\text{primeiro} = i \text{ e segundo} = j) = \frac{1}{36} = \frac{1}{6} \times \frac{1}{6}$,
+para todo $i$ e todo $j$. A 10.10 escolheu esse modelo porque os dados são
+lançados separados e um não empurra o outro.
+
+<details>
+<summary>Confira: “o primeiro dado é 6” e “a soma é 7” são independentes?</summary>
+
+Só uma casa está nos dois eventos, a $(6, 1)$. Então a chance da interseção é
+$\frac{1}{36}$. O produto é $\frac{6}{36} \times \frac{6}{36} = \frac{1}{6} \times \frac{1}{6} = \frac{1}{36}$.
+São iguais: os eventos são independentes. É o mesmo motivo da figura: em cada
+coluna, inclusive na coluna 6, a soma 7 ocupa uma casa em seis.
+
+</details>
+
+## Nos servidores, a independência é uma hipótese do modelo
+
+Com os dados, conferimos a independência contando casas. Com os servidores
+não há casas para contar: não existe uma lista de resultados igualmente
+prováveis. O 1% de cada servidor veio do histórico, e a chance dos dois
+juntos depende de como eles falham. Dizer que as quedas são independentes é
+uma **hipótese do modelo**: uma decisão sobre o mundo, que pode estar certa
+ou errada.
+
+Chame de $S_1$ o evento “o servidor 1 está fora do ar” e de $S_2$ o evento
+“o servidor 2 está fora do ar”, num momento sorteado ao acaso.
+
+**Hipótese 1: as quedas são independentes.** É razoável quando os servidores
+não dividem nenhuma causa de queda: energia, rede e prédio separados. Pela
+definição,
+
+$$
+P(S_1 \cap S_2) = P(S_1)\,P(S_2) = 0{,}01 \times 0{,}01 = 0{,}0001 = 0{,}01\%.
+$$
+
+Num ano, $0{,}0001 \times 8\,760 = 0{,}876$ hora, cerca de 53 minutos com o
+site fora do ar.
+
+**Hipótese 2: a mesma energia.** Agora o histórico conta outra coisa: das
+horas em que o servidor 1 está fora, 80% são quedas de energia, que derrubam
+o servidor 2 junto. Isso é uma chance condicional:
+$P(S_2 \mid S_1) = 0{,}8$, bem longe de $P(S_2) = 0{,}01$. A regra do produto
+da 12.3 vale com ou sem independência:
+
+$$
+P(S_1 \cap S_2) = P(S_1)\,P(S_2 \mid S_1) = 0{,}01 \times 0{,}8 = 0{,}008 = 0{,}8\%.
+$$
+
+Num ano, $0{,}008 \times 8\,760 = 70{,}08$ horas. É 80 vezes o resultado da
+hipótese 1, porque $\frac{0{,}008}{0{,}0001} = 80$. As duas árvores mostram
+as duas contas.
+
+<ArvoreProbabilidades
+  explorer="arvore-servidores-independentes"
+  arvore={servidoresIndependentes}
+  destaque={[['S_1', 'S_2']]}
+  caption="Hipótese 1, quedas independentes. Os ramos do segundo nível repetem os mesmos números (0,01 e 0,99) depois de S₁ e depois de S₁ᶜ: saber do servidor 1 não muda a chance do servidor 2. O caminho em tom 2 dá P(S₁ ∩ S₂) = 0,0001."
+/>
+
+<ArvoreProbabilidades
+  explorer="arvore-servidores-mesma-energia"
+  arvore={servidoresMesmaEnergia}
+  destaque={[['S_1', 'S_2']]}
+  casas={5}
+  caption="Hipótese 2, a mesma energia. Depois de S₁, o servidor 2 cai com chance 0,8; depois de S₁ᶜ, com chance de cerca de 0,00202. Os ramos do segundo nível mudam conforme o primeiro: as quedas são dependentes. O caminho em tom 2 dá P(S₁ ∩ S₂) = 0,008."
+/>
+
+De onde vem o $0{,}00202$ da segunda árvore? O servidor 2 continua fora 1%
+do tempo no total. Desse total, $0{,}008$ acontece junto com o servidor 1.
+Sobra $P(S_2 \cap S_1^{c}) = 0{,}01 - 0{,}008 = 0{,}002$, que, dividido por
+$P(S_1^{c}) = 0{,}99$, dá $P(S_2 \mid S_1^{c}) \approx 0{,}00202$.
+
+Sabendo **só** que cada servidor fica fora 1% do tempo, a chance dos dois
+juntos pode ser qualquer número de 0 até $0{,}01$. Ela não passa de $0{,}01$
+porque $S_1 \cap S_2$ está dentro de $S_1$, e um evento dentro de outro não
+tem chance maior (12.2). Ela vale 0 se os dois nunca caem juntos (por
+exemplo, numa manutenção em que a equipe nunca desliga os dois ao mesmo
+tempo). A independência é a informação a mais que escolhe, nesse intervalo,
+o número $0{,}0001$.
+
+Por isso, quem projeta sistemas redundantes coloca as cópias em prédios
+diferentes, com energia e rede diferentes: é o jeito de deixar a hipótese de
+independência mais perto da verdade. E a hipótese se confere medindo a
+sobreposição no histórico. No cenário da mesma energia da figura do começo,
+foram 8 horas conjuntas em 1 000, uma fração de $0{,}008$, longe de
+$0{,}0001$. A Estatística, o curso seguinte deste capítulo, diz quantos dados
+são precisos para essa conferência ser confiável.
+
+<details>
+<summary>Confira: se só 30% das horas em que o servidor 1 está fora fossem quedas de energia, quantas horas por ano o site ficaria fora?</summary>
+
+Agora $P(S_2 \mid S_1) = 0{,}3$. Pela regra do produto,
+$P(S_1 \cap S_2) = 0{,}01 \times 0{,}3 = 0{,}003$. Num ano,
+$0{,}003 \times 8\,760 = 26{,}28$ horas. Continua 30 vezes acima das
+$0{,}876$ hora da hipótese de independência.
+
+</details>
+
+## Disjuntos não são independentes: são o contrário
+
+Dois eventos são **disjuntos** quando não têm resultado em comum: não podem
+acontecer juntos. É tentador achar que isso é o mesmo que independência,
+porque as duas palavras soam como “um não tem nada a ver com o outro”. Mas
+pense no que acontece quando você sabe que $A$ aconteceu. Se $A$ e $B$ são
+disjuntos (e $P(A) > 0$, para a condicional existir), então $B$ com certeza
+**não** aconteceu. A chance de $B$ passou de $P(B)$ para 0. Saber de um disse tudo sobre o outro: é o contrário de
+independência.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.4, 0, 1], rotulo: [0.03, 0.94]},
+    {nome: 'B', ret: [0.5, 0.9, 0.15, 0.65], rotulo: [0.53, 0.59]},
+  ]}
+  destaque={'A \\cap B'}
+  caption="A (largura 0,4, área 0,4) e B (0,4 por 0,5, área 0,2) não se cruzam. A interseção é vazia, com área 0, enquanto o produto P(A) P(B) vale 0,4 × 0,2 = 0,08."
+/>
+
+> **Disjuntos com chances positivas nunca são independentes.** Se
+> $A \cap B = \varnothing$, $P(A) > 0$ e $P(B) > 0$, então $A$ e $B$ são
+> dependentes.
+
+A prova é uma comparação. De um lado, $P(A \cap B) = P(\varnothing) = 0$. Do
+outro, $P(A)\,P(B)$ é um produto de dois números positivos, então é
+positivo. Um número positivo não é igual a 0, e a igualdade da definição
+falha. Na figura, é 0 contra $0{,}08$.
+
+As hipóteses $P(A) > 0$ e $P(B) > 0$ são necessárias. Sem elas, há a exceção
+da seção anterior: o evento impossível $\varnothing$ é disjunto de todo
+evento e, ao mesmo tempo, independente de todo evento.
+
+As duas palavras falam de coisas diferentes. **Disjunto** é uma propriedade
+do desenho: os dois eventos não se cruzam, e para ver isso não é preciso
+saber nenhuma chance. **Independente** é uma propriedade das chances: a
+fração de $B$ dentro de $A$ é a mesma que no espaço todo, e para ver isso é
+preciso conhecer as áreas.
+
+Um caso real: a equipe dos servidores faz manutenção programada e nunca
+desliga os dois servidores na mesma janela. Os eventos “servidor 1 em
+manutenção” e “servidor 2 em manutenção” são disjuntos. Por isso são
+dependentes: saber que o servidor 1 está em manutenção garante que o 2 está
+ligado.
+
+<details>
+<summary>Confira: num par de dados, “a soma é 7” e “a soma é 8” são independentes?</summary>
+
+Não. Os dois eventos são disjuntos (a soma não pode ser 7 e 8 ao mesmo
+tempo), então $P(\text{soma 7} \cap \text{soma 8}) = 0$. O produto é
+$\frac{6}{36} \times \frac{5}{36} = \frac{30}{1\,296} = \frac{5}{216} \approx 0{,}0231$,
+que é positivo. Como $0 \neq 0{,}0231$, eles são dependentes. Para contar os
+5 resultados de soma 8: $(2, 6)$, $(3, 5)$, $(4, 4)$, $(5, 3)$ e $(6, 2)$.
+
+</details>
+
+## Se dois eventos são independentes, os complementos também são
+
+Volte à situação 1 dos clientes. Na primeira seção, o Confira mostrou que,
+entre os 600 clientes **sem** celular, a fração com cupom também é
+$\frac{300}{600} = 0{,}5$. Saber que $A$ não aconteceu também não mudou a
+chance de $B$. Isso não foi coincidência da tabela: vale para quaisquer
+eventos independentes.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.4, 0, 1], rotulo: [0.03, 0.94]},
+    {nome: 'B', ret: [0, 1, 0, 0.5]},
+  ]}
+  destaque={'A^c \\cap B'}
+  rotuloDestaque={[0.7, 0.25, '0{,}6 \\times 0{,}5']}
+  caption="A mesma situação 1, agora com Aᶜ ∩ B em destaque: a parte de B fora de A. Ela é um retângulo de largura 1 − 0,4 = 0,6 e altura 0,5, com área 0,6 × 0,5 = 0,3, que é P(Aᶜ) P(B)."
+/>
+
+Na figura, a conta sai do retângulo: largura $0{,}6$ vezes altura $0{,}5$.
+A prova geral faz a mesma coisa sem desenho, em três passos.
+
+**Passo 1: dividir $B$ em dois pedaços.** Cada resultado de $B$ está em $A$
+ou fora de $A$, e nunca nos dois. Então $B$ é a união de $A \cap B$ e
+$A^{c} \cap B$, que são disjuntos. Pelo axioma da soma (12.2), como no item 3
+da reativação,
+
+$$
+P(B) = P(A \cap B) + P(A^{c} \cap B).
+$$
+
+**Passo 2: isolar o pedaço que queremos.** Passe $P(A \cap B)$ para o outro
+lado, subtraindo dos dois lados:
+$P(A^{c} \cap B) = P(B) - P(A \cap B)$.
+
+**Passo 3: usar a independência e pôr $P(B)$ em evidência.** Como $A$ e $B$
+são independentes, $P(A \cap B)$ é o mesmo número que $P(A)\,P(B)$. Trocando,
+e depois tirando o fator comum $P(B)$ das duas parcelas,
+
+$$
+P(A^{c} \cap B) = P(B) - P(A)\,P(B) = \big(1 - P(A)\big)\,P(B) = P(A^{c})\,P(B).
+$$
+
+O último passo usa o complemento da 12.2, $1 - P(A) = P(A^{c})$. A igualdade
+final é a definição de independência para o par $A^{c}$ e $B$.
+
+> **Complementos de independentes.** Se $A$ e $B$ são independentes, então
+> também são independentes $A^{c}$ e $B$, $A$ e $B^{c}$, e $A^{c}$ e $B^{c}$.
+
+Os outros dois pares saem do primeiro sem conta nova. Trocando os papéis de
+$A$ e $B$ no argumento, $A$ e $B^{c}$ são independentes. Depois, aplicando o
+resultado ao par $A$ e $B^{c}$, que acabamos de ver que é independente, o
+complemento de $A$ também é independente de $B^{c}$.
+
+Nos servidores, com a hipótese de independência: os dois estão no ar ao
+mesmo tempo com chance $P(S_1^{c} \cap S_2^{c}) = 0{,}99 \times 0{,}99 = 0{,}9801$.
+Então pelo menos um está fora com chance $1 - 0{,}9801 = 0{,}0199$. A
+inclusão e exclusão da 12.2 confere:
+$P(S_1 \cup S_2) = 0{,}01 + 0{,}01 - 0{,}0001 = 0{,}0199$.
+
+<details>
+<summary>Confira: com P(A) = 0,3 e P(B) = 0,6 independentes (o Confira da definição), quanto vale a chance de nenhum dos dois acontecer?</summary>
+
+“Nenhum dos dois” é $A^{c} \cap B^{c}$. Pelos complementos,
+$P(A^{c} \cap B^{c}) = P(A^{c})\,P(B^{c}) = 0{,}7 \times 0{,}4 = 0{,}28$. Para
+conferir por outro caminho: “nenhum dos dois” é o complemento de “pelo menos
+um”, e o Confira da definição deu $P(A \cup B) = 0{,}72$. De fato,
+$1 - 0{,}72 = 0{,}28$.
+
+</details>
+
+## Com três eventos, ser independente par a par não é suficiente
+
+Lance duas moedas honestas. São 4 resultados, cada um com chance
+$\frac{1}{4}$. Olhe três eventos:
+
+- $A$: a primeira moeda dá cara;
+- $B$: a segunda moeda dá cara;
+- $C$: as duas moedas dão o mesmo lado (duas caras ou duas coroas).
+
+Cada evento tem 2 dos 4 resultados, então cada um tem chance $\frac{1}{2}$.
+Use os botões para pintar cada interseção.
+
+<IndependenciaGrade
+  explorer="independencia-moedas"
+  colunas={ladosMoeda}
+  linhas={linhasMoeda}
+  tituloColunas="\text{primeira moeda}"
+  tituloLinhas="\text{segunda moeda}"
+  eventos={[moedaA, moedaB, moedaC]}
+  cenarios={[
+    {botao: 'A e B', destaque: ['A', 'B']},
+    {botao: 'A e C', destaque: ['A', 'C']},
+    {botao: 'B e C', destaque: ['B', 'C']},
+    {botao: 'A, B e C', destaque: ['A', 'B', 'C']},
+  ]}
+  inicial={3}
+  caption="Os 4 resultados de duas moedas: a coluna é a primeira, a linha é a segunda. A (coluna da cara) está preenchida no tom 1, B (linha da cara) contornada no tom 3, C (as duas casas de lados iguais) contornada em cinza tracejado. Cada par se cruza numa casa só, e os três juntos também."
+/>
+
+Cada par se cruza exatamente na casa (cara, cara):
+
+$$
+P(A \cap B) = P(A \cap C) = P(B \cap C) = \frac{1}{4} = \frac{1}{2} \times \frac{1}{2}.
+$$
+
+Então os três pares são independentes. Mas os três juntos também se cruzam só
+na casa (cara, cara), e
+
+$$
+P(A \cap B \cap C) = \frac{1}{4}, \qquad P(A)\,P(B)\,P(C) = \frac{1}{2} \times \frac{1}{2} \times \frac{1}{2} = \frac{1}{8}.
+$$
+
+O que aconteceu? Saber de um evento só não muda a chance de outro. Mas saber
+de **dois** decide o terceiro. Se as duas moedas deram cara ($A$ e $B$),
+então elas deram o mesmo lado, e $C$ aconteceu com certeza:
+$P(C \mid A \cap B) = 1$, não $\frac{1}{2}$.
+
+Por isso a definição para três eventos pede mais que os pares:
+
+> **Definição (três eventos independentes).** Os eventos $A$, $B$ e $C$ são
+> **independentes** quando valem as quatro igualdades
+>
+> $$
+> \begin{aligned}
+> P(A \cap B) &= P(A)\,P(B), \\
+> P(A \cap C) &= P(A)\,P(C), \\
+> P(B \cap C) &= P(B)\,P(C), \\
+> P(A \cap B \cap C) &= P(A)\,P(B)\,P(C).
+> \end{aligned}
+> $$
+
+E o produto dos três sozinho também não é suficiente; os pares precisam
+estar na lista. Um exemplo com dois dados: $A$ é “o primeiro dado dá 1, 2 ou
+3”, $B$ é “o primeiro dado dá 3, 4 ou 5”, e $C$ é “a soma é 9”. Os três
+juntos só acontecem com $(3, 6)$, então
+$P(A \cap B \cap C) = \frac{1}{36}$, e o produto
+$\frac{1}{2} \times \frac{1}{2} \times \frac{4}{36}$ também dá $\frac{1}{36}$.
+Mas $A \cap B$ é “o primeiro dado dá 3”, com chance
+$\frac{1}{6}$, e não $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. Nenhum
+dos três pares desse exemplo é independente.
+
+Com $n$ eventos, a regra é a mesma: para **toda** escolha de dois ou mais
+deles, a chance de os escolhidos acontecerem juntos é o produto das chances
+de cada um. Quando um texto diz que vários eventos são “independentes”, sem
+mais nada, quer dizer essa versão completa. A versão fraca tem nome próprio:
+**independentes par a par**.
+
+<details>
+<summary>Confira: nas duas moedas, C é independente do evento “as duas deram cara”?</summary>
+
+“As duas deram cara” é $A \cap B$, com chance $\frac{1}{4}$. A interseção
+de $C$ com ele é a própria casa (cara, cara), com chance $\frac{1}{4}$. O
+produto seria $P(C)\,P(A \cap B) = \frac{1}{2} \times \frac{1}{4} = \frac{1}{8}$.
+Como $\frac{1}{4} \neq \frac{1}{8}$, não são independentes. É a mesma
+falha da quarta igualdade, vista de outro ângulo.
+
+</details>
+
+## Em ensaios repetidos independentes, as chances se multiplicam
+
+Um teste automático de um programa é instável: mesmo com o código certo, ele
+falha à toa em 5% das execuções, por causa de um tempo de espera curto
+demais. Cada execução falha ou não independentemente das outras. A equipe roda
+o teste 3 vezes. Qual é a chance de as três passarem? E de pelo menos uma
+falhar?
+
+Na árvore, cada nível é uma execução: $S$ (passou, chance $0{,}95$) ou $F$
+(falhou, chance $0{,}05$). Lembre da 12.3: depois do primeiro nível, a
+chance escrita num ramo é **condicional**, calculada sabendo o caminho até
+ali. Aqui a independência diz que essa condicional é igual à chance sem
+condição. Por isso a árvore repete os mesmos dois números em todo nível,
+diferente da árvore das peças sem reposição da reativação.
+
+<ArvoreProbabilidades
+  explorer="arvore-teste-instavel"
+  ramos={[{rotulo: 'S', p: 0.95}, {rotulo: 'F', p: 0.05}]}
+  niveis={3}
+  juntar=""
+  casas={6}
+  destaque={(r) => r.includes('F')}
+  somaDestaque
+  somaTex="P(\text{pelo menos uma falha})"
+  caption="Três execuções independentes de um teste que falha à toa com chance 0,05. Os ramos de cada nível repetem 0,95 e 0,05. As sete folhas em tom 2 têm pelo menos uma falha, e o painel soma as sete. A folha SSS, a única fora do destaque, é 0,95³ = 0,857375."
+/>
+
+A chance de as três passarem é a folha $SSS$:
+$P(SSS) = 0{,}95 \times 0{,}95 \times 0{,}95 = 0{,}95^3 = 0{,}857375$. A
+chance de pelo menos uma falha tem dois caminhos:
+
+- o longo, da figura: somar as sete folhas que têm pelo menos um $F$;
+- o curto: “pelo menos uma falha” é o complemento de “nenhuma falha”, então
+  vale $1 - 0{,}857375 = 0{,}142625$.
+
+Os dois dão o mesmo número, e o curto tem uma conta só, qualquer que seja o
+número de execuções.
+
+> **Ensaios independentes.** Repetir um experimento em **ensaios
+> independentes** quer dizer que eventos que falam de ensaios diferentes são
+> independentes, na versão completa da seção anterior. Se em cada ensaio a
+> falha tem a mesma chance $p$, então, em $n$ ensaios,
+>
+> $$
+> P(\text{nenhuma falha}) = (1 - p)^n, \qquad P(\text{pelo menos uma falha}) = 1 - (1 - p)^n.
+> $$
+
+A primeira fórmula multiplica as $n$ chances $1 - p$ de “não falhou no ensaio
+$k$”. Isso é permitido porque esses $n$ eventos falam de ensaios
+diferentes, e por isso são independentes na versão completa, pela própria
+definição de ensaios independentes. A segunda fórmula é o complemento da
+primeira (12.2).
+
+Quando $n$ cresce, $(1 - p)^n$ vai a zero, porque $1 - p$ é um número entre
+0 e 1 multiplicado por ele mesmo muitas vezes. Em 100 execuções do teste, a
+chance de nenhuma falha à toa é $0{,}95^{100} \approx 0{,}0059$. Uma falha
+rara em cada ensaio vira quase certeza em muitos ensaios.
+
+As duas hipóteses importam. A chance $p$ precisa ser a mesma em todos os
+ensaios. E as execuções precisam ser independentes: se a falha vem de uma
+causa comum (a máquina de testes está sobrecarregada naquela hora), as
+execuções seguidas falham juntas, como os servidores com a mesma energia, e
+o produto erra.
+
+<details>
+<summary>Confira: lançando um dado honesto 4 vezes, qual é a chance de sair pelo menos um 6?</summary>
+
+Os lançamentos são ensaios independentes, e em cada um “não sair 6” tem
+chance $\frac{5}{6}$. Nenhum 6 em 4 lançamentos:
+$\left(\frac{5}{6}\right)^4 = \frac{625}{1\,296}$. Pelo menos um 6:
+$1 - \frac{625}{1\,296} = \frac{671}{1\,296} \approx 0{,}5177$, um pouco mais
+que metade. Essa conta aparece num problema histórico, levado a Pascal pelo
+cavaleiro de Méré no século XVII: apostar em pelo menos um 6 em quatro
+lançamentos dava lucro a longo prazo, porque a chance passa de metade.
+
+</details>
+
+## A moeda não tem memória
+
+Uma moeda honesta deu cara cinco vezes seguidas. Muita gente sente que a
+sexta “está devendo” uma coroa. Essa sensação tem nome: **falácia do
+jogador**. A conta mostra onde ela erra.
+
+Chame de $B$ o evento “as cinco primeiras deram cara” e de $A$ o evento “a
+sexta deu cara”. São $2^6 = 64$ sequências de seis lançamentos, todas com
+chance $\frac{1}{64}$. O evento $B$ tem 2 delas (a sexta pode ser cara ou
+coroa), e $A \cap B$ tem 1 (seis caras). Pela definição da condicional,
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)} = \frac{1/64}{2/64} = \frac{1}{2}.
+$$
+
+A figura faz a mesma conta com áreas. No quadrado, $A$ é a metade da
+esquerda, e $B$ é um retângulo pequeno, de área $\frac{2}{64}$, dividido
+ao meio pela borda de $A$. Quando $B$ cresce até ocupar o quadrado todo, a
+parte dele dentro de $A$ ocupa a metade.
+
+<ProbabilidadeArea
+  modo="condicional"
+  explorer="moeda-sem-memoria"
+  eventos={[
+    {nome: 'A', ret: [0, 0.5, 0, 1], rotulo: [0.03, 0.94]},
+    {nome: 'B', ret: [0.375, 0.625, 0, 0.125]},
+  ]}
+  casas={6}
+  denominador={64}
+  caption="A é “a sexta deu cara” (metade esquerda, área 32/64). B é “as cinco primeiras deram cara” (2 das 64 sequências), e a borda de A divide B ao meio. Quando B cresce até ocupar o quadrado, A ∩ B ocupa metade: a chance de A dado B é 1/2."
+/>
+
+Pela independência dos lançamentos, a conta tinha de dar isso:
+$P(A \mid B) = P(A) = \frac{1}{2}$. A sexta moeda não sabe o que as cinco
+primeiras fizeram.
+
+De onde vem a sensação? Antes de qualquer lançamento, seis caras seguidas
+têm chance $\frac{1}{64} \approx 1{,}6\%$, que é raro. Mas, depois de cinco
+caras, a parte rara já aconteceu (ela tinha chance $\frac{1}{32}$), e o que
+falta é um lançamento só. Além disso, qualquer sequência específica de seis
+lançamentos tem a mesma chance $\frac{1}{64}$: cara, coroa, coroa, cara,
+coroa, cara é tão rara quanto seis caras, só parece mais “normal”.
+
+E a frequência de caras não vai a $\frac{1}{2}$ a longo prazo? Vai, mas por
+diluição, e não por compensação. Depois das cinco caras, nos 95 lançamentos
+seguintes saem, em média, 47,5 caras. No total, são 52,5 caras em 100, em
+média, uma frequência de $0{,}525$. As 5 caras a mais não somem: elas pesam cada vez
+menos quando o número de lançamentos cresce. A
+[12.16 Lei dos grandes números](./lei-dos-grandes-numeros) transforma essa
+ideia em teorema.
+
+A conta vale com duas hipóteses: a moeda é honesta, e os lançamentos são
+independentes. Se você **não sabe** se a moeda é honesta, cinco caras
+seguidas são um indício de que ela favorece cara. Nesse caso a aposta em
+coroa piora, em vez de melhorar. A
+[12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) ensina a
+fazer essa conta.
+
+<details>
+<summary>Confira: numa loteria, o número 13 não sai há 20 sorteios. Ele está mais perto de sair no próximo?</summary>
+
+Não, se os sorteios são independentes (as bolas voltam para o globo e são
+misturadas de novo). A chance de o 13 sair no próximo sorteio é a mesma de
+qualquer outro número, como era em cada um dos 20 sorteios anteriores. O
+“atraso” do 13 é a falácia do jogador com outra roupa: o globo não guarda
+quais números saíram.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: conferir a independência numa tabela
+
+Um aplicativo de entregas registrou 500 pedidos. Deles, 200 foram feitos à
+noite (evento $N$), 150 atrasaram (evento $D$), e 60 foram feitos à noite **e**
+atrasaram. Pedir à noite e atrasar são eventos independentes?
+
+**Previsão:** se forem independentes, a fração de atrasos à noite deve ser a
+mesma do total. Como 150 de 500 é 30%, os pedidos da noite devem ter 30% de
+atraso: 30% de 200 são 60. A tabela diz 60, então a previsão é “independentes”.
+
+**Conta:** $P(N) = \frac{200}{500} = 0{,}4$, $P(D) = \frac{150}{500} = 0{,}3$ e
+$P(N \cap D) = \frac{60}{500} = 0{,}12$. O produto é
+$0{,}4 \times 0{,}3 = 0{,}12$. Iguais: os eventos são independentes.
+
+**Leitura:** $P(D \mid N) = \frac{60}{200} = 0{,}3 = P(D)$. Saber que o pedido
+foi feito à noite não muda a chance de atraso.
+
+### Exemplo 2: dois sensores de incêndio
+
+**Pause e tente.** Um depósito tem dois sensores de incêndio de fabricantes
+diferentes, ligados a circuitos diferentes. Num incêndio, o primeiro dispara
+com chance $0{,}9$ e o segundo com chance $0{,}8$, independentemente um do
+outro. Qual é a chance de pelo menos um disparar?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** deve passar de $0{,}9$, porque o segundo sensor cobre parte das
+falhas do primeiro, e não pode chegar a 1.
+
+“Pelo menos um dispara” é o complemento de “os dois falham”. O primeiro falha
+com chance $1 - 0{,}9 = 0{,}1$ e o segundo com chance $1 - 0{,}8 = 0{,}2$.
+Pelos complementos de independentes, as falhas também são independentes, e
+
+$$
+P(\text{os dois falham}) = 0{,}1 \times 0{,}2 = 0{,}02, \qquad P(\text{pelo menos um dispara}) = 1 - 0{,}02 = 0{,}98.
+$$
+
+**Conferência pela inclusão e exclusão:** os dois disparam juntos com chance
+$0{,}9 \times 0{,}8 = 0{,}72$, e
+$0{,}9 + 0{,}8 - 0{,}72 = 0{,}98$. Os dois caminhos batem, e $0{,}98$ fica entre
+$0{,}9$ e 1, como previsto.
+
+</details>
+
+### Exemplo 3: duas cartas sem devolver
+
+**Pause e tente.** De um baralho de 52 cartas, com 4 ases, tiramos duas
+cartas, sem devolver a primeira. Qual é a chance de as duas serem ases? Por
+que $\frac{4}{52} \times \frac{4}{52}$ está errado?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** um pouco menos que $\left(\frac{4}{52}\right)^2$, porque depois
+de tirar um ás sobram menos ases no baralho.
+
+Os eventos “primeira é ás” ($A_1$) e “segunda é ás” ($A_2$) são dependentes:
+se a primeira foi ás, sobram 3 ases em 51 cartas, e
+$P(A_2 \mid A_1) = \frac{3}{51}$, diferente de $\frac{4}{52}$. Pela regra do
+produto da 12.3, que vale com ou sem independência,
+
+$$
+P(A_1 \cap A_2) = \frac{4}{52} \times \frac{3}{51} = \frac{12}{2\,652} = \frac{1}{221} \approx 0{,}00452.
+$$
+
+O produto $\frac{4}{52} \times \frac{4}{52} = \frac{1}{169} \approx 0{,}00592$
+seria a resposta **com** devolução: devolvendo a primeira carta e
+embaralhando de novo, a segunda retirada não sabe o que saiu na primeira, e os
+eventos ficam independentes. Sem devolução, ele erra por cerca de 31%.
+
+</details>
+
+### Exemplo 4: quantos servidores para menos de um minuto por ano
+
+**Pause e tente.** O contrato da loja promete o site fora do ar menos de 1
+minuto por ano, em média. Cada servidor fica fora 1% do tempo, e o site só
+cai quando todos caem. Com quedas independentes, quantos servidores são
+necessários?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** dois servidores dão $0{,}01\%$, uns 53 minutos por ano (seção
+dos servidores). Cada servidor a mais multiplica a chance por $0{,}01$, então
+um terceiro deve levar a menos de um minuto.
+
+Um ano tem $8\,760 \times 60 = 525\,600$ minutos. Com $k$ servidores
+independentes, na versão completa, a chance de todos fora é $0{,}01^k$:
+
+| servidores ($k$) | chance de todos fora | minutos por ano |
+|---|---|---|
+| 1 | $0{,}01$ | $5\,256$ |
+| 2 | $0{,}0001$ | $52{,}56$ |
+| 3 | $0{,}000001$ | $0{,}5256$ |
+
+Com 3 servidores, são cerca de $0{,}53$ minuto, uns 32 segundos por ano:
+**3 servidores**. A conta usa a igualdade do produto dos três, que faz parte
+da versão completa da independência; servidores independentes só par a par
+não a garantem (seção dos três eventos). E, como na hipótese 2, uma causa
+comum aos três destruiria a conta.
+
+</details>
+
+## Erros comuns
+
+**1. Achar que disjuntos são independentes.** É o contrário: com chances
+positivas, disjuntos são sempre dependentes (seção “Disjuntos não são
+independentes”).
+
+**2. Multiplicar chances de eventos dependentes.** O produto
+$P(A)\,P(B)$ só dá $P(A \cap B)$ quando $A$ e $B$ são independentes. Sem
+isso, a conta certa é a regra do produto, $P(A)\,P(B \mid A)$. Nos
+servidores com a mesma energia, o erro dá uma resposta 80 vezes menor que a
+certa; nas cartas sem devolver (exemplo 3), uma resposta 31% maior.
+
+**3. Somar as chances de ensaios repetidos.** Uma suíte tem 20 testes
+instáveis independentes, cada um falhando à toa com chance $0{,}05$. É
+tentador dizer que a chance de pelo menos uma falha é
+$20 \times 0{,}05 = 1$, ou seja, certeza. A conta certa é
+$1 - 0{,}95^{20} \approx 0{,}6415$. A soma erra porque conta mais de uma vez
+os casos com mais de uma falha: um caso com duas falhas entra duas vezes, um
+com três entra três vezes (é a inclusão e exclusão da 12.2 sem as
+subtrações). Com 30 testes, ela daria $1{,}5$, uma “chance” maior que 1.
+
+**4. Decidir a independência pela intuição de “ter a ver”.** A soma 7 usa o
+primeiro dado e mesmo assim é independente de “o primeiro dado é par” (seção
+dos dados). Quem decide é a conta.
+
+**5. Conferir só os pares.** Três eventos independentes par a par podem não
+ser independentes (as duas moedas). A definição pede os pares e o produto
+dos três.
+
+**6. Achar que a moeda compensa.** Depois de cinco caras, a sexta continua
+com chance $\frac{1}{2}$ (seção da moeda). A frequência se aproxima de
+$\frac{1}{2}$ por diluição, não por compensação.
+
+## Perguntas de verificação
+
+1. Por que a definição de independência usa $P(A \cap B) = P(A)\,P(B)$ e não
+   $P(A \mid B) = P(A)$?
+2. A equipe mediu que cada servidor fica fora 1% do tempo. Ela também mediu a
+   independência das quedas? Como ela poderia conferir essa hipótese?
+3. Se $P(A) = 0{,}5$ e $P(B) = 0{,}6$, os eventos $A$ e $B$ podem ser
+   disjuntos? Podem ser independentes?
+4. Na árvore do teste instável, os ramos repetem $0{,}95$ e $0{,}05$ em todo
+   nível. Na árvore das peças sem reposição da reativação, o segundo nível
+   muda. Que propriedade explica a diferença?
+5. Uma moeda deu coroa 10 vezes seguidas. Um amigo diz para apostar em cara,
+   “porque ela está devendo”. Outro diz para apostar em coroa, “porque ela
+   parece viciada”. Qual argumento faz sentido, e em que situação?
+6. Nas duas moedas, alguém conta que $A$ aconteceu. Isso muda a chance de
+   $C$? E se contar que $A$ e $B$ aconteceram?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Porque o produto trata os dois eventos do mesmo jeito, não divide por
+   nada (vale mesmo com chance zero, como no evento impossível) e se estende
+   para três ou mais eventos. Quando $P(B) > 0$, as duas escritas são
+   equivalentes, então nada se perde.
+2. Não. O 1% de cada servidor não diz nada sobre como as quedas se
+   relacionam: a chance dos dois juntos pode ser qualquer número de 0 a
+   $0{,}01$. A independência é uma hipótese, e a conferência é medir no
+   histórico a fração do tempo com os dois fora e comparar com $0{,}0001$.
+3. Disjuntos, não: seria preciso $P(A \cup B) = 0{,}5 + 0{,}6 = 1{,}1$, mais
+   que 1. Independentes, sim: seria preciso $P(A \cap B) = 0{,}5 \times 0{,}6 = 0{,}3$,
+   um número possível (no quadrado, uma faixa vertical de largura $0{,}5$ e
+   uma horizontal de altura $0{,}6$).
+4. A independência. O ramo do segundo nível leva a chance condicional, dado o
+   primeiro resultado. Nas execuções independentes, ela é igual à chance sem
+   condição, e o número se repete. Nas peças sem reposição, a primeira
+   retirada muda o que sobra no lote, e a condicional muda.
+5. O de cara é a falácia do jogador: se a moeda for honesta e os lançamentos
+   independentes, a próxima tem chance $\frac{1}{2}$, e nenhum dos dois
+   argumentos ajuda. O de coroa faz sentido quando não se sabe se a moeda é
+   honesta: 10 coroas seguidas são um indício de que ela favorece coroa
+   (a 12.5 mede quanto).
+6. Saber só $A$ não muda: $P(C \mid A) = \frac{1/4}{1/2} = \frac{1}{2} = P(C)$.
+   Saber $A$ e $B$ muda tudo: as duas deram cara, então deram o mesmo lado, e
+   $P(C \mid A \cap B) = 1$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Com $P(A) = 0{,}2$ e $P(B) = 0{,}5$, diga se $A$ e $B$ são independentes
+   em cada caso: (a) $P(A \cap B) = 0{,}1$; (b) $P(A \cap B) = 0$;
+   (c) $P(A \cap B) = 0{,}15$.
+2. Em quais destes pares a independência costuma ser uma boa hipótese, e em
+   quais não? (a) A primeira e a segunda bola de um sorteio **com** devolução
+   ao globo. (b) “A primeira carta é de copas” e “a segunda carta é de
+   copas”, sem devolver a primeira. (c) Dois discos rígidos do mesmo lote,
+   no mesmo servidor, falharem no mesmo ano. (d) O resultado de um dado e o
+   de uma moeda lançados juntos.
+
+### 2. Explicação
+
+3. Use a grade dos dois dados para explicar por que “a soma é 8” **não** é
+   independente de “o primeiro dado é par”, embora “a soma é 7” seja.
+4. Explique com o quadrado de área 1 por que, se $A$ (faixa vertical) e $B$
+   (faixa horizontal) são independentes, $A$ e $B^{c}$ também são.
+
+### 3. Aplicação direta
+
+5. $A$ e $B$ são independentes, com $P(A) = 0{,}25$ e $P(B) = 0{,}6$. Calcule
+   $P(A \cap B)$, $P(A \cup B)$ e $P(A^{c} \cap B^{c})$.
+6. Três servidores independentes ficam fora do ar 2% do tempo cada um.
+   Calcule a chance de os três estarem fora, a de os três estarem no ar e a
+   de pelo menos um estar fora.
+7. Um robô tenta adivinhar uma senha, e cada tentativa acerta com chance
+   $0{,}001$, independentemente das outras. Qual é a chance de pelo menos um
+   acerto em 500 tentativas?
+
+### 4. Variação
+
+8. Num aplicativo com 1 000 usuários, 300 pagam o plano premium ($A$), 400
+   usam a função de exportar ($B$) e 180 fazem as duas coisas. $A$ e $B$ são
+   independentes? Quanto vale $P(B \mid A)$, e o que ele diz?
+9. $A$ e $B$ são independentes, $P(A) = 0{,}5$ e $P(A \cup B) = 0{,}8$.
+   Quanto vale $P(B)$?
+10. Uma máquina produz peças defeituosas com chance de 1%, independentemente
+    de peça para peça. Qual é o menor número de peças para que a chance de
+    pelo menos uma defeituosa chegue a 50%?
+
+<details>
+<summary>Dica do exercício 9</summary>
+
+Escreva a inclusão e exclusão com $P(B) = p$ e troque $P(A \cap B)$ pelo
+produto. Sobra uma equação do primeiro grau em $p$.
+
+</details>
+
+<details>
+<summary>Dica do exercício 10</summary>
+
+Escreva a condição $1 - 0{,}99^n \ge 0{,}5$, isole a potência e use o
+logaritmo da
+[6.8 Equações exponenciais e logarítmicas](../../exponenciais-e-logaritmos/equacoes-exponenciais-e-logaritmicas).
+Cuidado: dividir por um logaritmo negativo inverte a desigualdade.
+
+</details>
+
+### 5. Problema misto
+
+11. Volte aos servidores com a mesma energia: $P(S_1) = P(S_2) = 0{,}01$ e
+    $P(S_2 \mid S_1) = 0{,}8$. Calcule a chance de **pelo menos um**
+    servidor estar fora e compare com o valor da hipótese de independência,
+    $0{,}0199$. O que a comparação mostra?
+12. Quatro testes instáveis e independentes falham à toa com chance $0{,}1$
+    cada. Qual é a chance de **exatamente um** falhar?
+
+<details>
+<summary>Dica do exercício 12</summary>
+
+Numa árvore de quatro níveis, conte as folhas com exatamente um $F$ (as
+[10.6 Combinações](../../analise-combinatoria/combinacoes) contam isso) e
+calcule o produto de uma delas. Todas têm o mesmo produto.
+
+</details>
+
+### 6. Justificativa
+
+13. Prove, pela inclusão e exclusão, que se $A$ e $B$ são independentes,
+    então $A^{c}$ e $B^{c}$ também são. (É outro caminho, diferente do da
+    lição.)
+14. Prove que um evento $A$ com $P(A) = 1$ é independente de qualquer
+    evento $B$.
+15. Um evento pode ser independente dele mesmo? Descubra exatamente quando.
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. O produto é $0{,}2 \times 0{,}5 = 0{,}1$. (a) Independentes, porque
+   $P(A \cap B) = 0{,}1$ é o produto. (b) Dependentes: são disjuntos com
+   chances positivas, e $0 \neq 0{,}1$. (c) Dependentes: $0{,}15 \neq 0{,}1$.
+   Se você marcou (b) como independente, reveja a seção dos disjuntos.
+2. (a) Boa hipótese: a bola volta e é misturada, então o globo está igual na
+   segunda retirada. (b) Não: sem devolução, a primeira copas tira uma copas
+   do baralho, e $P(\text{segunda copas} \mid \text{primeira copas}) = \frac{12}{51}$,
+   contra $\frac{13}{52}$ sem condição. (c) Não: discos do mesmo lote e do
+   mesmo servidor dividem causas de falha (defeito de fabricação, calor,
+   energia), como os servidores com a mesma energia. (d) Boa hipótese: um
+   objeto não influencia o outro.
+3. Na soma 8, a fração por coluna não é a mesma. A coluna 1 não tem nenhuma
+   casa de soma 8 (o segundo dado teria de ser 7), e cada coluna de 2 a 6 tem
+   uma. Nas colunas pares ficam 3 das 5 casas: $P(A \cap \text{soma 8}) = \frac{3}{36} = \frac{1}{12}$,
+   contra $P(A)\,P(\text{soma 8}) = \frac{1}{2} \times \frac{5}{36} = \frac{5}{72}$.
+   Dentro de $A$, a fração é $\frac{3}{18} = \frac{1}{6}$; no total,
+   $\frac{5}{36}$. Na soma 7, toda coluna tem exatamente uma casa, e a fração
+   é $\frac{1}{6}$ dentro e fora de $A$.
+4. $B^{c}$ é a faixa de cima, de altura $1 - P(B)$, que atravessa o
+   quadrado inteiro. A interseção com a faixa vertical $A$ é um retângulo de
+   largura $P(A)$ e altura $1 - P(B)$, com área $P(A)\,\big(1 - P(B)\big) = P(A)\,P(B^{c})$.
+   É a definição de independência para $A$ e $B^{c}$.
+5. $P(A \cap B) = 0{,}25 \times 0{,}6 = 0{,}15$;
+   $P(A \cup B) = 0{,}25 + 0{,}6 - 0{,}15 = 0{,}7$;
+   $P(A^{c} \cap B^{c}) = 0{,}75 \times 0{,}4 = 0{,}3$, que confere com
+   $1 - 0{,}7$. Se você achou $P(A \cup B) = 0{,}85$, esqueceu de subtrair a
+   interseção.
+6. Os três fora: $0{,}02^3 = 0{,}000008$. Os três no ar:
+   $0{,}98^3 = 0{,}941192$ (os complementos também são independentes).
+   Pelo menos um fora: $1 - 0{,}941192 = 0{,}058808$. Se você achou
+   $0{,}06$, somou as três chances: a soma conta mais de uma vez os casos
+   com mais de um servidor fora (erro comum 3).
+7. Nenhum acerto: $0{,}999^{500} \approx 0{,}6064$. Pelo menos um:
+   $1 - 0{,}6064 \approx 0{,}3936$. A soma $500 \times 0{,}001 = 0{,}5$ erra
+   para cima.
+8. $P(A \cap B) = 0{,}18$, e o produto é $0{,}3 \times 0{,}4 = 0{,}12$.
+   Dependentes. $P(B \mid A) = \frac{180}{300} = 0{,}6$, contra
+   $P(B) = 0{,}4$: entre os usuários premium, exportar é mais comum que no
+   total. A conta não diz que pagar o plano **causa** o uso da exportação
+   (pode ser o contrário, ou uma terceira razão); ela diz só que as chances
+   andam juntas.
+9. $0{,}8 = 0{,}5 + p - 0{,}5p = 0{,}5 + 0{,}5p$, então $0{,}5p = 0{,}3$ e
+   $p = 0{,}6$. Conferindo: $0{,}5 + 0{,}6 - 0{,}3 = 0{,}8$. Se você achou
+   $0{,}3$, usou $P(A \cup B) = P(A) + P(B)$, que só vale para disjuntos.
+10. A condição é $0{,}99^n \le 0{,}5$. Aplicando $\ln$ dos dois lados,
+    $n \ln 0{,}99 \le \ln 0{,}5$. Como $\ln 0{,}99 \approx -0{,}01005$ é
+    negativo, dividir por ele inverte a desigualdade:
+    $n \ge \frac{\ln 0{,}5}{\ln 0{,}99} \approx 68{,}97$. O menor inteiro é
+    **69**: $0{,}99^{68} \approx 0{,}5049$ ainda passa de $0{,}5$, e
+    $0{,}99^{69} \approx 0{,}4998$ não. Se você achou 50, usou
+    $n \times 0{,}01 = 0{,}5$, a soma do erro comum 3.
+11. Pela inclusão e exclusão,
+    $P(S_1 \cup S_2) = 0{,}01 + 0{,}01 - 0{,}008 = 0{,}012$, com
+    $P(S_1 \cap S_2) = 0{,}01 \times 0{,}8 = 0{,}008$ pela regra do produto. Com
+    independência, era $0{,}0199$. A mesma energia junta as quedas no mesmo
+    momento: o site cai muito mais (os dois juntos, $0{,}008$ contra
+    $0{,}0001$), mas o tempo com **algum** servidor fora diminui, porque as
+    horas de queda dos dois se sobrepõem.
+12. Há $C_{4,1} = 4$ folhas com exatamente um $F$ (a falha pode ser no
+    teste 1, 2, 3 ou 4), e cada uma tem produto $0{,}1 \times 0{,}9^3 = 0{,}0729$.
+    Total: $4 \times 0{,}0729 = 0{,}2916$. Se você achou $0{,}0729$, contou
+    uma ordem só; se achou $0{,}1$, esqueceu que os outros três precisam passar.
+13. “Nem $A$ nem $B$” é o complemento de “$A$ ou $B$”:
+    $A^{c} \cap B^{c} = (A \cup B)^{c}$. Então
+    $P(A^{c} \cap B^{c}) = 1 - P(A \cup B) = 1 - P(A) - P(B) + P(A)\,P(B)$,
+    usando a inclusão e exclusão e a independência na interseção. A
+    expressão $1 - P(A) - P(B) + P(A)\,P(B)$ é o produto
+    $\big(1 - P(A)\big)\big(1 - P(B)\big)$: distribua e confira. Logo
+    $P(A^{c} \cap B^{c}) = P(A^{c})\,P(B^{c})$.
+14. $B$ é a união disjunta de $A \cap B$ e $A^{c} \cap B$, então
+    $P(A \cap B) = P(B) - P(A^{c} \cap B)$. Como $A^{c} \cap B$ está dentro de
+    $A^{c}$, a chance dele não passa de $P(A^{c}) = 1 - 1 = 0$, e por isso é 0.
+    Sobra $P(A \cap B) = P(B) = 1 \times P(B) = P(A)\,P(B)$. Um evento
+    certo não traz informação nenhuma sobre os outros.
+15. $A \cap A = A$, então a condição é $P(A) = P(A)\,P(A)$, ou seja,
+    $P(A) - P(A)^2 = 0$, que fatora em $P(A)\,\big(1 - P(A)\big) = 0$. Um
+    produto é zero só quando um dos fatores é zero: $P(A) = 0$ ou
+    $P(A) = 1$. Só os eventos de chance 0 ou 1 são independentes deles
+    mesmos. Para qualquer outro, saber que $A$ aconteceu muda a chance de $A$
+    para 1.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** $A$ e $B$ são independentes quando saber de um não muda a
+  chance do outro. A definição é $P(A \cap B) = P(A)\,P(B)$, e, com
+  $P(B) > 0$, ela equivale a $P(A \mid B) = P(A)$.
+- **No desenho:** $A$ em faixa vertical e $B$ em faixa horizontal, e a
+  interseção é o retângulo do produto. Se $B$ fica torto, ocupando dentro de
+  $A$ uma fração diferente da que ocupa fora, os eventos são dependentes.
+- **Como saber:** com resultados para contar, compare a interseção com o
+  produto. Sem eles, a independência é uma hipótese do modelo, e uma causa
+  comum (a mesma energia) a destrói. Sem independência, use a regra do
+  produto da 12.3, $P(A \cap B) = P(A)\,P(B \mid A)$.
+- **Cuidados:** disjuntos com chances positivas são dependentes; com três ou
+  mais eventos, os pares não são suficientes; a moeda não tem memória.
+- **O que ela permite:** multiplicar chances. Complementos de independentes
+  são independentes, e em $n$ ensaios independentes,
+  $P(\text{nenhuma falha}) = (1 - p)^n$ e
+  $P(\text{pelo menos uma}) = 1 - (1 - p)^n$.
+- **Com o que se conecta:** a
+  [12.5 Probabilidade total e Bayes](./probabilidade-total-e-bayes) combina
+  dois exames com uma variação desta ideia; a
+  [12.9 Distribuição binomial](./distribuicao-binomial) conta sucessos em
+  ensaios independentes; a
+  [12.13 Distribuição conjunta](./distribuicao-conjunta) define a
+  independência de variáveis; e a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) explica por que
+  a frequência se aproxima da chance quando os ensaios são independentes.

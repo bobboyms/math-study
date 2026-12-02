@@ -1,0 +1,1380 @@
+---
+title: Variância e desvio-padrão
+---
+
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+import QuadradosDosDesvios from '@site/src/components/QuadradosDosDesvios';
+import AplicacoesMesmoRetorno from '@site/src/components/AplicacoesMesmoRetorno';
+import MarkovEmpurrar from '@site/src/components/MarkovEmpurrar';
+
+export const probsAplic = [0.05, 0.3, 0.3, 0.3, 0.05];
+export const aplicA = {botao: 'Aplicação A', valores: [4, 5, 6, 7, 8], probs: probsAplic};
+export const aplicB = {botao: 'Aplicação B', valores: [-14, -4, 6, 16, 26], probs: probsAplic};
+export const sextos = ['\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}', '\\tfrac{1}{6}'];
+export const dado = {botao: 'Dado', valores: [1, 2, 3, 4, 5, 6], probs: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6], probsTex: sextos};
+export const faceDado = {valores: [1, 2, 3, 4, 5, 6], probs: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6]};
+export const dobroDado = [1 / 6, 0, 1 / 6, 0, 1 / 6, 0, 1 / 6, 0, 1 / 6, 0, 1 / 6];
+
+# Variância e desvio-padrão
+
+## Problema motivador: duas aplicações com o mesmo retorno esperado
+
+Você tem R\$ 10 000 para aplicar por um ano e duas opções. O modelo da
+corretora resume o retorno de cada uma, em porcentagem no ano, nesta tabela:
+
+| chance | $0{,}05$ | $0{,}3$ | $0{,}3$ | $0{,}3$ | $0{,}05$ |
+|---|---|---|---|---|---|
+| retorno da aplicação A | $4\%$ | $5\%$ | $6\%$ | $7\%$ | $8\%$ |
+| retorno da aplicação B | $-14\%$ | $-4\%$ | $6\%$ | $16\%$ | $26\%$ |
+
+Chame de $A$ e de $B$ os retornos das duas aplicações. Com a esperança da
+[12.7 Esperança](./esperanca), cada valor vezes a sua chance, somados:
+
+$$
+\mathbb{E}[A] = 0{,}05 \times 4 + 0{,}3 \times 5 + 0{,}3 \times 6 + 0{,}3 \times 7 + 0{,}05 \times 8 = 0{,}2 + 1{,}5 + 1{,}8 + 2{,}1 + 0{,}4 = 6,
+$$
+
+$$
+\mathbb{E}[B] = 0{,}05 \times (-14) + 0{,}3 \times (-4) + 0{,}3 \times 6 + 0{,}3 \times 16 + 0{,}05 \times 26 = -0{,}7 - 1{,}2 + 1{,}8 + 4{,}8 + 1{,}3 = 6.
+$$
+
+As duas têm retorno esperado de $6\%$: R\$ 600 sobre os R\$ 10 000. Pela
+esperança, elas são iguais. A figura põe as duas distribuições na mesma régua.
+
+<AplicacoesMesmoRetorno
+  explorer="aplicacoes-motivador"
+  caption="O retorno das duas aplicações na mesma régua, em % no ano. A (tom 1) fica entre 4% e 8%; B (tom 3) vai de −14% a 26%. As chances são as mesmas nas duas, e as duas têm esperança 6% (linha tracejada)."
+/>
+
+Ninguém olha essa figura e acha que as aplicações são a mesma coisa. Com A, o
+ganho fica entre R\$ 400 e R\$ 800. Com B, o resultado vai de uma perda de
+R\$ 1 400 a um ganho de R\$ 2 600, e a chance de perder dinheiro é
+$0{,}05 + 0{,}3 = 0{,}35$. A esperança diz onde fica o centro da
+distribuição. Ela não diz nada sobre **quanto os valores se espalham em volta
+desse centro**.
+
+> **Pergunta central:** como resumir num único número quanto uma variável
+> aleatória costuma se afastar da sua esperança? E quanto vale esse número,
+> em reais, para A e para B?
+
+A seção **O desvio-padrão devolve a medida na unidade da variável** responde:
+o desvio-padrão de A é 1 ponto percentual, ou R\$ 100, e o de B é 10 pontos
+percentuais, ou R\$ 1 000. (Um **ponto percentual** é a diferença entre duas
+porcentagens: de $6\%$ para $7\%$ o retorno sobe 1 ponto percentual.)
+
+## Roteiro da lição
+
+1. Os desvios $X - \mu$, pesados pelas chances, sempre somam zero. Por isso a
+   média deles não mede espalhamento nenhum.
+2. A **variância** tira o sinal elevando cada desvio ao quadrado e faz a média
+   pesada: é a média das áreas dos quadrados dos desvios.
+3. O **desvio-padrão** é a raiz quadrada da variância: o lado do quadrado
+   médio, de volta à unidade da variável.
+4. A conta fica mais curta com $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$,
+   que sai da linearidade da esperança.
+5. Somar uma constante não muda a variância; multiplicar por $a$ multiplica a
+   variância por $a^2$ e o desvio-padrão por $\lvert a \rvert$.
+6. **Padronizar**, $\frac{X - \mu}{\sigma}$, é medir a distância à esperança
+   em desvios-padrão.
+7. A variância de uma soma não é, em geral, a soma das variâncias.
+8. **Markov:** se $X$ nunca é negativa, a chance de $X$ chegar a $a$ é no
+   máximo $\frac{\mathbb{E}[X]}{a}$.
+9. **Chebyshev:** se a variância é finita, a chance de $X$ ficar a $k$
+   desvios-padrão ou mais da esperança é no máximo $\frac{1}{k^2}$, qualquer
+   que seja a distribuição.
+
+## Para que isso serve?
+
+- **Risco em finanças.** O desvio-padrão do retorno de um investimento é o
+  que o mercado chama de **volatilidade**. Uma ação com volatilidade de
+  $25\%$ ao ano, com R\$ 40 000 aplicados nela, tem desvio-padrão de
+  $0{,}25 \times 40\,000 = 10\,000$ reais no ganho do ano.
+- **Controle de qualidade sem conhecer a distribuição.** Uma máquina faz
+  parafusos com comprimento médio de 20 mm e desvio-padrão de $0{,}1$ mm. Sem saber mais nada
+  sobre a forma da distribuição, a desigualdade de Chebyshev garante que pelo
+  menos $\frac{8}{9} \approx 88{,}9\%$ dos parafusos ficam a menos de
+  $0{,}3$ mm (três desvios) dos 20 mm.
+- **Deep learning: padronizar as entradas.** Antes do treino, é costume
+  padronizar cada coluna dos dados: subtrair a média e dividir pelo
+  desvio-padrão. Numa coluna de idades com média 40 e desvio 12, a idade 52
+  vira $\frac{52 - 40}{12} = 1$. Numa coluna de renda com média R\$ 5 000 e
+  desvio R\$ 2 000, a renda de R\$ 9 000 vira $\frac{9\,000 - 5\,000}{2\,000} = 2$.
+  Depois da conta, as duas colunas ficam na mesma escala: cada número diz
+  quantos desvios-padrão o valor está acima da média.
+- **Deep learning: a perda quadrática.** O erro quadrático médio da
+  [1.2 Aprender com exemplos](../../../deep-learning/do-classico-a-rede-neural/aprender-com-exemplos)
+  é uma média de quadrados de erros, como a variância. O exercício 16 mostra a
+  ligação: entre todos os números $c$, o que deixa $\mathbb{E}[(X - c)^2]$ menor
+  é $c = \mathbb{E}[X]$, e o que sobra é a variância. Num dado, prever
+  $3{,}5$ dá erro quadrático médio $\frac{35}{12} \approx 2{,}92$; prever 3
+  dá $\approx 3{,}17$.
+- **Dentro da matemática.** A [12.9 Distribuição binomial](./distribuicao-binomial)
+  calcula a variância do número de sucessos; a
+  [12.12 Distribuição normal](./distribuicao-normal) usa a padronização para
+  levar toda normal à normal padrão; a
+  [12.14 Covariância e correlação](./covariancia-e-correlacao) completa a
+  variância de uma soma; e a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) é provada com a
+  desigualdade de Chebyshev desta lição.
+
+## Ideias anteriores que voltam aqui
+
+**1. A esperança de uma função de $X$ ([12.7 Esperança](./esperanca)).** Num
+dado honesto, $X$ é a face de cima. Calcule $\mathbb{E}[X]$ e
+$\mathbb{E}[X^2]$. A segunda é igual a $\big(\mathbb{E}[X]\big)^2$?
+
+<details>
+<summary>Conferir</summary>
+
+Cada face tem chance $\frac{1}{6}$. A esperança é
+$\mathbb{E}[X] = \frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3{,}5$.
+Para $\mathbb{E}[X^2]$, a 12.7 manda pesar o valor da função em cada face,
+$\mathbb{E}[g(X)] = \sum_x g(x)\,p(x)$, com $g(x) = x^2$:
+
+$$
+\mathbb{E}[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6} \approx 15{,}17.
+$$
+
+E $\big(\mathbb{E}[X]\big)^2 = 3{,}5^2 = 12{,}25$. Os dois são diferentes:
+elevar ao quadrado dentro e fora da esperança dá resultados diferentes. Guarde
+a diferença, $\frac{91}{6} - \frac{49}{4} = \frac{35}{12} \approx 2{,}92$. Ela
+volta nesta lição com um nome.
+
+</details>
+
+**2. A linearidade da esperança ([12.7 Esperança](./esperanca)).** Se
+$\mathbb{E}[X] = 10$ e $\mathbb{E}[Y] = 4$, quanto vale
+$\mathbb{E}[3X - 2Y + 5]$? A conta precisa de $X$ e $Y$ independentes? E
+quanto vale a esperança de uma constante, como $\mathbb{E}[7]$?
+
+<details>
+<summary>Conferir</summary>
+
+Pela linearidade, $\mathbb{E}[3X - 2Y + 5] = 3 \times 10 - 2 \times 4 + 5 = 27$.
+A linearidade **não** precisa de independência: a 12.7 provou a regra somando
+resultado por resultado, sem perguntar como $X$ e $Y$ se relacionam. Uma
+constante é uma variável que vale o mesmo número em todo resultado, então
+$\mathbb{E}[7] = 7 \times 1 = 7$. Esse fato é usado o tempo todo nesta lição,
+com a esperança $\mu$ no lugar do 7: $\mu$ é um número fixo, não uma variável
+aleatória.
+
+</details>
+
+**3. Quadrado, raiz e valor absoluto
+([2.8 Potências](../../numeros-e-operacoes/potencias),
+[2.9 Raízes](../../numeros-e-operacoes/raizes) e
+[2.11 Valor absoluto](../../numeros-e-operacoes/valor-absoluto)).** Calcule
+$(-3)^2$, $3^2$, $\sqrt{(-3)^2}$ e $\sqrt{0{,}25}$.
+
+<details>
+<summary>Conferir</summary>
+
+$(-3)^2 = (-3) \times (-3) = 9$ e $3^2 = 9$: o quadrado apaga o sinal. Por
+isso $\sqrt{(-3)^2} = \sqrt{9} = 3$, que é $\lvert -3 \rvert$, e não $-3$. A
+regra da 2.11 é $\sqrt{x^2} = \lvert x \rvert$ para todo $x$ real. E
+$\sqrt{0{,}25} = 0{,}5$, porque $0{,}5 \times 0{,}5 = 0{,}25$. Repare que a
+raiz de um número entre 0 e 1 é **maior** que ele.
+
+</details>
+
+## Os desvios em relação à esperança sempre se cancelam
+
+A primeira ideia para medir o espalhamento é olhar, para cada valor, quanto
+ele se afasta da esperança. Esse afastamento, com sinal, é o **desvio**:
+$x - \mu$, em que $\mu = \mathbb{E}[X]$. Um valor acima da esperança tem
+desvio positivo; um valor abaixo tem desvio negativo.
+
+Na aplicação A, com $\mu = 6$, os desvios são $-2$, $-1$, $0$, $1$ e $2$. Na
+B, são $-20$, $-10$, $0$, $10$ e $20$. Os de B são dez vezes maiores, como a
+figura do motivador sugeria. O próximo passo natural é tirar a média dos
+desvios, pesada pelas chances. Antes de fazer a conta, preveja: a média dos
+desvios de B vai dar dez vezes a de A?
+
+<QuadradosDosDesvios
+  modo="desvios"
+  distribuicoes={[aplicA, aplicB, dado]}
+  explorer="desvios-se-cancelam"
+  caption="Em cima, as barras com a chance de cada valor. Embaixo, uma seta da esperança até cada valor: para a direita (tom 1) o desvio é positivo, para a esquerda (tom 2) é negativo. A tabela pesa cada desvio pela chance, e a soma dá 0 nas três distribuições."
+/>
+
+Para A, a conta é
+
+$$
+0{,}05 \times (-2) + 0{,}3 \times (-1) + 0{,}3 \times 0 + 0{,}3 \times 1 + 0{,}05 \times 2 = -0{,}1 - 0{,}3 + 0 + 0{,}3 + 0{,}1 = 0.
+$$
+
+Para B, os mesmos pesos multiplicam desvios dez vezes maiores, e a soma é
+$-1 - 3 + 0 + 3 + 1 = 0$. A previsão “dez vezes a de A” estava certa, mas dez
+vezes zero continua zero. Troque para o dado nos botões: os desvios são
+$-2{,}5$, $-1{,}5$, $-0{,}5$, $0{,}5$, $1{,}5$ e $2{,}5$, e a soma pesada dá 0
+de novo.
+
+Isso não é coincidência dos três exemplos. A média pesada dos desvios é a
+esperança da variável $X - \mu$, e a linearidade da 12.7 a calcula para
+qualquer $X$ que tenha esperança. A esperança de uma diferença é a diferença
+das esperanças, e $\mu$ é uma constante, com $\mathbb{E}[\mu] = \mu$:
+
+$$
+\mathbb{E}[X - \mu] = \mathbb{E}[X] - \mu = \mu - \mu = 0.
+$$
+
+> **Os desvios se cancelam.** Para toda variável aleatória $X$ com
+> esperança $\mu$, vale $\mathbb{E}[X - \mu] = 0$.
+
+A 12.7 descreveu a esperança como o ponto de equilíbrio da distribuição. A
+igualdade acima é essa mesma frase em símbolos: os desvios da esquerda,
+pesados pelas chances, equilibram exatamente os da direita. Por isso a média
+dos desvios dá 0 para uma variável concentrada como A e para uma espalhada
+como B, e não serve para distinguir as duas.
+
+O defeito está no sinal: um desvio de $-20$ e um de $+20$ se anulam, quando
+os dois contam como afastamento. Há dois jeitos de tirar o sinal:
+
+- tomar o valor absoluto do desvio, $\lvert x - \mu \rvert$;
+- elevar o desvio ao quadrado, $(x - \mu)^2$.
+
+Os dois funcionam. Com o valor absoluto, a média pesada das distâncias à
+esperança dá $0{,}8$ para A e $8$ para B (o **desvio médio absoluto**). A
+probabilidade usa quase sempre o quadrado, e a razão é a das contas que ele
+permite: a linearidade da esperança desmonta $(X - \mu)^2$ em pedaços (seção
+do atalho), e a 12.14 vai encontrar uma fórmula exata para o espalhamento de
+uma soma, coisa que o valor absoluto não tem. O resto desta lição segue o
+quadrado.
+
+<details>
+<summary>Confira: uma variável vale 0 ou 100, com chances 0,9 e 0,1. Quanto dá a média pesada dos desvios? E a média pesada das distâncias à esperança, sem sinal?</summary>
+
+A esperança é $\mu = 0{,}9 \times 0 + 0{,}1 \times 100 = 10$. Os desvios são
+$0 - 10 = -10$ e $100 - 10 = 90$. A média pesada deles é
+$0{,}9 \times (-10) + 0{,}1 \times 90 = -9 + 9 = 0$, como a regra garante.
+Sem sinal, as distâncias são 10 e 90, e a média pesada é
+$0{,}9 \times 10 + 0{,}1 \times 90 = 9 + 9 = 18$. O desvio pequeno e
+frequente equilibra o desvio grande e raro, mas os dois contam como
+afastamento.
+
+</details>
+
+## A variância é a média pesada dos quadrados dos desvios
+
+O quadrado de um número tem um desenho: $(x - \mu)^2$ é a área de um
+quadrado de lado $\lvert x - \mu \rvert$. A variância é construída com esse
+desenho, em cinco passos:
+
+1. calcule a esperança $\mu$;
+2. para cada valor $x$, meça o desvio $x - \mu$, o segmento que vai de $\mu$
+   até $x$ na reta;
+3. desenhe o quadrado que tem esse segmento como lado: a área dele é
+   $(x - \mu)^2$, sempre positiva ou zero;
+4. multiplique cada área pela chance $p(x)$ do valor;
+5. some tudo.
+
+A figura faz os passos 2 e 3 com cada valor: o segmento de $\mu$ até o valor
+desce e vira um quadrado. No fim aparece, tracejado, o **quadrado médio**,
+cuja área é a média pesada das áreas.
+
+<QuadradosDosDesvios
+  distribuicoes={[aplicA, aplicB, dado]}
+  explorer="quadrados-dos-desvios"
+  caption="Embaixo da reta, cada desvio vira um quadrado de verdade (tom 1), com um lado sobre a reta, de μ até o valor; o número no canto é a área, (x − μ)². O quadrado tracejado (tom 2) tem área igual à média das áreas, pesada pelas chances: é a variância. Ele aparece dos dois lados de μ, e o lado dele é o desvio-padrão σ."
+/>
+
+Na aplicação A, os quadrados têm áreas $4$, $1$, $0$, $1$ e $4$. Pesadas
+pelas chances,
+
+$$
+0{,}05 \times 4 + 0{,}3 \times 1 + 0{,}3 \times 0 + 0{,}3 \times 1 + 0{,}05 \times 4 = 0{,}2 + 0{,}3 + 0 + 0{,}3 + 0{,}2 = 1.
+$$
+
+Na B, as áreas são $400$, $100$, $0$, $100$ e $400$, e a média pesada é
+$20 + 30 + 0 + 30 + 20 = 100$. Os desvios de B eram 10 vezes os de A; as
+áreas são $10^2 = 100$ vezes, e a média pesada também. Troque os botões e
+compare os dois desenhos: em A, o quadrado médio coincide com o quadrado de
+lado 1; em B, com o de lado 10.
+
+> **Definição (variância).** Seja $X$ uma variável aleatória com esperança
+> $\mu = \mathbb{E}[X]$. A **variância** de $X$ é a esperança do quadrado do
+> desvio:
+>
+> $$
+> \operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \sum_x p(x)\,(x - \mu)^2,
+> $$
+>
+> com a soma sobre todos os valores possíveis $x$ de $X$.
+
+A soma é a regra $\mathbb{E}[g(X)] = \sum_x g(x)\,p(x)$ da 12.7, com
+$g(x) = (x - \mu)^2$. **Exemplo:** $\operatorname{Var}(A) = 1$ e
+$\operatorname{Var}(B) = 100$. **Contraexemplo:** a média dos quadrados dos
+valores, $\mathbb{E}[A^2]$, não é a variância. Ela mede quadrados das
+distâncias até o 0, e não até a esperança: para A, dá
+$0{,}05 \times 16 + 0{,}3 \times 25 + 0{,}3 \times 36 + 0{,}3 \times 49 + 0{,}05 \times 64 = 37$,
+um número grande para uma aplicação que quase não varia.
+
+Três consequências da definição:
+
+- **A variância nunca é negativa.** Cada parcela é um quadrado, que não é
+  negativo, vezes uma chance, que também não é. Uma soma de parcelas não
+  negativas não é negativa.
+- **Variância zero quer dizer que não há espalhamento nenhum.**
+  $\operatorname{Var}(X) = 0$ se e somente se $X$ vale $\mu$ com chance 1.
+  Num sentido: se $X$ vale $\mu$ com chance 1, todo desvio com chance
+  positiva é 0, e a soma dá 0. No outro sentido: uma soma de parcelas não
+  negativas só dá 0 quando cada parcela é 0. Então todo valor com chance
+  positiva tem $(x - \mu)^2 = 0$, ou seja, $x = \mu$.
+- **Desvios grandes pesam muito mais.** Um desvio de 20 tem área 400, quatro
+  vezes a de um desvio de 10. Em B, os dois valores extremos têm chance total
+  de só $0{,}1$, e mesmo assim dão 40 dos 100 da variância.
+
+A unidade da variância é estranha. Os desvios de A estão em pontos
+percentuais, e os quadrados, em pontos percentuais **ao quadrado**. Dizer que
+a variância de B é “100 pontos percentuais ao quadrado” não ajuda ninguém a
+decidir uma aplicação. A próxima seção resolve isso.
+
+**Como os artigos e os livros escrevem.** A variância também aparece como
+$\sigma^2$, e como $\sigma_X^2$ quando há mais de uma variável. Os artigos de
+aprendizado de máquina escrevem $\operatorname{Var}[X]$, com colchetes, como
+a esperança, e às vezes a definição na forma
+$\mathbb{E}_{x \sim p}\big[(x - \mu)^2\big]$, que se lê “a média de
+$(x - \mu)^2$ com $x$ sorteado de $p$”. Alguns livros escrevem $V(X)$. Todas
+essas escritas são o mesmo número.
+
+**Com infinitos valores, a variância pode não existir.** Até aqui as somas
+eram finitas. Quando $X$ tem infinitos valores possíveis, como nas
+distribuições da [12.10 Geométrica e Poisson](./geometrica-e-poisson), a soma
+da definição é uma série. Os termos dela não são negativos, então ela converge
+para um número ou cresce sem limite, e no segundo caso a variância é
+infinita. Isso acontece mesmo quando a esperança existe. Um exemplo:
+$p(k) = \frac{c}{k^3}$ para $k = 1, 2, 3, \ldots$, com a constante $c$ que
+faz a soma das chances dar 1. A esperança é $c\sum \frac{1}{k^2}$, uma série
+$p$ que converge; já $\mathbb{E}[X^2] = c\sum \frac{1}{k}$ é a série harmônica,
+que diverge ([9.54 Convergência de séries](../../calculo/calculo-3/convergencia-de-series)),
+e a soma da variância cresce sem limite junto com ela.
+Quando um resultado desta lição pede “variância finita”, é esse caso que ele
+deixa de fora. Toda variável com um número finito de valores tem variância
+finita.
+
+**Variância de dados não é esta.** Quando os números vêm de uma lista de
+dados observados, e não de uma distribuição conhecida, aparece uma variância
+com $n - 1$ no denominador (o chamado desvio amostral); alguns livros de
+aprendizado de máquina dividem por $n$ nessa conta. As duas existem, servem a
+propósitos diferentes e são assunto da Estatística, o curso que vem depois
+deste. A variância desta lição é a de uma distribuição, e não leva nenhuma
+das duas divisões.
+
+<details>
+<summary>Confira: um prêmio vale R\$ 0 ou R\$ 10, com chance 1/2 cada. Quanto vale a variância? E se as chances fossem 0,9 para R\$ 0 e 0,1 para R\$ 10?</summary>
+
+Com chances iguais, $\mu = 5$, e os desvios são $-5$ e $5$. Os dois
+quadrados têm área 25, e a média pesada é
+$\frac{1}{2} \times 25 + \frac{1}{2} \times 25 = 25$.
+
+Com $0{,}9$ e $0{,}1$, a esperança vira $\mu = 1$, e os desvios são $-1$ e
+$9$. As áreas são 1 e 81, e a média pesada é
+$0{,}9 \times 1 + 0{,}1 \times 81 = 0{,}9 + 8{,}1 = 9$. Os mesmos dois valores
+dão menos espalhamento quando um deles quase sempre acontece. Repare que a
+variância depende das chances, e não só dos valores possíveis.
+
+</details>
+
+## O desvio-padrão devolve a medida na unidade da variável
+
+A variância está na unidade ao quadrado porque é uma área. O lado de um
+quadrado está na unidade de comprimento. Então, para voltar à unidade da
+variável, pegue o lado do quadrado médio: a raiz quadrada da variância.
+
+> **Definição (desvio-padrão).** O **desvio-padrão** de $X$ é a raiz quadrada
+> não negativa da variância:
+>
+> $$
+> \sigma = \sqrt{\operatorname{Var}(X)}.
+> $$
+>
+> Ele está na mesma unidade de $X$. Quando há mais de uma variável, escreve-se
+> $\sigma_X$.
+
+O $\sigma$ é a letra grega sigma, minúscula. Ela explica a escrita
+$\sigma^2$ da variância: a variância é o quadrado do desvio-padrão.
+
+**Exemplo:** $\sigma_A = \sqrt{1} = 1$ ponto percentual e
+$\sigma_B = \sqrt{100} = 10$ pontos percentuais. No dado,
+$\sigma = \sqrt{35/12} \approx 1{,}71$. **Contraexemplo:** a variância de
+uma variável medida em metros não é um comprimento. Se
+$\operatorname{Var}(X) = 0{,}04$ m², o desvio-padrão é $0{,}2$ m, e não
+$0{,}04$ m.
+
+### Voltando às aplicações
+
+Agora o motivador tem resposta. A figura acrescenta, em cada aplicação, a
+faixa que vai de um desvio-padrão abaixo da esperança a um desvio-padrão
+acima: a faixa $\mu \pm \sigma$.
+
+<AplicacoesMesmoRetorno
+  faixa
+  explorer="aplicacoes-faixa"
+  caption="As mesmas duas distribuições, com a faixa μ ± σ de cada uma no tom 2: de 5% a 7% em A, de −4% a 16% em B. A faixa de B é dez vezes mais larga."
+/>
+
+Em reais, um ponto percentual de R\$ 10 000 é R\$ 100. Por isso o
+desvio-padrão do ganho é R\$ 100 em A e R\$ 1 000 em B. As duas aplicações
+prometem os mesmos R\$ 600 em média; o ganho de A costuma se afastar disso em
+uma escala de R\$ 100, e o de B, em uma escala de R\$ 1 000. Esse número é o
+que faltava para comparar as duas. (A seção sobre $aX + b$ vai justificar
+a passagem de pontos percentuais para reais.)
+
+Nos dois casos, a faixa $\mu \pm \sigma$ contém os três valores do meio, com
+chance $0{,}3 + 0{,}3 + 0{,}3 = 0{,}9$. Essa fração **não** é uma regra:
+no dado, a faixa $3{,}5 \pm 1{,}71$ vai de $1{,}79$ a $5{,}21$ e contém as
+faces 2, 3, 4 e 5, com chance $\frac{4}{6} \approx 0{,}67$. Cada
+distribuição põe uma fração diferente dentro da faixa. A garantia que vale
+para todas é a de Chebyshev, no fim da lição.
+
+**O desvio-padrão não é a distância média.** É tentador ler $\sigma$ como “a
+distância média até a esperança”. Essa distância média existe, é o desvio
+médio absoluto da seção anterior, e é outro número. No dado, as distâncias
+até $3{,}5$ são $2{,}5$, $1{,}5$, $0{,}5$, $0{,}5$, $1{,}5$ e $2{,}5$, com
+média $\frac{9}{6} = 1{,}5$; o desvio-padrão é $1{,}71$. Em A, a distância
+média é $0{,}8$ e o desvio-padrão é 1. O desvio-padrão sai maior porque o
+quadrado dá mais peso aos desvios grandes, e o exercício 14 prova que ele
+nunca fica abaixo da distância média. Na figura dos quadrados, $\sigma$ é o
+**lado do quadrado médio**, e não a média dos lados.
+
+<details>
+<summary>Confira: o tempo de entrega de uma loja tem variância de 2,25 dias ao quadrado. Qual é o desvio-padrão, e em que unidade?</summary>
+
+$\sigma = \sqrt{2{,}25} = 1{,}5$ dia, porque $1{,}5 \times 1{,}5 = 2{,}25$. O
+desvio-padrão está em dias, a unidade do tempo de entrega; a variância estava
+em dias ao quadrado.
+
+</details>
+
+## Um atalho para a conta: a média dos quadrados menos o quadrado da média
+
+No dado, a esperança é $3{,}5$, e todos os desvios têm meia unidade
+($-2{,}5$, $-1{,}5$, ...). Elevar cada um ao quadrado funciona, mas dá
+trabalho. Quando $\mu$ é uma fração, há um caminho mais curto.
+
+O que queremos é tirar $\mu$ de dentro da esperança, para que sobrem só
+esperanças de $X$ e de $X^2$, que se calculam direto da tabela. A ferramenta
+é a linearidade da 12.7, que vale para qualquer combinação de variáveis com
+números fixos na frente. Então primeiro abra o quadrado com o produto
+notável da [3.3 Produtos notáveis](../../algebra/produtos-notaveis),
+$(u - v)^2 = u^2 - 2uv + v^2$, com $u = X$ e $v = \mu$:
+
+$$
+(X - \mu)^2 = X^2 - 2\mu X + \mu^2.
+$$
+
+Do lado direito há três parcelas: $X^2$, que é uma variável; $X$
+multiplicado pelo número fixo $-2\mu$; e o número fixo $\mu^2$. A linearidade
+leva a esperança para dentro de cada parcela, com os números fixos para
+fora:
+
+$$
+\begin{array}{rcll}
+\operatorname{Var}(X) & = & \mathbb{E}[X^2 - 2\mu X + \mu^2] & \text{(o quadrado aberto)} \\[4pt]
+& = & \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2 & \text{(linearidade; } \mathbb{E}[\mu^2] = \mu^2\text{)} \\[4pt]
+& = & \mathbb{E}[X^2] - 2\mu \times \mu + \mu^2 & (\mathbb{E}[X] = \mu) \\[4pt]
+& = & \mathbb{E}[X^2] - \mu^2. &
+\end{array}
+$$
+
+O que mudou foi a escrita: em vez de um desvio por valor, a conta pede uma
+coluna de $x^2$ e uma subtração no fim. O número é o mesmo, porque cada
+passo trocou uma expressão por outra de mesmo valor.
+
+> **Fórmula da variância pelo segundo momento.** Para toda variável $X$ com
+> variância finita,
+>
+> $$
+> \operatorname{Var}(X) = \mathbb{E}[X^2] - \big(\mathbb{E}[X]\big)^2.
+> $$
+>
+> Em palavras: a média dos quadrados menos o quadrado da média.
+
+Confira no dado. A reativação calculou $\mathbb{E}[X^2] = \frac{91}{6}$ e
+$\mu^2 = \frac{49}{4}$. A diferença guardada lá,
+$\frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12}$, é a
+variância do dado, o mesmo número que a figura dos quadrados deu. Na
+aplicação A, a tabela ganha a coluna dos quadrados:
+
+| $x$ | $4$ | $5$ | $6$ | $7$ | $8$ |
+|---|---|---|---|---|---|
+| $p(x)$ | $0{,}05$ | $0{,}3$ | $0{,}3$ | $0{,}3$ | $0{,}05$ |
+| $x^2$ | $16$ | $25$ | $36$ | $49$ | $64$ |
+| $p(x)\,x^2$ | $0{,}8$ | $7{,}5$ | $10{,}8$ | $14{,}7$ | $3{,}2$ |
+
+A última linha soma $\mathbb{E}[A^2] = 37$, e $37 - 6^2 = 1$, a variância
+que a definição deu. O contraexemplo da seção anterior ($\mathbb{E}[A^2] = 37$
+não é a variância) aparece aqui como o primeiro termo da fórmula: falta
+subtrair o $\mu^2$.
+
+Uma consequência: como a variância nunca é negativa,
+$\mathbb{E}[X^2] \ge \big(\mathbb{E}[X]\big)^2$ para toda variável, com
+igualdade só quando $X$ vale $\mu$ com chance 1. É a desigualdade que a 12.7
+viu no dado, agora com o tamanho exato da diferença.
+
+Quando usar cada forma: a definição é melhor quando $\mu$ é um número
+redondo e há poucos valores, como em A e B; o atalho é melhor quando $\mu$ é
+uma fração, como no dado, ou quando $\mathbb{E}[X^2]$ já vem pronto.
+
+<details>
+<summary>Confira: uma variável tem E[X] = 2 e E[X²] = 5. Quanto valem a variância e o desvio-padrão? Pode existir uma variável com E[X] = 2 e E[X²] = 3?</summary>
+
+$\operatorname{Var}(X) = 5 - 2^2 = 1$ e $\sigma = 1$. Com
+$\mathbb{E}[X^2] = 3$, a conta daria $3 - 4 = -1$, uma variância negativa.
+Isso é impossível, então nenhuma variável tem esses dois números. Uma
+variância negativa numa conta sua sempre denuncia um erro.
+
+</details>
+
+## Somar não muda a variância; multiplicar por $a$ a multiplica por $a^2$
+
+Duas mudanças de escala aparecem o tempo todo: trocar a origem (somar uma
+constante $b$ a todos os valores) e trocar a unidade (multiplicar todos os
+valores por $a$). A variável nova é $Y = aX + b$.
+
+Antes da conta, pense no desenho. Somar $b$ empurra todos os valores e a
+esperança juntos, pela mesma distância. Os segmentos de $\mu$ até cada valor
+não mudam, e os quadrados também não. Multiplicar por $a$ estica cada
+segmento pelo fator $\lvert a \rvert$, e um quadrado com o lado esticado por
+$\lvert a \rvert$ tem a área multiplicada por $a^2$. Mova os deslizantes.
+
+<QuadradosDosDesvios
+  escala
+  distribuicoes={[dado]}
+  explorer="variancia-ax-mais-b"
+  caption="Y = aX + b, com X a face de um dado. A reta está sempre centrada na esperança de Y, na mesma escala. Mudar b só troca os números da régua: os quadrados não mudam. Mudar a estica os lados por |a| e as áreas por a². Com a negativo, os valores trocam de lado, e as áreas ficam as mesmas."
+/>
+
+Agora a conta, que confirma o desenho. Pela linearidade,
+$\mathbb{E}[aX + b] = a\mu + b$. O desvio de $Y$ é
+
+$$
+Y - \mathbb{E}[Y] = (aX + b) - (a\mu + b) = aX - a\mu = a(X - \mu).
+$$
+
+O $b$ desapareceu, porque entrou nos dois termos e se cancelou. O quadrado
+do desvio é $a^2(X - \mu)^2$, e a esperança dele, com o número fixo $a^2$
+para fora, é $a^2\,\mathbb{E}[(X - \mu)^2]$.
+
+> **Variância de $aX + b$.** Para toda variável $X$ com variância finita e
+> quaisquer números reais $a$ e $b$,
+>
+> $$
+> \operatorname{Var}(aX + b) = a^2\operatorname{Var}(X), \qquad \sigma_{aX + b} = \lvert a \rvert\,\sigma_X.
+> $$
+
+O desvio-padrão sai da raiz: $\sqrt{a^2\operatorname{Var}(X)} = \sqrt{a^2}\,\sqrt{\operatorname{Var}(X)}$,
+e $\sqrt{a^2} = \lvert a \rvert$ pela regra da 2.11. Por isso aparece o
+valor absoluto: multiplicar por $-2$ inverte a ordem dos valores, mas
+espalha tanto quanto multiplicar por $2$. No dado, com $a = -2$ e $b = 3$,
+$\operatorname{Var}(Y) = 4 \times \frac{35}{12} = \frac{35}{3} \approx 11{,}67$
+e $\sigma_Y = 2 \times 1{,}71 \approx 3{,}42$.
+
+**As aplicações outra vez.** Compare os valores de A e de B coluna por
+coluna: $4 \to -14$, $5 \to -4$, $6 \to 6$, $7 \to 16$, $8 \to 26$. Em cada
+coluna, o desvio de B é 10 vezes o de A: $B - 6 = 10(A - 6)$, ou seja,
+$B = 10A - 54$. A regra dá $\operatorname{Var}(B) = 10^2 \times 1 = 100$ e
+$\sigma_B = 10$, os números da figura dos quadrados.
+
+E a passagem para reais: com R\$ 10 000 aplicados, cada ponto percentual de
+retorno vale R\$ 100, então o ganho em reais é $G = 100B$. A esperança é
+$\mathbb{E}[G] = 100 \times 6 = 600$ reais, e o desvio-padrão é
+$\sigma_G = 100 \times 10 = 1\,000$ reais. A variância seria
+$100^2 \times 100 = 1\,000\,000$ reais ao quadrado, que é outro motivo para
+relatar o desvio-padrão.
+
+<details>
+<summary>Confira: Var(X) = 9. Quanto valem Var(X + 100), Var(−X), Var(2X) e o desvio-padrão de −3X?</summary>
+
+$\operatorname{Var}(X + 100) = 9$: somar não muda nada.
+$\operatorname{Var}(-X) = (-1)^2 \times 9 = 9$: trocar o sinal espelha os
+valores, sem espalhar. $\operatorname{Var}(2X) = 4 \times 9 = 36$. O
+desvio-padrão de $X$ é 3, e o de $-3X$ é $\lvert -3 \rvert \times 3 = 9$. Se
+você achou $-9$, esqueceu o valor absoluto: desvio-padrão nunca é negativo.
+
+</details>
+
+## Padronizar é medir a distância em desvios-padrão
+
+Um retorno de $8\%$ em A e um de $26\%$ em B são os dois o valor mais alto
+de cada aplicação. Em pontos percentuais, eles estão a 2 e a 20 da
+esperança. Mas cada um está a **dois desvios-padrão** acima da esperança da
+sua aplicação. Medir a distância em desvios-padrão é usar uma régua que se
+ajusta ao espalhamento de cada variável.
+
+O gesto tem dois passos:
+
+1. subtraia a esperança: $X - \mu$ mede a distância até o centro, com sinal;
+2. divida pelo desvio-padrão: $\frac{X - \mu}{\sigma}$ conta quantos
+   desvios-padrão cabem nessa distância.
+
+> **Definição (padronização).** Se $X$ tem esperança $\mu$ e desvio-padrão
+> $\sigma > 0$, a variável **padronizada** de $X$ é
+>
+> $$
+> Z = \frac{X - \mu}{\sigma}.
+> $$
+>
+> Ela tem $\mathbb{E}[Z] = 0$ e $\operatorname{Var}(Z) = 1$.
+
+A prova usa a seção anterior. Escreva $Z = \frac{1}{\sigma}X - \frac{\mu}{\sigma}$,
+que é $aX + b$ com $a = \frac{1}{\sigma}$ e $b = -\frac{\mu}{\sigma}$. Então
+$\mathbb{E}[Z] = \frac{1}{\sigma}\mu - \frac{\mu}{\sigma} = 0$ e
+$\operatorname{Var}(Z) = \frac{1}{\sigma^2}\sigma^2 = 1$.
+
+A figura mostra a mesma distribuição em duas réguas alinhadas: a de cima, em
+pontos percentuais; a de baixo, em desvios-padrão. Troque a aplicação.
+
+<AplicacoesMesmoRetorno
+  modo="regua"
+  explorer="padronizacao-regua"
+  caption="Em cima, o retorno em %; embaixo, o mesmo valor em desvios-padrão, z = (x − 6)/σ. Trocar de A para B muda só os números da régua de cima: na régua de desvios, as duas aplicações têm o mesmo desenho, com a faixa μ ± σ indo de −1 a 1."
+/>
+
+Em A, $z = \frac{x - 6}{1}$; em B, $z = \frac{x - 6}{10}$. Os dois levam
+os cinco valores para $-2$, $-1$, $0$, $1$, $2$, com as mesmas chances.
+Depois de padronizadas, as duas aplicações têm a mesma distribuição. Isso
+acontece aqui porque B é A esticada em volta de 6. Em geral, a padronização
+tira só a posição e a escala: duas distribuições de formatos diferentes
+continuam diferentes depois dela.
+
+**Exemplo:** num grupo de adultos com altura média de 170 cm e desvio-padrão
+de 10 cm, a altura de 185 cm tem $z = \frac{185 - 170}{10} = 1{,}5$: um
+desvio e meio acima da média. **Contraexemplo:** uma variável constante tem
+$\sigma = 0$, e a divisão por $\sigma$ não existe. Ela não tem padronização,
+o que faz sentido: não há escala de espalhamento para medir a distância.
+
+Dois cuidados de leitura. Primeiro, padronizar não muda a forma da
+distribuição: $Z$ tem esperança 0 e variância 1, mas não fica “normal” por
+isso. A normal padrão da [12.12 Distribuição normal](./distribuicao-normal) é
+um caso particular de variável com esperança 0 e variância 1. Segundo, o
+número $z$ é a escrita que a Estatística e o deep learning usam para dizer
+“quantos desvios acima da média” (o escore $z$).
+
+<details>
+<summary>Confira: com média 170 cm e desvio-padrão 10 cm, qual é o z de uma altura de 155 cm? Que altura tem z = 0,8?</summary>
+
+$z = \frac{155 - 170}{10} = -1{,}5$: um desvio e meio **abaixo** da média
+(o sinal diz o lado). Para o caminho de volta, desfaça os dois passos na
+ordem contrária: multiplique por $\sigma$ e some $\mu$. A altura é
+$170 + 0{,}8 \times 10 = 178$ cm.
+
+</details>
+
+## A variância de uma soma não é, em geral, a soma das variâncias
+
+A esperança de uma soma é sempre a soma das esperanças. Seria natural
+esperar o mesmo da variância. Três somas feitas com dados mostram que não é
+assim. Em todas, cada parcela é a face de um dado honesto, com variância
+$\frac{35}{12}$. Então a soma das variâncias das parcelas é sempre
+$\frac{35}{12} + \frac{35}{12} = \frac{35}{6} \approx 5{,}83$.
+
+**Caso 1: o mesmo dado duas vezes, $X + X = 2X$.** Pela seção anterior,
+$\operatorname{Var}(2X) = 4 \times \frac{35}{12} = \frac{35}{3} \approx 11{,}67$,
+o **dobro** de $\frac{35}{6}$.
+
+**Caso 2: dois dados lançados separadamente, $X_1 + X_2$.** A distribuição
+da soma vem dos 36 resultados da
+[10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade):
+a soma $s$ aparece 1, 2, 3, 4, 5, 6, 5, 4, 3, 2 e 1 vezes, de $s = 2$ a
+$s = 12$. A esperança é 7, e
+
+$$
+\mathbb{E}[S^2] = \frac{4 \times 1 + 9 \times 2 + 16 \times 3 + 25 \times 4 + 36 \times 5 + 49 \times 6 + 64 \times 5 + 81 \times 4 + 100 \times 3 + 121 \times 2 + 144 \times 1}{36} = \frac{1\,974}{36} = \frac{329}{6}.
+$$
+
+Pelo atalho, $\operatorname{Var}(X_1 + X_2) = \frac{329}{6} - 49 = \frac{329 - 294}{6} = \frac{35}{6}$.
+Aqui a soma das variâncias **acerta**.
+
+**Caso 3: a face de cima mais a face de baixo.** Num dado comum, as faces
+opostas somam 7. Se $X$ é a face de cima, a de baixo é $Y = 7 - X$, com
+$\operatorname{Var}(Y) = (-1)^2\operatorname{Var}(X) = \frac{35}{12}$. Mas
+$X + Y = 7$ em todo lançamento, e uma constante tem variância **zero**.
+
+As figuras mostram os dois primeiros casos com a mesma esperança, 7, e a
+faixa $\mu \pm \sigma$.
+
+<DistribuicaoBarras
+  valores={[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+  probs={dobroDado}
+  nome="2X"
+  tex={null}
+  esperanca
+  faixaSigma
+  x={[2, 12]}
+  yMax={0.2}
+  explorer="soma-mesmo-dado"
+  caption="Caso 1: 2X, o mesmo dado contado duas vezes. Só os pares aparecem, cada um com chance 1/6, e a faixa μ ± σ é larga: σ ≈ 3,42."
+/>
+
+<DistribuicaoBarras
+  familia="soma"
+  n={2}
+  parcela={faceDado}
+  nome="X_1 + X_2"
+  tex=""
+  esperanca
+  faixaSigma
+  x={[2, 12]}
+  yMax={0.2}
+  explorer="soma-dois-dados"
+  caption="Caso 2: dois dados lançados separadamente. Os valores do meio ficam mais prováveis, e a faixa μ ± σ é mais estreita: σ ≈ 2,42."
+/>
+
+No caso 1, as duas parcelas sobem e descem juntas, e os desvios se somam
+sempre no mesmo sentido. No caso 2, um dado alto às vezes vem com um dado
+baixo, e os desvios se compensam em parte. No caso 3, eles se compensam
+sempre, porque a face de baixo sobe exatamente quanto a de cima desce. A
+variância da soma depende de **como as parcelas se relacionam**, e não só da
+variância de cada uma.
+
+> **Cuidado.** $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$
+> **não** vale em geral. Com $Y = X$, o lado esquerdo é
+> $4\operatorname{Var}(X)$, e o direito, $2\operatorname{Var}(X)$.
+
+A [12.14 Covariância e correlação](./covariancia-e-correlacao) mostra qual
+condição sobre $X$ e $Y$ faz a igualdade valer, e qual termo falta nos outros
+casos. Até lá, a variância de uma soma se calcula pela distribuição da soma,
+como no caso 2.
+
+O mesmo cuidado vale para os desvios-padrão. No caso 2,
+$\sigma_{X_1 + X_2} = \sqrt{35/6} \approx 2{,}42$, enquanto
+$\sigma_{X_1} + \sigma_{X_2} \approx 1{,}71 + 1{,}71 = 3{,}42$. No caso 1,
+$\sigma_{2X} = 2\sigma_X \approx 3{,}42$, e a soma dos desvios-padrão
+coincide. Somar desvios-padrão não é regra: às vezes acerta, às vezes não.
+
+<details>
+<summary>Confira: com X a face de um dado, quanto vale Var(X + (−X))? E Var(X) + Var(−X)?</summary>
+
+$X + (-X) = 0$ em todo lançamento, então a variância é 0. Já
+$\operatorname{Var}(X) + \operatorname{Var}(-X) = \frac{35}{12} + \frac{35}{12} = \frac{35}{6}$.
+É mais um caso em que a soma das variâncias erra, como o das faces opostas.
+
+</details>
+
+## Markov: só com a esperança, a cauda já tem um teto
+
+A **cauda** de uma distribuição é a parte dos valores longe do centro; nesta
+seção, a dos valores grandes. Uma pequena empresa recebe, em média, 2
+chamados de suporte por hora. Ninguém
+mediu a distribuição inteira; só a média é conhecida. Dá para dizer alguma
+coisa sobre a chance de uma hora com 10 chamados ou mais?
+
+Conte antes de fazer qualquer fórmula. Imagine que $20\%$ das horas tivessem
+10 chamados ou mais. Só essas horas já contribuiriam com pelo menos
+$0{,}2 \times 10 = 2$ para a média. As outras horas contribuem com 0 ou
+mais, porque nenhuma hora tem chamados negativos. Então a média seria pelo
+menos 2. Se a fração passasse de $20\%$, a média passaria de 2, o que não
+acontece. Conclusão: a chance de 10 ou mais é no máximo
+$0{,}2 = \frac{2}{10}$.
+
+O raciocínio usou só duas coisas: a esperança e o fato de os valores nunca
+serem negativos.
+
+> **Desigualdade de Markov.** Se $X$ nunca é negativa (todo valor possível
+> de $X$ é $\ge 0$) e $a > 0$, então
+>
+> $$
+> P(X \ge a) \le \frac{\mathbb{E}[X]}{a}.
+> $$
+
+A figura mostra a prova com uma distribuição concreta de chamados por hora,
+com esperança 2. A animação troca cada valor por um valor menor ou igual:
+os valores a partir de $a$ escorregam até $a$, e os valores abaixo de $a$
+escorregam até 0.
+
+<MarkovEmpurrar
+  valores={[0, 1, 2, 3, 4, 5, 6]}
+  probs={[0.2, 0.26, 0.2, 0.15, 0.1, 0.05, 0.04]}
+  a={4}
+  explorer="markov-empurrar"
+  caption="Chamados por hora, com chances 0,2; 0,26; 0,2; 0,15; 0,1; 0,05; 0,04 para 0 a 6 chamados (esperança 2). As barras a partir de a (tom 2) escorregam até a; as de baixo (tom 1) escorregam até 0. Nenhuma barra vai para a direita, então a esperança (triângulo) só pode descer: a × P(X ≥ a) ≤ E[X]."
+/>
+
+Com $a = 4$, as barras de 4, 5 e 6 chamados têm chance total
+$0{,}1 + 0{,}05 + 0{,}04 = 0{,}19$ e vão todas para o 4. As outras vão para
+o 0. A variável nova vale 4 com chance $0{,}19$ e 0 com o resto, e a
+esperança dela é $4 \times 0{,}19 = 0{,}76$, abaixo de 2. Markov dá
+$P(X \ge 4) \le \frac{2}{4} = 0{,}5$, e a chance real nesta distribuição é
+$0{,}19$. Mova o deslizante para ver outros valores de $a$.
+
+**A prova, passo a passo.** A variável nova da figura tem um nome: é
+$Y = a\,\mathbf{1}_{\{X \ge a\}}$, o número $a$ vezes a indicadora do evento
+“$X \ge a$” da 12.7 (a indicadora vale 1 quando o evento acontece e 0 quando
+não acontece).
+
+1. **Em cada resultado, $Y \le X$.** Há dois casos. Se $X \ge a$, a
+   indicadora vale 1, e $Y = a \le X$. Se $X \lt a$, a indicadora vale 0, e
+   $Y = 0 \le X$, porque $X$ nunca é negativa. **É aqui que a hipótese
+   $X \ge 0$ entra.**
+2. **Se $Y \le X$ em cada resultado, então $\mathbb{E}[Y] \le \mathbb{E}[X]$.**
+   Pela linearidade, $\mathbb{E}[X] - \mathbb{E}[Y] = \mathbb{E}[X - Y]$. Na
+   soma por resultados da 12.7, $\mathbb{E}[X - Y] = \sum_\omega \big(X(\omega) - Y(\omega)\big)\,P(\{\omega\})$,
+   e cada parcela é um número $\ge 0$ vezes um peso $\ge 0$. A soma não é
+   negativa.
+3. **A esperança de $Y$.** Pela linearidade e pela regra
+   $\mathbb{E}[\mathbf{1}_A] = P(A)$ da 12.7,
+   $\mathbb{E}[Y] = a\,\mathbb{E}[\mathbf{1}_{\{X \ge a\}}] = a\,P(X \ge a)$.
+4. **Junte.** Os passos 2 e 3 dão $a\,P(X \ge a) \le \mathbb{E}[X]$. Como
+   $a > 0$, dividir os dois lados por $a$ não inverte a desigualdade, e
+   sai $P(X \ge a) \le \frac{\mathbb{E}[X]}{a}$.
+
+**Sem $X \ge 0$, a desigualdade falha.** Uma aposta paga $+10$ ou $-10$
+reais, com chance $\frac{1}{2}$ cada. A esperança é 0, e Markov diria
+$P(X \ge 5) \le \frac{0}{5} = 0$. Mas $P(X \ge 5) = \frac{1}{2}$. Na prova, o
+passo 1 quebra: quando $X = -10$, $Y = 0$ é **maior** que $X$.
+
+Markov é folgada para a maioria das distribuições (na figura, $0{,}19$
+contra $0{,}5$), porque usa só a esperança. Ela é exata quando $X$ vale só 0
+ou $a$, porque aí a animação não move nada. E ela só informa alguma coisa
+quando $a$ passa de $\mathbb{E}[X]$: com $a$ menor que a esperança, o teto
+$\frac{\mathbb{E}[X]}{a}$ passa de 1.
+
+<details>
+<summary>Confira: o tempo de carregamento de uma página nunca é negativo e tem média de 1,5 s. Que teto Markov dá para a chance de 6 s ou mais? E para a chance de 1 s ou mais?</summary>
+
+$P(T \ge 6) \le \frac{1{,}5}{6} = 0{,}25$. Para 1 s, o teto seria
+$\frac{1{,}5}{1} = 1{,}5$, maior que 1, e uma chance nunca passa de 1:
+Markov não diz nada ali, porque $1 \lt 1{,}5 = \mathbb{E}[T]$.
+
+</details>
+
+## Chebyshev: com a esperança e o desvio-padrão, um teto para os dois lados
+
+Markov fala de uma variável que não é negativa, e só do lado de cima. A
+pergunta do espalhamento é outra: qual a chance de $X$ cair longe da
+esperança, para cima **ou** para baixo? A ideia é aplicar Markov a uma
+variável que nunca é negativa e que cresce com a distância até $\mu$: o
+quadrado do desvio, $(X - \mu)^2$.
+
+Fixe um número $c > 0$. O passo que precisa de cuidado é trocar o evento
+“$\lvert X - \mu \rvert \ge c$” pelo evento “$(X - \mu)^2 \ge c^2$”. Os dois
+são o mesmo evento: $\lvert X - \mu \rvert$ e $c$ não são negativos, e entre
+números não negativos elevar ao quadrado preserva a ordem
+($\lvert X - \mu \rvert \ge c$ acontece exatamente quando
+$\lvert X - \mu \rvert^2 \ge c^2$, e $\lvert X - \mu \rvert^2 = (X - \mu)^2$).
+Agora Markov, com a variável $(X - \mu)^2 \ge 0$ e o número $c^2 > 0$:
+
+$$
+P\big(\lvert X - \mu \rvert \ge c\big) = P\big((X - \mu)^2 \ge c^2\big) \le \frac{\mathbb{E}[(X - \mu)^2]}{c^2} = \frac{\sigma^2}{c^2}.
+$$
+
+A esperança no numerador é, pela definição, a variância.
+
+> **Desigualdade de Chebyshev.** Se $X$ tem esperança $\mu$ e variância
+> $\sigma^2$ finita, então, para todo $c > 0$,
+>
+> $$
+> P\big(\lvert X - \mu \rvert \ge c\big) \le \frac{\sigma^2}{c^2}.
+> $$
+>
+> Com $\sigma > 0$ e a distância medida em desvios-padrão, $c = k\sigma$
+> com $k > 0$:
+>
+> $$
+> P\big(\lvert X - \mu \rvert \ge k\sigma\big) \le \frac{1}{k^2}.
+> $$
+
+Com $k = 2$, o teto é $\frac{1}{4}$: **no máximo $25\%$ da chance fica a
+dois desvios-padrão ou mais da esperança**. Pelo complemento, pelo menos
+$75\%$ fica a menos de dois desvios. Com $k = 3$, no máximo
+$\frac{1}{9} \approx 11{,}1\%$ fica a três desvios ou mais. Com $k \le 1$,
+o teto $\frac{1}{k^2}$ é 1 ou mais, e a desigualdade não diz nada.
+
+As hipóteses têm motivo. A variância precisa ser finita para o teto ser um
+número. E a segunda forma pede $\sigma > 0$: se $\sigma = 0$, então
+$k\sigma = 0$, o evento “$\lvert X - \mu \rvert \ge 0$” acontece sempre, e
+a chance 1 passaria do teto $\frac{1}{k^2}$ para qualquer $k > 1$.
+
+A primeira figura testa a desigualdade na aplicação B, com $k = 2$: a faixa
+cinza vai de $\mu - 2\sigma = -14$ a $\mu + 2\sigma = 26$, e o evento é
+$\lvert B - 6 \rvert \ge 20$.
+
+<DistribuicaoBarras
+  valores={[-14, -4, 6, 16, 26]}
+  probs={probsAplic}
+  nome="B"
+  tex={null}
+  faixaSigma={2}
+  evento={(x) => Math.abs(x - 6) >= 20}
+  eventoTex={'P(\\lvert B - 6 \\rvert \\ge 20)'}
+  explorer="chebyshev-aplicacao-b"
+  caption="Aplicação B, com a faixa μ ± 2σ, de −14% a 26%. As barras do evento (tom 2) são as das pontas, a 20 pontos percentuais da esperança: chance 0,1, bem abaixo do teto de Chebyshev, 1/4."
+/>
+
+Na aplicação B, a chance de ficar a dois desvios ou mais é $0{,}1$, e
+Chebyshev garante só “no máximo $0{,}25$”. A próxima figura mostra que o
+teto não pode ser melhorado sem saber mais sobre a distribuição. Ela tem
+esperança 0 e desvio-padrão 1, e põe exatamente $\frac{1}{4}$ da chance a
+dois desvios: valores $-2$, $0$ e $2$, com chances $\frac{1}{8}$,
+$\frac{3}{4}$ e $\frac{1}{8}$. A variância é
+$\frac{1}{8} \times 4 + \frac{3}{4} \times 0 + \frac{1}{8} \times 4 = 1$.
+
+<DistribuicaoBarras
+  valores={[-2, 0, 2]}
+  probs={[0.125, 0.75, 0.125]}
+  faixaSigma={2}
+  evento={(x) => Math.abs(x) >= 2}
+  eventoTex={'P(\\lvert X \\rvert \\ge 2)'}
+  tex={null}
+  explorer="chebyshev-exata"
+  caption="Valores −2, 0 e 2, com chances 1/8, 3/4 e 1/8: uma distribuição com esperança 0 e desvio-padrão 1 que põe 1/8 + 1/8 = 1/4 da chance exatamente a dois desvios (tom 2). Aqui a desigualdade de Chebyshev vira igualdade."
+/>
+
+Chebyshev é folgada para as distribuições comuns: ela vale para
+**qualquer** distribuição com variância finita, inclusive essa, que foi
+montada para encostar no teto. Para a normal da
+[12.12 Distribuição normal](./distribuicao-normal), a chance a dois desvios
+ou mais fica perto de $4{,}55\%$, contra o teto de $25\%$. A vantagem de
+Chebyshev é não precisar saber a forma da distribuição, e é essa vantagem que
+a [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) usa.
+
+<details>
+<summary>Confira: X tem esperança 100 e desvio-padrão 8. Que teto Chebyshev dá para P(|X − 100| ≥ 20)? E que garantia ele dá para a chance de X ficar entre 84 e 116, sem as pontas?</summary>
+
+Com $c = 20$: $P(\lvert X - 100 \rvert \ge 20) \le \frac{8^2}{20^2} = \frac{64}{400} = 0{,}16$.
+Na outra forma, $20 = 2{,}5 \times 8$, e $\frac{1}{2{,}5^2} = \frac{1}{6{,}25} = 0{,}16$,
+o mesmo número.
+
+O intervalo de 84 a 116 é $100 \pm 16$, ou seja, $100 \pm 2\sigma$. Ficar
+dentro dele, sem as pontas, é o complemento de $\lvert X - 100 \rvert \ge 16$, que tem
+chance no máximo $\frac{1}{4}$. Então $P(84 \lt X \lt 116) \ge 1 - \frac{1}{4} = 0{,}75$.
+
+</details>
+
+## Exemplos resolvidos
+
+### Exemplo 1: a variância de uma indicadora
+
+Um anúncio é clicado com chance $0{,}03$. Seja $X = 1$ se ele for clicado e
+$X = 0$ se não for. Calcule a variância e o desvio-padrão de $X$, e
+descubra para que chance de clique a variância seria a maior possível.
+
+**Previsão:** $X$ quase sempre vale 0, e o valor 1 é raro. O espalhamento
+deve ser pequeno.
+
+$X$ é a indicadora do evento “clicou”, e $\mathbb{E}[X] = 0{,}03$ pela regra
+da indicadora. Para o atalho, falta $\mathbb{E}[X^2]$. Como $0^2 = 0$ e
+$1^2 = 1$, a variável $X^2$ é a própria $X$, e
+$\mathbb{E}[X^2] = 0{,}03$. Então
+
+$$
+\operatorname{Var}(X) = 0{,}03 - 0{,}03^2 = 0{,}03 - 0{,}0009 = 0{,}0291, \qquad \sigma = \sqrt{0{,}0291} \approx 0{,}171.
+$$
+
+A mesma conta com uma chance $p$ qualquer dá
+$\operatorname{Var}(X) = p - p^2 = p(1 - p)$. Como função de $p$, é uma
+parábola com a boca para baixo, que zera em $p = 0$ e em $p = 1$, e o
+vértice fica no meio, $p = \frac{1}{2}$
+([5.7 Função quadrática](../../funcoes/funcao-quadratica)). A variância
+máxima é $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. Faz sentido: com
+chance $\frac{1}{2}$ não há valor “de sempre”, e o resultado é o mais
+imprevisível possível. A
+[12.9 Distribuição binomial](./distribuicao-binomial) usa essa variável
+como peça.
+
+### Exemplo 2: trocar a unidade
+
+**Pause e tente.** A temperatura de uma estufa ao meio-dia tem esperança de
+$20$ °C e desvio-padrão de $5$ °C. Em graus Fahrenheit, $F = 1{,}8C + 32$.
+Quanto valem a esperança, a variância e o desvio-padrão em Fahrenheit?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** o $+32$ muda a esperança, mas não o espalhamento; o desvio deve
+ser multiplicado por $1{,}8$, perto de 9.
+
+A esperança vai junto com a conversão: $\mathbb{E}[F] = 1{,}8 \times 20 + 32 = 68$ °F.
+A variância em Celsius é $5^2 = 25$, e
+
+$$
+\operatorname{Var}(F) = 1{,}8^2 \times 25 = 3{,}24 \times 25 = 81, \qquad \sigma_F = \lvert 1{,}8 \rvert \times 5 = 9 \text{ °F}.
+$$
+
+Conferência: $\sqrt{81} = 9$. Se você achou $\sigma_F = 41$, converteu o
+desvio-padrão como se fosse uma temperatura ($1{,}8 \times 5 + 32$). Um
+desvio é uma **diferença** de temperaturas, e o $+32$ some numa diferença.
+
+</details>
+
+### Exemplo 3: controle de qualidade sem conhecer a distribuição
+
+**Pause e tente.** Uma máquina enche pacotes de café com esperança de
+1 000 g e desvio-padrão de 5 g. Nada se sabe sobre a forma da distribuição.
+(a) No máximo que fração dos pacotes fica a 15 g ou mais de 1 000 g?
+(b) Que margem em volta de 1 000 g garante que no máximo $4\%$ dos pacotes
+fique a essa distância ou mais?
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** 15 g são três desvios; a resposta de (a) deve ser o
+$\frac{1}{9}$ de Chebyshev. Em (b), $4\%$ é menor que $\frac{1}{9}$, então a
+margem deve passar de três desvios.
+
+(a) $15 = 3 \times 5$, então $k = 3$ e
+$P(\lvert X - 1\,000 \rvert \ge 15) \le \frac{1}{3^2} = \frac{1}{9} \approx 11{,}1\%$.
+
+(b) Queremos $\frac{1}{k^2} = 0{,}04$, ou seja, $k^2 = 25$ e $k = 5$. A
+margem é $5 \times 5 = 25$ g: no máximo $4\%$ dos pacotes fica a 25 g ou mais
+de 1 000 g, abaixo de 975 g ou acima de 1 025 g (ou exatamente nessas
+pontas).
+
+A garantia vale para qualquer distribuição com esse desvio-padrão. Se a
+fábrica souber mais (por exemplo, que a distribuição é perto da normal), a
+fração real costuma ser bem menor.
+
+</details>
+
+### Exemplo 4: saber o desvio-padrão melhora o teto
+
+**Pause e tente.** O tempo de resposta $T$ de um serviço nunca é negativo,
+tem esperança 200 ms e desvio-padrão 50 ms. Dê um teto para
+$P(T \ge 400)$ só com a esperança, e outro com a esperança e o
+desvio-padrão.
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** 400 ms é o dobro da média, então Markov deve dar $\frac{1}{2}$.
+Mas 400 ms está a 200 ms da média, quatro desvios, e Chebyshev deve dar bem
+menos.
+
+Só com a esperança, Markov: $P(T \ge 400) \le \frac{200}{400} = 0{,}5$.
+
+Com o desvio-padrão: se $T \ge 400$, então $T - 200 \ge 200$, e por isso
+$\lvert T - 200 \rvert \ge 200 = 4\sigma$. O evento “$T \ge 400$” está
+dentro do evento “$\lvert T - 200 \rvert \ge 200$”, e um evento contido em
+outro não tem chance maior
+([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)). Então
+
+$$
+P(T \ge 400) \le P\big(\lvert T - 200 \rvert \ge 4\sigma\big) \le \frac{1}{4^2} = \frac{1}{16} = 0{,}0625.
+$$
+
+O teto caiu de $50\%$ para $6{,}25\%$. A melhora vem da informação a mais:
+o desvio-padrão.
+
+</details>
+
+## Erros comuns
+
+**1. Esquecer o quadrado em $a^2$.** $\operatorname{Var}(3X)$ é
+$9\operatorname{Var}(X)$, e não $3\operatorname{Var}(X)$: multiplicar os
+desvios por 3 multiplica as áreas dos quadrados por 9 (seção de $aX + b$). O
+fator sem quadrado é o do desvio-padrão, $\sigma_{3X} = 3\sigma_X$.
+
+**2. Deixar o $b$ na variância ou o sinal no desvio-padrão.**
+$\operatorname{Var}(X + 100) = \operatorname{Var}(X)$, e
+$\sigma_{-2X} = 2\sigma_X$, nunca $-2\sigma_X$. No exemplo 2, o erro dá
+$\sigma_F = 41$ °F.
+
+**3. Trocar a ordem no atalho.** $\big(\mathbb{E}[X]\big)^2 - \mathbb{E}[X^2]$
+é o negativo da variância. No dado, dá $\frac{49}{4} - \frac{91}{6} = -\frac{35}{12}$.
+Uma variância negativa sempre denuncia uma conta errada.
+
+**4. Somar variâncias ou desvios-padrão de parcelas somadas.** Nas três
+somas de dados, a soma das variâncias acertou uma vez, errou para mais uma
+vez e para menos outra (seção da soma). A regra certa só vem na 12.14.
+
+**5. Ler o desvio-padrão como a distância média.** No dado, a distância
+média até $3{,}5$ é $1{,}5$, e o desvio-padrão é $1{,}71$ (seção do
+desvio-padrão).
+
+**6. Usar Markov com uma variável que pode ser negativa.** A aposta de
+$\pm 10$ reais quebra a desigualdade (seção de Markov). Antes de usar
+Markov, confira que nenhum valor é negativo; se houver um piso conhecido
+diferente de 0, desloque a variável (exercício 8).
+
+**7. Ler o teto de Chebyshev como a chance.** “No máximo $25\%$” não quer
+dizer “$25\%$”. Na aplicação B, a chance real a dois desvios é $10\%$.
+
+## Perguntas de verificação
+
+1. Duas variáveis com a mesma esperança e a mesma variância têm sempre a
+   mesma distribuição?
+2. Por que a variância usa o quadrado dos desvios, e não os desvios com
+   sinal?
+3. Se todo valor de $X$ é multiplicado por $-1$, o que acontece com a
+   esperança, a variância e o desvio-padrão?
+4. A variância e o desvio-padrão medem a mesma coisa. Por que o curso, as
+   corretoras e os artigos relatam quase sempre o desvio-padrão?
+5. Na aplicação B, a chance a dois desvios ou mais é $10\%$, e Chebyshev diz
+   “no máximo $25\%$”. Chebyshev está errada? Por que a diferença é tão
+   grande?
+6. Na prova de Chebyshev, Markov é aplicada a $(X - \mu)^2$, e não a $X$.
+   Por que a escolha resolve o problema da hipótese $X \ge 0$?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Não. Uma variável que vale 5 ou 7 com chance $\frac{1}{2}$ cada tem
+   esperança 6 e variância 1. A variável que vale 4, 6 ou 8 com chances
+   $\frac{1}{8}$, $\frac{3}{4}$ e $\frac{1}{8}$ também tem esperança 6 e
+   variância $\frac{1}{8} \times 4 + \frac{1}{8} \times 4 = 1$. Os valores
+   possíveis são outros. Esperança e variância resumem a distribuição em
+   dois números, e um resumo perde informação.
+2. Porque os desvios com sinal sempre se cancelam: a média pesada deles é
+   $\mathbb{E}[X - \mu] = 0$ para toda variável. O quadrado tira o sinal (o
+   valor absoluto também tiraria), e ele foi o escolhido porque a
+   linearidade consegue abri-lo, como no atalho
+   $\mathbb{E}[X^2] - \mu^2$.
+3. A esperança troca de sinal, $\mathbb{E}[-X] = -\mathbb{E}[X]$. A
+   variância fica igual, $(-1)^2\operatorname{Var}(X)$, e o desvio-padrão
+   também, $\lvert -1 \rvert\,\sigma$. A distribuição é espelhada, e um
+   espelho não muda o quanto ela se espalha.
+4. Porque o desvio-padrão está na unidade da variável (reais, pontos
+   percentuais, milissegundos), e pode ser comparado com os próprios
+   valores. A variância está na unidade ao quadrado: reais ao quadrado não
+   significam nada para quem decide.
+5. Não está errada: ela promete um teto, e $10\%$ está abaixo de $25\%$. A
+   diferença é grande porque Chebyshev vale para **toda** distribuição com
+   aquela esperança e aquela variância, inclusive a de três valores que
+   encosta no teto. Quem sabe mais sobre a distribuição consegue um número
+   melhor; quem sabe só $\mu$ e $\sigma$ não consegue.
+6. Markov só vale para variáveis que nunca são negativas, e $X$ pode ser
+   negativa (os retornos de B são). O quadrado $(X - \mu)^2$ nunca é
+   negativo, qualquer que seja $X$, então a hipótese de Markov vale para ele
+   sempre. E o evento “$(X - \mu)^2 \ge c^2$” é o mesmo que
+   “$\lvert X - \mu \rvert \ge c$”, a distância nos dois sentidos.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Sem calcular primeiro, diga qual variável de cada par tem a maior
+   variância, e depois confira com a conta. (a) $X$ vale 1, 2 ou 3, com
+   chance $\frac{1}{3}$ cada; $Y$ vale 1 ou 3, com chance $\frac{1}{2}$
+   cada. (b) $U$ vale 0 ou 10, com chance $\frac{1}{2}$ cada; $W = U + 100$.
+2. Quais destas expressões são iguais a $\operatorname{Var}(X)$, para toda
+   variável $X$ com variância finita e $\mu = \mathbb{E}[X]$?
+   (a) $\mathbb{E}[(X - \mu)^2]$; (b) $\mathbb{E}[X^2] - \mu^2$;
+   (c) $\big(\mathbb{E}[X - \mu]\big)^2$; (d) $\mu^2 - \mathbb{E}[X^2]$;
+   (e) $\operatorname{Var}(X + 5)$; (f) $\operatorname{Var}(-X)$.
+
+### 2. Explicação
+
+3. Explique, com uma frase e um exemplo numérico, por que a média pesada dos
+   desvios não serve para medir o espalhamento.
+4. Uma rifa paga prêmios aleatórios. A organização decide (a) acrescentar
+   R\$ 50 a todo prêmio, ou (b) dobrar todo prêmio. Explique, pelo desenho
+   dos quadrados, o que cada decisão faz com a variância do prêmio.
+
+### 3. Aplicação direta
+
+5. $X$ vale 0, 1 ou 2, com chances $0{,}25$, $0{,}5$ e $0{,}25$. Calcule a
+   esperança e a variância pela definição e pelo atalho, e o
+   desvio-padrão.
+6. $X$ tem esperança 10 e variância 4. Calcule a esperança, a variância e o
+   desvio-padrão de $3X - 5$, de $-2X + 1$ e de $\frac{X - 10}{2}$.
+7. $X$ tem esperança 50 e desvio-padrão 4. Dê um teto para
+   $P(\lvert X - 50 \rvert \ge 14)$ e uma garantia para
+   $P(36 \lt X \lt 64)$.
+
+### 4. Variação
+
+8. O tempo de download de um arquivo tem média de 4 s e nunca é menor que
+   1 s. (a) Que teto Markov dá para $P(T \ge 20)$, usando só que $T \ge 0$?
+   (b) Use agora que $T \ge 1$: aplique Markov a $T - 1$. O teto melhora?
+9. Uma variável tem $\mathbb{E}[X] = 3$ e $\mathbb{E}[X^2] = 13$. Calcule o
+   desvio-padrão e $\mathbb{E}[(X - 1)^2]$.
+10. Uma rifa paga R\$ 0, R\$ 50 ou R\$ 500, com chances $0{,}9$, $0{,}08$ e
+    $0{,}02$. Calcule a esperança, a variância e o desvio-padrão do prêmio.
+    Que valor domina a variância?
+
+<details>
+<summary>Dica do exercício 8</summary>
+
+$T - 1$ nunca é negativa, e $T \ge 20$ é o mesmo evento que
+$T - 1 \ge 19$. Calcule $\mathbb{E}[T - 1]$ pela linearidade.
+
+</details>
+
+<details>
+<summary>Dica do exercício 9</summary>
+
+Para $\mathbb{E}[(X - 1)^2]$, abra o quadrado como no atalho, mas com 1 no
+lugar de $\mu$, e use a linearidade.
+
+</details>
+
+### 5. Problema misto
+
+11. Lance dois dados e seja $M$ o maior dos dois números. Calcule a
+    distribuição de $M$, a esperança, a variância e o desvio-padrão.
+12. Uma seguradora vende uma apólice de um ano por R\$ 300. Com chance
+    $0{,}01$ acontece um sinistro, e ela paga R\$ 20 000. Escreva o lucro
+    $L$ da seguradora com a indicadora do sinistro e calcule a esperança e o
+    desvio-padrão de $L$. O que o desvio-padrão diz sobre o risco de vender
+    uma apólice só?
+
+<details>
+<summary>Dica do exercício 11</summary>
+
+Conte, entre os 36 pares, quantos têm o maior número igual a $k$: os pares
+com os dois números até $k$ são $k^2$, e os com os dois até $k - 1$ são
+$(k - 1)^2$.
+
+</details>
+
+<details>
+<summary>Dica do exercício 12</summary>
+
+$L = 300 - 20\,000 \times \mathbf{1}_S$, em que $S$ é o evento “houve
+sinistro”. Use o exemplo 1 para a variância da indicadora e a regra de
+$aX + b$.
+
+</details>
+
+### 6. Justificativa
+
+13. Prove que, num modelo com todo resultado de peso positivo (como na
+    12.2), $\operatorname{Var}(X) = 0$ se e somente se $X$ é constante.
+14. Prove que a distância média até a esperança nunca passa do
+    desvio-padrão: $\mathbb{E}\big[\lvert X - \mu \rvert\big] \le \sigma$.
+15. Mostre que a variável que vale $-3$, $0$ ou $3$, com chances
+    $\frac{1}{18}$, $\frac{8}{9}$ e $\frac{1}{18}$, tem esperança 0,
+    desvio-padrão 1, e torna a desigualdade de Chebyshev uma igualdade para
+    $k = 3$.
+16. Prove que, para todo número $c$,
+    $\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mu - c)^2$. Conclua
+    qual número $c$ deixa $\mathbb{E}[(X - c)^2]$ o menor possível, e qual é
+    esse menor valor.
+
+<details>
+<summary>Dica do exercício 14</summary>
+
+Aplique o fato “a variância nunca é negativa” à variável
+$D = \lvert X - \mu \rvert$, e use que $D^2 = (X - \mu)^2$.
+
+</details>
+
+<details>
+<summary>Dica do exercício 16</summary>
+
+Escreva $X - c = (X - \mu) + (\mu - c)$, abra o quadrado da soma e use
+$\mathbb{E}[X - \mu] = 0$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) $Y$ tem a maior variância: os dois valores dele são as pontas. Conta:
+   $\operatorname{Var}(X) = \frac{1}{3}(1 + 0 + 1) = \frac{2}{3}$ e
+   $\operatorname{Var}(Y) = \frac{1}{2}(1 + 1) = 1$. (b) Iguais: somar 100
+   empurra tudo sem espalhar. As duas valem 25.
+2. (a), (b), (e) e (f). A (c) é $0^2 = 0$, porque os desvios se cancelam
+   antes do quadrado. A (d) é o negativo da variância (erro comum 3). A (e)
+   vale porque somar 5 não muda a variância, e a (f) porque
+   $(-1)^2 = 1$.
+3. Os desvios acima e abaixo da esperança se equilibram, e a média pesada
+   deles é $\mathbb{E}[X - \mu] = 0$ para toda variável. Nas aplicações A e
+   B, as duas dão 0, embora B se espalhe dez vezes mais.
+4. (a) Acrescentar R\$ 50 empurra todos os prêmios e a esperança juntos: os
+   segmentos de $\mu$ até cada prêmio não mudam, e os quadrados também não.
+   A variância fica igual. (b) Dobrar os prêmios dobra a esperança e cada
+   desvio. Cada quadrado tem o lado dobrado e a área multiplicada por 4. A
+   variância é multiplicada por 4, e o desvio-padrão, por 2.
+5. $\mathbb{E}[X] = 0{,}5 + 0{,}5 = 1$. Pela definição:
+   $0{,}25 \times 1 + 0{,}5 \times 0 + 0{,}25 \times 1 = 0{,}5$. Pelo
+   atalho: $\mathbb{E}[X^2] = 0{,}5 \times 1 + 0{,}25 \times 4 = 1{,}5$, e
+   $1{,}5 - 1^2 = 0{,}5$. Desvio-padrão $\sqrt{0{,}5} \approx 0{,}707$. Se
+   você achou $\mathbb{E}[X^2] = 1$, elevou a esperança ao quadrado em vez
+   de pesar os quadrados.
+6. $\sigma_X = 2$. Para $3X - 5$: esperança $25$, variância $9 \times 4 = 36$,
+   desvio 6. Para $-2X + 1$: esperança $-19$, variância $4 \times 4 = 16$,
+   desvio 4 (não $-4$). Para $\frac{X - 10}{2}$: esperança 0, variância
+   $\frac{1}{4} \times 4 = 1$, desvio 1. A última é a padronização de $X$.
+   Se você achou variância 12 para $3X - 5$, esqueceu o quadrado de 3.
+7. Pela primeira forma, com $c = 14$: $P(\lvert X - 50 \rvert \ge 14) \le \frac{4^2}{14^2} = \frac{16}{196} = \frac{4}{49} \approx 0{,}082$
+   (são $3{,}5$ desvios, e $\frac{1}{3{,}5^2}$ é o mesmo número). O intervalo
+   aberto de 36 a 64 é o complemento desse evento, então
+   $P(36 \lt X \lt 64) \ge 1 - \frac{4}{49} = \frac{45}{49} \approx 0{,}918$.
+8. (a) $P(T \ge 20) \le \frac{4}{20} = 0{,}2$. (b) $T - 1 \ge 0$ e
+   $\mathbb{E}[T - 1] = 3$. O evento $T \ge 20$ é o mesmo que
+   $T - 1 \ge 19$, então $P(T \ge 20) \le \frac{3}{19} \approx 0{,}158$. O
+   teto melhora, porque a informação “nunca menos que 1 s” foi usada.
+9. $\operatorname{Var}(X) = 13 - 9 = 4$ e $\sigma = 2$. Abrindo o quadrado,
+   $\mathbb{E}[(X - 1)^2] = \mathbb{E}[X^2] - 2\mathbb{E}[X] + 1 = 13 - 6 + 1 = 8$.
+   Conferência pelo exercício 16: $4 + (3 - 1)^2 = 8$. Se você achou 4,
+   usou a variância, que mede a distância até 3, e não até 1.
+10. $\mathbb{E}[X] = 0{,}08 \times 50 + 0{,}02 \times 500 = 4 + 10 = 14$
+    reais. $\mathbb{E}[X^2] = 0{,}08 \times 2\,500 + 0{,}02 \times 250\,000 = 200 + 5\,000 = 5\,200$,
+    e $\operatorname{Var}(X) = 5\,200 - 14^2 = 5\,004$ reais ao quadrado, com
+    $\sigma \approx 70{,}74$ reais. O prêmio de R\$ 500 domina: o desvio
+    dele é $500 - 14 = 486$, com área $236\,196$, que, pesada por $0{,}02$,
+    dá cerca de $4\,724$ dos $5\,004$.
+11. $P(M = k) = \frac{k^2 - (k - 1)^2}{36} = \frac{2k - 1}{36}$: chances
+    $\frac{1}{36}$, $\frac{3}{36}$, $\frac{5}{36}$, $\frac{7}{36}$,
+    $\frac{9}{36}$ e $\frac{11}{36}$ para $k = 1$ a $6$ (somam 1).
+    $\mathbb{E}[M] = \frac{1 + 6 + 15 + 28 + 45 + 66}{36} = \frac{161}{36} \approx 4{,}47$.
+    $\mathbb{E}[M^2] = \frac{1 + 12 + 45 + 112 + 225 + 396}{36} = \frac{791}{36}$.
+    $\operatorname{Var}(M) = \frac{791}{36} - \left(\frac{161}{36}\right)^2 = \frac{2\,555}{1\,296} \approx 1{,}97$,
+    e $\sigma \approx 1{,}40$. O máximo se espalha menos que uma face
+    sozinha ($1{,}71$), porque ele se concentra nos números altos.
+12. $L = 300 - 20\,000 \times \mathbf{1}_S$. Esperança:
+    $300 - 20\,000 \times 0{,}01 = 100$ reais. Pela regra de $aX + b$ com
+    $a = -20\,000$ e pelo exemplo 1,
+    $\operatorname{Var}(L) = 20\,000^2 \times 0{,}01 \times 0{,}99 = 3\,960\,000$,
+    e $\sigma_L \approx 1\,990$ reais. O lucro esperado de R\$ 100 é pequeno
+    perto de um desvio de quase R\$ 2 000: com uma apólice só, a seguradora
+    corre um risco enorme para ganhar pouco. Se você achou $\sigma_L$
+    negativo, esqueceu que o fator é $\lvert a \rvert$.
+13. Se $X$ é constante, $X = \mu$ em todo resultado, todo desvio é 0, e a
+    variância é 0. Na outra direção, pela soma por resultados,
+    $\operatorname{Var}(X) = \sum_\omega \big(X(\omega) - \mu\big)^2 P(\{\omega\})$.
+    Cada parcela é $\ge 0$. Se a soma dá 0, cada parcela é 0. Como
+    $P(\{\omega\}) > 0$ para todo $\omega$, sobra $\big(X(\omega) - \mu\big)^2 = 0$,
+    ou seja, $X(\omega) = \mu$ em todo resultado.
+14. Seja $D = \lvert X - \mu \rvert$. A variância de $D$ não é negativa, e
+    pelo atalho $\mathbb{E}[D^2] - \big(\mathbb{E}[D]\big)^2 \ge 0$. Como
+    $D^2 = (X - \mu)^2$, $\mathbb{E}[D^2] = \sigma^2$. Então
+    $\big(\mathbb{E}[D]\big)^2 \le \sigma^2$, e, tirando a raiz (os dois
+    lados são não negativos), $\mathbb{E}[D] \le \sigma$.
+15. Esperança: $\frac{1}{18}(-3) + \frac{8}{9} \times 0 + \frac{1}{18} \times 3 = 0$.
+    Variância: $\frac{1}{18} \times 9 + \frac{1}{18} \times 9 = 1$, e
+    $\sigma = 1$. Com $k = 3$, o evento $\lvert X \rvert \ge 3$ tem chance
+    $\frac{1}{18} + \frac{1}{18} = \frac{1}{9}$, exatamente o teto
+    $\frac{1}{3^2}$.
+16. $(X - c)^2 = (X - \mu)^2 + 2(\mu - c)(X - \mu) + (\mu - c)^2$. Pela
+    linearidade, com $\mu - c$ fixo,
+    $\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + 2(\mu - c)\,\mathbb{E}[X - \mu] + (\mu - c)^2 = \operatorname{Var}(X) + (\mu - c)^2$,
+    porque $\mathbb{E}[X - \mu] = 0$. O termo $(\mu - c)^2$ é sempre
+    $\ge 0$ e vale 0 só com $c = \mu$. Então o menor valor de
+    $\mathbb{E}[(X - c)^2]$ é $\operatorname{Var}(X)$, atingido em
+    $c = \mathbb{E}[X]$. Sob a perda quadrática, a melhor previsão constante
+    é a esperança, e o erro que sobra é a variância.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** a esperança diz onde fica o centro; a variância diz quanto os
+  valores se espalham em volta dele. Ela é a média pesada dos quadrados dos
+  desvios, $\operatorname{Var}(X) = \mathbb{E}[(X - \mu)^2]$, e o
+  desvio-padrão $\sigma = \sqrt{\operatorname{Var}(X)}$ devolve a medida na
+  unidade de $X$.
+- **No desenho:** cada desvio é o lado de um quadrado; a variância é a área
+  do quadrado médio, e $\sigma$ é o lado dele.
+- **As contas:** $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$;
+  $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$ e
+  $\sigma_{aX + b} = \lvert a \rvert\,\sigma_X$; a padronização
+  $\frac{X - \mu}{\sigma}$ tem esperança 0 e variância 1.
+- **Cuidados:** os desvios com sinal sempre somam 0; a variância de uma soma
+  não é, em geral, a soma das variâncias (a 12.14 diz quando é); $\sigma$
+  não é a distância média.
+- **Os tetos:** Markov, para $X \ge 0$ e $a > 0$:
+  $P(X \ge a) \le \frac{\mathbb{E}[X]}{a}$. Chebyshev, com variância finita e
+  $\sigma > 0$: $P(\lvert X - \mu \rvert \ge k\sigma) \le \frac{1}{k^2}$,
+  para qualquer distribuição, e por isso folgada.
+- **Com o que se conecta:** a
+  [12.9 Distribuição binomial](./distribuicao-binomial) e a
+  [12.10 Geométrica e Poisson](./geometrica-e-poisson) calculam a variância
+  das famílias; a [12.12 Distribuição normal](./distribuicao-normal)
+  padroniza; a [12.14 Covariância e correlação](./covariancia-e-correlacao)
+  resolve a variância da soma; e a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) usa Chebyshev.

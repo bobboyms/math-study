@@ -282,8 +282,8 @@ quem prova isso é um argumento, não a tabela.
   infinitas de potências. Cortar a soma num termo avançado o suficiente dá o
   valor com a precisão que se quer, e uma fórmula para o erro, o **resto**,
   diz quantos termos são suficientes (9.55).
-- **Probabilidade.** Três contas deste curso são as que o bloco de
-  probabilidade e estatística vai usar logo no começo:
+- **Probabilidade.** Três contas deste curso são as que o curso de
+  [Probabilidade](../../probabilidade-e-estatistica/probabilidade/) usa logo no começo:
   $\int_0^{+\infty} \lambda e^{-\lambda x}\,dx = 1$ para todo $\lambda > 0$
   (9.50); $\sum_{k=1}^{+\infty} k\left(\frac{1}{2}\right)^{k} = 2$, o número
   médio de lançamentos de uma moeda até sair a primeira cara (9.53); e
@@ -291,7 +291,10 @@ quem prova isso é um argumento, não a tabela.
   gama da 9.51, com $\Gamma\left(\frac{1}{2}\right) = \sqrt{\pi}$, e a
   integral $\int_{-\infty}^{+\infty} x^2 e^{-x^2/2}\,dx = \sqrt{2\pi}$, também
   da 9.51, voltam nas distribuições contínuas. As lições fazem essas contas
-  como contas de cálculo; quem as interpreta é o bloco seguinte.
+  como contas de cálculo; quem as interpreta é a Probabilidade, na
+  [12.10](../../probabilidade-e-estatistica/probabilidade/geometrica-e-poisson),
+  na [12.11](../../probabilidade-e-estatistica/probabilidade/densidade-de-probabilidade)
+  e na [12.12](../../probabilidade-e-estatistica/probabilidade/distribuicao-normal).
 
 O deep learning também usa estas ideias. No aprendizado por reforço, um
 programa que aprende jogando soma as recompensas futuras com um fator de
@@ -367,14 +370,15 @@ Três recomendações ajudam a manter o passo firme:
 
 ## O que vem depois
 
-Este curso foi escrito para destravar o próximo bloco do currículo, que
-ainda não está escrito:
+Este curso foi escrito para destravar o próximo bloco do currículo, a
+[Probabilidade](../../probabilidade-e-estatistica/probabilidade/) (a
+estatística, que vem depois dela, ainda não está escrita):
 
 - **Probabilidade e estatística.** As distribuições contínuas vivem em
   domínios sem fim, e as contas delas são integrais impróprias, muitas vezes
   por partes; as distribuições com infinitos valores possíveis pedem séries.
   As contas da seção “Para que isso serve?” são as primeiras que esse bloco
-  vai usar.
+  usa.
 - **Teoria da informação e otimização**, mais adiante, voltam às integrais
   impróprias, às somas infinitas e à aproximação de Taylor.
 

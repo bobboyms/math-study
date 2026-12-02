@@ -278,7 +278,8 @@ uma região do plano, use a **integral dupla** da Parte IV.
 - **Probabilidade.** A integral de Gauss,
   $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$, em que a primitiva
   de $e^{-x^2}$ não se escreve com as funções conhecidas, sai de elevar a integral ao quadrado e passar para
-  coordenadas polares (9.46). Ela é a base da distribuição normal.
+  coordenadas polares (9.46). Ela é a base da
+  [distribuição normal](../../probabilidade-e-estatistica/probabilidade/distribuicao-normal).
 
 O uso que motivou este curso é o **treino de redes neurais**. A perda de uma
 rede depende de milhões de pesos, e treinar é andar contra o gradiente dela,
@@ -382,14 +383,18 @@ Três recomendações ajudam a manter o passo firme:
 
 ## O que vem depois
 
-Este curso termina onde três blocos do currículo começariam, nenhum deles
-escrito ainda:
+Este curso termina onde três blocos do currículo começam. O primeiro já foi
+escrito; os outros ainda não:
 
 - **Probabilidade e estatística.** Uma densidade de duas variáveis é uma
-  superfície, e a chance de cair numa região é a integral dupla sobre ela.
-  A integral de Gauss da 9.46 abre a distribuição normal, e a mudança de
-  variáveis da 9.47 diz como uma densidade muda quando se trocam as
-  coordenadas.
+  superfície, e a chance de cair numa região é a integral dupla sobre ela
+  ([12.13](../../probabilidade-e-estatistica/probabilidade/distribuicao-conjunta)).
+  A integral de Gauss da 9.46 abre a
+  [distribuição normal](../../probabilidade-e-estatistica/probabilidade/distribuicao-normal),
+  e a mudança de variáveis da 9.47 diz como uma densidade muda quando se
+  trocam as coordenadas
+  ([12.15](../../probabilidade-e-estatistica/probabilidade/normal-multivariada)).
+  A estatística, que usa os dados, ainda não existe.
 - **Otimização.** A 9.41 só garante a convergência da descida numa perda
   quadrática. O estudo geral (funções convexas, quando a descida converge e
   com que velocidade, as variantes que os treinos usam) é um bloco próprio.

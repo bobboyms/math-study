@@ -31,9 +31,12 @@ e sequências de resultados. Também ajuda a reconhecer quando um modelo não
 descreve o experimento: contar nomes de categorias pode ser diferente de
 contar resultados com a mesma chance.
 
-Esta lição fecha o capítulo de combinatória. Um estudo posterior de
-probabilidade vai desenvolver probabilidade condicional, independência e
-modelos em que os resultados não têm chances iguais.
+Esta lição fecha o capítulo de combinatória. O curso de
+[Probabilidade](../probabilidade-e-estatistica/probabilidade/) desenvolve
+a [probabilidade condicional](../probabilidade-e-estatistica/probabilidade/probabilidade-condicional), a
+[independência](../probabilidade-e-estatistica/probabilidade/independencia) e
+modelos em que os resultados não têm chances iguais, a partir de
+[Probabilidade com pesos](../probabilidade-e-estatistica/probabilidade/axiomas-da-probabilidade).
 
 ## Ideias anteriores que voltam aqui
 
@@ -403,4 +406,5 @@ Antes de encerrar o capítulo, explique com suas palavras por que as mesmas
 seis pessoas produzem 720 filas, 30 distribuições de dois cargos e 15 duplas
 sem cargos. Se a distinção entre os resultados ainda não estiver firme,
 retome [permutações](./fatorial-e-permutacoes), [arranjos](./arranjos-e-sequencias)
-e [combinações](./combinacoes) antes de avançar em probabilidade.
+e [combinações](./combinacoes) antes de avançar para a
+[Probabilidade](../probabilidade-e-estatistica/probabilidade/).

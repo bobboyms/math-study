@@ -29,7 +29,10 @@ Cada regra daqui já custou um defeito ou muitos tokens num bloco anterior.
    - `$AG/fatos.md`, os fatos já fixados (abaixo), começando com os números
      das lições de outros capítulos que o bloco cita;
    - `$AG/readme/`, onde cada agente deixa a entrada do README dos
-     componentes que criou.
+     componentes que criou;
+   - `$AG/livros/`, com os livros de referência da área do bloco já
+     baixados e com o texto extraído (seção Preparo de
+     [referencias.md](referencias.md)).
 4. **Barra lateral e links:** acrescente a categoria do bloco em
    `sidebars/<trilha>.js` só com as páginas que já existem (um filtro
    temporário por `fs.existsSync`) e ponha `onBrokenLinks: 'warn'` enquanto o
@@ -57,8 +60,10 @@ Cada regra daqui já custou um defeito ou muitos tokens num bloco anterior.
   com `model: sonnet`, prompt “Leia
   `.claude/skills/tutor-matematica/agentes/regras-revisao.md`, com
   `AG=<pasta>`. Revise a lição X.Y. Seu nome é `rNN`, sua porta é `35NN`.”
-  e os pontos de precisão específicos do assunto. O revisor novo achou erro
-  em quase toda lição de todos os blocos: não pule esta etapa.
+  e os pontos de precisão específicos do assunto, mais os livros e capítulos
+  de referência que servem para a lição ([referencias.md](referencias.md)).
+  O revisor novo achou erro em quase toda lição de todos os blocos: não
+  pule esta etapa.
 - **Mensagens ao usuário só nos marcos** (onda lançada, metade do bloco,
   bloco pronto), não a cada agente.
 - **Limite de uso da conta:** os arquivos em disco ficam; retome cada agente

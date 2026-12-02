@@ -1,0 +1,1430 @@
+---
+title: Geométrica e Poisson
+---
+
+import DistribuicaoBarras from '@site/src/components/DistribuicaoBarras';
+import ArvoreProbabilidades from '@site/src/components/ArvoreProbabilidades';
+import ChamadasNaHora from '@site/src/components/ChamadasNaHora';
+import GeometricaSemMemoria from '@site/src/components/GeometricaSemMemoria';
+
+# Geométrica e Poisson
+
+## Problema motivador: quantas chamadas cabem numa hora
+
+Uma central de atendimento recebe, **em média, 4 chamadas por hora**. As
+chamadas chegam uma de cada vez, sem hora marcada, e a chegada de uma não
+tem nada a ver com a chegada das outras. A figura mostra dez horas de um dia
+de trabalho, uma por linha. Cada ponto é uma chamada, no minuto em que ela
+chegou, e o número à direita é o total da hora.
+
+<ChamadasNaHora
+  semente={4}
+  explorer="central-motivador"
+  caption="Dez horas da central, uma por linha. Cada ponto é uma chamada, colocada no minuto em que chegou; à direita, o total da hora. As chegadas foram sorteadas com a média de 4 por hora. O total muda de uma hora para outra, e não há um número máximo de chamadas que uma hora pode receber. Use o botão para sortear outras dez horas."
+/>
+
+A gerente quer dimensionar a equipe e faz duas perguntas:
+
+- qual é a chance de uma hora passar **sem chamada nenhuma**? Nessas horas,
+  ela pode deslocar um atendente para outra tarefa;
+- qual é a chance de uma hora ter **exatamente 3** chamadas? E exatamente 4?
+
+A [12.9 Distribuição binomial](./distribuicao-binomial) conta sucessos em $n$
+ensaios, e aqui não há ensaio nenhum para contar. Ninguém liga para a central
+“uma vez por minuto”, com uma chance fixa de atender. As chamadas
+chegam a qualquer momento da hora, e a contagem de uma hora pode ser 0, 1, 2, 3, e assim
+por diante, sem um teto. Uma variável com infinitos valores possíveis
+precisa de chances que formam uma **série**, e somar séries é o que o
+[Cálculo 3](../../calculo/calculo-3/) preparou.
+
+> **Pergunta central:** como dar chances a uma variável que pode assumir
+> infinitos valores, como o número de tentativas até o primeiro acerto ou o
+> número de chamadas numa hora? E como calcular a média e a variância delas,
+> se cada uma é uma soma infinita?
+
+A resposta da central está na seção **Resolvendo a central: uma hora sem
+chamada e o empate entre 3 e 4**. As respostas são $e^{-4} \approx 0{,}0183$
+para a hora vazia, e $\approx 0{,}1954$ para 3 chamadas e também para 4.
+
+## Roteiro da lição
+
+1. Repetir um ensaio até o primeiro sucesso dá a **distribuição geométrica**:
+   $k - 1$ fracassos seguidos de um sucesso têm chance $(1 - p)^{k-1}p$. A
+   moeda da 12.2 é o caso $p = \frac{1}{2}$.
+2. As chances da geométrica somam 1, pela série geométrica e pelo terceiro
+   axioma; e a chance de precisar de mais de $n$ tentativas é a de $n$
+   fracassos seguidos, $(1 - p)^n$.
+3. A esperança da geométrica é $\frac{1}{p}$: a soma $\sum k\,r^{k-1}$ da
+   9.53 já fez a conta.
+4. A variância pede uma série nova, $\sum k^2 r^{k-1}$. O teste da razão
+   prova que ela converge, e só então o deslocamento $S - rS$ dá a soma.
+   Resultado: $\frac{1 - p}{p^2}$.
+5. A geométrica não tem memória: depois de $m$ fracassos, as tentativas que
+   faltam têm a mesma distribuição do começo.
+6. Cortar a hora em $n$ pedaços, cada um com chance $\frac{\lambda}{n}$ de
+   receber uma chamada, transforma a contagem numa binomial.
+7. Quando os pedaços encolhem, a binomial se aproxima da **distribuição de
+   Poisson**, com chances $e^{-\lambda}\frac{\lambda^k}{k!}$.
+8. Na Poisson, a média e a variância valem as duas $\lambda$: a série de
+   $e^{\lambda}$ da 9.55 faz as contas.
+9. O $\lambda$ é a taxa vezes a duração do intervalo, e o modelo tem três
+   hipóteses. Chamadas que chegam em grupo quebram uma delas.
+
+## Para que isso serve?
+
+- **Filas e dimensionamento.** Com 4 chamadas por hora em média, a chance de
+  uma hora com 8 ou mais chamadas é de cerca de 5,1%. É esse número, e não a
+  média, que diz se dois atendentes dão conta das horas cheias.
+- **Redes e retentativas.** Uma requisição a um servidor falha com chance
+  0,1, e o programa tenta de novo até dar certo. O número de tentativas é
+  geométrico com $p = 0{,}9$: em média $\frac{1}{0{,}9} \approx 1{,}11$
+  tentativas, e a chance de precisar de mais de três é
+  $0{,}1^3 = 0{,}001$.
+- **Física.** Um detector registra, em média, 2 partículas por segundo de uma
+  amostra radioativa. O número de registros num segundo segue uma Poisson, e
+  a chance de um segundo sem registro nenhum é $e^{-2} \approx 0{,}135$.
+- **Controle de qualidade.** Defeitos espalhados ao acaso num rolo de tecido,
+  numa chapa de vidro ou num chip são contados com a Poisson (Exemplo 2).
+- **Deep learning.** Quando uma rede prevê uma contagem (cliques num anúncio,
+  chegadas numa loja), uma escolha comum é ler a saída como o $\lambda$ de
+  uma Poisson. Se a rede prevê $\lambda = 2$ cliques numa hora, ela está dizendo
+  que a chance de nenhum clique é $e^{-2} \approx 0{,}135$. No aprendizado por
+  reforço, um episódio que termina a cada passo com chance $0{,}01$ dura um
+  número geométrico de passos, com média $\frac{1}{0{,}01} = 100$. É essa a
+  leitura do “horizonte efetivo” $\frac{1}{1 - \gamma}$ de um fator de
+  desconto $\gamma = 0{,}99$.
+- **Dentro da matemática.** As duas distribuições são o primeiro lugar do
+  curso em que uma esperança é uma série, e não uma soma finita. E a
+  Poisson é a ponte para a espera contínua da
+  [12.11 Densidade de probabilidade](./densidade-de-probabilidade): o tempo
+  até a primeira chamada.
+
+## Ideias anteriores que voltam aqui
+
+Esta lição usa muitas peças. Tente cada pergunta antes de abrir a resposta:
+a que travar diz qual lição reler.
+
+**1. A moeda até a primeira cara ([12.2 Probabilidade com pesos](./axiomas-da-probabilidade)).**
+Uma moeda honesta é lançada até sair a primeira cara, e o resultado $k$ tem
+peso $\frac{1}{2^k}$. Qual é a chance de serem precisos mais de três
+lançamentos? Que regra permite somar infinitos pesos?
+
+<details>
+<summary>Conferir</summary>
+
+“Mais de três lançamentos” é o complementar de “1, 2 ou 3 lançamentos”:
+$1 - \left(\frac{1}{2} + \frac{1}{4} + \frac{1}{8}\right) = \frac{1}{8}$. A
+mesma resposta sai olhando os três primeiros lançamentos: precisar de mais de
+três é tirar coroa nos três, e $\left(\frac{1}{2}\right)^3 = \frac{1}{8}$.
+Somar infinitos pesos é permitido pelo **terceiro axioma**, na versão para
+uma **sequência** de eventos disjuntos dois a dois: a chance da união é a
+série das chances.
+
+</details>
+
+**2. Série geométrica e pesos crescentes ([9.53 Progressões e série geométrica](../../calculo/calculo-3/progressoes-e-serie-geometrica)).**
+Quanto valem $\sum_{k=1}^{+\infty} 0{,}8^{k-1}$ e
+$\sum_{k=1}^{+\infty} k \times 0{,}8^{k-1}$?
+
+<details>
+<summary>Conferir</summary>
+
+A primeira é a série geométrica de primeiro termo 1 e razão $0{,}8$:
+$\frac{1}{1 - 0{,}8} = 5$. A segunda é a de pesos crescentes da 9.53,
+$\sum k\,r^{k-1} = \frac{1}{(1 - r)^2}$ para $\lvert r \rvert < 1$:
+$\frac{1}{0{,}2^2} = 25$. A 9.53 provou essa fórmula fazendo a conta na soma
+finita e passando ao limite. Ela também avisou que o atalho $S - rS$ feito
+direto na soma infinita só vale **depois** de saber que a soma converge.
+
+</details>
+
+**3. Teste da razão ([9.54 Convergência de séries](../../calculo/calculo-3/convergencia-de-series)).**
+A série $\sum_{k=1}^{+\infty} \frac{k^2}{2^k}$ converge?
+
+<details>
+<summary>Conferir</summary>
+
+Converge. A divisão de um termo pelo anterior é
+$\frac{(k + 1)^2}{2^{k+1}} \times \frac{2^k}{k^2} = \frac{1}{2}\left(\frac{k + 1}{k}\right)^2$,
+que tende a $\frac{1}{2}$. Como o limite é menor que 1, o teste da razão
+garante a convergência. O teste não diz quanto a série vale: o valor dela,
+6, sai nesta lição.
+
+</details>
+
+**4. A série de $e^{\lambda}$ ([9.55 Polinômio e série de Taylor](../../calculo/calculo-3/serie-de-taylor)).**
+Quanto valem $\sum_{k=0}^{+\infty} \frac{4^k}{k!}$ e
+$\sum_{k=1}^{+\infty} k\,\frac{4^k}{k!}$?
+
+<details>
+<summary>Conferir</summary>
+
+A série de Taylor de $e^x$ soma $e^x$ para todo $x$, então a primeira vale
+$e^4 \approx 54{,}598$. Na segunda, $\frac{k}{k!} = \frac{1}{(k - 1)!}$ para
+$k \ge 1$; tirando um 4 para fora e trocando o contador para $j = k - 1$,
+sobra a mesma série: $4 \sum_{j=0}^{+\infty} \frac{4^j}{j!} = 4e^4$. Foi o
+exercício da 9.55 que deu $\sum k\,\frac{\lambda^k}{k!} = \lambda\,e^{\lambda}$.
+
+</details>
+
+**5. O limite que dá $e^{-\lambda}$ ([9.52 Sequências](../../calculo/calculo-3/sequencias), [6.3 Decaimento e o número e](../../exponenciais-e-logaritmos/decaimento-e-o-numero-e)).**
+Quanto vale $\lim_{n \to +\infty} \left(1 - \frac{4}{n}\right)^n$?
+
+<details>
+<summary>Conferir</summary>
+
+O método do Exemplo 3 da 9.52: passe para a função
+$y = \left(1 - \frac{4}{x}\right)^x$ e tome o logaritmo,
+$\ln y = \frac{\ln(1 - 4/x)}{1/x}$, que tem a forma $\frac{0}{0}$. Derivando
+em cima (regra da cadeia) e embaixo,
+
+$$
+\frac{\frac{1}{1 - 4/x} \times \frac{4}{x^2}}{-\frac{1}{x^2}} = -\frac{4}{1 - 4/x} \to -4.
+$$
+
+Então $y \to e^{-4} \approx 0{,}0183$. Com $n = 100$:
+$0{,}96^{100} \approx 0{,}0169$, já perto. O mesmo vale com qualquer número
+$\lambda$ no lugar do 4: $\left(1 - \frac{\lambda}{n}\right)^n \to e^{-\lambda}$.
+
+</details>
+
+**6. Binomial, esperança e variância ([12.9 Distribuição binomial](./distribuicao-binomial), [12.7 Esperança](./esperanca), [12.8 Variância e desvio-padrão](./variancia)).**
+(a) Uma máquina produz 5% de peças defeituosas, e um lote tem 20 peças. Qual
+é a chance de nenhuma defeituosa, e que hipóteses o cálculo usa? (b) Como se
+calcula $\mathbb{E}[X^2]$ a partir da função de probabilidade, e como a
+variância sai dela?
+
+<details>
+<summary>Conferir</summary>
+
+(a) Pela binomial, $P(X = 0) = 0{,}95^{20} \approx 0{,}3585$. As hipóteses:
+número fixo de ensaios (20 peças), ensaios independentes e a mesma chance
+$p = 0{,}05$ em todos. (b) $\mathbb{E}[X^2] = \sum x^2\,p(x)$, a regra
+$\mathbb{E}[g(X)] = \sum g(x)\,p(x)$ com $g(x) = x^2$. E
+$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$, com $\mu = \mathbb{E}[X]$.
+
+</details>
+
+## Esperar pelo primeiro sucesso: a distribuição geométrica
+
+Comece pela espera, que é a mais simples das duas distribuições. Uma
+vendedora liga para clientes de uma lista longa, um de cada vez. Cada ligação
+fecha uma venda com chance $0{,}2$, e o resultado de uma ligação não muda a
+chance das outras. Ela liga até fazer a primeira venda. Em que ligação a
+primeira venda acontece?
+
+Siga a árvore das ligações. Na primeira ligação, ou sai a venda (sucesso,
+$S$) ou não sai (fracasso, $F$). Se não saiu, ela liga de novo, e a árvore só
+continua pelo ramo do fracasso.
+
+<ArvoreProbabilidades
+  arvore={{filhos: [
+    {rotulo: 'S', p: 0.2},
+    {rotulo: 'F', p: 0.8, filhos: [
+      {rotulo: 'S', p: 0.2},
+      {rotulo: 'F', p: 0.8, filhos: [
+        {rotulo: 'S', p: 0.2},
+        {rotulo: 'F', p: 0.8},
+      ]},
+    ]},
+  ]}}
+  juntar=""
+  produtos="contas"
+  destaque={[['F', 'F', 'S']]}
+  somaDestaque
+  somaTex="P(X = 3)"
+  explorer="geometrica-arvore"
+  caption="As três primeiras ligações. A árvore só cresce pelo ramo do fracasso, porque depois da primeira venda a vendedora para. O caminho destacado é “fracasso, fracasso, sucesso”: a primeira venda na ligação 3, com chance 0,8 × 0,8 × 0,2 = 0,128. A última folha, FFF, é a chance de as três primeiras ligações falharem: a venda fica para a ligação 4 ou depois."
+/>
+
+Chame de $X$ o número da ligação em que sai a primeira venda. O evento
+$X = 3$ é exatamente o caminho destacado: fracasso na primeira, fracasso na
+segunda, sucesso na terceira. Como as ligações são independentes, a chance
+dos três resultados juntos é o produto das chances, como na
+[12.4 Independência](./independencia):
+
+$$
+P(X = 3) = 0{,}8 \times 0{,}8 \times 0{,}2 = 0{,}8^2 \times 0{,}2 = 0{,}128.
+$$
+
+O mesmo raciocínio vale para qualquer $k$. Para a primeira venda sair na
+ligação $k$, as $k - 1$ ligações anteriores precisam falhar e a ligação $k$
+precisa vender. São $k - 1$ fatores $0{,}8$ e um fator $0{,}2$.
+
+> **Distribuição geométrica.** Repita um ensaio com dois resultados, sucesso
+> e fracasso, de modo que:
+>
+> 1. os ensaios são **independentes**;
+> 2. todos têm a **mesma** chance de sucesso $p$, com $0 \lt p \le 1$.
+>
+> Seja $X$ o número do ensaio em que sai o **primeiro** sucesso. Então
+>
+> $$
+> P(X = k) = (1 - p)^{k-1}\,p, \qquad k = 1, 2, 3, \ldots
+> $$
+>
+> Escreve-se $X \sim \operatorname{Geom}(p)$.
+
+Três observações sobre a definição:
+
+- os valores possíveis começam em **1**: a primeira tentativa já pode dar
+  certo, e não existe “tentativa zero”. Esta lição conta **tentativas**, e a
+  seção da notação diz que alguns livros contam outra coisa;
+- não há valor máximo. Para cada $k$, por maior que seja, a chance
+  $(1 - p)^{k-1}p$ é positiva quando $p \lt 1$;
+- o $p = 0$ fica de fora: com ele o sucesso nunca sai, e $X$ não teria valor.
+  No outro extremo, $p = 1$ dá $X = 1$ sempre.
+
+**A moeda da 12.2 é uma geométrica.** Lançar a moeda até a primeira cara é
+repetir um ensaio independente com $p = \frac{1}{2}$. A fórmula dá
+$\left(\frac{1}{2}\right)^{k-1} \times \frac{1}{2} = \frac{1}{2^k}$, os pesos
+que a [12.2](./axiomas-da-probabilidade) encontrou contando sequências de
+cara e coroa. O número de lançamentos é $\operatorname{Geom}\left(\frac{1}{2}\right)$,
+e a chance de a primeira cara sair num lançamento par, $\frac{1}{3}$, já foi
+calculada lá.
+
+**Um contraexemplo.** Uma lista curta tem 10 clientes, e só 2 deles vão
+comprar. A vendedora liga para a lista em ordem aleatória, sem repetir
+ninguém. A chance de venda na primeira ligação é $\frac{2}{10}$. Mas, se a
+primeira falhou, sobram 9 clientes com 2 compradores, e a chance na segunda
+passa a $\frac{2}{9}$. A chance muda de uma ligação para outra, e a hipótese 2
+quebra. Esse $X$ não é geométrico: ele nem pode passar de 9, porque na
+pior ordem os 8 que não compram vêm primeiro. É a retirada sem reposição da
+[12.3 Probabilidade condicional](./probabilidade-condicional), e não a
+repetição de um mesmo ensaio.
+
+A figura mostra a forma das chances. Cada barra é $(1 - p)^{k-1}p$, e cada
+barra é a anterior vezes $1 - p$: as alturas descem como uma progressão
+geométrica, e é daí que vem o nome.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={0.2}
+  deslizantes={['p']}
+  faixas={{p: [0.05, 0.5, 0.05]}}
+  x={[1, 20]}
+  yMax={0.5}
+  explorer="geometrica-barras"
+  caption="As chances da geométrica, de k = 1 a 20. A primeira barra é p, e cada barra é a anterior vezes 1 − p. Mova o deslizante: com p grande, as barras despencam e quase toda a chance fica nas primeiras tentativas; com p pequeno, elas descem devagar e se espalham por muitas tentativas. A barra mais alta é sempre a do k = 1."
+/>
+
+<details>
+<summary>Confira: um anúncio é clicado por 2% dos visitantes, cada um independente dos outros. Seja $X$ o número do visitante que dá o primeiro clique. Quanto valem $P(X = 1)$ e $P(X = 2)$?</summary>
+
+$X \sim \operatorname{Geom}(0{,}02)$. $P(X = 1) = 0{,}02$ e
+$P(X = 2) = 0{,}98 \times 0{,}02 = 0{,}0196$. As duas são quase iguais, porque
+com $p$ pequeno cada barra é a anterior vezes $0{,}98$: as chances descem
+muito devagar.
+
+</details>
+
+## As chances somam 1, e passar de n tentativas é ter n fracassos seguidos
+
+Os pesos de um modelo de probabilidade precisam somar 1. Na geométrica eles
+são infinitos, e a soma é uma série. Com $r = 1 - p$, que fica em
+$0 \le r \lt 1$ porque $0 \lt p \le 1$:
+
+$$
+\sum_{k=1}^{+\infty} (1 - p)^{k-1}\,p = p \sum_{k=1}^{+\infty} r^{k-1} = p \times \frac{1}{1 - r} = p \times \frac{1}{p} = 1.
+$$
+
+A série do meio é a série geométrica da pergunta 2, com primeiro termo 1 e
+razão $r$. O $p$ sai da soma porque multiplica cada soma parcial, e o limite
+de $p$ vezes as somas parciais é $p$ vezes o limite.
+
+Com $p = 0{,}2$, a soma é $0{,}2 \times 5 = 1$.
+
+**A chance de passar de $n$ tentativas.** O evento $X > n$ junta infinitos
+valores: $n + 1, n + 2, n + 3, \ldots$ Os eventos $X = n + 1$, $X = n + 2$,
+… são disjuntos dois a dois, porque a primeira venda sai numa ligação só.
+Pelo terceiro axioma, na versão para sequências da
+[12.2](./axiomas-da-probabilidade), a chance da união é a série das chances:
+
+$$
+P(X > n) = \sum_{k=n+1}^{+\infty} (1 - p)^{k-1}\,p = (1 - p)^n\,p + (1 - p)^{n+1}\,p + \ldots = \frac{(1 - p)^n\,p}{1 - (1 - p)} = (1 - p)^n.
+$$
+
+É de novo uma série geométrica, agora com primeiro termo $(1 - p)^n\,p$ e
+razão $1 - p$.
+
+A mesma resposta sai sem série nenhuma. Precisar de mais de $n$ tentativas é
+o mesmo que as $n$ primeiras falharem. São $n$ fracassos de ensaios
+independentes, com chance $(1 - p)^n$. Os dois caminhos concordam, e o
+segundo é o que se guarda:
+
+> $$
+> P(X > n) = (1 - p)^n, \qquad n = 0, 1, 2, \ldots
+> $$
+
+Com a vendedora, $P(X > 5) = 0{,}8^5 = 0{,}32768$: em cerca de um terço das
+vezes, cinco ligações não bastam.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={0.2}
+  evento={{de: 6}}
+  eventoTex="P(X > 5)"
+  x={[1, 20]}
+  yMax={0.25}
+  explorer="geometrica-cauda"
+  caption="As barras pintadas são o evento X > 5: a primeira venda na ligação 6 ou depois. São infinitas barras (a figura mostra até a 20), e a soma de todas é 0,8 elevado a 5, a chance de as cinco primeiras ligações falharem."
+/>
+
+**O sucesso que nunca sai tem chance 0.** E se a vendedora nunca vender? O
+evento “as infinitas ligações falham” está dentro do evento “as $n$
+primeiras falham”, para todo $n$. Pela monotonia da 12.2, a chance dele é no
+máximo $(1 - p)^n$, para todo $n$. Como $(1 - p)^n \to 0$ quando
+$0 \lt p \le 1$, essa chance só pode ser 0. É por isso que o modelo pode
+deixar esse resultado de fora dos valores de $X$, como a 12.2 deixou “a cara
+nunca sai” de fora de $\Omega$: as chances de $1, 2, 3, \ldots$ já somam 1, e
+não sobra chance para ele.
+
+<details>
+<summary>Confira: qual é a chance de a vendedora vender em no máximo 5 ligações?</summary>
+
+“No máximo 5” é o complementar de “mais de 5”:
+$P(X \le 5) = 1 - 0{,}8^5 = 1 - 0{,}32768 = 0{,}67232$. Somando as cinco
+primeiras barras dá o mesmo:
+$0{,}2 + 0{,}16 + 0{,}128 + 0{,}1024 + 0{,}08192 = 0{,}67232$.
+
+</details>
+
+## Em média, são precisas 1/p tentativas
+
+Antes da conta, a intuição. Se uma ligação em cada cinco vende, numa
+sequência longa de ligações as vendas aparecem, em média, a cada cinco
+ligações. Então a espera média pela primeira venda deve ser 5, que é
+$\frac{1}{0{,}2}$. Essa intuição usa a frequência a longo prazo, que a
+[12.16 Lei dos grandes números](./lei-dos-grandes-numeros) vai justificar. A
+conta abaixo não depende dela.
+
+A esperança de uma variável com infinitos valores é uma série, e a
+[12.7 Esperança](./esperanca) avisou: ela só existe quando a série converge
+absolutamente. Aqui todos os termos são positivos, então convergir e
+convergir absolutamente são a mesma coisa. A conta, com $r = 1 - p$:
+
+$$
+\mathbb{E}[X] = \sum_{k=1}^{+\infty} k\,(1 - p)^{k-1}\,p = p \sum_{k=1}^{+\infty} k\,r^{k-1} = p \times \frac{1}{(1 - r)^2} = p \times \frac{1}{p^2} = \frac{1}{p}.
+$$
+
+A soma do meio é a de pesos crescentes da 9.53 (pergunta 2), que converge
+para $0 \le r \lt 1$. Então a esperança existe, e
+
+> $$
+> X \sim \operatorname{Geom}(p) \quad \Longrightarrow \quad \mathbb{E}[X] = \frac{1}{p}.
+> $$
+
+Três casos:
+
+- **a moeda**, $p = \frac{1}{2}$: em média 2 lançamentos até a primeira
+  cara. É o 2 que a 9.53 prometeu que esta lição leria como uma média;
+- **o dado**, esperando o primeiro 6, $p = \frac{1}{6}$: em média 6
+  lançamentos, o resultado do exercício 11 da 9.53;
+- **a vendedora**, $p = 0{,}2$: em média 5 ligações, como a intuição dizia.
+
+**A média não é o valor mais provável.** As barras da geométrica descem desde
+o $k = 1$: a primeira venda na ligação 1 tem chance $0{,}2$, e na ligação 5,
+que é a média, só $0{,}8^4 \times 0{,}2 \approx 0{,}082$. E
+$P(X \le 5) \approx 0{,}672$: em dois terços das vezes, a venda sai até a
+ligação 5. A média fica puxada para cima pelas esperas longas, que são raras
+mas muito longas.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={0.2}
+  esperanca
+  deslizantes={['p']}
+  faixas={{p: [0.05, 0.5, 0.05]}}
+  x={[1, 25]}
+  yMax={0.5}
+  explorer="geometrica-esperanca"
+  caption="A linha tracejada é a esperança, 1/p. Mova o deslizante: quando p diminui, a linha anda para a direita e as barras se espalham. A esperança fica sempre à direita da barra mais alta (a do k = 1), puxada pelas esperas longas da cauda."
+/>
+
+<details>
+<summary>Confira: no anúncio clicado por 2% dos visitantes, quantos visitantes passam, em média, até o primeiro clique?</summary>
+
+$\mathbb{E}[X] = \frac{1}{0{,}02} = 50$ visitantes, contando o que clica.
+Mesmo assim, o visitante mais provável para o primeiro clique continua sendo
+o primeiro, com chance $0{,}02$.
+
+</details>
+
+## A variância pede uma série nova, somada pelo S − rS depois da convergência
+
+Para a variância, a [12.8 Variância e desvio-padrão](./variancia) dá o
+caminho: $\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$. E
+$\mathbb{E}[X^2]$ é a soma de $k^2$ vezes a chance de cada $k$:
+
+$$
+\mathbb{E}[X^2] = \sum_{k=1}^{+\infty} k^2\,(1 - p)^{k-1}\,p = p \sum_{k=1}^{+\infty} k^2\,r^{k-1}.
+$$
+
+A série $\sum k^2 r^{k-1} = 1 + 4r + 9r^2 + 16r^3 + \ldots$ é nova. Ela não é
+geométrica, e a 9.53 não a somou. O plano tem dois passos, na ordem que a
+9.53 ensinou: primeiro provar que a soma existe, e só depois fazer contas com
+ela.
+
+**Passo 1: a série converge, pelo teste da razão.** Com $0 \lt r \lt 1$, os
+termos $a_k = k^2 r^{k-1}$ são positivos, e a divisão de um termo pelo
+anterior é
+
+$$
+\frac{a_{k+1}}{a_k} = \frac{(k + 1)^2\,r^{k}}{k^2\,r^{k-1}} = \left(1 + \frac{1}{k}\right)^2 r \to r.
+$$
+
+O limite é $r \lt 1$, e o [teste da razão](../../calculo/calculo-3/convergencia-de-series)
+garante a convergência. O peso $k^2$ cresce, mas a potência $r^{k-1}$ encolhe
+mais depressa. Com $r = 0$ (o caso $p = 1$) o teste não se aplica, porque os
+termos são zero a partir do segundo; mas aí a série tem um termo só e vale 1.
+Daqui em diante, chame a soma de $U$. Ela é um **número**.
+
+**Passo 2: deslocar e subtrair.** Multiplique $U$ por $r$: cada soma parcial
+fica multiplicada por $r$, então a série $\sum k^2 r^k$ converge e vale $rU$.
+Escreva as duas séries uma embaixo da outra, com as potências iguais na
+mesma coluna:
+
+$$
+\begin{array}{rcrcrcrcrcl}
+U &=& 1 &+& 4r &+& 9r^2 &+& 16r^3 &+& \cdots \\[2pt]
+r\,U &=& && r &+& 4r^2 &+& 9r^3 &+& \cdots \\[2pt]
+\hline
+U - r\,U &=& 1 &+& 3r &+& 5r^2 &+& 7r^3 &+& \cdots
+\end{array}
+$$
+
+Na coluna da potência $r^{k-1}$, o termo de cima tem peso $k^2$, e o de
+baixo, $(k - 1)^2$. A diferença é $k^2 - (k - 1)^2 = 2k - 1$: os pesos que
+sobram são os ímpares $1, 3, 5, 7, \ldots$ Subtrair coluna por coluna é
+permitido porque as duas séries convergem: a soma parcial da diferença é a
+diferença das somas parciais, e o limite de uma diferença é a diferença dos
+limites.
+
+A série que sobrou se separa em duas que já têm fórmula, as da pergunta 2.
+Como as duas convergem, a separação é legítima pelo mesmo motivo:
+
+$$
+U - rU = \sum_{k=1}^{+\infty} (2k - 1)\,r^{k-1} = 2\sum_{k=1}^{+\infty} k\,r^{k-1} - \sum_{k=1}^{+\infty} r^{k-1} = \frac{2}{(1 - r)^2} - \frac{1}{1 - r}.
+$$
+
+Ponha as duas frações no denominador $(1 - r)^2$:
+$\frac{2 - (1 - r)}{(1 - r)^2} = \frac{1 + r}{(1 - r)^2}$. E como
+$U - rU = (1 - r)\,U$, divida por $1 - r$:
+
+> Para $\lvert r \rvert \lt 1$:
+>
+> $$
+> \sum_{k=1}^{+\infty} k^2\,r^{k-1} = \frac{1 + r}{(1 - r)^3}.
+> $$
+
+(O passo 1 foi feito para $0 \le r \lt 1$, que é o que a geométrica usa. Com
+$-1 \lt r \lt 0$, o teste da razão aplicado aos tamanhos dá o mesmo limite
+$\lvert r \rvert$, e a conta do passo 2 continua valendo.)
+
+Uma conferência com $r = \frac{1}{2}$: a fórmula dá
+$\frac{3/2}{(1/2)^3} = \frac{3/2}{1/8} = 12$, e as somas parciais
+$1;\ 3;\ 5{,}25;\ 7{,}25;\ 8{,}81;\ 9{,}94;\ \ldots$ sobem para 12.
+
+**De volta à variância.** Com $r = 1 - p$, $1 + r = 2 - p$ e $1 - r = p$:
+
+$$
+\mathbb{E}[X^2] = p \times \frac{2 - p}{p^3} = \frac{2 - p}{p^2},
+\qquad
+\operatorname{Var}(X) = \frac{2 - p}{p^2} - \left(\frac{1}{p}\right)^2 = \frac{1 - p}{p^2}.
+$$
+
+> $$
+> X \sim \operatorname{Geom}(p) \quad \Longrightarrow \quad \operatorname{Var}(X) = \frac{1 - p}{p^2}, \qquad \sigma = \frac{\sqrt{1 - p}}{p}.
+> $$
+
+Na moeda, $\operatorname{Var}(X) = \frac{1/2}{1/4} = 2$ e
+$\sigma \approx 1{,}41$. Na vendedora, $\frac{0{,}8}{0{,}04} = 20$ e
+$\sigma \approx 4{,}47$. No dado, $\frac{5/6}{1/36} = 30$ e
+$\sigma \approx 5{,}48$: o desvio-padrão é quase do tamanho da média, 6. A
+espera pelo primeiro 6 é muito irregular.
+
+<DistribuicaoBarras
+  familia="geometrica"
+  p={1 / 6}
+  tex="\operatorname{Geom}\left(\tfrac{1}{6}\right)"
+  esperanca
+  faixaSigma
+  x={[1, 30]}
+  explorer="geometrica-variancia-dado"
+  caption="O dado lançado até o primeiro 6. A linha tracejada é a esperança, 6, e a faixa cinza vai de 6 − σ a 6 + σ, com σ ≈ 5,48. A faixa quase encosta no 0 pela esquerda, e a cauda da direita continua muito além dela: esperas de 15 ou 20 lançamentos não são raras."
+/>
+
+<details>
+<summary>Confira: quanto vale $\sum_{k=1}^{+\infty} k^2 \left(\frac{1}{2}\right)^k$, a série da pergunta 3? E o que ela é na moeda?</summary>
+
+Tire um $\frac{1}{2}$ para fora, para a potência ficar $k - 1$:
+$\sum k^2 \left(\frac{1}{2}\right)^k = \frac{1}{2} \sum k^2 \left(\frac{1}{2}\right)^{k-1} = \frac{1}{2} \times 12 = 6$.
+Na moeda, $p(k) = \frac{1}{2^k}$, então essa série é $\mathbb{E}[X^2]$ para
+$X \sim \operatorname{Geom}\left(\frac{1}{2}\right)$. Confira com a fórmula:
+$\frac{2 - 1/2}{1/4} = 6$. E $\operatorname{Var}(X) = 6 - 2^2 = 2$.
+
+</details>
+
+## A geométrica não tem memória
+
+A vendedora já fez 10 ligações sem vender nenhuma. Ela pensa: “agora está
+para sair”. Está?
+
+A pergunta é uma chance condicional, da
+[12.3 Probabilidade condicional](./probabilidade-condicional): sabendo que
+$X > m$ (as $m$ primeiras falharam), qual é a chance de precisar de mais $n$
+ligações, isto é, de $X > m + n$? O evento $X > m + n$ está dentro do evento
+$X > m$, então a interseção dos dois é o próprio $X > m + n$. Com a fórmula
+da cauda:
+
+$$
+P(X > m + n \mid X > m) = \frac{P(X > m + n)}{P(X > m)} = \frac{(1 - p)^{m+n}}{(1 - p)^m} = (1 - p)^n = P(X > n).
+$$
+
+A divisão é permitida porque $P(X > m) = (1 - p)^m$ é positiva quando
+$p \lt 1$ (com $p = 1$, o evento $X > m$ para $m \ge 1$ é impossível, e não
+há o que condicionar).
+
+> **Falta de memória.** Se $X \sim \operatorname{Geom}(p)$ com $0 \lt p \lt 1$,
+> então, para todos os inteiros $m, n \ge 0$,
+>
+> $$
+> P(X > m + n \mid X > m) = P(X > n).
+> $$
+
+Em palavras: as tentativas que **ainda faltam**, contadas a partir de agora,
+têm a mesma distribuição que as tentativas tinham no começo. Os $m$
+fracassos não deixam nenhum crédito acumulado. Depois de 10 ligações sem
+venda, a chance de precisar de mais de 5 ligações continua sendo
+$0{,}8^5 \approx 0{,}328$, e a espera média pelo que falta continua sendo 5.
+É a falácia do jogador da [12.4](./independencia), agora escrita como uma
+propriedade da distribuição inteira.
+
+A figura faz as três passagens da conta condicional. Primeiro, saber que
+$X > m$ apaga as barras $k \le m$. Depois, contar as tentativas a partir de
+agora é andar $m$ casas para a esquerda. Por fim, dividir por $P(X > m)$ é
+fazer todas as barras crescerem pelo mesmo fator, até a soma delas voltar a
+ser 1.
+
+<GeometricaSemMemoria
+  p={0.2}
+  mInicial={3}
+  caption="A vendedora com p = 0,2. As barras pintadas são o evento X > m. Elas andam m casas para a esquerda e crescem pelo fator 1/0,8 elevado a m, e no fim caem exatamente sobre o contorno tracejado da geométrica original. Mova o deslizante: para qualquer m, o encaixe é perfeito."
+/>
+
+Por que o encaixe é perfeito? Cada barra pintada é
+$(1 - p)^{k-1}p$ com $k = m + j$. Depois de dividida por $(1 - p)^m$, ela
+vira $(1 - p)^{j-1}p$, que é a barra $j$ da geométrica original. O fator
+$(1 - p)^m$ sai de todas as barras do mesmo jeito porque elas são uma
+progressão geométrica.
+
+**A falta de memória é consequência das hipóteses, não um fato sobre o mundo.**
+Ela vem da independência entre as tentativas e da chance igual em todas.
+Uma peça que se desgasta com o uso, e por isso tem chance de quebrar maior a
+cada dia, **tem** memória: saber que ela já durou muito muda a chance de
+quebrar amanhã. O mesmo vale para a lista curta de 10 clientes, em que cada
+fracasso aumenta a chance da ligação seguinte.
+
+<details>
+<summary>Confira: com $p = 0{,}2$, quanto vale $P(X > 13 \mid X > 10)$? E $P(X > 13)$?</summary>
+
+Pela falta de memória, $P(X > 13 \mid X > 10) = P(X > 3) = 0{,}8^3 = 0{,}512$.
+Sem a condição, $P(X > 13) = 0{,}8^{13} \approx 0{,}055$. São perguntas
+diferentes: a segunda é a chance de chegar a 14 ligações olhando do começo, e
+a primeira é a chance de precisar de mais 3, sabendo que as 10 primeiras já
+falharam.
+
+</details>
+
+## Cortar a hora em pedaços: a contagem de chamadas vira binomial
+
+Volte à central. O número de chamadas numa hora não é geométrico: ele não
+espera por nada, ele conta. E também não é binomial, porque não há ensaios.
+Mas dá para **construir** ensaios, cortando a hora.
+
+1. Corte a hora em $n$ pedaços iguais, por exemplo $n = 60$ pedaços de um
+   minuto.
+2. Em cada pedaço, pergunte só: chegou chamada ou não chegou?
+3. Se os pedaços são curtos o bastante, nunca chegam duas chamadas no mesmo
+   pedaço. Então contar as chamadas da hora é contar os pedaços com chamada.
+
+Agora há $n$ ensaios, um por pedaço, e o sucesso é “chegou chamada”. Que
+chance dar a cada um? As chamadas chegam no mesmo ritmo ao longo da hora,
+então todos os pedaços têm a mesma chance $q$. E o número de pedaços com
+chamada, uma binomial, tem média $nq$ (12.9). Essa média tem que ser a média
+da central, 4. Então $nq = 4$, e cada pedaço recebe uma chamada com chance
+$q = \frac{4}{n}$. Com $n = 60$, a chance é $\frac{4}{60} \approx 0{,}067$
+por minuto.
+
+Por fim, as chamadas de pedaços diferentes não têm nada a ver umas com as
+outras, e os ensaios são independentes. São as três hipóteses da binomial:
+número fixo de ensaios, independentes, com a mesma chance. Então o modelo de
+$n$ pedaços diz que
+
+$$
+X \sim \operatorname{Bin}\left(n, \tfrac{4}{n}\right),
+\qquad
+P(X = 0) = \left(1 - \frac{4}{n}\right)^n.
+$$
+
+<ChamadasNaHora
+  modo="pedacos"
+  semente={14}
+  nInicial={12}
+  explorer="central-pedacos"
+  caption="Uma hora da central cortada em pedaços iguais. Pedaço com uma chamada fica em laranja; pedaço com duas ou mais, em verde: ali, contar pedaços com chamada conta menos chamadas do que chegaram. Mova o deslizante: com poucos pedaços, os verdes aparecem; com muitos pedaços, cada chamada fica sozinha no seu pedaço, e o modelo binomial passa a contar certo. O painel compara a chance de nenhuma chamada no modelo com e elevado a −4."
+/>
+
+O modelo de $n$ pedaços tem um defeito que a figura mostra: com pedaços
+grandes, duas chamadas podem cair no mesmo pedaço, e o modelo conta só uma.
+Com 12 pedaços de 5 minutos, a contagem nem passa de 12. O defeito diminui
+quando os pedaços encolhem. Por isso a pergunta certa é o que acontece com
+$\operatorname{Bin}\left(n, \frac{4}{n}\right)$ quando $n \to +\infty$.
+
+A chance de nenhuma chamada já dá a pista. Com 60 pedaços,
+$\left(1 - \frac{4}{60}\right)^{60} \approx 0{,}0159$. Com 3 600 pedaços (um
+por segundo), $\approx 0{,}01827$. E o limite é o da pergunta 5:
+
+$$
+\lim_{n \to +\infty} \left(1 - \frac{4}{n}\right)^n = e^{-4} \approx 0{,}0183.
+$$
+
+<details>
+<summary>Confira: no modelo de 12 pedaços de 5 minutos, qual é a chance de nenhuma chamada? Por que esse modelo subestima a chance de horas cheias?</summary>
+
+Cada pedaço tem chance $\frac{4}{12} = \frac{1}{3}$, e nenhuma chamada é
+$\left(\frac{2}{3}\right)^{12} \approx 0{,}0077$. O modelo subestima as horas
+cheias porque nele a contagem não passa de 12, e duas chamadas no mesmo
+pedaço de 5 minutos contam como uma.
+
+</details>
+
+## Quando os pedaços encolhem, a binomial vira a Poisson
+
+Faça a mesma conta para qualquer número $k$ de chamadas, com a média
+$\lambda$ no lugar do 4. A chance binomial é
+
+$$
+P(X_n = k) = \binom{n}{k}\left(\frac{\lambda}{n}\right)^k\left(1 - \frac{\lambda}{n}\right)^{n-k},
+$$
+
+com $X_n \sim \operatorname{Bin}\left(n, \frac{\lambda}{n}\right)$, que
+só existe para $n \ge \lambda$ (a chance $\frac{\lambda}{n}$ não passa de 1). O $k$
+fica **fixo**, e só o $n$ cresce. O plano é separar a expressão em fatores
+cujo limite já sabemos calcular.
+
+O coeficiente $\binom{n}{k}$ é o $C_{n,k} = \frac{n!}{k!\,(n - k)!}$ da
+[10.6 Combinações](../../analise-combinatoria/combinacoes). Cortando o
+$(n - k)!$ de cima e de baixo, sobram em cima os $k$ fatores de $n$ até
+$n - k + 1$: $\binom{n}{k} = \frac{n(n - 1)\cdots(n - k + 1)}{k!}$. Junte
+cada um desses fatores com um $n$ do denominador de
+$\left(\frac{\lambda}{n}\right)^k = \frac{\lambda^k}{n^k}$, e separe
+$\left(1 - \frac{\lambda}{n}\right)^{n-k}$ em duas potências:
+
+$$
+P(X_n = k) = \underbrace{\frac{\lambda^k}{k!}}_{\text{fixo}} \times \underbrace{\frac{n}{n} \times \frac{n - 1}{n} \times \cdots \times \frac{n - k + 1}{n}}_{k \text{ fatores}} \times \left(1 - \frac{\lambda}{n}\right)^{n} \times \left(1 - \frac{\lambda}{n}\right)^{-k}.
+$$
+
+Agora cada fator, quando $n \to +\infty$:
+
+- $\frac{\lambda^k}{k!}$ não depende de $n$;
+- cada um dos $k$ fatores $\frac{n - j}{n} = 1 - \frac{j}{n}$ tende a 1, e um
+  produto de uma quantidade **fixa** de fatores que tendem a 1 tende a 1;
+- $\left(1 - \frac{\lambda}{n}\right)^n \to e^{-\lambda}$, pela pergunta 5;
+- $\left(1 - \frac{\lambda}{n}\right)^{-k}$ é uma potência fixa de um número
+  que tende a 1, e tende a $1^{-k} = 1$.
+
+O limite de um produto de uma quantidade fixa de fatores é o produto dos
+limites. Então
+
+$$
+\lim_{n \to +\infty} P(X_n = k) = \frac{\lambda^k}{k!} \times 1 \times e^{-\lambda} \times 1 = e^{-\lambda}\,\frac{\lambda^k}{k!}.
+$$
+
+Com $\lambda = 4$, $k = 4$ e $n = 1\,000$, os quatro fatores valem
+$\frac{256}{24} \approx 10{,}667$; $\approx 0{,}994$; $\approx 0{,}01817$ e
+$\approx 1{,}016$. O segundo e o quarto já estão perto de 1, e o terceiro,
+perto de $e^{-4} \approx 0{,}01832$.
+
+> **Distribuição de Poisson.** Seja $\lambda \gt 0$. Uma variável $X$ com
+> valores $0, 1, 2, \ldots$ tem distribuição de Poisson de parâmetro
+> $\lambda$ quando
+>
+> $$
+> P(X = k) = e^{-\lambda}\,\frac{\lambda^k}{k!}, \qquad k = 0, 1, 2, \ldots
+> $$
+>
+> Escreve-se $X \sim \operatorname{Poisson}(\lambda)$. Para cada $k$ fixo,
+> as chances de $\operatorname{Bin}\left(n, \frac{\lambda}{n}\right)$ tendem
+> às de $\operatorname{Poisson}(\lambda)$ quando $n \to +\infty$.
+
+Separe de frente as duas distribuições desta lição: a **geométrica** conta
+quantas tentativas até o primeiro sucesso, e começa em 1; a **Poisson** conta
+quantos eventos num intervalo, e começa em 0, porque um intervalo pode passar
+sem evento nenhum.
+
+O que a conta provou é um fato sobre a binomial. Que a contagem de chamadas
+da central siga uma Poisson é uma **hipótese de modelo**: o corte em pedaços
+mostra que ela é a consequência das três hipóteses (chance igual em pedaços
+iguais, pedaços independentes, nunca duas chamadas juntas). A seção das
+hipóteses volta a isso.
+
+A figura mostra a aproximação. As barras são
+$\operatorname{Bin}\left(n, \frac{4}{n}\right)$, e as marcas verdes são
+$\operatorname{Poisson}(4)$.
+
+<DistribuicaoBarras
+  familia="binomial"
+  n={10}
+  lambda={4}
+  sobrepor={{familia: 'poisson', lambda: 4}}
+  evento={{de: 0, ate: 0}}
+  eventoTex="P(X = 0)"
+  deslizantes={['n']}
+  faixas={{n: [5, 1000, 1]}}
+  x={[0, 12]}
+  yMax={0.45}
+  explorer="binomial-vira-poisson"
+  caption="Barras: a binomial com n pedaços e chance 4/n em cada um. Marcas verdes: a Poisson de parâmetro 4. Com n = 10, a binomial ainda é mais estreita (ela não passa de 10). Mova o deslizante para n = 50, 200, 1 000: as barras encostam nas marcas, e o painel mostra P(X = 0) nas duas."
+/>
+
+Com $n = 1\,000$ e $p = 0{,}004$, a binomial dá
+$P(X = 0) = 0{,}996^{1\,000} \approx 0{,}01817$, contra
+$e^{-4} \approx 0{,}01832$ da Poisson. Para $k = 4$, $0{,}1958$ contra
+$0{,}1954$.
+
+**Quando a aproximação serve.** Ela pede $n$ grande e $p$ pequeno, com
+$np = \lambda$ de tamanho moderado: muitos ensaios, cada um com um sucesso
+raro. Por isso a Poisson também é chamada de distribuição dos **eventos
+raros**. Esta lição não dá uma fórmula para o tamanho do erro; o que ela
+garante é o limite, para cada $k$ fixo. Na prática, confira a aproximação no
+caso que interessa, como no Exemplo 3.
+
+**Um contraexemplo.** O número de caras em 10 lançamentos de uma moeda tem
+média 5, mas não é $\operatorname{Poisson}(5)$: ele não passa de 10, e a
+chance de sucesso, $\frac{1}{2}$, não é pequena. A Poisson daria chance
+positiva a 11 caras.
+
+<details>
+<summary>Confira: com $\lambda = 4$, quanto vale $P(X = 1)$ na Poisson? E no modelo de 60 pedaços, $\operatorname{Bin}\left(60, \frac{4}{60}\right)$?</summary>
+
+Na Poisson, $e^{-4} \times \frac{4^1}{1!} = 4e^{-4} \approx 0{,}0733$. Na
+binomial, $60 \times \frac{4}{60} \times \left(1 - \frac{4}{60}\right)^{59} \approx 0{,}0683$.
+Os dois já estão próximos com pedaços de um minuto, e a distância diminui
+quando os pedaços encolhem.
+
+</details>
+
+## Na Poisson, a média e a variância são as duas λ
+
+Antes das contas, uma previsão. A binomial
+$\operatorname{Bin}\left(n, \frac{\lambda}{n}\right)$ tem média
+$n \times \frac{\lambda}{n} = \lambda$ para todo $n$, e variância
+$n \times \frac{\lambda}{n} \times \left(1 - \frac{\lambda}{n}\right) = \lambda\left(1 - \frac{\lambda}{n}\right)$,
+que tende a $\lambda$. Se o limite das chances respeitar a média e a
+variância, a Poisson deve ter as duas iguais a $\lambda$. A previsão não é
+prova: um limite de chances não precisa levar junto o limite das médias. Por
+isso as contas abaixo são feitas na Poisson diretamente, com as séries da
+9.55.
+
+**As chances somam 1.** O $e^{-\lambda}$ não depende de $k$ e sai da soma:
+
+$$
+\sum_{k=0}^{+\infty} e^{-\lambda}\,\frac{\lambda^k}{k!} = e^{-\lambda} \sum_{k=0}^{+\infty} \frac{\lambda^k}{k!} = e^{-\lambda} \times e^{\lambda} = 1.
+$$
+
+**A esperança.** O termo $k = 0$ vale zero, e para $k \ge 1$,
+$\frac{k}{k!} = \frac{1}{(k - 1)!}$. É a soma da pergunta 4, com $\lambda$ no
+lugar do 4:
+
+$$
+\mathbb{E}[X] = \sum_{k=0}^{+\infty} k\,e^{-\lambda}\,\frac{\lambda^k}{k!} = e^{-\lambda} \sum_{k=1}^{+\infty} k\,\frac{\lambda^k}{k!} = e^{-\lambda} \times \lambda\,e^{\lambda} = \lambda.
+$$
+
+A série tem termos não negativos e converge, então a esperança existe (a
+condição da 12.7).
+
+**A variância, pelo mesmo atalho da binomial.** A 12.9 calculou
+$\mathbb{E}[X(X - 1)]$ em vez de $\mathbb{E}[X^2]$, porque o $k(k - 1)$
+cancela com o fatorial. Aqui, os termos $k = 0$ e $k = 1$ valem zero, e para
+$k \ge 2$, $\frac{k(k - 1)}{k!} = \frac{1}{(k - 2)!}$. Tire $\lambda^2$ para
+fora e troque o contador por $j = k - 2$:
+
+$$
+\mathbb{E}[X(X - 1)] = e^{-\lambda} \sum_{k=2}^{+\infty} \frac{\lambda^k}{(k - 2)!} = e^{-\lambda}\,\lambda^2 \sum_{j=0}^{+\infty} \frac{\lambda^j}{j!} = e^{-\lambda}\,\lambda^2\,e^{\lambda} = \lambda^2.
+$$
+
+Como $X^2 = X(X - 1) + X$, a linearidade da esperança dá
+$\mathbb{E}[X^2] = \lambda^2 + \lambda$. A 12.7 provou a linearidade num
+$\Omega$ finito e citou que ela vale também com infinitos valores, quando as
+esperanças existem; é essa versão que se usa aqui. Então
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - \lambda^2 = \lambda^2 + \lambda - \lambda^2 = \lambda.
+$$
+
+> $$
+> X \sim \operatorname{Poisson}(\lambda) \quad \Longrightarrow \quad \mathbb{E}[X] = \lambda, \qquad \operatorname{Var}(X) = \lambda, \qquad \sigma = \sqrt{\lambda}.
+> $$
+
+A previsão estava certa. Na central, $\lambda = 4$: a média é 4 chamadas por
+hora (o próprio dado do problema), a variância é 4 e o desvio-padrão é 2.
+
+Uma consequência que se usa muito: a faixa $\lambda \pm \sqrt{\lambda}$ fica
+**relativamente** mais estreita quando $\lambda$ cresce. Com $\lambda = 4$, o
+desvio é metade da média; com $\lambda = 100$, é um décimo.
+
+<DistribuicaoBarras
+  familia="poisson"
+  lambda={4}
+  esperanca
+  faixaSigma
+  deslizantes={['lambda']}
+  faixas={{lambda: [1, 12, 0.5]}}
+  x={[0, 24]}
+  yMax={0.4}
+  explorer="poisson-media-variancia"
+  caption="A Poisson com a esperança (linha tracejada) e a faixa de λ − √λ a λ + √λ. Mova o deslizante: a linha acompanha λ, a faixa se alarga como a raiz de λ, e as barras deixam de ser tortas para a direita e ficam quase simétricas. O painel mostra a variância igual à esperança para todo λ."
+/>
+
+<details>
+<summary>Confira: com $\lambda = 9$, quanto valem a esperança, a variância e o desvio-padrão? Que faixa é $\mu \pm \sigma$?</summary>
+
+$\mathbb{E}[X] = 9$, $\operatorname{Var}(X) = 9$ e $\sigma = 3$. A faixa vai
+de 6 a 12. Se você respondeu $\sigma = 9$, trocou o desvio-padrão pela
+variância: $\sigma$ é a raiz.
+
+</details>
+
+## Resolvendo a central: uma hora sem chamada e o empate entre 3 e 4
+
+Agora a central, com $X \sim \operatorname{Poisson}(4)$.
+
+**Hora sem chamada:**
+
+$$
+P(X = 0) = e^{-4}\,\frac{4^0}{0!} = e^{-4} \approx 0{,}0183.
+$$
+
+Em cerca de 1,8% das horas, a central não recebe chamada nenhuma. A gerente
+não pode contar com essas horas para deslocar um atendente: elas são raras.
+
+**Exatamente 3 e exatamente 4 chamadas.** Antes da conta, uma previsão: a
+média é 4, e as barras devem ser altas perto dela. As contas:
+
+$$
+P(X = 3) = e^{-4}\,\frac{4^3}{3!} = e^{-4} \times \frac{64}{6} = \frac{32}{3}\,e^{-4} \approx 0{,}1954,
+\qquad
+P(X = 4) = e^{-4}\,\frac{4^4}{4!} = e^{-4} \times \frac{256}{24} = \frac{32}{3}\,e^{-4} \approx 0{,}1954.
+$$
+
+As duas chances são **iguais**, e não só parecidas. O motivo aparece ao
+dividir uma chance pela anterior:
+
+$$
+\frac{P(X = k)}{P(X = k - 1)} = \frac{e^{-\lambda}\,\lambda^k / k!}{e^{-\lambda}\,\lambda^{k-1} / (k - 1)!} = \frac{\lambda}{k}.
+$$
+
+Cada barra é a anterior vezes $\frac{\lambda}{k}$. Enquanto $k \lt \lambda$,
+o fator passa de 1 e as barras sobem; quando $k \gt \lambda$, ele fica abaixo
+de 1 e as barras descem. Com $k = \lambda = 4$, o fator é exatamente 1, e a
+barra do 4 é igual à do 3. Por isso, quando $\lambda$ é inteiro, as duas
+barras mais altas são as de $\lambda - 1$ e $\lambda$.
+
+<DistribuicaoBarras
+  familia="poisson"
+  lambda={4}
+  rotulos
+  casas={4}
+  evento={{de: 3, ate: 4}}
+  eventoTex="P(X = 3) + P(X = 4)"
+  x={[0, 10]}
+  explorer="central-resolvida"
+  caption="As chances da central, Poisson de parâmetro 4, de 0 a 10 chamadas. A barra do 0 é a hora vazia, 0,0183. As barras do 3 e do 4 (pintadas) têm a mesma altura, 0,1954: de uma para a outra, o fator é 4/4 = 1."
+/>
+
+<details>
+<summary>Confira: qual é a chance de a central receber no máximo 2 chamadas numa hora?</summary>
+
+$P(X \le 2) = e^{-4}\left(1 + 4 + \frac{16}{2}\right) = 13\,e^{-4} \approx 0{,}2381$.
+Se você somou só $1 + 4 + 16$, esqueceu de dividir $4^2$ por $2! = 2$.
+
+</details>
+
+## O λ é taxa vezes duração, e o modelo tem três hipóteses
+
+**Mudar o intervalo muda o $\lambda$.** O corte em pedaços vale para um
+intervalo de qualquer duração. Em meia hora, a central recebe em média 2
+chamadas; cortando a meia hora em $n$ pedaços, cada um tem chance
+$\frac{2}{n}$, e o limite é $\operatorname{Poisson}(2)$. Em geral:
+
+> $$
+> \lambda = \text{taxa} \times \text{duração do intervalo}.
+> $$
+
+Com a taxa de 4 chamadas por hora: em 15 minutos, $\lambda = 4 \times \frac{1}{4} = 1$,
+e a chance de 15 minutos sem chamada é $e^{-1} \approx 0{,}368$. Em 2 horas,
+$\lambda = 8$. Repare que a chance de 15 minutos vazios **não** é um quarto
+da chance de uma hora vazia: ela é $e^{-1}$, e não
+$\frac{e^{-4}}{4} \approx 0{,}0046$. O que se divide por 4 é o $\lambda$, que
+fica no expoente.
+
+**As três hipóteses.** O corte em pedaços usou três coisas, e o modelo de
+Poisson vale quando elas valem:
+
+1. **taxa constante:** pedaços de mesma duração têm a mesma chance, em
+   qualquer parte do intervalo;
+2. **independência:** o que acontece num trecho não muda a chance de outro
+   trecho que não se sobrepõe a ele;
+3. **um de cada vez:** dois eventos nunca chegam juntos, e por isso pedaços
+   pequenos têm no máximo um.
+
+Cada hipótese exclui casos reais.
+
+- **Taxa que muda.** Se a central recebe em média 10 chamadas por hora no
+  horário de pico e 1 de madrugada, a média do dia não serve para nenhum dos
+  dois horários. No pico, $P(X = 0) = e^{-10} \approx 0{,}000045$; de
+  madrugada, $e^{-1} \approx 0{,}368$. Com uma taxa que muda ao longo do
+  intervalo, o modelo precisa ser refeito trecho a trecho, cada um com a sua
+  taxa.
+- **Eventos que se influenciam.** Uma reclamação numa rede social pode puxar
+  outras chamadas nos minutos seguintes, e aí a hipótese 2 falha.
+- **Chegadas em grupo.** Numa queda de energia, os vizinhos de um prédio
+  ligam juntos. Suponha que as chamadas cheguem sempre **em duplas**, com em
+  média 2 duplas por hora. A média continua sendo 4 chamadas por hora, mas a
+  hipótese 3 falhou.
+
+<ChamadasNaHora
+  grupo={2}
+  semente={7}
+  explorer="central-em-duplas"
+  caption="Dez horas de uma central em que as chamadas chegam sempre em duplas (dois pontos empilhados), com 2 duplas por hora em média. A média continua 4 chamadas por hora, mas os totais só podem ser pares, e as horas vazias ficam muito mais comuns."
+/>
+
+O número de duplas numa hora, $Y$, cumpre as três hipóteses e é
+$\operatorname{Poisson}(2)$. O número de chamadas é $X = 2Y$. Então
+$P(X = 0) = P(Y = 0) = e^{-2} \approx 0{,}135$, cerca de 7,4 vezes a chance
+$e^{-4}$ da Poisson de mesma média. Três chamadas numa hora ficam impossíveis.
+E a variância denuncia o grupo: pela regra $\operatorname{Var}(aY) = a^2\operatorname{Var}(Y)$
+da 12.8, $\operatorname{Var}(X) = 4 \times 2 = 8$, o dobro da média. Numa
+Poisson, as duas seriam iguais.
+
+<DistribuicaoBarras
+  valores={Array.from({length: 41}, (_, v) => v)}
+  probs={Array.from({length: 41}, (_, v) => {
+    if (v % 2 === 1) return 0;
+    let t = Math.exp(-2);
+    for (let i = 1; i <= v / 2; i += 1) t *= 2 / i;
+    return t;
+  })}
+  tex="2Y,\ Y \sim \operatorname{Poisson}(2)"
+  sobrepor={{familia: 'poisson', lambda: 4}}
+  esperanca
+  evento={{de: 0, ate: 0}}
+  eventoTex="P(X = 0)"
+  x={[0, 14]}
+  explorer="duplas-contra-poisson"
+  caption="Barras: o número de chamadas quando elas chegam em duplas. Marcas verdes: a Poisson de parâmetro 4, com a mesma média. As barras só existem nos números pares, a do 0 é muito mais alta, e o painel mostra a variância 8, contra a variância 4 da Poisson."
+/>
+
+Comparar a média e a variância das contagens observadas é um primeiro teste
+do modelo de Poisson. Fazer esse teste com dados reais, que só dão
+estimativas da média e da variância, é assunto do curso de Estatística.
+
+<details>
+<summary>Confira: com 4 chamadas por hora, qual é a chance de 30 minutos sem chamada? Por que não é metade de $e^{-4}$?</summary>
+
+Em meia hora, $\lambda = 4 \times \frac{1}{2} = 2$, e a chance é
+$e^{-2} \approx 0{,}135$. A metade de $e^{-4}$ daria $0{,}009$, que é menor
+que a chance da hora inteira vazia ($0{,}018$), e isso não pode estar certo:
+uma hora vazia exige que as duas meias horas estejam vazias, então ela é
+**menos** provável que uma meia hora vazia. O tempo divide o $\lambda$, no
+expoente, e não a chance.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+- **Duas geométricas.** Esta lição conta **tentativas** até o primeiro
+  sucesso, com valores $1, 2, 3, \ldots$ Alguns livros e algumas bibliotecas
+  contam os **fracassos** antes do primeiro sucesso, $Y = X - 1$, com valores
+  $0, 1, 2, \ldots$ e chances $P(Y = j) = (1 - p)^j\,p$. As duas descrevem a
+  mesma espera; a média de $Y$ é $\frac{1}{p} - 1 = \frac{1 - p}{p}$, e a
+  variância é a mesma, $\frac{1 - p}{p^2}$, porque somar uma constante não
+  muda a variância (12.8). Antes de usar uma fórmula de outro texto, confira
+  se o menor valor é 0 ou 1.
+- **No Python.** O sorteio `numpy.random.Generator.geometric(p)` do NumPy e a
+  distribuição `scipy.stats.geom` do SciPy contam **tentativas**: o menor valor
+  é 1 e a média é $\frac{1}{p}$, como aqui (conferido rodando as duas). No
+  SciPy, `scipy.stats.geom(p, loc=-1)` desloca os valores para contar
+  fracassos.
+- **A Poisson** aparece como $\operatorname{Poisson}(\lambda)$, às vezes
+  abreviada $\operatorname{Pois}(\lambda)$, e a função de probabilidade é
+  escrita em qualquer das duas ordens, $e^{-\lambda}\frac{\lambda^k}{k!}$ ou
+  $\frac{\lambda^k e^{-\lambda}}{k!}$. Nos artigos, com a notação da 12.6,
+  $p(k) = \frac{\lambda^k e^{-\lambda}}{k!}$ e $k \sim \operatorname{Poisson}(\lambda)$.
+
+## Exemplos resolvidos
+
+### Exemplo 1: o dado até o primeiro 6
+
+Um dado honesto é lançado até sair o primeiro 6. Qual é a chance de o 6 sair
+exatamente no terceiro lançamento? E de serem precisos mais de 6
+lançamentos?
+
+**Previsão.** A média é 6 lançamentos, e a geométrica tem cauda longa à
+direita. Então passar da média não deve ser raro: talvez um terço das vezes.
+
+**Solução.** $X \sim \operatorname{Geom}\left(\frac{1}{6}\right)$, porque os
+lançamentos são independentes e cada um dá 6 com chance $\frac{1}{6}$.
+
+$$
+P(X = 3) = \left(\frac{5}{6}\right)^2 \times \frac{1}{6} = \frac{25}{216} \approx 0{,}1157,
+\qquad
+P(X > 6) = \left(\frac{5}{6}\right)^6 \approx 0{,}3349.
+$$
+
+A segunda conta é a da cauda: mais de 6 lançamentos é errar os 6 primeiros.
+Em cerca de um terço das vezes, a espera passa da média, como previsto.
+
+### Exemplo 2: defeitos num rolo de tecido
+
+*Pause e tente.* Uma tecelagem encontra, em média, 1,5 defeito a cada 10
+metros de tecido, espalhados ao acaso. Uma peça tem 20 metros. Qual é a
+chance de a peça sair sem defeito? E com no máximo 1 defeito?
+
+**Previsão.** Em 20 metros, a média é 3 defeitos. Sair sem nenhum deve ser
+raro, algo como 5%.
+
+**Solução.** O $\lambda$ é a taxa vezes o tamanho:
+$\lambda = 1{,}5 \times \frac{20}{10} = 3$. O modelo de Poisson pede as três
+hipóteses: a taxa é a mesma ao longo do rolo, os defeitos de trechos
+diferentes são independentes e não aparecem em grupos. Com elas,
+
+$$
+P(X = 0) = e^{-3} \approx 0{,}0498,
+\qquad
+P(X \le 1) = e^{-3} + 3\,e^{-3} = 4\,e^{-3} \approx 0{,}1991.
+$$
+
+Se o tear tiver um defeito mecânico que estraga vários centímetros de uma
+vez, os defeitos chegam em grupo, e a conta deixa de valer.
+
+### Exemplo 3: muitos clientes, um evento raro
+
+*Pause e tente.* Uma empresa tem 1 000 clientes, e cada um pede reembolso
+num mês com chance $0{,}002$, independente dos outros. Qual é a chance de
+mais de 3 pedidos de reembolso no mês?
+
+**Previsão.** A média é $1\,000 \times 0{,}002 = 2$ pedidos. Mais de 3 é
+bem acima da média, mas a Poisson tem cauda: algo entre 10% e 20%.
+
+**Solução.** O número exato é $\operatorname{Bin}(1\,000;\ 0{,}002)$, com
+$n$ grande e $p$ pequeno. A Poisson com $\lambda = np = 2$ aproxima:
+
+$$
+P(X \le 3) \approx e^{-2}\left(1 + 2 + \frac{2^2}{2!} + \frac{2^3}{3!}\right) = e^{-2}\left(1 + 2 + 2 + \frac{4}{3}\right) = \frac{19}{3}\,e^{-2} \approx 0{,}8571,
+$$
+
+e então $P(X > 3) \approx 1 - 0{,}8571 = 0{,}1429$. A conta binomial exata
+dá $0{,}1427$: a aproximação errou na quarta casa. A vantagem da Poisson é a
+conta curta; a binomial pede $\binom{1\,000}{k}$ e potências de $0{,}998$.
+
+### Exemplo 4: esperar pela primeira hora vazia
+
+*Pause e tente.* Na central do motivador, em média quantas horas passam até
+a primeira hora sem chamada nenhuma?
+
+**Previsão.** Uma hora vazia é rara, 1,8% das horas. Deve demorar dezenas
+de horas.
+
+**Solução.** Cada hora é um ensaio, e o sucesso é “a hora passou vazia”, com
+chance $e^{-4}$ (seção da central). As horas não se sobrepõem, e pela
+hipótese 2 do modelo de Poisson são independentes. Então o número de horas
+até a primeira hora vazia é $\operatorname{Geom}\left(e^{-4}\right)$, e a
+média é
+
+$$
+\frac{1}{e^{-4}} = e^4 \approx 54{,}6 \text{ horas}.
+$$
+
+Num expediente de 8 horas por dia, são quase 7 dias de trabalho, em média,
+até a primeira hora vazia. As duas distribuições da lição aparecem juntas: a
+Poisson dá a chance de cada ensaio, e a geométrica conta a espera.
+
+## Erros comuns
+
+- **Trocar as duas geométricas.** Contar tentativas (média $\frac{1}{p}$) e
+  contar fracassos (média $\frac{1 - p}{p}$) dá números diferentes. Antes de
+  usar uma fórmula, confira se o menor valor é 1 ou 0 (seção da notação).
+- **Esperar o sucesso “na tentativa $\frac{1}{p}$”.** A média não é o valor
+  mais provável: na geométrica, o mais provável é sempre o $k = 1$ (seção da
+  esperança).
+- **Achar que os fracassos acumulam crédito.** Depois de 10 ligações sem
+  venda, a próxima tem a mesma chance de sempre (seção da falta de memória).
+- **Usar o $S - rS$ antes de saber que a série converge.** O atalho só vale
+  para um número; a convergência vem primeiro, pelo teste da razão (seção da
+  variância).
+- **Dividir a chance em vez do $\lambda$.** Em meia hora, $\lambda$ cai pela
+  metade; a chance de nenhuma chamada vira $e^{-2}$, e não
+  $\frac{e^{-4}}{2}$.
+- **Esquecer o $k!$ ou começar a Poisson em 1.** O valor $k = 0$ tem chance
+  $e^{-\lambda}$, e sem ele as chances não somam 1.
+- **Usar a Poisson fora das hipóteses.** Taxa que muda ao longo do
+  intervalo, eventos que puxam outros, chegadas em grupo (seção das
+  hipóteses). Uma média que bate não basta: as duplas têm média 4 e não são
+  $\operatorname{Poisson}(4)$.
+
+## Perguntas de verificação
+
+<details>
+<summary>1. A geométrica e a binomial nascem dos mesmos ensaios independentes com chance $p$. Qual é a diferença entre o que cada uma conta?</summary>
+
+A binomial fixa o número de ensaios, $n$, e conta quantos sucessos saem: os
+valores vão de 0 a $n$. A geométrica não fixa o número de ensaios: ela repete
+até o primeiro sucesso e conta quantos ensaios foram precisos, com valores
+$1, 2, 3, \ldots$ sem máximo.
+
+</details>
+
+<details>
+<summary>2. Por que o deslocamento $S - rS$ pôde ser usado em $\sum k^2 r^{k-1}$, se a 9.53 mostrou que ele “prova” que $1 - 1 + 1 - \ldots = \frac{1}{2}$?</summary>
+
+Porque antes dele o teste da razão provou que $\sum k^2 r^{k-1}$ converge
+para $0 \le r \lt 1$. Com isso, $U$ é um número, $rU$ também, e subtrair as
+duas séries coluna por coluna é subtrair limites de somas parciais. Na série
+$1 - 1 + 1 - \ldots$ não há número nenhum para subtrair, e o mesmo atalho
+produz um resultado sem sentido.
+
+</details>
+
+<details>
+<summary>3. A falta de memória diz que a vendedora nunca “está para vender”. Isso contradiz a lei dos grandes números, que diz que a frequência de vendas se aproxima de 20%?</summary>
+
+Não. A frequência se aproxima de 20% porque as ligações futuras, muitas,
+diluem os fracassos passados, e não porque compensam esses fracassos (a 12.4
+fez essa distinção). A falta de memória diz que nenhuma ligação futura tem
+chance maior por causa dos fracassos. As duas afirmações valem juntas.
+
+</details>
+
+<details>
+<summary>4. Por que a Poisson não tem valor máximo, se ela é o limite de binomiais que têm?</summary>
+
+Cada $\operatorname{Bin}\left(n, \frac{\lambda}{n}\right)$ tem máximo $n$,
+mas o $n$ cresce sem limite. Para cada $k$ fixo, a partir de $n \ge k$ o
+valor $k$ é possível na binomial, e a chance dele tende a
+$e^{-\lambda}\frac{\lambda^k}{k!}$, que é positiva. Então no limite todos os
+inteiros $k \ge 0$ têm chance positiva.
+
+</details>
+
+<details>
+<summary>5. Duas centrais têm média de 4 chamadas por hora. Numa, as chamadas chegam uma a uma; na outra, em duplas. As duas têm a mesma distribuição?</summary>
+
+Não. A primeira é $\operatorname{Poisson}(4)$. Na segunda, o número de
+chamadas é o dobro de uma $\operatorname{Poisson}(2)$: só assume valores
+pares, tem chance $e^{-2} \approx 0{,}135$ de hora vazia, contra
+$e^{-4} \approx 0{,}018$, e variância 8, contra 4. A média igual não
+determina a distribuição.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga se cada variável é geométrica, binomial, de Poisson ou nenhuma das
+   três, e dê o parâmetro quando houver:
+   (a) o número de ligações até a primeira venda, com chance $0{,}2$ em cada
+   ligação independente;
+   (b) o número de vendas em 30 dessas ligações;
+   (c) o número de e-mails que chegam numa caixa em 10 minutos, um de cada
+   vez, a uma taxa constante de 3 por minuto, sem que um influencie o outro;
+   (d) o número de cartas tiradas de um baralho de 52, sem reposição, até
+   sair o primeiro ás.
+2. Para $X \sim \operatorname{Geom}(0{,}25)$ e
+   $Y \sim \operatorname{Poisson}(2{,}5)$: qual é o menor valor possível de
+   cada uma? Quanto valem $\mathbb{E}[X]$, $\mathbb{E}[Y]$ e
+   $\operatorname{Var}(Y)$?
+
+### 2. Explicação
+
+3. Explique, sem nenhuma série, por que $P(X > n) = (1 - p)^n$ para
+   $X \sim \operatorname{Geom}(p)$.
+4. No modelo de pedaços da central, por que a chance de chamada em cada
+   pedaço é $\frac{4}{n}$, e não $\frac{1}{n}$ ou $4$?
+
+### 3. Aplicação direta
+
+5. Para $X \sim \operatorname{Geom}(0{,}1)$, calcule $P(X = 4)$,
+   $P(X > 10)$, $\mathbb{E}[X]$ e o desvio-padrão.
+6. Para $X \sim \operatorname{Poisson}(2)$, calcule $P(X = 0)$, $P(X = 1)$ e
+   $P(X \ge 2)$.
+
+### 4. Variação
+
+7. Seja $X \sim \operatorname{Geom}(p)$ e $Y = X - 1$, o número de fracassos
+   antes do primeiro sucesso. Escreva $P(Y = j)$, e calcule $\mathbb{E}[Y]$ e
+   $\operatorname{Var}(Y)$ a partir dos resultados da lição, sem séries novas.
+8. A vendedora ($p = 0{,}2$) já fez 7 ligações sem vender. Qual é a chance de
+   a primeira venda sair exatamente na ligação 10? Compare com a chance de a
+   primeira venda sair na ligação 10, calculada antes da primeira ligação.
+
+### 5. Problema misto
+
+9. Uma fábrica produz lotes de 500 peças, e cada peça sai defeituosa com
+   chance $0{,}006$, independente das outras. Calcule $P(X = 0)$ e
+   $P(X \le 2)$ para o número de defeituosas, pela Poisson. Que $\lambda$
+   você usou, e por que a aproximação é razoável aqui?
+10. Uma loja virtual recebe, em média, 3 pedidos por hora, no modelo de
+    Poisson. (a) Qual é a chance de uma hora com mais de 5 pedidos? (b) Num
+    dia de 10 horas, com horas independentes, qual é a chance de **nenhuma**
+    hora ter mais de 5 pedidos?
+11. A desigualdade de Chebyshev da [12.8](./variancia) garante
+    $P(\lvert X - \mu \rvert \ge 2\sigma) \le \frac{1}{4}$. Para o dado até o
+    primeiro 6, calcule a chance exata de $X$ ficar a $2\sigma$ ou mais da
+    média e compare com o $\frac{1}{4}$.
+
+### 6. Justificativa
+
+12. Mostre que, na $\operatorname{Poisson}(\lambda)$, as barras sobem
+    enquanto $k \lt \lambda$ e descem quando $k \gt \lambda$. Use isso para
+    achar o valor mais provável de $\operatorname{Poisson}(2{,}5)$.
+13. (a) Seja $X$ uma variável com valores $1, 2, 3, \ldots$ e
+    $P(X > n) = q^n$ para todo $n = 0, 1, 2, \ldots$, com $0 \le q \lt 1$.
+    Mostre que $X \sim \operatorname{Geom}(1 - q)$.
+    (b) Suponha agora só que $G(n) = P(X > n)$ cumpre
+    $G(m + n) = G(m)\,G(n)$ para todos os inteiros $m, n \ge 0$. Mostre que
+    $G(n) = G(1)^n$. O que isso diz sobre as distribuições sem memória com
+    valores $1, 2, 3, \ldots$?
+
+<details>
+<summary>Dica para o 11</summary>
+
+Calcule $\mu$ e $\sigma$. O lado de baixo, $X \le \mu - 2\sigma$, cai abaixo
+de 1. O lado de cima é uma cauda $P(X \ge m)$, que é $P(X > m - 1)$.
+
+</details>
+
+<details>
+<summary>Dica para o 13</summary>
+
+(a) $P(X = k) = P(X > k - 1) - P(X > k)$. (b) Escreva
+$G(n + 1) = G(n)\,G(1)$ e repita, começando em $G(0)$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Geométrica, $\operatorname{Geom}(0{,}2)$. (b) Binomial,
+   $\operatorname{Bin}(30;\ 0{,}2)$: o número de ensaios é fixo. (c)
+   Poisson, com $\lambda = 3 \times 10 = 30$: as três hipóteses estão no
+   enunciado. (d) Nenhuma das três: sem reposição, a chance de ás muda a
+   cada carta (4 em 52, depois 4 em 51, e assim por diante), e o número de
+   cartas não passa de 49. Se você respondeu geométrica, conferiu a
+   hipótese da independência, mas não a da mesma chance.
+2. $X$ começa em 1 e $Y$ começa em 0. $\mathbb{E}[X] = \frac{1}{0{,}25} = 4$;
+   $\mathbb{E}[Y] = \operatorname{Var}(Y) = 2{,}5$.
+3. Precisar de mais de $n$ tentativas é o mesmo que as $n$ primeiras
+   falharem. Cada uma falha com chance $1 - p$, e elas são independentes,
+   então a chance das $n$ falhas juntas é o produto, $(1 - p)^n$.
+4. Porque o número de pedaços com chamada é binomial, com média $n$ vezes a
+   chance de cada pedaço, e essa média precisa ser a média da central, 4.
+   Então a chance é $\frac{4}{n}$. Com $\frac{1}{n}$, a média seria 1
+   chamada por hora; e 4 não é uma chance (passa de 1).
+5. $P(X = 4) = 0{,}9^3 \times 0{,}1 = 0{,}0729$.
+   $P(X > 10) = 0{,}9^{10} \approx 0{,}3487$. $\mathbb{E}[X] = 10$.
+   $\operatorname{Var}(X) = \frac{0{,}9}{0{,}01} = 90$, e
+   $\sigma = \sqrt{90} \approx 9{,}49$. Se você achou $0{,}9^4 \times 0{,}1$
+   para $P(X = 4)$, contou quatro fracassos antes do sucesso: na quarta
+   tentativa, são três.
+6. $P(X = 0) = e^{-2} \approx 0{,}1353$. $P(X = 1) = 2\,e^{-2} \approx 0{,}2707$.
+   $P(X \ge 2) = 1 - 3\,e^{-2} \approx 0{,}5940$.
+7. $P(Y = j) = P(X = j + 1) = (1 - p)^j\,p$, para $j = 0, 1, 2, \ldots$ Pela
+   linearidade, $\mathbb{E}[Y] = \mathbb{E}[X] - 1 = \frac{1}{p} - 1 = \frac{1 - p}{p}$.
+   Pela regra $\operatorname{Var}(X + b) = \operatorname{Var}(X)$ da 12.8,
+   $\operatorname{Var}(Y) = \frac{1 - p}{p^2}$.
+8. Pela falta de memória, $P(X = 10 \mid X > 7)$ é a chance de a venda sair
+   na terceira das ligações que faltam: $P(X = 3) = 0{,}8^2 \times 0{,}2 = 0{,}128$.
+   Antes da primeira ligação, $P(X = 10) = 0{,}8^9 \times 0{,}2 \approx 0{,}0268$.
+   A primeira é maior porque a condição já eliminou os casos em que a venda
+   saiu antes da ligação 8.
+9. $\lambda = np = 500 \times 0{,}006 = 3$. $P(X = 0) \approx e^{-3} \approx 0{,}0498$;
+   $P(X \le 2) \approx e^{-3}\left(1 + 3 + \frac{9}{2}\right) = 8{,}5\,e^{-3} \approx 0{,}4232$.
+   A aproximação é razoável porque $n = 500$ é grande e $p = 0{,}006$ é
+   pequeno. (A binomial exata dá $0{,}0493$ e $0{,}4225$.)
+10. (a) $P(X \le 5) = e^{-3}\left(1 + 3 + \frac{9}{2} + \frac{27}{6} + \frac{81}{24} + \frac{243}{120}\right) \approx 0{,}9161$,
+    e $P(X > 5) \approx 0{,}0839$. (b) Cada hora fica com no máximo 5
+    pedidos com chance $0{,}9161$, e as 10 horas são independentes:
+    $0{,}9161^{10} \approx 0{,}416$. Se você achou $1 - 10 \times 0{,}0839$,
+    somou chances de eventos que podem acontecer juntos.
+11. $\mu = 6$ e $\sigma = \sqrt{30} \approx 5{,}48$. O lado de baixo,
+    $X \le 6 - 10{,}95$, é impossível. O lado de cima,
+    $X \ge 6 + 10{,}95 \approx 16{,}95$, é $X \ge 17$, isto é, $X > 16$:
+    $\left(\frac{5}{6}\right)^{16} \approx 0{,}054$. Chebyshev garante no
+    máximo $0{,}25$, e a chance exata é menos de um quarto disso. A
+    desigualdade vale para toda distribuição com variância finita, e por isso
+    é folgada para uma distribuição específica.
+12. A divisão de uma chance pela anterior é $\frac{\lambda}{k}$ (seção da
+    central). Ela passa de 1 quando $k \lt \lambda$, e aí a barra $k$ é mais
+    alta que a $k - 1$; fica abaixo de 1 quando $k \gt \lambda$, e aí a barra
+    $k$ é mais baixa. Com $\lambda = 2{,}5$: as barras sobem até $k = 2$
+    (fator $\frac{2{,}5}{2} \gt 1$) e descem a partir de $k = 3$ (fator
+    $\frac{2{,}5}{3} \lt 1$). O valor mais provável é 2, com chance
+    $\approx 0{,}2565$.
+13. (a) O evento $X \gt k - 1$ é a união disjunta de $X = k$ e $X \gt k$.
+    Então $P(X = k) = P(X > k - 1) - P(X > k) = q^{k-1} - q^k = q^{k-1}(1 - q)$,
+    que é a geométrica com $p = 1 - q$ (e $0 \lt p \le 1$). (b)
+    $G(0) = P(X > 0) = 1$, porque $X \ge 1$. Com $m = 1$:
+    $G(n + 1) = G(n)\,G(1)$. Então $G(1) = G(1)^1$, $G(2) = G(1)^2$, e assim
+    por diante: cada passo multiplica por mais um $G(1)$, e
+    $G(n) = G(1)^n$. O valor $q = G(1)$ não pode ser 1, porque aí $X$ passaria
+    de todo $n$, e as chances de $1, 2, 3, \ldots$ somariam 0. Então
+    $0 \le q \lt 1$, e pelo item (a) $X$ é geométrica. A condição de (b) é a
+    falta de memória escrita sem a divisão
+    ($P(X > m + n) = P(X > m)\,P(X > n)$), e o exercício mostra que, entre
+    as variáveis com valores $1, 2, 3, \ldots$, a geométrica é a **única**
+    com essa propriedade (incluindo o caso $p = 1$, em que $X = 1$ sempre).
+
+</details>
+
+## Revisão curta
+
+- **Geométrica.** Ensaios independentes, com a mesma chance $p$
+  ($0 \lt p \le 1$), repetidos até o primeiro sucesso:
+  $P(X = k) = (1 - p)^{k-1}p$, $k = 1, 2, 3, \ldots$ A cauda é
+  $P(X > n) = (1 - p)^n$. A moeda da 12.2 é
+  $\operatorname{Geom}\left(\frac{1}{2}\right)$.
+- **Média e variância.** $\mathbb{E}[X] = \frac{1}{p}$, pela soma
+  $\sum k\,r^{k-1}$ da 9.53; $\operatorname{Var}(X) = \frac{1 - p}{p^2}$, pela
+  soma $\sum k^2 r^{k-1} = \frac{1 + r}{(1 - r)^3}$, que converge pelo teste
+  da razão e é somada pelo $S - rS$ depois disso.
+- **Sem memória.** $P(X > m + n \mid X > m) = P(X > n)$: os fracassos não
+  acumulam crédito.
+- **Poisson.** Limite de $\operatorname{Bin}\left(n, \frac{\lambda}{n}\right)$
+  para cada $k$ fixo: $P(X = k) = e^{-\lambda}\frac{\lambda^k}{k!}$,
+  $k = 0, 1, 2, \ldots$, com $\mathbb{E}[X] = \operatorname{Var}(X) = \lambda$,
+  pelas séries da 9.55.
+- **Quando usar a Poisson.** Contagem de eventos num intervalo, com taxa
+  constante, trechos independentes e um evento de cada vez;
+  $\lambda = \text{taxa} \times \text{duração}$. Também aproxima a binomial
+  com $n$ grande e $p$ pequeno.
+- **A central.** $P(X = 0) = e^{-4} \approx 0{,}0183$ e
+  $P(X = 3) = P(X = 4) \approx 0{,}1954$; a primeira hora vazia demora, em
+  média, $e^4 \approx 54{,}6$ horas.
+
+## O que vem depois
+
+A central deixa uma pergunta no ar. Se o número de chamadas numa hora é
+$\operatorname{Poisson}(4)$, quanto tempo se espera pela **primeira**
+chamada? O tempo não é um número inteiro de tentativas: ele pode ser 7
+minutos, 7,3 minutos, ou qualquer valor de um intervalo. A
+[12.11 Densidade de probabilidade](./densidade-de-probabilidade) trata as
+variáveis desse tipo, em que cada valor isolado tem chance 0 e a chance
+passa a ser uma área. Lá, a espera até a primeira chamada vai cumprir
+$P(T \gt t) = P(\text{nenhuma chamada em } t \text{ horas}) = e^{-4t}$, a
+chance de hora vazia desta lição com $\lambda = 4t$. E a exponencial que sai
+dessa conta vai ser, entre as variáveis contínuas, a que não tem memória,
+como a geométrica entre as discretas.

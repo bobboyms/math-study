@@ -1,0 +1,1530 @@
+---
+title: Covariância e correlação
+---
+
+import CarteiraDuasAcoes from '@site/src/components/CarteiraDuasAcoes';
+import NuvemDePontos from '@site/src/components/NuvemDePontos';
+import RetangulosDosDesvios from '@site/src/components/RetangulosDosDesvios';
+import AreaModel from '@site/src/components/AreaModel';
+import GradeDeCovariancias from '@site/src/components/GradeDeCovariancias';
+import ParabolaCovariancia from '@site/src/components/ParabolaCovariancia';
+import CamadaVarianciaSoma from '@site/src/components/CamadaVarianciaSoma';
+
+export const banca = {
+  botao: 'Banca de praia',
+  nomes: ['X', 'Y'],
+  pontos: [
+    {x: 500, y: 0, p: 0.5, pTex: '0{,}5', nome: 'sol'},
+    {x: 300, y: 100, p: 0.3, pTex: '0{,}3', nome: 'nublado'},
+    {x: 100, y: 400, p: 0.2, pTex: '0{,}2', nome: 'chuva'},
+  ],
+};
+export const sexto = '\\tfrac{1}{6}';
+export const mesmoDado = {
+  botao: 'X com X (o mesmo dado)',
+  nomes: ['X', 'X'],
+  pontos: [1, 2, 3, 4, 5, 6].map((k) => ({x: k, y: k, p: 1 / 6, pTex: sexto})),
+};
+export const facesOpostas = {
+  botao: 'Face de cima e face de baixo',
+  nomes: ['X', 'Y'],
+  pontos: [1, 2, 3, 4, 5, 6].map((k) => ({x: k, y: 7 - k, p: 1 / 6, pTex: sexto})),
+};
+export const quadradoDeX = {
+  botao: 'Y = X²',
+  nomes: ['X', 'Y'],
+  pontos: [
+    {x: -1, y: 1, p: 1 / 3, pTex: '\\tfrac{1}{3}'},
+    {x: 0, y: 0, p: 1 / 3, pTex: '\\tfrac{1}{3}'},
+    {x: 1, y: 1, p: 1 / 3, pTex: '\\tfrac{1}{3}'},
+  ],
+};
+
+# Covariância e correlação
+
+## Problema motivador: duas ações na mesma carteira
+
+Você vai aplicar dinheiro em duas ações, $A$ e $B$, metade em cada. O modelo
+da corretora diz que cada uma tem retorno esperado de $8\%$ ao ano e
+desvio-padrão de 20 pontos percentuais (a **volatilidade** da
+[12.8 Variância e desvio-padrão](./variancia), aqui de $20\%$ ao ano). O
+retorno da carteira é a média dos dois retornos:
+
+$$
+R = \frac{A + B}{2} = 0{,}5A + 0{,}5B.
+$$
+
+O retorno esperado sai da linearidade da
+[12.7 Esperança](./esperanca), sem saber mais nada:
+$\mathbb{E}[R] = 0{,}5 \times 8 + 0{,}5 \times 8 = 8\%$. O risco é outra
+história. Pense nos dois extremos:
+
+- se as duas ações sobem e descem sempre juntas, na mesma medida
+  ($B = A$), a carteira é uma ação só, e o desvio continua 20;
+- se uma sobe exatamente quanto a outra desce ($B = 16 - A$, o espelho de
+  $A$ em volta de 8), a carteira rende $8\%$ todo ano, e o desvio é 0.
+
+Entre os extremos, o modelo da corretora mede o quanto as ações andam juntas
+por um número entre $-1$ e $1$, a **correlação**, que esta lição define. A
+corretora entrega esta tabela:
+
+| correlação entre $A$ e $B$ | $0{,}5$ | $0$ | $-0{,}5$ |
+|---|---|---|---|
+| desvio-padrão da carteira | $17{,}3\%$ | $14{,}1\%$ | $10\%$ |
+
+Mesmo com correlação 0, o desvio cai de 20 para $14{,}1$: misturar as duas
+já reduz o risco. É o que o mercado chama de **diversificação**. Mas de onde
+saem esses números? A 12.8 sabe calcular $\operatorname{Var}(0{,}5A)$, e
+mostrou que a variância de uma soma depende de como as parcelas se
+relacionam. Ela deixou para esta lição o termo que mede essa relação.
+
+<CarteiraDuasAcoes
+  explorer="carteira-motivador"
+  caption="Em cima, dez anos sorteados: em cada ano, o retorno da ação A, o da ação B e o da carteira (a média dos dois). Mova o deslizante: com o número perto de 1, as duas ações sobem e descem juntas, e a carteira oscila tanto quanto elas; perto de −1, uma compensa a outra, e a barra da carteira fica perto da linha dos 8%. Embaixo, o desvio-padrão da carteira para cada valor do número, com os três pontos da tabela."
+/>
+
+A seção **De volta à carteira** calcula a tabela, linha por linha.
+
+## Roteiro da lição
+
+1. O produto dos desvios, $(x - \mu_X)(y - \mu_Y)$, é positivo quando as
+   duas variáveis estão do mesmo lado das suas esperanças, e negativo quando
+   estão em lados opostos.
+2. A **covariância** é a média pesada desses produtos: a área com sinal dos
+   retângulos dos desvios. A covariância de $X$ com ela mesma é a variância.
+3. Um atalho para a conta: a média do produto menos o produto das médias,
+   $\mathbb{E}[XY] - \mu_X\mu_Y$.
+4. A covariância se abre como um produto: constantes somadas somem, fatores
+   saem para fora, somas se separam.
+5. A variância de uma soma é a soma das variâncias **mais** duas vezes a
+   covariância. É o termo que faltava na 12.8.
+6. Variáveis independentes têm covariância 0, e aí as variâncias se somam. A
+   variância da binomial sai somando indicadoras.
+7. Covariância 0 não garante independência.
+8. A **correlação** é a covariância dividida pelos dois desvios-padrão: um
+   número sem unidade, sempre entre $-1$ e $1$ (desigualdade de
+   Cauchy-Schwarz), que só vale $\pm 1$ quando $Y$ é exatamente
+   $aX + b$.
+9. A correlação mede o quanto a nuvem de pontos se aproxima de uma reta, e
+   não a inclinação da reta; e só enxerga relação em linha reta.
+
+## Para que isso serve?
+
+- **Finanças: diversificar.** Dez ações que não dependem umas das outras,
+  cada uma com desvio de $20\%$ ao ano, com $10\%$ do dinheiro em cada: o
+  desvio da carteira é $\sqrt{10 \times 0{,}1^2 \times 400} = \sqrt{40} \approx 6{,}3\%$,
+  menos de um terço do desvio de cada ação. A conta está na seção das
+  variáveis independentes.
+- **Engenharia: tolerância de montagem.** Duas peças empilhadas, fabricadas
+  separadamente, cada uma com desvio de $0{,}03$ mm na altura. A altura da
+  pilha tem desvio $\sqrt{0{,}03^2 + 0{,}03^2} \approx 0{,}042$ mm, e não
+  $0{,}06$ mm. Quem soma os desvios-padrão superestima o erro da montagem.
+- **Dados: colunas que repetem informação.** Numa tabela com o preço em reais
+  e o mesmo preço em dólares (reais divididos por 5), as duas colunas têm
+  correlação exatamente 1: uma delas não acrescenta nada. A correlação
+  encontra esse tipo de repetição sem olhar os nomes das colunas.
+- **Deep learning: o tamanho inicial dos pesos.** Um neurônio que soma
+  $n = 100$ entradas multiplicadas por pesos sorteados com variância 1 produz
+  uma saída com variância 100 (desvio 10); com pesos de variância
+  $\frac{1}{100}$, a saída tem variância 1. A seção da camada de rede
+  neural faz a conta e diz as hipóteses dela.
+- **Dentro da matemática.** A
+  [12.15 Vetores aleatórios e normal multivariada](./normal-multivariada)
+  junta as variâncias e as covariâncias de várias variáveis numa matriz. A
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) usa a variância
+  da soma de independentes: a média de $n$ dados tem variância
+  $\frac{35}{12n}$, que vai a zero. E a
+  [12.17 Teorema central do limite](./teorema-central-do-limite) mede as
+  flutuações da soma com esse mesmo desvio-padrão.
+
+## Ideias anteriores que voltam aqui
+
+**1. Variância e as três somas de dados
+([12.8 Variância e desvio-padrão](./variancia)).** Seja $X$ a face de um
+dado honesto. Quanto vale $\operatorname{Var}(X)$? Na seção da 12.8 sobre a
+variância de uma soma, quanto deram as variâncias das três somas: o mesmo dado
+duas vezes, $2X$; dois dados lançados separadamente; e a face de cima mais a
+face de baixo?
+
+<details>
+<summary>Conferir</summary>
+
+$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2 = \frac{91}{6} - \frac{49}{4} = \frac{35}{12}$.
+As três somas deram $\operatorname{Var}(2X) = 4 \times \frac{35}{12} = \frac{35}{3}$,
+depois $\frac{35}{6}$ para os dois dados separados, e $0$ para as faces
+opostas, que sempre somam 7. Nas três, a soma das variâncias das parcelas é
+a mesma, $\frac{35}{12} + \frac{35}{12} = \frac{35}{6}$. Ela acertou só no
+segundo caso. Nesta lição você vai encontrar o termo que corrige os outros
+dois.
+
+</details>
+
+**2. O produto de variáveis independentes
+([12.13 Distribuição conjunta](./distribuicao-conjunta) e
+[12.7 Esperança](./esperanca)).** Dois dados são lançados separadamente,
+com faces $X_1$ e $X_2$. Quanto vale $\mathbb{E}[X_1X_2]$? Na banca de praia
+da 12.7, com o sorvete $X$ e o guarda-chuva $Y$, a conta deu
+$\mathbb{E}[XY] = 17\,000$ e $\mathbb{E}[X]\,\mathbb{E}[Y] = 39\,600$. O
+que a diferença diz sobre $X$ e $Y$?
+
+<details>
+<summary>Conferir</summary>
+
+Os dois dados são independentes, e para variáveis independentes a 12.13
+provou que a esperança do produto é o produto das esperanças:
+$\mathbb{E}[X_1X_2] = 3{,}5 \times 3{,}5 = 12{,}25$. Na banca, os dois
+números são diferentes. Se $X$ e $Y$ fossem independentes, eles seriam
+iguais. Então $X$ e $Y$ **não** são independentes, o que já se sabia: as
+duas vendas dependem do tempo. A diferença entre os dois números vai ganhar
+um nome nesta lição.
+
+</details>
+
+**3. Produto escalar, cosseno e Cauchy-Schwarz
+([7.31 Produto escalar](../../geometria/produto-escalar) e
+[11.2 Vetores com muitas coordenadas](../../algebra-linear/vetores-com-muitas-coordenadas)).**
+Para $\vec{u} = (3,\ 4)$ e $\vec{v} = (4,\ 3)$, calcule
+$\vec{u} \cdot \vec{v}$, os dois módulos e o cosseno do ângulo entre eles. O
+que a desigualdade de Cauchy-Schwarz garante sobre esse cosseno, e quando ele
+vale exatamente 1?
+
+<details>
+<summary>Conferir</summary>
+
+$\vec{u} \cdot \vec{v} = 3 \times 4 + 4 \times 3 = 24$, e os dois módulos
+valem $\sqrt{9 + 16} = 5$. O cosseno é $\frac{24}{5 \times 5} = 0{,}96$. A
+desigualdade de Cauchy-Schwarz da 11.2 diz que
+$\lvert \vec{u} \cdot \vec{v} \rvert \le \lVert \vec{u} \rVert \, \lVert \vec{v} \rVert$,
+e por isso o cosseno fica sempre entre $-1$ e $1$. Ele vale $\pm 1$ só
+quando um vetor é múltiplo do outro. A prova da 11.2 olhava para uma
+parábola que nunca fica negativa. A mesma prova volta aqui, com variáveis
+aleatórias no lugar dos vetores.
+
+</details>
+
+**4. O quadrado de uma soma
+([3.3 Produtos notáveis](../../algebra/produtos-notaveis)).** Abra
+$(a + b)^2$ e confira com $a = 3$ e $b = -5$.
+
+<details>
+<summary>Conferir</summary>
+
+$(a + b)^2 = a^2 + 2ab + b^2$. Com $a = 3$ e $b = -5$: à esquerda,
+$(-2)^2 = 4$; à direita, $9 + 2 \times 3 \times (-5) + 25 = 9 - 30 + 25 = 4$.
+Repare que o termo do meio, $2ab$, pode ser negativo e diminuir o
+resultado. É esse termo que vai aparecer na variância de uma soma.
+
+</details>
+
+## O produto dos desvios diz se as duas variáveis estão do mesmo lado
+
+Volte à banca de praia da 12.7. Ela vende sorvete e guarda-chuva, e o
+faturamento de amanhã depende do tempo:
+
+| tempo | chance | sorvete $X$ | guarda-chuva $Y$ |
+|---|---:|---:|---:|
+| sol | 0,5 | 500 | 0 |
+| nublado | 0,3 | 300 | 100 |
+| chuva | 0,2 | 100 | 400 |
+
+As esperanças são $\mu_X = 360$ e $\mu_Y = 110$ reais (12.7). O subscrito
+diz de qual variável é a esperança: $\mu_X = \mathbb{E}[X]$ e
+$\mu_Y = \mathbb{E}[Y]$. A pergunta agora é outra: **quando uma venda fica
+acima da esperança dela, a outra também fica?** Para cada tempo, meça os
+dois desvios da 12.8, cada um em relação à sua esperança:
+
+- **sol:** $X - \mu_X = 500 - 360 = 140$ (acima) e
+  $Y - \mu_Y = 0 - 110 = -110$ (abaixo). Lados opostos.
+- **nublado:** $300 - 360 = -60$ e $100 - 110 = -10$. Os dois abaixo:
+  mesmo lado.
+- **chuva:** $100 - 360 = -260$ e $400 - 110 = 290$. Lados opostos.
+
+Há um jeito de responder “mesmo lado ou lados opostos” com uma conta só:
+**multiplique os dois desvios**. A regra de sinais faz o serviço. Dois
+desvios positivos dão produto positivo; dois negativos também; um de cada
+sinal dá produto negativo. No sol, $140 \times (-110) = -15\,400$; no
+nublado, $(-60) \times (-10) = 600$; na chuva, $(-260) \times 290 = -75\,400$.
+
+O mesmo vale para uma nuvem de pontos. Trace uma linha vertical na
+esperança de $X$ e uma horizontal na esperança de $Y$. As duas linhas
+repartem o plano em quatro quadrantes. No quadrante de cima à direita e no
+de baixo à esquerda, o produto $(x - \mu_X)(y - \mu_Y)$ é positivo; nos
+outros dois, é negativo. Na figura, cada ponto é um resultado sorteado de um
+experimento com duas variáveis, e a cor dele é o sinal do produto. Mova o
+deslizante.
+
+<NuvemDePontos
+  rho={0.6}
+  deslizante
+  quadrantes
+  explorer="quadrantes-do-produto"
+  caption="Pontos sorteados de duas variáveis com esperança 0. As linhas tracejadas passam pelas esperanças e repartem o plano em quatro quadrantes: nos marcados com +, o produto dos desvios é positivo (tom 1); nos marcados com −, negativo (tom 2). O deslizante muda o quanto a nuvem se inclina, e o painel conta os pontos de cada sinal."
+/>
+
+O número do deslizante, $\rho$, é a correlação que a lição vai definir; por
+ora, ele só inclina a nuvem. (Os pontos vêm de uma distribuição que a 12.15
+estuda. Aqui só importa a forma da nuvem.) Com $\rho = 0{,}6$, a nuvem sobe
+para a direita, e os pontos se concentram nos quadrantes positivos: quando
+$x$ está acima da esperança, $y$ costuma estar também. Com $\rho$ negativo, a
+nuvem desce para a direita, e os quadrantes negativos ficam com mais pontos.
+Com $\rho = 0$, a nuvem fica redonda, e os dois sinais aparecem em
+quantidades parecidas.
+
+Um produto sozinho diz o que aconteceu num resultado. Para resumir a
+tendência da variável inteira, falta pesar os produtos pelas chances. É a
+próxima seção.
+
+<details>
+<summary>Confira: na banca, em qual tempo o produto dos desvios é positivo? O que isso diz sobre as duas vendas nesse dia?</summary>
+
+Só no nublado: $(-60) \times (-10) = 600 > 0$. Nesse dia as duas vendas
+ficam abaixo das suas esperanças, do mesmo lado. No sol e na chuva, uma fica
+acima e a outra abaixo, e o produto é negativo.
+
+</details>
+
+## A covariância é a média pesada dos produtos dos desvios
+
+A 12.8 transformou desvios em quadrados e tirou a média pesada das áreas. Com
+duas variáveis, o desenho vira um **retângulo**: os lados são o desvio de $X$
+e o desvio de $Y$, e a área é o produto dos dois. A diferença é que agora a
+área tem sinal, o sinal do produto. O gesto tem quatro passos:
+
+1. marque o ponto das esperanças, $(\mu_X,\ \mu_Y)$;
+2. para cada resultado, desenhe o retângulo que vai desse ponto até o ponto
+   $(x,\ y)$ do resultado;
+3. dê ao retângulo a área $(x - \mu_X)(y - \mu_Y)$, positiva ou negativa
+   conforme o quadrante;
+4. multiplique cada área pela chance do resultado e some tudo.
+
+A figura faz os quatro passos. Embaixo, a barra do saldo empilha as áreas
+pesadas: as positivas para a direita, as negativas para a esquerda.
+
+<RetangulosDosDesvios
+  distribuicoes={[banca, mesmoDado, facesOpostas]}
+  explorer="retangulos-dos-desvios"
+  caption="Os pontos são os resultados, com o tamanho pela chance. Da cruz das esperanças até cada ponto sai um retângulo: área positiva no tom 1, negativa no tom 2, com o produto escrito no canto. Embaixo, cada área multiplicada pela chance: o saldo (triângulo) é a covariância. Troque o exemplo nos botões."
+/>
+
+Na banca, os três produtos pesados pelas chances dão
+
+$$
+0{,}5 \times (-15\,400) + 0{,}3 \times 600 + 0{,}2 \times (-75\,400) = -7\,700 + 180 - 15\,080 = -22\,600.
+$$
+
+O saldo é negativo, e grande: os dois retângulos negativos (sol e chuva) são
+muito maiores que o positivo (nublado). As duas vendas tendem a ficar em
+lados opostos das suas esperanças.
+
+> **Definição (covariância).** Sejam $X$ e $Y$ duas variáveis aleatórias do
+> mesmo experimento, com variâncias finitas e esperanças $\mu_X$ e $\mu_Y$.
+> A **covariância** de $X$ e $Y$ é a esperança do produto dos desvios:
+>
+> $$
+> \operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big].
+> $$
+>
+> Com a função de probabilidade conjunta $p(x, y)$ da 12.13, a conta é
+> $\sum_x \sum_y (x - \mu_X)(y - \mu_Y)\,p(x, y)$, com a soma sobre todos os
+> pares de valores possíveis.
+
+A soma é a regra $\mathbb{E}[g(X, Y)] = \sum_x \sum_y g(x, y)\,p(x, y)$ da
+12.13, com $g(x, y) = (x - \mu_X)(y - \mu_Y)$. Na banca, cada tempo dá um
+par de valores, e a soma tem três parcelas. Com uma densidade conjunta, a
+soma vira a integral dupla da 12.13, e tudo o que esta lição prova continua
+valendo.
+
+**Exemplo:** $\operatorname{Cov}(X, Y) = -22\,600$ na banca.
+**Contraexemplo:** a média pesada dos produtos dos **valores**,
+$\mathbb{E}[XY] = 17\,000$, não é a covariância. Ela mede os produtos a
+partir do zero, e não a partir das esperanças; por isso é positiva, embora as
+vendas andem em sentidos contrários.
+
+Por que a definição pede variâncias finitas: elas garantem que a esperança
+do produto existe. Para quaisquer números $u$ e $v$,
+$(\lvert u \rvert - \lvert v \rvert)^2 \ge 0$, que, aberto, dá
+$\lvert uv \rvert \le \frac{u^2 + v^2}{2}$. Com $u$ e $v$ os desvios, o
+produto fica preso por uma soma de quadrados de esperança finita.
+
+Três consequências que a figura mostra nos botões:
+
+- **A covariância de $X$ com ela mesma é a variância.** Com $Y = X$, o
+  retângulo de lados $x - \mu$ e $x - \mu$ é o **quadrado** da 12.8, e
+  $\operatorname{Cov}(X, X) = \mathbb{E}[(X - \mu)^2] = \operatorname{Var}(X)$.
+  No dado, o saldo dá $\frac{35}{12} \approx 2{,}92$.
+- **Faces opostas: os mesmos quadrados, com o sinal trocado.** Com a face de
+  baixo $Y = 7 - X$, cada ponto fica num quadrante negativo, e o saldo dá
+  $-\frac{35}{12}$.
+- **A ordem não importa:** trocar $X$ com $Y$ troca os lados do retângulo e
+  não muda a área, então $\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)$.
+
+A unidade da covariância é o produto das unidades: na banca, reais vezes
+reais. O sinal tem leitura direta. O tamanho, sozinho, ainda não: a seção da
+correlação trata disso.
+
+**Como os artigos escrevem.** A escrita com parênteses,
+$\operatorname{Cov}(X, Y)$, é a dos livros e a deste curso. Os artigos de
+aprendizado de máquina também escrevem $\operatorname{Cov}[X, Y]$, com
+colchetes, como na esperança, e às vezes $\sigma_{XY}$. É o mesmo número.
+
+<details>
+<summary>Confira: um experimento tem dois resultados, cada um com chance 1/2. No primeiro, X = 0 e Y = 1; no segundo, X = 2 e Y = 3. Calcule a covariância.</summary>
+
+As esperanças são $\mu_X = \frac{0 + 2}{2} = 1$ e
+$\mu_Y = \frac{1 + 3}{2} = 2$. No primeiro resultado, os desvios são
+$0 - 1 = -1$ e $1 - 2 = -1$, com produto $1$. No segundo, $2 - 1 = 1$ e
+$3 - 2 = 1$, com produto $1$. A média pesada é
+$\frac{1}{2} \times 1 + \frac{1}{2} \times 1 = 1$. Os dois resultados estão
+em quadrantes positivos: as duas variáveis sobem juntas.
+
+</details>
+
+## Um atalho: a média do produto menos o produto das médias
+
+Quando as esperanças são frações, os desvios dão trabalho, como na 12.8. O
+atalho tem a mesma ideia de lá: abrir o produto e levar a esperança para
+dentro de cada parcela com a linearidade da 12.7. Primeiro, a distributiva,
+com $\mu_X$ e $\mu_Y$ como números fixos:
+
+$$
+(X - \mu_X)(Y - \mu_Y) = XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y.
+$$
+
+Do lado direito há uma variável, $XY$; duas variáveis com números fixos na
+frente; e um número fixo. A linearidade leva a esperança para dentro:
+
+$$
+\begin{array}{rcll}
+\operatorname{Cov}(X, Y) & = & \mathbb{E}[XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y] & \text{(o produto aberto)} \\[4pt]
+& = & \mathbb{E}[XY] - \mu_Y\,\mathbb{E}[X] - \mu_X\,\mathbb{E}[Y] + \mu_X\mu_Y & \text{(linearidade)} \\[4pt]
+& = & \mathbb{E}[XY] - \mu_Y\mu_X - \mu_X\mu_Y + \mu_X\mu_Y & (\mathbb{E}[X] = \mu_X,\ \mathbb{E}[Y] = \mu_Y) \\[4pt]
+& = & \mathbb{E}[XY] - \mu_X\mu_Y. &
+\end{array}
+$$
+
+O que mudou foi a escrita: em vez de um produto de desvios por resultado, a
+conta pede a esperança do produto e uma subtração no fim. O número é o
+mesmo, porque cada linha tem o mesmo valor que a anterior.
+
+> **Fórmula da covariância pelo produto.** Se $X$ e $Y$ têm variâncias
+> finitas,
+>
+> $$
+> \operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y].
+> $$
+>
+> Em palavras: a média do produto menos o produto das médias.
+
+Confira na banca: $17\,000 - 360 \times 110 = 17\,000 - 39\,600 = -22\,600$,
+o número que os retângulos deram. Com $Y = X$, a fórmula vira
+$\mathbb{E}[X^2] - \mu^2$, o atalho da variância da 12.8.
+
+A fórmula responde à pergunta da reativação. A 12.7 mostrou que a esperança
+do produto nem sempre é o produto das esperanças. A diferença entre as duas
+coisas é **exatamente** a covariância. O produto passa para fora da
+esperança quando a covariância é zero, e só nesse caso.
+
+<details>
+<summary>Confira: E[X] = 2, E[Y] = 5 e E[XY] = 12. Quanto vale a covariância? Se a covariância fosse 0, quanto valeria E[XY]?</summary>
+
+$\operatorname{Cov}(X, Y) = 12 - 2 \times 5 = 2$, positiva. Com covariância
+0, a fórmula daria $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y] = 10$.
+
+</details>
+
+## Constantes somadas somem, fatores saem, somas se separam
+
+As contas com covariância ficam curtas com quatro regras. Antes delas, veja
+o que acontece com os retângulos quando $X$ muda de escala. Na figura, $X$
+vira $X' = aX + b$. Por exemplo, $a = 0{,}7$ e $b = -50$ é o sorvete pago ao
+fornecedor e descontada uma despesa fixa. Mova os dois deslizantes.
+
+<RetangulosDosDesvios
+  distribuicoes={[banca]}
+  escala
+  faixaA={[-2, 2, 0.1]}
+  faixaB={[-200, 200, 50]}
+  explorer="retangulos-escala"
+  caption="A banca com X' = aX + b no lugar do sorvete. A figura fica centrada nas esperanças: mudar b só troca os números da régua de baixo, e os retângulos não mudam. Mudar a estica só a largura dos retângulos, e a área (com sinal) é multiplicada por a. Com a negativo, os retângulos trocam de lado e de sinal."
+/>
+
+Somar $b$ empurra os valores e a esperança juntos, e os desvios não mudam. A
+covariância não muda. Multiplicar $X$ por $a$ multiplica cada desvio de $X$
+por $a$. Só um lado do retângulo estica, então a área é multiplicada por
+$a$, e não por $a^2$ como na variância da 12.8, em que os dois lados do
+quadrado esticavam.
+
+Agora a conta. A 12.8 mostrou que o desvio de $aX + b$ é $a(X - \mu_X)$. Então
+
+$$
+\operatorname{Cov}(aX + b,\ Y) = \mathbb{E}\big[a(X - \mu_X)(Y - \mu_Y)\big] = a\operatorname{Cov}(X, Y),
+$$
+
+com o número fixo $a$ saindo da esperança pela linearidade. Para uma soma
+$X + Z$, a esperança é $\mu_X + \mu_Z$, e o desvio é a soma dos desvios:
+$(X + Z) - (\mu_X + \mu_Z) = (X - \mu_X) + (Z - \mu_Z)$. Multiplicando pelo
+desvio de $Y$ com a distributiva e usando a linearidade,
+
+$$
+\operatorname{Cov}(X + Z,\ Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] + \mathbb{E}\big[(Z - \mu_Z)(Y - \mu_Y)\big] = \operatorname{Cov}(X, Y) + \operatorname{Cov}(Z, Y).
+$$
+
+> **Regras da covariância.** Para variáveis $X$, $Y$ e $Z$ com variâncias
+> finitas e números $a$, $b$ e $c$:
+>
+> 1. $\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)$;
+> 2. $\operatorname{Cov}(X, c) = 0$: uma constante não varia junto com nada;
+> 3. $\operatorname{Cov}(aX + b,\ Y) = a\operatorname{Cov}(X, Y)$;
+> 4. $\operatorname{Cov}(X + Z,\ Y) = \operatorname{Cov}(X, Y) + \operatorname{Cov}(Z, Y)$.
+>
+> Juntas: $\operatorname{Cov}(aX + bZ + c,\ Y) = a\operatorname{Cov}(X, Y) + b\operatorname{Cov}(Z, Y)$,
+> e, pela regra 1, o mesmo vale na segunda posição.
+
+A regra 2 sai da definição: uma constante $c$ tem desvio $c - c = 0$ em todo
+resultado, e todo produto com ela dá 0. As quatro regras dizem que a
+covariância se abre como um produto de dois parênteses, com a distributiva
+nas duas posições. Por isso ela se chama **bilinear**: linear em cada
+posição, com a outra parada.
+
+A comparação com a 12.8 vale a pena guardar:
+$\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$, porque
+$\operatorname{Var}(aX) = \operatorname{Cov}(aX, aX)$ e o $a$ sai **uma vez
+de cada posição**: $a \times a = a^2$.
+
+<details>
+<summary>Confira: Cov(X, Y) = 5. Quanto valem Cov(3X − 1, 2Y + 7), Cov(−X, Y) e Cov(X, 7)?</summary>
+
+$\operatorname{Cov}(3X - 1,\ 2Y + 7) = 3 \times 2 \times 5 = 30$: o $3$ sai
+da primeira posição, o $2$ da segunda, e as constantes $-1$ e $7$ somem.
+$\operatorname{Cov}(-X, Y) = -5$. $\operatorname{Cov}(X, 7) = 0$. Se você
+achou $\operatorname{Cov}(3X - 1,\ 2Y + 7) = 180$, elevou os fatores ao
+quadrado como na variância; aqui cada fator sai uma vez só.
+
+</details>
+
+## A variância de uma soma ganha o termo 2 Cov(X, Y)
+
+Este é o termo que a 12.8 deixou para depois. Chame os desvios de
+$U = X - \mu_X$ e $V = Y - \mu_Y$. A esperança de $X + Y$ é
+$\mu_X + \mu_Y$, então o desvio da soma é a soma dos desvios, $U + V$. A
+variância da soma é a média pesada de $(U + V)^2$.
+
+O quadrado de uma soma tem o desenho da 3.3: um quadrado de lado $U + V$,
+cortado em quatro pedaços.
+
+<AreaModel
+  rows={[{size: 3, label: 'U'}, {size: 2, label: 'V'}]}
+  cols={[{size: 3, label: 'U'}, {size: 2, label: 'V'}]}
+  cells={[['U^2', 'UV'], ['VU', 'V^2']]}
+  baseLabel="U + V"
+  caption="O quadrado do desvio da soma, (U + V)², cortado em quatro pedaços: o quadrado do desvio de X, o quadrado do desvio de Y e dois retângulos iguais UV. O desenho mostra um resultado com os dois desvios positivos; quando um deles é negativo, os dois retângulos contam com sinal negativo, como na figura da covariância."
+/>
+
+Num resultado, $(U + V)^2 = U^2 + 2UV + V^2$. Agora tire a média pesada de
+cada pedaço, pela linearidade:
+
+- a média de $U^2$ é $\operatorname{Var}(X)$;
+- a média de $V^2$ é $\operatorname{Var}(Y)$;
+- a média de $UV$ é $\operatorname{Cov}(X, Y)$, e ela aparece duas vezes,
+  uma por retângulo.
+
+> **Variância de uma soma.** Para variáveis $X$ e $Y$ com variâncias
+> finitas,
+>
+> $$
+> \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).
+> $$
+>
+> Mais geralmente, para números $a$ e $b$,
+> $\operatorname{Var}(aX + bY) = a^2\operatorname{Var}(X) + b^2\operatorname{Var}(Y) + 2ab\operatorname{Cov}(X, Y)$.
+
+A segunda forma sai da primeira trocando $X$ por $aX$ e $Y$ por $bY$, com as
+regras da seção anterior. Com $a = 1$ e $b = -1$, ela dá a diferença:
+$\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$.
+As variâncias continuam somando; só o termo da covariância troca de sinal.
+
+**As três somas da 12.8, fechadas.** Nas três, $X$ é a face de cima de um
+dado, com $\operatorname{Var}(X) = \frac{35}{12}$, e a segunda parcela também
+tem variância $\frac{35}{12}$.
+
+- **O mesmo dado duas vezes, $X + X$.** $\operatorname{Cov}(X, X) = \frac{35}{12}$,
+  e $\operatorname{Var}(X + X) = \frac{35}{12} + \frac{35}{12} + 2 \times \frac{35}{12} = \frac{35}{3}$.
+- **Dois dados separados, $X_1 + X_2$.** $\operatorname{Cov} = 0$ (próxima
+  seção), e $\operatorname{Var} = \frac{35}{12} + \frac{35}{12} + 0 = \frac{35}{6}$.
+- **Faces opostas, $X + (7 - X)$.** $\operatorname{Cov}(X, 7 - X) = -\frac{35}{12}$,
+  e $\operatorname{Var} = \frac{35}{12} + \frac{35}{12} - 2 \times \frac{35}{12} = 0$.
+
+A covariância das faces opostas sai das regras:
+$\operatorname{Cov}(X,\ 7 - X) = -\operatorname{Cov}(X, X) = -\frac{35}{12}$.
+Os três números são os que a 12.8 calculou pela distribuição de cada soma.
+Agora se vê de onde vem a diferença: a soma das variâncias, $\frac{35}{6}$,
+erra pelo termo $2\operatorname{Cov}$, para cima quando as parcelas andam
+juntas e para baixo quando se compensam.
+
+<details>
+<summary>Confira: Var(X) = 4, Var(Y) = 9 e Cov(X, Y) = 3. Quanto valem Var(X + Y) e Var(X − Y)?</summary>
+
+$\operatorname{Var}(X + Y) = 4 + 9 + 2 \times 3 = 19$ e
+$\operatorname{Var}(X - Y) = 4 + 9 - 2 \times 3 = 7$. Se você achou
+$\operatorname{Var}(X - Y) = 4 - 9 - 6$, subtraiu as variâncias: uma
+variância negativa sempre denuncia esse erro. A diferença $X - Y$ também se
+espalha; o sinal de menos fica só na frente da covariância.
+
+</details>
+
+## Independentes têm covariância zero, e aí as variâncias se somam
+
+Se $X$ e $Y$ são independentes, a 12.13 provou que
+$\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ (a prova foi feita para
+variáveis discretas; no contínuo, é a mesma conta com a integral dupla e a
+densidade que se fatora). Pelo atalho, a covariância
+é a diferença entre esses dois números, e por isso vale 0. A variância da
+soma perde o termo que sobrava.
+
+> **Covariância de independentes.** Se $X$ e $Y$ são independentes e têm
+> variâncias finitas, então $\operatorname{Cov}(X, Y) = 0$, e
+>
+> $$
+> \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y).
+> $$
+
+É o caso dos dois dados separados da tabela anterior. Com mais parcelas, a
+regra 4 abre a covariância da soma com ela mesma em todos os pares:
+
+$$
+\operatorname{Var}(X_1 + \ldots + X_n) = \operatorname{Cov}\Big(\sum_{i=1}^{n} X_i,\ \sum_{j=1}^{n} X_j\Big) = \sum_{i=1}^{n}\sum_{j=1}^{n} \operatorname{Cov}(X_i, X_j).
+$$
+
+São $n^2$ parcelas, uma para cada par $(i, j)$, que cabem numa grade $n$ por
+$n$. Na diagonal, $i = j$, e a parcela é $\operatorname{Cov}(X_i, X_i) = \operatorname{Var}(X_i)$.
+Fora dela ficam as covariâncias de parcelas diferentes, cada uma duas vezes
+(a célula $(i, j)$ e a célula $(j, i)$ têm o mesmo número):
+
+$$
+\operatorname{Var}\Big(\sum_{i=1}^{n} X_i\Big) = \sum_{i=1}^{n} \operatorname{Var}(X_i) + 2\sum_{i \lt j} \operatorname{Cov}(X_i, X_j).
+$$
+
+Se as parcelas são independentes duas a duas, toda célula fora da diagonal
+vale 0, e a variância da soma é a soma das variâncias. A conta só usou que
+cada par tem covariância 0, então a regra vale também sem independência,
+desde que as covariâncias sejam 0; a próxima seção mostra que
+isso é menos que independência.
+
+**A variância da binomial, somando indicadoras.** A 12.9 escreveu o número de
+sucessos de $n$ ensaios como uma soma de indicadoras,
+$X = \mathbf{1}_{A_1} + \ldots + \mathbf{1}_{A_n}$, em que $A_i$ é o evento
+“o ensaio $i$ deu sucesso”, com chance $p$. Cada indicadora tem variância
+$p(1 - p)$ (exemplo 1 da 12.8). Os ensaios são independentes, então as
+células fora da diagonal valem 0, e
+
+$$
+\operatorname{Var}(X) = \underbrace{p(1 - p) + \ldots + p(1 - p)}_{n \text{ parcelas}} = np(1 - p).
+$$
+
+É o mesmo resultado que a 12.9 obteve por $\mathbb{E}[X(X - 1)]$, agora sem
+nenhuma soma de coeficientes binomiais. No lote da 12.9, com $n = 20$ e
+$p = 0{,}05$: $20 \times 0{,}05 \times 0{,}95 = 0{,}95$, o mesmo número.
+
+**Sem reposição, as células fora da diagonal ficam negativas.** A 12.9
+retirou 3 peças, sem devolver, de um lote de 10 com 3 defeituosas, e afirmou
+que a variância do número de defeituosas é $0{,}49$, menor que os $0{,}63$ da
+binomial. A grade explica. Seja $A_i$ o evento “a retirada $i$ é
+defeituosa”. A diagonal não muda: cada retirada, sem saber das outras, é
+defeituosa com chance $\frac{3}{10}$ (12.9), e a variância da indicadora é
+$0{,}3 \times 0{,}7 = 0{,}21$. Fora da diagonal, use o atalho com o produto
+de duas indicadoras, que vale 1 só quando as duas retiradas são defeituosas:
+$\mathbb{E}[\mathbf{1}_{A_i}\mathbf{1}_{A_j}] = P(A_i \cap A_j)$. Duas
+retiradas diferentes formam um par sorteado entre os $10 \times 9 = 90$ pares
+ordenados de peças diferentes, e $3 \times 2 = 6$ deles têm as duas peças
+defeituosas: $P(A_i \cap A_j) = \frac{6}{90} = \frac{1}{15}$, o número da
+[12.3 Probabilidade condicional](./probabilidade-condicional) para as duas
+primeiras. Então
+
+$$
+\operatorname{Cov}(\mathbf{1}_{A_i}, \mathbf{1}_{A_j}) = \frac{1}{15} - 0{,}3 \times 0{,}3 = \frac{1}{15} - \frac{9}{100} = \frac{20 - 27}{300} = -\frac{7}{300} \approx -0{,}0233.
+$$
+
+A grade tem 3 células na diagonal e 6 fora:
+$3 \times 0{,}21 + 6 \times \left(-\frac{7}{300}\right) = 0{,}63 - 0{,}14 = 0{,}49$.
+Troque o cenário na figura.
+
+<GradeDeCovariancias
+  cenarios={[
+    {botao: 'Com reposição', n: 3, diag: 0.21, fora: 0},
+    {botao: 'Sem reposição', n: 3, diag: 0.21, fora: -7 / 300, foraTex: '-\\tfrac{7}{300}'},
+    {botao: 'A mesma retirada contada 3 vezes', n: 3, diag: 0.21, fora: 0.21},
+  ]}
+  explorer="grade-retiradas"
+  caption="A variância da soma de três indicadoras é a soma das nove células. Na diagonal, a variância de cada indicadora, 0,21. Fora dela, a covariância de duas retiradas: 0 com reposição (retiradas independentes), −7/300 sem reposição, e 0,21 quando as três parcelas são a mesma retirada."
+/>
+
+O sinal tem leitura direta. Sem reposição, uma defeituosa numa retirada
+deixa menos defeituosas para as outras: as indicadoras tendem a ficar em
+lados opostos das suas esperanças, e a contagem se espalha menos. No
+terceiro botão, as três parcelas são a mesma variável, a soma é
+$3\mathbf{1}_{A_1}$, e a grade dá $9 \times 0{,}21 = 1{,}89 = 3^2 \times 0{,}21$,
+a regra $a^2$ da 12.8.
+
+<details>
+<summary>Confira: três dados lançados separadamente. Qual é a variância da soma das faces? E o desvio-padrão?</summary>
+
+Os dados são independentes, então as covariâncias são 0 e as variâncias se
+somam: $3 \times \frac{35}{12} = \frac{35}{4} = 8{,}75$. O desvio-padrão é
+$\sqrt{8{,}75} \approx 2{,}96$, e não $3 \times 1{,}71 \approx 5{,}12$:
+desvios-padrão não se somam.
+
+</details>
+
+## Covariância zero não garante independência
+
+A seção anterior mostrou que independentes têm covariância 0. O caminho de
+volta é falso, e o contraexemplo é pequeno. Seja $X$ um sorteio entre
+$-1$, $0$ e $1$, cada um com chance $\frac{1}{3}$, e seja $Y = X^2$. A
+variável $Y$ depende completamente de $X$: sabendo $X$, você sabe $Y$. Mesmo
+assim, os retângulos se cancelam.
+
+<RetangulosDosDesvios
+  distribuicoes={[quadradoDeX]}
+  explorer="covariancia-zero-dependentes"
+  casas={2}
+  caption="X vale −1, 0 ou 1, cada um com chance 1/3, e Y = X². A esperança de Y é 2/3. O retângulo da esquerda é negativo, o da direita é positivo e do mesmo tamanho, e o do meio tem largura 0. O saldo é 0, embora Y seja uma função de X."
+/>
+
+Pelo atalho: $\mathbb{E}[X] = 0$, e $XY = X^3$ vale $-1$, $0$ ou $1$, com
+$\mathbb{E}[X^3] = 0$. Então
+$\operatorname{Cov}(X, Y) = 0 - 0 \times \mathbb{E}[Y] = 0$. Mas $X$ e $Y$
+não são independentes: $P(X = 0,\ Y = 1) = 0$, porque $X = 0$ obriga
+$Y = 0$, enquanto $P(X = 0)\,P(Y = 1) = \frac{1}{3} \times \frac{2}{3} = \frac{2}{9}$.
+Pela 12.13, a independência exige a fatoração em **todos** os pares de
+valores; um par em que a conjunta não é o produto das marginais já mostra que
+as variáveis não são independentes.
+
+> **Independência e covariância.** Se $X$ e $Y$ são independentes (e têm
+> variâncias finitas), então $\operatorname{Cov}(X, Y) = 0$. A recíproca é
+> falsa: covariância 0 **não** implica independência.
+
+Duas variáveis com covariância 0 se chamam **não correlacionadas**. O
+exemplo mostra o que a covariância deixa de ver: $Y$ sobe dos dois lados do
+zero, e os dois lados se compensam na média. A covariância mede só a
+tendência de as duas variáveis subirem juntas **em linha reta**, um assunto
+que volta na seção da correlação. Em alguns casos especiais, covariância 0
+garante independência. O mais importante é o de variáveis que formam,
+juntas, uma normal multivariada, e a [12.15](./normal-multivariada) trata
+dele.
+
+<details>
+<summary>Confira: agora X é sorteado entre 1, 2 e 3, com chance 1/3 cada, e Y = X². A covariância ainda dá 0?</summary>
+
+Não. $\mathbb{E}[X] = 2$, $\mathbb{E}[Y] = \frac{1 + 4 + 9}{3} = \frac{14}{3}$
+e $\mathbb{E}[XY] = \mathbb{E}[X^3] = \frac{1 + 8 + 27}{3} = 12$. Então
+$\operatorname{Cov}(X, Y) = 12 - 2 \times \frac{14}{3} = \frac{36 - 28}{3} = \frac{8}{3} > 0$.
+Agora todos os valores de $X$ são positivos, e $Y = X^2$ só sobe quando $X$
+sobe: não há o lado que compensava. O cancelamento do exemplo dependia da
+simetria em volta do zero.
+
+</details>
+
+## A correlação: a covariância sem unidade, sempre entre −1 e 1
+
+A covariância da banca é $-22\,600$ reais ao quadrado. Isso é muito ou
+pouco? Escreva as vendas em centavos: cada desvio é multiplicado por 100, e,
+pela regra 3 usada nas duas posições, a covariância é multiplicada por
+$100 \times 100$, virando $-226\,000\,000$. A relação entre as vendas não
+mudou; só a régua. O tamanho da covariância depende das unidades, e por isso
+ela não serve para comparar a força da relação entre pares diferentes de
+variáveis.
+
+O remédio é o da padronização da 12.8: medir cada desvio em desvios-padrão
+da própria variável. Padronize as duas variáveis,
+$Z_X = \frac{X - \mu_X}{\sigma_X}$ e $Z_Y = \frac{Y - \mu_Y}{\sigma_Y}$, e
+tire a covariância delas. Pela regra 3 nas duas posições, os fatores
+$\frac{1}{\sigma_X}$ e $\frac{1}{\sigma_Y}$ saem, e as constantes somem:
+
+$$
+\operatorname{Cov}(Z_X, Z_Y) = \frac{1}{\sigma_X} \times \frac{1}{\sigma_Y} \times \operatorname{Cov}(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}.
+$$
+
+> **Definição (correlação).** Sejam $X$ e $Y$ variáveis com variâncias
+> finitas e desvios-padrão $\sigma_X > 0$ e $\sigma_Y > 0$. A **correlação**
+> de $X$ e $Y$ é
+>
+> $$
+> \rho(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}.
+> $$
+>
+> É a covariância das duas variáveis padronizadas.
+
+A letra é o grego $\rho$ (“rô”). Os artigos escrevem $\rho$, $\rho_{XY}$ ou
+$\operatorname{corr}(X, Y)$. **Exemplo:** na banca,
+$\sigma_X = \sqrt{24\,400} \approx 156{,}2$ e
+$\sigma_Y = \sqrt{22\,900} \approx 151{,}3$ (as variâncias saem pela 12.8),
+e $\rho(X, Y) = \frac{-22\,600}{156{,}2 \times 151{,}3} \approx -0{,}96$.
+**Contraexemplo:** se $Y$ é constante, $\sigma_Y = 0$, e a divisão não
+existe: a correlação não está definida. Faz sentido, porque uma constante não
+sobe nem desce com nada.
+
+Trocar a unidade não muda a correlação. Com $a > 0$ e $c > 0$, a
+covariância de $aX + b$ e $cY + d$ é $ac\operatorname{Cov}(X, Y)$, e os
+desvios-padrão são $a\sigma_X$ e $c\sigma_Y$ (12.8). O produto $ac$ aparece
+em cima e embaixo e se cancela. Se um dos dois fatores for negativo, a
+correlação troca de sinal e mantém o tamanho.
+
+Na figura, as duas variáveis têm desvios-padrão diferentes, 2 e 1. Leve o
+deslizante até as pontas e até o meio.
+
+<NuvemDePontos
+  rho={0.8}
+  desvios={[2, 1]}
+  deslizante
+  explorer="correlacao-deslizante"
+  caption="Pontos sorteados de duas variáveis com desvios-padrão 2 (horizontal) e 1 (vertical) e correlação ρ dada pelo deslizante. Com ρ = 1 ou ρ = −1, todos os pontos caem numa reta; com ρ = 0, a nuvem não se inclina para lado nenhum. O painel mostra uma tabela Σ: na diagonal, as variâncias 4 e 1; fora dela, a covariância 2ρ."
+/>
+
+A tabela $\Sigma$ do painel guarda as variâncias na diagonal e a covariância
+fora dela, como a grade da seção anterior; a 12.15 dá nome a ela. A
+covariância lá é $\rho \times 2 \times 1 = 2\rho$, a definição lida ao
+contrário: $\operatorname{Cov}(X, Y) = \rho\,\sigma_X\sigma_Y$. O painel
+também mostra $r$, a correlação calculada **nos pontos sorteados**, que fica
+perto de $\rho$ mas não é igual: é o resultado de um sorteio.
+
+### Por que a correlação fica entre −1 e 1
+
+Esta é a passagem mais difícil da lição. Se ela não fechar na primeira
+leitura, isso é esperado: siga adiante e volte depois dos exemplos. A prova é
+a da desigualdade de Cauchy-Schwarz da 11.2, com variáveis aleatórias no
+lugar dos vetores.
+
+Chame de novo $U = X - \mu_X$ e $V = Y - \mu_Y$. Para cada número $t$, a
+variável $(U - tV)^2$ nunca é negativa, porque é um quadrado. A esperança de
+uma variável que nunca é negativa também não é: é uma soma de parcelas
+$\ge 0$ vezes chances $\ge 0$ (no contínuo, a integral de uma função
+$\ge 0$). Então
+
+$$
+q(t) = \mathbb{E}\big[(U - tV)^2\big] \ge 0 \quad \text{para todo } t.
+$$
+
+Abra o quadrado como em $(a - b)^2$ e use a linearidade:
+
+$$
+q(t) = \mathbb{E}[U^2] - 2t\,\mathbb{E}[UV] + t^2\,\mathbb{E}[V^2] = \operatorname{Var}(X) - 2t\operatorname{Cov}(X, Y) + t^2\operatorname{Var}(Y).
+$$
+
+É uma expressão do 2º grau em $t$, uma parábola que nunca desce abaixo do
+eixo. Arraste o $t$ e confira.
+
+<ParabolaCovariancia
+  casos={[
+    {botao: 'Banca de praia', varX: 24400, varY: 22900, cov: -22600},
+    {botao: 'Face de cima e face de baixo', varX: 35 / 12, varY: 35 / 12, cov: -35 / 12, tex: {varX: '\\tfrac{35}{12}', varY: '\\tfrac{35}{12}', cov: '-\\tfrac{35}{12}'}},
+  ]}
+  explorer="parabola-cauchy-schwarz"
+  caption="A parábola q(t), média de (U − tV)², nunca fica abaixo do eixo. Na banca, o mínimo é positivo (cerca de 2 096) e o discriminante é negativo. Nas faces opostas, a parábola encosta no eixo em t = −1: ali U − tV = U + V é sempre 0, e a correlação vale −1."
+/>
+
+Com $\operatorname{Var}(Y) > 0$, o coeficiente de $t^2$ é positivo. Uma
+expressão do 2º grau com coeficiente de $t^2$ positivo e discriminante
+positivo teria duas raízes, e seria negativa entre elas (11.2). Como
+$q(t)$ nunca é negativa, o discriminante não é positivo:
+
+$$
+4\operatorname{Cov}(X, Y)^2 - 4\operatorname{Var}(X)\operatorname{Var}(Y) \le 0
+\quad\Longrightarrow\quad
+\operatorname{Cov}(X, Y)^2 \le \sigma_X^2\,\sigma_Y^2.
+$$
+
+Os dois lados são quadrados de números não negativos
+($\lvert \operatorname{Cov}(X, Y) \rvert$ e $\sigma_X\sigma_Y$), e tirar a
+raiz preserva a ordem.
+
+> **Desigualdade de Cauchy-Schwarz para variáveis aleatórias.** Se $X$ e
+> $Y$ têm variâncias finitas,
+>
+> $$
+> \lvert \operatorname{Cov}(X, Y) \rvert \le \sigma_X\,\sigma_Y.
+> $$
+>
+> Por isso, quando $\sigma_X > 0$ e $\sigma_Y > 0$, vale
+> $-1 \le \rho(X, Y) \le 1$.
+
+Falta o caso $\operatorname{Var}(Y) = 0$, que a prova deixou de fora. Nele,
+$Y$ vale $\mu_Y$ com chance 1 (12.8), o desvio $V$ é 0 com chance 1, a
+covariância é 0, e a desigualdade vale porque os dois lados são 0.
+
+**Quando $\rho$ vale exatamente $1$ ou $-1$.** A igualdade acontece quando o
+discriminante é 0, isto é, quando a parábola encosta no eixo num ponto $t^*$.
+Ali $q(t^*) = \mathbb{E}[(U - t^*V)^2] = 0$. Uma variável que nunca é
+negativa e tem esperança 0 vale 0 com chance 1, pelo argumento da 12.8 (a
+soma de parcelas não negativas só dá 0 quando cada parcela com chance
+positiva é 0). Então $U = t^*V$ com chance 1, isto é,
+$X - \mu_X = t^*(Y - \mu_Y)$. O número $t^*$ não é 0, porque com $t^* = 0$
+a variável $X$ seria constante, e $\sigma_X > 0$. Então dá para isolar $Y$:
+$Y = \frac{1}{t^*}X + \left(\mu_Y - \frac{\mu_X}{t^*}\right)$, da forma
+$aX + b$ com $a = \frac{1}{t^*}$. No outro sentido, se $Y = aX + b$ com $a \ne 0$, as regras dão
+$\operatorname{Cov}(X, Y) = a\operatorname{Var}(X)$ e
+$\sigma_Y = \lvert a \rvert\,\sigma_X$, e
+$\rho = \frac{a\,\sigma_X^2}{\sigma_X \times \lvert a \rvert\,\sigma_X} = \frac{a}{\lvert a \rvert}$,
+que é $1$ se $a > 0$ e $-1$ se $a < 0$.
+
+> **Correlação $\pm 1$.** Com $\sigma_X > 0$ e $\sigma_Y > 0$,
+> $\lvert \rho(X, Y) \rvert = 1$ se e somente se $Y = aX + b$ com chance 1,
+> para números $a \ne 0$ e $b$. O sinal de $\rho$ é o sinal de $a$.
+
+Nesse caso a inclinação não é livre: de $\sigma_Y = \lvert a \rvert\,\sigma_X$
+sai $a = \pm\frac{\sigma_Y}{\sigma_X}$, com o sinal de $\rho$. A seção da
+inclinação volta a isso.
+
+“Com chance 1” quer dizer: em todos os resultados, a não ser num conjunto
+de chance 0. Nos modelos em que todo resultado tem peso positivo, como os
+das Partes I e II deste curso, é “em todos os resultados”.
+
+**O cosseno escondido na correlação.** A semelhança com a 11.2 não é só de
+prova. Pense num experimento com $N$ resultados equiprováveis e escreva os
+desvios de $X$ como um vetor $\vec{u}$ de $N$ coordenadas, um desvio por
+resultado, e os de $Y$ como $\vec{v}$. Então
+$\operatorname{Cov}(X, Y) = \frac{1}{N}\,\vec{u} \cdot \vec{v}$,
+$\sigma_X = \frac{1}{\sqrt{N}}\lVert \vec{u} \rVert$ e
+$\sigma_Y = \frac{1}{\sqrt{N}}\lVert \vec{v} \rVert$, e os fatores com $N$
+se cancelam na divisão:
+
+$$
+\rho(X, Y) = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert \, \lVert \vec{v} \rVert},
+$$
+
+o cosseno do ângulo entre os vetores de desvios. A covariância faz o papel
+do produto escalar, e o desvio-padrão, o do módulo. A analogia tem um limite
+que vale dizer: esse ângulo vive no espaço de $N$ dimensões dos resultados,
+e não é o ângulo de nenhuma reta desenhada na nuvem de pontos. Com chances
+diferentes, a conta é a mesma com cada produto pesado pela chance.
+
+<details>
+<summary>Confira: Cov(X, Y) = 6, σ_X = 2 e σ_Y = 5. Quanto vale a correlação? Com esses dois desvios-padrão, a covariância poderia ser 12?</summary>
+
+$\rho = \frac{6}{2 \times 5} = 0{,}6$. A covariância não poderia ser 12: a
+desigualdade de Cauchy-Schwarz exige
+$\lvert \operatorname{Cov}(X, Y) \rvert \le 2 \times 5 = 10$. Com 12, a
+correlação daria $1{,}2$, fora do intervalo de $-1$ a $1$. O maior valor
+possível, 10, só acontece com $Y = aX + b$ e $a > 0$; com esses desvios,
+$a = \frac{5}{2}$.
+
+</details>
+
+## A correlação mede o quanto a nuvem se aproxima de uma reta, não a inclinação
+
+Uma correlação de $0{,}9$ é tentadora de ler como “quando $X$ sobe 1, $Y$
+sobe $0{,}9$”. Essa leitura está errada. As duas nuvens abaixo têm a mesma
+correlação, $\rho = 0{,}9$, e inclinações muito diferentes.
+
+<NuvemDePontos
+  rho={0.9}
+  desvios={[1, 3]}
+  n={250}
+  explorer="correlacao-inclinacao-ingreme"
+  caption="Correlação 0,9 com desvio-padrão 1 na horizontal e 3 na vertical: a nuvem sobe depressa."
+/>
+
+<NuvemDePontos
+  rho={0.9}
+  desvios={[1, 0.3]}
+  n={250}
+  explorer="correlacao-inclinacao-suave"
+  caption="A mesma correlação 0,9, com desvio-padrão 1 na horizontal e 0,3 na vertical: a nuvem quase não sobe. As duas nuvens estão igualmente perto de uma reta."
+/>
+
+O que as duas têm em comum é a **distância à reta**: os pontos se espalham
+pouco em volta de uma reta, na mesma proporção. A inclinação da reta que
+melhor acompanha a nuvem depende também dos desvios-padrão; ela vale
+$\rho\,\frac{\sigma_Y}{\sigma_X}$, que dá $2{,}7$ na primeira nuvem e $0{,}27$
+na segunda (a Estatística deduz essa reta). A correlação é a inclinação só
+quando as duas variáveis estão padronizadas.
+
+Dois outros limites da correlação:
+
+- **Ela só enxerga relação em linha reta.** O exemplo $Y = X^2$ da seção
+  anterior tem correlação 0, e $Y$ é uma função de $X$. Uma correlação perto
+  de 0 diz que não há tendência **linear**, e não que as variáveis não têm
+  relação.
+- **Correlação não é causa.** Na banca, $\rho \approx -0{,}96$, e vender
+  sorvete não impede ninguém de comprar guarda-chuva: o tempo move as duas
+  vendas. A Estatística volta a esse cuidado ao tratar de dados.
+
+<details>
+<summary>Confira: a correlação entre X e Y é 0,8. Quanto vale a correlação entre 3X + 1 e −2Y? E entre X e Y medidas em outra unidade, com Y em gramas em vez de quilogramas?</summary>
+
+Entre $3X + 1$ e $-2Y$: os fatores são $3 > 0$ e $-2 < 0$, então a
+correlação troca de sinal e vale $-0{,}8$. Trocar quilogramas por gramas
+multiplica $Y$ por $1\,000 > 0$, e a correlação continua $0{,}8$. A
+covariância, nesse caso, seria multiplicada por $1\,000$.
+
+</details>
+
+## De volta à carteira
+
+Agora a tabela da corretora sai em três linhas. O retorno da carteira é
+$R = 0{,}5A + 0{,}5B$, com $\sigma_A = \sigma_B = 20$. A variância de
+$aX + bY$, com $a = b = 0{,}5$, dá
+
+$$
+\operatorname{Var}(R) = 0{,}25 \times 400 + 0{,}25 \times 400 + 2 \times 0{,}5 \times 0{,}5 \times \operatorname{Cov}(A, B).
+$$
+
+A covariância sai da correlação, lida ao contrário:
+$\operatorname{Cov}(A, B) = \rho\,\sigma_A\sigma_B = 400\rho$. Então
+$\operatorname{Var}(R) = 100 + 100 + 0{,}5 \times 400\rho = 200(1 + \rho)$,
+e $\sigma_R = \sqrt{200(1 + \rho)}$:
+
+| $\rho$ | $\operatorname{Var}(R)$ | $\sigma_R$ |
+|---|---|---|
+| $0{,}5$ | $200 \times 1{,}5 = 300$ | $\sqrt{300} \approx 17{,}3\%$ |
+| $0$ | $200$ | $\sqrt{200} \approx 14{,}1\%$ |
+| $-0{,}5$ | $200 \times 0{,}5 = 100$ | $\sqrt{100} = 10\%$ |
+
+São os números da corretora. As pontas conferem com os extremos do
+motivador: $\rho = 1$ dá $\sqrt{400} = 20\%$, sem ganho nenhum, e
+$\rho = -1$ dá $0$. Como $\sqrt{200(1 + \rho)} = 20\sqrt{\frac{1 + \rho}{2}}$,
+essa é a curva desenhada embaixo na figura do motivador. A esperança, $8\%$,
+não depende de $\rho$: a diversificação reduz o risco sem mexer no retorno
+esperado.
+
+Um cuidado com o modelo: ele supõe que as volatilidades e a correlação são
+números conhecidos e fixos. Na prática, elas são estimadas a partir de dados
+passados e podem mudar com o tempo.
+
+## Uma camada de rede neural: a variância cresce com o número de entradas
+
+Numa rede neural, um **neurônio** recebe $n$ números de entrada,
+$x_1, \ldots, x_n$, multiplica cada um por um **peso** $w_i$ e soma (o viés
+$b$ da trilha de deep learning fica 0 aqui):
+
+$$
+z = w_1x_1 + w_2x_2 + \ldots + w_nx_n = \sum_{i=1}^{n} w_i x_i.
+$$
+
+Antes do treino, os pesos são sorteados. A pergunta é de que tamanho
+sortear. Se $z$ sair muito grande ou muito pequeno, as camadas seguintes
+recebem números ruins, e o treino começa mal. A variância de uma soma
+responde, sob **hipóteses de modelo**, que a conta precisa dizer:
+
+1. cada peso tem esperança 0 e variância $\operatorname{Var}(w)$;
+2. cada peso é independente de todas as outras variáveis juntas (os outros
+   pesos e as entradas);
+3. cada entrada tem esperança 0 e variância $\operatorname{Var}(x)$.
+
+Ninguém prova essas hipóteses: elas descrevem como os pesos são sorteados e
+supõem entradas já centradas. As entradas **não** precisam ser independentes
+entre si.
+
+**Cada parcela.** Pela hipótese 2 e pela 12.13,
+$\mathbb{E}[w_ix_i] = \mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$. Para o
+quadrado, $w_i^2$ e $x_i^2$ também são independentes. (Funções de variáveis
+independentes são independentes; no caso discreto, a chance de
+$w_i^2 = s$ e $x_i^2 = r$ é a soma de $p(w)\,p(x)$ sobre os pares com
+$w^2 = s$ e $x^2 = r$, que se fatora em $P(w_i^2 = s)\,P(x_i^2 = r)$.)
+Então
+
+$$
+\operatorname{Var}(w_ix_i) = \mathbb{E}[w_i^2x_i^2] - 0^2 = \mathbb{E}[w_i^2]\,\mathbb{E}[x_i^2] = \operatorname{Var}(w)\operatorname{Var}(x),
+$$
+
+porque, com esperança 0, o atalho da 12.8 dá $\mathbb{E}[w_i^2] = \operatorname{Var}(w)$
+e $\mathbb{E}[x_i^2] = \operatorname{Var}(x)$.
+
+**Cada par de parcelas.** Para $i \ne j$, o peso $w_i$ é independente do
+produto $x_iw_jx_j$ (hipótese 2), e
+
+$$
+\operatorname{Cov}(w_ix_i,\ w_jx_j) = \mathbb{E}[w_i \times x_iw_jx_j] - 0 \times 0 = \mathbb{E}[w_i]\,\mathbb{E}[x_iw_jx_j] = 0.
+$$
+
+A grade de covariâncias só tem a diagonal, e
+
+> **Variância da saída de um neurônio.** Sob as hipóteses 1 a 3,
+>
+> $$
+> \operatorname{Var}(z) = n\operatorname{Var}(w)\operatorname{Var}(x).
+> $$
+
+Com $n = 100$ entradas de variância 1 e pesos de variância 1,
+$\operatorname{Var}(z) = 100$, e o desvio de $z$ é 10. Com pesos de
+variância $\frac{1}{100}$, $\operatorname{Var}(z) = 1$, do mesmo tamanho das
+entradas. Mova $n$ nos dois modos da figura.
+
+<CamadaVarianciaSoma
+  explorer="camada-variancia"
+  caption="Cada ponto é a saída z de um neurônio sorteado, com entradas e pesos normais de esperança 0, na reta de z (a altura do ponto não significa nada: só separa os pontos). A faixa vai de −σ a σ, com σ² = n Var(w) Var(x). Com Var(w) = 1, a faixa alarga como a raiz de n; com Var(w) = 1/n, ela fica do mesmo tamanho para todo n."
+/>
+
+O problema cresce com a profundidade. Numa pilha de camadas sem função de
+ativação, a saída de uma camada é a entrada da seguinte, e as hipóteses
+valem de novo: as saídas têm esperança 0 e a mesma variância, e os pesos
+novos são sorteados independentes de tudo. (Aqui entra o fato de as entradas
+não precisarem ser independentes entre si: as saídas de uma camada dependem
+das mesmas entradas.) Cada camada multiplica a variância por
+$n\operatorname{Var}(w)$. Com fator 100, dez camadas multiplicam a variância
+por $100^{10} = 10^{20}$, e o desvio por $10^{10}$. Com fator $0{,}5$, por
+$0{,}5^{10} \approx 0{,}001$: a saída encolhe até quase desaparecer. Por
+isso é costume da área sortear os pesos com variância proporcional a
+$\frac{1}{n}$, o que deixa o fator perto de 1. A constante exata depende da
+função de ativação da rede, e as variantes com nome próprio ficam para a
+trilha de deep learning.
+
+**O que muda sem as hipóteses.**
+
+- **Entradas sem esperança 0** (por exemplo, sempre positivas). Com pesos
+  de esperança 0, as parcelas continuam com covariância 0, mas a variância
+  de cada uma vira $\operatorname{Var}(w)\,\mathbb{E}[x^2]$, e
+  $\mathbb{E}[x^2] = \operatorname{Var}(x) + \mathbb{E}[x]^2$ é maior que
+  $\operatorname{Var}(x)$. Entradas com esperança $0{,}5$ e variância $0{,}25$
+  têm $\mathbb{E}[x^2] = 0{,}5$, e a variância de $z$ dobra.
+- **Pesos com esperança $m \ne 0$.** As parcelas passam a ter covariância
+  $m^2\operatorname{Cov}(x_i, x_j)$. Com entradas correlacionadas, aparecem
+  $n(n - 1)$ células fora da diagonal, e a variância pode crescer como $n^2$,
+  e não como $n$.
+- **Depois que o treino começa,** os pesos passam a depender dos dados, a
+  hipótese 2 deixa de valer, e a conta não descreve mais a rede. Ela é uma
+  conta sobre o ponto de partida.
+
+## Exemplos resolvidos
+
+### Exemplo 1: o faturamento total da banca
+
+O faturamento total da banca é $X + Y$. Calcule a variância e o
+desvio-padrão dele pela fórmula da soma, e confira pela distribuição do
+total.
+
+**Previsão:** a covariância é negativa e grande, quase do tamanho das
+variâncias. O termo $2\operatorname{Cov}$ deve cancelar quase toda a soma das
+variâncias, e o total deve oscilar bem menos que cada venda.
+
+Com $\operatorname{Var}(X) = 24\,400$, $\operatorname{Var}(Y) = 22\,900$ e
+$\operatorname{Cov}(X, Y) = -22\,600$:
+
+$$
+\operatorname{Var}(X + Y) = 24\,400 + 22\,900 + 2 \times (-22\,600) = 47\,300 - 45\,200 = 2\,100,
+$$
+
+e $\sigma_{X + Y} = \sqrt{2\,100} \approx 45{,}8$ reais.
+
+Conferência: o total vale 500, 400 e 500 reais (sol, nublado e chuva), com
+esperança $470$ (12.7). Os desvios são $30$, $-70$ e $30$, e
+
+$$
+\operatorname{Var}(X + Y) = 0{,}5 \times 900 + 0{,}3 \times 4\,900 + 0{,}2 \times 900 = 450 + 1\,470 + 180 = 2\,100.
+$$
+
+Cada venda sozinha tem desvio de uns 150 reais; o total, de uns 46. Vender
+os dois produtos protege a banca do tempo, como a carteira com correlação
+negativa.
+
+### Exemplo 2: dois sensores com a mesma temperatura
+
+**Pause e tente.** Dois sensores medem a temperatura $T$ de uma sala. Cada um
+soma à temperatura um erro próprio: $X = T + E_1$ e $Y = T + E_2$. A
+temperatura varia de dia para dia com $\operatorname{Var}(T) = 4$; os erros
+têm esperança 0 e variância 1; e $T$, $E_1$ e $E_2$ são independentes.
+Calcule $\operatorname{Cov}(X, Y)$, a correlação dos sensores e a variância
+da média $\frac{X + Y}{2}$.
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** os dois sensores sobem juntos com a temperatura, então a
+covariância deve ser positiva. Os erros não têm nada em comum, então só $T$
+deve contribuir.
+
+Pelas regras, abrindo nas duas posições:
+
+$$
+\operatorname{Cov}(T + E_1,\ T + E_2) = \operatorname{Cov}(T, T) + \operatorname{Cov}(T, E_2) + \operatorname{Cov}(E_1, T) + \operatorname{Cov}(E_1, E_2) = 4 + 0 + 0 + 0 = 4.
+$$
+
+As três últimas são 0 porque as variáveis são independentes. A variância de
+cada sensor é $\operatorname{Var}(T) + \operatorname{Var}(E_1) = 4 + 1 = 5$
+(soma de independentes), e a correlação é
+$\rho = \frac{4}{\sqrt{5} \times \sqrt{5}} = 0{,}8$.
+
+A média tem $a = b = 0{,}5$:
+$\operatorname{Var}\left(\frac{X + Y}{2}\right) = 0{,}25 \times 5 + 0{,}25 \times 5 + 2 \times 0{,}25 \times 4 = 1{,}25 + 1{,}25 + 2 = 4{,}5$.
+A média varia quase tanto quanto cada sensor, porque a temperatura de
+verdade varia, e isso nenhuma média apaga. O que a média reduz é o **erro**:
+$\frac{X + Y}{2} - T = \frac{E_1 + E_2}{2}$ tem variância
+$0{,}25 \times (1 + 1) = 0{,}5$, metade da variância do erro de um sensor.
+
+</details>
+
+### Exemplo 3: duas somas com um dado em comum
+
+**Pause e tente.** Três dados são lançados separadamente, com faces $D_1$,
+$D_2$ e $D_3$. Seja $X = D_1 + D_2$ e $Y = D_2 + D_3$. Calcule a
+covariância e a correlação de $X$ e $Y$.
+
+<details>
+<summary>Solução</summary>
+
+**Previsão:** as duas somas dividem o dado do meio. Quando $D_2$ é alto, as
+duas sobem juntas, então a correlação deve ser positiva; e como só metade de
+cada soma é compartilhada, algo perto de $\frac{1}{2}$ parece razoável.
+
+Abrindo a covariância nas duas posições, sobram quatro parcelas:
+
+$$
+\operatorname{Cov}(D_1 + D_2,\ D_2 + D_3) = \operatorname{Cov}(D_1, D_2) + \operatorname{Cov}(D_1, D_3) + \operatorname{Cov}(D_2, D_2) + \operatorname{Cov}(D_2, D_3).
+$$
+
+Os dados são independentes, então só fica
+$\operatorname{Cov}(D_2, D_2) = \operatorname{Var}(D_2) = \frac{35}{12}$.
+Cada soma tem variância $\frac{35}{6}$ (soma de dois independentes), e
+
+$$
+\rho(X, Y) = \frac{35/12}{\sqrt{35/6} \times \sqrt{35/6}} = \frac{35/12}{35/6} = \frac{1}{2}.
+$$
+
+A previsão acertou. Se você achou $\rho = \frac{35}{12}$, esqueceu de
+dividir pelos desvios-padrão: a covariância não é a correlação.
+
+</details>
+
+## Erros comuns
+
+**1. Concluir independência a partir de covariância 0.** $X$ sorteado entre
+$-1$, $0$ e $1$ com $Y = X^2$ tem covariância 0, e $Y$ é uma função de $X$
+(seção da covariância zero).
+
+**2. Esquecer o termo da covariância, ou subtrair as variâncias.**
+$\operatorname{Var}(X + Y)$ só é $\operatorname{Var}(X) + \operatorname{Var}(Y)$
+quando a covariância é 0. E $\operatorname{Var}(X - Y)$ **não** é
+$\operatorname{Var}(X) - \operatorname{Var}(Y)$: para dois dados
+independentes, a diferença das faces tem variância
+$\frac{35}{12} + \frac{35}{12} = \frac{35}{6}$, e não 0.
+
+**3. Tratar os fatores da covariância como os da variância.**
+$\operatorname{Cov}(aX, bY) = ab\operatorname{Cov}(X, Y)$, cada fator uma
+vez. O quadrado só aparece em $\operatorname{Var}(aX) = \operatorname{Cov}(aX, aX)$,
+porque ali o mesmo fator sai das duas posições.
+
+**4. Ler a correlação como inclinação.** As duas nuvens com $\rho = 0{,}9$
+têm inclinações $2{,}7$ e $0{,}27$ (seção da inclinação).
+
+**5. Achar que $\rho = 1$ quer dizer $Y = X$.** Quer dizer $Y = aX + b$ com
+$a > 0$, qualquer que seja o $a$: o preço em reais e em dólares tem
+correlação 1, e os dois números são diferentes.
+
+**6. Ler correlação como causa.** O sorvete e o guarda-chuva da banca têm
+$\rho \approx -0{,}96$, e um não causa o outro: o tempo move os dois.
+
+## Perguntas de verificação
+
+1. A covariância de $X$ e $Y$ é 0. Dá para concluir que $X$ e $Y$ são
+   independentes? E se elas forem independentes, dá para concluir que a
+   covariância é 0?
+2. Por que a fórmula de $\operatorname{Var}(X + Y)$ tem o fator 2 na frente
+   da covariância?
+3. A correlação entre a altura (em centímetros) e o peso (em quilogramas) de
+   um grupo é $0{,}5$. O que acontece com a correlação e com a covariância se
+   a altura for medida em metros?
+4. Duas variáveis têm correlação $-1$. Como é a nuvem de pontos delas? $Y$ é
+   uma função de $X$?
+5. Na carteira, por que juntar duas ações com correlação negativa reduz o
+   risco, mas não muda o retorno esperado?
+6. Na conta da camada de rede neural, onde entrou a hipótese de os pesos
+   terem esperança 0, e o que ela evitou?
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. Não dá: $Y = X^2$, com $X$ sorteado entre $-1$, $0$ e $1$, tem
+   covariância 0 e depende de $X$. No outro sentido, dá: independentes têm
+   $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$ (12.13), e o atalho dá
+   covariância 0, desde que as variâncias sejam finitas. A implicação vale
+   num sentido só.
+2. Porque o quadrado do desvio da soma, $(U + V)^2$, tem **dois**
+   retângulos $UV$: o de cima à direita e o de baixo à esquerda no desenho do
+   quadrado. A média de cada um é a covariância. Em símbolos, a variância da
+   soma é a soma das quatro células da grade 2 por 2, e as duas células fora
+   da diagonal valem $\operatorname{Cov}(X, Y)$ cada.
+3. A correlação continua $0{,}5$: trocar a unidade é multiplicar a altura por
+   $0{,}01 > 0$, e o fator se cancela na divisão pelos desvios-padrão. A
+   covariância é multiplicada por $0{,}01$, porque um dos lados dos
+   retângulos encolhe 100 vezes.
+4. Todos os pontos ficam sobre uma reta descendente: $Y = aX + b$ com
+   $a < 0$, com chance 1. Então $Y$ é uma função de $X$, e uma função afim,
+   decrescente.
+5. O risco é a variância, que tem o termo $2ab\operatorname{Cov}(A, B)$; com
+   correlação negativa, ele é negativo e diminui a variância da carteira. O
+   retorno esperado é $\mathbb{E}[aA + bB] = a\,\mathbb{E}[A] + b\,\mathbb{E}[B]$,
+   e a linearidade da esperança não depende da relação entre $A$ e $B$.
+6. Entrou nas covariâncias entre parcelas diferentes:
+   $\mathbb{E}[w_i \times x_iw_jx_j] = \mathbb{E}[w_i]\,\mathbb{E}[x_iw_jx_j]$
+   é 0 porque $\mathbb{E}[w_i] = 0$. Ela evitou que as covariâncias entre as
+   entradas, $\operatorname{Cov}(x_i, x_j)$, entrassem na conta: com pesos de
+   esperança $m \ne 0$, cada célula fora da diagonal vale
+   $m^2\operatorname{Cov}(x_i, x_j)$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Diga o sinal da covariância (positiva, negativa ou zero) de cada par, e
+   justifique em uma frase. (a) Num modelo da padaria, $X$ é a temperatura
+   máxima do dia e $Y$ os litros de sorvete vendidos, e o modelo diz que dia
+   mais quente vende mais. (b) $X$ é a face de um dado e $Y$ a face de outro
+   dado, lançado separadamente. (c) Em 10 lançamentos de uma moeda, $X$ é o
+   número de caras e $Y$ o número de coroas. (d) $X$ e $3X - 2$, com
+   $\operatorname{Var}(X) > 0$.
+2. Quais destas expressões são iguais a $\operatorname{Cov}(X, Y)$ para
+   quaisquer $X$ e $Y$ com variâncias finitas?
+   (a) $\mathbb{E}[(X - \mu_X)(Y - \mu_Y)]$;
+   (b) $\mathbb{E}[XY] - \mu_X\mu_Y$;
+   (c) $\mu_X\mu_Y - \mathbb{E}[XY]$;
+   (d) $\operatorname{Cov}(Y, X)$;
+   (e) $\operatorname{Cov}(X + 5,\ Y - 2)$;
+   (f) $\frac{1}{2}\operatorname{Cov}(2X, Y)$;
+   (g) $\frac{1}{2}\operatorname{Cov}(2X, 2Y)$;
+   (h) $\frac{1}{2}\big(\operatorname{Var}(X + Y) - \operatorname{Var}(X) - \operatorname{Var}(Y)\big)$.
+
+### 2. Explicação
+
+3. Explique, pelo desenho dos retângulos, por que medir $X$ em centavos em
+   vez de reais multiplica a covariância por 100, enquanto medir as duas
+   variáveis em centavos a multiplica por $10\,000$. Por que a correlação não
+   muda em nenhum dos dois casos?
+4. Um conjunto de pontos está todo sobre a reta horizontal $y = 3$, com
+   valores de $x$ diferentes. Quanto vale a covariância de $X$ e $Y$? Por que
+   a correlação não está definida?
+
+### 3. Aplicação direta
+
+5. Duas máquinas de uma linha produzem uma peça cada por minuto. $X = 1$ se a
+   peça da primeira tem defeito e $X = 0$ se não tem; $Y$ é o mesmo para a
+   segunda. As chances conjuntas são: $p(0, 0) = 0{,}4$, $p(0, 1) = 0{,}1$,
+   $p(1, 0) = 0{,}1$ e $p(1, 1) = 0{,}4$. Calcule a covariância e a
+   correlação de $X$ e $Y$.
+6. $\operatorname{Var}(X) = 1$, $\operatorname{Var}(Y) = 4$ e
+   $\operatorname{Cov}(X, Y) = -1$. Calcule $\operatorname{Var}(X + Y)$,
+   $\operatorname{Var}(X - Y)$, $\operatorname{Var}(3X + 2Y)$ e a correlação.
+
+### 4. Variação
+
+7. Dez dados são lançados separadamente. Calcule a variância e o
+   desvio-padrão da soma das faces, e depois da **média** das faces (a soma
+   dividida por 10).
+8. Um baralho pequeno tem 5 cartas, 2 delas vermelhas. Você tira 2 cartas
+   sem devolver e conta as vermelhas. Calcule a variância da contagem pelas
+   indicadoras e confira pela distribuição da contagem. Compare com a
+   variância se as retiradas fossem com reposição.
+9. Uma camada recebe $n = 256$ entradas, e valem as hipóteses 1 a 3 da seção
+   da rede neural, com $\operatorname{Var}(x) = 1$. (a) Que variância dos
+   pesos deixa $\operatorname{Var}(z) = 1$? Qual é o desvio-padrão dos pesos?
+   (b) Com esses pesos, se as entradas tivessem esperança $0{,}5$ e variância
+   $0{,}25$, quanto valeria $\operatorname{Var}(z)$?
+
+<details>
+<summary>Dica do exercício 8</summary>
+
+Siga a grade das retiradas sem reposição: na diagonal, $p(1 - p)$ com
+$p = \frac{2}{5}$; fora dela, $P(A_1 \cap A_2) - p^2$, com
+$P(A_1 \cap A_2)$ contado pelos pares ordenados de cartas.
+
+</details>
+
+### 5. Problema misto
+
+10. Uma carteira tem uma fração $w$ do dinheiro na ação $A$ e o resto,
+    $1 - w$, na ação $B$, com $0 \le w \le 1$. As volatilidades são
+    $\sigma_A = 20$ e $\sigma_B = 10$ (pontos percentuais por ano), e a
+    correlação é 0. Escreva a variância do retorno da carteira como função
+    de $w$ e encontre a fração que deixa a variância menor. A carteira de
+    menor risco tem desvio menor que o da ação menos arriscada?
+11. Dois dados são lançados separadamente. Seja $X$ a face do primeiro,
+    $X_2$ a face do segundo e $S = X + X_2$ a soma das duas faces. Calcule $\operatorname{Cov}(X, S)$ e
+    $\rho(X, S)$.
+
+<details>
+<summary>Dica do exercício 10</summary>
+
+Use $\operatorname{Var}(aA + bB)$ com $a = w$ e $b = 1 - w$. O resultado é
+uma função quadrática de $w$; o menor valor está no vértice
+([5.7 Função quadrática](../../funcoes/funcao-quadratica)).
+
+</details>
+
+<details>
+<summary>Dica do exercício 11</summary>
+
+Abra $\operatorname{Cov}(X,\ X + X_2)$ pela regra 4 (na segunda posição, pela
+regra 1).
+
+</details>
+
+### 6. Justificativa
+
+12. Prove que $\operatorname{Cov}(X + Y,\ X - Y) = \operatorname{Var}(X) - \operatorname{Var}(Y)$.
+    Conclua que, para dois dados lançados separadamente, a soma e a
+    diferença das faces têm covariância 0. Elas são independentes?
+13. Sejam $X_1, \ldots, X_n$ variáveis com a mesma variância $\sigma^2 > 0$ e
+    a mesma correlação $\rho$ entre cada par. Mostre que
+    $\operatorname{Var}(X_1 + \ldots + X_n) = n\sigma^2\big(1 + (n - 1)\rho\big)$
+    e conclua que $\rho \ge -\frac{1}{n - 1}$ (com $n \ge 2$). Três variáveis
+    podem ter correlação $-0{,}9$ entre cada par?
+14. A partir de $\operatorname{Var}(X + Y) \ge 0$ e
+    $\operatorname{Var}(X - Y) \ge 0$, prove que
+    $\lvert \operatorname{Cov}(X, Y) \rvert \le \frac{\operatorname{Var}(X) + \operatorname{Var}(Y)}{2}$.
+    Compare com a desigualdade de Cauchy-Schwarz: qual das duas cotas é
+    menor?
+
+<details>
+<summary>Dica do exercício 12</summary>
+
+Abra a covariância nas duas posições: são quatro parcelas, e duas delas se
+cancelam pela regra 1. Para a independência, procure um par de valores da
+soma e da diferença que não podem sair juntos.
+
+</details>
+
+<details>
+<summary>Dica do exercício 13</summary>
+
+Na grade $n$ por $n$, a diagonal tem $n$ células iguais a $\sigma^2$, e as
+$n(n - 1)$ células de fora valem $\rho\sigma^2$ cada. Uma variância nunca é
+negativa.
+
+</details>
+
+<details>
+<summary>Dica do exercício 14</summary>
+
+Escreva as duas variâncias com o termo da covariância. Para comparar as
+cotas, use $\big(\sigma_X - \sigma_Y\big)^2 \ge 0$.
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) Positiva: no modelo, dia acima da temperatura média tende a vender
+   acima da média. (b) Zero: os dados são independentes. (c) Negativa:
+   $Y = 10 - X$, então $\operatorname{Cov}(X, Y) = -\operatorname{Var}(X) = -10 \times 0{,}5 \times 0{,}5 = -2{,}5$,
+   e a correlação é $-1$. (d) Positiva:
+   $\operatorname{Cov}(X,\ 3X - 2) = 3\operatorname{Var}(X) > 0$, com
+   correlação 1.
+2. (a), (b), (d), (e), (f) e (h). A (c) é o negativo da covariância. A (g)
+   vale $\frac{1}{2} \times 4\operatorname{Cov}(X, Y) = 2\operatorname{Cov}(X, Y)$:
+   os dois fatores 2 saem. A (h) sai da fórmula da variância da soma,
+   isolando o termo da covariância.
+3. Em centavos, cada desvio de $X$ fica 100 vezes maior: a largura de todo
+   retângulo é multiplicada por 100, a altura não muda, e a área com sinal
+   também é multiplicada por 100. Com as duas variáveis em centavos, a
+   largura e a altura crescem 100 vezes, e a área, $10\,000$ vezes. A
+   correlação divide pelos desvios-padrão, que crescem na mesma proporção
+   (100 vezes em cada variável convertida), e o fator se cancela.
+4. Todo ponto tem $y = 3 = \mu_Y$, então todo desvio de $Y$ é 0, todo
+   retângulo tem altura 0, e a covariância é 0. A correlação divide por
+   $\sigma_Y = 0$, e a divisão não existe. Uma variável que não varia não
+   sobe nem desce junto com outra.
+5. $\mathbb{E}[X] = 0{,}1 + 0{,}4 = 0{,}5$ e $\mathbb{E}[Y] = 0{,}5$.
+   $\mathbb{E}[XY] = p(1, 1) = 0{,}4$, porque o produto só é 1 quando as duas
+   têm defeito. $\operatorname{Cov}(X, Y) = 0{,}4 - 0{,}25 = 0{,}15$. Cada
+   indicadora tem variância $0{,}5 \times 0{,}5 = 0{,}25$ e desvio $0{,}5$,
+   então $\rho = \frac{0{,}15}{0{,}5 \times 0{,}5} = 0{,}6$. Os defeitos
+   tendem a vir juntos. Se você achou $\operatorname{Cov} = 0{,}4$, esqueceu
+   de subtrair o produto das esperanças.
+6. $\operatorname{Var}(X + Y) = 1 + 4 - 2 = 3$;
+   $\operatorname{Var}(X - Y) = 1 + 4 + 2 = 7$;
+   $\operatorname{Var}(3X + 2Y) = 9 \times 1 + 4 \times 4 + 2 \times 3 \times 2 \times (-1) = 9 + 16 - 12 = 13$;
+   $\rho = \frac{-1}{1 \times 2} = -0{,}5$. Se você achou 37 para
+   $\operatorname{Var}(3X + 2Y)$, somou o termo da covariância com o sinal
+   trocado.
+7. Soma: $10 \times \frac{35}{12} = \frac{175}{6} \approx 29{,}17$, desvio
+   $\approx 5{,}40$. Média: pela regra $a^2$ com $a = \frac{1}{10}$,
+   $\frac{1}{100} \times \frac{175}{6} = \frac{7}{24} \approx 0{,}29$,
+   desvio $\approx 0{,}54$. A média de dez dados oscila muito menos que um
+   dado só ($1{,}71$); a
+   [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) parte desse
+   fato.
+8. Com $p = 0{,}4$, cada indicadora tem variância $0{,}4 \times 0{,}6 = 0{,}24$.
+   As duas cartas formam um par ordenado entre $5 \times 4 = 20$, e
+   $2 \times 1 = 2$ deles têm as duas vermelhas:
+   $P(A_1 \cap A_2) = \frac{2}{20} = 0{,}1$. A covariância é
+   $0{,}1 - 0{,}16 = -0{,}06$, e
+   $\operatorname{Var} = 2 \times 0{,}24 + 2 \times (-0{,}06) = 0{,}36$.
+   Conferência: a contagem vale 0, 1 e 2 com chances $0{,}3$, $0{,}6$ e
+   $0{,}1$; a esperança é $0{,}8$, $\mathbb{E}[X^2] = 0{,}6 + 0{,}4 = 1$, e
+   $1 - 0{,}64 = 0{,}36$. Com reposição, a contagem é
+   $\operatorname{Bin}(2;\ 0{,}4)$, com variância $0{,}48$. Se você achou
+   $0{,}48$ sem reposição, deixou de fora as duas células negativas.
+9. (a) $256\operatorname{Var}(w) \times 1 = 1$ dá
+   $\operatorname{Var}(w) = \frac{1}{256}$ e desvio
+   $\frac{1}{16} = 0{,}0625$. (b) Os pesos ainda têm esperança 0, então as
+   parcelas continuam com covariância 0, mas cada uma tem variância
+   $\operatorname{Var}(w)\,\mathbb{E}[x^2]$, com
+   $\mathbb{E}[x^2] = 0{,}25 + 0{,}5^2 = 0{,}5$. Então
+   $\operatorname{Var}(z) = 256 \times \frac{1}{256} \times 0{,}5 = 0{,}5$.
+   Se você achou $0{,}25$, usou $\operatorname{Var}(x)$ no lugar de
+   $\mathbb{E}[x^2]$.
+10. $\operatorname{Var}(R) = w^2 \times 400 + (1 - w)^2 \times 100 = 500w^2 - 200w + 100$.
+    O vértice está em $w = \frac{200}{2 \times 500} = 0{,}2$, com
+    $\operatorname{Var}(R) = 500 \times 0{,}04 - 40 + 100 = 80$ e desvio
+    $\sqrt{80} \approx 8{,}94\%$. Sim: é menor que os $10\%$ da ação $B$.
+    Pôr um pouco da ação mais arriscada reduz o risco, porque as duas não
+    oscilam juntas.
+11. $\operatorname{Cov}(X,\ X + X_2) = \operatorname{Cov}(X, X) + \operatorname{Cov}(X, X_2) = \frac{35}{12} + 0 = \frac{35}{12}$.
+    Como $\operatorname{Var}(S) = \frac{35}{6}$,
+    $\rho = \frac{35/12}{\sqrt{35/12} \times \sqrt{35/6}} = \sqrt{\frac{35/12}{35/6}} = \frac{1}{\sqrt{2}} \approx 0{,}707$.
+12. Abrindo nas duas posições:
+    $\operatorname{Cov}(X, X) - \operatorname{Cov}(X, Y) + \operatorname{Cov}(Y, X) - \operatorname{Cov}(Y, Y) = \operatorname{Var}(X) - \operatorname{Var}(Y)$,
+    porque os dois termos do meio são iguais (regra 1) e têm sinais opostos.
+    Dois dados têm a mesma variância, então a soma e a diferença têm
+    covariância 0. Mas não são independentes: a soma 12 obriga a diferença a
+    ser 0, então $P(\text{soma } 12,\ \text{diferença } 5) = 0$, enquanto
+    $P(\text{soma } 12)\,P(\text{diferença } 5) = \frac{1}{36} \times \frac{1}{36} > 0$.
+    Mais um caso de covariância 0 sem independência.
+13. A grade tem $n$ células $\sigma^2$ e $n(n - 1)$ células
+    $\operatorname{Cov} = \rho\sigma^2$, então
+    $\operatorname{Var}(\text{soma}) = n\sigma^2 + n(n - 1)\rho\sigma^2 = n\sigma^2\big(1 + (n - 1)\rho\big)$.
+    A variância não é negativa, e $n\sigma^2 > 0$, então
+    $1 + (n - 1)\rho \ge 0$, ou seja, $\rho \ge -\frac{1}{n - 1}$. Com
+    $n = 3$, $\rho \ge -0{,}5$: três variáveis não podem ter correlação
+    $-0{,}9$ entre cada par. Com duas, qualquer $\rho \ge -1$ é possível;
+    com muitas, as correlações negativas ficam presas perto de 0.
+14. $0 \le \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$
+    dá $\operatorname{Cov}(X, Y) \ge -\frac{\operatorname{Var}(X) + \operatorname{Var}(Y)}{2}$,
+    e $0 \le \operatorname{Var}(X - Y)$ dá
+    $\operatorname{Cov}(X, Y) \le \frac{\operatorname{Var}(X) + \operatorname{Var}(Y)}{2}$.
+    Juntas, as duas dão a desigualdade. A cota de Cauchy-Schwarz,
+    $\sigma_X\sigma_Y$, é menor ou igual: de
+    $(\sigma_X - \sigma_Y)^2 \ge 0$ sai
+    $\sigma_X\sigma_Y \le \frac{\sigma_X^2 + \sigma_Y^2}{2}$. As duas cotas
+    coincidem só quando $\sigma_X = \sigma_Y$.
+
+</details>
+
+## Revisão curta
+
+- **A ideia:** a covariância mede se duas variáveis tendem a ficar do mesmo
+  lado das suas esperanças. Ela é a média pesada dos produtos dos desvios,
+  $\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)]$, a área com
+  sinal dos retângulos dos desvios.
+- **As contas:** $\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mu_X\mu_Y$;
+  $\operatorname{Cov}(X, X) = \operatorname{Var}(X)$; constantes somadas
+  somem, fatores saem uma vez de cada posição, somas se separam.
+- **A variância da soma:**
+  $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$;
+  com $n$ parcelas, a soma das $n^2$ células da grade. Para independentes
+  (ou só não correlacionadas duas a duas), as variâncias se somam; a
+  binomial dá $np(1 - p)$ somando indicadoras.
+- **A correlação:** $\rho = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\sigma_Y}$,
+  sem unidade, entre $-1$ e $1$ por Cauchy-Schwarz, com $\pm 1$ só quando
+  $Y = aX + b$. Ela é o cosseno entre os vetores de desvios.
+- **Cuidados:** covariância 0 não implica independência; a correlação mede
+  só relação linear, não é a inclinação e não é causa; a conta da
+  inicialização vale sob as hipóteses de modelo (pesos de esperança 0,
+  independentes de tudo; entradas centradas).
+- **Com o que se conecta:** fecha a variância da soma prometida pela
+  [12.8 Variância e desvio-padrão](./variancia) e refaz a da
+  [12.9 Distribuição binomial](./distribuicao-binomial); a
+  [12.15 Vetores aleatórios e normal multivariada](./normal-multivariada)
+  junta variâncias e covariâncias numa matriz; a
+  [12.16 Lei dos grandes números](./lei-dos-grandes-numeros) usa a variância
+  da soma de independentes.

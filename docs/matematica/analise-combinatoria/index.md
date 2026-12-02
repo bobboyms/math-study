@@ -108,5 +108,6 @@ permite dividir resultados favoráveis pelo total: resultados com a mesma
 chance de ocorrer.
 
 Probabilidade condicional, independência e distribuições de probabilidade
-exigem estudo próprio. O capítulo prepara essas ideias sem pressupor que
+exigem estudo próprio, no curso de
+[Probabilidade](../probabilidade-e-estatistica/probabilidade/). O capítulo prepara essas ideias sem pressupor que
 contar resultados, por si só, determine suas chances.

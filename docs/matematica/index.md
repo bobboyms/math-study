@@ -40,6 +40,10 @@ Estude os capítulos nesta ordem:
     escolher e ordenar, construindo a base de contagem para probabilidade.
 11. [Álgebra linear](./algebra-linear/): vetores com qualquer número de
     coordenadas, matrizes e as transformações que elas descrevem.
+12. [Probabilidade e estatística](./probabilidade-e-estatistica/probabilidade/):
+    medir a incerteza: probabilidade, variáveis aleatórias, distribuições, a
+    normal e os teoremas dos grandes números e do limite. A estatística, que
+    usa os dados para estimar e decidir, vem depois.
 
 A ordem segue a dependência entre as ideias, e cada capítulo abre dizendo o que
 herda do anterior. Aritmética sustenta a álgebra; a fatoração da álgebra é o que

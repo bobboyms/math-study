@@ -40,11 +40,16 @@ anteriores que voltam aqui” diz exatamente qual lição reler.
 | como a rede aprende | [9. Cálculo](../matematica/calculo/calculo-1/), em especial [9.7 A derivada](../matematica/calculo/calculo-1/a-derivada) e [9.11 Regra da cadeia](../matematica/calculo/calculo-1/regra-da-cadeia) |
 | o gradiente e a descida com muitos parâmetros | [9.35 Derivada direcional e gradiente](../matematica/calculo/calculo-2/derivada-direcional-e-gradiente) e [9.41 Descida do gradiente](../matematica/calculo/calculo-2/descida-do-gradiente) |
 | o ajuste de um modelo aos dados | [11.12 Mínimos quadrados](../matematica/algebra-linear/minimos-quadrados) |
-| as saídas que são probabilidades | [10.10 Da contagem à probabilidade](../matematica/analise-combinatoria/da-contagem-a-probabilidade) |
+| as saídas que são probabilidades | [10.10 Da contagem à probabilidade](../matematica/analise-combinatoria/da-contagem-a-probabilidade), [12.2 Probabilidade com pesos](../matematica/probabilidade-e-estatistica/probabilidade/axiomas-da-probabilidade) e [12.6 Variáveis aleatórias](../matematica/probabilidade-e-estatistica/probabilidade/variaveis-aleatorias) |
+| a inicialização dos pesos | [12.14 Covariância e correlação](../matematica/probabilidade-e-estatistica/probabilidade/covariancia-e-correlacao) |
+| a descida do gradiente estocástica | [12.16 Lei dos grandes números](../matematica/probabilidade-e-estatistica/probabilidade/lei-dos-grandes-numeros) |
+| os modelos generativos | [12.15 Vetores aleatórios e normal multivariada](../matematica/probabilidade-e-estatistica/probabilidade/normal-multivariada) |
 
 O cálculo de várias variáveis (o gradiente) já existe, no
-[Cálculo 2](../matematica/calculo/calculo-2/). Três blocos de matemática ainda
-não foram escritos, e a trilha vai precisar deles: probabilidade e estatística,
+[Cálculo 2](../matematica/calculo/calculo-2/), e a probabilidade também, em
+[12. Probabilidade e estatística](../matematica/probabilidade-e-estatistica/probabilidade/).
+Três blocos de matemática ainda não foram escritos, e a trilha vai precisar
+deles: a estatística (verossimilhança, estimadores, intervalos, testes),
 otimização e teoria da informação (a entropia cruzada). Eles entram na trilha
 de matemática, e não aqui. Quando uma lição de deep learning precisar de um
 deles, ela aponta para a lição de matemática correspondente.

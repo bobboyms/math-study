@@ -1,0 +1,1324 @@
+---
+title: Probabilidade com pesos
+---
+
+import ProbabilidadeArea from '@site/src/components/ProbabilidadeArea';
+import SimulacaoMedia from '@site/src/components/SimulacaoMedia';
+import PesosDaProbabilidade from '@site/src/components/PesosDaProbabilidade';
+import OperacoesComEventos from '@site/src/components/OperacoesComEventos';
+import PrimeiraCaraQuadrado from '@site/src/components/PrimeiraCaraQuadrado';
+
+# Probabilidade com pesos
+
+## Problema motivador: quando os resultados não têm a mesma chance
+
+A [10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade)
+terminou com uma fórmula e um aviso. A fórmula é
+
+$$
+P(E) = \frac{n(E)}{n(\Omega)},
+$$
+
+a quantidade de resultados favoráveis dividida pela quantidade total. O aviso
+é que ela só vale quando os resultados são **equiprováveis**, isto é, têm todos
+a mesma chance. O contraexemplo da 10.10 foi uma máquina que escolhe X em 90%
+das vezes e Y em 10%. Contar “um resultado favorável entre dois” daria
+$\frac{1}{2}$ para X, e a chance de X é 0,9.
+
+O problema é que quase nada fora dos dados e das moedas tem resultados com a
+mesma chance. Veja este caso. Um site guardou o registro das suas últimas
+**10 000 visitas**, cada uma de uma pessoa diferente, separadas pelo aparelho
+de quem visitou:
+
+| Aparelho | Visitas |
+|---|---:|
+| celular | 6 200 |
+| computador | 3 100 |
+| tablet | 700 |
+| total | 10 000 |
+
+<ProbabilidadeArea
+  modo="grade"
+  grupos={[
+    {nome: 'visitas pelo celular', n: 6200, tone: 1},
+    {nome: 'visitas pelo computador', n: 3100},
+    {nome: 'visitas pelo tablet', n: 700, tone: 3},
+  ]}
+  razao={{tex: '\\text{fração pelo celular}', num: [0], den: [0, 1, 2]}}
+  casas={2}
+  explorer="site-visitas-motivador"
+  unidade="um por visita"
+  caption="O registro do site: 10 000 quadradinhos, um por pessoa (uma visita cada), pintados pelo aparelho. O celular ocupa 62 das 100 linhas; o tablet, 7. Os três aparelhos são três resultados possíveis, e eles não aparecem com a mesma frequência."
+/>
+
+A equipe do site quer saber com que chance a **próxima** visita virá de um
+aparelho móvel, isto é, de um celular ou de um tablet. Ela precisa disso para
+decidir se a versão para celular merece mais investimento.
+
+Uma primeira tentativa usa a fórmula da 10.10. Os resultados possíveis são
+três (celular, computador, tablet), e dois deles são móveis. Então a chance
+seria $\frac{2}{3} \approx 66{,}7\%$. Mas a figura mostra que essa conta trata
+o tablet como se ele aparecesse tanto quanto o celular, e o registro diz o
+contrário.
+
+> **Pergunta central:** quando os resultados não têm a mesma chance, como se
+> calcula a chance de um evento? E que regras qualquer atribuição de chances
+> precisa cumprir para não produzir contas absurdas, como uma chance de 110%?
+
+A resposta para o site está na seção **Resolvendo o site: a chance de uma
+visita móvel**.
+
+## Roteiro da lição
+
+1. A contagem da 10.10 já era uma soma de pesos iguais. Com pesos diferentes,
+   a chance de um evento é a soma dos pesos dos resultados que estão nele.
+2. Os pesos vêm da simetria, de frequências observadas ou de um julgamento. A
+   frequência observada é uma estimativa do peso, e não a definição dele.
+3. Eventos são conjuntos: “ou” é a união, “e” é a interseção, “não” é o
+   complementar.
+4. Toda probabilidade cumpre três regras, os **axiomas**: nenhuma chance é
+   negativa, o espaço amostral inteiro tem chance 1, e as chances de eventos
+   sem resultado em comum se somam.
+5. A terceira regra vale também para uma sequência infinita de eventos, e é
+   ela que permite somar infinitos pesos.
+6. Das três regras saem as outras: o evento impossível tem chance 0, o
+   complementar tem chance $1 - P(A)$, e um evento dentro de outro tem chance
+   menor ou igual à dele.
+7. Quando dois eventos têm resultados em comum, a chance da união desconta a
+   interseção, como a contagem da 10.8 já fazia. Com três eventos, desconta os
+   pares e devolve o triplo.
+
+## Para que isso serve?
+
+- **Classificação de imagens.** Uma rede neural que diz se uma foto é de gato,
+  de cachorro ou de pássaro termina com três números, por exemplo 0,7; 0,2 e
+  0,1. Eles são maiores ou iguais a zero e somam 1, porque a última camada da
+  rede é construída para isso. São os pesos de um modelo de probabilidade no
+  espaço $\{\text{gato}, \text{cachorro}, \text{pássaro}\}$, e a chance de ser um mamífero é
+  $0{,}7 + 0{,}2 = 0{,}9$.
+- **Seguros.** Uma seguradora estima, pelo histórico, que um carro tem chance
+  de 3% de sofrer um sinistro no ano. A chance de passar o ano sem sinistro é
+  $1 - 0{,}03 = 0{,}97$, pela regra do complementar.
+- **Confiabilidade de sistemas.** Um sistema tem 10 componentes, e cada um
+  falha num dado dia com chance de 0,1%. Mesmo sem saber se as falhas de um
+  componente afetam as dos outros, dá para garantir que a chance de alguma
+  falha no dia é no máximo $10 \times 0{,}001 = 0{,}01$, isto é, 1% (seção da
+  união).
+- **Previsão do tempo.** “70% de chance de chuva amanhã” fala de um dia que só
+  vai acontecer uma vez. Esse número é um grau de confiança, e mesmo assim
+  segue as mesmas regras: a chance de não chover é 30%.
+- **Dentro da matemática.** Todo o resto do capítulo, da probabilidade
+  condicional ao teorema central do limite, se apoia nas três regras desta
+  lição: toda propriedade de $P$ que as lições seguintes usam sai delas, e
+  nenhuma precisa de outra informação sobre $P$.
+
+## Ideias anteriores que voltam aqui
+
+Tente cada pergunta antes de abrir a resposta. Se uma travar, vale reler a
+lição indicada.
+
+**1. Probabilidade por contagem ([10.10 Da contagem à probabilidade](../../analise-combinatoria/da-contagem-a-probabilidade)).**
+Uma equipe de três é sorteada entre seis pessoas, com a mesma chance para cada
+uma das 20 equipes possíveis, e 16 delas têm pelo menos uma pessoa
+experiente. Qual é a probabilidade de sair uma equipe com pessoa experiente?
+Que hipótese torna essa conta válida?
+
+<details>
+<summary>Conferir</summary>
+
+$P(E) = \frac{16}{20} = \frac{4}{5} = 80\%$. A hipótese é que as 20 equipes
+são equiprováveis. Sem ela, 16 equipes não precisam valer 16 partes iguais da
+chance total. Guarde a forma da conta: $16 \times \frac{1}{20}$. Cada equipe
+recebeu a mesma fatia $\frac{1}{20}$, e somamos 16 fatias.
+
+</details>
+
+**2. União e complemento na contagem ([10.8 Restrições, casos e complemento](../../analise-combinatoria/restricoes-casos-e-complemento)).**
+Entre seis pessoas, há 15 duplas. Cinco duplas têm Ana, cinco têm Bruno, e
+uma dupla tem os dois. Quantas duplas têm Ana ou Bruno? Quantas não têm
+nenhum dos dois?
+
+<details>
+<summary>Conferir</summary>
+
+$5 + 5 - 1 = 9$ duplas têm Ana ou Bruno. A soma $5 + 5$ conta a dupla
+Ana e Bruno duas vezes, e o $-1$ corrige isso: é o princípio da inclusão e
+exclusão, $n(E \cup F) = n(E) + n(F) - n(E \cap F)$. As que não têm nenhum dos
+dois formam o complemento: $15 - 9 = 6$. Confira contando direto: as quatro
+outras pessoas formam $C_{4,2} = 6$ duplas.
+
+</details>
+
+**3. Série geométrica ([9.53 Progressões e série geométrica](../../calculo/calculo-3/progressoes-e-serie-geometrica)).**
+Quanto valem $\sum_{k=1}^{+\infty} \left(\frac{1}{2}\right)^k$ e
+$\sum_{k=1}^{+\infty} \left(\frac{1}{4}\right)^k$?
+
+<details>
+<summary>Conferir</summary>
+
+A série geométrica com primeiro termo $a$ e razão $r$, com
+$\lvert r \rvert < 1$, vale $\frac{a}{1 - r}$. Na primeira, $a = \frac{1}{2}$ e
+$r = \frac{1}{2}$: a soma é $\frac{1/2}{1/2} = 1$. Na segunda,
+$a = \frac{1}{4}$ e $r = \frac{1}{4}$: a soma é
+$\frac{1/4}{3/4} = \frac{1}{3}$. Os dois números voltam nesta lição como
+chances.
+
+</details>
+
+## A contagem da 10.10 já era uma soma de pesos iguais
+
+Volte à conta da pergunta 1: $16 \times \frac{1}{20}$. A chance total, que é
+1, foi repartida em 20 fatias iguais, uma por equipe. A chance do evento foi a
+soma das fatias das equipes favoráveis.
+
+Nada obriga as fatias a terem o mesmo tamanho. A ideia desta lição é manter a
+soma e mudar só as fatias: cada resultado recebe uma fatia do tamanho da sua
+chance. Essa fatia se chama **peso**. Para montar um modelo com pesos,
+siga quatro passos:
+
+1. Liste os resultados possíveis. Essa lista é o espaço amostral $\Omega$.
+2. Dê a cada resultado um peso, que é um número maior ou igual a zero.
+3. Confira que os pesos somam exatamente 1.
+4. Para a chance de um evento, some os pesos dos resultados que estão nele.
+
+A figura faz esses passos no site. Na barra de cima, cada aparelho recebe a
+mesma fatia, $\frac{1}{3}$: é o que a contagem de nomes faz sem dizer. Na
+barra de baixo, cada fatia cresce ou encolhe até o tamanho do peso que o
+registro sugere.
+
+<PesosDaProbabilidade
+  resultados={[
+    {nome: 'celular', peso: 0.62},
+    {nome: 'computador', peso: 0.31},
+    {nome: 'tablet', peso: 0.07},
+  ]}
+  evento={[0, 2]}
+  eventoTex="\text{móvel}"
+  explorer="pesos-site"
+  caption="Duas barras de comprimento 1, cortadas em uma faixa por aparelho. Em cima, as três faixas são iguais (contar nomes). Embaixo, cada faixa ganha o tamanho do seu peso: o celular alarga, o tablet encolhe. As faixas pintadas formam o evento “móvel”, e a chance dele é o comprimento pintado."
+/>
+
+O comprimento total das duas barras é o mesmo, 1. O que mudou foi como esse
+1 está repartido entre os resultados. Por isso a chance de “móvel” muda: com
+fatias iguais, ela é $\frac{2}{3} \approx 0{,}667$; com os pesos, é
+$0{,}62 + 0{,}07 = 0{,}69$.
+
+Agora a definição. Ela usa alguns símbolos novos, traduzidos logo depois.
+
+> **Modelo de probabilidade com pesos.** Seja $\Omega$ um espaço amostral
+> finito, ou infinito mas que possa ser listado como
+> $\omega_1, \omega_2, \omega_3, \ldots$ (um conjunto assim se chama
+> **enumerável**). Um modelo de probabilidade dá a cada resultado $\omega$ um
+> **peso** $p(\omega)$, com
+>
+> $$
+> p(\omega) \ge 0 \ \text{ para todo } \omega \in \Omega \qquad \text{e} \qquad \sum_{\omega \in \Omega} p(\omega) = 1.
+> $$
+>
+> A **probabilidade** de um evento $E$ é a soma dos pesos dos resultados de $E$:
+>
+> $$
+> P(E) = \sum_{\omega \in E} p(\omega).
+> $$
+
+Os símbolos, um por um:
+
+- $\omega$ é a letra grega ômega minúscula. Ela representa **um** resultado,
+  enquanto a maiúscula $\Omega$ é o conjunto de **todos** os resultados;
+- $\omega \in \Omega$ se lê “$\omega$ pertence a $\Omega$”;
+- $\sum_{\omega \in E} p(\omega)$ manda percorrer cada resultado $\omega$ que
+  está em $E$ e somar os pesos. Se $E$ não tem nenhum resultado, a soma não
+  tem parcelas e vale 0;
+- quando $\Omega$ é infinito, essa soma pode ter infinitas parcelas e é uma
+  série. Como os pesos são não negativos, a série converge absolutamente
+  sempre que converge, e a
+  [9.54 Convergência de séries](../../calculo/calculo-3/convergencia-de-series)
+  mostrou que aí a ordem das parcelas não muda o total. Por isso não importa
+  em que ordem os resultados foram listados.
+
+Um exemplo e dois contraexemplos, todos no site:
+
+- **é modelo:** pesos 0,62; 0,31 e 0,07. Nenhum é negativo, e
+  $0{,}62 + 0{,}31 + 0{,}07 = 1$;
+- **não é modelo:** pesos 0,6; 0,3 e 0,2. A soma é 1,1, e a chance de a
+  visita vir de **algum** aparelho sairia 110%;
+- **não é modelo:** pesos 0,7; 0,4 e $-0{,}1$. A soma é 1, mas um peso é
+  negativo, e a chance de “celular ou computador” sairia
+  $0{,}7 + 0{,}4 = 1{,}1$.
+
+O segundo contraexemplo mostra que a soma 1 não basta. Os pesos precisam
+também ser não negativos.
+
+**A fórmula da 10.10 é um caso particular.** Quando os $n(\Omega)$
+resultados têm o mesmo peso, e os pesos somam 1, cada peso vale
+$\frac{1}{n(\Omega)}$. Somar os pesos dos $n(E)$ resultados de $E$ é somar
+$n(E)$ vezes a mesma fatia:
+
+$$
+P(E) = \underbrace{\frac{1}{n(\Omega)} + \ldots + \frac{1}{n(\Omega)}}_{n(E) \text{ parcelas}} = \frac{n(E)}{n(\Omega)}.
+$$
+
+E a máquina da 10.10 é o caso de pesos diferentes:
+$p(\text{X}) = 0{,}9$ e $p(\text{Y}) = 0{,}1$, e $P(\{\text{X}\}) = 0{,}9$.
+
+**Um combinado deste capítulo.** Até a
+[12.11 Densidade de probabilidade](./densidade-de-probabilidade), todo
+resultado que listamos em $\Omega$ tem peso **positivo**. Um resultado de
+peso 0 não mudaria nenhuma soma, e por isso pode ser tirado da lista. A
+12.11 mostra situações em que um resultado possível tem probabilidade 0, e
+discute o que isso quer dizer.
+
+<details>
+<summary>Confira: os resultados a, b, c e d têm pesos 0,1; 0,2; 0,3 e 0,4. Qual é a chance do evento formado por b e d? E quanto daria contando?</summary>
+
+Os pesos são não negativos e somam $0{,}1 + 0{,}2 + 0{,}3 + 0{,}4 = 1$, então
+formam um modelo. O evento $\{b, d\}$ tem os resultados $b$ e $d$:
+$P(\{b, d\}) = 0{,}2 + 0{,}4 = 0{,}6$. Contando, seriam 2 resultados entre 4,
+$\frac{2}{4} = 0{,}5$. A contagem erra porque trata $b$ e $d$ como fatias de
+$0{,}25$, e as fatias deles são maiores que a média.
+
+</details>
+
+## Os pesos vêm da simetria, de frequências ou de um julgamento
+
+A definição diz o que fazer com os pesos, mas não diz de onde eles vêm. Há
+três fontes, e cada uma serve para um tipo de situação.
+
+- **Simetria.** Um dado bem feito não tem face preferida, e por isso cada
+  face recebe $\frac{1}{6}$. É a fonte da 10.10.
+- **Frequência observada.** O site viu 6 200 visitas de celular em 10 000.
+  A fração $\frac{6\,200}{10\,000} = 0{,}62$ é um bom candidato a peso do
+  celular.
+- **Julgamento.** A chance de um projeto atrasar, ou de chover amanhã, vem do
+  conhecimento de quem avalia, porque não há uma repetição a observar.
+
+A segunda fonte é a mais usada, e é também a que mais engana. A frequência
+observada é uma **estimativa** do peso, não o peso. Para ver a diferença,
+suponha que o peso verdadeiro do celular seja exatamente 0,62, e deixe o
+computador sortear visitas desse modelo. A figura mostra, para três sequências
+de visitas sorteadas, a fração de visitas de celular depois de cada nova
+visita.
+
+<SimulacaoMedia
+  fonte={{valores: [1, 2, 3], probs: [0.62, 0.31, 0.07]}}
+  evento={[1]}
+  trajetorias={3}
+  escala="log"
+  inicial={5000}
+  faixa={0}
+  rotuloY="\text{fração de celular}"
+  rotuloMu="0{,}62"
+  explorer="frequencia-celular"
+  caption="Três sequências de visitas sorteadas de um modelo em que o peso do celular é 0,62 (linha tracejada). Cada curva é a fração de visitas de celular depois de n visitas, com n em escala logarítmica. No começo as frações pulam muito; depois de milhares de visitas, ficam perto de 0,62, mas cada uma num valor um pouco diferente. Use os botões para sortear mais visitas."
+/>
+
+Leia a figura da esquerda para a direita. Depois de uma visita, a fração é 0
+ou 1, porque a única visita foi ou não foi de celular. Depois de algumas
+dezenas, as três curvas ainda discordam bastante. Depois de alguns milhares,
+elas estão perto de 0,62, e mesmo assim nenhuma está exatamente em cima da
+linha, e as três não coincidem entre si.
+
+Por isso a frequência não pode ser a **definição** da probabilidade:
+
+- ela depende de quantas e de quais visitas foram observadas. Outras 10 000
+  visitas dariam uma fração um pouco diferente, e a chance de a próxima
+  visita ser de celular é um número só;
+- há eventos que não se repetem. “Chover amanhã” acontece ou não uma única
+  vez, e não tem frequência para medir.
+
+O que liga as duas coisas é um teorema, a **lei dos grandes números**. Ele
+diz que, quando o experimento é repetido muitas vezes nas mesmas condições,
+sem que uma repetição influencie as outras, a frequência fica perto da
+probabilidade com chance cada vez maior. A
+[12.16 Lei dos grandes números](./lei-dos-grandes-numeros) enuncia e prova
+esse teorema. Aqui ele fica prometido, sem prova.
+
+**Duas leituras do mesmo número.** Na leitura por **frequência**, “a chance
+de celular é 0,62” quer dizer: em muitas visitas, cerca de 62% vêm de
+celular. Na leitura por **grau de crença**, o mesmo 0,62 mede quanto
+confiamos que a próxima visita será de celular, e essa leitura serve também
+para eventos que acontecem uma vez só. Os pesos e as regras desta lição valem
+nas duas leituras. A escolha entre elas importa no curso de Estatística, que
+vai usar a leitura por crença na inferência bayesiana.
+
+<details>
+<summary>Confira: um site novo teve 3 visitas, todas de celular. Faz sentido dar peso 1 ao celular?</summary>
+
+Não. A frequência é $\frac{3}{3} = 1$, mas com 3 visitas essa estimativa é
+muito incerta: na figura, as frações com poucas visitas pulam entre valores
+muito diferentes. Com peso 1 no celular, o computador e o tablet ficariam com
+peso 0, e o modelo diria que uma visita de computador nunca acontece, o que
+ninguém acredita. A frequência estima o peso, e a estimativa só fica boa com
+muitas observações.
+
+</details>
+
+## Resolvendo o site: a chance de uma visita móvel
+
+A ferramenta está pronta. Pelos passos da primeira seção:
+
+1. Resultados: $\Omega = \{\text{celular}, \text{computador}, \text{tablet}\}$.
+2. Pesos, estimados pelo registro de 10 000 visitas:
+   $p(\text{celular}) = 0{,}62$, $p(\text{computador}) = 0{,}31$ e
+   $p(\text{tablet}) = 0{,}07$.
+3. Conferência: os três são positivos e somam 1.
+4. O evento “móvel” é $\{\text{celular}, \text{tablet}\}$, e a chance dele é a
+   soma dos dois pesos.
+
+$$
+P(\text{móvel}) = 0{,}62 + 0{,}07 = 0{,}69 = 69\%.
+$$
+
+**Resposta ao problema motivador:** a chance de a próxima visita vir de um
+aparelho móvel é 69%, e não $\frac{2}{3} \approx 66{,}7\%$. A contagem errou
+porque deu ao tablet a mesma fatia do celular. Do mesmo jeito, a máquina da
+10.10 escolhe X com chance 0,9, e não $\frac{1}{2}$.
+
+Um cuidado: os 69% são tão bons quanto a estimativa dos pesos. Se o público do
+site mudar, os pesos mudam, e a conta precisa ser refeita com o registro
+novo. Escolher os pesos é uma decisão de modelo. Somá-los é matemática.
+
+## Eventos são conjuntos: “ou” é união, “e” é interseção, “não” é complementar
+
+Para escrever as regras gerais, precisamos combinar eventos. Na 10.10, um
+evento já era um conjunto de resultados. Combinar eventos é, então, fazer as
+operações de conjuntos da [10.8](../../analise-combinatoria/restricoes-casos-e-complemento).
+
+Pense num servidor. Cada requisição que ele recebe pode ter um erro de tempo
+(o evento $A$), um erro de memória (o evento $B$), os dois ou nenhum. As
+frases do dia a dia viram conjuntos assim:
+
+| Em palavras | Conjunto | Como se lê |
+|---|---|---|
+| teve erro de tempo **ou** de memória (ou os dois) | $A \cup B$ | “$A$ união $B$” |
+| teve erro de tempo **e** de memória | $A \cap B$ | “$A$ interseção $B$” |
+| **não** teve erro de tempo | $A^{c}$ | “complementar de $A$” |
+| um evento que não pode acontecer | $\varnothing$ | “vazio” |
+| um evento que sempre acontece | $\Omega$ | “ômega” |
+
+O **complementar** $A^{c}$ reúne os resultados de $\Omega$ que **não** estão
+em $A$. É o complemento da 10.8, agora com a letra $c$ no expoente. A figura
+pinta cada uma dessas regiões.
+
+<OperacoesComEventos caption="Os mesmos eventos A e B em quatro cópias do espaço amostral. Primeiro, a união (tudo o que está em A, em B ou nos dois). Depois, a interseção (só a parte comum). Em seguida, o complementar de A (tudo fora de A). No último quadrado, A e B não têm nenhuma parte comum: são disjuntos." />
+
+> Dois eventos $A$ e $B$ são **disjuntos** quando não têm nenhum resultado em
+> comum: $A \cap B = \varnothing$. Os livros também dizem **mutuamente
+> exclusivos**: se um acontece, o outro não acontece.
+
+No site, “celular” e “tablet” são disjuntos, porque uma visita vem de um
+aparelho só. Já “celular” e “móvel” não são disjuntos: toda visita de celular
+é também uma visita móvel.
+
+Dois pares de ideias costumam se misturar, e vale separá-los agora.
+
+- **O “ou” da matemática inclui os dois.** “Erro de tempo ou de memória”
+  inclui as requisições com os dois erros. Na conversa, “ou” às vezes quer
+  dizer “um ou outro, mas não os dois”. Neste curso, nunca.
+- **Disjuntos não é o mesmo que complementares.** $A$ e $A^{c}$ são disjuntos
+  **e** juntos cobrem $\Omega$ inteiro. Dois eventos disjuntos podem deixar
+  resultados de fora: “celular” e “tablet” são disjuntos, mas o computador não
+  está em nenhum dos dois. Por isso o complementar de “celular” é
+  $\{\text{computador}, \text{tablet}\}$, e não “tablet”.
+
+<details>
+<summary>Confira: no site, qual é o complementar de “móvel”? “Celular” e “computador” são disjuntos? São complementares?</summary>
+
+O complementar de $\{\text{celular}, \text{tablet}\}$ é
+$\{\text{computador}\}$: o que sobra de $\Omega$. “Celular” e “computador”
+são disjuntos, porque uma visita não vem dos dois aparelhos. Mas não são
+complementares, porque o tablet não está em nenhum dos dois.
+
+</details>
+
+## Toda probabilidade cumpre três regras: os axiomas
+
+A seção dos pesos deu uma receita. Agora a pergunta muda: quaisquer que sejam
+os pesos, e qualquer que seja a fonte deles, o que toda atribuição razoável
+de chances precisa respeitar? Três coisas, em linguagem comum:
+
+- nenhuma chance é negativa;
+- algum resultado sempre acontece, então o espaço amostral inteiro tem chance
+  1;
+- se dois eventos não podem acontecer juntos, a chance de acontecer um ou o
+  outro é a soma das duas chances.
+
+Uma imagem ajuda a guardar as três. Desenhe $\Omega$ como um quadrado de área
+1 e cada evento como uma região dentro dele, com área igual à sua chance.
+Área nunca é negativa; o quadrado inteiro tem área 1; e regiões que não se
+sobrepõem têm a área da união igual à soma das áreas.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A_1', ret: [0.05, 0.35, 0.55, 0.95]},
+    {nome: 'A_2', ret: [0.45, 0.95, 0.6, 0.9]},
+    {nome: 'A_3', ret: [0.2, 0.8, 0.1, 0.4]},
+  ]}
+  destaque={'A_1 \\cup A_2 \\cup A_3'}
+  casas={2}
+  explorer="axioma-disjuntos"
+  caption="Três eventos disjuntos, desenhados como regiões sem nenhuma parte comum dentro do quadrado de área 1. A região pintada é a união dos três, e a área dela é a soma das três áreas: 0,12 + 0,15 + 0,18 = 0,45."
+/>
+
+Essa imagem é uma analogia, e ela tem um limite. O quadrado é um desenho do
+modelo, e um resultado não é um ponto do quadrado: no site, o resultado
+“tablet” é uma região inteira, de área 0,07. A área também não diz de onde
+vêm os pesos. Ela só mostra as regras que eles seguem.
+
+As três regras, escritas com símbolos, são os **axiomas de Kolmogorov**,
+publicados em 1933. Desde então, “probabilidade” quer dizer exatamente isto:
+
+> **Axiomas da probabilidade.** Uma **probabilidade** em $\Omega$ dá a cada
+> evento $A$ um número $P(A)$, de modo que:
+>
+> 1. $P(A) \ge 0$ para todo evento $A$;
+> 2. $P(\Omega) = 1$;
+> 3. se $A_1, A_2, A_3, \ldots$ é uma sequência de eventos **disjuntos dois a
+>    dois** (isto é, $A_i \cap A_j = \varnothing$ sempre que $i \neq j$), então
+>
+> $$
+> P\left(\bigcup_{k=1}^{+\infty} A_k\right) = \sum_{k=1}^{+\infty} P(A_k).
+> $$
+
+Até a 12.11, $\Omega$ é finito ou enumerável e todo subconjunto de $\Omega$ é
+um evento (a seção da notação, mais adiante, volta a isso).
+
+Os símbolos novos:
+
+- $\bigcup_{k=1}^{+\infty} A_k$ é a união de todos os eventos da sequência,
+  $A_1 \cup A_2 \cup A_3 \cup \ldots$: os resultados que estão em pelo menos
+  um deles. Ele está para a união como o $\sum$ está para a soma;
+- a soma do lado direito é uma série, como as da 9.53;
+- **disjuntos dois a dois** quer dizer que **cada par** de eventos da
+  sequência não tem nada em comum.
+
+“Dois a dois” é mais forte que “os três juntos não têm nada em comum”, e a
+diferença importa. Num dado honesto, tome $A_1 = \{1, 2\}$,
+$A_2 = \{2, 3\}$ e $A_3 = \{1, 3\}$. Nenhum resultado está nos três ao mesmo
+tempo, mas cada par se sobrepõe. A soma das chances é
+$\frac{2}{6} + \frac{2}{6} + \frac{2}{6} = 1$, e a união
+$\{1, 2, 3\}$ tem chance $\frac{3}{6} = \frac{1}{2}$. A regra 3 não vale para
+esses eventos, e ela não promete valer, porque eles não são disjuntos dois a
+dois.
+
+**Os pesos cumprem as três regras.** No modelo com pesos,
+$P(E) = \sum_{\omega \in E} p(\omega)$:
+
+1. uma soma de números maiores ou iguais a zero é maior ou igual a zero;
+2. $P(\Omega)$ é a soma de todos os pesos, que é 1 pela definição do modelo;
+3. se os eventos são disjuntos dois a dois, cada resultado da união está em
+   **exatamente um** deles. Então a soma dos pesos da união se separa em
+   grupos, um grupo por evento, sem repetir nem esquecer nenhum peso. Com
+   infinitas parcelas, separar em grupos uma série de termos não negativos
+   também não muda o total.
+
+**E toda probabilidade num $\Omega$ enumerável vem de pesos.** Dada uma
+probabilidade $P$ qualquer, chame de peso de cada resultado a chance do
+evento formado só por ele: $p(\omega) = P(\{\omega\})$. Um evento $E$ é a
+união dos seus resultados, cada um num evento de um resultado só, e esses
+eventos são disjuntos dois a dois. Pela regra 3 (e, quando $E$ é finito, pela
+versão finita dela, provada duas seções adiante),
+$P(E) = \sum_{\omega \in E} p(\omega)$. Então, num espaço finito ou
+enumerável, “dar pesos” e “cumprir os axiomas” são duas descrições da mesma
+coisa. Os axiomas têm uma vantagem: eles continuam fazendo sentido quando
+$\Omega$ não pode ser listado, como o conjunto dos números reais da 12.11.
+
+<details>
+<summary>Confira: um colega propõe, para um dado honesto, P(A) = (número de faces de A) dividido por 5. Que regra quebra?</summary>
+
+A regra 2. O evento $\Omega$ tem as 6 faces, e a proposta dá
+$P(\Omega) = \frac{6}{5} = 1{,}2$. As regras 1 e 3 até valem para essa
+proposta (contagens não são negativas e se somam em conjuntos disjuntos), mas
+uma única regra quebrada já impede que ela seja uma probabilidade.
+
+</details>
+
+## A terceira regra vale para infinitos eventos: a moeda até a primeira cara
+
+Por que a regra 3 fala de uma **sequência** infinita de eventos, e não só de
+dois? Porque há experimentos com infinitos resultados possíveis, e um evento
+desses experimentos pode juntar infinitos resultados.
+
+Lance uma moeda honesta até sair a primeira cara, e anote em que lançamento
+ela saiu. Os resultados possíveis são $\Omega = \{1, 2, 3, \ldots\}$. O
+resultado $k$ quer dizer: os $k - 1$ primeiros lançamentos deram coroa, e o
+lançamento $k$ deu cara.
+
+**Os pesos vêm de uma contagem.** Os $k$ primeiros lançamentos formam uma
+sequência de $k$ letras, cara ou coroa, e há $2^k$ sequências desse tamanho,
+todas com a mesma chance numa moeda honesta (como as sequências de testes da
+10.10). Uma única delas é “coroa, coroa, …, coroa, cara”. Então
+
+$$
+p(k) = \frac{1}{2^k}, \qquad k = 1, 2, 3, \ldots
+$$
+
+Os pesos são positivos e, pela pergunta 3 da reativação,
+$\sum_{k=1}^{+\infty} \frac{1}{2^k} = 1$. É um modelo de probabilidade num
+$\Omega$ infinito. O resultado “a cara nunca sai” não está em $\Omega$: os
+pesos de $1, 2, 3, \ldots$ já somam 1, e não sobra peso nenhum para ele.
+
+Agora o evento: **a primeira cara sai num lançamento par**,
+$E = \{2, 4, 6, \ldots\}$. Antes da conta, uma estimativa. O resultado 2 sozinho
+já tem peso $\frac{1}{4}$, e os seguintes são pequenos:
+$\frac{1}{16}, \frac{1}{64}, \ldots$ A chance deve ficar um pouco acima de
+$\frac{1}{4}$, longe de $\frac{1}{2}$.
+
+O evento $E$ é a união de infinitos eventos disjuntos,
+$\{2\} \cup \{4\} \cup \{6\} \cup \ldots$, e a regra 3 diz que a chance de $E$
+é a série das chances:
+
+$$
+P(E) = \frac{1}{4} + \frac{1}{16} + \frac{1}{64} + \ldots = \sum_{j=1}^{+\infty} \left(\frac{1}{4}\right)^j = \frac{1/4}{1 - 1/4} = \frac{1}{3}.
+$$
+
+A série é a segunda da pergunta 3: primeiro termo $\frac{1}{4}$, razão
+$\frac{1}{4}$. E $\frac{1}{3} \approx 0{,}333$ está um pouco acima de
+$\frac{1}{4}$, como previsto.
+
+A figura desenha esse modelo no quadrado de área 1: cada pedaço é um
+resultado, com a área do seu peso.
+
+<PrimeiraCaraQuadrado caption="A moeda lançada até a primeira cara. O pedaço k é o resultado “a primeira cara sai no lançamento k”, com área 1/2 elevado a k, metade do que ainda estava vazio. Os pedaços pares (pintados) formam o evento “primeira cara num lançamento par”. Em cada dupla de pedaços vizinhos, o par tem metade da área do ímpar, e por isso ocupa um terço da dupla. Mova o deslizante para desenhar mais pedaços." />
+
+A figura mostra o 1/3 de outro jeito. Os pedaços vêm em duplas: o pedaço 1
+com o 2, o 3 com o 4, e assim por diante. Em cada dupla, o pedaço par tem
+metade da área do ímpar. Então o par ocupa uma parte em três da dupla, e,
+juntando todas as duplas, os pares ocupam um terço do quadrado.
+
+**O que a versão para dois eventos não alcança.** Aplicada várias vezes, a
+regra para dois eventos disjuntos dá a chance de qualquer união **finita**:
+$\{2\}$, $\{2, 4\}$, $\{2, 4, 6\}$, e assim por diante. Essas chances são as
+somas parciais $\frac{1}{4}$, $\frac{5}{16}$, $\frac{21}{64}, \ldots$ Mas o
+evento $E$ tem infinitos resultados, e não é nenhuma dessas uniões finitas. A
+versão para sequências diz diretamente que $P(E)$ é o **limite** dessas somas
+parciais, a série. É ela que a
+[12.10 Geométrica e Poisson](./geometrica-e-poisson) vai usar para somar
+infinitas chances.
+
+<details>
+<summary>Confira: qual é a chance de a primeira cara sair num lançamento ímpar? Confira a resposta de dois jeitos.</summary>
+
+Pela regra 3: $\frac{1}{2} + \frac{1}{8} + \frac{1}{32} + \ldots$ é a série
+geométrica de primeiro termo $\frac{1}{2}$ e razão $\frac{1}{4}$, que vale
+$\frac{1/2}{3/4} = \frac{2}{3}$. Pelo complementar: “ímpar” é o complementar
+de “par” em $\Omega$, então a chance é $1 - \frac{1}{3} = \frac{2}{3}$. Os
+dois caminhos concordam. (A regra do complementar é provada na próxima
+seção.)
+
+</details>
+
+## Das três regras saem as outras: o vazio e o complementar
+
+Os axiomas são só três, de propósito. As outras regras que usamos com
+probabilidades são **consequências** deles: saem dos três por um raciocínio,
+sem nenhuma informação nova. A vantagem é que qualquer modelo que cumpra os
+três axiomas ganha todas as consequências, sem precisar de nenhuma conta nova. Vamos prová-las uma por
+uma.
+
+**1. O evento impossível tem chance 0: $P(\varnothing) = 0$.** Monte a
+sequência $\Omega, \varnothing, \varnothing, \varnothing, \ldots$ Ela é
+disjunta dois a dois, porque o vazio não tem resultado em comum com nenhum
+evento. A união dela é $\Omega$. Pela regra 3,
+
+$$
+P(\Omega) = P(\Omega) + P(\varnothing) + P(\varnothing) + P(\varnothing) + \ldots
+$$
+
+Tirando $P(\Omega) = 1$ dos dois lados, sobra que a série
+$P(\varnothing) + P(\varnothing) + \ldots$ vale 0. Chame $P(\varnothing)$ de
+$c$. Pela regra 1, $c \ge 0$. Se $c$ fosse positivo, as somas parciais
+$c, 2c, 3c, \ldots$ cresceriam sem limite, e a série não valeria 0. Então
+$c = 0$.
+
+**2. A regra 3 vale para dois eventos.** Se $A$ e $B$ são disjuntos, use a
+sequência $A, B, \varnothing, \varnothing, \ldots$ A união é $A \cup B$, e a
+regra 3 dá
+
+$$
+P(A \cup B) = P(A) + P(B) + 0 + 0 + \ldots = P(A) + P(B).
+$$
+
+O mesmo raciocínio vale para qualquer quantidade finita de eventos disjuntos dois
+a dois: completa-se a lista com vazios.
+
+**3. O complementar: $P(A^{c}) = 1 - P(A)$.** O evento $A$ e o complementar
+$A^{c}$ são disjuntos, e juntos formam $\Omega$. Pela consequência 2 e pela
+regra 2,
+
+$$
+P(A) + P(A^{c}) = P(\Omega) = 1, \qquad \text{então} \qquad P(A^{c}) = 1 - P(A).
+$$
+
+Veja na moeda. O evento “a primeira cara sai até o terceiro lançamento” é
+$A = \{1, 2, 3\}$, com chance
+$\frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8}$. O complementar é
+“são precisos mais de três lançamentos”, $A^{c} = \{4, 5, 6, \ldots\}$. A
+chance dele é uma série infinita, mas a regra do complementar evita a série:
+
+$$
+P(A^{c}) = 1 - \frac{7}{8} = \frac{1}{8}.
+$$
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', retangulos: [[0, 0.5, 0, 1], [0.5, 1, 0.5, 1], [0.5, 0.75, 0, 0.5]], rotulo: [0.04, 0.94]},
+  ]}
+  destaque={'A^c'}
+  rotuloDestaque={[0.875, 0.25, 'A^{c}']}
+  casas={3}
+  explorer="complementar-moeda"
+  caption="A moeda até a primeira cara, no quadrado da figura anterior. O evento A junta os pedaços 1, 2 e 3 (área 7/8). O complementar é o pedaço pintado: tudo o que ficou fora de A, os pedaços 4, 5, 6 e seguintes. A área dele é o que falta para 1."
+/>
+
+A conta $\frac{1}{8}$ confere com uma contagem: “mais de três lançamentos”
+quer dizer que os três primeiros deram coroa, e essa é 1 das $2^3 = 8$
+sequências de três lançamentos.
+
+Um exemplo e um contraexemplo de complementar, no site: o complementar de
+“celular” é $\{\text{computador}, \text{tablet}\}$, com chance
+$1 - 0{,}62 = 0{,}38 = 0{,}31 + 0{,}07$. O evento “computador”, com chance
+0,31, **não** é o complementar de “celular”, porque deixa o tablet de fora.
+
+<details>
+<summary>Confira: qual é a chance de serem precisos mais de cinco lançamentos até a primeira cara?</summary>
+
+Pelo complementar: $1 - \left(\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16} + \frac{1}{32}\right) = 1 - \frac{31}{32} = \frac{1}{32}$.
+Pela contagem: os cinco primeiros lançamentos são todos coroa, 1 sequência
+entre $2^5 = 32$. As duas contas dão $\frac{1}{32}$.
+
+</details>
+
+## Um evento dentro de outro nunca tem chance maior
+
+Se todo resultado de $A$ também está em $B$, escrevemos $A \subset B$ e
+dizemos que $A$ **está contido** em $B$. A intuição: $B$ acontece sempre que
+$A$ acontece, e às vezes também sem ele. Então $B$ não pode ter chance menor.
+
+A prova usa a regra 3. Corte $B$ em dois pedaços disjuntos: a parte que está
+em $A$, que é o próprio $A$, e a parte que fica fora de $A$, que é
+$B \cap A^{c}$.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0.25, 0.6, 0.25, 0.65]},
+    {nome: 'B', ret: [0.1, 0.9, 0.1, 0.85]},
+  ]}
+  destaque={'B \\cap A^c'}
+  casas={2}
+  explorer="monotonia"
+  caption="O evento A está dentro do evento B. A parte pintada é o que B tem a mais: os resultados de B que não estão em A. Como essa parte tem área maior ou igual a zero, a área de B é pelo menos a área de A."
+/>
+
+Como $B = A \cup (B \cap A^{c})$, com os dois pedaços disjuntos,
+
+$$
+P(B) = P(A) + P(B \cap A^{c}) \ge P(A),
+$$
+
+porque $P(B \cap A^{c}) \ge 0$ pela regra 1. Na figura, $P(A) = 0{,}14$,
+$P(B) = 0{,}6$, e a diferença $0{,}46$ é a área pintada.
+
+> **Monotonia.** Se $A \subset B$, então $P(A) \le P(B)$, e a diferença é
+> $P(B) - P(A) = P(B \cap A^{c})$.
+
+No site, “celular” está contido em “móvel”, e de fato $0{,}62 \le 0{,}69$. A
+diferença, 0,07, é o tablet, a parte de “móvel” que não é celular. O
+contrário não vale: $P(A) \le P(B)$ **não** garante $A \subset B$. O tablet
+tem chance menor que o celular ($0{,}07 \le 0{,}62$), e nenhuma visita de
+tablet é de celular.
+
+Todo evento está contido em $\Omega$. Pela monotonia e pela regra 2, então,
+
+$$
+P(A) \le P(\Omega) = 1 \quad \text{para todo evento } A.
+$$
+
+Junto com a regra 1, toda probabilidade fica entre 0 e 1. Uma chance de
+120% não é “uma chance muito alta, por segurança”: ela não é uma chance.
+
+<details>
+<summary>Confira: um relatório diz que 12% das requisições têm erro de tempo e 15% têm erro de tempo e de memória. O que está errado?</summary>
+
+O evento “erro de tempo e de memória”, $A \cap B$, está contido em “erro de
+tempo”, $A$: toda requisição com os dois erros tem erro de tempo. Pela
+monotonia, $P(A \cap B) \le P(A) = 0{,}12$. Um valor de 15% é impossível, e
+algum dos dois números do relatório está errado.
+
+</details>
+
+## Quando dois eventos se sobrepõem, a união desconta a interseção
+
+Volte ao servidor. Num mês, 12% das requisições tiveram erro de tempo ($A$),
+5% tiveram erro de memória ($B$), e 2% tiveram os dois. Qual é a chance de
+uma requisição ter **algum** erro?
+
+A tentação é somar: $12\% + 5\% = 17\%$. Mas as requisições com os dois erros
+estão nos 12% **e** nos 5%, e a soma as conta duas vezes. É o mesmo problema
+da dupla Ana e Bruno na pergunta 2.
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.3, 0, 0.4]},
+    {nome: 'B', ret: [0.2, 0.45, 0, 0.2], rotulo: [0.33, 0.15]},
+  ]}
+  destaque={'A \\cup B'}
+  casas={2}
+  explorer="uniao-servidor"
+  caption="O servidor no quadrado de área 1. A (erro de tempo) tem área 0,12; B (erro de memória) tem área 0,05; a faixa comum tem área 0,02. A união pintada tem área 0,15: somar 0,12 com 0,05 contaria a faixa comum duas vezes."
+/>
+
+A prova corta a união em pedaços disjuntos, como na monotonia.
+
+- **Primeiro corte.** $A \cup B$ é $A$ mais a parte de $B$ que fica fora de
+  $A$. Os dois pedaços são disjuntos, então
+  $P(A \cup B) = P(A) + P(B \cap A^{c})$.
+- **Segundo corte.** O próprio $B$ é a parte dentro de $A$, que é
+  $A \cap B$, mais a parte fora, $B \cap A^{c}$. De novo disjuntos, então
+  $P(B) = P(A \cap B) + P(B \cap A^{c})$, isto é,
+  $P(B \cap A^{c}) = P(B) - P(A \cap B)$.
+
+Trocando $P(B \cap A^{c})$ no primeiro corte pelo que o segundo corte deu:
+
+> **Regra da união.** Para quaisquer eventos $A$ e $B$,
+>
+> $$
+> P(A \cup B) = P(A) + P(B) - P(A \cap B).
+> $$
+
+É a inclusão e exclusão da 10.8 com chances no lugar de contagens. No caso
+equiprovável, dividir $n(A \cup B) = n(A) + n(B) - n(A \cap B)$ por
+$n(\Omega)$ dá exatamente esta regra.
+
+No servidor:
+
+$$
+P(A \cup B) = 0{,}12 + 0{,}05 - 0{,}02 = 0{,}15,
+$$
+
+e, pelo complementar, $85\%$ das requisições não têm erro nenhum.
+
+Duas consequências da regra da união.
+
+- **A soma simples só vale para disjuntos.** $P(A \cup B) = P(A) + P(B)$
+  exatamente quando $P(A \cap B) = 0$. Com todos os pesos positivos, como
+  neste capítulo, isso acontece só quando $A \cap B = \varnothing$.
+- **A soma simples é sempre um teto.** Como $P(A \cap B) \ge 0$, vale
+  $P(A \cup B) \le P(A) + P(B)$ para quaisquer eventos. Aplicando essa
+  desigualdade várias vezes, ela vale para qualquer lista finita:
+  $P(A_1 \cup \ldots \cup A_n) \le P(A_1) + \ldots + P(A_n)$. É a
+  **desigualdade da união** (ou de Boole), a conta dos 10 componentes do
+  início: sem saber nada sobre as interseções, a chance de alguma falha é no
+  máximo $10 \times 0{,}001 = 1\%$.
+
+<details>
+<summary>Confira: no mês seguinte, o relatório diz 12% de erro de tempo, 5% de erro de memória e 20% de requisições com algum erro. Isso é possível?</summary>
+
+Não. Pela desigualdade da união, a chance de algum erro é no máximo
+$0{,}12 + 0{,}05 = 0{,}17$. Para dar 20%, a regra da união exigiria
+$P(A \cap B) = 0{,}12 + 0{,}05 - 0{,}20 = -0{,}03$, uma chance negativa, que a
+regra 1 proíbe.
+
+</details>
+
+## Com três eventos: soma, desconta os pares e devolve o triplo
+
+Uma plataforma de vídeo olhou o que os assinantes assistiram no último mês:
+
+| Assistiu a | Fração dos assinantes |
+|---|---:|
+| filmes ($A$) | 40% |
+| séries ($B$) | 30% |
+| documentários ($C$) | 20% |
+| filmes e séries | 8% |
+| filmes e documentários | 15% |
+| séries e documentários | 6% |
+| os três | 4% |
+
+Qual fração assistiu a pelo menos um dos três?
+
+<ProbabilidadeArea
+  eventos={[
+    {nome: 'A', ret: [0, 0.5, 0.2, 1]},
+    {nome: 'B', ret: [0.3, 0.8, 0, 0.6], rotulo: [0.66, 0.08]},
+    {nome: 'C', ret: [0.2, 0.6, 0.4, 0.9], rotulo: [0.505, 0.76]},
+  ]}
+  destaque={'A \\cup B \\cup C'}
+  casas={2}
+  explorer="uniao-tres"
+  caption="Filmes (A), séries (B) e documentários (C) no quadrado de área 1, com as áreas da tabela. A região pintada é quem assistiu a pelo menos um dos três. No centro, a parte comum aos três eventos aparece dentro de todos os retângulos."
+/>
+
+Antes da regra, conte quantas vezes cada pedaço do desenho entra em cada
+etapa da conta. Um assinante que está em **exatamente dois** eventos aparece
+duas vezes na soma $P(A) + P(B) + P(C)$, e uma vez nas interseções de pares.
+Um assinante que está nos **três** aparece três vezes na soma e três vezes
+nos pares.
+
+| O assinante está em | Soma dos três | Menos os pares | Mais o triplo | Total |
+|---|---:|---:|---:|---:|
+| exatamente um evento | 1 | 0 | 0 | 1 |
+| exatamente dois eventos | 2 | $-1$ | 0 | 1 |
+| os três eventos | 3 | $-3$ | $+1$ | 1 |
+
+Só a coluna do total dá 1 em toda linha. Sem a última etapa, quem está nos
+três eventos seria contado $3 - 3 = 0$ vezes, isto é, esquecido.
+
+> **Regra da união para três eventos.** Para quaisquer eventos $A$, $B$ e $C$,
+>
+> $$
+> P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C).
+> $$
+
+Ela sai da regra para dois eventos aplicada duas vezes. Primeiro, trate
+$A \cup B$ como um evento só e junte com $C$:
+
+$$
+P(A \cup B \cup C) = P(A \cup B) + P(C) - P((A \cup B) \cap C).
+$$
+
+O primeiro termo é a regra para dois eventos. O último é a chance de estar em
+$C$ e em $A$ ou $B$, isto é, de $(A \cap C) \cup (B \cap C)$. Aplicando a
+regra para dois eventos a essa união, e notando que a interseção
+$(A \cap C) \cap (B \cap C)$ é $A \cap B \cap C$:
+
+$$
+P((A \cup B) \cap C) = P(A \cap C) + P(B \cap C) - P(A \cap B \cap C).
+$$
+
+Substituindo as duas contas, saem as sete parcelas da regra.
+
+Na plataforma, primeiro uma estimativa: a soma dos três é 90%, e as
+sobreposições são grandes, então a resposta deve ficar bem abaixo de 90%.
+
+$$
+P(A \cup B \cup C) = \underbrace{0{,}40 + 0{,}30 + 0{,}20}_{0{,}90} - \underbrace{(0{,}08 + 0{,}15 + 0{,}06)}_{0{,}29} + 0{,}04 = 0{,}65.
+$$
+
+Assistiram a pelo menos um dos três 65% dos assinantes, e, pelo complementar,
+35% não assistiram a nenhum.
+
+<details>
+<summary>Confira: se alguém esquecesse a última parcela, que número acharia? Que assinantes ficariam de fora da conta?</summary>
+
+$0{,}90 - 0{,}29 = 0{,}61$, isto é, 61%. Ficariam de fora os 4% que
+assistiram aos três: pela tabela das contagens, eles entram 3 vezes na soma e
+saem 3 vezes nos pares, e sem a última parcela são contados 0 vezes.
+$0{,}61 + 0{,}04 = 0{,}65$.
+
+</details>
+
+## A notação dos livros e dos artigos
+
+O curso escreve $P(A)$, e essa é a escrita mais comum. Mas alguns artigos e
+livros escrevem $\Pr(A)$ ou $\mathbb{P}(A)$, e as três escritas querem dizer a
+mesma coisa.
+
+Outras escritas que você vai encontrar:
+
+- **$P(A, B)$ no lugar de $P(A \cap B)$.** Nos artigos de aprendizado de
+  máquina, a vírgula dentro do $P$ quase sempre quer dizer “e”:
+  $P(A, B)$ é a chance de $A$ e $B$ acontecerem juntos;
+- **$\overline{A}$ ou $\Omega \setminus A$ no lugar de $A^{c}$.** Os três são
+  o complementar. A barra é comum nos livros brasileiros;
+- **eventos mutuamente exclusivos** é o mesmo que eventos disjuntos;
+- **evento elementar** é um evento de um resultado só, $\{\omega\}$, e o peso
+  $p(\omega)$ é a chance dele;
+- **espaço de probabilidade** é o trio $(\Omega, \mathcal{F}, P)$: os
+  resultados, a coleção $\mathcal{F}$ dos eventos e a probabilidade. Num
+  $\Omega$ finito ou enumerável, todo subconjunto de $\Omega$ é um evento, e
+  o $\mathcal{F}$ pode ser esquecido. Em espaços maiores, como os números
+  reais, uma teoria fora deste curso, a teoria da medida, escolhe quais
+  subconjuntos podem ser eventos. As lições de densidade
+  ([12.11](./densidade-de-probabilidade) em diante) usam só intervalos e
+  regiões, que sempre são eventos.
+
+## Exemplos resolvidos
+
+### Exemplo 1: o dado viciado
+
+Um dado foi fabricado com defeito. As faces 1 a 5 têm o mesmo peso, e a face
+6 tem o triplo do peso de cada uma das outras. Qual é a chance de sair um
+número par? E um número maior que 4?
+
+**Previsão.** O 6 tem mais peso que as outras faces, então ele deve passar de
+$\frac{1}{6}$. Como o 6 é par, a chance de par deve passar de $\frac{1}{2}$.
+
+**Os pesos.** Chame de $c$ o peso de cada face de 1 a 5. O peso do 6 é $3c$.
+A única informação que falta é que os pesos somam 1:
+
+$$
+5c + 3c = 8c = 1, \qquad \text{então} \qquad c = \frac{1}{8} \quad \text{e} \quad p(6) = \frac{3}{8}.
+$$
+
+Conferência: $5 \times \frac{1}{8} + \frac{3}{8} = \frac{8}{8} = 1$ ✓.
+
+**As chances.** “Par” é $\{2, 4, 6\}$ e “maior que 4” é $\{5, 6\}$:
+
+$$
+P(\text{par}) = \frac{1}{8} + \frac{1}{8} + \frac{3}{8} = \frac{5}{8}, \qquad P(\text{maior que } 4) = \frac{1}{8} + \frac{3}{8} = \frac{1}{2}.
+$$
+
+A chance de par, $\frac{5}{8} = 0{,}625$, passou de $\frac{1}{2}$, como
+previsto. Num dado honesto, as duas chances seriam $\frac{1}{2}$ e
+$\frac{1}{3}$.
+
+### Exemplo 2: os bilhetes do sorteio
+
+**Pause e tente.** Uma loja sorteia um prêmio entre 16 clientes. Os 4
+clientes do plano premium recebem 3 bilhetes cada um; os 12 clientes comuns,
+1 bilhete cada um. Sorteia-se um bilhete, com a mesma chance para todos os
+bilhetes. Qual é a chance de o prêmio ir para um cliente premium? Ana é uma
+cliente comum: qual é a chance de ela ganhar?
+
+<details>
+<summary>Ver a solução</summary>
+
+**Previsão.** Os premium são $\frac{4}{16} = \frac{1}{4}$ dos clientes, mas
+têm mais bilhetes. A chance deles deve passar de $\frac{1}{4}$.
+
+**Dois espaços amostrais.** Os bilhetes são equiprováveis: há
+$4 \times 3 + 12 \times 1 = 24$ bilhetes, cada um com chance
+$\frac{1}{24}$. Mas a pergunta é sobre clientes. Num espaço amostral de
+**clientes**, cada cliente é um resultado, e o peso dele é a soma dos pesos
+dos seus bilhetes:
+
+- cada cliente premium: $3 \times \frac{1}{24} = \frac{1}{8}$;
+- cada cliente comum: $\frac{1}{24}$.
+
+Conferência: $4 \times \frac{1}{8} + 12 \times \frac{1}{24} = \frac{1}{2} + \frac{1}{2} = 1$ ✓.
+
+**As chances.**
+
+$$
+P(\text{premium}) = 4 \times \frac{1}{8} = \frac{1}{2}, \qquad P(\text{Ana ganha}) = \frac{1}{24}.
+$$
+
+Contar clientes daria $\frac{4}{16} = \frac{1}{4}$ para os premium, metade
+da chance verdadeira. O exemplo mostra uma fonte comum de pesos diferentes:
+um modelo equiprovável num espaço mais detalhado (os bilhetes) produz pesos
+diferentes num espaço mais grosseiro (os clientes).
+
+</details>
+
+### Exemplo 3: o que dá para saber sem a interseção
+
+**Pause e tente.** Numa linha de produção, 8% das peças têm defeito de
+pintura e 5% têm defeito de solda. Ninguém mediu quantas têm os dois
+defeitos. O que dá para dizer da chance de uma peça ter algum defeito? E da
+chance de uma peça sair perfeita?
+
+<details>
+<summary>Dica</summary>
+
+Use duas regras desta lição, uma para cada lado: a monotonia dá um piso, e a
+desigualdade da união dá um teto.
+
+</details>
+
+<details>
+<summary>Ver a solução</summary>
+
+Chame de $A$ o defeito de pintura e de $B$ o de solda.
+
+**Piso.** $A$ está contido em $A \cup B$: toda peça com defeito de pintura
+tem algum defeito. Pela monotonia, $P(A \cup B) \ge P(A) = 0{,}08$.
+Pelo mesmo motivo, $P(A \cup B) \ge 0{,}05$, que é um piso mais fraco.
+
+**Teto.** Pela desigualdade da união,
+$P(A \cup B) \le 0{,}08 + 0{,}05 = 0{,}13$.
+
+Então a chance de algum defeito fica entre 8% e 13%, e a de uma peça
+perfeita, pelo complementar, entre $1 - 0{,}13 = 87\%$ e
+$1 - 0{,}08 = 92\%$.
+
+As duas pontas podem acontecer. Se toda peça com defeito de solda também tem
+defeito de pintura ($B \subset A$), a união é o próprio $A$, e a chance é 8%.
+Se os dois defeitos nunca aparecem juntos, a união é disjunta, e a chance é
+13%. Sem saber a interseção, a matemática não escolhe entre as duas pontas: é
+preciso medir quantas peças têm os dois defeitos.
+
+</details>
+
+## Erros comuns
+
+- **Somar as chances de eventos que se sobrepõem.** $P(A) + P(B)$ conta duas
+  vezes a parte comum (seção da união: o servidor dá 15%, e não 17%). A soma
+  simples só vale para eventos disjuntos.
+- **Supor pesos iguais porque os resultados têm nomes.** Três aparelhos não
+  dão $\frac{1}{3}$ para cada um (motivador: 69%, e não 66,7%). Pesos iguais
+  precisam de uma justificativa, como a simetria de um dado.
+- **Pesos que passam de 1 ou que não somam 1.** Uma chance de 120% “por
+  segurança” não existe: toda chance fica entre 0 e 1 (seção da monotonia). E
+  pesos que somam 1,1 dão $P(\Omega) = 1{,}1$, o que quebra a regra 2.
+- **Tomar a frequência observada pela probabilidade.** A frequência estima o
+  peso, e a estimativa melhora com o número de observações (seção das fontes:
+  3 visitas de celular não dão peso 1 ao celular).
+- **Errar o complementar.** O complementar de “celular” é “computador ou
+  tablet”, e não “computador”. Um evento disjunto de $A$ só é o complementar
+  se cobrir todo o resto de $\Omega$.
+- **Esquecer o triplo na união de três eventos.** Sem $+P(A \cap B \cap C)$,
+  quem está nos três eventos fica contado zero vezes (seção dos três eventos).
+
+## Perguntas de verificação
+
+<details>
+<summary>1. Quando a fórmula “favoráveis sobre total” da 10.10 dá a probabilidade, e por quê?</summary>
+
+Quando os resultados são equiprováveis. Aí cada resultado tem peso
+$\frac{1}{n(\Omega)}$, e somar os pesos dos $n(E)$ resultados favoráveis é
+somar $n(E)$ fatias iguais: $\frac{n(E)}{n(\Omega)}$. Com pesos diferentes,
+contar resultados é somar fatias como se fossem do mesmo tamanho, e o
+resultado sai errado.
+
+</details>
+
+<details>
+<summary>2. O site estimou o peso do celular em 0,62. Por que esse 0,62 não é “a definição” da chance de celular?</summary>
+
+Porque ele depende das visitas observadas: outras 10 000 visitas dariam uma
+fração um pouco diferente, enquanto a chance da próxima visita ser de celular
+é um número só. A frequência é uma estimativa do peso. A lei dos grandes
+números (12.16) é que garante que, com muitas repetições nas mesmas
+condições, a frequência fica perto da probabilidade.
+
+</details>
+
+<details>
+<summary>3. Por que os pesos precisam somar exatamente 1, e não “1 ou mais”?</summary>
+
+Porque a soma de todos os pesos é $P(\Omega)$, a chance de acontecer
+**algum** resultado, e algum resultado sempre acontece. Uma soma maior que 1
+daria a esse evento certo uma chance acima de 100%. E uma soma menor que 1
+deixaria uma parte da chance sem resultado nenhum: o modelo estaria dizendo
+que às vezes nada acontece.
+
+</details>
+
+<details>
+<summary>4. Dois eventos disjuntos são sempre complementares? E dois complementares são sempre disjuntos?</summary>
+
+Complementares são sempre disjuntos: $A$ e $A^{c}$ não têm resultado em comum.
+O contrário não vale: “celular” e “tablet” são disjuntos e não são
+complementares, porque o computador não está em nenhum dos dois. Para serem
+complementares, os dois eventos precisam ser disjuntos **e** cobrir $\Omega$.
+
+</details>
+
+<details>
+<summary>5. Na moeda até a primeira cara, por que a regra 3 precisa valer para uma sequência infinita de eventos?</summary>
+
+Porque o evento “primeira cara num lançamento par” junta infinitos
+resultados, $\{2\} \cup \{4\} \cup \{6\} \cup \ldots$, e não é nenhuma união
+finita deles. A versão para dois eventos, repetida, dá só as somas parciais
+$\frac{1}{4}, \frac{5}{16}, \ldots$ A versão para sequências diz que a chance
+do evento é a série inteira, $\frac{1}{3}$.
+
+</details>
+
+## Exercícios
+
+### 1. Reconhecimento
+
+1. Quais destas listas de pesos formam um modelo de probabilidade em
+   $\Omega = \{a, b, c\}$? Para as que não formam, diga qual exigência falha.
+   (a) 0,5; 0,3; 0,2. (b) 0,6; 0,5; $-0{,}1$. (c) 0,4; 0,4; 0,4.
+   (d) $\frac{1}{2}$; $\frac{1}{3}$; $\frac{1}{6}$.
+2. Num servidor, $E$ é “a requisição teve erro de tempo” e $F$ é “teve erro de
+   memória”. Escreva com $\cup$, $\cap$ e o complementar:
+   (a) teve pelo menos um dos dois erros;
+   (b) não teve nenhum dos dois erros;
+   (c) teve erro de tempo, mas não de memória.
+
+### 2. Explicação
+
+3. Um dado viciado deu 6 em 230 de 1 000 lançamentos. Um colega conclui:
+   “então a probabilidade de sair 6 nesse dado é 0,23”. O que está certo e o
+   que está errado na frase dele?
+4. Explique por que dois eventos com $P(A) = 0{,}7$ e $P(B) = 0{,}6$ não
+   podem ser disjuntos.
+
+### 3. Aplicação direta
+
+5. Numa loja, os clientes pagam com pix (chance 0,45), cartão de crédito
+   (0,35), cartão de débito (0,12) ou dinheiro. Qual é a chance de pagar em
+   dinheiro? Qual é a chance de pagar com cartão? E de **não** pagar com
+   pix?
+6. Dois eventos têm $P(A) = 0{,}35$, $P(B) = 0{,}5$ e
+   $P(A \cap B) = 0{,}15$. Calcule $P(A \cup B)$, a chance de nenhum dos dois
+   acontecer, e a chance de acontecer exatamente um dos dois.
+
+### 4. Variação
+
+7. Um dado honesto é lançado até sair o primeiro 6. O resultado $k$ quer
+   dizer que o primeiro 6 saiu no lançamento $k$.
+   (a) Mostre, contando sequências de $k$ lançamentos, que
+   $p(k) = \left(\frac{5}{6}\right)^{k-1} \times \frac{1}{6}$, e confira que
+   esses pesos somam 1.
+   (b) Qual é a chance de o primeiro 6 sair até o terceiro lançamento?
+   (c) Qual é a chance de o primeiro 6 sair num lançamento ímpar?
+8. Um sistema de monitoramento tem três alarmes. Num dia, o alarme de CPU
+   ($A$) dispara com chance 0,20; o de disco ($B$), com 0,15; o de rede
+   ($C$), com 0,10. Os pares disparam juntos com chances
+   $P(A \cap B) = 0{,}05$, $P(A \cap C) = 0{,}04$, $P(B \cap C) = 0{,}03$, e
+   os três juntos com 0,01. Qual é a chance de um dia sem nenhum alarme?
+
+### 5. Problema misto
+
+9. Um pacote de dados é reenviado até chegar ao destino. Um modelo dá ao
+   resultado “chegou na tentativa $k$” o peso
+   $c \times \left(\frac{1}{3}\right)^k$, para $k = 1, 2, 3, \ldots$
+   (a) Quanto precisa valer $c$?
+   (b) Qual é a chance de serem precisas três tentativas ou mais?
+   (c) Qual é a chance de o número de tentativas ser par?
+10. Uma urna tem 3 bolas vermelhas e 2 azuis. Tiram-se duas bolas ao mesmo
+    tempo, com a mesma chance para cada dupla de bolas. Considere o espaço
+    amostral $\Omega = \{0, 1, 2\}$, o número de bolas vermelhas tiradas.
+    (a) Encontre os pesos $p(0)$, $p(1)$ e $p(2)$ contando duplas, e confira
+    que somam 1.
+    (b) Por que contar “1 resultado favorável entre 3” não dá $P(\{2\})$?
+    (c) Qual é a chance de sair pelo menos uma bola vermelha?
+
+### 6. Justificativa
+
+11. Prove, usando só os axiomas e as consequências desta lição, que
+    $P(A \cap B^{c}) = P(A) - P(A \cap B)$ para quaisquer eventos $A$ e $B$.
+12. Num modelo com pesos, $P(E) = \sum_{\omega \in E} p(\omega)$. Mostre que,
+    se $E$ e $F$ são eventos finitos e disjuntos, então
+    $P(E \cup F) = P(E) + P(F)$. Onde a hipótese “disjuntos” é usada?
+13. Explique por que não existe um modelo de probabilidade em
+    $\Omega = \{1, 2, 3, \ldots\}$ em que todos os resultados têm o mesmo
+    peso. (Em outras palavras: não dá para “sortear um número natural
+    qualquer com a mesma chance para todos”.)
+
+<details>
+<summary>Dica para o exercício 7(c)</summary>
+
+Escreva os pesos dos lançamentos 1, 3, 5, … e veja quanto cada um é do
+anterior. É uma série geométrica.
+
+</details>
+
+<details>
+<summary>Dica para o exercício 13</summary>
+
+Chame o peso comum de $c$ e separe dois casos: $c = 0$ e $c > 0$. Em cada
+caso, o que acontece com a soma de todos os pesos?
+
+</details>
+
+<details>
+<summary>Respostas para conferência</summary>
+
+1. (a) É modelo: pesos não negativos, soma 1. (b) Não é: a soma é 1, mas
+   $-0{,}1$ é negativo. (c) Não é: a soma é 1,2. (d) É modelo:
+   $\frac{3}{6} + \frac{2}{6} + \frac{1}{6} = 1$.
+   *Se você aceitou (b), confira as duas exigências separadamente: somar 1 não
+   basta.*
+2. (a) $E \cup F$. (b) $(E \cup F)^{c}$, que é o mesmo que
+   $E^{c} \cap F^{c}$: não teve o primeiro e não teve o segundo.
+   (c) $E \cap F^{c}$.
+   *Se você escreveu $E^{c} \cup F^{c}$ em (b), esse evento é “faltou pelo
+   menos um dos erros”, e ele inclui a requisição que teve só erro de tempo.*
+3. Está certo que 0,23 é uma boa **estimativa** do peso do 6, porque 1 000
+   lançamentos são muitos, e ela sugere que o dado favorece o 6 (num dado
+   honesto o peso seria $\frac{1}{6} \approx 0{,}167$). Está errado dizer que
+   a probabilidade **é** 0,23: outros 1 000 lançamentos dariam uma frequência
+   um pouco diferente. A frequência estima o peso; não o define.
+4. Se fossem disjuntos, a chance da união seria
+   $0{,}7 + 0{,}6 = 1{,}3$, maior que 1, e toda chance é no máximo 1. Pela
+   regra da união, $P(A \cap B) = 1{,}3 - P(A \cup B) \ge 1{,}3 - 1 = 0{,}3$:
+   pelo menos 30% de chance de os dois acontecerem juntos.
+5. Dinheiro: $1 - 0{,}45 - 0{,}35 - 0{,}12 = 0{,}08$. Cartão:
+   $0{,}35 + 0{,}12 = 0{,}47$ (crédito e débito são disjuntos). Não pix:
+   $1 - 0{,}45 = 0{,}55$, que confere com $0{,}35 + 0{,}12 + 0{,}08$.
+6. $P(A \cup B) = 0{,}35 + 0{,}5 - 0{,}15 = 0{,}7$. Nenhum dos dois:
+   $1 - 0{,}7 = 0{,}3$. Exatamente um: a união menos a parte comum,
+   $0{,}7 - 0{,}15 = 0{,}55$ (ou $0{,}2 + 0{,}35$: só $A$ e só $B$).
+   *Se você achou 0,85 para a união, somou sem descontar a interseção.*
+7. (a) Há $6^k$ sequências de $k$ lançamentos, todas com a mesma chance. As
+   favoráveis têm um dos 5 números diferentes de 6 em cada um dos $k - 1$
+   primeiros lançamentos e o 6 no último: $5^{k-1}$ sequências. Então
+   $p(k) = \frac{5^{k-1}}{6^k} = \left(\frac{5}{6}\right)^{k-1} \times \frac{1}{6}$.
+   A soma é a série geométrica de primeiro termo $\frac{1}{6}$ e razão
+   $\frac{5}{6}$: $\frac{1/6}{1 - 5/6} = 1$ ✓.
+   (b) $\frac{1}{6} + \frac{5}{36} + \frac{25}{216} = \frac{91}{216} \approx 0{,}421$.
+   Pelo complementar: os três primeiros lançamentos sem 6 são $5^3 = 125$
+   sequências entre $6^3 = 216$, e $1 - \frac{125}{216} = \frac{91}{216}$.
+   (c) Os pesos de 1, 3, 5, … formam a série geométrica de primeiro termo
+   $\frac{1}{6}$ e razão $\left(\frac{5}{6}\right)^2 = \frac{25}{36}$:
+   $\frac{1/6}{1 - 25/36} = \frac{1/6}{11/36} = \frac{6}{11} \approx 0{,}545$.
+   *Se você usou razão $\frac{5}{6}$, somou todos os lançamentos, e não só os
+   ímpares: de um ímpar ao seguinte há dois lançamentos.*
+8. Algum alarme:
+   $0{,}20 + 0{,}15 + 0{,}10 - 0{,}05 - 0{,}04 - 0{,}03 + 0{,}01 = 0{,}34$.
+   Nenhum: $1 - 0{,}34 = 0{,}66$.
+   *Se você achou 0,67, esqueceu o $+0{,}01$ dos três alarmes juntos.*
+9. (a) Os pesos somam 1: $c \times \sum_{k=1}^{+\infty} \left(\frac{1}{3}\right)^k = c \times \frac{1/3}{2/3} = \frac{c}{2} = 1$,
+   então $c = 2$. Os pesos são $\frac{2}{3}, \frac{2}{9}, \frac{2}{27}, \ldots$
+   (b) Pelo complementar: $1 - \frac{2}{3} - \frac{2}{9} = \frac{1}{9}$.
+   (c) $\frac{2}{9} + \frac{2}{81} + \ldots$, série geométrica de primeiro
+   termo $\frac{2}{9}$ e razão $\frac{1}{9}$:
+   $\frac{2/9}{8/9} = \frac{1}{4}$.
+10. (a) Há $C_{5,2} = 10$ duplas equiprováveis. Nenhuma vermelha: as duas
+    azuis, $C_{2,2} = 1$ dupla, $p(0) = \frac{1}{10}$. Uma vermelha:
+    $C_{3,1} \times C_{2,1} = 6$ duplas, $p(1) = \frac{6}{10}$. Duas
+    vermelhas: $C_{3,2} = 3$ duplas, $p(2) = \frac{3}{10}$. Soma:
+    $\frac{1 + 6 + 3}{10} = 1$ ✓.
+    (b) Porque os três resultados 0, 1 e 2 não são equiprováveis: cada um
+    junta uma quantidade diferente de duplas (1, 6 e 3). Contar daria
+    $\frac{1}{3}$, e a chance é $\frac{3}{10}$.
+    (c) Pelo complementar: $1 - p(0) = 1 - \frac{1}{10} = \frac{9}{10}$.
+11. Corte $A$ em dois pedaços disjuntos: a parte que está em $B$, $A \cap B$,
+    e a parte que não está, $A \cap B^{c}$. Juntos, os dois formam $A$. Pela
+    regra 3 (versão para dois eventos),
+    $P(A) = P(A \cap B) + P(A \cap B^{c})$. Passando $P(A \cap B)$ para o
+    outro lado: $P(A \cap B^{c}) = P(A) - P(A \cap B)$. No servidor, “só
+    erro de tempo” tem chance $0{,}12 - 0{,}02 = 0{,}10$.
+12. Os resultados de $E \cup F$ são os de $E$ mais os de $F$. Como $E$ e $F$
+    são disjuntos, nenhum resultado aparece nas duas listas, então a soma dos
+    pesos de $E \cup F$ é a soma dos pesos de $E$ mais a soma dos pesos de
+    $F$, sem nenhum peso contado duas vezes. A hipótese “disjuntos” é usada
+    exatamente aí: se um resultado estivesse nos dois, o peso dele entraria
+    duas vezes em $P(E) + P(F)$ e uma vez só em $P(E \cup F)$.
+13. Chame o peso comum de $c$. Se $c = 0$, todos os pesos são zero, e a soma
+    deles é 0, não 1. Se $c > 0$, as somas parciais $c, 2c, 3c, \ldots$
+    crescem sem limite, e a série dos pesos diverge, de novo sem dar 1. Em
+    nenhum caso os pesos somam 1. Por isso, num $\Omega$ infinito e
+    enumerável, os pesos são obrigatoriamente desiguais e precisam encolher,
+    como os $\frac{1}{2^k}$ da moeda.
+
+</details>
+
+## Revisão curta
+
+- **Pesos.** Num espaço amostral finito ou enumerável, um modelo de
+  probabilidade dá a cada resultado um peso $p(\omega) \ge 0$, com os pesos
+  somando 1. A chance de um evento é a soma dos pesos dos seus resultados. A
+  contagem da 10.10 é o caso de pesos iguais.
+- **De onde vêm.** Simetria, frequência observada ou julgamento. A frequência
+  é uma estimativa do peso; a lei dos grandes números (12.16) é que liga as
+  duas.
+- **Axiomas.** $P(A) \ge 0$; $P(\Omega) = 1$; e, para uma sequência de
+  eventos disjuntos dois a dois, a chance da união é a série das chances.
+  Num $\Omega$ enumerável, cumprir os axiomas é o mesmo que vir de pesos.
+- **Consequências.** $P(\varnothing) = 0$; $P(A^{c}) = 1 - P(A)$; se
+  $A \subset B$, então $P(A) \le P(B)$; toda chance fica entre 0 e 1.
+- **União.** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ para quaisquer
+  eventos; a soma simples só vale para disjuntos, e é sempre um teto. Com
+  três eventos: soma, desconta os pares, devolve o triplo.
+- **Resultados.** O site tem 69% de visitas móveis; na moeda até a primeira
+  cara, a chance de um lançamento par é $\frac{1}{3}$; o servidor tem 15% de
+  requisições com algum erro.
+
+## O que vem depois
+
+Até aqui, as chances foram calculadas sem nenhuma informação além do modelo.
+Mas informação muda chances. Se o site souber que a visita veio de um
+aparelho móvel, a chance de ser um celular deixa de ser 0,62: entre as visitas
+móveis, o celular é a grande maioria. A
+[12.3 Probabilidade condicional](./probabilidade-condicional) mostra como
+refazer as contas quando se sabe que um evento aconteceu: o espaço amostral
+encolhe para esse evento, e os pesos se redividem dentro dele. Os três
+axiomas desta lição vão garantir que o resultado continua sendo uma
+probabilidade.

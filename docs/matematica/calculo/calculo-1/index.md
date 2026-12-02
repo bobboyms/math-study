@@ -350,7 +350,7 @@ Dentro deste próprio curso, outros dois capítulos conversam com o cálculo,
 embora você possa iniciá-los de forma independente:
 
 - [Análise combinatória](../../analise-combinatoria/), que prepara a contagem
-  para probabilidade; mais adiante, na probabilidade contínua, o cálculo de
+  para probabilidade; na [probabilidade contínua](../../probabilidade-e-estatistica/probabilidade/densidade-de-probabilidade), o cálculo de
   chances passa a ser uma integral de área como as da Parte IV.
 - [Álgebra linear](../../algebra-linear/), que trabalha com vetores de muitas
   coordenadas e matrizes; quando as derivadas deste capítulo se juntam aos
