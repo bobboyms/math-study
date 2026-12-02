@@ -450,6 +450,15 @@ matriz KaTeX alinhando os passos, e não um desenho inventado.
   para quem pediu ao sistema menos movimento. Uma animação dura de 2 a 5
   segundos e **termina no quadro que ensina** — o estado final é a figura que
   fica na página.
+- **3D em WebGL, 2D em SVG.** Uma figura **3D de verdade** (superfície
+  $z = f(x, y)$, sólido que o aluno gira, densidade de duas variáveis em
+  relevo) usa WebGL, pelo Three.js: superfície lisa, o que está na frente
+  sempre esconde o que está atrás, giro fluido, e a profundidade fica fácil
+  de ler. Toda figura **plana** (eixos, curvas, barras, áreas, setas,
+  árvores), animada ou não, continua em SVG: ela chega desenhada no HTML,
+  sem esperar JavaScript, e é mais simples de escrever. O componente-modelo
+  do 3D é o `Superficie3DGL`; os detalhes técnicos estão no README dos
+  componentes.
 - **Bloco ` ```text `** — quase sempre é a escolha errada: arte ASCII ao lado
   de fórmulas KaTeX parece saída de terminal colada na página. Reserve-o para
   esquema de fluxo ou alinhamento monoespaçado. Ao revisar uma lição por outro

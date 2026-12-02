@@ -19,6 +19,47 @@ na seção "Recursos visuais" da skill `tutor-matematica`:
 As lições-modelo com os dois tipos são `geometria/radianos`, uma ideia que se
 move, e `algebra/fator-comum-em-evidencia`, uma ideia simbólica.
 
+## 3D em WebGL, 2D em SVG
+
+Decisão de 02/12/2026, depois de dois pilotos numa página de teste (já
+apagada), com as versões SVG e WebGL da mesma figura lado a lado:
+
+- **3D de verdade usa WebGL**, pelo Three.js (`three`, versão fixa no
+  `package.json`). No terreno da 9.40, o WebGL deu superfície lisa, oclusão
+  sempre certa (o SVG ordena as células pelo algoritmo do pintor) e curvas
+  de nível sobre a própria superfície; o usuário achou o giro mais fluido e
+  a profundidade mais fácil de ler. Componente-modelo: `Superficie3DGL`.
+- **2D continua em SVG**, inclusive animado. No histograma da 12.11, as duas
+  versões ficaram iguais aos olhos (60 quadros por segundo nas duas, barras a
+  menos de 1 pixel uma da outra), e o SVG tem duas vantagens: chega desenhado
+  no HTML do build e custa um quarto das linhas. O WebGL só ganhou quando um
+  quadro mudava **milhares** de elementos num processador lento. Antes de
+  pensar em WebGL para um 2D pesado, guarde entre quadros o que não muda
+  (rótulos KaTeX, barras paradas) e desenhe muitas barras como um único
+  `path`: era aí que estava quase todo o custo do SVG.
+
+Regras de um componente WebGL (o `Superficie3DGL` faz todas):
+
+- carregue o `three` por `import()` dentro de `useEffect`: ele vira um pedaço
+  separado (cerca de 140 KB comprimidos) que só as páginas com figura 3D
+  baixam, e o HTML do build não depende dele;
+- reserve no HTML o espaço exato da figura (sem pulo de layout), com a
+  legenda e os rótulos KaTeX, que vão em HTML por cima do canvas
+  (componente `Formula`);
+- use o módulo `mathviz/webgl.js`: leitura das cores do tema, troca de tema
+  por `data-theme` e o **teto de 10 contextos WebGL vivos por página** (o
+  Chrome perde os contextos a partir de uns 16; a figura que sai da tela
+  libera o lugar, e um canvas novo é criado quando ela volta);
+- sem WebGL, caia no componente SVG equivalente, com as mesmas props;
+- no toque, `touch-action: pan-y`: o dedo na vertical rola a página e na
+  horizontal gira a figura; a roda do mouse rola a página, sem zoom;
+- linhas com `LineSegments2` (a linha comum sai com meio pixel na tela
+  retina); render sob demanda, sem laço contínuo;
+- a captura (`scripts/capturar-figuras.js`) desenha WebGL no Mac sem flag
+  nenhuma; em Linux pode precisar de `--use-angle=swiftshader`;
+- `npm install` apaga o Playwright instalado com `--no-save`: reinstale-o
+  antes de capturar.
+
 ## Como usar numa lição
 
 1. A página precisa ser `.mdx`. Se ainda for `.md`, renomeie com `git mv` — o id
